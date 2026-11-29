@@ -8,4 +8,5 @@ Pengujian Library kini membuat metadata entri dan skema yang lengkap serta memak
 
 ## Komit
 
-- [4741f6c3a598e5aee72f0f30f4b03f4ee158e3f2](https://github.com/Cognis-Labs-HQ/Cognis/commit/4741f6c3a598e5aee72f0f30f4b03f4ee158e3f2)
+- [4741f6c](https://github.com/Cognis-Labs-HQ/Cognis/commit/4741f6c3a598e5aee72f0f30f4b03f4ee158e3f2)
+- [892cf35](https://github.com/Cognis-Labs-HQ/Cognis/commit/892cf35a731c100a39bb366327d8e87813bb9bf5)
