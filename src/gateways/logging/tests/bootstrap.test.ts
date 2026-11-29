@@ -3,105 +3,17 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { EventEmitter } from "node:events";
-import { GatewayRegistry, CapabilityStore } from "@cognis/core";
-import { RouteRegistry } from "../../../api/reuse/route-registry.js";
-import { UIRegistry } from "../../../api/reuse/ui-registry.js";
 import { issueAccessToken } from "../../auth/access-tokens.js";
 import { bootstrap } from "../bootstrap.js";
+import {
+    makeContext,
+    PreferenceDatabase,
+    RequestRecorder,
+    ResponseRecorder,
+} from "./fixtures/runtime.js";
+import { isLogLevel } from "../ui/reuse/levels.js";
+import type { LogLevel } from "../ui/reuse/levels.js";
 import type { Logger } from "../logger.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
-import type { StructuredDbCommand } from "../../db/reuse/db-command.js";
-
-class PreferenceDb implements DbExecutor {
-    readonly preferences = new Map<string, string>();
-
-    async ensureTable() {}
-
-    async executeCommand(command: StructuredDbCommand) {
-        if (command.option === "SELECT") {
-            return {
-                rows: [...this.preferences].map(
-                    ([adapter_id, config_json]) => ({
-                        adapter_id,
-                        config_json,
-                    }),
-                ),
-            };
-        }
-        if (command.option === "INSERT") {
-            this.preferences.set(
-                String(command.values.adapter_id),
-                String(command.values.config_json),
-            );
-        }
-        if (command.option === "DELETE") {
-            this.preferences.delete(String(command.where?.[0]?.value));
-        }
-        return { rowCount: 1 };
-    }
-
-    async transaction<Result>(
-        callback: (executor: DbExecutor) => Promise<Result>,
-    ): Promise<Result> {
-        return callback(this);
-    }
-}
-
-class ResponseRecorder extends EventEmitter {
-    statusCode = 0;
-    headers: Record<string, string> = {};
-    payload = "";
-
-    writeHead(code: number, headers?: Record<string, string>) {
-        this.statusCode = code;
-        this.headers = { ...this.headers, ...(headers ?? {}) };
-    }
-
-    setHeader(name: string, value: string) {
-        this.headers[name.toLowerCase()] = value;
-    }
-
-    write(chunk: string | Buffer) {
-        this.payload += String(chunk);
-        return true;
-    }
-
-    end(chunk?: string | Buffer) {
-        if (chunk) this.payload += String(chunk);
-        this.emit("close");
-    }
-}
-
-class RequestRecorder extends EventEmitter {
-    method: string;
-    headers: Record<string, string>;
-    body: string;
-
-    constructor(method: string, token?: string, body = "") {
-        super();
-        this.method = method;
-        this.headers = token ? { authorization: `Bearer ${token}` } : {};
-        this.body = body;
-    }
-
-    async *[Symbol.asyncIterator]() {
-        if (this.body) yield Buffer.from(this.body);
-    }
-}
-
-async function makeContext(dbExecutor: DbExecutor = new PreferenceDb()) {
-    const capabilities = new CapabilityStore();
-    capabilities.contribute("db:executor", dbExecutor);
-    capabilities.contribute("file:append", async () => undefined);
-    return {
-        gatewayRegistry: new GatewayRegistry(),
-        routeRegistry: new RouteRegistry(),
-        capabilities,
-        uiRegistry: new UIRegistry(),
-        adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
-    };
-}
 
 test("logging gateway bootstrap registers admin logs section and static UI script", async () => {
     const ctx = await makeContext();
@@ -116,17 +28,17 @@ test("logging gateway bootstrap registers admin logs section and static UI scrip
         "/static/gateways/logging/admin-section.js",
     );
 
-    const staticDir = ctx.uiRegistry.getStaticDir("logging");
-    assert.ok(staticDir);
+    const staticDirectory = ctx.uiRegistry.getStaticDirectory("logging");
+    assert.ok(staticDirectory);
     await assert.doesNotReject(
-        access(path.join(staticDir!, "admin-section.js")),
+        access(path.join(staticDirectory!, "admin-section.js")),
     );
     assert.equal(
-        ctx.uiRegistry.getAdapterStaticDir("logging", "console"),
+        ctx.uiRegistry.getAdapterStaticDirectory("logging", "console"),
         path.resolve(process.cwd(), "src", "adapters", "logging", "console"),
     );
     assert.equal(
-        ctx.uiRegistry.getAdapterStaticDir("logging", "file"),
+        ctx.uiRegistry.getAdapterStaticDirectory("logging", "file"),
         path.resolve(process.cwd(), "src", "adapters", "logging", "file"),
     );
 });
@@ -245,12 +157,9 @@ test("logging adapter level overrides reconfigure the running logger immediately
         assert.equal(logger.getConfiguration().consoleLevel, "debug");
         assert.equal(logger.getConfiguration().consoleFormat, "json");
         const runtimeLog =
-            ctx.capabilities.get<
-                (
-                    level: "debug" | "info" | "warn" | "error",
-                    message: string,
-                ) => void
-            >("logging:log");
+            ctx.capabilities.get<(level: LogLevel, message: string) => void>(
+                "logging:log",
+            );
         const consoleWrites: string[] = [];
         const originalStdoutWrite = process.stdout.write.bind(process.stdout);
         process.stdout.write = ((chunk: string | Uint8Array) => {
@@ -318,8 +227,8 @@ test("logging adapter level overrides reconfigure the running logger immediately
 });
 
 test("logging adapter overrides survive a gateway restart", async () => {
-    const dbExecutor = new PreferenceDb();
-    const firstContext = await makeContext(dbExecutor);
+    const databaseExecutor = new PreferenceDatabase();
+    const firstContext = await makeContext(databaseExecutor);
     await bootstrap(firstContext as any);
     const adapterHandler = firstContext.routeRegistry.getHandlers()[1];
     const token = issueAccessToken("admin-test", "admin", 300);
@@ -339,7 +248,7 @@ test("logging adapter overrides survive a gateway restart", async () => {
     );
     assert.equal(updateResponse.statusCode, 200);
 
-    const restartedContext = await makeContext(dbExecutor);
+    const restartedContext = await makeContext(databaseExecutor);
     await bootstrap(restartedContext as any);
     const restartedLogger =
         restartedContext.capabilities.get<Logger>("logging:logger");
@@ -357,14 +266,12 @@ test("logging adapter overrides survive a gateway restart", async () => {
         ),
     );
     assert.equal(resetResponse.statusCode, 204);
-    assert.equal(dbExecutor.preferences.has("console"), false);
+    assert.equal(databaseExecutor.preferences.has("console"), false);
 
-    const resetContext = await makeContext(dbExecutor);
+    const resetContext = await makeContext(databaseExecutor);
     await bootstrap(resetContext as any);
     const resetLogger = resetContext.capabilities.get<Logger>("logging:logger");
-    const expectedLevel = ["debug", "info", "warn", "error"].includes(
-        process.env.LOG_LEVEL ?? "",
-    )
+    const expectedLevel = isLogLevel(process.env.LOG_LEVEL)
         ? process.env.LOG_LEVEL
         : "info";
     const expectedFormat =
@@ -393,8 +300,10 @@ test("logging stream route requires admin auth", async () => {
 });
 
 test("logging stream route returns filtered event stream logs", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -455,13 +364,15 @@ test("logging stream route returns filtered event stream logs", async () => {
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
 test("logging stream route treats severity as a threshold", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -516,13 +427,15 @@ test("logging stream route treats severity as a threshold", async () => {
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
 test("logging stream route ignores invalid multi-value severity thresholds", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -587,13 +500,15 @@ test("logging stream route ignores invalid multi-value severity thresholds", asy
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
 test("logging stream route is not constrained by LOG_LEVEL", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     const previousLogLevel = process.env.LOG_LEVEL;
     process.env.LOG_FILE = logPath;
@@ -649,13 +564,15 @@ test("logging stream route is not constrained by LOG_LEVEL", async () => {
         } else {
             process.env.LOG_LEVEL = previousLogLevel;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
 test("logging stream route applies time range filtering", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -707,7 +624,7 @@ test("logging stream route applies time range filtering", async () => {
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
@@ -779,8 +696,10 @@ test("logging stream route returns false for non-GET method", async () => {
 });
 
 test("logging stream route emits snapshot_error when log file does not exist", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "nonexistent.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "nonexistent.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -813,13 +732,15 @@ test("logging stream route emits snapshot_error when log file does not exist", a
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
 test("logging stream route emits reset event when log file shrinks during poll", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -867,13 +788,15 @@ test("logging stream route emits reset event when log file shrinks during poll",
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });
 
 test("logging stream route applies time range filtering in hours", async () => {
-    const tempRoot = await mkdtemp(path.join(tmpdir(), "cognis-logging-test-"));
-    const logPath = path.join(tempRoot, "app.log");
+    const temporaryRoot = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-test-"),
+    );
+    const logPath = path.join(temporaryRoot, "app.log");
     const previousLogFile = process.env.LOG_FILE;
     process.env.LOG_FILE = logPath;
 
@@ -929,6 +852,6 @@ test("logging stream route applies time range filtering in hours", async () => {
         } else {
             process.env.LOG_FILE = previousLogFile;
         }
-        await rm(tempRoot, { recursive: true, force: true });
+        await rm(temporaryRoot, { recursive: true, force: true });
     }
 });

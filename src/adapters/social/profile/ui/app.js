@@ -1,3 +1,4 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { guides } from "./guides.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { isOffline } from "/static/reuse/offline-state.js";
@@ -55,6 +56,8 @@ import {
     bindFollowButtonHover,
     bindSocialCardFollowButtons,
 } from "./follow-buttons.js";
+
+const log = bindCapability("ui:log");
 
 const boundProfileControls = new WeakSet();
 
@@ -228,7 +231,7 @@ const {
                     : pendingBannerAspectRatio,
         }),
     onError: (error) => {
-        console.error("[profile] image selection failed", {
+        void log("error", "[profile] image selection failed", {
             component: "social-profile",
             operation: "selectImage",
             errorName: error.name,
@@ -371,13 +374,13 @@ function bindProfileHeroEvents() {
         "click",
         (event) => {
             const bannerButton = event.currentTarget;
-            const bannerRect =
+            const bannerRectangle =
                 bannerButton instanceof HTMLElement
                     ? bannerButton.getBoundingClientRect()
                     : null;
             pendingBannerAspectRatio = resolveBannerCropAspectRatio(
                 bannerHeight,
-                bannerRect,
+                bannerRectangle,
             );
             requestSelection("banner", bannerFileInput);
         },
@@ -598,7 +601,7 @@ function bindPageEvents() {
     bindSocialCardEvents();
 }
 
-export async function mount(rootEl, { signal } = {}) {
+export async function mount(rootElement, { signal } = {}) {
     // Clean up any stale document-level listener from a previous mount.
     if (bannerMenuCloseHandler) {
         document.removeEventListener("click", bannerMenuCloseHandler, true);
@@ -609,7 +612,7 @@ export async function mount(rootEl, { signal } = {}) {
         return signal?.aborted ?? false;
     }
 
-    root = rootEl;
+    root = rootElement;
     i18n = await createI18n({
         componentStringBaseUrls: ["/static/adapters/social/profile/languages"],
     });
