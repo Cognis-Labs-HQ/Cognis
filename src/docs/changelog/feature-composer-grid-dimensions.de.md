@@ -63,3 +63,4 @@ Die Syntaxbaumprüfung erfasst JavaScript- und TypeScript-Quelltext, Werkzeuge, 
 - [e176689](https://github.com/Cognis-Labs-HQ/Cognis/commit/e176689a44f4c88df0e7347a08b21e64265fdc72)
 - [e53aa55](https://github.com/Cognis-Labs-HQ/Cognis/commit/e53aa55819218477adbecee70dda4105c92f106f)
 - [9a8a116](https://github.com/Cognis-Labs-HQ/Cognis/commit/9a8a116087bd2051c0d269df6ce951d72e302faa)
+- [7b40613](https://github.com/Cognis-Labs-HQ/Cognis/commit/7b40613094a779de707d9f207aef6c196edee5aa)
