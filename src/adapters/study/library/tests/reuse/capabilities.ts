@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { NamespaceFileClient, StudyAudioCapability } from "@cognis/core";
-import type { DbExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 
 export function createFiles(
     overrides: Partial<NamespaceFileClient> = {},
@@ -68,9 +68,9 @@ export function createAudioProvider(
 }
 
 export function createDatabase(
-    overrides: Partial<DbExecutor> = {},
-): DbExecutor {
-    const database: DbExecutor = {
+    overrides: Partial<DatabaseExecutor> = {},
+): DatabaseExecutor {
+    const database: DatabaseExecutor = {
         async ensureTable() {
             throw new Error("unexpected_schema_creation");
         },

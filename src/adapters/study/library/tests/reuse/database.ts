@@ -1,14 +1,17 @@
-import type { DbExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
-    StructuredDbWhereClause,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
+    StructuredDatabaseWhereClause,
 } from "../../../../../gateways/db/reuse/db-command.js";
-import type { StructuredDbTableDef } from "../../../../../gateways/db/reuse/db-table.js";
+import type { StructuredDatabaseTableDefinition } from "../../../../../gateways/db/reuse/db-table.js";
 
 type Row = Record<string, unknown>;
 
-function matches(row: Row, clauses: StructuredDbWhereClause[] = []): boolean {
+function matches(
+    row: Row,
+    clauses: StructuredDatabaseWhereClause[] = [],
+): boolean {
     return clauses.every(({ column, operator = "=", value }) => {
         switch (operator) {
             case "=":
@@ -27,18 +30,20 @@ function matches(row: Row, clauses: StructuredDbWhereClause[] = []): boolean {
     });
 }
 
-export class MemoryDatabase implements DbExecutor {
+export class MemoryDatabase implements DatabaseExecutor {
     private tables = new Map<string, Row[]>();
-    private schemas = new Map<string, StructuredDbTableDef>();
+    private schemas = new Map<string, StructuredDatabaseTableDefinition>();
 
-    async ensureTable(definition: StructuredDbTableDef): Promise<void> {
+    async ensureTable(
+        definition: StructuredDatabaseTableDefinition,
+    ): Promise<void> {
         this.schemas.set(definition.name, definition);
         if (!this.tables.has(definition.name))
             this.tables.set(definition.name, []);
     }
 
     async transaction<T>(
-        operation: (database: DbExecutor) => Promise<T>,
+        operation: (database: DatabaseExecutor) => Promise<T>,
     ): Promise<T> {
         const before = structuredClone(this.tables);
         try {
@@ -50,8 +55,8 @@ export class MemoryDatabase implements DbExecutor {
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows = this.tables.get(command.table);
         const schema = this.schemas.get(command.table);
         if (!rows || !schema)
