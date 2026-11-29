@@ -12,7 +12,7 @@ Dragging a widget below the current grid expands the content, overlay and shaded
 
 ## Accurate Previews and Room for Controls
 
-Drag previews and resize handles now use the same gap-aware dimensions as rendered cards, including half-grid placements. Editor measurements account for content padding and scrollbar space. The Elements panel uses available width so its action labels remain readable on desktop, tablet and mobile screens. Panel positioning measures width after applying the height limit, including any internal scrollbar. Yellow previews show the legal upward snap destination before release. Dropping applies that destination immediately while editing remains open, and snapping never crosses another occupied card.
+Drag previews and resize handles now use the same gap-aware dimensions as rendered cards, including half-grid placements. Editor measurements account for content padding and scrollbar space. The Elements panel uses available width so its action labels remain readable on desktop, tablet and mobile screens. Panel positioning measures width after applying the height limit, including any internal scrollbar. Yellow previews show the legal upward snap destination before release. Dropping applies that destination immediately while editing remains open, and snapping never crosses another occupied card. Fill elements keep their valid remainder width when sharing a saved row, including through editing, saving, reloading and repacking another card. Fill cards also support keyboard width changes within size, grid and collision limits. Only full-width declarations require a whole row.
 
 ## Stable Touch Layout Editing
 

@@ -124,3 +124,30 @@ test("keyboard leap-frogging revalidates the complete snapped destination", (con
     assert.deepEqual(fixture.state.layout, before);
     assert.equal(fixture.renders(), 0);
 });
+
+for (const maximum of ["fill", ["fill", 6]]) {
+    test(`keyboard resize permits remainder widths for ${JSON.stringify(maximum)} and respects limits and collisions`, (context) => {
+        const fixture = setup(context, maximum);
+        fixture.press("ArrowRight", { shiftKey: true });
+        assert.equal(fixture.placement.w, 3);
+        fixture.press("ArrowLeft", { shiftKey: true });
+        assert.equal(fixture.placement.w, 2);
+        fixture.press("ArrowLeft", { shiftKey: true });
+        assert.equal(fixture.placement.w, 2, "Declared minimum is retained");
+        fixture.placement.col = 4;
+        fixture.press("ArrowRight", { shiftKey: true });
+        assert.equal(
+            fixture.placement.w,
+            2,
+            "Available grid width bounds expansion",
+        );
+        fixture.placement.col = 0;
+        fixture.setAllowed(false);
+        fixture.press("ArrowRight", { shiftKey: true });
+        assert.equal(
+            fixture.placement.w,
+            2,
+            "Collision rejection preserves the width",
+        );
+    });
+}

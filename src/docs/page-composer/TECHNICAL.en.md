@@ -83,6 +83,8 @@ Main and nested editors share eight-direction resizing through `resize-model.js`
 
 Editable grid rows have a 90 px base height; columns share the available content width, with 8 px gaps between tracks. `gridSize.max: 'full'` spans the element across all available columns. `gridSize.max: 'half'` spans the element across half the available columns. Mixed forms like `['half', n]` (half-width, numeric max height) are also supported.
 
+`gridSize.max: 'fill'` (or `['fill', height]`) uses the remaining row width when initially placed; it does not require a full-width row. Width validation and repacking use the declared minimum and available grid width. A valid saved remainder width survives viewing, editing, Done and reloading. Shift plus Left/Right resizes fill elements within the same minimum, grid and collision bounds as pointer resizing. `max: 'full'` still requires every column.
+
 Array declarations support `['full', 'fill']` for full width and filling the available height, or `['full', n]` for full width with a numeric height limit. Both main and nested composers honor these dimensions on narrow and wide grids. During edge scrolling, provisional row minimums are applied before grid height is written; the grid and preview grow together without an intermediate smaller extent. After growth, nested drag previews remeasure their container because an ancestor may have lost its previous scroll offset.
 
 In edit mode, hover effects, overflow scrolling, and animations inside each element are suppressed so the cell interior can be dragged without activating embedded controls. Resize handles and removal controls retain their own interactions. A coloured axis line highlights a valid exchange before the pointer is released.

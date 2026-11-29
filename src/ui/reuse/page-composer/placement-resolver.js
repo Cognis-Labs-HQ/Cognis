@@ -102,7 +102,7 @@ export function createPlacementResolver({
         }
         const gridSize = getGridSize(element);
         const minWidth = Math.min(maxColumns, Math.max(1, gridSize.min[0]));
-        if (gridSize.fullWidth || gridSize.fillWidth) {
+        if (gridSize.fullWidth) {
             return { min: maxColumns, max: maxColumns };
         }
         if (gridSize.halfWidth) {

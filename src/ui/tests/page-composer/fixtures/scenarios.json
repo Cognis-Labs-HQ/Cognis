@@ -403,5 +403,43 @@
                 "max": [1, 1]
             }
         }
+    ],
+    "remainder-width": [
+        {
+            "id": "first",
+            "template": "form-content",
+            "gridSize": {
+                "min": [1, 2],
+                "default": [2, 3]
+            }
+        },
+        {
+            "id": "fill",
+            "template": "form-content",
+            "gridSize": {
+                "min": [1, 2],
+                "default": [2, 3],
+                "max": ["fill", 6]
+            }
+        }
+    ],
+    "scroll-obstacle": [
+        {
+            "id": "form",
+            "template": "form-content",
+            "gridSize": {
+                "default": [4, 4],
+                "min": [2, 2]
+            }
+        },
+        {
+            "id": "content",
+            "template": "form-content",
+            "gridSize": {
+                "default": [4, 2],
+                "min": [2, 2],
+                "max": "full"
+            }
+        }
     ]
 }

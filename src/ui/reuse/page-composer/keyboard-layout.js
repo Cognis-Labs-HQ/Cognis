@@ -50,12 +50,7 @@ export function bindLayoutKeyboard({
                 gridSize,
                 state.gridColumns - next.col,
             );
-            if (
-                horizontal &&
-                !gridSize.fullWidth &&
-                !gridSize.fillWidth &&
-                !gridSize.halfWidth
-            ) {
+            if (horizontal && !gridSize.fullWidth && !gridSize.halfWidth) {
                 next.w = Math.max(
                     bounds.min,
                     Math.min(bounds.max, next.w + horizontal),

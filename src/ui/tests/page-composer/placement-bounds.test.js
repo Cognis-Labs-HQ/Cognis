@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createPlacementResolver } from "../../reuse/page-composer/placement-resolver.js";
 import { resolveElementGridSize } from "../../reuse/page-composer/grid-sizing.js";
 import {
@@ -7,12 +8,22 @@ import {
     checkPlacement,
 } from "../../reuse/page-composer/grid-math.js";
 
-function resolvePlacements({ layout, elements, columns, width, nested }) {
+function resolvePlacements({
+    layout,
+    elements,
+    columns,
+    width,
+    nested,
+    editing,
+    layoutProfiles,
+}) {
     const container = { getBoundingClientRect: () => ({ width }) };
     const state = {
         layout,
         elements,
         gridColumns: columns,
+        editing,
+        layoutProfiles,
         contentGrid: container,
         container,
     };
@@ -85,11 +96,12 @@ for (const nested of [false, true]) {
 }
 
 for (const nested of [false, true]) {
-    for (const [label, sizing, width] of [
+    for (const [label, sizing, width, column = 0] of [
         ["minimum", { min: [3, 2] }, 3],
         ["full", { min: [2, 2], max: "full" }, 8],
         ["half", { min: [2, 2], max: "half" }, 4],
-        ["fill", { min: [2, 2], max: "fill" }, 8],
+        ["fill", { min: [2, 2], max: "fill" }, 2, 6],
+        ["fill minimum", { min: [3, 2], max: "fill" }, 3],
     ]) {
         test(`${nested ? "nested" : "main"} normalization keeps a right-edge ${label} card within its grid`, () => {
             const layout = {
@@ -106,8 +118,8 @@ for (const nested of [false, true]) {
             });
             assert.deepEqual(
                 placements,
-                [{ id: "panel", col: 0, row: 0, w: width, h: 2 }],
-                "A widened card is repacked without an implicit grid column",
+                [{ id: "panel", col: column, row: 0, w: width, h: 2 }],
+                "Cards obey their width contract without an implicit grid column",
             );
             assert.deepEqual(
                 layout,
@@ -115,5 +127,61 @@ for (const nested of [false, true]) {
                 "Viewing retains the stored layout",
             );
         });
+    }
+}
+
+const fillFixtures = JSON.parse(
+    readFileSync(
+        new URL("./fixtures/fill-widths.json", import.meta.url),
+        "utf8",
+    ),
+);
+for (const nested of [false, true]) {
+    for (const editing of [false, true]) {
+        for (const maximum of fillFixtures.maximums) {
+            for (const fixture of fillFixtures.cases) {
+                test(`${nested ? "nested" : "main"} ${editing ? "editing" : "saved view"}: ${fixture.label} (${JSON.stringify(maximum)})`, () => {
+                    const layout = {
+                        placements: fixture.placements,
+                        hidden: [],
+                    };
+                    const original = structuredClone(layout);
+                    const placements = resolvePlacements({
+                        ...fixture,
+                        elements: fixture.elements.map((element) =>
+                            element.id === "fill"
+                                ? {
+                                      ...element,
+                                      gridSize: {
+                                          ...element.gridSize,
+                                          max: maximum,
+                                      },
+                                  }
+                                : element,
+                        ),
+                        layout,
+                        width: fixture.columns * 90,
+                        nested,
+                        editing,
+                        layoutProfiles: editing
+                            ? undefined
+                            : {
+                                  layoutsByGrid: {
+                                      [`cols-${fixture.columns}`]: layout,
+                                  },
+                              },
+                    });
+                    assert.deepEqual(
+                        placements,
+                        fixture.expected ?? fixture.placements,
+                    );
+                    assert.deepEqual(
+                        layout,
+                        original,
+                        "Resolution leaves saved preferences untouched",
+                    );
+                });
+            }
+        }
     }
 }

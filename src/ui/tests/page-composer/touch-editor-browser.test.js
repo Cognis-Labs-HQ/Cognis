@@ -26,6 +26,8 @@ for (const mode of ["grid", "nested"]) {
                     mode,
                     viewport,
                     touch,
+                    {},
+                    "&scenario=scroll-obstacle",
                 );
                 const minimized = await browser.evaluate(
                     `document.querySelector('.composer-panel').getBoundingClientRect().height`,
@@ -158,7 +160,14 @@ for (const mode of ["grid", "nested"]) {
         `${mode} touch drag can move a widget past another and save the arrangement`,
         { skip, timeout: 60000 },
         async (context) => {
-            const browser = await startEditorFixture(context, mode, [390, 844]);
+            const browser = await startEditorFixture(
+                context,
+                mode,
+                [390, 844],
+                true,
+                {},
+                "&scenario=scroll-obstacle",
+            );
             const bounds = await editorBounds(browser);
             const point = {
                 x: bounds.cell.left + Math.min(84, bounds.cell.width * 0.35),
