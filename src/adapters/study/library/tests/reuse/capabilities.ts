@@ -26,6 +26,29 @@ export function createFiles(
     return files;
 }
 
+type MemoryFileOptions = Partial<NamespaceFileClient> & {
+    objects?: Map<string, Uint8Array>;
+    beforePut?: (...args: Parameters<NamespaceFileClient["put"]>) => void;
+};
+
+export function createMemoryFiles({
+    objects = new Map<string, Uint8Array>(),
+    beforePut,
+    ...overrides
+}: MemoryFileOptions = {}): NamespaceFileClient {
+    return createFiles({
+        async get(_actor, key) {
+            return objects.get(key) ?? null;
+        },
+        async put(actor, key, data, options) {
+            beforePut?.(actor, key, data, options);
+            objects.set(key, data);
+            return { key, size: data.byteLength, lastModified: new Date(0) };
+        },
+        ...overrides,
+    });
+}
+
 export function createAudioProvider(
     overrides: Pick<
         StudyAudioCapability,

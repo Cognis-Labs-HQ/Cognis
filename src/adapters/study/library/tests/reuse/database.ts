@@ -142,12 +142,17 @@ export class MemoryDatabase implements DbExecutor {
             });
         }
         for (const order of [...(command.orderBy ?? [])].reverse()) {
-            selected = selected.toSorted(
-                (left, right) =>
-                    String(left[order.column]).localeCompare(
-                        String(right[order.column]),
-                    ) * (order.direction === "DESC" ? -1 : 1),
-            );
+            const direction = order.direction === "DESC" ? -1 : 1;
+            selected = selected.toSorted((left, right) => {
+                const leftValue = left[order.column];
+                const rightValue = right[order.column];
+                const comparison =
+                    typeof leftValue === "number" &&
+                    typeof rightValue === "number"
+                        ? leftValue - rightValue
+                        : String(leftValue).localeCompare(String(rightValue));
+                return comparison * direction;
+            });
         }
         if (command.count) return { rows: [{ cnt: selected.length }] };
         if (command.limit !== undefined)
