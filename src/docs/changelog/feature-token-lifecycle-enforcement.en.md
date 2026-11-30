@@ -20,7 +20,7 @@ The policy flow requires a single-use operation and execution state held by its 
 
 ## Commits
 
-- [71b28b234ca0757f84755cae49d09f942f0f73ef](https://github.com/Cognis-Labs-HQ/Cognis/commit/71b28b234ca0757f84755cae49d09f942f0f73ef)
-- [b24c90ba0c3e8a4683bbfcc5179896fda57281c8](https://github.com/Cognis-Labs-HQ/Cognis/commit/b24c90ba0c3e8a4683bbfcc5179896fda57281c8)
-- [af370270d698d3f55b6939f0727a0ccfb3fa02af](https://github.com/Cognis-Labs-HQ/Cognis/commit/af370270d698d3f55b6939f0727a0ccfb3fa02af)
-- [f11e76367a3396faba5abbd2fd1732fa972743a1](https://github.com/Cognis-Labs-HQ/Cognis/commit/f11e76367a3396faba5abbd2fd1732fa972743a1)
+- [71b28b2](https://github.com/Cognis-Labs-HQ/Cognis/commit/71b28b234ca0757f84755cae49d09f942f0f73ef)
+- [b24c90b](https://github.com/Cognis-Labs-HQ/Cognis/commit/b24c90ba0c3e8a4683bbfcc5179896fda57281c8)
+- [af37027](https://github.com/Cognis-Labs-HQ/Cognis/commit/af370270d698d3f55b6939f0727a0ccfb3fa02af)
+- [f11e763](https://github.com/Cognis-Labs-HQ/Cognis/commit/f11e76367a3396faba5abbd2fd1732fa972743a1)

@@ -14,7 +14,7 @@ import {
 import { InMemoryTfaStore, TfaCodeService } from "../../reuse/tfa-code.js";
 import { createEmailVerification } from "../bootstrap/email-verification.js";
 import { registerEmailOnboarding } from "../bootstrap/onboarding.js";
-import { DbNotificationStore } from "../notification-store.js";
+import { DatabaseNotificationStore } from "../notification-store.js";
 import { NotificationTestDatabase } from "./reuse/database.js";
 import { bootstrap } from "../bootstrap.js";
 
@@ -43,7 +43,7 @@ async function fixture() {
     capabilities.contribute("system:ctx", system);
     const database = new NotificationTestDatabase();
     capabilities.contribute("db:executor", database);
-    const store = new DbNotificationStore(database);
+    const store = new DatabaseNotificationStore(database);
     await store.ensureSchema();
     const sent: Array<{
         recipientEmail: string;
