@@ -1,6 +1,7 @@
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 
 for (const [code, key] of [
