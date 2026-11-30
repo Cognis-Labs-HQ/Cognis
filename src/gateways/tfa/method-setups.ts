@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { BootstrapLog } from "../shared.js";
-import type { DbTfaStore } from "./reuse/tfa-store.js";
+import type { DatabaseTfaStore } from "./reuse/tfa-store.js";
 import type {
     TfaChallengeLifetime,
     TfaMethodAdapter,
@@ -27,7 +27,7 @@ export class MethodSetups {
     private readonly lifetimes = new ChallengeLifetimes();
 
     constructor(
-        private readonly store: Pick<DbTfaStore, keyof DbTfaStore>,
+        private readonly store: Pick<DatabaseTfaStore, keyof DatabaseTfaStore>,
         private readonly getAdapter: (
             methodId: string,
         ) => TfaMethodAdapter | null,
