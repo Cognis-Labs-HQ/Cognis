@@ -11,7 +11,8 @@ import {
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 
-export type LogLevel = "debug" | "info" | "warn" | "error";
+import { LEVEL_PRIORITY, type LogLevel } from "./ui/reuse/levels.js";
+export type { LogLevel } from "./ui/reuse/levels.js";
 export type ConsoleLogFormat = "pretty" | "json";
 
 export interface LogEntry {
@@ -21,12 +22,6 @@ export interface LogEntry {
     meta?: Record<string, unknown>;
 }
 
-const priorities: Record<LogLevel, number> = {
-    debug: 10,
-    info: 20,
-    warn: 30,
-    error: 40,
-};
 const ROTATED_LOG_SUFFIX_PATTERN =
     /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-z0-9]+(?:\.gz)?$/;
 
@@ -112,10 +107,10 @@ export function formatConsoleLog(
         return baseLine;
     }
 
-    const metaLines = Object.entries(entry.meta).map(
+    const metadataLines = Object.entries(entry.meta).map(
         ([key, value]) => `  ${key}: ${formatPrettyValue(value)}`,
     );
-    return `${baseLine}\n${metaLines.join("\n")}`;
+    return `${baseLine}\n${metadataLines.join("\n")}`;
 }
 
 export function writeConsoleLog(
@@ -187,10 +182,10 @@ export class Logger {
     ): Promise<void> {
         const entry = createLogEntry(level, message, meta);
         const line = `${serializeLogEntry(entry)}\n`;
-        if (priorities[level] >= priorities[this.consoleLevel]) {
+        if (LEVEL_PRIORITY[level] >= LEVEL_PRIORITY[this.consoleLevel]) {
             writeConsoleLog(level, message, meta, this.consoleFormat);
         }
-        if (priorities[level] < priorities[this.fileLevel]) {
+        if (LEVEL_PRIORITY[level] < LEVEL_PRIORITY[this.fileLevel]) {
             return;
         }
         const appendLogEntry = async () => {
@@ -257,9 +252,9 @@ export class Logger {
         if (this.rotationOptions.maxFiles < 0) {
             return;
         }
-        const dirPath = path.dirname(this.filePath);
+        const directoryPath = path.dirname(this.filePath);
         const baseName = path.basename(this.filePath);
-        const entries = await readdir(dirPath);
+        const entries = await readdir(directoryPath);
         const rotatedCandidates = entries
             .filter(
                 (entry) =>
@@ -268,14 +263,16 @@ export class Logger {
                         entry.slice(baseName.length + 1),
                     ),
             )
-            .map((entry) => path.join(dirPath, entry));
+            .map((entry) => path.join(directoryPath, entry));
         const resolved = await Promise.all(
             rotatedCandidates.map(async (file) => ({
                 file,
                 mtimeMs: (await stat(file)).mtimeMs,
             })),
         );
-        resolved.sort((a, b) => b.mtimeMs - a.mtimeMs);
+        resolved.sort(
+            (leftEntry, rightEntry) => rightEntry.mtimeMs - leftEntry.mtimeMs,
+        );
         const removable = resolved.slice(this.rotationOptions.maxFiles);
         await Promise.all(removable.map(({ file }) => unlink(file)));
     }

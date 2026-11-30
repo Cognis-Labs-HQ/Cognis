@@ -1,8 +1,10 @@
 import { CapabilityStore } from "@cognis/core";
-import type { DbExecutor } from "../../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
 import { createAccountStore } from "./accounts.js";
 
-export function createCapabilities(executor: DbExecutor): CapabilityStore {
+export function createCapabilities(
+    executor: DatabaseExecutor,
+): CapabilityStore {
     const capabilities = new CapabilityStore();
     capabilities.contribute("db:executor", executor);
     capabilities.contribute("db:type", "memory");
@@ -20,8 +22,8 @@ export function createCapabilities(executor: DbExecutor): CapabilityStore {
     return capabilities;
 }
 
-export function createEmptyExecutor(): DbExecutor {
-    const executor: DbExecutor = {
+export function createEmptyExecutor(): DatabaseExecutor {
+    const executor: DatabaseExecutor = {
         executeCommand: async () => ({ rows: [], rowCount: 0 }),
         ensureTable: async () => {},
         transaction: async (callback) => callback(executor),
