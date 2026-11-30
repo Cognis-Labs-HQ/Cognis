@@ -1,4 +1,4 @@
-import { createFiles } from "../reuse/capabilities.js";
+import { createMemoryFiles } from "../reuse/capabilities.js";
 import { createSchema } from "../reuse/fixtures.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -52,19 +52,7 @@ test("audio uploads enforce the 5 MiB boundary and verified media signatures", a
 
 test("owned uploads execute authorization before persistence and reject foreign attachments", async () => {
     const objects = new Map<string, Uint8Array>();
-    const cache = new LibraryAudioCache(
-        createFiles({
-            get: async (_actor, key) => objects.get(key) ?? null,
-            put: async (_actor, key, data) => {
-                objects.set(key, data);
-                return {
-                    key,
-                    size: data.byteLength,
-                    lastModified: new Date(0),
-                };
-            },
-        }),
-    );
+    const cache = new LibraryAudioCache(createMemoryFiles({ objects }));
     let authorized = false;
     const upload = await storeUploadedAudio(actor, "audio/wav", recording(), {
         cache,
