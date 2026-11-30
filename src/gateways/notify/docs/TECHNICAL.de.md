@@ -27,8 +27,6 @@ Komponenten verwenden ctx-Fähigkeiten statt der Gateway-Implementierung:
 
 Die Verträge werden aus `@cognis/core` exportiert. Der Adapter-Bootstrap erhält ctx-Fähigkeiten und begrenzte Registrierungsfunktionen, keine konkrete Gateway-Instanz. Tests verwenden `testSender(senderId, recipient, config)`.
 
-### Technische Spezifikation
-
 ### E-Mail-Aktionen
 
 Ein optionaler E-Mail-Anbieter stellt `notify:registerEmailPurpose(id, action)`, `notify:sendEmail`, `notify:emailAvailable` und `notify:emailDeliveryPolicy` bereit. Aufrufer liefern eigene Inhalte und registrieren ausschließlich während ihres Bootstraps einen besitzergebundenen Zweck. Der Versand benötigt diesen Zweck, Empfänger und Variablen und erstellt niemals eine Warteschlange. Ohne Anbieter bleiben gespeicherte Adressen lesbar.
