@@ -21,10 +21,16 @@ export async function serveProviders(
     const guest = await routeContext.getCapability<
         (req: IncomingMessage) => Promise<{ sub: string; role: "user" } | null>
     >("share:getGuestClaims")?.(req);
-    const claims = guest ?? routeContext.requireAuth(req, res, "user");
-    if (!claims) return true;
+    const claims = guest ?? routeContext.getAuthClaims(req);
+    if (!claims && req.headers.authorization) {
+        routeContext.requireAuth(req, res, "user");
+        return true;
+    }
     let providers = (uiRegistry?.listCapabilityProviders() ?? []).filter(
-        (provider) => isRoleAllowed(claims.role, provider.access),
+        (provider) =>
+            claims
+                ? isRoleAllowed(claims.role, provider.access)
+                : provider.public === true && !provider.access,
     );
     const management = routeContext
         .getCapability<Ctx>("system:ctx")
@@ -39,7 +45,10 @@ export async function serveProviders(
             providers,
             "capabilities",
         );
-    res.writeHead(200, { "content-type": "application/json" });
+    res.writeHead(200, {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+    });
     res.end(
         JSON.stringify({ data: versionDescriptor(providers, assetVersion) }),
     );
