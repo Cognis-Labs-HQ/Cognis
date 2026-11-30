@@ -1,3 +1,5 @@
+import { bindCapability } from "../../reuse/capabilities.js";
+
 import { createFormBuilder } from "../../reuse/form-builder.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { renderInfoTooltip } from "../../reuse/info-tooltip.js";
@@ -11,6 +13,8 @@ import {
     saveModuleSource,
 } from "./api.js";
 
+const log = bindCapability("ui:log");
+
 let sources = [];
 let sourceFormBuilder = null;
 let settingsFormBuilder = null;
@@ -21,7 +25,7 @@ async function reloadSources(i18n) {
     try {
         sources = await loadModuleSources();
     } catch (error) {
-        console.error("modules_source_list_refresh_failed", {
+        void log("error", "modules_source_list_refresh_failed", {
             component: "ui",
             operation: "reloadSources",
             errorName: error?.name,
@@ -47,7 +51,7 @@ function renderSourceManager(i18n) {
 function renderSourceForm(i18n, source) {
     const configured = source?.credentialConfigured === true;
     const locked = source?.trusted === true;
-    const scanPrivateRepos = source?.scanPrivateRepos === true;
+    const scanPrivateRepositories = source?.scanPrivateRepos === true;
     sourceFormBuilder = createFormBuilder(
         { i18n, escapeHtml, renderInfoTooltip },
         {
@@ -98,7 +102,7 @@ function renderSourceForm(i18n, source) {
                     name: "scanPrivateRepos",
                     labelKey: "ui.app.modules.scan_private_repos",
                     type: "checkbox",
-                    value: String(scanPrivateRepos),
+                    value: String(scanPrivateRepositories),
                     slider: true,
                     infoTooltip: {
                         text: i18n.t("ui.app.modules.scan_private_repos_hint"),
@@ -113,7 +117,7 @@ function renderSourceForm(i18n, source) {
                     placeholder: configured
                         ? i18n.t("ui.app.modules.credential_stored")
                         : "",
-                    required: scanPrivateRepos && !configured,
+                    required: scanPrivateRepositories && !configured,
                     secret: true,
                     attributes: { autocomplete: "new-password" },
                     infoTooltip: {
@@ -321,7 +325,7 @@ export async function openMarketplaceSettings(
                 ];
             } catch (error) {
                 if (signal?.aborted) return false;
-                console.error("modules_source_save_failed", {
+                void log("error", "modules_source_save_failed", {
                     component: "ui",
                     operation: "saveSource",
                     code: error?.code,
