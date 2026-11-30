@@ -12,4 +12,4 @@ Die Zuständigkeit einer Dashboard-Instanz folgt dem Abbruch oder Ersatz der Nav
 
 ## Commits
 
-- [d317c4c675eb9e021a0cbf235052985a56b45eee](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)
+- [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

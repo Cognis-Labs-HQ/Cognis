@@ -1,4 +1,4 @@
-import type { StructuredDbCommand } from "../../../gateways/db/reuse/db-command.js";
+import type { StructuredDatabaseCommand } from "../../../gateways/db/reuse/db-command.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDocumentVersionStoreCapability } from "../../reuse/document-version-store.js";
@@ -41,7 +41,7 @@ test("document version store normalizes driver-native dates", async () => {
     const rows: Array<Record<string, unknown>> = [];
     const database = {
         async ensureTable() {},
-        async executeCommand(command: StructuredDbCommand) {
+        async executeCommand(command: StructuredDatabaseCommand) {
             if (command.option === "INSERT") {
                 rows.push(command.values as Record<string, unknown>);
                 return {};

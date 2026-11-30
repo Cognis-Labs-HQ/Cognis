@@ -12,4 +12,4 @@ Component switches remain native keyboard controls with localized names and visi
 
 ## Commits
 
-- [7af2dab59c4ceaf306748a6ff769148b844b59b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/7af2dab59c4ceaf306748a6ff769148b844b59b5)
+- [7af2dab](https://github.com/Cognis-Labs-HQ/Cognis/commit/7af2dab59c4ceaf306748a6ff769148b844b59b5)
