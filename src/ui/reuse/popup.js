@@ -1,3 +1,4 @@
+import { bindCapability } from "./capabilities.js";
 import { watchComposerPresentation } from "./page-composer/presentation.js";
 /**
  * Reusable popup / modal dialog.
@@ -115,6 +116,8 @@ import { createI18n } from "./i18n.js";
 import { lockPageScroll } from "./page-scroll-lock.js";
 import { createFormDirtyTracker } from "./unsaved-changes.js";
 
+const log = bindCapability("ui:log");
+
 /** @typedef {ReturnType<typeof createPopupContentApi> & {updateBody: (body: string | (() => string)) => HTMLElement | null, setPage: (id: string) => boolean, pageId?: string, markDirty: () => void, requestClose?: () => void}} PopupApi */
 
 let stylesheetReady = null;
@@ -141,7 +144,8 @@ async function getPopupStylesheetCache() {
     try {
         return await globalThis.caches.open(POPUP_STYLESHEET_CACHE);
     } catch (error) {
-        console.error(
+        void log(
+            "error",
             `[popup] Failed to open stylesheet cache "${POPUP_STYLESHEET_CACHE}":`,
             error,
         );
@@ -168,7 +172,8 @@ async function refreshPopupStylesheet() {
             installedStylesheet.textContent = await response.text();
         }
     } catch (error) {
-        console.error(
+        void log(
+            "error",
             `[popup] Failed to refresh stylesheet cache for "${POPUP_STYLESHEET_URL}":`,
             error,
         );
@@ -382,7 +387,7 @@ export async function openPopup({
     onAction,
     closeProtection = false,
     signal,
-    timeoutMs = 0,
+    timeoutMs: timeoutMs = 0,
     timeoutActionId = null,
     closeButtonVariant = "cancel",
     mandatory = false,
@@ -569,14 +574,14 @@ export async function openPopup({
 
         const actionButtons = effectiveActions
             .map((action) => {
-                const btnVariant = action.variant ?? "neutral";
-                const btnClass =
-                    btnVariant === "confirm"
+                const buttonVariant = action.variant ?? "neutral";
+                const buttonClass =
+                    buttonVariant === "confirm"
                         ? "btn-confirm btn-animated popup-action-btn"
-                        : btnVariant === "cancel"
+                        : buttonVariant === "cancel"
                           ? "btn-cancel btn-animated popup-action-btn"
                           : "popup-action-btn popup-action-btn--neutral btn-animated";
-                return `<button class="${btnClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
+                return `<button class="${buttonClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
             })
             .join("");
 
@@ -627,11 +632,11 @@ export async function openPopup({
             const nextPage = popupPages.find((page) => page.id === pageId);
             if (!nextPage) return false;
             currentPage = nextPage;
-            const headingEl = overlay.querySelector(".popup-heading");
-            const bodyEl = overlay.querySelector(".popup-body");
-            const footerEl = overlay.querySelector(".popup-footer");
-            if (headingEl) {
-                headingEl.innerHTML = renderPopupHeading(
+            const headingElement = overlay.querySelector(".popup-heading");
+            const bodyElement = overlay.querySelector(".popup-body");
+            const footerElement = overlay.querySelector(".popup-footer");
+            if (headingElement) {
+                headingElement.innerHTML = renderPopupHeading(
                     currentPage.title ?? title,
                     currentPage.titleDetail ?? titleDetail,
                     currentPage.titleAction ?? titleAction,
@@ -639,11 +644,14 @@ export async function openPopup({
                     currentPage.titleItems ?? titleItems,
                     currentPage.titleDetailItems ?? titleDetailItems,
                 );
-                bindActionButtons(headingEl);
+                bindActionButtons(headingElement);
                 fitPopupTitleRow();
             }
-            if (bodyEl)
-                bodyEl.innerHTML = resolvePageValue(currentPage.body, body);
+            if (bodyElement)
+                bodyElement.innerHTML = resolvePageValue(
+                    currentPage.body,
+                    body,
+                );
             if (closeProtection) {
                 closeProtectionTracker?.destroy();
                 closeProtectionTracker = createFormDirtyTracker(overlay, {
@@ -651,20 +659,20 @@ export async function openPopup({
                 });
             }
             const pageActions = currentPage.actions ?? actions ?? [];
-            if (footerEl) {
-                footerEl.innerHTML = pageActions
+            if (footerElement) {
+                footerElement.innerHTML = pageActions
                     .map((action) => {
-                        const btnVariant = action.variant ?? "neutral";
-                        const btnClass =
-                            btnVariant === "confirm"
+                        const buttonVariant = action.variant ?? "neutral";
+                        const buttonClass =
+                            buttonVariant === "confirm"
                                 ? "btn-confirm btn-animated popup-action-btn"
-                                : btnVariant === "cancel"
+                                : buttonVariant === "cancel"
                                   ? "btn-cancel btn-animated popup-action-btn"
                                   : "popup-action-btn popup-action-btn--neutral btn-animated";
-                        return `<button class="${btnClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
+                        return `<button class="${buttonClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
                     })
                     .join("");
-                bindActionButtons(footerEl);
+                bindActionButtons(footerElement);
             }
             onOpen?.(overlay, () => dismiss(null), {
                 setPage: renderPopupPage,
@@ -687,9 +695,9 @@ export async function openPopup({
         }
 
         function bindActionButtons(root) {
-            root.querySelectorAll("[data-popup-action]").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    const actionId = btn.dataset.popupAction;
+            root.querySelectorAll("[data-popup-action]").forEach((button) => {
+                button.addEventListener("click", async () => {
+                    const actionId = button.dataset.popupAction;
                     const resolvedActionId =
                         actionId === "close" ? null : actionId;
                     if (typeof onAction === "function") {
@@ -781,20 +789,21 @@ export async function openPopup({
             if (overlays[overlays.length - 1] !== overlay) return;
             if (event.key === "Escape") {
                 if (mandatory) return;
-                dismiss(null).catch((error) =>
-                    console.error("[popup] dismiss failed:", error),
+                dismiss(null).catch(
+                    (error) =>
+                        void log("error", "[popup] dismiss failed:", error),
                 );
                 return;
             }
             if (event.key === "Enter") {
                 if (document.activeElement instanceof HTMLTextAreaElement)
                     return;
-                const confirmBtn = overlay.querySelector(
+                const confirmButton = overlay.querySelector(
                     '[data-popup-action="confirm"], [data-popup-action="save"], [data-popup-action].btn-confirm',
                 );
-                if (confirmBtn instanceof HTMLButtonElement) {
+                if (confirmButton instanceof HTMLButtonElement) {
                     event.preventDefault();
-                    confirmBtn.click();
+                    confirmButton.click();
                 }
             }
         }
@@ -839,8 +848,13 @@ export async function openPopup({
         }
         if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
             timeoutHandle = setTimeout(() => {
-                dismiss(timeoutActionId).catch((error) =>
-                    console.error("[popup] timeout dismiss failed:", error),
+                dismiss(timeoutActionId).catch(
+                    (error) =>
+                        void log(
+                            "error",
+                            "[popup] timeout dismiss failed:",
+                            error,
+                        ),
                 );
             }, timeoutMs);
 

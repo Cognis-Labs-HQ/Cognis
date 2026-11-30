@@ -10,6 +10,7 @@ const sources = [
     "src/gateways/files/bootstrap.ts",
     "src/gateways/share/bootstrap/index.ts",
     "src/api/main.ts",
+    "src/gateways/logging/bootstrap.ts",
 ].map((path) => readFileSync(resolve(ROOT, path), "utf8"));
 const providerCatalog = sources.join("\n");
 
@@ -76,7 +77,7 @@ test("direct and routed module mounts await active UI providers", () => {
     );
     assert.match(
         router,
-        /await ensureHostUiProviders\(\);[\s\S]*mod = await loadWithSpaImportGuard\(\(\) => route\.load/,
+        /await ensureHostUiProviders\(\);[\s\S]*moduleExports = await loadWithSpaImportGuard\(\(\) => route\.load/,
     );
     assert.match(
         router,
@@ -124,8 +125,14 @@ test("the files client is a standalone provider independent of navbar mount", ()
         filesBootstrap,
         /registerCapabilityProvider\(\{[\s\S]*files:uiClient/,
     );
-    assert.match(filesBootstrap, /registerStaticDir\("files", uiDir\)/);
-    assert.doesNotMatch(filesBootstrap, /registerStaticDir\("gateways\/files"/);
+    assert.match(
+        filesBootstrap,
+        /registerStaticDirectory\("files", uiDirectory\)/,
+    );
+    assert.doesNotMatch(
+        filesBootstrap,
+        /registerStaticDirectory\("gateways\/files"/,
+    );
     assert.doesNotMatch(
         filesBootstrap,
         /registerNavbarPlugin\(\{[\s\S]*files:uiClient/,
