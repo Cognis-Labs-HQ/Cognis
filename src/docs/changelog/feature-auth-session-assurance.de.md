@@ -18,7 +18,9 @@ Core 0.6.4 erfasst Bootstrap-Fehler gefundener Gateways getrennt von ausführbar
 
 Für eine fehlende erforderliche Modulübersetzung und ein nicht verfügbares Sprachpaket gibt es unterschiedliche lokalisierte Fehlermeldungen. Der betroffene Eintrag behält seine Modul-ID und Bedienelemente. Filterbezeichnungen stammen aus erfolgreich lokalisierten Modulen. Beim Aktualisieren des Katalogs wird die Darstellung erneut geladen.
 
-API 0.13.44 stellt beide veröffentlichten Methoden zur Registrierung statischer Modulverzeichnisse im selben Modulkontext bereit.
+## Anmeldung vor Ausgabe der TFA-Abfrage autorisieren
+
+Auth 2.2.15 berücksichtigt eine endgültige Ablehnung nach der TFA-Prüfung und verwirft den ausstehenden Anmeldeversuch oder das Einrichtungstoken. Externe Module registrieren statische Dateien mit `ctx.registerStaticDirectory`.
 
 ## Commits
 

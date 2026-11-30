@@ -14,7 +14,7 @@ This index records shipped component versions and explains tested dependency cei
 
 | Component  | Path       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.44` |
+| API Server | `src/api/` | `0.13.43` |
 
 ## Configuration
 
@@ -80,7 +80,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.5`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.14` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.15` |
 | Share                 | `src/gateways/share/`         | `1.9.17` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.14` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.16` |

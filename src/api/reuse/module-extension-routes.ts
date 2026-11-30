@@ -201,24 +201,6 @@ export function createModuleExtensionRoutes(
             );
         }
 
-        function registerStaticDirectory(
-            urlPrefix: string,
-            absoluteDirectory: string,
-        ) {
-            requireActiveBootstrap();
-            if (!moduleEnabled) return;
-            const normalizedPrefix = String(urlPrefix ?? "")
-                .trim()
-                .replace(/^\/+|\/+$/g, "");
-            const fullPrefix = normalizedPrefix
-                ? `${moduleId}/${normalizedPrefix}`
-                : moduleId;
-            options.uiRegistry?.registerModuleStaticDirectory(
-                fullPrefix,
-                absoluteDirectory,
-            );
-        }
-
         function registerApiRoute(
             method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
             routePath: string,
@@ -595,9 +577,20 @@ export function createModuleExtensionRoutes(
                     isEnabled: () => isModuleEnabled(moduleId),
                 });
             },
-            registerStaticDirectory,
-            // Published external modules call both spellings.
-            registerStaticDir: registerStaticDirectory,
+            registerStaticDirectory(urlPrefix, absoluteDirectory) {
+                requireActiveBootstrap();
+                if (!moduleEnabled) return;
+                const normalizedPrefix = String(urlPrefix ?? "")
+                    .trim()
+                    .replace(/^\/+|\/+$/g, "");
+                const fullPrefix = normalizedPrefix
+                    ? `${moduleId}/${normalizedPrefix}`
+                    : moduleId;
+                options?.uiRegistry?.registerModuleStaticDirectory(
+                    fullPrefix,
+                    absoluteDirectory,
+                );
+            },
             registerAuthTypingMessage(message) {
                 requireActiveBootstrap();
                 if (!moduleEnabled) return;

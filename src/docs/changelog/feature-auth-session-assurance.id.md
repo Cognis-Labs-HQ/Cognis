@@ -18,7 +18,9 @@ Core 0.6.4 mencatat kegagalan bootstrap gateway yang ditemukan secara terpisah d
 
 Terjemahan modul yang hilang dan paket bahasa yang tidak tersedia memiliki pesan kesalahan yang berbeda dalam bahasa pengguna. Entri tetap menampilkan ID dan kontrol modul. Label filter berasal dari modul yang berhasil diterjemahkan. Penyegaran katalog mencoba memuat tampilan kembali.
 
-API 0.13.44 menyediakan kedua metode registrasi direktori statis yang diterbitkan melalui cakupan modul yang sama.
+## Terapkan otorisasi login sebelum mengirim tantangan TFA
+
+Auth 2.2.15 mematuhi penolakan akhir setelah pemeriksaan TFA dan membatalkan upaya login atau token penyiapan yang tertunda. Modul eksternal mendaftarkan aset statis dengan `ctx.registerStaticDirectory`.
 
 ## Commit
 

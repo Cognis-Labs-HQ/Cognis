@@ -105,7 +105,6 @@ export interface ModuleUiRegistrationContext {
         stringsBaseUrl?: string;
     }): void;
     registerStaticDirectory(urlPrefix: string, absoluteDirectory: string): void;
-    registerStaticDir(urlPrefix: string, absoluteDirectory: string): void;
     registerAuthTypingMessage(message: {
         id: string;
         textKey: string;

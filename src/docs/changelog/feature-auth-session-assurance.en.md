@@ -18,7 +18,9 @@ Core 0.6.4 records discovered gateway bootstrap failures separately from executa
 
 A missing required module translation and an unavailable language bundle have distinct localized error messages. The affected listing retains its module ID and controls, while filter labels come from successfully localized modules. Refreshing the catalog retries presentation loading.
 
-API 0.13.44 exposes both published module static-directory registration methods through the same module scope.
+## Enforce login authorization before releasing TFA challenges
+
+Auth 2.2.15 honors a terminal policy denial after TFA assessment and discards the pending login attempt or setup token. External modules register static assets with `ctx.registerStaticDirectory`.
 
 ## Commits
 

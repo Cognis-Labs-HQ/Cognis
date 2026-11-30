@@ -8,7 +8,7 @@ Dieser Index erfasst ausgelieferte Komponentenversionen und erklärt getestete A
 
 | Komponente | Pfad       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.44` |
+| API Server | `src/api/` | `0.13.43` |
 
 ## Konfiguration
 
@@ -74,7 +74,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.5`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.14` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.15` |
 | Share                 | `src/gateways/share/`         | `1.9.17` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.14` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.16` |
