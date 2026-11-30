@@ -259,3 +259,25 @@ test("hyphenated module IDs load period-delimited translation namespaces without
         ),
     );
 });
+
+test("required bundles distinguish unavailable catalogs from missing keys", async () => {
+    installI18nEnvironment((path) =>
+        path.startsWith("/available/")
+            ? xml(path.includes("/en/") ? { title: "English title" } : {})
+            : new Response("", { status: 404 }),
+    );
+    const { extendI18n } = await import(
+        `../../i18n.js?fixture=${crypto.randomUUID()}`
+    );
+    const base = { locale: "de", t: () => "" };
+    const options = { requireAvailableBundle: true };
+    await assert.rejects(extendI18n(base, "/unavailable", options), {
+        code: "translation_bundle_unavailable",
+    });
+    const i18n = await extendI18n(base, "/available", options);
+    assert.equal(i18n.t("title"), "English title");
+    assert.throws(() => i18n.t("absent"), {
+        code: "missing_translation",
+        key: "absent",
+    });
+});
