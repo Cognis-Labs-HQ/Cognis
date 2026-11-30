@@ -1,0 +1,112 @@
+# Technische Referenz
+
+Der Browser-Host besitzt Routing, gemeinsame Darstellung, Lokalisierung und Wiederherstellung öffentlicher Ressourcen.
+
+## Schnittstellen
+
+`uiCtx.capabilities` löst aktive Browseranbieter auf; `bindCapability(id)` wartet mit begrenzten Startaufrufen auf deren Registrierung. `ui:log` sendet Diagnosen an [Logging](/docs/gateways/logging/technical). Seiten erhalten ein AbortSignal und entfernen eigene Registrierungen beim Ende. [Page Composer](/docs/page-composer/technical), [Tutorials](/docs/tutorials/technical) und [Komponentenfenster](/docs/focus-control/technical) definieren ihre öffentlichen UI-Verträge.
+
+## Konfiguration
+
+Sprache, Thema und Schrift kommen aus den Kontoeinstellungen. Gemeinsame Texte verwenden flache `ui.reuse.*`-Schlüssel, Komponentenkataloge ihren Eigentümernamensraum. Die Auflösung versucht die gewählte Sprache und dann Englisch; ein fehlender englischer Schlüssel ist ein Fehler. Oberflächen verwenden Thementokens. [Profile](/docs/adapters/social/profile/technical) speichert Kontoeinstellungen.
+
+## Verhalten
+
+Der SPA-Router lädt deklarierte Seiten und bricht überholte Mounts ab; direkte URLs verwenden dieselben Einstiegspunkte. Shell-Ressourcen sind von Gateway-/Adapterseiten getrennt.
+
+Der Service Worker speichert öffentliche Ressourcen, keine privaten API-Antworten oder authentifizierten Dokumente. Veränderliche Ressourcen können Cache-Daten ausliefern, während eine bedarfsgesteuerte Netzaktualisierung höchstens einmal pro Minute läuft. Inhaltsgehashte Ressourcen verwenden unveränderliche Daten. Worker-Updates warten, bis vorhandene kontrollierte Tabs geschlossen sind. Verbindungswiederherstellung bietet geschütztes Neuladen.
+
+Private Offline-Kopien und vorgemerkte Änderungen gehören zu Konto/Sitzung und Eigentümer. Öffentlicher Code im Cache gewährt keine Datenrechte. Hinweise, Ladeanzeigen und Popups folgen dem Host-Lebenszyklus; Anbieterfehler werden über das Gateway protokolliert.
+
+Toast-Hinweise laden ihr gemeinsames Stylesheet, ohne Erstellung oder Schließen zu verzögern. Gleichzeitige Hinweise teilen sich höchstens zwei Ladeversuche von jeweils fünf Sekunden. Nach einem gescheiterten Zyklus kann ein späterer Hinweis erneut laden. Externe Links bleiben erhalten; nur fehlgeschlagene Links des Toast-Laders werden entfernt. Schließen während des Ladens bleibt endgültig. Ziele und Ablauf der Seitentutorials bleiben unverändert.
+
+### Tastaturnavigation in Dialogen
+
+Jeder Dialog hat eine eigene zugängliche Überschrift, auch verschachtelte Rückfragen zu ungespeicherten Änderungen und mehrseitige Dialoge. Tab und Umschalt+Tab bleiben im aktiven Dialog. Beim Behalten eines Entwurfs kehrt der Fokus zum Editor zurück; beim Schließen des letzten Dialogs zur verfügbaren öffnenden Schaltfläche oder zur Seite, wenn diese fehlt. Leere Dialoge halten den Fokus, bis Bedienelemente verfügbar werden. Ein Abbruch beim Seitenwechsel gibt den Fokus frei, ohne ihn auf die alte Seite zurückzusetzen. Schließanimationen behalten keine Tastatursteuerung. Diese gemeinsamen Bedienelemente gelten auch für Dialoge aus geführten Tutorials.
+
+### Aktionsvertrag für Dialoge
+
+Eingabe und Leertaste aktivieren das fokussierte native Bedienelement. Abbrechen wählt daher keine andere Fußzeilenaktion aus. Bei ungespeicherten Änderungen erhält das sichere Abbrechen zunächst den Fokus; Verwerfen verwendet die Gefahrendarstellung. Gedrückthalten der Eingabetaste wiederholt keine Dialogaktion. Eine laufende Aktion kann nicht erneut gesendet werden; ausdrückliches Schließen und Abbrechen bleiben möglich. Veraltete oder bereits schließende Bedienelemente rufen keine Aktionen mehr auf.
+
+Eine einfache Eingabetaste in einem einzeiligen Text-, Such-, E-Mail-, URL-, Telefon- oder Passwortfeld außerhalb eines nativen Formulars verwendet die erste verfügbare Fußzeilenaktion mit `variant: "confirm"`. Der aktuelle Aktionsdeskriptor legt diese aufbauende Wirkung fest; CSS-Klassen und Aktionskennungen berechtigen nicht zur Standardaktion. Aufrufer müssen destruktive Folgen als `cancel` und sicheres Schließen als `neutral` kennzeichnen. Native Formulare, Schaltflächen, Links, mehrzeilige und bearbeitbare Inhalte, Auswahllisten, zusammengesetzte Bedienelemente, Tastenkombinationen und IME-Eingaben behalten ihr eigenes Verhalten. Deaktivierte, verborgene, inerte und entfernte Bedienelemente sind ausgeschlossen.
+
+Erste und gewechselte Dialogseiten verwenden native `button type="button"`-Elemente mit genau einer gemeinsamen Wirkungsklasse. Neutrale Aktionen einschließlich Fertig behalten ihre dialogspezifische Darstellung und nutzen gemeinsame Umbruch- und Berührungsflächenregeln. Seiten können Fußzeilen hinzufügen oder entfernen; ersetzte Inhaltsaktionen verwenden denselben Callback-Lebenszyklus. Tutorial-Ziele, Beschriftungen, Abschlusskennungen und Wiederholungen bleiben unverändert; Weiter und Zurück behalten ihre eigenen Tastaturaktionen. Der gemeinsame Host-Dialog besitzt keine eigenständige Komponentenversion und kein eigenes Manifest.
+
+Registrierte Abschlussaktionen im Inhalt dürfen absichtlich verborgen sein und programmatisch ausgelöst werden, etwa bei der E-Mail-Verifizierung. Sie werden nie zu Tastatur-Standardaktionen und beachten weiterhin Aktivierung, Inert-Zustand, laufende Aktionen und Dialoglebensdauer.
+
+Form-Builder-Dialoge mit `includeSubmitButton: false` deklarieren `data-form-submit="external"`. Ihre Felder dürfen die aufbauende Fußzeilenaktion nutzen; deren Callback bleibt für die Prüfung zuständig. Eine diesem Formular zugeordnete native Sende-Schaltfläche oder Bildeingabe hat Vorrang, auch außerhalb des Formularelements.
+
+### Fokus für Tutorial-Schritte
+
+Die ergänzende Fähigkeit `ui:popupFocus` koordiniert Dialoge über `register(overlay, handlers)`, `delegate(overlay, { signal, surfaces, contains, focus, onRevoke })` und `restore(overlay, preferred)`. Die Registrierung gehört zum Dialogrenderer. Ein Tutorial delegiert nur den aktiven Dialog, den sein aktueller Schritt ausdrücklich akzeptiert. Es liefert zulässige Ziele und Bedienelemente, verbundene Oberflächen desselben Dokuments sowie eine Fokusfunktion. Das erforderliche Abbruchsignal, das Entfernen einer Oberfläche oder das Schließen des Dialogs beendet die Delegation. Ein neuerer Dialog behält den exklusiven Fokus, auch vor seiner Einblendanimation. Beim Beenden oder Wiederholen eines Tutorials gilt wieder die normale Tastatursteuerung, ohne eine verworfene Seite erneut zu öffnen. Die Optionen von `openPopup` bleiben unverändert.
+
+Die erforderliche Funktion `onRevoke` entfernt delegierte Ereignisbehandler synchron, bevor der Fokus zurückgegeben wird.
+
+Delegierte Funktionen arbeiten synchron; `contains` muss einen booleschen Wert zurückgeben. Ausnahmen, ungültige Rückgabewerte, asynchrone Ergebnisse oder rekursive Fokusversuche beenden die Delegation, protokollieren sichere Diagnosemetadaten und stellen die normale Fokussteuerung wieder her. Fehler in Funktionen oder Protokollierung dürfen das Schließen eines Dialogs nicht unterbrechen oder dessen Ergebnis offenlassen.
+
+### Sprachlisten bedienen
+
+Ziehen Sie eine Sprachzeile oder auf einem Touchscreen ihren Griff an die gewünschte Position in der bevorzugten Liste. Die Mitte der Zielzeile entscheidet über das Einfügen davor oder danach; der übrige Tabellenbereich fügt am Ende ein. Englisch bleibt als bevorzugte Ausweichsprache erhalten. Änderungen bleiben bis zum Speichern ein Entwurf; Verwerfen stellt die gespeicherte Reihenfolge wieder her. Offline lassen sich bevorzugte Sprachen umordnen, aber keine Sprachen hinzufügen oder entfernen.
+
+Natives Ziehen und Touch-/Stiftgriffe in den Einstellungen nutzen gemeinsam `bindListDropzones` in `src/ui/app/settings/dropzones.js`. Die Einstellungssteuerung bestimmt Selektoren, Zulässigkeit und die Ablagefunktion; die Hilfsfunktion verwaltet Zielerkennung, Markierungen, Zeigerbindung und Abbruch. `cancel()` beendet die Geste vor einer Neudarstellung; `dispose()` oder das übergebene Signal entfernt die Listener. Abbruch, Verlust der Zeigerbindung, Escape, Seitenwechsel und ungültige Ablagen übernehmen keine Änderungen. Fehler bei der Zulässigkeitsprüfung lösen die Geste vor der Weitergabe auf; nach Abbruch, Freigabe der Steuerung oder Zeilenaustausch wird keine Ablage übernommen. Die Spracheinführung in den Einstellungen behält ihre Ziele für verfügbare und bevorzugte Sprachen und erläutert denselben Ablauf aus Ziehen und Speichern.
+
+### Vorschau des Nachrichtenstils
+
+Unter Darstellung erscheint eine gekennzeichnete, erfundene Unterhaltung unter Nachrichtenstil. Eingehende und ausgehende Beispiele verwenden die Nachrichtendarstellung mit Namen sowie lokalisierten Datums- und Zeitangaben. Ein Stilwechsel zeigt die ungespeicherte Auswahl; Speichern übernimmt sie und Verwerfen stellt das gespeicherte Layout wieder her. Die Anleitung zur Darstellung enthält die Vorschau nur, wenn sie verfügbar ist. Das Beispiel hat keine Links, Profilaktionen, Lesebestätigungen oder echten Gesprächsdaten. Ist Messages nicht verfügbar, bleiben Auswahl und Speichern nutzbar. Erneutes Anzeigen des Abschnitts erhält ausstehende Änderungen; beim Verlassen der Einstellungen wird unfertiges Rendern abgebrochen.
+
+Vorschauen für den Nachrichtenstil benötigen einen bereiten Darstellungsanbieter in Version 2. Ist Profile oder Messages nicht verfügbar, wird nur das Beispiel verborgen; Auswahl und ungespeicherte Einstellung bleiben nutzbar. Nach der Wiederherstellung erscheint die aktuelle Auswahl automatisch. Der optionale Vorschau-Schritt der Einführung folgt demselben sichtbaren Bereich. Passende Settings-Dateien, Messages 2.8.1 und Profile 3.0.19 sind gemeinsam auszuliefern.
+
+### Ergebnisse von Modulaktionen
+
+Aktivieren und Deaktivieren bleiben während der Änderungsanfrage und einer anschließenden Zustandsprüfung beschäftigt. Eine Abfrage zeigt den aktuell beobachteten Zustand, nicht ob genau diese Anfrage übernommen wurde. Das Verlassen der Modulseite bricht eine bereits gesendete Änderung nicht ab. Die alte Seite darf weder verspätete Meldungen anzeigen noch eine neue Ansicht verändern. Ein Kontowechsel entwertet wartende Aktionen und späte Ergebnisse. Geht eine Antwort verloren, erfolgt genau eine neue Zustandsabfrage mit fünf Sekunden Zeitlimit, keine automatische Wiederholung der Änderung. Bei unklarem Ergebnis ersetzt Zustand prüfen die Modulaktionen. Weitere Abfragen und SPA-Besuche lassen die Aktionen gesperrt, solange der entgegengesetzte Zustand vorliegt. Die Aktionen kehren erst zurück, wenn der angeforderte Zustand beobachtet wird. Optionale Einrichtungshinweise und abgebrochene Katalogabfragen machen eine bestätigte Aktivierung nicht zum Fehler. Abgebrochene Pflichtkonfiguration wird einmal zurückgenommen. Geht die Antwort darauf verloren, wird die Rücknahme nur dann als deaktiviert abgeglichen, wenn eine verbindliche Abfrage diesen Zustand zeigt. Andernfalls bleibt das Ergebnis unbekannt.
+
+Die Marktplatz-Tutorials zeigen Zustand prüfen nur bei verfügbarem Bedienelement und überspringen normale Modulaktionen bei unklarem Ergebnis. Bestehende Eigentümer- und Abschlusskennungen sowie die Popup- und Tutorial-Lebensdauer der Konfiguration bleiben erhalten. Die Modulseite gehört zur Host-Oberfläche.
+
+Abgeglichene Lebenszyklusereignisse sind als observed-state gekennzeichnet, bestätigte Antworten als acknowledged-response. Ein beobachteter Zustand beweist nicht, dass genau diese Anfrage übernommen wurde. Die API bietet keinen dauerhaften Vorgangsbeleg. Ungeklärte Zustände bleiben bei SPA-Wechseln erhalten, nicht bei einem vollständigen Neuladen des Browsers. Danach ist nur der aktuelle Serverzustand bekannt; das endgültige Ergebnis der früheren Anfrage bleibt unbestätigt.
+
+Ein Modul kann keine Abhängigkeit erfüllen, solange eine Modulaktion läuft oder ihr Ergebnis ungeklärt ist. Das gilt auch für Deaktivierung und die Rücknahme einer Einrichtung. Wiederholte Aktionen und SPA-Wechsel behalten diese Sperre bei; eingereihte Aktivierungen prüfen die Bereitschaft beim tatsächlichen Start erneut, ohne die Auswahl optionaler Abhängigkeiten zu wiederholen. Beobachtete Aktivierung ist kein Nachweis einer abgeschlossenen Einrichtung. Auch eine abgelehnte Rücknahme lässt die Einrichtung unvollständig. Das Speichern der Einstellungen kann die Einrichtung bestätigen, aber keine ungewisse Änderung klären. Ein verbindlich beobachteter, erwarteter deaktivierter Zustand erlaubt die gewöhnliche ausdrückliche Aktivierung.
+
+Einstellungen, Aktualisierungen und Kanalwechsel nutzen dieselben kontogebundenen Prüfungen für laufende Aktionen und ihre Ergebnisse, einschließlich vorübergehender Aktivierung, Deaktivierung und Rücknahme. Jede Aktivierung und Wiederherstellung prüft die ausgewählten Abhängigkeiten erneut. Eine Wiederherstellung nach Installation ist nur bei eindeutig abgelehnter Einreichung oder bestätigtem abschließendem Auftragsergebnis zulässig. Verlorene Anfrage- oder Statusantworten und fehlende Auftragsbelege bleiben ungeklärt; es erfolgt weder Wiederherstellung noch Wiederholung. Eine Installation mit verlorenem Ergebnis bleibt für die Seitensitzung gesperrt. Zustand prüfen aktualisiert den Katalog, beweist aber keinen Auftragsabschluss. Vollständiges Neuladen verwirft diese lokale Unsicherheit, ohne einen Abschluss zu belegen. Dauerhafte Auftragsbelege und Wiederherstellung nach vollständigem Neuladen werden nicht hinzugefügt.
+
+### Vor dem Senden abbrechen
+
+Der gemeinsame UI-Offline-Client führt das AbortSignal des Aufrufers durch registrierte Anfragestufen, Abfragen der Warteschlange und Wartezeiten bei der Übertragung. Ein Abbruch vor dem Start einer Netzwerkanfrage oder eines dauerhaften Warteschlangeneintrags verhindert diese neue Aktion. Die Ausgangswarteschlange prüft den Abbruch nochmals innerhalb ihrer Speichersperre.
+
+Die ergänzenden Verträge lauten `deliverOrQueue(ctx, owner, id, payload, send, { signal } = {})` und `outbox.submit(owner, id, payload, { signal } = {})`. Bestehende Aufrufer ohne Signal und die dauerhafte Wiederholung behalten ihr Verhalten. Ein späterer Abbruch entfernt niemals einen angenommenen Eintrag und macht keine bereits gesendete Anfrage rückgängig. Eine verlorene Bestätigung kann ein ungewisses Ergebnis hinterlassen und darf nicht zu blindem erneuten Senden führen.
+
+Diese Verträge gehören zu den gemeinsamen UI-Dateien, nicht zu einem Gateway- oder Adapterpaket. Liefern Sie die aktualisierten gemeinsamen Dateien mit Profile 4.0.1 aus. Profil, Nachrichten, Kalender und Notify-E-Mail verwenden den gemeinsamen HTTP-Client; Study-Zeichnungen, Bibliothek, Favoriten und Flashcards nutzen auch die optionale Übertragungshilfe. Aufrufe ohne Signal behalten den bestehenden Vertrag. Das Kalender-Laufzeitverhalten wird nicht gesondert angepasst.
+
+### Vertrag für die Suchauswahl
+
+Wählen Sie einen Treffer mit dem Zeiger oder der Eingabetaste und warten Sie auf den Abschluss. Jeder Dialog erlaubt währenddessen nur einen Auswahl-Callback. Solange die zuständige Suchinstanz aktiv bleibt, bleiben bei einer Ausnahme oder einem abgelehnten Promise Suchtext, Kategorie und Mehrfachauswahl erhalten; ein übersetzter Toast zeigt den Fehler. Prüfen Sie vor einem erneuten Versuch das Ziel: Eine Fehlermeldung beweist nicht, dass die Operation noch nicht ausgelöst wurde. Bei einem nicht mehr verfügbaren Treffer werden Sie zur erneuten Suche aufgefordert.
+
+`openSearchPopup` und `createSearchBar` akzeptieren ein optionales `signal` und übergeben dem Callback als zweites Argument einen Auswahlkontext mit `context.signal`. Synchrone Callbacks und erfolgreiche Rückgaben von `undefined` behalten ihr Verhalten; bei Promises wartet der Dialog vor dem erfolgreichen Schließen auf den Abschluss. Ausschließlich `false` bedeutet ergänzend einen Abbruch, der die Suche ohne Fehlermeldung offen hält, solange ihre zuständige Instanz aktiv bleibt. Fußzeilenaktionen verwenden native `click`-Aktivierung einschließlich Tastatur- und Browserbedienung; `mousedown` ruft den Auswahl-Callback nicht auf.
+
+Schließen, Escape, Routenwechsel oder Seitenabbau, das Ende der Anbieterlebensdauer und Kontowechsel entwerten ausstehende UI-Ergebnisse. Das Abmelden eines Ergebnisanbieters entwertet dessen Auswahlvorgänge. Ein veralteter Abschluss darf weder einen neuen Dialog schließen noch verspätete Hinweise anzeigen. Ein Abbruch macht jedoch eine bereits ausgelöste Operation nicht rückgängig. Aufrufer müssen ihr Lebensdauersignal übergeben und das Callback-Signal vor dem Auslösen beachten.
+
+Die Auswahl in der Navigationsleiste gibt ein von `navigateTo` vor dem Routenabbau zurückgegebenes `false` weiter. Bei verweigerter Navigation bleibt die Suche ohne Fehler offen. Sobald `route-will-change` oder `pagehide` ausgelöst wird, schließt die Suche aufgrund ihres Lebenszyklus, auch wenn die Zielseite anschließend nicht eingebunden werden kann. Rückmeldungen zum Ergebnis gehören dann zur Zielseite oder zum Router, nicht zum geschlossenen Suchdialog.
+
+Die Arbeitsplatzanleitung erklärt Auswahl, Warten und sichere Wiederholung. Ziele, Abschlusskennungen, Weiter, Zurück und erneute Wiedergabe bleiben erhalten. Die Suche gehört zur gemeinsamen UI und besitzt kein eigenständig versioniertes Paket oder Manifest.
+
+### Formularvalidierung
+
+Als ungültig ausgewertete Felder erhalten `aria-invalid="true"`. Ihr `aria-describedby` verweist auf die vorhandenen übersetzten Kriterien, die aktuell nicht erfüllt sind, sowie auf Beschreibungen des Aufrufers. Nach einer Korrektur entfernt der Formularersteller nur seinen eigenen Ungültigkeitszustand und seine Beschreibungsverweise. Unberührte Steuerelemente und unbestimmte Kriterien (`null`) erhalten vor der Auswertung keinen ungültigen ARIA-Zustand. Bestehende Regeln für Pflichtfelder, optionale Felder und Rückgabewerte gelten weiterhin; native Gültigkeitsprüfungen und die Registerauswahl bleiben von benutzerdefinierten Kriterien getrennt.
+
+Jedes dargestellte Kriterium hat eine eindeutige ID, auch bei mehreren Formularen mit denselben Feldnamen. `detach()` des Controllers und das Abbruchsignal der Anbindung entfernen die eigenen Ereignislistener und ARIA-Zustände; ausdrückliche Validierungsaufrufe bleiben möglich. Seiten und Dialoge müssen die Anbindung mit der Lebensdauer ihres Formulars beenden. Diese Darstellung zeichnet keine Feldwerte auf.
+
+Änderungen des Aufrufers an `aria-invalid`, einschließlich des Entfernens, bleiben über spätere ungültige Prüfungen sowie Korrektur oder Bereinigung hinweg erhalten. Schreibt der Aufrufer denselben Wert `true`, ist dies vom vorhandenen Wert des Formularerstellers nicht unterscheidbar. Beendet ein benutzerdefiniertes Kriterium die Anbindung, liefert die unterbrochene Feld- oder Gesamtformularprüfung weiterhin ihr Ergebnis, aktualisiert nach der Bereinigung aber nicht mehr die Darstellung. Ein ausdrücklicher Validierungsaufruf nach der Bereinigung beginnt eine neue Prüfung, die erneut bereinigt werden kann.
+
+### Tutorial-Abdeckung
+
+Beachten Sie die Anforderungen am Feld, korrigieren Sie unerfüllte Kriterien und wiederholen Sie die Aktion. Die Tutorials zur Registrierungsverwaltung und Sicherheit behalten ihre bisherigen Steuerelemente, Ziele, Abschlusskennungen und Navigation. Die Sicherheitsanleitung erläutert bereits Passwortanforderungen, Bestätigung und Abbruch. Die gemeinsame Validierung fügt keine Tutorial-Aktion und keinen Schritt hinzu. Die gemeinsame UI hat kein separat versioniertes Paket oder Manifest.
+
+## Sicherheit
+
+Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.
+
+## Referenz
+
+- [src/ui/reuse/ui-ctx.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/ui-ctx.js)
+- [src/ui/reuse/app-router.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/app-router.js)
+- [src/ui/reuse/i18n.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/i18n.js)
+- [src/ui/public/sw.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/public/sw.js)

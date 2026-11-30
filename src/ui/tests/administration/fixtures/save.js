@@ -1,3 +1,4 @@
+import { buildScrollTargetId } from "../../../app/administration/render-components.js";
 import { installAuthenticationFlow } from "./flows.js";
 import { createToggleBindings } from "../../../app/administration/reuse/toggle-bindings.js";
 import { createComponentToggleBindings } from "../../../app/administration/toggle-controls.js";
@@ -187,6 +188,11 @@ export async function environment({ createContribution } = {}) {
         globals,
     );
     const overrides = {
+        bindDependencyLinks: loadTestModule(
+            new URL("../../../app/administration/dependency-links.js", import.meta.url),
+            { "./render-components.js": { buildScrollTargetId } },
+            globals,
+        ).bindDependencyLinks,
         createToggleBindings,
         createComponentToggleBindings,
         createSubPageGuard,
@@ -202,8 +208,8 @@ export async function environment({ createContribution } = {}) {
         escapeHtml: String,
         createAdministrationReloaders,
         createAdministrationSave,
-        initSecuritySection: (...args) =>
-            (section = security.initSecuritySection(...args)),
+        initializeSecuritySection: (...args) =>
+            (section = security.initializeSecuritySection(...args)),
         createUnsavedChangesBar: unsaved.createUnsavedChangesBar,
         mountWhenDirect: async () => {},
         loadModules: async () => [],

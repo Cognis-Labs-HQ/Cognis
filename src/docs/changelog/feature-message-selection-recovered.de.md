@@ -26,6 +26,6 @@ Messages 2.7.43 ergänzt exakt festgelegte jsdom-Tests über den exportierten Re
 
 ## Commits
 
-- [824a14447cc7203615fb313d9e6c815f9922f32f](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
-- [6c1d2860cb1025cdc1e86044e25bfc2e2923ff94](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c1d2860cb1025cdc1e86044e25bfc2e2923ff94)
-- [1598e287716926b5be1c51322ba4d867efc062cd](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
+- [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
+- [6c1d286](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c1d2860cb1025cdc1e86044e25bfc2e2923ff94)
+- [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
