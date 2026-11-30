@@ -39,11 +39,8 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     );
     const routeContext =
         ctx.capabilities.get<RouteContext>("auth:routeContext");
-    const {
-        dbExecutor: databaseExecutor,
-        notifStore: notificationStore,
-        notificationPrefStore: notificationPreferenceStore,
-    } = await loadNotificationStores(ctx);
+    const { notificationStore, notificationPreferenceStore } =
+        await loadNotificationStores(ctx);
     await notificationStore.ensureSchema();
     ctx.log?.("info", "Notification store schema ready.", {
         component: "notify-gateway",
@@ -92,10 +89,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         registerStaticDirectory: (prefix, dir) =>
             ctx.uiRegistry?.registerStaticDirectory(prefix, dir),
         requireAuth: (req, res, minimumRole) =>
-            routeContext?.requireAuth(req, res, minimumRole) ?? false,
+            Boolean(routeContext?.requireAuth(req, res, minimumRole)),
         readJson: (req) => readJson(req) as Promise<Record<string, unknown>>,
         log: ctx.log,
-        dbExecutor: databaseExecutor,
     });
     const registerEmailAction =
         ctx.capabilities.get<RegisterNotificationAction>(

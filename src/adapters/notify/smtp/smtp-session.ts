@@ -19,11 +19,14 @@ export class SmtpSession {
     private readonly onClose = () =>
         this.onError(this.failure ?? new Error("smtp_connection_closed"));
     private readonly onTimeout = () =>
-        this.socket.destroy(new Error("smtp_timeout"));
+        this.connectionSocket.destroy(new Error("smtp_timeout"));
     private pending: ((response: SmtpResponse) => void) | null = null;
     private readonly listener: (data: string) => void;
 
-    constructor(private readonly socket: network.Socket | tls.TLSSocket) {
+    constructor(
+        private readonly connectionSocket: network.Socket | tls.TLSSocket,
+    ) {
+        const socket = this.connectionSocket;
         this.listener = (data: string) => {
             this.buffer += data;
             this.processBuffer();
@@ -65,27 +68,27 @@ export class SmtpSession {
     }
 
     cmd(command: string): Promise<SmtpResponse> {
-        this.socket.write(`${command}\r\n`);
+        this.connectionSocket.write(`${command}\r\n`);
         return this.read();
     }
 
     writeRaw(data: string): void {
-        this.socket.write(data);
+        this.connectionSocket.write(data);
     }
 
     detach(): void {
-        this.socket.removeListener("data", this.listener);
-        this.socket.removeListener("error", this.onError);
-        this.socket.removeListener("close", this.onClose);
-        this.socket.removeListener("timeout", this.onTimeout);
+        this.connectionSocket.removeListener("data", this.listener);
+        this.connectionSocket.removeListener("error", this.onError);
+        this.connectionSocket.removeListener("close", this.onClose);
+        this.connectionSocket.removeListener("timeout", this.onTimeout);
     }
 
     get socket(): network.Socket | tls.TLSSocket {
-        return this.socket;
+        return this.connectionSocket;
     }
 
     destroy(): void {
-        this.socket.destroy();
+        this.connectionSocket.destroy();
     }
 }
 
@@ -128,18 +131,16 @@ export async function openSession(
     allowSelfSigned?: boolean,
     signal?: AbortSignal,
 ): Promise<SmtpSession> {
+    const options: tls.ConnectionOptions & { signal?: AbortSignal } = {
+        host,
+        port,
+        servername: network.isIP(host) ? undefined : host,
+        rejectUnauthorized: !allowSelfSigned,
+        signal,
+    };
     const socket =
         secure === "tls"
-            ? await awaitConnection(
-                  tls.connect({
-                      host,
-                      port,
-                      servername: network.isIP(host) ? undefined : host,
-                      rejectUnauthorized: !allowSelfSigned,
-                      signal,
-                  }),
-                  "secureConnect",
-              )
+            ? await awaitConnection(tls.connect(options), "secureConnect")
             : await awaitConnection(
                   network.createConnection({ host, port, signal }),
                   "connect",
@@ -154,15 +155,13 @@ export async function upgradeToTls(
     signal?: AbortSignal,
 ): Promise<SmtpSession> {
     session.detach();
-    const socket = await awaitConnection(
-        tls.connect({
-            socket: session.socket,
-            host,
-            servername: network.isIP(host) ? undefined : host,
-            rejectUnauthorized: !allowSelfSigned,
-            signal,
-        }),
-        "secureConnect",
-    );
+    const options: tls.ConnectionOptions & { signal?: AbortSignal } = {
+        socket: session.socket,
+        host,
+        servername: network.isIP(host) ? undefined : host,
+        rejectUnauthorized: !allowSelfSigned,
+        signal,
+    };
+    const socket = await awaitConnection(tls.connect(options), "secureConnect");
     return new SmtpSession(socket);
 }

@@ -1,4 +1,7 @@
-import path from "node:path";
+import {
+    DatabaseNotificationStore,
+    DatabaseNotificationPreferenceStore,
+} from "../notification-store.js";
 import { readFile } from "node:fs/promises";
 import { type GatewayBootstrapContext } from "../../shared.js";
 import type { ServerResponse } from "node:http";
@@ -25,28 +28,6 @@ export interface NotificationUserEmailStore {
     getPrimaryEmail(accountId: string): Promise<string | null>;
     hasVerifiedEmail(accountId: string): Promise<boolean>;
     isEmailRegistered(email: string): Promise<boolean>;
-}
-
-interface NotificationStoreWithSchema extends NotificationUserEmailStore {
-    ensureSchema(): Promise<void>;
-    getConfig(senderId: string): Promise<Record<string, unknown> | null>;
-    saveConfig(
-        senderId: string,
-        config: Record<string, unknown>,
-    ): Promise<void>;
-    getSenderIds(
-        recipientUsername: string,
-        category: string,
-    ): Promise<string[]>;
-}
-
-interface NotificationPreferenceStoreCtor {
-    new (store: NotificationStoreWithSchema): {
-        getSenderIds(
-            recipientUsername: string,
-            category: string,
-        ): Promise<string[]>;
-    };
 }
 
 export async function serveHtmlPage(
@@ -79,9 +60,8 @@ export async function serveHtmlPage(
 export async function loadNotificationStores(
     ctx: GatewayBootstrapContext,
 ): Promise<{
-    dbExecutor: DatabaseExecutor;
-    notifStore: NotificationStoreWithSchema;
-    notificationPrefStore: {
+    notificationStore: DatabaseNotificationStore;
+    notificationPreferenceStore: {
         getSenderIds(
             recipientUsername: string,
             category: string,
@@ -90,35 +70,9 @@ export async function loadNotificationStores(
 }> {
     const databaseExecutor =
         ctx.capabilities.require<DatabaseExecutor>("db:executor");
-    const notificationStoreModulePath = path.resolve(
-        process.cwd(),
-        "src",
-        "gateways",
-        "notify",
-        "notification-store.ts",
-    );
-    const notificationStoreModule = await import(
-        `${notificationStoreModulePath}?t=${Date.now()}`
-    );
-    const NotificationStoreClass =
-        notificationStoreModule.DatabaseNotificationStore as
-            | (new (
-                  databaseExecutor: DatabaseExecutor,
-              ) => NotificationStoreWithSchema)
-            | undefined;
-    const NotificationPreferenceStoreClass =
-        notificationStoreModule.DatabaseNotificationPreferenceStore as
-            NotificationPreferenceStoreCtor | undefined;
-    if (!NotificationStoreClass || !NotificationPreferenceStoreClass) {
-        throw new Error("notification_store_gateway_exports_missing");
-    }
-    const notificationStore = new NotificationStoreClass(databaseExecutor);
-    const notificationPreferenceStore = new NotificationPreferenceStoreClass(
+    const notificationStore = new DatabaseNotificationStore(databaseExecutor);
+    const notificationPreferenceStore = new DatabaseNotificationPreferenceStore(
         notificationStore,
     );
-    return {
-        dbExecutor: databaseExecutor,
-        notifStore: notificationStore,
-        notificationPrefStore: notificationPreferenceStore,
-    };
+    return { notificationStore, notificationPreferenceStore };
 }

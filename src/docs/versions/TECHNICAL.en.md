@@ -44,8 +44,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 
 | Component             | Path                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.7`  |
-| Internal Notification | `src/adapters/notify/internal/`     | `0.5.41` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.8`  |
+| Internal Notification | `src/adapters/notify/internal/`     | `0.5.42` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.5`  |
@@ -83,7 +83,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.13` |
 | Share                 | `src/gateways/share/`         | `1.9.16` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.13` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.15` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.16` |
 | Social                | `src/gateways/social/`        | `1.4.9`  |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.10` |
 | Registration          | `src/gateways/registration/`  | `1.2.12` |

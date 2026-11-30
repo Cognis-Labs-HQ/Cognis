@@ -7,6 +7,6 @@
     "dependencies": {
         "@cognis/core": "<=0.6.8",
         "@cognis/gateways": "<=0.4.8",
-        "@cognis/adapter-notify-smtp": "<=0.5.7"
+        "@cognis/adapter-notify-smtp": "<=0.5.8"
     }
 }

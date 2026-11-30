@@ -1,3 +1,4 @@
+import type { BootstrapLog } from "@cognis/core";
 /**
  * Database-backed encrypted notification store for the internal adapter.
  *
@@ -37,17 +38,11 @@ interface EncryptedPayload {
 
 const MAX_PER_USER = 50;
 
-type StoreLog = (
-    level: string,
-    message: string,
-    meta?: Record<string, unknown>,
-) => void;
-
 class DatabaseInternalNotificationStore implements IInternalNotificationStore {
     constructor(
         private readonly db: DatabaseExecutor,
         private readonly serverSecret: string,
-        private readonly log?: StoreLog,
+        private readonly log?: BootstrapLog,
     ) {}
 
     async ensureSchema(): Promise<void> {
