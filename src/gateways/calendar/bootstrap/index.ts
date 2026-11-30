@@ -9,9 +9,9 @@ import {
     resolveRouteContext,
     type RouteContext,
 } from "../../../api/reuse/route-context.js";
-import type { DatabaseExecutor } from "../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
-import type { GatewayBootstrapContext } from "../shared.js";
+import type { GatewayBootstrapContext } from "../../shared.js";
 import { DatabaseCalendarStore } from "../store.js";
 import { normalizeCalendarColor } from "../color.js";
 import {

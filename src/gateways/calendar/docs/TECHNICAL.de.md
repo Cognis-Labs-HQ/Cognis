@@ -96,6 +96,10 @@ Die Zeitraumüberschrift geteilter Kalender folgt auch nach responsivem Neuzeich
 
 Ansichtsschaltflächen aktualisieren ihre sichtbare Auswahl und den gedrückten Zustand für jede Datumsdarstellung gemeinsam. Ansichtsschaltflächen halten ihre sichtbaren und gedrückten Auswahlzustände synchron.
 
+### Typisierte Kalendergrenzen
+
+Beim Start verwendet der Kalender die Protokollierungs- und Routenschnittstellen des Hosts. Der Kalenderspeicher reiht Schreibvorgänge in eine Warteschlange ein. Die ICS- und CalDAV-Adapter registrieren ihre HTTP-Routen über den Adapterkontext des Kalender-Gateways.
+
 ## Sicherheit
 
 Kalenderänderungen brauchen Eigentum oder übertragenes Bearbeitungsrecht. Freigaben prüfen Bereich, Ablauf und Schutz; Erinnerungen nutzen die beim Start registrierte Kategorie.

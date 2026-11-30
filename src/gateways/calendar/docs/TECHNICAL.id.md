@@ -96,6 +96,10 @@ Judul periode kalender bersama mengikuti tanggal dan tampilan saat ini saat tata
 
 Tombol tampilan memperbarui pilihan visual dan status ditekan secara bersamaan untuk setiap penyajian tanggal. Tombol tampilan menjaga pilihan visual dan status ditekan tetap selaras.
 
+### Batas Kalender Bertipe
+
+Saat inisialisasi, Kalender menggunakan kontrak pencatatan dan perutean host. Penyimpanan Kalender mengantrekan operasi tulis. Adaptor ICS dan CalDAV mendaftarkan rute HTTP melalui konteks adaptor gateway Kalender.
+
 ## Keamanan
 
 Mutasi kalender memerlukan kepemilikan atau izin edit terdelegasi. Berbagi memeriksa cakupan, kedaluwarsa, dan perlindungan; pengingat memakai kategori notifikasi terdaftar saat bootstrap.
