@@ -9,6 +9,7 @@ Share 1.9.9 declares the token fields returned by issue, update and list capabil
 ## Tests and Security
 
 Synthetic tests exercise persisted token results, denied owner updates and guest profile cleanup. Recipient, password, adapter and expiry checks retain their existing behavior.
+Link Share 1.1.46 corrects the mail icon URL. Offline installation tolerates missing alternate URLs for built-in component templates. Required boot assets still must load.
 
 ## Commits
 
