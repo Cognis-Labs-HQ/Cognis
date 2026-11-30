@@ -61,8 +61,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.44` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.26` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.24` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.53` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.25` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.54` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.45` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
@@ -84,8 +84,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Share                 | `src/gateways/share/`         | `1.9.16` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.13` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.16` |
-| Social                | `src/gateways/social/`        | `1.4.9`  |
-| File Storage (files)  | `src/gateways/files/`         | `2.3.10` |
+| Social                | `src/gateways/social/`        | `1.4.10`  |
+| File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
 | Registration          | `src/gateways/registration/`  | `1.2.12` |
 | Logging               | `src/gateways/logging/`       | `1.5.26` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |

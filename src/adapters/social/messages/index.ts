@@ -19,6 +19,7 @@ import {
     MESSAGING_FLOW_CATALOG,
     registerCanonicalFlow,
 } from "@cognis/core";
+import type { DatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
 import type { Ctx } from "@cognis/core";
 import { createChatroomMembershipCapability } from "./membership.js";
 import { createChatroomDeletionCapability } from "./chatroom-deletion.js";
@@ -105,7 +106,8 @@ export async function bootstrapSocialAdapter(
         );
         return;
     }
-    const databaseExecutor = ctx.capabilities.get("db:executor");
+    const databaseExecutor =
+        ctx.capabilities.get<DatabaseExecutor>("db:executor");
     if (!databaseExecutor) {
         ctx.log?.(
             "warn",

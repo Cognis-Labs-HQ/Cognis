@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { DatabaseProfileStore } from "../../store.js";
-import { DatabaseLocalAccountStore } from "../../../../../adapters/auth/local/store.js";
 import { createSocialRoutes } from "../social.js";
 import { issueAccessToken } from "../../../../../gateways/auth/access-tokens.js";
 import { makeTemporaryDatabase } from "./helpers.js";
@@ -16,12 +15,9 @@ function makeRequest(method: string, token: string | null) {
 }
 
 async function setupUsers(executor: any, ...usernames: string[]) {
-    const accountStore = new DatabaseLocalAccountStore(executor);
-    await accountStore.ensureSchema();
     const profileStore = new DatabaseProfileStore(executor);
     await profileStore.ensureSchema();
     for (const username of usernames) {
-        await accountStore.register(username, "pw");
         await profileStore.createProfile(username, username);
     }
     return profileStore;

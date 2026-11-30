@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseMessagesStore } from "../store.js";
 import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
+import type { StructuredDatabaseInsertCommand } from "../../../../gateways/db/reuse/db-command.js";
 import type { StructuredDatabaseCommand } from "../../../../gateways/db/reuse/db-command.js";
 import type { StructuredDatabaseSelectCommand } from "../../../../gateways/db/reuse/db-command.js";
 import type { StructuredDatabaseUpdateCommand } from "../../../../gateways/db/reuse/db-command.js";
@@ -197,7 +198,7 @@ test("removing a member archives a chat for its sole remaining member", async ()
 
     assert.equal(lifecycle, "archived");
     const archive = commandCalls.find(
-        (command) =>
+        (command): command is StructuredDatabaseUpdateCommand =>
             command.option === "UPDATE" && command.table === "chatroom_members",
     );
     assert.ok(archive && archive.set.archived === 1);
@@ -360,11 +361,11 @@ test("membership changes persist their room event in the same transaction", asyn
     assert.equal(added, true);
     assert.equal(transactionCount, 1);
     const memberInsert = commandCalls.find(
-        (command) =>
+        (command): command is StructuredDatabaseInsertCommand =>
             command.option === "INSERT" && command.table === "chatroom_members",
     );
     const eventInsert = commandCalls.find(
-        (command) =>
+        (command): command is StructuredDatabaseInsertCommand =>
             command.option === "INSERT" && command.table === "chat_messages",
     );
     assert.ok(memberInsert);
@@ -389,7 +390,7 @@ test("createMessageRequest persists room id when provided", async () => {
     });
 
     const insertCommand = commandCalls.find(
-        (command) =>
+        (command): command is StructuredDatabaseInsertCommand =>
             command.option === "INSERT" &&
             command.table === "chat_message_requests",
     );
@@ -438,7 +439,7 @@ test("incrementEmojiUsage inserts a new row when none exists", async () => {
     await store.incrementEmojiUsage("account-1", "👍");
 
     const insertCommand = commandCalls.find(
-        (command) =>
+        (command): command is StructuredDatabaseInsertCommand =>
             command.option === "INSERT" && command.table === "chat_emoji_usage",
     );
     assert.ok(insertCommand);
@@ -494,7 +495,7 @@ test("getTopEmojiUsage queries chat_emoji_usage by account", async () => {
     await store.getTopEmojiUsage("account-1", 5);
 
     const selectCommand = commandCalls.find(
-        (command) =>
+        (command): command is StructuredDatabaseSelectCommand =>
             command.option === "SELECT" && command.table === "chat_emoji_usage",
     );
     assert.ok(selectCommand);
