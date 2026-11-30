@@ -22,7 +22,7 @@ export async function serveProviders(
         (req: IncomingMessage) => Promise<{ sub: string; role: "user" } | null>
     >("share:getGuestClaims")?.(req);
     const claims = guest ?? routeContext.getAuthClaims(req);
-    if (!claims && req.headers.authorization) {
+    if (!claims && req.headers?.authorization) {
         routeContext.requireAuth(req, res, "user");
         return true;
     }

@@ -44,7 +44,7 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
         id: "constructRegistrationUi",
         stages: ["compose-form"],
     });
-    const dbExecutor: DatabaseExecutor = {
+    const databaseExecutor: DatabaseExecutor = {
         executeCommand: async (command: { table?: string }) =>
             command.table === "registration_adapter_configs"
                 ? {
@@ -56,9 +56,9 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
                   }
                 : { rows: [], rowCount: 0 },
         ensureTable: async () => {},
-        transaction: async (callback) => callback(dbExecutor),
+        transaction: async (callback) => callback(databaseExecutor),
     };
-    const map = createCapabilities(dbExecutor);
+    const map = createCapabilities(databaseExecutor);
 
     class AssetRegistry extends UIRegistry {
         override resolveAssetUrl(assetUrl: string): string {
@@ -125,12 +125,12 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
     );
     const registeredTypingMessages = uiRegistry.listAuthTypingMessages();
     assert.equal(registeredTypingMessages.length, 1);
-    const msg = registeredTypingMessages[0];
-    assert.equal(msg.id, "registration-register-today");
-    assert.equal(msg.textKey, "ui.app.login.typing.sample.7");
-    assert.equal(msg.ownerType, "adapter");
-    assert.equal(msg.ownerId, "public");
-    assert.equal(typeof msg.isEnabled, "function");
+    const message = registeredTypingMessages[0];
+    assert.equal(message.id, "registration-register-today");
+    assert.equal(message.textKey, "ui.app.login.typing.sample.7");
+    assert.equal(message.ownerType, "adapter");
+    assert.equal(message.ownerId, "public");
+    assert.equal(typeof message.isEnabled, "function");
     const gateResult = await systemCtx.flow.run("gateAccountCreation", {
         accountId: "sso-user",
         providerId: "external-sso",
@@ -221,7 +221,7 @@ test("registration:public:register capability throws when gateway is disabled", 
 
 test("registration adapter routes announce controls and accept empty config saves", async () => {
     const routeRegistry = new RouteRegistry();
-    const dbExecutor: DatabaseExecutor = {
+    const databaseExecutor: DatabaseExecutor = {
         executeCommand: async ({
             option,
             table,
@@ -243,10 +243,10 @@ test("registration adapter routes announce controls and accept empty config save
         ensureTable: async () => {},
         transaction: async <T>(
             callback: (executor: DatabaseExecutor) => Promise<T>,
-        ) => callback(dbExecutor),
+        ) => callback(databaseExecutor),
     };
 
-    const capabilityStore = createCapabilities(dbExecutor);
+    const capabilityStore = createCapabilities(databaseExecutor);
     capabilityStore.contribute("auth:routeContext", createRouteContext());
     await bootstrap({
         capabilities: capabilityStore,
