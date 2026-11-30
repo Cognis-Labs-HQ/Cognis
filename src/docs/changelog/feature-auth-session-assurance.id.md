@@ -22,6 +22,10 @@ Terjemahan modul yang hilang dan paket bahasa yang tidak tersedia memiliki pesan
 
 Auth 2.2.15 mematuhi penolakan akhir setelah pemeriksaan TFA dan membatalkan upaya login atau token penyiapan yang tertunda. Modul eksternal mendaftarkan aset statis dengan `ctx.registerStaticDirectory`.
 
+## Terapkan kebijakan TFA sebelum membuat tantangan
+
+TFA 1.3.15 memprioritaskan penolakan kebijakan akhir atas tantangan yang tertunda dan hanya membuat upaya login atau token penyiapan setelah semua hook penilaian selesai.
+
 ## Commit
 
 - [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)

@@ -15,12 +15,29 @@ interface SessionCandidate {
     [key: string]: unknown;
 }
 
+interface PendingChallenge {
+    outcome: "tfa_required" | "tfa_setup_required";
+    issue: () => { loginAttemptId: string } | { token: string };
+}
+
+function isPendingChallenge({ outcome }: Record<string, unknown>): boolean {
+    return outcome === "tfa_required" || outcome === "tfa_setup_required";
+}
+
+function isTerminalDenial(result: Record<string, unknown>): boolean {
+    return result.outcome !== "assured" && !isPendingChallenge(result);
+}
+
 export function registerSessionAssessment(
     ctx: GatewayBootstrapContext,
     gateway: CoreTfaGateway,
 ): void {
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const log = ctx.log;
+    const pendingChallenges = new WeakMap<
+        Record<string, unknown>,
+        PendingChallenge
+    >();
     let active = true;
     let revision = 0;
     const dispose = () => {
@@ -65,7 +82,7 @@ export function registerSessionAssessment(
         { id: "tfa:resolveSessionChallenge" },
         async ({ input, data }) => {
             assertActive(data.revision);
-            const candidate = input as SessionCandidate;
+            const candidate = { ...(input as SessionCandidate) };
             const status = data.status as Awaited<
                 ReturnType<CoreTfaGateway["getUserStatus"]>
             >;
@@ -78,38 +95,53 @@ export function registerSessionAssessment(
                     data.result = { outcome: "tfa_unavailable" };
                     return;
                 }
-                const createAttempt = ctx.capabilities.require<
-                    (input: SessionCandidate) => { id: string }
-                >("tfa:createPendingLoginAttempt");
+                pendingChallenges.set(data, {
+                    outcome: "tfa_required",
+                    issue: () => {
+                        const createAttempt = ctx.capabilities.require<
+                            (input: SessionCandidate) => { id: string }
+                        >("tfa:createPendingLoginAttempt");
+                        return { loginAttemptId: createAttempt(candidate).id };
+                    },
+                });
                 data.result = {
                     ...candidate,
                     outcome: "tfa_required",
-                    loginAttemptId: createAttempt(candidate).id,
                     methods,
                 };
                 return;
             }
             if (status.requiresSetup) {
-                const issueToken = ctx.capabilities.require<
-                    (
-                        subject: string,
-                        role: SessionCandidate["role"],
-                        ttlSeconds: number | null,
-                        options: { providerId: string; setupPending: boolean },
-                    ) => string
-                >("auth:issueAccessToken");
+                pendingChallenges.set(data, {
+                    outcome: "tfa_setup_required",
+                    issue: () => {
+                        const issueToken = ctx.capabilities.require<
+                            (
+                                subject: string,
+                                role: SessionCandidate["role"],
+                                ttlSeconds: number | null,
+                                options: {
+                                    providerId: string;
+                                    setupPending: boolean;
+                                },
+                            ) => string
+                        >("auth:issueAccessToken");
+                        return {
+                            token: issueToken(
+                                candidate.accountId,
+                                candidate.role,
+                                candidate.ttlSeconds,
+                                {
+                                    providerId: candidate.providerId,
+                                    setupPending: true,
+                                },
+                            ),
+                        };
+                    },
+                });
                 data.result = {
                     ...candidate,
                     outcome: "tfa_setup_required",
-                    token: issueToken(
-                        candidate.accountId,
-                        candidate.role,
-                        candidate.ttlSeconds,
-                        {
-                            providerId: candidate.providerId,
-                            setupPending: true,
-                        },
-                    ),
                 };
                 return;
             }
@@ -140,12 +172,18 @@ export function registerSessionAssessment(
                         return [];
                     return [entry.result as Record<string, unknown>];
                 });
-            const assessment =
-                current.outcome !== "assured"
-                    ? current
-                    : (returned.findLast(
-                          (gate) => gate.outcome !== "assured",
-                      ) ?? current);
+            if (isTerminalDenial(current)) return current;
+            const denial = returned.findLast(isTerminalDenial);
+            if (denial) return denial;
+
+            const assessment = isPendingChallenge(current)
+                ? current
+                : (returned.findLast(isPendingChallenge) ?? current);
+            // Only the selected challenge can create credentials after policy evaluation.
+            const pending = pendingChallenges.get(result.data);
+            if (pending && pending.outcome === assessment.outcome) {
+                return { ...assessment, ...pending.issue() };
+            }
             return assessment.outcome === "assured"
                 ? {
                       ...assessment,

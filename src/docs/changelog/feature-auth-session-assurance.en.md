@@ -22,6 +22,10 @@ A missing required module translation and an unavailable language bundle have di
 
 Auth 2.2.15 honors a terminal policy denial after TFA assessment and discards the pending login attempt or setup token. External modules register static assets with `ctx.registerStaticDirectory`.
 
+## Apply TFA policy before creating challenges
+
+TFA 1.3.15 gives terminal policy denials precedence over pending challenges and creates login attempts or setup tokens only after the assessment hooks finish.
+
 ## Commits
 
 - [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)
