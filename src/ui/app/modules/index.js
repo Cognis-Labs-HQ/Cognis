@@ -142,6 +142,15 @@ function renderAvailableVersion(module) {
     });
 }
 
+function renderPresentationError(module) {
+    if (!module.presentationError) return "";
+    const key =
+        module.presentationError === "missing_translation"
+            ? "ui.app.modules.presentation_translation_missing"
+            : "ui.app.modules.presentation_unavailable";
+    return `<p>${escapeHtml(i18n.t(key))}</p>`;
+}
+
 function renderCard(module) {
     const presentation = module.localizedPresentation ?? module;
     const avatarUrl = resolveModuleAssetUrl(module.assets?.icon);
@@ -151,8 +160,8 @@ function renderCard(module) {
     return `<article class="module-store-card" data-tutorial-module="${escapeHtml(module.id)}" data-module-uuid="${module.uuid}" tabindex="0">
       ${avatar}
       <div class="module-store-card-copy">
-        <div class="module-store-card-heading"><h3>${escapeHtml(presentation.name)}${renderRestartWarning(module)}</h3>${module.recommended ? `<span class="state-pill pill-active">${escapeHtml(i18n.t("ui.app.modules.recommended"))}</span>` : ""}</div>
-        <p>${escapeHtml(presentation.summary ?? presentation.description ?? "")}</p>
+        <div class="module-store-card-heading"><h3>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}${renderRestartWarning(module)}</h3>${module.recommended ? `<span class="state-pill pill-active">${escapeHtml(i18n.t("ui.app.modules.recommended"))}</span>` : ""}</div>
+        ${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? presentation.description ?? "")}</p>`}
         <span class="module-store-publisher">${escapeHtml(module.publisher ?? "")} · ${escapeHtml(formatVersion(module.installed ? (module.installedVersion ?? module.version) : module.version))}</span>
         ${renderAvailableVersion(module)}
       </div>
@@ -210,8 +219,8 @@ function renderModuleDetails(module) {
         })
         .join("");
     const metadata = [
-        ...(presentation.categories ?? []),
-        ...(presentation.tags ?? []),
+        ...(module.localizedPresentation?.categories ?? []),
+        ...(module.localizedPresentation?.tags ?? []),
     ]
         .filter(Boolean)
         .map((value) => `<span>${escapeHtml(value)}</span>`)
@@ -242,7 +251,7 @@ function renderModuleDetails(module) {
         advanced || settings
             ? `<div class="module-detail-header-actions">${advanced}${settings}</div>`
             : "";
-    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(presentation.name)}</h2>${renderRepositoryLink(module)}<p>${escapeHtml(presentation.summary ?? "")}</p><p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
+    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
 }
 
 function renderDetailActions(module) {
@@ -431,6 +440,16 @@ function refreshMarketplace() {
         left: window.scrollX,
         top: window.scrollY,
     };
+    const modulesWithLabels = modules.filter(
+        (module) => !module.presentationError,
+    );
+    const availableCategories = new Set(
+        modulesWithLabels.flatMap((module) => module.tags ?? []),
+    );
+    for (const category of filters.categories)
+        if (!availableCategories.has(category))
+            filters.categories.delete(category);
+
     composer?.refreshElements(["module-store"]);
     const sidebar = pageRoot?.querySelector("[data-module-sidebar]");
     if (sidebar) {
@@ -439,7 +458,9 @@ function refreshMarketplace() {
                 filterModules(modules, {
                     ...filters,
                     categories: new Set(),
-                }).flatMap((module) => module.tags ?? []),
+                })
+                    .filter((module) => !module.presentationError)
+                    .flatMap((module) => module.tags ?? []),
             ),
         ].sort((left, right) => left.localeCompare(right));
         sidebar.outerHTML = renderSidebar(categories);
