@@ -55,9 +55,9 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
 | SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.6`  |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.31` |
-| PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.30` |
-| MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.35` |
-| SQLite Database       | `src/adapters/db/sqlite/`           | `0.3.30` |
+| PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.31` |
+| MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.36` |
+| SQLite Database       | `src/adapters/db/sqlite/`           | `0.3.31` |
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.44` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.26` |
@@ -79,7 +79,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
-| Database (db)         | `src/gateways/db/`            | `1.4.4`  |
+| Database (db)         | `src/gateways/db/`            | `1.4.5`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.13` |
 | Share                 | `src/gateways/share/`         | `1.9.16` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.13` |

@@ -7,6 +7,7 @@ export type StructuredDatabaseColumnDefault =
 export interface StructuredDatabaseColumnDefinition {
     name: string;
     type: StructuredDatabaseColumnType;
+    renamedFrom?: string;
     notNull?: boolean;
     primaryKey?: boolean;
     unique?: boolean;

@@ -27,7 +27,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { DatabaseExecutor } from "./reuse/db-executor.js";
+import type { RawDatabaseExecutor } from "./reuse/db-executor.js";
 import { sha256Of } from "../../api/reuse/crypto.js";
 
 /** Minimal logging interface required by the database initializer. */
@@ -54,7 +54,7 @@ function splitSqlStatements(sql: string): string[] {
 
 async function ensureMigrationsTable(
     dir: string,
-    executor: DatabaseExecutor,
+    executor: Pick<RawDatabaseExecutor, "execute">,
 ): Promise<void> {
     if (dir === "mariadb") {
         await executor.execute(
@@ -82,7 +82,7 @@ function migrationPlaceholder(dir: string, index: number): string {
 async function isMigrationApplied(
     id: string,
     dir: string,
-    executor: DatabaseExecutor,
+    executor: Pick<RawDatabaseExecutor, "execute">,
 ): Promise<boolean> {
     const placeholder = migrationPlaceholder(dir, 1);
     const result = await executor.execute(
@@ -96,7 +96,7 @@ async function recordMigration(
     id: string,
     checksum: string,
     dir: string,
-    executor: DatabaseExecutor,
+    executor: Pick<RawDatabaseExecutor, "execute">,
 ): Promise<void> {
     const now = new Date().toISOString();
     if (dir === "postgres") {
@@ -119,7 +119,7 @@ async function runInitializationPhase(
     initializationRoot: string,
     dir: string,
     logger: DatabaseInitializationLogger,
-    executor: DatabaseExecutor,
+    executor: Pick<RawDatabaseExecutor, "execute">,
 ): Promise<{ files: string[]; sqlCount: number }> {
     const already = await isMigrationApplied(
         INITIALIZATION_SENTINEL_ID,
@@ -182,7 +182,7 @@ async function runMigratePhase(
     migrateRoot: string,
     dir: string,
     logger: DatabaseInitializationLogger,
-    executor: DatabaseExecutor,
+    executor: Pick<RawDatabaseExecutor, "execute">,
 ): Promise<{ files: string[]; sqlCount: number }> {
     let files: string[];
     try {
@@ -226,7 +226,7 @@ async function runMigratePhase(
 export async function initializeDatabaseSchema(
     databaseType: string,
     logger: DatabaseInitializationLogger,
-    executor: DatabaseExecutor,
+    executor: Pick<RawDatabaseExecutor, "execute">,
     adaptersRoot: string = path.resolve(process.cwd(), "src", "adapters"),
 ) {
     const dir = resolveDatabaseProviderDirectory(databaseType);

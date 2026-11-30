@@ -28,7 +28,6 @@ export interface MariaDbPool {
     query(sql: string, params?: unknown[]): Promise<[unknown, unknown]>;
     getConnection(): Promise<MariaDbClient>;
     end(): Promise<void>;
-    on?(event: "error", handler: (error: Error) => void): void;
 }
 
 export interface MariaDbPoolSettings {
@@ -549,12 +548,6 @@ class MariaDbExecutor implements RawDatabaseExecutor {
                     normalize(column, value),
                 ]),
             );
-        const where = command.where?.map((clause) => ({
-            ...clause,
-            value: Array.isArray(clause.value)
-                ? clause.value.map((value) => normalize(clause.column, value))
-                : normalize(clause.column, clause.value),
-        }));
         if (command.option === "INSERT") {
             return {
                 ...command,
@@ -569,6 +562,12 @@ class MariaDbExecutor implements RawDatabaseExecutor {
                         : command.conflict,
             };
         }
+        const where = command.where?.map((clause) => ({
+            ...clause,
+            value: Array.isArray(clause.value)
+                ? clause.value.map((value) => normalize(clause.column, value))
+                : normalize(clause.column, clause.value),
+        }));
         if (command.option === "UPDATE") {
             return { ...command, set: normalizeRecord(command.set), where };
         }
@@ -695,12 +694,12 @@ async function createMariaDbPool(
         uri: databaseUrl,
         ...readMariaDbPoolSettings(),
     });
-    pool.on("error", (error: Error) => {
+    pool.addListener("error", (error: Error) => {
         writeDatabaseLog(log, "error", "Idle MariaDB pool connection failed.", {
             component: "db",
             provider: "mariadb",
             ...buildDatabaseErrorMetadata(error),
         });
     });
-    return pool as MariaDbPool;
+    return pool;
 }

@@ -48,8 +48,11 @@ export interface DatabaseExecutor {
  * src/adapters/db/ or src/gateways/db/ may import or call this.
  */
 export interface RawDatabaseExecutor extends DatabaseExecutor {
+    transaction<T>(
+        callback: (executor: RawDatabaseExecutor) => Promise<T>,
+    ): Promise<T>;
     execute(
         sql: string,
         params?: unknown[],
-    ): Promise<{ rows?: any[]; rowCount?: number }>;
+    ): Promise<{ rows?: Record<string, unknown>[]; rowCount?: number }>;
 }
