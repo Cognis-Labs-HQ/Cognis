@@ -18,13 +18,13 @@ interface SmtpTfaAdapterContext {
         codeLength: number;
     };
     sendVerificationEmail?: (
-        to: string,
+        recipient: string,
         code: string,
         verifyUrl?: string,
         theme?: string,
     ) => Promise<void>;
     queueVerificationEmail?: (
-        to: string,
+        recipient: string,
         code: string,
         verifyUrl?: string,
         theme?: string,
@@ -126,7 +126,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 body: `Your verification code is ${variables.code}.`,
             }));
             const send = async (
-                to: string,
+                recipient: string,
                 code: string,
                 _verifyUrl?: string,
                 _theme?: string,
@@ -143,7 +143,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     >
                 >("notify:sendEmail")({
                     purpose,
-                    recipientEmail: to,
+                    recipientEmail: recipient,
                     variables: { code },
                 });
             this.context.canSendVerificationEmail = () =>

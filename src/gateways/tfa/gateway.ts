@@ -6,7 +6,9 @@ import {
     type TfaAdapterBootstrapContext,
 } from "./adapter-bootstrap.js";
 import { randomBytes } from "node:crypto";
-import type { DbTfaStore } from "./reuse/tfa-store.js";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import type { DatabaseTfaStore } from "./reuse/tfa-store.js";
 
 import type {
     TfaConfigField,
@@ -136,7 +138,7 @@ export class CoreTfaGateway {
     >();
 
     constructor(
-        private readonly store: Pick<DbTfaStore, keyof DbTfaStore>,
+        private readonly store: Pick<DatabaseTfaStore, keyof DatabaseTfaStore>,
         private readonly options: {
             dispatchNotification?: NotifyDispatch;
             adapterFactoryContext?: Record<string, unknown>;
@@ -728,6 +730,7 @@ export class CoreTfaGateway {
         resendAvailableAt?: string;
         maxLength?: number;
     }> {
+        const log = this.options.log;
         const methods = await this.store.listUserMethods(accountId);
         const configuredMethod = methods.find(
             (method) => method.methodId === methodId && method.enabled,
@@ -742,23 +745,19 @@ export class CoreTfaGateway {
                 configuredMethod.state,
             );
         } catch (error) {
-            this.options.log?.(
-                "error",
-                "Failed to prepare TFA login challenge.",
-                {
-                    component: "tfa-gateway",
-                    operation: "prepare_login_challenge",
-                    accountId,
-                    methodId,
-                    error:
-                        error instanceof Error ? error.message : String(error),
-                },
-            );
+            log?.("error", "Failed to prepare TFA login challenge.", {
+                component: "tfa-gateway",
+                operation: "prepare_login_challenge",
+                accountId,
+                methodId,
+                errorName: error instanceof Error ? error.name : undefined,
+            });
             return { ready: false, message: "tfa_method_unavailable" };
         }
     }
 
     async getLoginMethods(accountId: string): Promise<TfaLoginMethod[]> {
+        const log = this.options.log;
         const configuredMethods = await this.store.listUserMethods(accountId);
         const enabledConfiguredMethods = configuredMethods
             .filter((method) => method.enabled)
@@ -809,7 +808,7 @@ export class CoreTfaGateway {
                                 : {}),
                         };
                     } catch (error) {
-                        this.options.log?.(
+                        log?.(
                             "error",
                             "Failed to prepare TFA login challenge.",
                             {
@@ -817,10 +816,10 @@ export class CoreTfaGateway {
                                 operation: "prepare_login_challenge",
                                 accountId,
                                 methodId: method.methodId,
-                                error:
+                                errorName:
                                     error instanceof Error
-                                        ? error.message
-                                        : String(error),
+                                        ? error.name
+                                        : undefined,
                             },
                         );
                         return null;
@@ -867,6 +866,7 @@ export class CoreTfaGateway {
     }
 
     private async notifyLowRecoveryCodeCount(accountId: string): Promise<void> {
+        const log = this.options.log;
         const dispatchNotification = this.options.dispatchNotification;
         if (typeof dispatchNotification !== "function") {
             return;
@@ -889,7 +889,7 @@ export class CoreTfaGateway {
                 },
             });
         } catch (error) {
-            this.options.log?.(
+            log?.(
                 "error",
                 "Failed to dispatch low recovery-code notification.",
                 {
@@ -897,8 +897,7 @@ export class CoreTfaGateway {
                     operation: "notify_low_recovery_codes",
                     accountId,
                     remainingCount,
-                    error:
-                        error instanceof Error ? error.message : String(error),
+                    errorName: error instanceof Error ? error.name : undefined,
                 },
             );
         }

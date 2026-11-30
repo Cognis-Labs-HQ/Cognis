@@ -12,6 +12,6 @@ Profile persistence tests use a component-owned structured database fixture with
 
 ## Commits
 
-- [2e913c2810feec19fb4c08ead1c01fd2335a046f](https://github.com/Cognis-Labs-HQ/Cognis/commit/2e913c2810feec19fb4c08ead1c01fd2335a046f)
-- [dc8cc7ab0a27286fbed63e53637c73a0ce5878d3](https://github.com/Cognis-Labs-HQ/Cognis/commit/dc8cc7ab0a27286fbed63e53637c73a0ce5878d3)
-- [103bf368dd7f8931da2681a838e01e2d9980a4c2](https://github.com/Cognis-Labs-HQ/Cognis/commit/103bf368dd7f8931da2681a838e01e2d9980a4c2)
+- [2e913c2](https://github.com/Cognis-Labs-HQ/Cognis/commit/2e913c2810feec19fb4c08ead1c01fd2335a046f)
+- [dc8cc7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/dc8cc7ab0a27286fbed63e53637c73a0ce5878d3)
+- [103bf36](https://github.com/Cognis-Labs-HQ/Cognis/commit/103bf368dd7f8931da2681a838e01e2d9980a4c2)

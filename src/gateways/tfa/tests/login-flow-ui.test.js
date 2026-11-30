@@ -38,8 +38,12 @@ class Element {
     focus() {
         this.focused = true;
     }
-    addEventListener(type, handler) {
+    addEventListener(type, handler, options) {
         this.listeners.set(type, handler);
+        options?.signal?.addEventListener("abort", () => {
+            if (this.listeners.get(type) === handler)
+                this.listeners.delete(type);
+        });
     }
 
     async click() {
@@ -98,6 +102,12 @@ function fixture() {
     const module = loadTestModule(
         new URL("../ui/login-flow.js", import.meta.url),
         {
+            "/static/reuse/capabilities.js": {
+                bindCapability:
+                    () =>
+                    (...args) =>
+                        warnings.push(args),
+            },
             "/static/reuse/auth-setup-route.js": {
                 redirectToRequiredTfaSetup() {},
             },
@@ -112,6 +122,8 @@ function fixture() {
         },
         {
             HTMLElement: Element,
+            AbortController,
+            AbortSignal,
             HTMLInputElement: Input,
             HTMLAnchorElement: Anchor,
             document: { createElement: () => new Anchor() },
