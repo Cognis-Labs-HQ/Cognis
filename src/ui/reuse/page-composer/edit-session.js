@@ -13,7 +13,6 @@ export function createLayoutEditSession({
     i18n,
     saveLayoutByKey,
     cloneLayoutData,
-    compact,
     initialize,
     render,
     endEditMode,
@@ -72,12 +71,10 @@ export function createLayoutEditSession({
                 state.layout = { placements: [], hidden: [] };
                 initialize();
                 render();
-            } else {
-                compact();
             }
             syncControls();
             submittedLayout = cloneLayoutData(state.layout);
-            metadata.columns = state.gridCols;
+            metadata.columns = state.gridColumns;
             log?.("info", "Layout save submitted.", metadata);
             requested = true;
             profiles = await saveLayoutByKey(
@@ -86,7 +83,7 @@ export function createLayoutEditSession({
                 metadata.columns,
                 submittedLayout,
             );
-            acknowledged = true;
+            acknowledged = profiles != null;
         } catch (error) {
             failure = error;
         }
@@ -100,7 +97,7 @@ export function createLayoutEditSession({
             log?.("error", "Layout save was not acknowledged.", {
                 ...metadata,
                 outcome,
-                status: failure?.status,
+                status: failure?.httpStatus,
             });
             feedbackKey =
                 outcome === "rejected" || outcome === "preparation"

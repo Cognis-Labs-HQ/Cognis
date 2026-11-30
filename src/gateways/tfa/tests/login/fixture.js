@@ -151,6 +151,7 @@ export async function fixture(
         footerLoads: 0,
         notices: [],
         errors: [],
+        diagnostics: [],
         pwaCalls: [],
         requests: [],
         clock: 0,
@@ -205,6 +206,12 @@ export async function fixture(
                     : window[name],
         });
     }
+    const { uiCapabilities } = await import("/static/reuse/capabilities.js");
+    const collectDiagnostic = (level, message, metadata) => {
+        if (level === "error") state.diagnostics.push([message, metadata]);
+    };
+    assert.ok(uiCapabilities.contribute("ui:log", collectDiagnostic));
+    context.after(() => uiCapabilities.remove("ui:log", collectDiagnostic));
     const savedNow = Date.now;
     Date.now = () => state.clock;
     const savedFetch = globalThis.fetch;

@@ -102,8 +102,6 @@ for (const body of [
     { data: { challenge: "private-provider-detail" } },
 ]) {
     test(`malformed successful envelope retains issued constraints and reports uncertainty: ${JSON.stringify(body)}`, async (context) => {
-        const logs = [];
-        context.mock.method(console, "error", (...args) => logs.push(args));
         const host = await fixture(context);
         await host.advance(30_000);
         await host.click();
@@ -120,18 +118,23 @@ for (const body of [
         );
         assert.equal(host.root.querySelector("#login-tfa-code").maxLength, 6);
         assert.equal(host.resend().getAttribute("aria-disabled"), "false");
-        assert.equal(logs.length, 1);
-        assert.deepEqual(logs[0][1], {
+        assert.equal(host.diagnostics.length, 1);
+        assert.deepEqual(host.diagnostics[0][1], {
             component: "tfa",
             operation: "resendLoginChallenge",
             status: 200,
             errorName: "InvalidChallengeResponse",
         });
         assert.equal(
-            JSON.stringify(logs).includes("private-provider-detail"),
+            JSON.stringify(host.diagnostics).includes(
+                "private-provider-detail",
+            ),
             false,
         );
-        assert.equal(JSON.stringify(logs).includes("synthetic-attempt"), false);
+        assert.equal(
+            JSON.stringify(host.diagnostics).includes("synthetic-attempt"),
+            false,
+        );
     });
 }
 
