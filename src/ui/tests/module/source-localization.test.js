@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
-import { installI18nEnvironment } from "../../reuse/tests/fixtures/i18n-environment.js";
+import { installI18nEnvironment } from "../../../tooling/reuse/i18n-environment.js";
 import { createFormBuilder } from "../../reuse/form-builder.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { workerFixture } from "../fixtures/offline-worker.js";
@@ -104,6 +104,7 @@ function sourcePopup(i18n, { configured = true, trusted = false } = {}) {
     const { openMarketplaceSettings } = loadTestModule(
         new URL("../../app/modules/source-settings.js", import.meta.url),
         {
+            "../../reuse/capabilities.js": { bindCapability: () => () => {} },
             "../../reuse/form-builder.js": {
                 createFormBuilder(ctx, schema) {
                     forms.push(schema);

@@ -1,3 +1,4 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { redirectToRequiredTfaSetup } from "/static/reuse/auth-setup-route.js";
 import { extendI18n } from "/static/reuse/i18n.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
@@ -5,6 +6,10 @@ import { showToast } from "/static/reuse/toast.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";
 
 export const loginLifecycleVersion = 1;
+
+const log = bindCapability("ui:log");
+
+const CHALLENGE_REQUEST_TIMEOUT_MS = 15_000;
 
 function setActiveTfaInputPresentation(i18n, method, tfaCodeInput) {
     if (!(tfaCodeInput instanceof HTMLInputElement)) {
@@ -58,16 +63,16 @@ export function renderTfaMethodTabs(
     root = document,
     onMethodActivated,
 ) {
-    const tabsEl = root.querySelector("#login-tfa-method-nav");
+    const tabsElement = root.querySelector("#login-tfa-method-nav");
     const methodInput = root.querySelector("#login-tfa-method");
     const tfaCodeInput = root.querySelector("#login-tfa-code");
     if (
-        !(tabsEl instanceof HTMLElement) ||
+        !(tabsElement instanceof HTMLElement) ||
         !(methodInput instanceof HTMLInputElement)
     ) {
         return;
     }
-    tabsEl.replaceChildren();
+    tabsElement.replaceChildren();
     methodInput.value = "";
     setActiveTfaInputPresentation(i18n, null, tfaCodeInput);
     const normalizedMethods = Array.isArray(methods) ? methods : [];
@@ -78,7 +83,7 @@ export function renderTfaMethodTabs(
         tabLink.addEventListener("click", (event) => {
             event.preventDefault();
             methodInput.value = method.id;
-            tabsEl.querySelectorAll("a").forEach((entry) => {
+            tabsElement.querySelectorAll("a").forEach((entry) => {
                 entry.classList.toggle("active", entry === tabLink);
             });
             setActiveTfaInputPresentation(i18n, method, tfaCodeInput);
@@ -91,9 +96,9 @@ export function renderTfaMethodTabs(
             setActiveTfaInputPresentation(i18n, method, tfaCodeInput);
             onMethodChanged?.(method);
         }
-        tabsEl.appendChild(tabLink);
+        tabsElement.appendChild(tabLink);
     });
-    tabsEl.hidden = normalizedMethods.length <= 1;
+    tabsElement.hidden = normalizedMethods.length <= 1;
 }
 
 export function switchToTfaPrompt(
@@ -183,12 +188,11 @@ export async function createTfaLoginClient({
     signal,
     lifecycleVersion,
 } = {}) {
-    const log = console.error.bind(console);
     if (
         lifecycleVersion !== loginLifecycleVersion ||
         !(signal instanceof AbortSignal)
     ) {
-        log("[tfa] login lifecycle required", {
+        log("error", "login_lifecycle_required", {
             component: "tfa",
             operation: "createLoginClient",
             code: "tfa_login_lifecycle_required",
@@ -197,10 +201,13 @@ export async function createTfaLoginClient({
     }
     const assertAccount = captureAccountGuard();
     let promptVersion = 0;
+    let promptController;
     let stopActivePrompt = () => {};
     let reconcileActivePrompt = null;
     const releasePrompt = () => {
         promptVersion++;
+        promptController?.abort();
+        promptController = undefined;
         stopActivePrompt();
         stopActivePrompt = () => {};
         reconcileActivePrompt = null;
@@ -237,6 +244,8 @@ export async function createTfaLoginClient({
             if (!isAccountCurrent()) return null;
             releasePrompt();
             const currentPrompt = promptVersion;
+            promptController = new AbortController();
+            const promptSignal = promptController.signal;
             const promptI18n = await extendI18n(i18n, [
                 ...new Set(
                     (payload?.methods ?? [])
@@ -248,6 +257,10 @@ export async function createTfaLoginClient({
                 return null;
             i18n = promptI18n;
             const fields = root.querySelector("#login-tfa-fields");
+            const isCurrentPrompt = () =>
+                currentPrompt === promptVersion &&
+                isAccountCurrent() &&
+                fields?.isConnected !== false;
             const methods = Array.isArray(payload?.methods)
                 ? payload.methods
                 : [];
@@ -301,9 +314,10 @@ export async function createTfaLoginClient({
                 if (resendLink && !(resendLink instanceof HTMLAnchorElement)) {
                     if (!invalidResendLinkTypeWarned) {
                         invalidResendLinkTypeWarned = true;
-                        console.warn(
-                            "Expected #login-tfa-resend-action to be an anchor element.",
-                        );
+                        log("warn", "invalid_resend_control", {
+                            component: "tfa",
+                            operation: "resolveResendControl",
+                        });
                     }
                     return null;
                 }
@@ -315,9 +329,14 @@ export async function createTfaLoginClient({
                 if (!resendLink) {
                     return null;
                 }
+                const locked =
+                    resendLocked ||
+                    pendingMethodIds.has(
+                        root.querySelector("#login-tfa-method")?.value,
+                    );
                 resendLink.classList.toggle(
                     "auth-text-action--disabled",
-                    resendLocked,
+                    locked,
                 );
                 const methodId = root.querySelector("#login-tfa-method")?.value;
                 resendLink.setAttribute(
@@ -326,7 +345,7 @@ export async function createTfaLoginClient({
                 );
                 resendLink.setAttribute(
                     "aria-disabled",
-                    resendLocked ? "true" : "false",
+                    locked ? "true" : "false",
                 );
                 return resendLink;
             };
@@ -381,7 +400,7 @@ export async function createTfaLoginClient({
                 const resendAt = parseChallengeResendTimestamp(method);
                 resendLink.hidden = !supportsResend;
                 if (!supportsResend) {
-                    resendLocked = pendingMethodIds.has(method.id);
+                    resendLocked = false;
                     syncDisabledResendState();
                     return;
                 }
@@ -414,7 +433,7 @@ export async function createTfaLoginClient({
                         return;
                     }
                     stopCountdown();
-                    resendLocked = pendingMethodIds.has(method.id);
+                    resendLocked = false;
                     syncDisabledResendState();
                     resendLink.textContent = i18n.t(
                         "ui.app.login.tfa.resend_action",
@@ -446,7 +465,7 @@ export async function createTfaLoginClient({
                 { status, expired = false, errorName } = {},
             ) => {
                 if (!isSelectedMethod(methodId)) return;
-                log("[tfa] resend result unavailable", {
+                log("error", "resend_result_unavailable", {
                     component: "tfa",
                     operation: "resendLoginChallenge",
                     status,
@@ -488,6 +507,7 @@ export async function createTfaLoginClient({
 
             const sendChallenge = async (methodId) => {
                 if (
+                    !isCurrentPrompt() ||
                     resendLocked ||
                     pendingMethodIds.has(methodId) ||
                     !isSelectedMethod(methodId)
@@ -495,13 +515,12 @@ export async function createTfaLoginClient({
                     return;
                 }
                 if (!methodId || !loginAttemptId) {
-                    console.warn(
-                        "Cannot resend TFA challenge without methodId and loginAttemptId.",
-                        {
-                            methodId,
-                            loginAttemptId,
-                        },
-                    );
+                    log("warn", "challenge_context_unavailable", {
+                        component: "tfa",
+                        operation: "beginLoginChallenge",
+                        hasMethod: Boolean(methodId),
+                        hasLoginAttempt: Boolean(loginAttemptId),
+                    });
                     return;
                 }
                 i18n.t("ui.app.login.tfa.resend_pending");
@@ -535,10 +554,10 @@ export async function createTfaLoginClient({
                 window.addEventListener("storage", onStorageChange);
                 let result;
                 try {
-                    result = await this.resendCode({
-                        loginAttemptId,
-                        methodId,
-                    });
+                    result = await this.resendCode(
+                        { loginAttemptId, methodId },
+                        { signal: promptSignal },
+                    );
                 } catch (error) {
                     pendingMethodIds.delete(methodId);
                     if (currentPrompt === promptVersion && isAccountCurrent()) {
@@ -646,17 +665,23 @@ export async function createTfaLoginClient({
                 },
                 activateMethod,
             );
-            await activateMethod(methods[0]);
+            void activateMethod(methods[0]);
             return attemptId;
         },
 
-        async resendCode(payload) {
+        async resendCode(payload, { signal } = {}) {
             const response = await fetch("/api/v1/tfa/login/resend", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify(payload),
+                signal: signal
+                    ? AbortSignal.any([
+                          signal,
+                          AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
+                      ])
+                    : AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
             });
-            const body = await response.json().catch(() => null);
+            const body = await response.json();
             return { response, body };
         },
         async verifyCode(payload) {

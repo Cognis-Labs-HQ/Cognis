@@ -57,7 +57,7 @@ function createIcsRoutes(
         ].includes(String(method ?? ""));
 
     const respondCalendarPayload = (
-        reqMethod: string | undefined,
+        requestMethod: string | undefined,
         res: {
             writeHead: (
                 statusCode: number,
@@ -75,7 +75,7 @@ function createIcsRoutes(
             ...buildCalendarExportHeaders(calendarName, calendarId),
             "x-cognis-calendar-access": accessMode,
         };
-        if (reqMethod === "OPTIONS") {
+        if (requestMethod === "OPTIONS") {
             res.writeHead(204, {
                 ...headers,
                 allow: "GET,HEAD,OPTIONS,PROPFIND",
@@ -83,7 +83,7 @@ function createIcsRoutes(
             res.end();
             return;
         }
-        if (reqMethod === "PROPFIND") {
+        if (requestMethod === "PROPFIND") {
             res.writeHead(207, {
                 ...headers,
                 "content-type": "application/xml; charset=utf-8",
@@ -93,7 +93,7 @@ function createIcsRoutes(
             );
             return;
         }
-        if (reqMethod === "HEAD") {
+        if (requestMethod === "HEAD") {
             res.writeHead(200, headers);
             res.end();
             return;
@@ -341,7 +341,9 @@ function createIcsRoutes(
                     error instanceof Error &&
                     error.message === "calendar_not_found"
                 ) {
-                    res.writeHead(404, { "content-type": "application/json" });
+                    res.writeHead(404, {
+                        "content-type": "application/json",
+                    });
                     res.end(
                         JSON.stringify({
                             error: {
