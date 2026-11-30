@@ -38,6 +38,8 @@
   <string name="ui.app.modules.remove_source">ソースを削除</string>
   <string name="ui.app.modules.remove_source_confirm">このモジュールソースを削除しますか？</string>
   <string name="ui.app.modules.trusted">信頼済み</string>
+  <string name="ui.app.modules.presentation_translation_missing">必須のモジュール翻訳がありません。</string>
+  <string name="ui.app.modules.presentation_unavailable">モジュールの詳細を表示できません。</string>
   <string name="ui.app.modules.empty">この表示に一致するモジュールはありません。</string>
   <string name="ui.app.modules.provider">プロバイダー</string>
   <string name="ui.app.modules.namespace">組織またはグループ</string>
