@@ -242,7 +242,7 @@ test("anonymous share guests activate a temporary unlocked keyring", () => {
     );
     assert.match(
         sessionFlowSource,
-        /activeGuestSession = \{ shareToken, session: guestSession \}/,
+        /activeGuestSession = \{\s*shareToken,\s*session: guestSession,\s*identity: sessionIdentity\(\)/,
     );
     assert.match(sessionFlowSource, /guestSessionAlreadyActive/);
     assert.match(sessionFlowSource, /keyring:endTemporary/);
@@ -392,7 +392,7 @@ test("share resolution uses the authenticated API client without treating passwo
     );
     assert.match(
         sessionFlowSource,
-        /isViewingAsGuest\(\)[\s\S]*PREV_ACCESS_TOKEN_KEY[\s\S]*restoreGuestToken\(\)/,
+        /isViewingAsGuest\(\)[\s\S]*PREVIOUS_ACCESS_TOKEN_KEY[\s\S]*restoreGuestToken\(\)/,
     );
     assert.match(sessionFlowSource, /listenForShareRevocation/);
     assert.match(sessionFlowSource, /shareId: String\(shareData\.shareId/);

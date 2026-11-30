@@ -17,6 +17,8 @@ Antarmuka publik dan aturan operasional Server Aplikasi.
 
 Kueri `langs` adalah daftar bahasa berurutan dipisahkan koma untuk judul indeks dan isi. Lokal regional mencoba bahasa dasar sebelum preferensi berikutnya; Inggris tetap tersedia sebagai cadangan wajib. Resolusi sama berlaku bagi Info, Penggunaan, dan Teknis pada versi komponen yang diminta.
 
+Direktori topik inti memakai nama direktori relatif sebagai slug; topik akar memakai `index`. Slug komponen mengidentifikasi pemilik manifes. Ketiga tampilan meresolusikan keluarga berkas lokal melalui [kontrak dokumentasi](/docs/standard/technical).
+
 ## Konfigurasi
 
 ### Pembaca Dokumentasi
@@ -26,6 +28,8 @@ Kueri `langs` adalah daftar bahasa berurutan dipisahkan koma untuk judul indeks 
 ## Perilaku
 
 ### Perbedaan Dokumen
+
+`docs:versionStore.createStore({ namespace, database, documents })` membuat penyimpanan bernamespace dengan operasi `ensureSchema`, `getLatest`, `getVersion`, `deleteAll`, `publish`, dan `diff`. `diff(fromHash, toHash)` memerlukan dua versi dengan slug yang sama.
 
 Perbedaan dokumen memungkinkan modul menjelaskan perubahan antara dua versi dokumen yang tidak dapat diubah sebelum pengguna mengambil tindakan terhadap salinan terbaru.
 
@@ -37,7 +41,7 @@ Renderer browser meng-escape teks dinamis serta menampilkan baris tambahan denga
 
 ### Tampilan perbandingan Markdown
 
-Gunakan `renderMarkdownDocumentDiff(diff)` dari kapabilitas browser `ui:documentDiff` untuk merender dokumen tujuan lengkap melalui perender Markdown host. Konten yang tidak berubah mempertahankan tampilan dokumen normal, sedangkan penambahan, penggantian, dan penghapusan memperoleh overlay hijau, oranye, dan merah dengan navigasi bilah ikhtisar. Perender memproses perbandingan gabungan dalam satu tahap Markdown sehingga blok kode berpagar, daftar, kutipan, dan struktur lain yang melintasi baris yang berubah tetap dipertahankan.
+Gunakan `renderMarkdownDocumentDifference(diff)` dari kapabilitas browser `ui:documentDiff` untuk merender dokumen tujuan lengkap melalui perender Markdown host. Konten yang tidak berubah mempertahankan tampilan dokumen normal, sedangkan penambahan, penggantian, dan penghapusan memperoleh overlay hijau, oranye, dan merah dengan navigasi bilah ikhtisar. Perender memproses perbandingan gabungan dalam satu tahap Markdown sehingga blok kode berpagar, daftar, kutipan, dan struktur lain yang melintasi baris yang berubah tetap dipertahankan.
 
 ### Pembaca Dokumentasi
 

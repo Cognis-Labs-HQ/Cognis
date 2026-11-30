@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DbNotificationStore } from "../notification-store.js";
+import { DatabaseNotificationStore } from "../notification-store.js";
 import { NotificationTestDatabase } from "./reuse/database.js";
 
 test("notification configuration round trips through the structured store contract", async () => {
     const database = new NotificationTestDatabase();
-    const store = new DbNotificationStore(database);
+    const store = new DatabaseNotificationStore(database);
     await store.ensureSchema();
     assert.equal(await store.getConfig("sender"), null);
     await store.saveConfig("sender", { enabled: true, port: 587 });
@@ -19,7 +19,7 @@ test("notification configuration round trips through the structured store contra
 
 test("notification configuration rejects a nontext persisted payload", async () => {
     const database = new NotificationTestDatabase();
-    const store = new DbNotificationStore(database);
+    const store = new DatabaseNotificationStore(database);
     await store.ensureSchema();
     await database.executeCommand({
         option: "INSERT",
