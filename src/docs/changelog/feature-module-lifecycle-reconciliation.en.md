@@ -18,8 +18,8 @@ Settings and update/channel actions use the same account-bound pending and outco
 
 ## Commits
 
-- [dd34bb16c52ceef8229705763e08031801b7aefc](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd34bb16c52ceef8229705763e08031801b7aefc)
-- [635024bc04bcd87f628853d99ee1099b2ae1b511](https://github.com/Cognis-Labs-HQ/Cognis/commit/635024bc04bcd87f628853d99ee1099b2ae1b511)
-- [70576100d92e29a4168d69411a169e3e08d4b44a](https://github.com/Cognis-Labs-HQ/Cognis/commit/70576100d92e29a4168d69411a169e3e08d4b44a)
-- [03946553752f290486fa8e38e08ea92c40491d4e](https://github.com/Cognis-Labs-HQ/Cognis/commit/03946553752f290486fa8e38e08ea92c40491d4e)
-- [af3e88d0d861db5e5b5c56a75ed0fb43413b3d94](https://github.com/Cognis-Labs-HQ/Cognis/commit/af3e88d0d861db5e5b5c56a75ed0fb43413b3d94)
+- [dd34bb1](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd34bb16c52ceef8229705763e08031801b7aefc)
+- [635024b](https://github.com/Cognis-Labs-HQ/Cognis/commit/635024bc04bcd87f628853d99ee1099b2ae1b511)
+- [7057610](https://github.com/Cognis-Labs-HQ/Cognis/commit/70576100d92e29a4168d69411a169e3e08d4b44a)
+- [0394655](https://github.com/Cognis-Labs-HQ/Cognis/commit/03946553752f290486fa8e38e08ea92c40491d4e)
+- [af3e88d](https://github.com/Cognis-Labs-HQ/Cognis/commit/af3e88d0d861db5e5b5c56a75ed0fb43413b3d94)
