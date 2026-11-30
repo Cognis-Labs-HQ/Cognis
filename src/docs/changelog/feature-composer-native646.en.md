@@ -8,6 +8,6 @@ Main and nested layout panels use native `button type="button"` controls for Don
 
 ## Commits
 
-- [7dcf289b56fe90332c57b27f21f108dbb63140f8](https://github.com/Cognis-Labs-HQ/Cognis/commit/7dcf289b56fe90332c57b27f21f108dbb63140f8)
-- [45986f62b4584520efcf707b8d1b0c2610a880a8](https://github.com/Cognis-Labs-HQ/Cognis/commit/45986f62b4584520efcf707b8d1b0c2610a880a8)
-- [f03db8184a93fb4f015aea9d8b09684e0361eb38](https://github.com/Cognis-Labs-HQ/Cognis/commit/f03db8184a93fb4f015aea9d8b09684e0361eb38)
+- [7dcf289](https://github.com/Cognis-Labs-HQ/Cognis/commit/7dcf289b56fe90332c57b27f21f108dbb63140f8)
+- [45986f6](https://github.com/Cognis-Labs-HQ/Cognis/commit/45986f62b4584520efcf707b8d1b0c2610a880a8)
+- [f03db81](https://github.com/Cognis-Labs-HQ/Cognis/commit/f03db8184a93fb4f015aea9d8b09684e0361eb38)

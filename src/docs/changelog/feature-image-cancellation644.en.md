@@ -12,4 +12,4 @@ The public open action rejects with AbortError on cancellation; deliberate Close
 
 ## Commits
 
-- [500d4e1577ff3400dc4cd106f644307781f5766d](https://github.com/Cognis-Labs-HQ/Cognis/commit/500d4e1577ff3400dc4cd106f644307781f5766d)
+- [500d4e1](https://github.com/Cognis-Labs-HQ/Cognis/commit/500d4e1577ff3400dc4cd106f644307781f5766d)

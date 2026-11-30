@@ -31,7 +31,7 @@ test("notification cleanup requires a committed outcome bound to its flow invoca
         capabilities,
         registerRoute() {},
         registerNavbarPlugin() {},
-        registerStaticDir() {},
+        registerStaticDirectory() {},
         requireAuth: () => false,
         readJson: async () => ({}),
         log(_level, _message, metadata) {

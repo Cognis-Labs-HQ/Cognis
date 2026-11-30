@@ -14,9 +14,9 @@
 
 ## バージョン
 
-Core を 0.6.3、API を 0.13.32 に更新し、ワークスペースのロック情報と Core 依存関係の上限を同期します。
+Core を 0.6.8、API を 0.13.43 に更新し、ワークスペースのロック情報と Core 依存関係の上限を同期します。
 
 ## コミット
 
-- [6165bb1fe4d3c4815475d24ba6005c74cf17e423](https://github.com/Cognis-Labs-HQ/Cognis/commit/6165bb1fe4d3c4815475d24ba6005c74cf17e423)
-- [fddb20cefb04ef0962b3a18f11a88619fae5a996](https://github.com/Cognis-Labs-HQ/Cognis/commit/fddb20cefb04ef0962b3a18f11a88619fae5a996)
+- [6165bb1](https://github.com/Cognis-Labs-HQ/Cognis/commit/6165bb1fe4d3c4815475d24ba6005c74cf17e423)
+- [fddb20c](https://github.com/Cognis-Labs-HQ/Cognis/commit/fddb20cefb04ef0962b3a18f11a88619fae5a996)

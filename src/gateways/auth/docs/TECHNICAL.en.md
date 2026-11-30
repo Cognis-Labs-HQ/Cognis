@@ -28,7 +28,7 @@ export class CoreAuthGateway {
 
 Bootstrap in `src/gateways/auth/bootstrap.ts` and `src/gateways/auth/bootstrap/`:
 
-1. Instantiates `DbLocalAccountStore` from `src/adapters/auth/local/store.ts`.
+1. Instantiates `DatabaseLocalAccountStore` from `src/adapters/auth/local/store.ts`.
 2. Instantiates `CoreAuthGateway` with the DB executor and type.
 3. Loads the local adapter via `setLocalAdapter()`.
 4. Calls `discoverAdapters(authAdaptersRoot)` to load all other adapters.
@@ -160,7 +160,7 @@ Auth publishes `session:isOfflineValid` as the synchronous, network-free authori
 
 ### Account-bound Queues
 
-See the [shared contract](/docs/api/technical) for this behavior.
+See the [shared contract](/docs/ui/technical) for this behavior.
 
 ### Bounded SSO Registration Attempts
 
@@ -194,7 +194,7 @@ Shared behavior: [TFA](/docs/gateways/tfa/technical).
 
 Persisted token format 2 requires explicit security fields and rejects unsupported formats, malformed or ambiguous records. Rejected sessions require signing in again; there is no automatic format conversion. Current valid normal, restricted and revoked credentials retain their authority across restart. Token persistence failures are reported rather than acknowledged as successful writes.
 
-The auth:revokeSetupPendingAccessTokens capability takes no arguments and revokes all pending sessions; subject exemptions are no longer supported.
+The auth:revokeSetupPendingAccessTokens capability takes no arguments and revokes all pending sessions for every account.
 
 ### Credential Scope
 
@@ -250,7 +250,7 @@ Target IDs are nonempty, unchanged identifiers without whitespace, control chara
 
 Auth registers `auth:authorizeAccountTarget` with `validateRequest`, `readAccount` and `authorizeTarget` stages within its bootstrap lifetime. The caller's input is copied and frozen. Private operation state binds each stage to one invocation; raw-flow execution, captured input replay and public flow-data changes cannot grant authority. Permitted cross-account targets are read again after extensible stages, so a delayed hook cannot retain a previously lower role or a deleted target.
 
-Contract removal, failed bootstrap, disable/re-enable, or account-store replacement invalidates pending work and previously returned lifecycle checks. Consumers also recheck their own route lifetime, the current verified actor and the exact contract registration before downstream effects. Independent requests do not share metadata promises or cache decisions.
+Contract removal, failed bootstrap, disable/re-enable, or account-store replacement invalidates pending work and existing lifecycle checks. Consumers also recheck their own route lifetime, the current verified actor and the exact contract registration before downstream effects. Independent requests do not share metadata promises or cache decisions.
 
 This is a point-in-time authorization check, not a transaction spanning account metadata and another component's storage. Metadata changes after the final read are not locked out, and `isCurrent()` verifies lifecycle rather than rereading account roles. Callers must use the decision immediately, not retain it for later actions.
 

@@ -104,4 +104,7 @@
   <string name="module.social.messages.leave_refresh_failed">Anda telah keluar dari percakapan, tetapi daftar ruang tidak dapat diperbarui. Buka kembali Pesan untuk memperbaruinya; jangan ulangi permintaan keluar.</string>
   <string name="module.social.messages.leave_succeeded">Anda telah keluar dari percakapan.</string>
   <string name="module.social.messages.leave_uncertain">Permintaan keluar belum dapat dikonfirmasi. Periksa percakapan sebelum mencoba lagi; permintaan tidak akan dikirim ulang secara otomatis.</string>
+  <string name="adapter.social.messages.room_key_prompt_title">Kunci Enkripsi Ruang</string>
+  <string name="adapter.social.messages.room_key_prompt">Masukkan kunci enkripsi ruang.</string>
+  <string name="adapter.social.messages.reactions">Reaksi</string>
 </resources>

@@ -4,7 +4,7 @@ import * as crypto from "node:crypto";
 import * as path from "node:path";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { createDocsRoutes } from "../../routes/docs/index.js";
+import { createDocumentsRoutes } from "../../routes/docs/index.js";
 import { loadTestModule } from "../../../tooling/reuse/test-module.js";
 import type { readGroupPresentation } from "../../routes/docs/presentation.js";
 
@@ -60,7 +60,7 @@ test("Docs preserves the public host's owner-local locale path prefixes", async 
     for (const name of ["README", "USAGE", "TECHNICAL"])
         await writeFile(path.join(moduleRoot, `docs/${name}.en.md`), "# Guide");
     const diagnostics: unknown[] = [];
-    const docs = createDocsRoutes({
+    const docs = createDocumentsRoutes({
         sourceRoot,
         archiveRoot: path.join(directory, "archive"),
         log: (...args) => diagnostics.push(args),

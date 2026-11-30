@@ -295,7 +295,7 @@ function leaveInfoTooltip(event) {
     }
 }
 
-function initInfoTooltipRuntime() {
+function initializeInfoTooltipRuntime() {
     if (typeof document === "undefined") return;
     if (runtimeDocument === document) {
         reconcileInfoTooltip();
@@ -386,7 +386,7 @@ function initInfoTooltipRuntime() {
 }
 
 export function renderInfoTooltip(text, ariaLabel = "More information", id) {
-    initInfoTooltipRuntime();
+    initializeInfoTooltipRuntime();
     const baseTooltipId = id ?? "info-tooltip";
     const tooltipId = `${baseTooltipId}-${++tooltipSequence}`;
     tooltipTextById.set(tooltipId, String(text ?? ""));

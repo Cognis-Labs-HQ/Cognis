@@ -16,8 +16,8 @@ Die Prüfung der UI-Veröffentlichung verfolgt den tatsächlich angehängten For
 
 ## Commits
 
-- [32c9d98c20195e3dafa77f544ff01eca85dc3c9d](https://github.com/Cognis-Labs-HQ/Cognis/commit/32c9d98c20195e3dafa77f544ff01eca85dc3c9d)
-- [52584bd588518e3ae7c2527df85466c10c7cf47a](https://github.com/Cognis-Labs-HQ/Cognis/commit/52584bd588518e3ae7c2527df85466c10c7cf47a)
-- [c24abd04d518430c69b3e6cae8d5a60aef48121a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c24abd04d518430c69b3e6cae8d5a60aef48121a)
-- [bc8caea0fe96ea2133554b84f1b96dd91ea50e92](https://github.com/Cognis-Labs-HQ/Cognis/commit/bc8caea0fe96ea2133554b84f1b96dd91ea50e92)
-- [97fa839346ae3592c93a2d07144688d250d7f4bc](https://github.com/Cognis-Labs-HQ/Cognis/commit/97fa839346ae3592c93a2d07144688d250d7f4bc)
+- [32c9d98](https://github.com/Cognis-Labs-HQ/Cognis/commit/32c9d98c20195e3dafa77f544ff01eca85dc3c9d)
+- [52584bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/52584bd588518e3ae7c2527df85466c10c7cf47a)
+- [c24abd0](https://github.com/Cognis-Labs-HQ/Cognis/commit/c24abd04d518430c69b3e6cae8d5a60aef48121a)
+- [bc8caea](https://github.com/Cognis-Labs-HQ/Cognis/commit/bc8caea0fe96ea2133554b84f1b96dd91ea50e92)
+- [97fa839](https://github.com/Cognis-Labs-HQ/Cognis/commit/97fa839346ae3592c93a2d07144688d250d7f4bc)
