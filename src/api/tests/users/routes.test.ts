@@ -17,11 +17,11 @@ const ownerHeaders = { authorization: `Bearer ${ownerToken}` };
 test("user routes create/list/update lifecycle", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("admin", "x", "admin");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const lifecycle = createProfileLifecycleTracker();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -42,11 +42,11 @@ test("user routes create/list/update lifecycle", async () => {
             },
         } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/alice"),
@@ -56,11 +56,11 @@ test("user routes create/list/update lifecycle", async () => {
     await route(
         { method: "GET", headers } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users"),
@@ -77,11 +77,11 @@ test("user routes create/list/update lifecycle", async () => {
             },
         } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/alice/role"),
@@ -91,11 +91,11 @@ test("user routes create/list/update lifecycle", async () => {
     await route(
         { method: "DELETE", headers: ownerHeaders } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/alice"),
@@ -107,7 +107,7 @@ test("user routes log account disable operations", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("admin", "x", "admin");
     await accounts.register("alice", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const entries: Array<{
         level: string;
         message: string;
@@ -116,10 +116,10 @@ test("user routes log account disable operations", async () => {
     const lifecycle = createProfileLifecycleTracker();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         (level, message, meta) => {
-            entries.push({ level, message, meta });
+            entries.push({ level, message, meta: meta });
         },
         undefined,
         undefined,
@@ -132,8 +132,8 @@ test("user routes log account disable operations", async () => {
     await route(
         { method: "POST", headers } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
             end() {},
         } as any,
@@ -160,10 +160,10 @@ test("user routes log account disable operations", async () => {
 test("user info endpoint allows self-access and admin access, blocks others", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("alice", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -181,11 +181,11 @@ test("user info endpoint allows self-access and admin access, blocks others", as
     await route(
         { method: "GET", headers: aliceHeaders } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/alice/info"),
@@ -196,11 +196,11 @@ test("user info endpoint allows self-access and admin access, blocks others", as
     await route(
         { method: "GET", headers } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/alice/info"),
@@ -210,11 +210,11 @@ test("user info endpoint allows self-access and admin access, blocks others", as
     await route(
         { method: "GET", headers: bobHeaders } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/alice/info"),
@@ -224,11 +224,11 @@ test("user info endpoint allows self-access and admin access, blocks others", as
     await route(
         { method: "GET", headers: aliceHeaders } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/nonexistent/info"),
@@ -239,10 +239,10 @@ test("user info endpoint allows self-access and admin access, blocks others", as
 test("getInfo endpoint returns lastLogin field", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("carol", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -258,11 +258,11 @@ test("getInfo endpoint returns lastLogin field", async () => {
     await route(
         { method: "GET", headers: carolHeaders } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/carol/info"),
@@ -284,11 +284,11 @@ test("getInfo endpoint returns lastLogin field", async () => {
     await route(
         { method: "GET", headers: carolHeaders } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/carol/info"),
@@ -304,10 +304,10 @@ test("getInfo endpoint returns lastLogin field", async () => {
 test("admin can set founder flag through isfounder endpoint", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("dana", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -326,11 +326,11 @@ test("admin can set founder flag through isfounder endpoint", async () => {
             },
         } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
-            end(p: string) {
-                body = p;
+            end(responseBody: string) {
+                body = responseBody;
             },
         } as any,
         new URL("http://localhost/api/v1/users/dana/isfounder"),
@@ -345,11 +345,11 @@ test("disabling a user invalidates existing access tokens for that user", async 
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("admin", "pw", "admin");
     await accounts.register("erin", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const lifecycle = createProfileLifecycleTracker();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -366,8 +366,8 @@ test("disabling a user invalidates existing access tokens for that user", async 
     await route(
         { method: "POST", headers } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
             end() {},
         } as any,
@@ -382,10 +382,10 @@ test("disabling a user invalidates existing access tokens for that user", async 
 test("deleting a user invalidates existing access tokens for that user", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("frank", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -400,8 +400,8 @@ test("deleting a user invalidates existing access tokens for that user", async (
     await route(
         { method: "DELETE", headers } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
             end() {},
         } as any,
@@ -415,10 +415,10 @@ test("deleting a user invalidates existing access tokens for that user", async (
 test("deleting a user frees the username for re-registration", async () => {
     const accounts = new VolatileLocalAccountStore();
     await accounts.register("grace", "pw", "user");
-    const prefs = new VolatileUserPreferenceStore();
+    const preferences = new VolatileUserPreferenceStore();
     const route = createUserRoutes(
         accounts,
-        prefs,
+        preferences,
         undefined,
         undefined,
         undefined,
@@ -430,8 +430,8 @@ test("deleting a user frees the username for re-registration", async () => {
     await route(
         { method: "DELETE", headers } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
             end() {},
         } as any,
@@ -449,8 +449,8 @@ test("deleting a user frees the username for re-registration", async () => {
             },
         } as any,
         {
-            writeHead(c: number) {
-                status = c;
+            writeHead(statusCode: number) {
+                status = statusCode;
             },
             end() {},
         } as any,

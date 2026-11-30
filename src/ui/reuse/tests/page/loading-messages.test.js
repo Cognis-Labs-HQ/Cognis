@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import loadingFallback from "../../../languages/en/loading.json" with { type: "json" };
 import assert from "node:assert/strict";
@@ -34,6 +35,7 @@ function fixture({ deferred = false, fallback = loadingFallback } = {}) {
     const module = loadTestModule(
         new URL("../../page-entry.js", import.meta.url),
         {
+            "./capabilities.js": createDiagnosticFixture(),
             "../languages/en/loading.json": fallback,
             "./i18n.js": {
                 readPreferredLanguages: () => languages,
@@ -81,7 +83,10 @@ function fixture({ deferred = false, fallback = loadingFallback } = {}) {
             const end = now + duration;
             while (true) {
                 const entry = [...timers]
-                    .sort((a, b) => a[1].time - b[1].time)
+                    .sort(
+                        (leftEntry, rightEntry) =>
+                            leftEntry[1].time - rightEntry[1].time,
+                    )
                     .find(([, timer]) => timer.time <= end);
                 if (!entry) break;
                 const [id, timer] = entry;
