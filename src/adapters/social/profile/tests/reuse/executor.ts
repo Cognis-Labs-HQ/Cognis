@@ -1,14 +1,14 @@
-import type { DbExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
-    StructuredDbWhereClause,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
+    StructuredDatabaseWhereClause,
 } from "../../../../../gateways/db/reuse/db-command.js";
-import type { StructuredDbTableDef } from "../../../../../gateways/db/reuse/db-table.js";
+import type { StructuredDatabaseTableDefinition } from "../../../../../gateways/db/reuse/db-table.js";
 
 type Row = Record<string, unknown>;
 
-function matches(row: Row, clause: StructuredDbWhereClause): boolean {
+function matches(row: Row, clause: StructuredDatabaseWhereClause): boolean {
     const actual = row[clause.column];
     switch (clause.operator ?? "=") {
         case "=":
@@ -65,18 +65,20 @@ function qualified(row: Row, table: string): Row {
     };
 }
 
-export class ProfileTestExecutor implements DbExecutor {
+export class ProfileTestExecutor implements DatabaseExecutor {
     private tables = new Map<string, Row[]>();
-    private schemas = new Map<string, StructuredDbTableDef>();
+    private schemas = new Map<string, StructuredDatabaseTableDefinition>();
 
-    async ensureTable(definition: StructuredDbTableDef): Promise<void> {
+    async ensureTable(
+        definition: StructuredDatabaseTableDefinition,
+    ): Promise<void> {
         if (!this.tables.has(definition.name))
             this.tables.set(definition.name, []);
         this.schemas.set(definition.name, definition);
     }
 
     async transaction<Result>(
-        callback: (executor: DbExecutor) => Promise<Result>,
+        callback: (executor: DatabaseExecutor) => Promise<Result>,
     ): Promise<Result> {
         const snapshot = structuredClone(this.tables);
         try {
@@ -88,8 +90,8 @@ export class ProfileTestExecutor implements DbExecutor {
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows = this.tables.get(command.table);
         const schema = this.schemas.get(command.table);
         if (!rows || !schema)

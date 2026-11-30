@@ -1,13 +1,13 @@
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
-    StructuredDbWhereClause,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
+    StructuredDatabaseWhereClause,
 } from "../../../db/reuse/db-command.js";
-import type { DbExecutor } from "../../../db/reuse/db-executor.js";
-import type { StructuredDbTableDef } from "../../../db/reuse/db-table.js";
+import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
+import type { StructuredDatabaseTableDefinition } from "../../../db/reuse/db-table.js";
 
-export class MemoryExecutor implements DbExecutor {
-    public readonly tableDefs: StructuredDbTableDef[] = [];
+export class MemoryExecutor implements DatabaseExecutor {
+    public readonly tableDefs: StructuredDatabaseTableDefinition[] = [];
     public readonly rows = new Map<string, Record<string, unknown>>();
     public readonly auxiliaryRows = new Map<
         string,
@@ -16,13 +16,13 @@ export class MemoryExecutor implements DbExecutor {
 
     constructor(private readonly primaryTable = "share_tokens") {}
 
-    async ensureTable(def: StructuredDbTableDef): Promise<void> {
+    async ensureTable(def: StructuredDatabaseTableDefinition): Promise<void> {
         this.tableDefs.push(def);
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows =
             command.table === this.primaryTable
                 ? this.rows
@@ -70,7 +70,7 @@ export class MemoryExecutor implements DbExecutor {
 
     private matchesWhere(
         row: Record<string, unknown>,
-        conditions: StructuredDbWhereClause[] = [],
+        conditions: StructuredDatabaseWhereClause[] = [],
     ): boolean {
         return conditions.every((condition) => {
             const rowValue = row[condition.column];
@@ -91,7 +91,7 @@ export class MemoryExecutor implements DbExecutor {
     }
 
     async transaction<T>(
-        callback: (executor: DbExecutor) => Promise<T>,
+        callback: (executor: DatabaseExecutor) => Promise<T>,
     ): Promise<T> {
         return callback(this);
     }

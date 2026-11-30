@@ -14,7 +14,7 @@ import {
     requireOrganizerOwnedSourceEvent,
     requireWritableSharedSourceEvent,
     resolveCreatedSeries,
-    resolveEventMeta,
+    resolveEventMetadata,
     resolveAvailabilityStatus,
     sendCalendarError,
     sendJson,
@@ -25,12 +25,12 @@ import {
     type ResolveAccountId,
 } from "./helpers.js";
 import type { CalendarShareRegistry } from "./share-registry.js";
-import { requireSharedCalendarPassword } from "./shared-password.js";
+import { requireSharedCalendarAccess } from "./shared-access.js";
 import { rejectInactiveSharedCalendar } from "./shared-calendar-guards.js";
 
 export async function handleCalendarEventRoutes({
-    req,
-    res,
+    req: req,
+    res: res,
     url,
     ctx,
     gateway,
@@ -73,9 +73,9 @@ export async function handleCalendarEventRoutes({
                 : null;
         if (
             activeSharedCalendar &&
-            !(await requireSharedCalendarPassword({
-                req,
-                res,
+            !(await requireSharedCalendarAccess({
+                req: req,
+                res: res,
                 shareTokenId: activeSharedCalendar.shareTokenId,
                 accountId: claims.sub,
                 ownerCalendarId: activeSharedCalendar.ownerCalendarId,
@@ -90,7 +90,7 @@ export async function handleCalendarEventRoutes({
                 accountId: claims.sub,
                 calendarId,
                 activeShare: activeSharedCalendar,
-                res,
+                res: res,
             })
         ) {
             return true;
@@ -121,7 +121,7 @@ export async function handleCalendarEventRoutes({
             data: {
                 calendar: effectiveCalendar,
                 event: effectiveEvent,
-                meta: resolveEventMeta(
+                meta: resolveEventMetadata(
                     effectiveEvent,
                     claims.sub,
                     gateway.getEventResponse(effectiveEvent.id, claims.sub),
@@ -145,12 +145,13 @@ export async function handleCalendarEventRoutes({
                 : null;
         if (
             activeSharedCalendar &&
-            !(await requireSharedCalendarPassword({
-                req,
-                res,
+            !(await requireSharedCalendarAccess({
+                req: req,
+                res: res,
                 shareTokenId: activeSharedCalendar.shareTokenId,
                 accountId: claims.sub,
                 ownerCalendarId: activeSharedCalendar.ownerCalendarId,
+                requiredCapability: "calendar:write",
                 getCapability,
             }))
         ) {
@@ -162,7 +163,7 @@ export async function handleCalendarEventRoutes({
                 accountId: claims.sub,
                 calendarId,
                 activeShare: activeSharedCalendar,
-                res,
+                res: res,
             })
         ) {
             return true;
@@ -202,7 +203,7 @@ export async function handleCalendarEventRoutes({
                 gateway,
                 sharedCalendar: activeSharedCalendar,
                 eventId,
-                res,
+                res: res,
             })
         ) {
             return true;
@@ -214,7 +215,7 @@ export async function handleCalendarEventRoutes({
                 ownerAccountId: claims.sub,
                 calendarId,
                 eventId,
-                res,
+                res: res,
                 actionVerb: "edit",
             })
         ) {
@@ -342,12 +343,13 @@ export async function handleCalendarEventRoutes({
                 : null;
         if (
             activeSharedCalendar &&
-            !(await requireSharedCalendarPassword({
-                req,
-                res,
+            !(await requireSharedCalendarAccess({
+                req: req,
+                res: res,
                 shareTokenId: activeSharedCalendar.shareTokenId,
                 accountId: claims.sub,
                 ownerCalendarId: activeSharedCalendar.ownerCalendarId,
+                requiredCapability: "calendar:write",
                 getCapability,
             }))
         ) {
@@ -359,7 +361,7 @@ export async function handleCalendarEventRoutes({
                 accountId: claims.sub,
                 calendarId,
                 activeShare: activeSharedCalendar,
-                res,
+                res: res,
             })
         ) {
             return true;
@@ -375,7 +377,7 @@ export async function handleCalendarEventRoutes({
                     gateway,
                     sharedCalendar: activeSharedCalendar,
                     eventId,
-                    res,
+                    res: res,
                 })
             ) {
                 return true;
@@ -387,7 +389,7 @@ export async function handleCalendarEventRoutes({
                     ownerAccountId: claims.sub,
                     calendarId,
                     eventId,
-                    res,
+                    res: res,
                     actionVerb: "delete",
                 })
             ) {

@@ -8,7 +8,7 @@ import { bootstrap } from "../bootstrap.js";
 import { createCapabilities, createEmptyExecutor } from "./reuse/bootstrap.js";
 
 import { UIRegistry } from "../../../api/reuse/ui-registry.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 import {
     createRequest,
     createResponse,
@@ -44,7 +44,7 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
         id: "constructRegistrationUi",
         stages: ["compose-form"],
     });
-    const dbExecutor: DbExecutor = {
+    const dbExecutor: DatabaseExecutor = {
         executeCommand: async (command: { table?: string }) =>
             command.table === "registration_adapter_configs"
                 ? {
@@ -106,18 +106,21 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
                     ) && provider.access?.minRole === "admin",
             ),
     );
-    const staticDir = uiRegistry.getStaticDir("registration");
-    assert.ok(staticDir);
-    assert.equal(existsSync(path.resolve(staticDir, "admin-section.js")), true);
-    assert.equal(existsSync(path.resolve(staticDir, "navbar.js")), true);
-    assert.equal(existsSync(path.resolve(staticDir, "client.js")), true);
-    const tokenStaticDir = uiRegistry.getAdapterStaticDir(
+    const staticDirectory = uiRegistry.getStaticDirectory("registration");
+    assert.ok(staticDirectory);
+    assert.equal(
+        existsSync(path.resolve(staticDirectory, "admin-section.js")),
+        true,
+    );
+    assert.equal(existsSync(path.resolve(staticDirectory, "navbar.js")), true);
+    assert.equal(existsSync(path.resolve(staticDirectory, "client.js")), true);
+    const tokenStaticDirectory = uiRegistry.getAdapterStaticDirectory(
         "registration",
         "token",
     );
-    assert.ok(tokenStaticDir);
+    assert.ok(tokenStaticDirectory);
     assert.equal(
-        existsSync(path.resolve(tokenStaticDir, "authorization.js")),
+        existsSync(path.resolve(tokenStaticDirectory, "authorization.js")),
         true,
     );
     const registeredTypingMessages = uiRegistry.listAuthTypingMessages();
@@ -158,8 +161,8 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
 });
 
 test("registration:public:isEnabled capability returns false when gateway is disabled", async () => {
-    const dbExec = createEmptyExecutor();
-    const map = createCapabilities(dbExec);
+    const databaseExecutor = createEmptyExecutor();
+    const map = createCapabilities(databaseExecutor);
 
     const registry = new GatewayRegistry();
 
@@ -189,8 +192,8 @@ test("registration:public:isEnabled capability returns false when gateway is dis
 });
 
 test("registration:public:register capability throws when gateway is disabled", async () => {
-    const dbExec = createEmptyExecutor();
-    const map = createCapabilities(dbExec);
+    const databaseExecutor = createEmptyExecutor();
+    const map = createCapabilities(databaseExecutor);
 
     const registry = new GatewayRegistry();
 
@@ -204,13 +207,13 @@ test("registration:public:register capability throws when gateway is disabled", 
     });
 
     await registry.disable("registration");
-    const registerFn = map.require<(input: unknown) => Promise<unknown>>(
+    const registerCallback = map.require<(input: unknown) => Promise<unknown>>(
         "registration:public:register",
     );
-    assert.equal(typeof registerFn, "function");
+    assert.equal(typeof registerCallback, "function");
 
     await assert.rejects(
-        () => registerFn({ username: "u", password: "p" }),
+        () => registerCallback({ username: "u", password: "p" }),
         /gateway_disabled/,
         "should throw gateway_disabled when gateway is disabled",
     );
@@ -218,7 +221,7 @@ test("registration:public:register capability throws when gateway is disabled", 
 
 test("registration adapter routes announce controls and accept empty config saves", async () => {
     const routeRegistry = new RouteRegistry();
-    const dbExecutor: DbExecutor = {
+    const dbExecutor: DatabaseExecutor = {
         executeCommand: async ({
             option,
             table,
@@ -239,7 +242,7 @@ test("registration adapter routes announce controls and accept empty config save
         },
         ensureTable: async () => {},
         transaction: async <T>(
-            callback: (executor: DbExecutor) => Promise<T>,
+            callback: (executor: DatabaseExecutor) => Promise<T>,
         ) => callback(dbExecutor),
     };
 

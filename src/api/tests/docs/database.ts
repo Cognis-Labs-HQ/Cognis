@@ -1,22 +1,24 @@
 import assert from "node:assert/strict";
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
 } from "../../../gateways/db/reuse/db-command.js";
-import type { StructuredDbTableDef } from "../../../gateways/db/reuse/db-table.js";
+import type { StructuredDatabaseTableDefinition } from "../../../gateways/db/reuse/db-table.js";
 
 export class DocumentDatabaseFixture {
     private readonly tables = new Map<string, Array<Record<string, unknown>>>();
 
-    async ensureTable(definition: StructuredDbTableDef): Promise<void> {
+    async ensureTable(
+        definition: StructuredDatabaseTableDefinition,
+    ): Promise<void> {
         assert.ok(definition.columns.some((column) => column.name === "id"));
         if (!this.tables.has(definition.name))
             this.tables.set(definition.name, []);
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows = this.tables.get(command.table);
         assert.ok(rows, `Table ${command.table} must be initialized`);
         if (command.option === "INSERT") {
