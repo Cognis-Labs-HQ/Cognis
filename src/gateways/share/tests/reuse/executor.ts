@@ -16,8 +16,10 @@ export class MemoryExecutor implements DatabaseExecutor {
 
     constructor(private readonly primaryTable = "share_tokens") {}
 
-    async ensureTable(def: StructuredDatabaseTableDefinition): Promise<void> {
-        this.tableDefs.push(def);
+    async ensureTable(
+        definition: StructuredDatabaseTableDefinition,
+    ): Promise<void> {
+        this.tableDefs.push(definition);
     }
 
     async executeCommand(
