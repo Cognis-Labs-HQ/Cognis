@@ -1,0 +1,128 @@
+# Technical Reference
+
+The browser host owns routing, shared presentation, localization and public-asset recovery.
+
+## Interfaces
+
+`uiCtx.capabilities` resolves active browser providers; `bindCapability(id)` defers bounded startup calls until registration. `ui:log` sends diagnostics to [Logging](/docs/gateways/logging/technical). Owners mount page content with an AbortSignal and release registrations on disposal. [Page Composer](/docs/page-composer/technical), [Tutorials](/docs/tutorials/technical) and [component windows](/docs/focus-control/technical) specify their own public UI contracts.
+
+## Configuration
+
+Language, theme and font come from account Settings. Shared labels use flat `ui.reuse.*` keys; component catalogs use their owner namespace. The resolver tries the selected language and then English; an absent English key is an error. Visual surfaces use theme tokens. [Profile](/docs/adapters/social/profile/technical) owns account preference persistence.
+
+## Behavior
+
+The SPA router loads declared pages and cancels superseded mounts; direct URLs use the same page entrypoints. Core shell assets are separate from gateway/adapter-owned pages.
+
+The service worker caches public assets, not private API responses or authenticated documents. Mutable public resources may return cached bytes while an on-demand network refresh runs, bounded to once per minute. Content-hashed resources reuse immutable bytes. Worker updates wait for existing controlled tabs to close. Connection recovery offers a guarded refresh.
+
+Private offline snapshots and queued writes belong to their authenticated account/session and owner. Public cached code does not grant offline resource access. Shared banners, loading feedback and popups follow the host lifetime; provider failures are logged through the gateway.
+
+Toast feedback loads its shared stylesheet without delaying notification creation or dismissal. Concurrent notifications share a loading cycle with at most two five-second attempts. A failed cycle permits a later notification to retry. Existing external links are preserved; only failed links created by the toast loader are removed. Dismissal during loading remains final. Page tutorial targets and progression are unchanged.
+
+### Keyboard Popup Navigation
+
+Every popup has its own accessible heading, including nested unsaved-change confirmations and multi-page dialogs. Tab and Shift+Tab stay inside the active dialog. Keeping a draft returns focus to its editor; closing the last dialog returns focus to its available opening control, or to the page when that control is gone. Empty dialogs keep focus until controls become available. Navigation cancellation releases popup focus ownership without moving focus back onto the old page. Closing animations do not retain keyboard ownership. These shared controls also apply to dialogs opened from guided tutorials.
+
+### Scoped Tutorial Focus
+
+The additive `ui:popupFocus` capability coordinates popup owners through `register(overlay, handlers)`, `delegate(overlay, { signal, surfaces, contains, focus, onRevoke })`, and `restore(overlay, preferred)`. Registration belongs to the popup renderer. A tutorial delegates only the exact active popup accepted by its current step; the delegate supplies its allowed targets and controls, connected same-document surfaces, and focus callback. The required abort signal, removal of a delegated surface, or popup dismissal revokes the delegation. A newer popup keeps exclusive focus, including before its opening animation. Closing or replaying a tutorial restores ordinary popup keyboard handling without reopening a dismissed page. The `openPopup` options remain unchanged.
+
+The required `onRevoke` callback removes delegated event handlers synchronously before focus is returned.
+
+Delegated callbacks are synchronous, and `contains` must return a boolean. A thrown error, invalid predicate value, asynchronous return, or recursive focus attempt revokes the delegation, records safe diagnostic metadata, and restores ordinary popup focus handling. Callback and logging failures cannot interrupt popup dismissal or leave its result pending.
+
+### Language list gestures
+
+Drag a language row, or its handle on a touch screen, into the preferred list at the desired position. Drops on a row insert before or after its midpoint; drops in the remaining table area append. English stays available as a preferred fallback. Changes remain a draft until Save; Discard restores the saved order. Offline mode permits reordering preferred languages but not changing membership.
+
+Settings native dragging and touch/pen handles share `bindListDropzones` in `src/ui/app/settings/dropzones.js`. The Settings controller owns selectors, eligibility and the drop callback; the helper owns destination hit testing, indicators, capture and cancellation. `cancel()` clears a gesture before rerender; `dispose()` or the supplied signal removes its listeners. Cancellation, lost capture, Escape, leaving the page and invalid drops do not submit edits. Eligibility failures release the gesture before propagating; capture release cannot commit after cancellation, owner disposal or row replacement. The Settings language tutorial retains its available/preferred list targets and explains the same drag and Save workflow.
+
+### Message Style Preview
+
+Appearance shows a labeled, fictional conversation below Message Style. Incoming and outgoing samples use the Messages presentation with participant labels and localized dates and times. Switching the style previews the unsaved choice; Save applies it and Discard restores the saved layout. The appearance tutorial includes the preview only while it is available. The sample has no links, profile actions, receipts or real conversation data. If Messages is unavailable, the selector and ordinary preference workflow remain usable. Repeated section renders retain pending choices, and leaving Settings cancels unfinished rendering.
+
+Message Style previews require a ready version 2 presentation provider. If Profile or Messages becomes unavailable, only the sample is hidden; the selector and unsaved choice remain usable. The current choice reappears automatically when its providers recover. The optional preview tutorial step follows the same visible region. Deploy matching Settings, Messages 2.8.1 and Profile 3.0.19 assets together.
+
+### Module Lifecycle Outcomes
+
+Enable and Disable remain busy while the mutation request and any follow-up state check run. A state read establishes the current observed state, not whether this request committed. Leaving Modules does not cancel an already sent mutation, and its old page cannot show late feedback or update a replacement view. Account changes invalidate queued work and late results. A lost response triggers one fresh state read with a five-second deadline, never an automatic mutation retry. If the result remains unknown, Check State replaces lifecycle actions; later reads and SPA visits keep actions locked while the opposite state is observed; actions return only after the requested state is observed. Optional setup guidance and cancelled catalog refreshes cannot turn an acknowledged enable into a rejection. Required configuration cancellation still rolls back once. A lost rollback response is reconciled as disabled only when an authoritative read shows disabled; otherwise its outcome remains unknown.
+
+The marketplace tutorials include Check State only when its enabled control is present, skip ordinary lifecycle actions while their result is unknown, and retain their existing owner and completion IDs. Configuration openings retain their existing popup and tutorial lifetimes. The Modules page is part of the host UI.
+
+A reconciled lifecycle event is marked as observed-state, distinct from an acknowledged-response event. An observed state does not prove that this request committed. The API has no durable operation receipt: unresolved client ownership is retained across SPA mounts, not a full browser reload. After a reload only the current server state is available; the current state cannot establish the terminal outcome of the earlier request.
+
+A module cannot satisfy a dependency while its lifecycle action is pending or its result is unresolved, including disable and setup rollback. Repeated actions and SPA mounts retain this restriction, and queued activations check readiness again when execution begins without repeating an optional-dependency choice. Observed enablement remains separate from completed setup; rejected rollback also leaves setup incomplete. Saving settings can confirm setup but cannot resolve an uncertain mutation. An authoritative expected disabled state permits ordinary explicit enable recovery.
+
+Settings and update/channel actions use the same account-bound pending and outcome checks, including temporary enable/disable and rollback. Every enable and restoration rechecks selected dependencies. Installation restoration is permitted only after definite submission rejection or an acknowledged terminal job result. Lost submission or status responses and missing job receipts remain unknown, with no restore or retry. An installation with a lost result stays blocked for the page session: Check State refreshes the catalog but cannot establish job completion. A full reload discards this local uncertainty without proving completion; durable job receipts and recovery across full reloads are unavailable.
+
+### Popup Action Contracts
+
+Enter and Space activate the focused native control, so choosing Cancel never selects another footer action. The unsaved-changes dialog initially focuses safe Cancel; Discard uses danger styling. Holding Enter does not repeat popup activation. A pending action cannot be submitted again; explicit Close and Cancel remain available, and stale or closing controls cannot invoke callbacks.
+
+Plain Enter in a single-line text, search, email, URL, telephone or password field outside a native form uses the first available footer action declared with `variant: "confirm"`. The current action descriptor supplies this constructive outcome; CSS classes and action IDs do not grant default authority. Callers must classify destructive outcomes as `cancel` and safe dismissal as `neutral`. Native form submission, buttons, links, textareas, editable content, selects, composite widgets, modified keys and IME composition keep their own handling. Disabled, hidden, inert and removed controls are ineligible.
+
+Initial and switched-page footers render native `button type="button"` controls with exactly one shared consequence class. Neutral actions, including Done, retain popup-specific neutral appearance and participate in shared wrapping and touch-target styles. Pages may add or remove a footer, and replacement body actions use the same callback lifecycle. Existing tutorial targets, labels, completion IDs and replay behavior remain unchanged; tutorial Next and Back retain their own keyboard actions. The shared host popup has no independent component version or manifest.
+
+Registered body completion controls may be deliberately hidden and activated programmatically, as in email verification. They never become keyboard defaults and still obey enabled, inert, pending and popup-lifetime checks.
+
+Form-builder dialogs with `includeSubmitButton: false` declare `data-form-submit="external"`. Their fields may use the constructive footer action, whose callback retains validation responsibility. A native submit button or image input associated with that form takes precedence, including controls outside the form element.
+
+### Cancel Before Submission
+
+The shared UI offline client carries a caller’s AbortSignal through registered request stages, pending-queue reads and delivery waits. Cancellation before a network request or durable queue write starts prevents that new action. The outbox checks cancellation again inside its storage lock.
+
+The additive contracts are `deliverOrQueue(ctx, owner, id, payload, send, { signal } = {})` and `outbox.submit(owner, id, payload, { signal } = {})`. Existing callers without a signal and durable replay keep their behavior. A later abort never removes an accepted queue record or undoes a request already sent; a lost acknowledgement may leave an uncertain result and must not invite blind resubmission.
+
+These contracts belong to shared UI assets, not a gateway or adapter package. Ship the updated shared assets with Profile 4.0.1. Profile, Messages, Calendar and Notify email use the shared HTTP client; Study drawing, library, favourites and Flashcards also use the optional delivery helper. Their no-signal calls keep the existing contract. No Calendar runtime behavior is customized.
+
+### Search Selection Contract
+
+Select a result with the pointer or Enter and wait for its action to finish. Each popup permits only one selection callback while pending. While Search’s owner remains active, a thrown error or rejected promise keeps the query, category and multi-selection intact and shows a localized toast. Check the destination before retrying: failed feedback does not prove that an operation was not dispatched. An unavailable result asks you to search again.
+
+`openSearchPopup` and `createSearchBar` accept an optional `signal` and pass a selection context as the callback’s second argument, including `context.signal`. Synchronous callbacks and successful `undefined` returns keep their existing behavior; promises are awaited before successful dismissal. Strict `false` is an additive cancellation result that keeps Search open without an error while its owner remains active. Footer actions use native `click` activation, including keyboard and browser activation; `mousedown` does not invoke the selection callback.
+
+Close, Escape, route or page teardown, provider lifetime ending and account changes invalidate pending UI settlement. Unregistering a result provider invalidates selections it owns. A stale completion cannot close a replacement popup or show late feedback, but cancellation cannot undo an already dispatched operation. Callers must pass their owner signal and honor the callback signal before dispatching work.
+
+Navbar selection propagates `navigateTo` returning `false` before route teardown, preserving Search without an error when navigation is refused. Once `route-will-change` or `pagehide` fires, Search is dismissed as lifecycle cancellation even if the destination later fails to mount. Outcome feedback then belongs to the destination or router, not the dismissed Search popup.
+
+The workspace tutorial explains selection, waiting and safe retry while preserving its targets, completion IDs, Next, Back and replay. Search is shared UI without an independently versioned package or manifest.
+
+### Form Validation
+
+Fields evaluated as invalid expose `aria-invalid="true"`. Their `aria-describedby` includes the existing localized criteria that are currently unmet, alongside any descriptions supplied by the caller. Correcting a field removes only the builder's invalid state and description references. Untouched controls and indeterminate (`null`) criteria do not acquire an invalid ARIA state before evaluation. Existing required, optional and validation-return rules still apply; native constraint validity and tab selection are separate from custom criteria.
+
+Each rendered criterion has a unique ID, including when multiple forms use the same field names. The controller's `detach()` and the attachment's abort signal remove owned event listeners and ARIA state; explicit controller validation remains available. Page and popup owners must end the attachment when their form lifetime ends. No field values are recorded by this presentation behavior.
+
+Caller changes to `aria-invalid`, including removal, are retained across later invalid checks and correction or cleanup. A caller writing the same `true` value is indistinguishable from the builder's existing value. If a custom criterion ends the attachment, the interrupted field or whole-form evaluation still returns its validation result but does not update presentation after cleanup. A deliberate validation call after cleanup starts a new evaluation and can be cleaned up again.
+
+### Tutorial coverage
+
+Follow the requirements shown for a field, correct unmet criteria and retry the owner's action. Registration administration and Security tutorials retain their existing controls, targets, completion IDs and navigation. The Security guide already explains meeting password requirements, confirmation and cancellation. Shared validation adds no new tutorial action or step. The shared UI has no independently versioned package or manifest.
+
+### Settings Email Actions
+
+Set as primary uses constructive styling and Remove uses destructive styling. Both actions share one pending lock across the email list, including same-page redraws. Explicit rejection, an acknowledged change, a queued change and an unconfirmed result have distinct localized toasts. A saved change is not reported as failed when refreshing its list fails. Leaving the page, changing account or removing the provider suppresses stale completion feedback.
+
+Refresh checks the list without repeating a mutation. Accepted and unknown outcomes use the public Notify client's online-only, non-buffered read with `cache: "no-store"`, excluding cached bodies, shared pending reads and outbox projections. A valid list must show the requested removal or primary selection before the action lock clears. Queued outcomes continue to use Notify's normal projected list and are never presented as server-confirmed. Failed, malformed, offline or unchanged recovery reads retain the lock and guidance. If an unknown result remains unresolved, reopen Settings and review the current list before starting a new change. This lock belongs to the current page; reopening does not prove the earlier outcome, and no durable mutation receipt is added.
+
+The existing General tutorial keeps its email-list target, owner and completion ID in populated and empty states, with updated pending, queued and Refresh guidance in all four languages. Verification, resend, Add, password and account-lifecycle action handlers retain their existing behavior. Shared UI assets have no separate package version.
+
+### Popup Opening Lifetime
+
+`onOpen` runs synchronously after the dialog is attached and before its opening animation. If initial construction throws, `openPopup` rejects with that same error after removing the failed dialog and releasing its focus, event handlers, timers, dirty tracker and scroll lease. Failed construction does not request cancellation approval or show a discard confirmation. A close or owner abort that already settled the result remains final. Promise-returning initializers are not awaited.
+
+A live parent dialog or a newer opening retains its own focus and scroll ownership. Image Preview uses this same cleanup when its synchronous setup fails; translation errors remain explicit. Normal opening and closing animations, mandatory dialogs, action callbacks, dirty confirmation and repeated page callbacks retain their existing contracts. Exceptions from later page callbacks are not initial-opening failures.
+
+Existing tutorial targets, owner and completion IDs, Next, Back, Restart and replay remain unchanged. A failed child returns ownership to the accepted live parent tutorial; cleanup never enrolls a failed dialog as a new tutorial target. Shared UI has no independently versioned package or manifest.
+
+## Security
+
+Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.
+
+## Reference
+
+- [src/ui/reuse/ui-ctx.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/ui-ctx.js)
+- [src/ui/reuse/app-router.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/app-router.js)
+- [src/ui/reuse/i18n.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/i18n.js)
+- [src/ui/public/sw.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/public/sw.js)

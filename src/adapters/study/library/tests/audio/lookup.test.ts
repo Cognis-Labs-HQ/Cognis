@@ -1,4 +1,4 @@
-import { createFiles } from "../reuse/capabilities.js";
+import { createMemoryFiles } from "../reuse/capabilities.js";
 import { createEntry, createLayer } from "../reuse/fixtures.js";
 import { LibraryService } from "../../service/index.js";
 import assert from "node:assert/strict";
@@ -8,25 +8,8 @@ import { LibraryAudioCache } from "../../audio-cache.js";
 import { readEntryAudio } from "../../service/audio.js";
 import type { LibrarySchema } from "../../types.js";
 
-function createAudioCache() {
-    const objects = new Map<string, Uint8Array>();
-    return new LibraryAudioCache(
-        createFiles({
-            get: async (_actor, key) => objects.get(key) ?? null,
-            put: async (_actor, key, data) => {
-                objects.set(key, data);
-                return {
-                    key,
-                    size: data.byteLength,
-                    lastModified: new Date(0),
-                };
-            },
-        }),
-    );
-}
-
 test("missing card audio is fetched once into Files without changing authored fields", async () => {
-    const cache = createAudioCache();
+    const cache = new LibraryAudioCache(createMemoryFiles());
     let requests = 0;
     const provider: StudyAudioCapability = {
         registerLanguage() {
@@ -78,7 +61,7 @@ test("missing card audio is fetched once into Files without changing authored fi
 });
 
 test("audio access checks ownership and derives transformed speech from the schema", async () => {
-    const cache = createAudioCache();
+    const cache = new LibraryAudioCache(createMemoryFiles());
     const requests: string[] = [];
     const provider: StudyAudioCapability = {
         registerLanguage() {
@@ -241,7 +224,7 @@ test("audio access checks ownership and derives transformed speech from the sche
 });
 
 test("only the first pronunciation controls playback and cache identity", async () => {
-    const cache = createAudioCache();
+    const cache = new LibraryAudioCache(createMemoryFiles());
     const spoken: string[] = [];
     const provider: StudyAudioCapability = {
         registerLanguage() {

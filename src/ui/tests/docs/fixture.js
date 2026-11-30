@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
 import { JSDOM } from "jsdom";
-import { createDocsRoutes } from "../../../api/routes/docs/index.ts";
+import { createDocumentsRoutes } from "../../../api/routes/docs/index.ts";
 import {
     importTestModule,
     loadTestModule,
@@ -96,7 +96,7 @@ export async function fixture(
         }
     }
     const logs = [];
-    const route = createDocsRoutes({
+    const route = createDocumentsRoutes({
         sourceRoot,
         archiveRoot,
         log: (...args) => logs.push(args),

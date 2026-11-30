@@ -4,7 +4,7 @@ import {
     importTestModule,
 } from "../../../../tooling/reuse/test-module.ts";
 import { createOfflineClientFixture } from "../../../../tooling/reuse/offline-client-fixture.js";
-import { createSubPageRegistry } from "../../../../ui/reuse/sub-page-registry.js";
+import { createNestedPageRegistry } from "../../../../ui/reuse/sub-page-registry.js";
 import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
 import { replaceMountScope } from "../../../../ui/reuse/mount-scope.js";
 import { escapeHtml } from "../../../../ui/reuse/escape-html.js";
@@ -111,7 +111,7 @@ export async function createEntryFixture(context) {
         globals,
     );
     host.ctx.flowExists = uiCtx.flowExists;
-    const subPages = createSubPageRegistry();
+    const subPages = createNestedPageRegistry();
     host.ctx.capabilities.contribute("ui:subPages", subPages);
     const library = loadTestModule(
         new URL("../../ui/library-client.js", import.meta.url),
@@ -190,14 +190,14 @@ export async function createEntryFixture(context) {
         window.dispatchEvent(new Event("cognis:route-will-change"));
         if (path.startsWith("/study/explore/")) {
             const languageCode = path.split("/")[3];
-            const model = await subnav.loadStudySubNavigationModel({
+            const model = await subnav.loadStudyNestedNavigationModel({
                 fallbackLanguageCode: languageCode,
             });
             state.selected = model.selectedLanguageCode;
             state.mounts.push({
                 path,
                 language: model.selectedLanguageCode,
-                html: subnav.renderStudySubNavigation({
+                html: subnav.renderStudyNestedNavigation({
                     model,
                     currentPath: path,
                     i18n,
