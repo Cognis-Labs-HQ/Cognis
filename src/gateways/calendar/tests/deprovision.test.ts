@@ -7,8 +7,8 @@ import {
 } from "@cognis/core";
 import { createFlowContractFixture } from "../../../tooling/reuse/flow-contract-fixture.js";
 import { RouteRegistry } from "../../../api/reuse/route-registry.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
-import type { StructuredDbCommand } from "../../db/reuse/db-command.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
+import type { StructuredDatabaseCommand } from "../../db/reuse/db-command.js";
 import { bootstrap } from "../bootstrap.js";
 
 test("calendar cleanup uses only the committed outcome for its exact flow invocation", async () => {
@@ -24,9 +24,9 @@ test("calendar cleanup uses only the committed outcome for its exact flow invoca
         members: ["read", "deletedAccount"],
         method: "deletedAccount",
     });
-    const commands: StructuredDbCommand[] = [];
+    const commands: StructuredDatabaseCommand[] = [];
     const logs: Array<Record<string, unknown> | undefined> = [];
-    const database: DbExecutor = {
+    const database: DatabaseExecutor = {
         async ensureTable() {},
         async transaction(operation) {
             return operation(database);

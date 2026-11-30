@@ -16,5 +16,5 @@ Core 0.6.4 は検出済みゲートウェイの起動失敗を実行可能な登
 
 ## コミット
 
-- [16c520fe40b0feebf51fe58f0f3ae080dd44a428](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)
-- [32aa5b9d708571c0df436924b1ebe45ee8ec690e](https://github.com/Cognis-Labs-HQ/Cognis/commit/32aa5b9d708571c0df436924b1ebe45ee8ec690e)
+- [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)
+- [32aa5b9](https://github.com/Cognis-Labs-HQ/Cognis/commit/32aa5b9d708571c0df436924b1ebe45ee8ec690e)

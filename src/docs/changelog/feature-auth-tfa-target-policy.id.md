@@ -26,7 +26,7 @@ Core 0.6.6 membekukan secara dangkal referensi konteks alur yang sudah dinyataka
 
 ## Commit
 
-- [184112ded6a0fb8d035c5c3fdb97e6bafb62fc29](https://github.com/Cognis-Labs-HQ/Cognis/commit/184112ded6a0fb8d035c5c3fdb97e6bafb62fc29)
-- [626448c464546a37948105cdcf98c26e62a10a23](https://github.com/Cognis-Labs-HQ/Cognis/commit/626448c464546a37948105cdcf98c26e62a10a23)
-- [54ae11fac7f8d3e213db888b3d1a1e690221c356](https://github.com/Cognis-Labs-HQ/Cognis/commit/54ae11fac7f8d3e213db888b3d1a1e690221c356)
-- [afd4a7be48536b6961bdf978c1b2e1c1e229f4ec](https://github.com/Cognis-Labs-HQ/Cognis/commit/afd4a7be48536b6961bdf978c1b2e1c1e229f4ec)
+- [184112d](https://github.com/Cognis-Labs-HQ/Cognis/commit/184112ded6a0fb8d035c5c3fdb97e6bafb62fc29)
+- [626448c](https://github.com/Cognis-Labs-HQ/Cognis/commit/626448c464546a37948105cdcf98c26e62a10a23)
+- [54ae11f](https://github.com/Cognis-Labs-HQ/Cognis/commit/54ae11fac7f8d3e213db888b3d1a1e690221c356)
+- [afd4a7b](https://github.com/Cognis-Labs-HQ/Cognis/commit/afd4a7be48536b6961bdf978c1b2e1c1e229f4ec)

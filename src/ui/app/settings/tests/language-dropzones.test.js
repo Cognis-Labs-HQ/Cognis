@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { initLanguagePrefs } from "../language-prefs.js";
+import { initializeLanguagePreferences } from "../language-prefs.js";
 import { saveUiPreferences } from "../../../reuse/ui-preferences.js";
 import { uiCtx } from "../../../reuse/ui-ctx.js";
 
@@ -37,7 +37,7 @@ async function fixture(
     const errors = [];
     dom.window.addEventListener("error", (event) => errors.push(event.error));
     const root = dom.window.document.querySelector("main");
-    const prefs = initLanguagePrefs(root, priority, {
+    const prefs = initializeLanguagePreferences(root, priority, {
         signal: abort.signal,
         onDirtyChange: (value) => dirty.push(value),
     });

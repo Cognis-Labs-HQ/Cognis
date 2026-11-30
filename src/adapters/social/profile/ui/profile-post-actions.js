@@ -1,9 +1,12 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { profileFetch as apiFetch } from "./offline-client.js";
 import { openPopup } from "/static/reuse/popup.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { showToast } from "/static/reuse/toast.js";
 import { navigateTo } from "/static/reuse/app-router.js";
 import { isOffline } from "/static/reuse/offline-state.js";
+
+const writeDiagnostic = bindCapability("ui:log");
 
 /** Create page-owned post and relationship actions. @returns {object} Action callbacks. */
 export function createProfilePostActions({
@@ -21,7 +24,7 @@ export function createProfilePostActions({
 }) {
     const mutations = new Map();
     const log = (level, operation, metadata = {}) =>
-        console[level]("[profile] relationship or post action", {
+        writeDiagnostic(level, "[profile] relationship or post action", {
             component: "social-profile",
             operation,
             ...metadata,
@@ -189,7 +192,8 @@ export function createProfilePostActions({
             }
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
-            console.error(
+            void log(
+                "error",
                 delivered
                     ? "[profile] post view refresh failed"
                     : "[profile] post delivery failed",
@@ -441,7 +445,7 @@ export function createProfilePostActions({
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
             if (!isCurrent()) return;
-            console.error("[profile] message room request failed", {
+            void log("error", "[profile] message room request failed", {
                 component: "social-profile",
                 operation: "openMessageRoom",
                 errorName: error?.name,

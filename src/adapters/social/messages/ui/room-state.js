@@ -4,6 +4,7 @@ import { createTypingState } from "./typing-state.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";
 import { createReadAcknowledgements } from "./read-state.js";
 import { createThreadActions } from "./thread-actions.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { isOffline } from "/static/reuse/offline-state.js";
 import { canOpenCachedRoom, selectInitialRoomId } from "./offline-room.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
@@ -34,14 +35,7 @@ import {
     getPendingRequestSignature,
 } from "./room-render.js";
 
-const profileAvatars = () => {
-    const capability = uiCtx.capabilities.get("ui:profileAvatarRenderer");
-    if (!capability) throw new Error("Profile avatar capability unavailable");
-    return capability;
-};
-const handleProfileAvatarError = (event) => profileAvatars().handleError(event);
-const hydrateProfileAvatars = (container) =>
-    profileAvatars().hydrate(container);
+const log = bindCapability("ui:log");
 
 export function createMessagesRoomState({
     i18n,
@@ -57,9 +51,9 @@ export function createMessagesRoomState({
     onRoomAction = async () => {},
     lastOpenedRoomKey = "messages:last-opened-room",
     typingTtlSeconds = 8,
-    typingIdleResetMs = 5000,
-    typingSendDebounceMs = 1200,
-    liveRefreshIntervalMs = 2500,
+    typingIdleResetMs: typingIdleResetMs = 5000,
+    typingSendDebounceMs: typingSendDebounceMs = 1200,
+    liveRefreshIntervalMs: liveRefreshIntervalMs = 2500,
 }) {
     let rooms = [];
     let selectedRoomId = initialSelectedRoomId;
@@ -433,7 +427,7 @@ export function createMessagesRoomState({
             `/api/v1/social/messages/requests/${encodeURIComponent(requestId)}/${action}`,
             { method: "POST" },
         ).catch((error) => {
-            console.error("[messages] pending-request action failed", {
+            void log("error", "[messages] pending-request action failed", {
                 action,
                 requestId,
                 error: error instanceof Error ? error.message : String(error),

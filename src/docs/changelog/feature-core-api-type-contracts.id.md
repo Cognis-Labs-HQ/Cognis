@@ -14,9 +14,9 @@ Gunakan data modul lengkap, penyimpanan kapabilitas terdaftar, dan basis data do
 
 ## Versi
 
-Naikkan Core ke 0.6.3 dan API ke 0.13.32, beserta entri berkas kunci workspace dan batas dependensi Core yang sesuai.
+Naikkan Core ke 0.6.8 dan API ke 0.13.43, beserta entri berkas kunci workspace dan batas dependensi Core yang sesuai.
 
 ## Commit
 
-- [6165bb1fe4d3c4815475d24ba6005c74cf17e423](https://github.com/Cognis-Labs-HQ/Cognis/commit/6165bb1fe4d3c4815475d24ba6005c74cf17e423)
-- [fddb20cefb04ef0962b3a18f11a88619fae5a996](https://github.com/Cognis-Labs-HQ/Cognis/commit/fddb20cefb04ef0962b3a18f11a88619fae5a996)
+- [6165bb1](https://github.com/Cognis-Labs-HQ/Cognis/commit/6165bb1fe4d3c4815475d24ba6005c74cf17e423)
+- [fddb20c](https://github.com/Cognis-Labs-HQ/Cognis/commit/fddb20cefb04ef0962b3a18f11a88619fae5a996)

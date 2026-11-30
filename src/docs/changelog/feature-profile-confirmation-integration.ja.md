@@ -16,5 +16,5 @@
 
 ## コミット
 
-- [ac720864aa3c4ddf57c94bd91a114b315f552697](https://github.com/Cognis-Labs-HQ/Cognis/commit/ac720864aa3c4ddf57c94bd91a114b315f552697)
-- [56847277f26266a3b4a2919c11be1b4eb8e14287](https://github.com/Cognis-Labs-HQ/Cognis/commit/56847277f26266a3b4a2919c11be1b4eb8e14287)
+- [ac72086](https://github.com/Cognis-Labs-HQ/Cognis/commit/ac720864aa3c4ddf57c94bd91a114b315f552697)
+- [5684727](https://github.com/Cognis-Labs-HQ/Cognis/commit/56847277f26266a3b4a2919c11be1b4eb8e14287)
