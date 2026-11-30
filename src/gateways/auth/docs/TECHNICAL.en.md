@@ -118,7 +118,11 @@ Authentication source changes run the `reconcile-auth-sources` flow after persis
 
 Password-confirmation invalidation runs only for an authenticated full-account session. Anonymous and Share guest page setup can lock or replace keyring state without sending an account-only `DELETE /api/v1/auth/verify` request.
 
+For HTML page access, `getCookieSession` returns `sub`, `role`, `providerId` and `setupPending` from a valid session cookie. It returns `null` when the cookie is absent or the token fails validation. The page identity projection carries no `ttlSeconds`. To set a custom session timeout, send a JSON integer `timeoutMinutes` to `PUT /api/v1/auth/login-session-timeout`. The accepted range starts at 1 and ends at the configured maximum. A maximum of 0 disables custom timeouts.
+
 ### External profile providers
+
+The `AuthenticatedSession` record used for account provisioning requires string `accountId` and `provider` fields. It can also carry `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role` and `registrationToken`.
 
 SSO modules may register `auth:registerExternalProfileProvider` through CTX. The resolver receives the provider ID, Cognis account ID, external user ID, and authenticated provider session, and may return a searchable handle, display name, bio, location, website, avatar bytes, and banner bytes. Cognis also uses a provider session `handle` or `username` as the initial profile handle when supplied, rather than exposing an opaque external account ID as the username. The Profile adapter applies returned data through its own persistence and file-storage capability when the external account is first created. A valid `profileVisibility` value (`hidden`, `private`, `friends`, or `community`) is persisted as the new profile’s visibility.
 
@@ -185,10 +189,6 @@ The version-1 Auth-owned `auth:login` capability runs `auth:prepareLogin` (`auth
 TFA contributes the version-1 `tfa:assessSession` capability and its staged flow. A known active TFA gateway without working assessment fails closed. Intentionally absent or administratively disabled TFA remains optional. Persisted enabled enrollment remains required during provider outages, with recovery codes still available; persisted administrator disablement explicitly waives that provider. Optional publisher-metadata errors do not remove an otherwise valid provider.
 
 Factor verification and setup completion both use the Auth-owned final commit. `auth:consumePendingLoginAttempt` atomically consumes an unexpired primary-authenticated attempt after successful factor verification; concurrent or repeated completion cannot reuse it. Setup verification also excludes concurrent completion of the same setup. A failed final commit returns no ordinary token or cookie; sign in again after the underlying failure is resolved. Owner cleanup removes assessment/commit flows and pending login attempts; stale in-flight work fails closed. The existing login and setup tutorials keep the same controls and progression; unavailable sessions use translated error toasts.
-
-### Typed Authentication Boundaries
-
-Shared behavior: [TFA](/docs/gateways/tfa/technical).
 
 ### Restricted token lifecycle
 
