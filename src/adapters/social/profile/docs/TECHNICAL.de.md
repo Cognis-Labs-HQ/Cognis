@@ -10,7 +10,7 @@
 | ------------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
 | `profile:createProfile`   | `(accountId, handle, role?) => Promise<void>` | Erstellt eine Profilzeile; wird von Auth bei der Registrierung aufgerufen |
 | `profile:setRoleByHandle` | `(handle, role) => Promise<void>`             | Synchronisiert die Rolle in der Profilzeile                               |
-| `preferences:store`       | `DbUserPreferenceStore`                       | Benutzerpräferenz-Persistenz                                              |
+| `preferences:store`       | `DatabaseUserPreferenceStore`                 | Benutzerpräferenz-Persistenz                                              |
 
 ### Bereitgestellte UI-Capabilities
 
@@ -24,9 +24,11 @@ Das Profil-Navbar-Plugin stellt `ui:profileAvatarRenderer` bereit. Module, die P
 
 ### Bestätigte Einstellungskopien
 
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/api/technical).
+Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/ui/technical).
 
 ## Verhalten
+
+Die Avatarabfrage der Navigation und die Offline-Vorbereitung des eigenen Profils erfordern eine Kontositzung. Freigabegäste überspringen diese kontobezogenen Lesezugriffe auch nach erfolgreicher Gastauthentifizierung; für öffentliche Profilansichten gelten weiterhin deren eigene Zugriffsregeln.
 
 ### Überblick
 
@@ -53,12 +55,12 @@ Beitrags-Sichtbarkeit (`only_me | private | friends | community`) ist immer durc
 
 ### Wichtige Quellen
 
-| Pfad                                           | Zweck                                          |
-| ---------------------------------------------- | ---------------------------------------------- |
-| `src/adapters/social/profile/index.ts`         | Bootstrap-Einstiegspunkt                       |
-| `src/adapters/social/profile/routes/social.ts` | Folgen, Blockieren, Follower-Routen            |
-| `src/adapters/social/profile/routes/posts.ts`  | Beitrags-Erstellung, -Auflistung und -Löschung |
-| `src/adapters/social/profile/store.ts`         | `DbProfileStore` — alle Profil-SQL-Operationen |
+| Pfad                                           | Zweck                                                |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| `src/adapters/social/profile/index.ts`         | Bootstrap-Einstiegspunkt                             |
+| `src/adapters/social/profile/routes/social.ts` | Folgen, Blockieren, Follower-Routen                  |
+| `src/adapters/social/profile/routes/posts.ts`  | Beitrags-Erstellung, -Auflistung und -Löschung       |
+| `src/adapters/social/profile/store.ts`         | `DatabaseProfileStore` — alle Profil-SQL-Operationen |
 
 ### Direkte Profilaktualisierungen
 

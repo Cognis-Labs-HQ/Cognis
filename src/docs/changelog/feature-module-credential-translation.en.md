@@ -12,6 +12,6 @@ Module source forms retain their existing English, German, Indonesian and Japane
 
 ## Commits
 
-- [018fd0697080bf608bb962e4ad39d659afecbc63](https://github.com/Cognis-Labs-HQ/Cognis/commit/018fd0697080bf608bb962e4ad39d659afecbc63)
-- [2d5a53eab3b8ce07b9eb41d78078a4cb0b6fb70a](https://github.com/Cognis-Labs-HQ/Cognis/commit/2d5a53eab3b8ce07b9eb41d78078a4cb0b6fb70a)
-- [35fbcec366050e04893571c865adbd94d9496f0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/35fbcec366050e04893571c865adbd94d9496f0b)
+- [018fd06](https://github.com/Cognis-Labs-HQ/Cognis/commit/018fd0697080bf608bb962e4ad39d659afecbc63)
+- [2d5a53e](https://github.com/Cognis-Labs-HQ/Cognis/commit/2d5a53eab3b8ce07b9eb41d78078a4cb0b6fb70a)
+- [35fbcec](https://github.com/Cognis-Labs-HQ/Cognis/commit/35fbcec366050e04893571c865adbd94d9496f0b)

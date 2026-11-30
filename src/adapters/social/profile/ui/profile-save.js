@@ -1,6 +1,9 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { profileUiClient } from "./client.js";
 import { updateNavbarAvatar } from "/static/layouts/dashboard-layout.js";
 import { showToast } from "/static/reuse/toast.js";
+
+const log = bindCapability("ui:log");
 
 /** Apply an accepted profile only while its editor still owns the page. @returns {Promise<boolean>} */
 export async function saveProfileFields(
@@ -36,7 +39,7 @@ export async function saveProfileFields(
         )
             throw new Error("profile_save_unconfirmed");
     } catch (error) {
-        log("error", "[profile] save was not accepted", error);
+        log("error", "[profile] save was not accepted", { operation: "saveProfile", errorName: error?.name });
         await awaitCloseDecision();
         if (isCurrent())
             showToast(
@@ -64,7 +67,7 @@ export async function saveProfileFields(
         log(
             "error",
             "[profile] saved display name cache refresh failed",
-            error,
+            { operation: "refreshAfterSave", errorName: error?.name },
         );
     }
     try {
