@@ -28,7 +28,7 @@ export class CoreAuthGateway {
 
 `src/gateways/auth/bootstrap.ts` と `src/gateways/auth/bootstrap/` でのブートストラップ:
 
-1. `src/adapters/auth/local/store.ts` から `DbLocalAccountStore` をインスタンス化。
+1. `src/adapters/auth/local/store.ts` から `DatabaseLocalAccountStore` をインスタンス化。
 2. DBエグゼキューターとタイプで `CoreAuthGateway` をインスタンス化。
 3. `setLocalAdapter()` でローカルアダプターを読み込む。
 4. `discoverAdapters(authAdaptersRoot)` を呼び出して他のすべてのアダプターを読み込む。
@@ -156,7 +156,7 @@ Authは、検証済みオフラインアクセスの判定元として、通信�
 
 ### アカウントに結び付くキュー
 
-この動作については[共通の契約](/docs/api/technical)を参照してください。
+この動作については[共通の契約](/docs/ui/technical)を参照してください。
 
 ### SSO登録試行の有効期限
 
@@ -190,7 +190,7 @@ Auth と TFA の宣言は、既存のアカウントロール、外部識別情�
 
 保存形式2ではセキュリティ項目の明示が必要です。未対応の形式、不正または曖昧なレコードは拒否されます。拒否されたセッションでは再ログインが必要で、形式の自動変換は行いません。有効な通常、制限付き、失効済みの認証情報は再起動後も権限状態を維持します。保存に失敗した場合は成功として扱わず、エラーを報告します。
 
-auth:revokeSetupPendingAccessTokensケイパビリティは引数を受け取らず、設定待ちのすべてのセッションを失効させます。アカウント単位の除外はサポートしません。
+auth:revokeSetupPendingAccessTokensケイパビリティは引数を受け取らず、設定待ちのすべてのセッションを失効させます。
 
 ### 認証情報の適用範囲
 

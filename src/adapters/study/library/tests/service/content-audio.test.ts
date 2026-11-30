@@ -1,4 +1,4 @@
-import { createFiles } from "../reuse/capabilities.js";
+import { createMemoryFiles } from "../reuse/capabilities.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LibraryAudioCache } from "../../audio-cache.js";
@@ -56,13 +56,11 @@ test("pack reactivation reuses persisted recordings and restores missing files a
     const files = new Map<string, Uint8Array>();
     const writes: string[] = [];
     let failWrite = false;
-    const client = createFiles({
-        get: async (_actor, key) => files.get(key) ?? null,
-        put: async (_actor, key, data) => {
+    const client = createMemoryFiles({
+        objects: files,
+        beforePut(_actor, key) {
             if (failWrite) throw new Error("storage_failed");
             writes.push(key);
-            files.set(key, data);
-            return { key, size: data.byteLength, lastModified: new Date(0) };
         },
     });
     const ingest = async () => {

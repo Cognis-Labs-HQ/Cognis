@@ -8,4 +8,4 @@ Die Verträge für Kalenderereignisse, Speicherung, Initialisierung und Adapter-
 
 ## Commits
 
-- [7e32a8def99a8b5e71914717c9b9b1cfeab0c7bc](https://github.com/Cognis-Labs-HQ/Cognis/commit/7e32a8def99a8b5e71914717c9b9b1cfeab0c7bc)
+- [7e32a8d](https://github.com/Cognis-Labs-HQ/Cognis/commit/7e32a8def99a8b5e71914717c9b9b1cfeab0c7bc)

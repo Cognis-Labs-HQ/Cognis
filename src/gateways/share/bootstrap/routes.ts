@@ -1,9 +1,9 @@
+import type { BootstrapLog } from "../../shared.js";
 import {
     normalizeExpiresAt,
     readResourceFilter,
     readSharePassword,
 } from "./route-input.js";
-import type { BootstrapLog } from "../../shared.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -155,7 +155,9 @@ export function createShareRoutes(input: {
                 ),
                 "utf8",
             );
-            res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+            res.writeHead(200, {
+                "content-type": "text/html; charset=utf-8",
+            });
             res.end(html);
             return true;
         }
@@ -483,7 +485,9 @@ export function createShareRoutes(input: {
                 sendError(res, 404, "not_found", "Share token not found.");
                 return true;
             }
-            sendJson(res, 200, { data: updateResult.updatedToken ?? null });
+            sendJson(res, 200, {
+                data: updateResult.updatedToken ?? null,
+            });
             return true;
         }
 
@@ -843,15 +847,15 @@ export function createShareRoutes(input: {
                 claims.sub,
             );
             sendJson(res, 200, {
-                data: pending.map((request) => ({
-                    id: request.id,
-                    resourceType: request.resourceType,
-                    resourceId: request.resourceId,
-                    requesterDisplayName: request.requesterDisplayName,
-                    action: request.approvalAction,
-                    target: request.approvalTarget,
-                    createdAt: request.createdAt,
-                    expiresAt: request.expiresAt,
+                data: pending.map((req) => ({
+                    id: req.id,
+                    resourceType: req.resourceType,
+                    resourceId: req.resourceId,
+                    requesterDisplayName: req.requesterDisplayName,
+                    action: req.approvalAction,
+                    target: req.approvalTarget,
+                    createdAt: req.createdAt,
+                    expiresAt: req.expiresAt,
                 })),
             });
             return true;
