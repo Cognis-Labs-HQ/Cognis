@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { DatabaseExecutor } from "../shared.js";
+import type { DatabaseExecutor } from "../db/reuse/db-executor.js";
 
 export class AccountInstanceStore {
     constructor(private readonly db: DatabaseExecutor) {}

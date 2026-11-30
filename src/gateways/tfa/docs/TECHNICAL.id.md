@@ -51,6 +51,8 @@ Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak bol
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Mereset status TFA pengguna                | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | Menampilkan adapter terdaftar              | Admin  |
 
+Rute status, metode, preferensi, dan kode pemulihan yang menerima parameter kueri `accountId` secara bawaan menggunakan akun terautentikasi (`sub`). Nilai `accountId` yang tidak kosong mengharuskan peran terautentikasi (`AccessRole`) `admin` atau `owner`. Pemanggil dengan peran di bawahnya menerima HTTP 403.
+
 ### Kontrak Adapter
 
 Setiap adapter di `src/adapters/tfa/<adapter-id>/` mengimplementasikan setup dan verifikasi khusus metode. Alur bersama seperti kode pemulihan, urutan preferensi, dan enforcement global tetap berada di gateway agar metode baru dapat ditambahkan tanpa menduplikasi kebijakan.

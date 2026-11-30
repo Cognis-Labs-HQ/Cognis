@@ -51,6 +51,8 @@ Diese Oberfläche ist der unterstützte Integrationspunkt. Andere Komponenten d�
 | `POST`  | `/api/v1/tfa/admin/users/:id/reset`    | TFA-Zustand eines Nutzers zurücksetzen   | Admin  |
 | `GET`   | `/api/v1/gateways/tfa/adapters`        | Registrierte Adapter auflisten           | Admin  |
 
+Status-, Methoden-, Einstellungs- und Wiederherstellungscode-Routen mit dem Abfrageparameter `accountId` verwenden standardmäßig das authentifizierte Konto (`sub`). Ein nicht leerer Wert für `accountId` erfordert die authentifizierte Rolle (`AccessRole`) `admin` oder `owner`. Aufrufer mit einer niedrigeren Rolle erhalten HTTP 403.
+
 ### Adapter-Vertrag
 
 Jeder Adapter unter `src/adapters/tfa/<adapter-id>/` implementiert methodenspezifisches Setup und Verifikation. Gemeinsame Abläufe wie Recovery-Codes, Präferenzreihenfolge und globale Erzwingung bleiben im Gateway, damit neue Methoden ohne Richtlinien-Duplikate ergänzt werden können.

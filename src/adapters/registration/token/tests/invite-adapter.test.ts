@@ -31,7 +31,7 @@ function createExecutor(
 
 test("redeemInvite deletes created account when token cannot be marked redeemed", async () => {
     let deletedAccountId = "";
-    const dbExecutor: DatabaseExecutor = {
+    const databaseExecutor: DatabaseExecutor = {
         async ensureTable() {},
         async executeCommand(command: { option: string; table?: string }) {
             if (
@@ -64,10 +64,10 @@ test("redeemInvite deletes created account when token cannot be marked redeemed"
         async transaction<T>(
             callback: (executor: DatabaseExecutor) => Promise<T>,
         ) {
-            return callback(dbExecutor);
+            return callback(databaseExecutor);
         },
     };
-    const accountStore = {
+    const accountStore: Parameters<typeof createAdapter>[0]["accountStore"] = {
         async register(username: string) {
             return { username, role: "user", enabled: true };
         },
@@ -79,7 +79,7 @@ test("redeemInvite deletes created account when token cannot be marked redeemed"
         },
     };
     const adapter = createAdapter({
-        dbExecutor,
+        dbExecutor: databaseExecutor,
         accountStore,
         canSendInviteEmail: () => true,
         sendInviteEmail: async () => {},
@@ -112,7 +112,7 @@ test("issueInvite revokes prior pending tokens for the same invitee email", asyn
     let insertedTokenCount = 0;
     let sentEmailCount = 0;
 
-    const dbExecutor: DatabaseExecutor = {
+    const databaseExecutor: DatabaseExecutor = {
         async executeCommand(command: {
             option: string;
             table?: string;
@@ -143,12 +143,12 @@ test("issueInvite revokes prior pending tokens for the same invitee email", asyn
         async transaction<T>(
             callback: (executor: DatabaseExecutor) => Promise<T>,
         ) {
-            return callback(dbExecutor);
+            return callback(databaseExecutor);
         },
     };
 
     const adapter = createAdapter({
-        dbExecutor,
+        dbExecutor: databaseExecutor,
         accountStore: createUnusedAccountStore(),
         canSendInviteEmail: () => true,
         sendInviteEmail: async () => {

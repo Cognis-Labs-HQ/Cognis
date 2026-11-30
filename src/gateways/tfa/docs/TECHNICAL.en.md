@@ -51,6 +51,8 @@ These capabilities are the supported integration surface for auth and UI code. O
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Reset a user's TFA state                             | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | List registered adapters                             | Admin  |
 
+The status, methods, preferences and recovery-code routes that accept an `accountId` query parameter default to the authenticated subject (`sub`). Supplying a non-empty `accountId` requires an authenticated `AccessRole` of `admin` or `owner`. A caller below that threshold receives HTTP 403.
+
 ### Adapter Contract
 
 Each adapter directory under `src/adapters/tfa/<adapter-id>/` provides the method-specific logic. Adapters declare identity for admin listings and implement setup / verification flows, but they do not own shared persistence for preferences or recovery codes. Those shared flows remain in `CoreTfaGateway` so additional methods can be introduced without duplicating policy.

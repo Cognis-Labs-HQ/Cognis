@@ -118,7 +118,11 @@ Browser-Sitzungsergebnisse bewahren einen neutralen Fehlergrund der alternativen
 
 Die Ungültigmachung der Passwortbestätigung wird nur für eine authentifizierte vollständige Kontositzung ausgeführt. Anonyme Seiten und Share-Gastseiten können den Schlüsselbund sperren oder ersetzen, ohne eine nur für Konten bestimmte Anfrage `DELETE /api/v1/auth/verify` zu senden.
 
+Für den Zugriff auf HTML-Seiten liefert `getCookieSession` aus einem gültigen Sitzungscookie die Felder `sub`, `role`, `providerId` und `setupPending`. Bei einem fehlenden Cookie oder einem ungültigen Token liefert die Funktion `null`. Die Seitenidentität enthält kein `ttlSeconds`. Für eine individuelle Sitzungsdauer sendet der Client mit `PUT /api/v1/auth/login-session-timeout` den Wert `timeoutMinutes` als JSON-Ganzzahl. Der erlaubte Bereich reicht von 1 bis zum konfigurierten Maximum. Bei einem Maximum von 0 sind individuelle Sitzungsdauern deaktiviert.
+
 ### Externe Profilanbieter
+
+Der für die Kontobereitstellung verwendete Datensatz `AuthenticatedSession` erfordert die Zeichenketten `accountId` und `provider`. Er kann außerdem `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role` und `registrationToken` enthalten.
 
 SSO-Module können `auth:registerExternalProfileProvider` über CTX registrieren. Der Resolver erhält Anbieter-ID, Cognis-Konto-ID, externe Benutzer-ID und authentifizierte Anbietersitzung und kann einen durchsuchbaren Benutzernamen, Anzeigename, Biografie, Ort, Website sowie Avatar- und Bannerdaten zurückgeben. Cognis verwendet außerdem einen in der Anbietersitzung gelieferten `handle` oder `username` als anfänglichen Profilnamen, statt eine undurchsichtige externe Konto-ID als Benutzernamen anzuzeigen. Der Profiladapter speichert diese Daten bei der ersten Erstellung des externen Kontos über seine eigenen Speicherfunktionen. Ein gültiger `profileVisibility`-Wert (`hidden`, `private`, `friends` oder `community`) wird als Sichtbarkeit des neuen Profils gespeichert.
 

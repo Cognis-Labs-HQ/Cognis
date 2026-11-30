@@ -51,6 +51,8 @@
 | `POST`   | `/api/v1/tfa/admin/users/:id/reset`    | ユーザーの TFA 状態をリセットする | Admin  |
 | `GET`    | `/api/v1/gateways/tfa/adapters`        | 登録済みアダプター一覧            | Admin  |
 
+クエリパラメーター `accountId` を受け付ける状態、認証方式、設定、復旧コードのルートは、既定で認証済みのアカウント（`sub`）を対象にします。空でない `accountId` を指定するには、認証済みロール（`AccessRole`）が `admin` または `owner` である必要があります。それより権限が低い場合は HTTP 403 が返ります。
+
 ### Adapter 契約
 
 各 `src/adapters/tfa/<adapter-id>/` は方式固有の setup と verify を実装します。復旧コード、優先順序、全体 enforcement のような共通フローは gateway に残し、新しい方式を追加してもポリシーが重複しないようにします。

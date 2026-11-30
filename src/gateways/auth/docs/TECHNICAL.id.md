@@ -118,7 +118,11 @@ Perubahan sumber autentikasi menjalankan alur `reconcile-auth-sources` setelah p
 
 Pembatalan konfirmasi kata sandi hanya berjalan untuk sesi akun penuh yang terautentikasi. Penyiapan halaman anonim dan tamu Share dapat mengunci atau mengganti status keyring tanpa mengirim permintaan khusus akun `DELETE /api/v1/auth/verify`.
 
+Untuk akses halaman HTML, `getCookieSession` mengembalikan `sub`, `role`, `providerId`, dan `setupPending` dari kuki sesi yang valid. Fungsi mengembalikan `null` jika kuki tidak ada atau token gagal divalidasi. Identitas halaman tidak memuat `ttlSeconds`. Untuk menetapkan batas waktu sesi khusus, kirim bilangan bulat JSON `timeoutMinutes` ke `PUT /api/v1/auth/login-session-timeout`. Rentangnya mulai dari 1 hingga batas maksimum yang dikonfigurasi. Nilai maksimum 0 menonaktifkan batas waktu khusus.
+
 ### Penyedia profil eksternal
+
+Rekaman `AuthenticatedSession` untuk penyediaan akun mewajibkan bidang string `accountId` dan `provider`. Rekaman juga dapat memuat `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role`, dan `registrationToken`.
 
 Modul SSO dapat mendaftarkan `auth:registerExternalProfileProvider` melalui CTX. Resolver menerima ID penyedia, ID akun Cognis, ID pengguna eksternal, dan sesi penyedia terautentikasi, lalu dapat mengembalikan handle yang dapat dicari, nama tampilan, bio, lokasi, situs web, serta data avatar dan banner. Cognis juga memakai `handle` atau `username` dari sesi penyedia sebagai handle profil awal bila tersedia, alih-alih menampilkan ID akun eksternal yang buram sebagai nama pengguna. Adapter Profil menyimpan data tersebut melalui kemampuan penyimpanan miliknya saat akun eksternal pertama kali dibuat. Nilai `profileVisibility` yang valid (`hidden`, `private`, `friends`, atau `community`) disimpan sebagai visibilitas profil baru.
 

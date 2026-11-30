@@ -118,7 +118,11 @@ export class CoreAuthGateway {
 
 パスワード確認の無効化は、認証済みの完全なアカウントセッションでのみ実行されます。匿名ページや Share ゲストページの初期化では、アカウント専用の `DELETE /api/v1/auth/verify` 要求を送らずにキーリング状態をロックまたは置換できます。
 
+HTML ページへのアクセス時に、`getCookieSession` は有効なセッション Cookie から `sub`、`role`、`providerId`、`setupPending` を返します。Cookie がない場合やトークンの検証に失敗した場合は `null` を返します。ページの識別情報に `ttlSeconds` は含まれません。個別のセッションタイムアウトを設定するには、`PUT /api/v1/auth/login-session-timeout` に `timeoutMinutes` を JSON の整数として送信します。範囲は 1 から設定済みの上限までです。上限が 0 の場合は個別設定が無効になります。
+
 ### 外部プロフィールプロバイダー
+
+アカウント作成に使う `AuthenticatedSession` では、文字列の `accountId` と `provider` が必須です。`externalUserId`、`email`、`emails`、`displayName`、`handle`、`username`、`accountNamespace`、`role`、`registrationToken` も指定できます。
 
 SSO モジュールは CTX を介して `auth:registerExternalProfileProvider` を登録できます。リゾルバーはプロバイダー ID、Cognis アカウント ID、外部ユーザー ID、認証済みプロバイダーセッションを受け取り、検索可能なハンドル、表示名、自己紹介、所在地、Web サイト、アバターおよびバナーのデータを返せます。プロバイダーセッションに `handle` または `username` がある場合、Cognis は不透明な外部アカウント ID ではなく、その値を初期プロフィールハンドルとして使用します。プロフィールアダプターが外部アカウントの初回作成時に自身の保存機能で反映します。有効な `profileVisibility` 値（`hidden`、`private`、`friends`、`community`）は、新しいプロフィールの公開範囲として保存されます。
 
