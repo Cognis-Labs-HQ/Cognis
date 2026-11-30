@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
@@ -31,13 +32,13 @@ function fixture() {
     }
     const module = loadTestModule(
         new URL("../offline-state.js", import.meta.url),
-        {},
+        { "./capabilities.js": createDiagnosticFixture() },
         {
             navigator: { serviceWorker: { controller: worker } },
             MessageChannel,
             console,
-            setTimeout: (fn) => {
-                timers.set(++next, fn);
+            setTimeout: (callback) => {
+                timers.set(++next, callback);
                 return next;
             },
             clearTimeout: (id) => timers.delete(id),
