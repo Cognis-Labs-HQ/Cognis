@@ -1,3 +1,4 @@
+import { bindDependencyLinks } from "./dependency-links.js";
 import { createAdministrationLifetime } from "./lifetime.js";
 import { createToggleBindings } from "./reuse/toggle-bindings.js";
 import { createComponentToggleBindings } from "./toggle-controls.js";
@@ -21,7 +22,7 @@ import {
     bindModuleConfigureButtons as bindAdministrationModuleConfigureButtons,
     bindModuleToggles as bindAdministrationModuleToggles,
 } from "./bind-module-controls.js";
-import { initSecuritySection } from "./security.js";
+import { initializeSecuritySection } from "./security.js";
 import {
     bindExpandedStateListeners,
     bindDetailsToggleClicks,
@@ -49,7 +50,6 @@ import {
 import {
     renderComponentsContent,
     renderStatusContent,
-    buildScrollTargetId,
 } from "./render-components.js";
 import {
     getGatewayAdapters,
@@ -229,61 +229,6 @@ function bindStatusRerun() {
     });
 }
 
-function bindDependencyLinks() {
-    root.querySelectorAll("a[data-scroll-to]").forEach((link) => {
-        if (!(link instanceof HTMLAnchorElement)) return;
-        const targetId = link.dataset.scrollTo;
-        if (!targetId) return;
-        link.addEventListener("click", (event) => {
-            event.preventDefault();
-            if (link.closest(".adapter-inline-row")) {
-                // Stop propagation so the adapter row's click handler (which opens its config panel) does not fire when clicking a synced-pill link.
-                event.stopPropagation();
-            }
-            let targetElement = null;
-            if (targetId.startsWith("gateway-")) {
-                targetElement = root.querySelector(
-                    `[data-gateway="${CSS.escape(targetId.replace(/^gateway-/, ""))}"]`,
-                );
-            } else if (targetId.startsWith("module-")) {
-                targetElement = root.querySelector(
-                    `[data-module="${CSS.escape(targetId.replace(/^module-/, ""))}"]`,
-                );
-            } else if (targetId.startsWith("adapter-")) {
-                const adapterRows = root.querySelectorAll(
-                    ".adapter-inline-row[data-gateway-id][data-adapter-id]",
-                );
-                for (const row of adapterRows) {
-                    if (!(row instanceof HTMLElement)) continue;
-                    const rowGatewayId = row.dataset.gatewayId;
-                    const rowAdapterId = row.dataset.adapterId;
-                    if (
-                        rowGatewayId &&
-                        rowAdapterId &&
-                        buildScrollTargetId(rowGatewayId, rowAdapterId) ===
-                            targetId
-                    ) {
-                        targetElement = row;
-                        break;
-                    }
-                }
-            }
-            if (!(targetElement instanceof HTMLElement)) return;
-            const gatewayContainer = targetElement.closest("[data-gateway]");
-            if (gatewayContainer instanceof HTMLElement) {
-                gatewayContainer.setAttribute("open", "");
-            }
-            requestAnimationFrame(() => {
-                targetElement.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center",
-                    inline: "nearest",
-                });
-            });
-        });
-    });
-}
-
 // prettier-ignore
 async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = null) {
     const signal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
@@ -316,16 +261,16 @@ async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = n
     });
 }
 
-export async function mount(rootEl, { signal } = {}) {
+export async function mount(rootElement, { signal } = {}) {
     pageLifetime?.dispose();
     const lifetime = createAdministrationLifetime({
-        root: rootEl,
+        root: rootElement,
         signal,
         ctx: uiCtx,
     });
     pageLifetime = lifetime;
     signal = lifetime.signal;
-    root = rootEl;
+    root = rootElement;
     const baseI18n = await createI18n();
     if (!lifetime.isCurrent()) return;
     const pageI18n = await extendI18n(
@@ -367,17 +312,17 @@ export async function mount(rootEl, { signal } = {}) {
     }
     if (!lifetime.isCurrent()) return;
 
-    securitySection = initSecuritySection(root, {
+    securitySection = initializeSecuritySection(root, {
         i18n,
         signal,
         onDirtyChange: (dirty) => changesBar?.markDirty("security", dirty),
     });
 
-    const sectionMeta = await loadAdminSections();
+    const sectionMetadata = await loadAdminSections();
     if (!lifetime.isCurrent()) return;
     const loadedGatewaySections = (
         await Promise.all(
-            sectionMeta.map((section) =>
+            sectionMetadata.map((section) =>
                 loadGatewaySection(section, {
                     i18n,
                     extendI18n,
@@ -404,7 +349,7 @@ export async function mount(rootEl, { signal } = {}) {
 
     if (!lifetime.isCurrent()) return;
     const toggleBindings = createToggleBindings({
-        root: rootEl,
+        root: rootElement,
         ctx: uiCtx,
         signal,
         openPopup,
@@ -414,7 +359,7 @@ export async function mount(rootEl, { signal } = {}) {
         log: (...args) => uiCtx.capabilities.get("ui:log")?.(...args),
     });
     const componentToggles = createComponentToggleBindings({
-        root: rootEl,
+        root: rootElement,
         getState: () => ({
             i18n,
             gatewayById,
@@ -510,7 +455,7 @@ export async function mount(rootEl, { signal } = {}) {
                     bindAdapterRows();
                     bindSummarySliderClicks(root);
                     bindDetailsToggleClicks(root);
-                    bindDependencyLinks();
+                    bindDependencyLinks(root);
                     restoreExpandedState(root);
                     bindExpandedStateListeners(root);
                 },

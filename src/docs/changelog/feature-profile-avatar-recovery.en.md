@@ -16,5 +16,5 @@ Message Style previews require a ready version 2 presentation provider. If Profi
 
 ## Commits
 
-- [ed60a3934a033c7a0793b857dd2348763cb441f2](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed60a3934a033c7a0793b857dd2348763cb441f2)
-- [dfc8beb0652e5005143e30e6790bb91290dd1c25](https://github.com/Cognis-Labs-HQ/Cognis/commit/dfc8beb0652e5005143e30e6790bb91290dd1c25)
+- [ed60a39](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed60a3934a033c7a0793b857dd2348763cb441f2)
+- [dfc8beb](https://github.com/Cognis-Labs-HQ/Cognis/commit/dfc8beb0652e5005143e30e6790bb91290dd1c25)

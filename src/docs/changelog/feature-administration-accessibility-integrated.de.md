@@ -16,4 +16,4 @@ Tests der öffentlichen Renderer decken alle vier Sprachen, wiederholtes Rendern
 
 ## Commits
 
-- [33f12534d54cc55c2b203c47c11b2ad67b69901d](https://github.com/Cognis-Labs-HQ/Cognis/commit/33f12534d54cc55c2b203c47c11b2ad67b69901d)
+- [33f1253](https://github.com/Cognis-Labs-HQ/Cognis/commit/33f12534d54cc55c2b203c47c11b2ad67b69901d)

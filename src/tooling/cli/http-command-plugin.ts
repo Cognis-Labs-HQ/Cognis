@@ -97,7 +97,10 @@ async function collectCommandInput(
         (definition.queryFields ?? []).some((field) => field.required);
     if (args.length === 0 && hasRequiredWizardInput) {
         const fields = [
-            ...params.map((name): WizardField => ({ name, required: true })),
+            ...params.map((name): WizardField => ({
+                name,
+                required: true,
+            })),
             ...(definition.queryFields ?? []),
             ...(definition.bodyFields ?? []),
         ];
@@ -133,16 +136,19 @@ async function collectCommandInput(
     const pathValues = Object.fromEntries(
         params.map((name, index) => [name, args[index]]),
     );
-    const missingParam = params.find((name) => !pathValues[name]);
-    if (missingParam)
-        throw new Error(cliText("input.argument", { field: missingParam }));
-    const payloadArg = args[params.length];
+    const missingParameter = params.find((name) => !pathValues[name]);
+    if (missingParameter)
+        throw new Error(cliText("input.argument", { field: missingParameter }));
+    const payloadArgument = args[params.length];
     const body =
-        hasRequestBody && payloadArg !== undefined
-            ? parseJsonObject(payloadArg)
+        hasRequestBody && payloadArgument !== undefined
+            ? parseJsonObject(payloadArgument)
             : undefined;
-    const queryArg = hasRequestBody ? args[params.length + 1] : payloadArg;
-    const query = queryArg === undefined ? {} : parseJsonObject(queryArg);
+    const queryArgument = hasRequestBody
+        ? args[params.length + 1]
+        : payloadArgument;
+    const query =
+        queryArgument === undefined ? {} : parseJsonObject(queryArgument);
     return {
         pathValues,
         query,
@@ -169,10 +175,10 @@ export function registerHttpCommand(
         definition.method === "GET" || definition.method === "DELETE"
             ? "[query-json]"
             : `[body-json]${definition.queryFields?.length ? " [query-json]" : ""}`;
-    const usage = `cognisctl ${definition.name}${params.map((param) => ` <${param}>`).join("")}${definition.bodyFields || definition.queryFields ? ` ${payloadUsage}` : ""}`;
+    const usage = `cognisctl ${definition.name}${params.map((parameter) => ` <${parameter}>`).join("")}${definition.bodyFields || definition.queryFields ? ` ${payloadUsage}` : ""}`;
     registerCommand(
         definition.name,
-        async ({ args, apiBaseUrl, getApiToken }) => {
+        async ({ args: args, apiBaseUrl, getApiToken }) => {
             const inputValues = await collectCommandInput(definition, args);
             for (const field of definition.bodyFields ?? []) {
                 validateInputField(
