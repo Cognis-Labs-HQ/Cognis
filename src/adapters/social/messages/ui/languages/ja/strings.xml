@@ -104,4 +104,7 @@
   <string name="module.social.messages.leave_refresh_failed">会話から退出しましたが、ルーム一覧を更新できませんでした。メッセージを開き直して更新してください。退出リクエストは繰り返さないでください。</string>
   <string name="module.social.messages.leave_succeeded">会話から退出しました。</string>
   <string name="module.social.messages.leave_uncertain">退出リクエストの結果を確認できませんでした。再試行する前に会話を確認してください。自動的に再送されることはありません。</string>
+  <string name="adapter.social.messages.room_key_prompt_title">ルームの暗号鍵</string>
+  <string name="adapter.social.messages.room_key_prompt">ルームの暗号鍵を入力してください。</string>
+  <string name="adapter.social.messages.reactions">リアクション</string>
 </resources>
