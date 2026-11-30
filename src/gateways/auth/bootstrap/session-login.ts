@@ -1,3 +1,4 @@
+import { revokeAccessToken } from "../access-tokens.js";
 import { createSessionLifetime } from "./session-lifetime.js";
 import {
     isAccessRole,
@@ -17,6 +18,14 @@ export async function registerAuthBootstrapHook({
 }: AuthBootstrapHookContext): Promise<void> {
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const lifetime = createSessionLifetime(root);
+    const pendingChallenges = new WeakMap<
+        Record<string, unknown>,
+        {
+            credential: string;
+            field: "token" | "loginAttemptId";
+            discard: () => void;
+        }
+    >();
     root.requireCapability<CapabilityContracts>("system:contracts").define(
         "auth:login",
         {
@@ -82,6 +91,32 @@ export async function registerAuthBootstrapHook({
             }
             try {
                 const assessment = await assess(candidate);
+                if (
+                    assessment.outcome === "tfa_required" &&
+                    typeof assessment.loginAttemptId === "string"
+                ) {
+                    const attemptId = assessment.loginAttemptId;
+                    const clearAttempt = ctx.capabilities.get<
+                        (id: string) => void
+                    >("tfa:clearPendingLoginAttempt");
+                    pendingChallenges.set(data, {
+                        credential: attemptId,
+                        field: "loginAttemptId",
+                        discard: () => clearAttempt?.(attemptId),
+                    });
+                } else if (
+                    assessment.outcome === "tfa_setup_required" &&
+                    typeof assessment.token === "string"
+                ) {
+                    const token = assessment.token;
+                    pendingChallenges.set(data, {
+                        credential: token,
+                        field: "token",
+                        discard: () => {
+                            revokeAccessToken(token);
+                        },
+                    });
+                }
                 lifetime.assertCurrent(data.revision);
                 if (assessment.outcome === "assured") {
                     if (typeof assessment.isAssuranceCurrent !== "function")
@@ -105,19 +140,30 @@ export async function registerAuthBootstrapHook({
         input: Record<string, unknown>,
     ): Promise<Record<string, unknown>> => {
         const revision = lifetime.capture();
+        const data = { revision };
+        let publishedChallenge = false;
         try {
             lifetime.assertCurrent(revision);
             const prepared = await root.flow.run("auth:prepareLogin", input, {
-                data: { revision },
+                data,
             });
             lifetime.assertCurrent(revision);
             const candidate = sessionGateResult(
                 prepared,
                 "sessionResult",
                 "assured",
+                ["tfa_required", "tfa_setup_required"],
             );
             if (!candidate) throw new Error("login_preparation_incomplete");
             if (candidate.outcome !== "assured") {
+                const challenge = pendingChallenges.get(data);
+                publishedChallenge =
+                    challenge !== undefined &&
+                    candidate.outcome ===
+                        (challenge.field === "token"
+                            ? "tfa_setup_required"
+                            : "tfa_required") &&
+                    candidate[challenge.field] === challenge.credential;
                 return candidate.outcome === "success" ||
                     candidate.outcome === "authenticated"
                     ? { outcome: "session_unavailable" }
@@ -156,6 +202,26 @@ export async function registerAuthBootstrapHook({
                 errorName: error instanceof Error ? error.name : "UnknownError",
             });
             return { outcome: "session_unavailable" };
+        } finally {
+            const challenge = pendingChallenges.get(data);
+            if (challenge && !publishedChallenge) {
+                try {
+                    challenge.discard();
+                } catch (error) {
+                    ctx.log?.(
+                        "error",
+                        "Could not discard denied login challenge.",
+                        {
+                            component: "auth-gateway",
+                            operation: "discardLoginChallenge",
+                            errorName:
+                                error instanceof Error
+                                    ? error.name
+                                    : "UnknownError",
+                        },
+                    );
+                }
+            }
         }
     };
     ctx.capabilities.contribute("auth:login", login);
