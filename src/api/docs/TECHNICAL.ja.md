@@ -17,6 +17,8 @@
 
 `langs` は一覧の見出しと本文に使う、優先順の言語をコンマで区切った指定です。地域付きの指定は次の候補の前に基本言語を試し、英語も必須の代替として保持します。指定したコンポーネント版の情報・使い方・技術に同じ選択を適用します。
 
+コアのトピックは相対ディレクトリー名をスラッグとし、ルートのトピックには `index` を使います。コンポーネントのスラッグはマニフェストの所有者を識別します。3つの表示は[文書契約](/docs/standard/technical)に従って言語別ファイル群を解決します。
+
 ## 設定
 
 ### ドキュメントの閲覧
@@ -27,11 +29,13 @@
 
 ### 文書の差分
 
+`docs:versionStore.createStore({ namespace, database, documents })` は `ensureSchema`、`get`、`list`、`publish`、`diff` を持つ名前空間付きストアを作ります。`diff(fromHash, toHash)` の2つの版は同じスラッグに属する必要があります。
+
 文書の差分により、モジュールはユーザーが新版に対応する前に、二つの変更不可能な文書バージョン間の違いを説明できます。
 
 ### Markdown 比較ビュー
 
-ブラウザーの `ui:documentDiff` Capability が提供する `renderMarkdownDocumentDiff(diff)` を使用すると、変更後の文書全体を Host の Markdown Renderer で描画できます。変更されていない内容は通常の文書表示を維持し、追加、置換、削除には緑、オレンジ、赤の Overlay と概要バーのナビゲーションが適用されます。 Renderer は比較内容全体を 1 回の Markdown 処理で描画するため、変更行をまたぐ Fenced Code Block、リスト、引用などの構造が維持されます。
+ブラウザーの `ui:documentDiff` Capability が提供する `renderMarkdownDocumentDifference(diff)` を使用すると、変更後の文書全体を Host の Markdown Renderer で描画できます。変更されていない内容は通常の文書表示を維持し、追加、置換、削除には緑、オレンジ、赤の Overlay と概要バーのナビゲーションが適用されます。 Renderer は比較内容全体を 1 回の Markdown 処理で描画するため、変更行をまたぐ Fenced Code Block、リスト、引用などの構造が維持されます。
 
 ### ドキュメントの閲覧
 

@@ -1,14 +1,17 @@
-import type { DbExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
-    StructuredDbWhereClause,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
+    StructuredDatabaseWhereClause,
 } from "../../../../../gateways/db/reuse/db-command.js";
-import type { StructuredDbTableDef } from "../../../../../gateways/db/reuse/db-table.js";
+import type { StructuredDatabaseTableDefinition } from "../../../../../gateways/db/reuse/db-table.js";
 
 type Row = Record<string, unknown>;
 
-function matches(row: Row, clauses: StructuredDbWhereClause[] = []): boolean {
+function matches(
+    row: Row,
+    clauses: StructuredDatabaseWhereClause[] = [],
+): boolean {
     return clauses.every(({ column, operator = "=", value }) => {
         switch (operator) {
             case "=":
@@ -27,18 +30,20 @@ function matches(row: Row, clauses: StructuredDbWhereClause[] = []): boolean {
     });
 }
 
-export class MemoryDatabase implements DbExecutor {
+export class MemoryDatabase implements DatabaseExecutor {
     private tables = new Map<string, Row[]>();
-    private schemas = new Map<string, StructuredDbTableDef>();
+    private schemas = new Map<string, StructuredDatabaseTableDefinition>();
 
-    async ensureTable(definition: StructuredDbTableDef): Promise<void> {
+    async ensureTable(
+        definition: StructuredDatabaseTableDefinition,
+    ): Promise<void> {
         this.schemas.set(definition.name, definition);
         if (!this.tables.has(definition.name))
             this.tables.set(definition.name, []);
     }
 
     async transaction<T>(
-        operation: (database: DbExecutor) => Promise<T>,
+        operation: (database: DatabaseExecutor) => Promise<T>,
     ): Promise<T> {
         const before = structuredClone(this.tables);
         try {
@@ -50,8 +55,8 @@ export class MemoryDatabase implements DbExecutor {
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows = this.tables.get(command.table);
         const schema = this.schemas.get(command.table);
         if (!rows || !schema)
@@ -142,12 +147,17 @@ export class MemoryDatabase implements DbExecutor {
             });
         }
         for (const order of [...(command.orderBy ?? [])].reverse()) {
-            selected = selected.toSorted(
-                (left, right) =>
-                    String(left[order.column]).localeCompare(
-                        String(right[order.column]),
-                    ) * (order.direction === "DESC" ? -1 : 1),
-            );
+            const direction = order.direction === "DESC" ? -1 : 1;
+            selected = selected.toSorted((left, right) => {
+                const leftValue = left[order.column];
+                const rightValue = right[order.column];
+                const comparison =
+                    typeof leftValue === "number" &&
+                    typeof rightValue === "number"
+                        ? leftValue - rightValue
+                        : String(leftValue).localeCompare(String(rightValue));
+                return comparison * direction;
+            });
         }
         if (command.count) return { rows: [{ cnt: selected.length }] };
         if (command.limit !== undefined)
