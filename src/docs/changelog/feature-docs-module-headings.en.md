@@ -24,5 +24,5 @@ Published prerelease version identifiers remain valid for presentation revisions
 
 ## Commits
 
-- [3131ad9cbbfcb54b61c87310285dc3cd0b829f63](https://github.com/Cognis-Labs-HQ/Cognis/commit/3131ad9cbbfcb54b61c87310285dc3cd0b829f63)
-- [3a47d31e52dbf5773d618585b0fe3c4d73a43d64](https://github.com/Cognis-Labs-HQ/Cognis/commit/3a47d31e52dbf5773d618585b0fe3c4d73a43d64)
+- [3131ad9](https://github.com/Cognis-Labs-HQ/Cognis/commit/3131ad9cbbfcb54b61c87310285dc3cd0b829f63)
+- [3a47d31](https://github.com/Cognis-Labs-HQ/Cognis/commit/3a47d31e52dbf5773d618585b0fe3c4d73a43d64)

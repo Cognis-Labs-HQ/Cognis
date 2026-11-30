@@ -1,5 +1,6 @@
 import { createProfilePageLifetime } from "./profile-page-lifetime.js";
 import { createProfileHeroMedia } from "./profile-hero-media.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { guides } from "./guides.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { isOffline } from "/static/reuse/offline-state.js";
@@ -54,6 +55,8 @@ import {
     bindFollowButtonHover,
     bindSocialCardFollowButtons,
 } from "./follow-buttons.js";
+
+const log = bindCapability("ui:log");
 
 const boundProfileControls = new WeakSet();
 
@@ -277,13 +280,13 @@ function bindProfileHeroEvents() {
         "click",
         (event) => {
             const bannerButton = event.currentTarget;
-            const bannerRect =
+            const bannerRectangle =
                 bannerButton instanceof HTMLElement
                     ? bannerButton.getBoundingClientRect()
                     : null;
             pendingBannerAspectRatio = resolveBannerCropAspectRatio(
                 bannerHeight,
-                bannerRect,
+                bannerRectangle,
             );
             selectImage("banner", bannerInput);
         },
@@ -525,9 +528,9 @@ function bindPageEvents() {
     bindSocialCardEvents();
 }
 
-export async function mount(rootEl, { signal } = {}) {
+export async function mount(rootElement, { signal } = {}) {
     pageLifetime?.dispose();
-    root = rootEl;
+    root = rootElement;
     composer = null;
     elements = [];
     profile = null;
