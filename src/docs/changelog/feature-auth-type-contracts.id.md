@@ -10,6 +10,10 @@ Deklarasi Auth dan TFA kini menjelaskan peran akun, bidang identitas eksternal, 
 
 Fikstur autentikasi menggunakan kontrak basis data terstruktur yang sebenarnya dan tahap alur terdaftar. Pengujian rute HTTP meneruskan metadata permintaan yang ditentukan serta mempertahankan pemeriksaan penolakan, penyimpanan, dan siklus hidup. Pemeriksaan tipe lengkap mencakup berkas produksi dan pengujian.
 
+## Jalankan pengujian inti di checkout terisolasi
+
+Pengujian rute dokumentasi menggunakan arsip sementara. Pengujian terjemahan Auth dan TFA menyediakan kapabilitas pencatatan host, dan penamaan pengujian mengikuti aturan.
+
 ## Komit
 
 - [111678d](https://github.com/Cognis-Labs-HQ/Cognis/commit/111678dc84dee7c6d9bfcfbe83583b4c68f19392)

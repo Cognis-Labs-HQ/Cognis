@@ -10,6 +10,10 @@ Auth and TFA declarations now describe the existing account roles, external iden
 
 Authentication fixtures use the real structured database contract and registered flow stages. HTTP route tests pass their declared request metadata and retain rejection, persistence and lifecycle assertions. Full-source checking includes production and test files.
 
+## Run the core suite in isolated checkouts
+
+Docs route tests use a temporary archive. Auth and TFA translation tests supply the host logging capability, and test bindings follow the naming rules.
+
 ## Commits
 
 - [111678d](https://github.com/Cognis-Labs-HQ/Cognis/commit/111678dc84dee7c6d9bfcfbe83583b4c68f19392)

@@ -10,6 +10,10 @@ Die Deklarationen von Auth und TFA beschreiben die bestehenden Kontorollen, exte
 
 Authentifizierungsfixtures verwenden den tatsächlichen strukturierten Datenbankvertrag und registrierte Ablaufstufen. HTTP-Routentests übergeben die vorgesehenen Anfragemetadaten und behalten Prüfungen für Ablehnung, Speicherung und Lebenszyklus bei. Die vollständige Typprüfung umfasst Produktions- und Testdateien.
 
+## Core-Tests in isolierten Arbeitskopien ausführen
+
+Die Tests der Dokumentationsrouten verwenden ein temporäres Archiv. Die Übersetzungstests für Auth und TFA stellen die Protokollierungsfunktion des Hosts bereit. Testbezeichner folgen den Namensregeln.
+
 ## Commits
 
 - [111678d](https://github.com/Cognis-Labs-HQ/Cognis/commit/111678dc84dee7c6d9bfcfbe83583b4c68f19392)
