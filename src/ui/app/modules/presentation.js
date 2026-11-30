@@ -8,7 +8,7 @@ export function resolveLocalizedReadme(module, locale) {
         module.readmes?.default ??
         module.readme ??
         module.localizedPresentation?.description ??
-        module.description ??
+        (module.presentationError ? "" : module.description) ??
         ""
     );
 }
