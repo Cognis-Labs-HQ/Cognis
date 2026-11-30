@@ -1,11 +1,11 @@
 import {
-    DbNotificationStore,
-    DbNotificationPreferenceStore,
+    DatabaseNotificationStore,
+    DatabaseNotificationPreferenceStore,
 } from "../notification-store.js";
 import { readFile } from "node:fs/promises";
 import { type GatewayBootstrapContext } from "../../shared.js";
 import type { ServerResponse } from "node:http";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 
 export interface NotificationUserEmailStore {
     getUserEmails(
@@ -60,17 +60,19 @@ export async function serveHtmlPage(
 export async function loadNotificationStores(
     ctx: GatewayBootstrapContext,
 ): Promise<{
-    dbExecutor: DbExecutor;
-    notifStore: DbNotificationStore;
-    notificationPrefStore: {
+    notificationStore: DatabaseNotificationStore;
+    notificationPreferenceStore: {
         getSenderIds(
             recipientUsername: string,
             category: string,
         ): Promise<string[]>;
     };
 }> {
-    const dbExecutor = ctx.capabilities.require<DbExecutor>("db:executor");
-    const notifStore = new DbNotificationStore(dbExecutor);
-    const notificationPrefStore = new DbNotificationPreferenceStore(notifStore);
-    return { dbExecutor, notifStore, notificationPrefStore };
+    const databaseExecutor =
+        ctx.capabilities.require<DatabaseExecutor>("db:executor");
+    const notificationStore = new DatabaseNotificationStore(databaseExecutor);
+    const notificationPreferenceStore = new DatabaseNotificationPreferenceStore(
+        notificationStore,
+    );
+    return { notificationStore, notificationPreferenceStore };
 }

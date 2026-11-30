@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { DbExecutor } from "../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
 import { createAdapter } from "../index.js";
 
 function unexpectedOperation(): never {
@@ -17,8 +17,10 @@ function createUnusedAccountStore(): Parameters<
     };
 }
 
-function createExecutor(overrides: Partial<DbExecutor>): DbExecutor {
-    const executor: DbExecutor = {
+function createExecutor(
+    overrides: Partial<DatabaseExecutor>,
+): DatabaseExecutor {
+    const executor: DatabaseExecutor = {
         ensureTable: unexpectedOperation,
         executeCommand: unexpectedOperation,
         transaction: async (callback) => callback(executor),
@@ -29,7 +31,7 @@ function createExecutor(overrides: Partial<DbExecutor>): DbExecutor {
 
 test("redeemInvite deletes created account when token cannot be marked redeemed", async () => {
     let deletedAccountId = "";
-    const dbExecutor: DbExecutor = {
+    const dbExecutor: DatabaseExecutor = {
         async ensureTable() {},
         async executeCommand(command: { option: string; table?: string }) {
             if (
@@ -59,7 +61,9 @@ test("redeemInvite deletes created account when token cannot be marked redeemed"
             }
             return { rows: [], rowCount: 1 };
         },
-        async transaction<T>(callback: (executor: DbExecutor) => Promise<T>) {
+        async transaction<T>(
+            callback: (executor: DatabaseExecutor) => Promise<T>,
+        ) {
             return callback(dbExecutor);
         },
     };
@@ -108,7 +112,7 @@ test("issueInvite revokes prior pending tokens for the same invitee email", asyn
     let insertedTokenCount = 0;
     let sentEmailCount = 0;
 
-    const dbExecutor: DbExecutor = {
+    const dbExecutor: DatabaseExecutor = {
         async executeCommand(command: {
             option: string;
             table?: string;
@@ -136,7 +140,9 @@ test("issueInvite revokes prior pending tokens for the same invitee email", asyn
             return { rows: [] };
         },
         async ensureTable() {},
-        async transaction<T>(callback: (executor: DbExecutor) => Promise<T>) {
+        async transaction<T>(
+            callback: (executor: DatabaseExecutor) => Promise<T>,
+        ) {
             return callback(dbExecutor);
         },
     };
