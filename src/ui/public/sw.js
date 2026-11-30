@@ -220,9 +220,19 @@ self.addEventListener("install", (event) => {
                                     credentials: "omit",
                                     cache: "reload",
                                 }));
+                            // Built-in component templates can have alternate
+                            // URLs or belong to a component that is unavailable.
+                            if (
+                                resource.status === 404 &&
+                                /^\/static\/(?:adapters|gateways)\/.+\.html$/.test(
+                                    new URL(asset, self.location.origin)
+                                        .pathname,
+                                )
+                            )
+                                continue;
                             if (!cacheable(resource))
                                 throw new Error(
-                                    "offline_boot_asset_unavailable",
+                                    `offline_boot_asset_unavailable: ${asset} (HTTP ${resource.status})`,
                                 );
                             await cache.put(asset, resource);
                         }
