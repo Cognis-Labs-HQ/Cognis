@@ -10,6 +10,7 @@ import {
     reportModuleStateReadFailure,
     reportModuleActionFailure,
 } from "./lifecycle.js";
+
 import { guides } from "./guides.js";
 import { formatModuleTag } from "./filters.js";
 import {
@@ -74,6 +75,7 @@ import {
     renderRepositoryLink as renderRepository,
     renderRestartWarning as renderRestart,
 } from "./detail-rendering.js";
+
 
 let i18n;
 let composer;

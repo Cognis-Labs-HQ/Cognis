@@ -18,5 +18,5 @@ CLI には HTTP 200 と正確な削除確認が必要です。その他の成功
 
 ## コミット
 
-- [d8bca6529364abcb08bb13c8b31171cc6e1921f0](https://github.com/Cognis-Labs-HQ/Cognis/commit/d8bca6529364abcb08bb13c8b31171cc6e1921f0)
-- [95e30b93cf82a9ac7f3d5e26663c4b07fa284044](https://github.com/Cognis-Labs-HQ/Cognis/commit/95e30b93cf82a9ac7f3d5e26663c4b07fa284044)
+- [d8bca65](https://github.com/Cognis-Labs-HQ/Cognis/commit/d8bca6529364abcb08bb13c8b31171cc6e1921f0)
+- [95e30b9](https://github.com/Cognis-Labs-HQ/Cognis/commit/95e30b93cf82a9ac7f3d5e26663c4b07fa284044)
