@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
@@ -10,7 +11,9 @@ export async function loadPopupManager({ globals = {}, imports = {} } = {}) {
         ...globals,
     });
     const modules = new Map();
+    const diagnostics = createDiagnosticFixture();
     const contracts = {
+        "/static/reuse/capabilities.js": ["bindCapability"],
         "/static/reuse/ui-ctx.js": ["uiCtx"],
         "/static/reuse/info-tooltip.js": ["renderInfoTooltip"],
         "/static/reuse/timestamp.js": ["formatDate", "formatDateTime"],
@@ -37,6 +40,9 @@ export async function loadPopupManager({ globals = {}, imports = {} } = {}) {
                     for (const name of contracts[specifier]) {
                         const value =
                             imports[specifier]?.[name] ??
+                            (specifier === "/static/reuse/capabilities.js"
+                                ? diagnostics.bindCapability.bind(diagnostics)
+                                : undefined) ??
                             (() => {
                                 throw new Error(
                                     `Unexpected call: ${specifier}:${name}`,

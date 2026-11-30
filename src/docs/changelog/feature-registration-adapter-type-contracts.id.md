@@ -12,6 +12,6 @@ Dokumentasi registrasi mencakup contoh kapabilitas publik dan kontrak teknis. Fi
 
 ## Komit
 
-- [471c1b5aa070b5a955dab7afc7eb47b91787c3a1](https://github.com/Cognis-Labs-HQ/Cognis/commit/471c1b5aa070b5a955dab7afc7eb47b91787c3a1)
-- [8ce0f9aaab0b162a8462b20a99fa4ed27cb04487](https://github.com/Cognis-Labs-HQ/Cognis/commit/8ce0f9aaab0b162a8462b20a99fa4ed27cb04487)
-- [82e9aaada9162eabefb033f5bde05fbf349a6f82](https://github.com/Cognis-Labs-HQ/Cognis/commit/82e9aaada9162eabefb033f5bde05fbf349a6f82)
+- [471c1b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/471c1b5aa070b5a955dab7afc7eb47b91787c3a1)
+- [8ce0f9a](https://github.com/Cognis-Labs-HQ/Cognis/commit/8ce0f9aaab0b162a8462b20a99fa4ed27cb04487)
+- [82e9aaa](https://github.com/Cognis-Labs-HQ/Cognis/commit/82e9aaada9162eabefb033f5bde05fbf349a6f82)

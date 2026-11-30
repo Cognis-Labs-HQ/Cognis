@@ -1,3 +1,5 @@
+import { createCapabilityRegistry } from "../capabilities.js";
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { registerFloatingMenus } from "../floating-menu-queue.js";
 import { installPageReadiness } from "../page-readiness.js";
 import { installTutorials } from "../tutorials/index.js";
@@ -9,7 +11,7 @@ import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { createOfflineOutbox } from "../offline-outbox.js";
 import { BROWSER_FLOW_CONTRACTS } from "../flow-contracts.js";
 import { createReuseResources } from "../resources.js";
-import { createSubPageRegistry } from "../sub-page-registry.js";
+import { createNestedPageRegistry } from "../sub-page-registry.js";
 
 function fixture({ browser = false } = {}) {
     const window = new EventTarget();
@@ -26,6 +28,7 @@ function fixture({ browser = false } = {}) {
     const runtime = loadTestModule(
         new URL("../offline-runtime.js", import.meta.url),
         {
+            "./capabilities.js": createDiagnosticFixture(),
             "./offline-assets.js": { registerOfflineAssets },
             "./offline-policy.js": {
                 offlinePolicy: { allows: () => consented },
@@ -63,6 +66,7 @@ function fixture({ browser = false } = {}) {
         },
     );
     const { uiCtx } = loadTestModule(new URL("../ui-ctx.js", import.meta.url), {
+        "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
         "./tutorials/index.js": { installTutorials },
         "./page-readiness.js": { installPageReadiness },
         "./floating-menu-queue.js": { registerFloatingMenus },
@@ -70,7 +74,9 @@ function fixture({ browser = false } = {}) {
         "./flow-contracts.js": { BROWSER_FLOW_CONTRACTS },
         "./resources.js": { createReuseResources },
         "./top-banners.js": { createTopBanners },
-        "./sub-page-registry.js": { createSubPageRegistry },
+        "./sub-page-registry.js": {
+            createNestedPageRegistry: createNestedPageRegistry,
+        },
     });
     uiCtx.capabilities.contribute("session:isOfflineValid", () => true);
     uiCtx.capabilities.contribute("session:getOfflineIdentity", () => ({

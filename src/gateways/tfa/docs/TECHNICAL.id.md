@@ -10,7 +10,7 @@ Antarmuka publik dan aturan operasional Autentikasi Dua Faktor.
 
 Bootstrap di `src/gateways/tfa/bootstrap.ts` melakukan urutan berikut:
 
-1. Membuat `DbTfaStore` dan memastikan schema tersedia.
+1. Membuat `DatabaseTfaStore` dan memastikan schema tersedia.
 2. Menemukan adapter di `src/adapters/tfa/`.
 3. Memuat konfigurasi adapter yang tersimpan.
 4. Mendaftarkan route API dan route admin adapter.
@@ -64,6 +64,8 @@ Setelah pembatalan pendaftaran dikonfirmasi server, navigasi ditawarkan kembali 
 Adapter mendeklarasikan metadata dan skema. Akun mengelola metode terkonfirmasi; ketersediaan penyedia menentukan metode yang dapat ditambahkan atau diuji.
 
 ## Perilaku
+
+Formulir mengembalikan ID percobaan masuk sebelum pengiriman tantangan selesai, sehingga autentikator dan kode pemulihan tetap dapat digunakan saat email tertunda. Permintaan awal dan kirim ulang dibatasi 15 detik. Metode yang sedang menunggu pengiriman tidak dapat memulai permintaan duplikat. Membuka formulir baru membatalkan permintaan sebelumnya dan mengganti penangan kirim ulang; respons terlambat tidak mengubah formulir baru atau metode yang dipilih.
 
 ### TFA Gateway
 
