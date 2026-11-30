@@ -1,3 +1,4 @@
+import { bindCapability } from "./capabilities.js";
 import { offlinePolicy } from "./offline-policy.js";
 /**
  * Bounded, session-only snapshots for explicitly selected lightweight reads.
@@ -13,13 +14,15 @@ import {
     offlineCacheGeneration,
 } from "./offline-state.js";
 
+const log = bindCapability("ui:log");
+
 export function createOfflineReadCache({
     signal,
     maxBytes = 4_000_000,
     maxEntries = 100,
     preferCached = false,
-    refreshIntervalMs = 30_000,
-    onlineMaxAgeMs = 0,
+    refreshIntervalMs: refreshIntervalMs = 30_000,
+    onlineMaxAgeMs: onlineMaxAgeMs = 0,
 } = {}) {
     if (!Number.isFinite(onlineMaxAgeMs) || onlineMaxAgeMs < 0)
         throw new TypeError("invalid_online_cache_age");
@@ -133,10 +136,14 @@ export function createOfflineReadCache({
                 checkedAt.set(key, Date.now());
                 void execute(key, load, canCache, true).catch((error) => {
                     if (signal?.aborted || error?.name === "AbortError") return;
-                    console.error("[offline] cached read revalidation failed", {
-                        operation: "revalidateRead",
-                        errorName: error.name,
-                    });
+                    void log(
+                        "error",
+                        "[offline] cached read revalidation failed",
+                        {
+                            operation: "revalidateRead",
+                            errorName: error.name,
+                        },
+                    );
                 });
             }
             return restore();
@@ -160,7 +167,7 @@ export function createOfflineReadCache({
                 loadGeneration !== generation
             )
                 throw error;
-            console.info("[offline] restoring lightweight read", {
+            void log("info", "[offline] restoring lightweight read", {
                 operation: "restoreRead",
             });
             if (!offlinePolicy.allows())

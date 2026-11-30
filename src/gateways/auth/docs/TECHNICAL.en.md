@@ -28,7 +28,7 @@ export class CoreAuthGateway {
 
 Bootstrap in `src/gateways/auth/bootstrap.ts` and `src/gateways/auth/bootstrap/`:
 
-1. Instantiates `DbLocalAccountStore` from `src/adapters/auth/local/store.ts`.
+1. Instantiates `DatabaseLocalAccountStore` from `src/adapters/auth/local/store.ts`.
 2. Instantiates `CoreAuthGateway` with the DB executor and type.
 3. Loads the local adapter via `setLocalAdapter()`.
 4. Calls `discoverAdapters(authAdaptersRoot)` to load all other adapters.
@@ -160,7 +160,7 @@ Auth publishes `session:isOfflineValid` as the synchronous, network-free authori
 
 ### Account-bound Queues
 
-See the [shared contract](/docs/api/technical) for this behavior.
+See the [shared contract](/docs/ui/technical) for this behavior.
 
 ### Bounded SSO Registration Attempts
 

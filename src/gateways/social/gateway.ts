@@ -56,10 +56,10 @@ export interface SocialAdapterBootstrapCtx {
         ) => Promise<boolean>,
         gatewayId?: string,
     ): void;
-    registerAdapterStaticDir?(
+    registerAdapterStaticDirectory?(
         gatewayId: string,
         adapterId: string,
-        absoluteDir: string,
+        absoluteDirectory: string,
     ): void;
     registerNavbarPlugin(
         scriptUrl: string,
@@ -80,7 +80,7 @@ export interface SocialAdapterBootstrapCtx {
         requiredCapabilities?: string[];
         isEnabled?: () => boolean;
     }): void;
-    registerStaticDir(urlPrefix: string, absoluteDir: string): void;
+    registerStaticDirectory(urlPrefix: string, absoluteDirectory: string): void;
     registerAuthTypingMessage?(message: {
         id: string;
         textKey: string;
@@ -217,14 +217,14 @@ export class CoreSocialGateway {
         entries.sort(sortSocialAdapterEntries);
 
         for (const entry of entries) {
-            const pkgPath = path.join(adaptersRoot, entry, "package.json");
+            const packagePath = path.join(adaptersRoot, entry, "package.json");
             try {
-                const raw = await readFile(pkgPath, "utf8");
-                const pkg = JSON.parse(raw) as {
+                const raw = await readFile(packagePath, "utf8");
+                const packageManifest = JSON.parse(raw) as {
                     main?: string;
                     version?: string;
                 };
-                if (!pkg.main) continue;
+                if (!packageManifest.main) continue;
 
                 let requires: string[] | undefined;
                 let publisher: string | undefined;
@@ -245,14 +245,20 @@ export class CoreSocialGateway {
                     // No manifest — adapter has no declared dependencies.
                 }
 
-                const entryPath = path.resolve(adaptersRoot, entry, pkg.main);
-                const mod = await import(entryPath);
-                if (typeof mod.createSocialAdapter === "function") {
+                const entryPath = path.resolve(
+                    adaptersRoot,
+                    entry,
+                    packageManifest.main,
+                );
+                const moduleExports = await import(entryPath);
+                if (typeof moduleExports.createSocialAdapter === "function") {
                     const factory =
-                        mod.createSocialAdapter as () => SocialAdapter | null;
+                        moduleExports.createSocialAdapter as () => SocialAdapter | null;
                     const adapter = factory();
-                    if (adapter && pkg.version) {
-                        Object.assign(adapter, { version: pkg.version });
+                    if (adapter && packageManifest.version) {
+                        Object.assign(adapter, {
+                            version: packageManifest.version,
+                        });
                     }
                     if (adapter && publisher) {
                         Object.assign(adapter, { publisher });
@@ -284,26 +290,30 @@ export class CoreSocialGateway {
         entries.sort(sortSocialAdapterEntries);
 
         for (const entry of entries) {
-            const pkgPath = path.join(adaptersRoot, entry, "package.json");
+            const packagePath = path.join(adaptersRoot, entry, "package.json");
 
-            let mod: Record<string, unknown>;
+            let moduleExports: Record<string, unknown>;
             try {
-                const raw = await readFile(pkgPath, "utf8");
-                const pkg = JSON.parse(raw) as { main?: string };
-                if (!pkg.main) continue;
-                const entryPath = path.resolve(adaptersRoot, entry, pkg.main);
-                mod = await import(entryPath);
+                const raw = await readFile(packagePath, "utf8");
+                const packageManifest = JSON.parse(raw) as { main?: string };
+                if (!packageManifest.main) continue;
+                const entryPath = path.resolve(
+                    adaptersRoot,
+                    entry,
+                    packageManifest.main,
+                );
+                moduleExports = await import(entryPath);
             } catch {
                 continue;
             }
 
             if (
-                typeof mod.bootstrapSocialAdapter !== "function" &&
-                mod.defineContracts === undefined
+                typeof moduleExports.bootstrapSocialAdapter !== "function" &&
+                moduleExports.defineContracts === undefined
             )
                 continue;
 
-            const bootstrapFn = mod.bootstrapSocialAdapter as (
+            const bootstrapCallback = moduleExports.bootstrapSocialAdapter as (
                 ctx: SocialAdapterBootstrapCtx,
             ) => Promise<void> | void;
 
@@ -326,20 +336,23 @@ export class CoreSocialGateway {
                     "social",
                     entry,
                     adapterCtx,
-                    mod,
+                    moduleExports,
                     async () => {
-                        if (typeof bootstrapFn === "function")
-                            await bootstrapFn(adapterCtx);
+                        if (typeof bootstrapCallback === "function")
+                            await bootstrapCallback(adapterCtx);
                     },
                 );
-            } catch (err) {
+            } catch (error) {
                 baseCtx.log?.(
                     "error",
                     `Social gateway: adapter "${entry}" bootstrap failed — skipping.`,
                     {
                         component: "social-gateway",
                         adapter: entry,
-                        error: err instanceof Error ? err.message : String(err),
+                        error:
+                            error instanceof Error
+                                ? error.message
+                                : String(error),
                     },
                 );
             }
@@ -347,8 +360,11 @@ export class CoreSocialGateway {
     }
 }
 
-function sortSocialAdapterEntries(a: string, b: string): number {
-    if (a === "profile") return -1;
-    if (b === "profile") return 1;
-    return a.localeCompare(b);
+function sortSocialAdapterEntries(
+    leftEntry: string,
+    rightEntry: string,
+): number {
+    if (leftEntry === "profile") return -1;
+    if (rightEntry === "profile") return 1;
+    return leftEntry.localeCompare(rightEntry);
 }
