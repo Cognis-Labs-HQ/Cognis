@@ -9,6 +9,7 @@ Share 1.9.9 deklariert die Token-Felder der Erstellungs-, Änderungs- und Listen
 ## Tests und Sicherheit
 
 Synthetische Tests prüfen gespeicherte Token-Ergebnisse, abgewiesene Änderungen durch Nicht-Eigentümer und die Bereinigung von Gastprofilen. Empfänger-, Passwort-, Adapter- und Ablaufprüfungen behalten ihr bisheriges Verhalten.
+Link Share 1.1.46 korrigiert die URL des E-Mail-Symbols. Die Offline-Installation akzeptiert fehlende alternative Adressen integrierter Komponentenvorlagen. Erforderliche Startressourcen werden weiterhin geprüft.
 
 ## Commits
 

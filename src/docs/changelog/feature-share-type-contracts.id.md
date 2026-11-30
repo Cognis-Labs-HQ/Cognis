@@ -9,6 +9,7 @@ Share 1.9.9 mendeklarasikan bidang token yang dikembalikan oleh kapabilitas pene
 ## Pengujian dan Keamanan
 
 Pengujian sintetis mencakup hasil token tersimpan, penolakan pembaruan oleh bukan pemilik, dan pembersihan profil tamu. Pemeriksaan penerima, kata sandi, adaptor, dan kedaluwarsa mempertahankan perilaku sebelumnya.
+Link Share 1.1.46 memperbaiki URL ikon surat. Instalasi luring dapat dilanjutkan jika URL alternatif untuk templat komponen bawaan tidak tersedia. Aset awal yang wajib tetap harus dimuat.
 
 ## Komit
 
