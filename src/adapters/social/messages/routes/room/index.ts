@@ -1,3 +1,4 @@
+import { rejectUnavailableRoomAccess } from "./access.js";
 import { jsonError } from "../../../../../api/reuse/json-responses.js";
 import { readMessageInput, readReceiptTime } from "./input.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -102,44 +103,17 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 ? externalWriteAccess?.authorized === true
                 : externalReadAccess?.authorized === true;
         if (
-            (isShareGuest && !isAllowedShareGuest) ||
-            (!member && !isAllowedShareGuest)
-        ) {
-            res.writeHead(403, { "content-type": "application/json" });
-            res.end(
-                JSON.stringify({
-                    error: {
-                        code: "not_member",
-                        message: "Not a member of this room.",
-                    },
-                }),
-            );
+            rejectUnavailableRoomAccess(res, {
+                isShareGuest,
+                isAllowedShareGuest,
+                isMember: Boolean(member),
+                operationPath,
+                resourceId,
+                method: req.method,
+                canReadChat: hasMeetingChatAccess("chat:read"),
+            })
+        )
             return true;
-        }
-        if (
-            isAllowedShareGuest &&
-            !(
-                (!operationPath && req.method === "GET") ||
-                (operationPath === "key-contribution" &&
-                    req.method === "POST" &&
-                    hasMeetingChatAccess("chat:read")) ||
-                (operationPath === "messages" &&
-                    !resourceId &&
-                    (req.method === "GET" || req.method === "POST"))
-            )
-        ) {
-            res.writeHead(403, { "content-type": "application/json" });
-            res.end(
-                JSON.stringify({
-                    error: {
-                        code: "forbidden",
-                        message:
-                            "Share guest access is limited to message reads.",
-                    },
-                }),
-            );
-            return true;
-        }
         const pendingIncomingRoomRequest = isAllowedShareGuest
             ? null
             : hasBypass

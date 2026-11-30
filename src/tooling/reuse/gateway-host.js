@@ -28,6 +28,7 @@ export async function createGatewayHost(testContext, gateways) {
     };
     capabilities.contribute("system:ctx", root);
     capabilities.contribute("db:executor", new MemoryDatabase());
+    capabilities.contribute("auth:readCredentialClaims", () => null);
     capabilities.contribute(
         "auth:routeContext",
         createAuthContext(
