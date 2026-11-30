@@ -396,7 +396,11 @@ async function loadLocaleStrings(locale) {
     return parsed;
 }
 
-async function loadLocalizedStrings(activeLocale, pathForLocale, revision) {
+async function loadLocalizedStrings(
+    activeLocale,
+    pathForLocale,
+    { revision, requireAvailableBundle } = {},
+) {
     const resolutionLocales = [...new Set([DEFAULT_LOCALE, activeLocale])];
     const locales = [
         ...new Set([...resolutionLocales, ...enabledUiLanguages()]),
@@ -415,12 +419,18 @@ async function loadLocalizedStrings(activeLocale, pathForLocale, revision) {
                     status: error?.status,
                     errorName: error?.name,
                 });
-                return new Map();
+                return null;
             }
         }),
     );
+    const resolutionBundles = bundles.slice(0, resolutionLocales.length);
+    if (requireAvailableBundle && resolutionBundles.every((bundle) => !bundle))
+        throw Object.assign(new Error("translation_bundle_unavailable"), {
+            code: "translation_bundle_unavailable",
+        });
     const collected = new Map();
-    for (const bundle of bundles.slice(0, resolutionLocales.length)) {
+    for (const bundle of resolutionBundles) {
+        if (!bundle) continue;
         for (const [key, value] of bundle) {
             if (value.trim()) collected.set(key, value);
         }
@@ -445,14 +455,14 @@ async function loadModuleStrings(activeLocale, moduleIds) {
     return new Map(bundles.flat());
 }
 
-async function loadComponentStrings(activeLocale, baseUrls, revision) {
+async function loadComponentStrings(activeLocale, baseUrls, options) {
     if (!Array.isArray(baseUrls)) return new Map();
     const bundles = await Promise.all(
         baseUrls.map((baseUrl) =>
             loadLocalizedStrings(
                 activeLocale,
                 (locale) => `${baseUrl}/${locale}/strings.xml`,
-                revision,
+                options,
             ),
         ),
     );
@@ -593,10 +603,10 @@ export function applyStaticTranslations(i18n, root = document) {
  *
  * @param {{ locale: string, t: Function }} baseI18n
  * @param {string|string[]|null|undefined} stringsBaseUrl - Base URL or URLs for component strings
- * @param {{revision?: string}} options - Owner-provided content revision; authenticated bundles stay account/session scoped.
+ * @param {{revision?: string, requireAvailableBundle?: boolean}} options - Content revision and whether each configured bundle must load in at least one resolution locale.
  * @returns {Promise<{ locale: string, t: Function }>}
  */
-export async function extendI18n(baseI18n, stringsBaseUrl, { revision } = {}) {
+export async function extendI18n(baseI18n, stringsBaseUrl, options = {}) {
     const baseUrls = Array.isArray(stringsBaseUrl)
         ? stringsBaseUrl.filter(
               (entry) => typeof entry === "string" && entry.length > 0,
@@ -607,7 +617,7 @@ export async function extendI18n(baseI18n, stringsBaseUrl, { revision } = {}) {
     const extra = await loadComponentStrings(
         baseI18n.locale,
         baseUrls,
-        revision,
+        options,
     );
     return {
         locale: baseI18n.locale,
