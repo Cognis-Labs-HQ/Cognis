@@ -14,6 +14,10 @@ Gestufte Eigentümerverträge, atomaren Verbrauch von Anmeldeversuchen, Schutz v
 
 Core 0.6.4 erfasst Bootstrap-Fehler gefundener Gateways getrennt von ausführbaren Registrierungen. Auth unterscheidet echte optionale Abwesenheit und bewusste Deaktivierung von fehlgeschlagener Initialisierung. Auth 2.2.5 und TFA 1.3.7 verwenden abschließende Fähigkeiten nach allen erweiterbaren Richtlinienprüfungen, mit operationsbezogenem Tokenwiderruf und dokumentierten nichttransaktionalen Lebenszyklusgrenzen.
 
+## Katalog bei Übersetzungsfehlern anzeigen
+
+Wenn die Darstellung eines Moduls im Marktplatz nicht übersetzt werden kann, zeigt der Eintrag die Modul-ID und eine lokalisierte Statusmeldung. Der Browser protokolliert das betroffene Modul und zeigt den Katalog an. Beim Aktualisieren des Katalogs wird die Übersetzung erneut geladen.
+
 ## Commits
 
 - [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)

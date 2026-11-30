@@ -1,11 +1,43 @@
+import { bindCapability } from "../../reuse/capabilities.js";
 import { loadAuthenticatedModuleAssets } from "./assets.js";
 import { localizeModulePresentation } from "./presentation.js";
+
+const log = bindCapability("ui:log");
 
 async function prepareCatalog(modules, i18n, signal) {
     signal?.throwIfAborted();
     await loadAuthenticatedModuleAssets(modules, { signal });
     await Promise.all(
-        modules.map((module) => localizeModulePresentation(module, i18n)),
+        modules.map(async (module) => {
+            try {
+                await localizeModulePresentation(module, i18n);
+            } catch (error) {
+                signal?.throwIfAborted();
+                const unavailable = i18n.t(
+                    "ui.app.modules.presentation_unavailable",
+                );
+                module.localizedPresentation = {
+                    name: module.id ?? module.uuid,
+                    summary: unavailable,
+                    description: unavailable,
+                };
+                void log(
+                    "error",
+                    "module_marketplace_presentation_unavailable",
+                    {
+                        component: "module-marketplace",
+                        operation: "prepareCatalog",
+                        moduleId: module.id,
+                        moduleUuid: module.uuid,
+                        errorName: error?.name,
+                        translationKey:
+                            error?.code === "missing_translation"
+                                ? error.key
+                                : undefined,
+                    },
+                );
+            }
+        }),
     );
     signal?.throwIfAborted();
     return modules;

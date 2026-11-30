@@ -1,7 +1,8 @@
 import { extendI18n } from "../../reuse/i18n.js";
 
 function resolveManifestString(moduleI18n, value) {
-    if (typeof value !== "string") return value;
+    if (typeof value !== "string" || !/^(?:module|ui)\./.test(value))
+        return value;
     return moduleI18n.t(value) || value;
 }
 

@@ -83,9 +83,14 @@ export function formatModuleTag(tag, modules, i18n) {
             if (localized && localized !== tag) return localized;
         }
     }
-    const localized = i18n.t(tag);
-    if (localized !== tag) return localized;
-    return String(tag)
+    try {
+        const localized = i18n.t(tag);
+        if (localized && localized !== tag) return localized;
+    } catch (error) {
+        if (error?.code !== "missing_translation") throw error;
+    }
+    const label = String(tag).replace(/^module\..*\./, "");
+    return label
         .split(/[-_\s]+/)
         .filter(Boolean)
         .map((part) => part[0].toUpperCase() + part.slice(1).toLowerCase())

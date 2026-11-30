@@ -14,6 +14,10 @@ Tambahkan kontrak pemilik bertahap, konsumsi percobaan atomik, perlindungan peny
 
 Core 0.6.4 mencatat kegagalan bootstrap gateway yang ditemukan secara terpisah dari registrasi yang dapat dijalankan. Auth membedakan ketidakhadiran opsional dan penonaktifan disengaja dari inisialisasi gagal. Auth 2.2.5 dan TFA 1.3.7 memakai kapabilitas akhir setelah semua pemeriksaan kebijakan yang dapat diperluas, dengan pembersihan token milik operasi dan batas siklus hidup nontransaksional yang dijelaskan.
 
+## Pertahankan katalog saat terjemahan gagal
+
+Jika tampilan modul di Marketplace tidak dapat diterjemahkan, entri menampilkan ID modul dan pesan status dalam bahasa pengguna. Browser mencatat modul yang terdampak dan menampilkan katalog. Penyegaran katalog mencoba memuat terjemahan kembali.
+
 ## Commit
 
 - [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)

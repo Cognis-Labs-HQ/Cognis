@@ -38,6 +38,7 @@
   <string name="ui.app.modules.remove_source">Remove Source</string>
   <string name="ui.app.modules.remove_source_confirm">Remove this module source?</string>
   <string name="ui.app.modules.trusted">Trusted</string>
+  <string name="ui.app.modules.presentation_unavailable">Module details are unavailable.</string>
   <string name="ui.app.modules.empty">No modules match this view.</string>
   <string name="ui.app.modules.provider">Provider</string>
   <string name="ui.app.modules.namespace">Organization or Group</string>

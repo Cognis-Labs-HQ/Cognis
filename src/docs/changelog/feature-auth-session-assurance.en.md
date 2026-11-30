@@ -14,6 +14,10 @@ Add staged owner contracts, atomic pending-attempt consumption, setup concurrenc
 
 Core 0.6.4 records discovered gateway bootstrap failures separately from executable registrations. Auth distinguishes genuine optional absence and intentional disablement from failed initialization. Auth 2.2.5 and TFA 1.3.7 use terminal capabilities after all extensible policy gates, with operation-owned token cleanup and explicit non-transactional lifecycle limits.
 
+## Keep the catalog available when translations fail
+
+When a module’s Marketplace presentation cannot be translated, its listing shows the module ID and a localized status message. The browser logs the affected module and continues rendering the catalog. Refreshing the catalog retries the translation.
+
 ## Commits
 
 - [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)

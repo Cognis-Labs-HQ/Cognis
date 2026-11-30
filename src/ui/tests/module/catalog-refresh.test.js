@@ -70,10 +70,9 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
         module("elevenlabs-tts", "2.0.1"),
     ];
     if (settings) initial[0].status = "disabled";
-    let waitForStrings = () =>
-        failTranslations
-            ? Promise.reject(missing("module.example.name"))
-            : Promise.resolve();
+    let translationFailure = failTranslations;
+    let waitForStrings = () => Promise.resolve();
+    const diagnostics = createDiagnosticFixture();
     const localized = loadTestModule(
         new URL("../../app/modules/presentation.js", import.meta.url),
         {
@@ -81,6 +80,11 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
                 extendI18n: async (_base, url) => {
                     await waitForStrings();
                     const id = url.split("/").at(-1);
+                    if (
+                        id === "elevenlabs-tts" &&
+                        translationFailure === "bundle"
+                    )
+                        throw new TypeError("Fixture bundle unavailable");
                     const bundle = new Map([
                         [
                             `module.${id.replaceAll("-", ".")}.name`,
@@ -98,6 +102,11 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
                         ],
                         [`module.${id.replaceAll("-", ".")}.tag`, "Speech"],
                     ]);
+                    if (
+                        id === "elevenlabs-tts" &&
+                        translationFailure === "name"
+                    )
+                        bundle.delete("module.elevenlabs.tts.name");
                     return {
                         t: (key) => {
                             if (!bundle.has(key)) throw missing(key);
@@ -111,6 +120,7 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
     const catalog = loadTestModule(
         new URL("../../app/modules/catalog.js", import.meta.url),
         {
+            "../../reuse/capabilities.js": diagnostics,
             "./assets.js": {
                 loadAuthenticatedModuleAssets: async (modules) =>
                     assert.ok(Array.isArray(modules)),
@@ -250,7 +260,8 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
             "./presentation.js": {
                 ...presentation,
                 ...localized,
-                detailModuleUuid: () => "study-language-ja",
+                detailModuleUuid: () =>
+                    failTranslations ? null : "study-language-ja",
             },
             "./preferences.js": {
                 openModulePreferences: async (_module, _labels, options) => {
@@ -303,25 +314,25 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
         },
     );
     await page.mount(root, { signal: scope.signal });
-    for (
-        let pass = 0;
-        pass < 20 && !floating.innerHTML.includes("data-module-update");
-        pass++
-    )
+    const published = () =>
+        failTranslations
+            ? storeMarkup.includes("data-module-uuid")
+            : floating.innerHTML.includes("data-module-update");
+    for (let pass = 0; pass < 20 && !published(); pass++)
         await new Promise(setImmediate);
-    if (!failTranslations)
-        assert.match(floating.innerHTML, /data-module-update/);
+    assert.ok(published(), "Marketplace published its initial catalog");
     return {
         get storeMarkup() {
             return storeMarkup;
         },
         repairTranslations: () => {
-            waitForStrings = () => Promise.resolve();
+            translationFailure = false;
         },
         isRefreshPending: page.isMarketplaceRefreshPending,
         catalog,
         i18n,
         messages,
+        diagnostics: diagnostics.entries,
         errors,
         operations,
         handlers,
@@ -378,7 +389,7 @@ test("a Japanese update can redraw safely while another module's catalog transla
     await new Promise(setImmediate);
 });
 
-test("discovery prepares detached copies and preserves the published catalog on a missing translation", async (context) => {
+test("discovery prepares detached copies and isolates a missing translation", async (context) => {
     const state = await fixture(context);
     const published = await state.catalog.prepareInstalledCatalog(
         state.initial,
@@ -407,10 +418,14 @@ test("discovery prepares detached copies and preserves the published catalog on 
         "Speech",
     );
     release();
-    await assert.rejects(pending, {
-        code: "missing_translation",
-        key: "module.elevenlabs.tts.missing",
-    });
+    const discovered = await pending;
+    assert.equal(discovered[0].localizedPresentation.name, "Japanese");
+    assert.equal(discovered[1].localizedPresentation.name, "elevenlabs-tts");
+    assert.equal(
+        discovered[1].localizedPresentation.summary,
+        state.i18n.t("ui.app.modules.presentation_unavailable"),
+    );
+    assert.equal(state.diagnostics.at(-1)[2].translationKey, incoming.name);
     assert.deepEqual(structuredClone(published), before);
 });
 
@@ -486,37 +501,51 @@ test("saving source settings still triggers discovery after the visible source l
     assert.deepEqual(state.errors, []);
 });
 
-test("manual refresh can repair a catalog whose translations failed on first mount", async (context) => {
-    const state = await fixture(context, { failTranslations: true });
-    assert.ok(state.messages.some(({ type }) => type === "error"));
-    const scans = () =>
-        state.operations.filter((operation) => operation === "source-scan")
-            .length;
-    const before = scans();
-    await state.clickButton({ id: "module-source-refresh" });
-    assert.equal(scans(), before + 1);
-    assert.deepEqual(state.handlers.get("last-scan"), {
-        sourceUuids: undefined,
-        forceRefresh: true,
+for (const failTranslations of ["name", "bundle"]) {
+    test(`one module's ${failTranslations} failure keeps the catalog visible and refresh can recover it`, async (context) => {
+        const state = await fixture(context, { failTranslations });
+        assert.match(state.storeMarkup, /<h3>Japanese/);
+        assert.match(state.storeMarkup, /<h3>elevenlabs-tts/);
+        assert.match(state.storeMarkup, /Module details are unavailable/);
+        assert.deepEqual(state.messages, []);
+        assert.deepEqual(state.errors, []);
+        assert.equal(
+            state.diagnostics[0][1],
+            "module_marketplace_presentation_unavailable",
+        );
+        assert.equal(state.diagnostics[0][2].moduleId, "elevenlabs-tts");
+        if (failTranslations === "name")
+            assert.equal(
+                state.diagnostics[0][2].translationKey,
+                "module.elevenlabs.tts.name",
+            );
+
+        state.repairTranslations();
+        await state.clickButton({ id: "module-source-refresh" });
+        assert.deepEqual(state.handlers.get("last-scan"), {
+            sourceUuids: undefined,
+            forceRefresh: true,
+        });
+        assert.equal(state.isRefreshPending(), false);
+        assert.match(state.storeMarkup, /<h3>Japanese/);
+        assert.match(state.storeMarkup, /<h3>ElevenLabs Speech/);
     });
-    assert.equal(state.isRefreshPending(), false);
-    assert.match(state.storeMarkup, /id="module-source-refresh"[^>]*>/);
-    assert.doesNotMatch(
-        state.storeMarkup.match(/id="module-source-refresh"[^>]*>/)[0],
-        /disabled|aria-busy/,
+}
+
+test("an unresolved module tag or literal label can still be used as a filter", () => {
+    const i18n = {
+        t: (key) => {
+            throw missing(key);
+        },
+    };
+    assert.equal(
+        filters.formatModuleTag("module.example.speech-tools", [], i18n),
+        "Speech Tools",
     );
-    state.repairTranslations();
-    await state.clickButton({ id: "module-source-refresh" });
-    assert.equal(scans(), before + 2);
-    assert.equal(state.isRefreshPending(), false);
-    assert.ok(
-        state.messages.some(
-            ({ type, message }) =>
-                type === "success" &&
-                message === state.i18n.t("ui.app.modules.refresh_complete"),
-        ),
+    assert.equal(
+        filters.formatModuleTag("speech-tools", [], i18n),
+        "Speech Tools",
     );
-    assert.match(state.sidebar.outerHTML, /Speech/);
 });
 
 test("settings capture branch ownership before enabling a disabled module and restore its state on cancellation", async (context) => {
