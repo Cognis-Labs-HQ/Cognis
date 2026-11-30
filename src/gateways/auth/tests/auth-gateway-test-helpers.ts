@@ -12,7 +12,9 @@ import { issueAccessToken } from "../access-tokens.js";
 
 export type HttpIncomingMessage = import("node:http").IncomingMessage;
 
-export type InMemoryDb = ConstructorParameters<typeof CoreAuthGateway>[0] & {
+export type InMemoryDatabase = ConstructorParameters<
+    typeof CoreAuthGateway
+>[0] & {
     execute: (
         sql: string,
         params?: unknown[],
@@ -30,8 +32,8 @@ export type TestResponse = {
     readonly writableEnded: boolean;
 };
 
-export function makeInMemoryDb(): InMemoryDb {
-    const db: InMemoryDb = {
+export function makeInMemoryDatabase(): InMemoryDatabase {
+    const db: InMemoryDatabase = {
         execute: async (_sql: string, _params?: unknown[]) => ({ rows: [] }),
         executeCommand: async (_command) => ({ rows: [] }),
         ensureTable: async (_definition) => {},
@@ -70,7 +72,7 @@ export async function dispatchRoute(
         );
         if (handled) break;
     }
-    return { handled, res };
+    return { handled, res: res };
 }
 
 export function makeResponse(): TestResponse {

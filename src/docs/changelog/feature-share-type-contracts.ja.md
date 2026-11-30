@@ -12,5 +12,5 @@ Share 1.9.9では、発行・更新・一覧取得の機能が返すトークン
 
 ## コミット
 
-- [411baf079785e6e470970301216f37c7b73fceba](https://github.com/Cognis-Labs-HQ/Cognis/commit/411baf079785e6e470970301216f37c7b73fceba)
-- [4b940788bcf224e9e93de8f4c1557ea8eef418c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/4b940788bcf224e9e93de8f4c1557ea8eef418c0)
+- [411baf0](https://github.com/Cognis-Labs-HQ/Cognis/commit/411baf079785e6e470970301216f37c7b73fceba)
+- [4b94078](https://github.com/Cognis-Labs-HQ/Cognis/commit/4b940788bcf224e9e93de8f4c1557ea8eef418c0)
