@@ -5,8 +5,6 @@ import { fixture, deferred, settle } from "./fixture.js";
 
 for (const locale of ["en", "de", "id", "ja"]) {
     test(`resend feedback uses the actual ${locale} catalog`, async (context) => {
-        const logs = [];
-        context.mock.method(console, "error", (...args) => logs.push(args));
         const host = await fixture(context, { locale });
         const xml = new host.window.DOMParser().parseFromString(
             await readFile(
@@ -49,8 +47,11 @@ for (const locale of ["en", "de", "id", "ja"]) {
         assert.equal(host.resend().getAttribute("aria-busy"), "true");
         pending.resolve(Response.json({ data: { challenge: {} } }));
         await settle();
-        assert.equal(logs.length, 2);
-        assert.equal(JSON.stringify(logs).includes("private-detail"), false);
+        assert.equal(host.diagnostics.length, 2);
+        assert.equal(
+            JSON.stringify(host.diagnostics).includes("private-detail"),
+            false,
+        );
     });
 }
 
