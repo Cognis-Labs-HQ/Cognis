@@ -1,4 +1,3 @@
-import { isOffline, offlineEnabled, setOffline } from "./offline-state.js";
 /**
  * Authenticated fetch wrapper. Reads the Bearer token from localStorage
  * and attaches it as an Authorization header on every request.
@@ -13,10 +12,15 @@ import { isOffline, offlineEnabled, setOffline } from "./offline-state.js";
  * @param {RequestInit & { accessToken?: string, suppressAccessDeniedEvent?: boolean, suppressConnectionRecoveryToast?: boolean }} [options]
  * @returns {Promise<Response>}
  */
+
+import { bindCapability } from "./capabilities.js";
+import { isOffline, offlineEnabled, setOffline } from "./offline-state.js";
 import { showToast } from "./toast.js";
 
+const log = bindCapability("ui:log");
+
 const RETRYABLE_SERVER_STATUS_CODES = new Set([502, 503, 504]);
-const RETRYABLE_SERVER_STATUS_MESSAGE_REGEX = new RegExp(
+const RETRYABLE_SERVER_STATUS_MESSAGE_REGULAR_EXPRESSION = new RegExp(
     `\\b(${[...RETRYABLE_SERVER_STATUS_CODES].join("|")})\\b`,
 );
 const CONNECTION_RECOVERY_POPUP_SUPPRESSION_WINDOW_MS = 5_000;
@@ -140,8 +144,8 @@ async function signalConnectionFailure(error) {
     markConnectionRecoveryFailure(error);
     if (offlineEnabled()) {
         setOffline(true);
-        console.info("[offline] connection lost", {
-            component: "ui",
+        log("info", "connection_lost", {
+            component: "core",
             operation: "enterOffline",
         });
         return;
@@ -166,7 +170,7 @@ function parseRetryableStatusCodeFromMessage(message) {
     const normalizedMessage = message.trim();
     if (!normalizedMessage) return null;
     const statusMatch = normalizedMessage.match(
-        RETRYABLE_SERVER_STATUS_MESSAGE_REGEX,
+        RETRYABLE_SERVER_STATUS_MESSAGE_REGULAR_EXPRESSION,
     );
     if (!statusMatch) return null;
     return Number(statusMatch[1]);
@@ -230,7 +234,7 @@ export async function apiFetch(path, options = {}) {
         accessToken,
         suppressAccessDeniedEvent = false,
         suppressConnectionRecoveryToast = false,
-        timeoutMs = API_REQUEST_TIMEOUT_MS,
+        timeoutMs: timeoutMs = API_REQUEST_TIMEOUT_MS,
         ...requestOptions
     } = options ?? {};
     const token = String(
