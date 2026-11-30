@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createGridGeometry } from "../../reuse/page-composer/grid-geometry.js";
 import { createGridOverlayHandlers } from "../../reuse/page-composer/grid-overlay.js";
-import { createSubComposerHandlers } from "../../reuse/page-composer/sub-composer.js";
+import { createNestedComposerHandlers } from "../../reuse/page-composer/sub-composer.js";
 import { resolveElementGridSize } from "../../reuse/page-composer/grid-sizing.js";
 
 class GridElement extends EventTarget {
@@ -15,6 +16,7 @@ class GridElement extends EventTarget {
         this.classList = {
             add() {},
             remove() {},
+            toggle() {},
         };
     }
 
@@ -56,6 +58,12 @@ class GridElement extends EventTarget {
     setAttribute() {}
 
     setPointerCapture() {}
+
+    hasPointerCapture() {
+        return true;
+    }
+
+    releasePointerCapture() {}
 }
 
 function dispatchPointer(element, type, coordinates = {}) {
@@ -83,12 +91,12 @@ for (const columns of [2, 3, 8]) {
         for (const nested of [false, true]) {
             const state = {
                 elements: [element],
-                gridCols: columns,
+                gridColumns: columns,
                 gridRows: 6,
                 layout: { placements: [], hidden: [] },
             };
             if (nested) {
-                createSubComposerHandlers({
+                createNestedComposerHandlers({
                     UNIT: 90,
                     getGridSize: resolveElementGridSize,
                 }).initializeSubPlacements(state);
@@ -116,7 +124,11 @@ for (const columns of [2, 3, 8]) {
                     createElement: () => new GridElement(),
                     getElementById: () => null,
                 };
-                globalThis.window = { getComputedStyle: () => ({}) };
+                globalThis.window = {
+                    getComputedStyle: () => ({}),
+                    requestAnimationFrame: () => 1,
+                    cancelAnimationFrame() {},
+                };
                 context.after(() => {
                     globalThis.document = previousDocument;
                     globalThis.window = previousWindow;
@@ -140,7 +152,7 @@ for (const columns of [2, 3, 8]) {
                 const state = {
                     editing: true,
                     elements: [element],
-                    gridCols: columns,
+                    gridColumns: columns,
                     gridSection: new GridElement(columns * 90 + 17),
                     contentGrid: new GridElement(columns * 90 + 17),
                     layout: { placements: [placement], hidden: [] },
@@ -165,7 +177,9 @@ for (const columns of [2, 3, 8]) {
                 state.gridSection.appendChild(cell);
                 const targetRow = height === 3 ? 8.5 : 8;
                 const clientY = (targetRow + height / 2) * 98;
-                dispatchPointer(cell, "pointerdown");
+                dispatchPointer(cell, "pointerdown", {
+                    clientY: (height / 2) * 98,
+                });
                 dispatchPointer(cell, "pointermove", { clientY });
                 const overlay = state.gridSection.querySelector(
                     ".composer-grid-overlay",
@@ -211,11 +225,12 @@ for (const columns of [2, 3, 8]) {
                 );
                 assert.equal(placement.row, 0);
                 dispatchPointer(cell, completion, { clientY });
+                assert.equal(placement.row, 0);
                 assert.equal(
-                    placement.row,
-                    completion === "pointerup" ? targetRow : 0,
+                    renders,
+                    0,
+                    "Dropping into the original free column snaps back without a redundant render",
                 );
-                assert.equal(renders, completion === "pointerup" ? 1 : 0);
                 assert.equal(state.gridPixelHeight, state.gridRows * 98 - 8);
                 if (completion === "pointercancel") {
                     assert.equal(state.gridPixelHeight, initialHeight);
@@ -238,3 +253,98 @@ for (const columns of [2, 3, 8]) {
         }
     }
 }
+
+test("half-grid spans share gaps and pointer origin with CSS tracks", (context) => {
+    const previousWindow = globalThis.window;
+    globalThis.window = {
+        getComputedStyle: () => ({
+            paddingLeft: "28px",
+            paddingRight: "28px",
+            paddingTop: "14px",
+        }),
+    };
+    context.after(() => {
+        globalThis.window = previousWindow;
+    });
+    const state = {
+        contentGrid: new GridElement(720),
+        gridSection: new GridElement(720),
+        gridColumns: 4,
+        editing: true,
+        layout: { placements: [], hidden: [] },
+    };
+    const geometry = createGridGeometry(state, 90);
+    geometry.computeGridDimensions();
+    assert.equal(geometry.gridRowSpanSize(0.5), 41);
+    assert.equal(geometry.gridRowOffset(0.5), 49);
+    assert.equal(geometry.gridColumnSpanSize(0.5), 76);
+    assert.equal(geometry.gridColumnOffset(0.5), 84);
+    assert.deepEqual(
+        geometry.gridPointerPosition({ clientX: 112, clientY: 63 }),
+        { x: 84, y: 49 },
+    );
+});
+
+test("grid width is measured after height growth reserves scrollbar space", (context) => {
+    const previousWindow = globalThis.window;
+    globalThis.window = {
+        getComputedStyle: () => ({}),
+        requestAnimationFrame: () => 1,
+        cancelAnimationFrame() {},
+    };
+    context.after(() => {
+        globalThis.window = previousWindow;
+    });
+    const section = new GridElement(720);
+    section.getBoundingClientRect = () => ({
+        width: section.style.minHeight ? 705 : 720,
+    });
+    const state = {
+        contentGrid: new GridElement(720),
+        gridSection: section,
+        gridColumns: 4,
+        editing: true,
+        layout: { placements: [], hidden: [] },
+    };
+    const geometry = createGridGeometry(state, 90);
+    geometry.computeGridDimensions();
+    assert.equal(state.gridPixelWidth, 705);
+    assert.equal(geometry.gridColumnSpanSize(4), 705);
+});
+
+test("nested grid growth applies its provisional height without a temporary shrink", () => {
+    const heights = [];
+    const container = new GridElement(270);
+    container.style = {
+        width: "",
+        set minHeight(value) {
+            heights.push(value);
+        },
+    };
+    const state = {
+        container,
+        editing: true,
+        layout: {
+            placements: [{ id: "card", col: 0, row: 0, w: 3, h: 4 }],
+            hidden: [],
+        },
+    };
+    const { computeSubGridDimensions: computeNestedGridDimensions } =
+        createNestedComposerHandlers({
+            UNIT: 90,
+        });
+    computeNestedGridDimensions(state, { minimumRows: 20 });
+    computeNestedGridDimensions(state, { minimumRows: 22 });
+    assert.deepEqual(
+        heights,
+        ["1800px", "1980px"],
+        "Each growth writes only the final minimum height",
+    );
+    assert.equal(state.gridRows, 22);
+    computeNestedGridDimensions(state);
+    assert.equal(
+        heights.at(-1),
+        "540px",
+        "Normal bounds are restored when the gesture ends",
+    );
+});

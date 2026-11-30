@@ -10,7 +10,7 @@ import { PolicyExecutor } from "./reuse/policy-executor.js";
 test("native signup policy persists independently of the adapter and SSO creation flow", async () => {
     const db = new PolicyExecutor();
     const registered: string[] = [];
-    const deps = {
+    const dependencies = {
         dbExecutor: db,
         accountStore: {
             ...createAccountStore(),
@@ -25,7 +25,7 @@ test("native signup policy persists independently of the adapter and SSO creatio
         await gateway.ensureSchema();
         await gateway.discoverAdapters(
             path.resolve("src/adapters/registration"),
-            deps,
+            dependencies,
         );
         await gateway.loadPersistedConfigs();
         return gateway;
