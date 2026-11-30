@@ -1,11 +1,11 @@
 {
     "name": "@cognis/adapter-auth-local",
-    "version": "0.4.2",
+    "version": "0.4.6",
     "private": true,
     "type": "module",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.5",
-        "@cognis/gateways": "<=0.4.3"
+        "@cognis/core": "<=0.6.10",
+        "@cognis/gateways": "<=0.4.8"
     }
 }

@@ -190,14 +190,14 @@ export async function createEntryFixture(context) {
         window.dispatchEvent(new Event("cognis:route-will-change"));
         if (path.startsWith("/study/explore/")) {
             const languageCode = path.split("/")[3];
-            const model = await subnav.loadStudySubNavigationModel({
+            const model = await subnav.loadStudyNestedNavigationModel({
                 fallbackLanguageCode: languageCode,
             });
             state.selected = model.selectedLanguageCode;
             state.mounts.push({
                 path,
                 language: model.selectedLanguageCode,
-                html: subnav.renderStudySubNavigation({
+                html: subnav.renderStudyNestedNavigation({
                     model,
                     currentPath: path,
                     i18n,

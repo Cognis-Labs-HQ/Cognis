@@ -11,11 +11,11 @@ import {
 import { createCtx } from "../ctx/index.js";
 
 async function createBootstrapFixture(
-    t: import("node:test").TestContext,
+    testContext: import("node:test").TestContext,
     required = false,
 ) {
     const directory = await mkdtemp(path.join(tmpdir(), "gateway-failure-"));
-    t.after(() => rm(directory, { recursive: true, force: true }));
+    testContext.after(() => rm(directory, { recursive: true, force: true }));
     const gatewayRoot = path.join(directory, "example");
     await mkdir(gatewayRoot);
     await writeFile(
@@ -47,8 +47,8 @@ async function createBootstrapFixture(
     };
 }
 
-test("known import failure retains policy evidence without executable identity", async (t) => {
-    const fixture = await createBootstrapFixture(t);
+test("known import failure retains policy evidence without executable identity", async (testContext) => {
+    const fixture = await createBootstrapFixture(testContext);
     assert.equal(fixture.registry.hasBootstrapFailure("example"), false);
     await fixture.bootstrap();
     assert.equal(fixture.registry.hasBootstrapFailure("example"), true);
@@ -64,8 +64,8 @@ test("known import failure retains policy evidence without executable identity",
     assert.equal(fixture.registry.hasBootstrapFailure("example"), false);
 });
 
-test("body failure survives early registration and disable until complete successful retry", async (t) => {
-    const fixture = await createBootstrapFixture(t);
+test("body failure survives early registration and disable until complete successful retry", async (testContext) => {
+    const fixture = await createBootstrapFixture(testContext);
     await fixture.install();
     fixture.capabilities.contribute("fixture:bootstrap", async () => {
         throw new Error("synthetic_body_failure");
@@ -91,8 +91,8 @@ test("body failure survives early registration and disable until complete succes
     assert.equal(fixture.registry.hasBootstrapFailure("example"), false);
 });
 
-test("required gateway import failure records evidence and still aborts startup", async (t) => {
-    const fixture = await createBootstrapFixture(t, true);
+test("required gateway import failure records evidence and still aborts startup", async (testContext) => {
+    const fixture = await createBootstrapFixture(testContext, true);
     await assert.rejects(
         fixture.bootstrap(),
         /Required gateway "example" failed during bootstrap/,
@@ -104,9 +104,9 @@ test("required gateway import failure records evidence and still aborts startup"
     );
 });
 
-test("a discovered module without bootstrap export records failure", async (t) => {
+test("a discovered module without bootstrap export records failure", async (testContext) => {
     const directory = await mkdtemp(path.join(tmpdir(), "gateway-no-export-"));
-    t.after(() => rm(directory, { recursive: true, force: true }));
+    testContext.after(() => rm(directory, { recursive: true, force: true }));
     const gatewayRoot = path.join(directory, "example");
     await mkdir(gatewayRoot);
     await writeFile(
