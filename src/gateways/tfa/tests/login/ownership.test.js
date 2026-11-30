@@ -108,8 +108,6 @@ test("a changed session cannot submit an idle former prompt", async (context) =>
 
 for (const outcome of ["success", "network", "session-change"]) {
     test(`pending storage observation is released after ${outcome}`, async (context) => {
-        const logs = [];
-        context.mock.method(console, "error", (...args) => logs.push(args));
         const host = await fixture(context);
         await host.advance(30_000);
         const listeners = observeStorageListeners(context, host.window);
@@ -142,6 +140,6 @@ for (const outcome of ["success", "network", "session-change"]) {
         }
         await settle();
         assert.equal(listeners.size, 0);
-        assert.equal(logs.length, outcome === "network" ? 1 : 0);
+        assert.equal(host.diagnostics.length, outcome === "network" ? 1 : 0);
     });
 }
