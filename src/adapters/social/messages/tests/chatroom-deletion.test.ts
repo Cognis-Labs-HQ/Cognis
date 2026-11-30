@@ -1,12 +1,12 @@
-import type { DbExecutor } from "../../../../gateways/db/reuse/db-executor.js";
-import type { StructuredDbCommand } from "../../../../gateways/db/reuse/db-command.js";
+import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
+import type { StructuredDatabaseCommand } from "../../../../gateways/db/reuse/db-command.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
     createChatroomDeletionCapability,
     type ChatroomDeletionStore,
 } from "../chatroom-deletion.js";
-import { DbMessagesStore } from "../store.js";
+import { DatabaseMessagesStore } from "../store.js";
 
 function createHarness() {
     const calls: unknown[] = [];
@@ -86,22 +86,22 @@ test("chatroom deletion rejects another participant", async () => {
 });
 
 test("chatroom deletion removes dependent records transactionally", async () => {
-    const commands: StructuredDbCommand[] = [];
-    const executor: DbExecutor = {
+    const commands: StructuredDatabaseCommand[] = [];
+    const executor: DatabaseExecutor = {
         async ensureTable() {
             throw new Error(
                 "Schema setup is not used in deletion transaction tests",
             );
         },
-        async executeCommand(command: StructuredDbCommand) {
+        async executeCommand(command: StructuredDatabaseCommand) {
             commands.push(command);
             return { rows: [] };
         },
-        async transaction<T>(callback: (db: DbExecutor) => Promise<T>) {
+        async transaction<T>(callback: (db: DatabaseExecutor) => Promise<T>) {
             return callback(executor);
         },
     };
-    const store = new DbMessagesStore(executor);
+    const store = new DatabaseMessagesStore(executor);
 
     await store.deleteRoom("room-1");
 
@@ -127,15 +127,15 @@ test("chatroom deletion removes dependent records transactionally", async () => 
 });
 
 test("chatroom deletion authorizes and deletes in the same transaction", async () => {
-    const commands: StructuredDbCommand[] = [];
+    const commands: StructuredDatabaseCommand[] = [];
     let transactionActive = false;
-    const executor: DbExecutor = {
+    const executor: DatabaseExecutor = {
         async ensureTable() {
             throw new Error(
                 "Schema setup is not used in deletion transaction tests",
             );
         },
-        async executeCommand(command: StructuredDbCommand) {
+        async executeCommand(command: StructuredDatabaseCommand) {
             assert.equal(transactionActive, true);
             commands.push(command);
             if (command.table === "chatrooms" && command.option === "SELECT") {
@@ -169,14 +169,14 @@ test("chatroom deletion authorizes and deletes in the same transaction", async (
             }
             return { rows: [] };
         },
-        async transaction<T>(callback: (db: DbExecutor) => Promise<T>) {
+        async transaction<T>(callback: (db: DatabaseExecutor) => Promise<T>) {
             transactionActive = true;
             const result = await callback(executor);
             transactionActive = false;
             return result;
         },
     };
-    const store = new DbMessagesStore(executor);
+    const store = new DatabaseMessagesStore(executor);
 
     const result = await store.deleteRoomForActor("room-1", "participant");
 

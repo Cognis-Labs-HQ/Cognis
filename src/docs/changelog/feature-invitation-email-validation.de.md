@@ -16,5 +16,5 @@ Fehlende Validierungsübersetzungen bleiben ausdrückliche Anwendungsfehler stat
 
 ## Commits
 
-- [be4a0ea68ce95344b01e2bb3a08691b49fa56c14](https://github.com/Cognis-Labs-HQ/Cognis/commit/be4a0ea68ce95344b01e2bb3a08691b49fa56c14)
-- [c6e50192a043d62485e48f7a9f7fa4781fda0c4b](https://github.com/Cognis-Labs-HQ/Cognis/commit/c6e50192a043d62485e48f7a9f7fa4781fda0c4b)
+- [be4a0ea](https://github.com/Cognis-Labs-HQ/Cognis/commit/be4a0ea68ce95344b01e2bb3a08691b49fa56c14)
+- [c6e5019](https://github.com/Cognis-Labs-HQ/Cognis/commit/c6e50192a043d62485e48f7a9f7fa4781fda0c4b)

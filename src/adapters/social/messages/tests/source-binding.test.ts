@@ -1,8 +1,8 @@
-import type { StructuredDbCommand } from "../../../../gateways/db/reuse/db-command.js";
+import type { StructuredDatabaseCommand } from "../../../../gateways/db/reuse/db-command.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { changeChatroomSource } from "../store/source-binding.js";
-import type { DbExecutor } from "../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
 
 function fixture() {
     const room: Record<string, unknown> = {
@@ -10,14 +10,14 @@ function fixture() {
         source_type: null,
         source_id: null,
     };
-    const executor: DbExecutor = {
+    const executor: DatabaseExecutor = {
         async ensureTable() {
             throw new Error("Schema setup is not part of this binding fixture");
         },
         async transaction(callback) {
             return callback(executor);
         },
-        async executeCommand(command: StructuredDbCommand) {
+        async executeCommand(command: StructuredDatabaseCommand) {
             if (command.option === "SELECT")
                 return {
                     rows: command.table === "chatrooms" ? [{ ...room }] : [],
