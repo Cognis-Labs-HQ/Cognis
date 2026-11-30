@@ -36,6 +36,35 @@ test("public UI templates in the build manifest work offline before their page i
     assert.equal(await (await fixture.request(path)).text(), "public asset");
 });
 
+test("a missing component template does not prevent installing the offline shell", async () => {
+    const unavailable = "/static/adapters/share/link/templates/sidebar.html";
+    const available = "/static/adapters/share/link/ui/templates/sidebar.html";
+    const fixture = workerFixture({ bootAssets: [unavailable, available] });
+    fixture.serve((url) =>
+        url.endsWith(unavailable)
+            ? new Response("missing", { status: 404 })
+            : new Response("public asset"),
+    );
+    await fixture.lifecycle("install");
+
+    assert.ok(fixture.writes.some(({ url }) => url.endsWith(available)));
+    assert.ok(!fixture.writes.some(({ url }) => url.endsWith(unavailable)));
+});
+
+test("a missing required boot bundle still prevents installation", async () => {
+    const bundle = "/assets/entry-ABCDEFGH.js";
+    const fixture = workerFixture({ bootAssets: [bundle] });
+    fixture.serve((url) =>
+        url.endsWith(bundle)
+            ? new Response("missing", { status: 404 })
+            : new Response("public asset"),
+    );
+    await assert.rejects(
+        fixture.lifecycle("install"),
+        /offline_boot_asset_unavailable: \/assets\/entry-ABCDEFGH\.js \(HTTP 404\)/,
+    );
+});
+
 test("unvisited assets fail honestly and mutable assets refresh online", async () => {
     const fixture = workerFixture();
     await fixture.lifecycle("install");

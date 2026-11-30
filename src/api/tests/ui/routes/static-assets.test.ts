@@ -319,7 +319,7 @@ test("GET /static/adapters/share/link/ui/share-links-popup/index.js serves Link 
     assert.match(recorder.body, /openShareLinksPopup/);
 });
 
-test("GET /static/adapters/share/link/ui/share-links-popup/index.css serves Link Share adapter popup styles", async () => {
+test("GET /static/adapters/share/link/ui/share-links-popup/index.css serves Link Share popup styles and resolves the mail icon", async () => {
     const uiRegistry = new UIRegistry();
     const linkAdapterRoot = path.resolve(
         process.cwd(),
@@ -331,19 +331,41 @@ test("GET /static/adapters/share/link/ui/share-links-popup/index.css serves Link
     uiRegistry.registerAdapterStaticDirectory("share", "link", linkAdapterRoot);
     const route = createUiRoutes(undefined, uiRegistry);
 
+    const stylesheet = new URL(
+        "http://localhost/static/adapters/share/link/ui/share-links-popup/index.css",
+    );
     const recorder = createResponseRecorder();
     const handled = await route(
         { headers: {} } as any,
         recorder.res as any,
-        new URL(
-            "http://localhost/static/adapters/share/link/ui/share-links-popup/index.css",
-        ),
+        stylesheet,
     );
 
     assert.ok(handled);
     assert.equal(recorder.status, 200);
     assert.equal(recorder.headers["content-type"], "text/css; charset=utf-8");
     assert.match(recorder.body, /share-links-popup/);
+
+    const references = [
+        ...recorder.body.matchAll(/url\("([^"]+\/mail\.svg)"\)/g),
+    ];
+    assert.equal(references.length, 2);
+    const assetUrls = new Set(references.map(([, reference]) => reference));
+    assert.deepEqual(
+        [...assetUrls],
+        ["/static/adapters/share/link/ui/assets/mail.svg"],
+    );
+    const icon = createResponseRecorder();
+    assert.ok(
+        await route(
+            { headers: {} } as any,
+            icon.res as any,
+            new URL([...assetUrls][0], stylesheet),
+        ),
+    );
+    assert.equal(icon.status, 200);
+    assert.equal(icon.headers["content-type"], "image/svg+xml; charset=utf-8");
+    assert.match(icon.body, /<svg\b/);
 });
 
 test("GET /static/modules/unknown/file.js returns 404 for unregistered module prefix", async () => {
