@@ -17,15 +17,33 @@ interface SessionCandidate {
     [key: string]: unknown;
 }
 
+interface PendingChallenge {
+    outcome: "tfa_required" | "tfa_setup_required";
+    issue: () =>
+        | Promise<{
+              loginAttemptId: string;
+              methods: Awaited<ReturnType<CoreTfaGateway["getLoginMethods"]>>;
+          }>
+        | { token: string };
+}
+
+function isPendingChallenge({ outcome }: Record<string, unknown>): boolean {
+    return outcome === "tfa_required" || outcome === "tfa_setup_required";
+}
+
+function isTerminalDenial(result: Record<string, unknown>): boolean {
+    return result.outcome !== "assured" && !isPendingChallenge(result);
+}
+
 export function registerSessionAssessment(
     ctx: GatewayBootstrapContext,
     gateway: CoreTfaGateway,
 ): () => () => void {
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const log = ctx.log;
-    const createdAttempts = new WeakMap<
-        SessionCandidate,
-        { id: string; clear: (id: string) => void }
+    const pendingChallenges = new WeakMap<
+        Record<string, unknown>,
+        PendingChallenge
     >();
     let active = true;
     let revision = 0;
@@ -72,69 +90,77 @@ export function registerSessionAssessment(
         { id: "tfa:resolveSessionChallenge" },
         async ({ input, data }) => {
             assertActive(data.revision);
-            const candidate = input as SessionCandidate;
+            const candidate = { ...(input as SessionCandidate) };
             const status = data.status as Awaited<
                 ReturnType<CoreTfaGateway["getUserStatus"]>
             >;
             if (status.hasConfiguredMethod) {
-                const createAttempt = ctx.capabilities.require<
-                    (input: SessionCandidate) => { id: string }
-                >("tfa:createPendingLoginAttempt");
-                const clearAttempt = ctx.capabilities.require<
-                    (id: string) => void
-                >("tfa:clearPendingLoginAttempt");
-                const attempt = createAttempt(candidate);
-                createdAttempts.set(candidate, {
-                    id: attempt.id,
-                    clear: clearAttempt,
+                const challengeRevision = data.revision;
+                pendingChallenges.set(data, {
+                    outcome: "tfa_required",
+                    issue: async () => {
+                        const createAttempt = ctx.capabilities.require<
+                            (input: SessionCandidate) => { id: string }
+                        >("tfa:createPendingLoginAttempt");
+                        const clearAttempt = ctx.capabilities.require<
+                            (id: string) => void
+                        >("tfa:clearPendingLoginAttempt");
+                        const attempt = createAttempt(candidate);
+                        try {
+                            const lifetime = readLoginLifetime(
+                                ctx.capabilities,
+                                attempt.id,
+                                candidate.accountId,
+                            );
+                            const methods = await gateway.getLoginMethods(
+                                candidate.accountId,
+                                lifetime,
+                            );
+                            assertActive(challengeRevision);
+                            assertLiveChallenge(lifetime);
+                            if (!methods.length)
+                                throw new Error("tfa_method_unavailable");
+                            return { loginAttemptId: attempt.id, methods };
+                        } catch (error) {
+                            clearAttempt(attempt.id);
+                            throw error;
+                        }
+                    },
                 });
-                try {
-                    const lifetime = readLoginLifetime(
-                        ctx.capabilities,
-                        attempt.id,
-                        candidate.accountId,
-                    );
-                    const methods = await gateway.getLoginMethods(
-                        candidate.accountId,
-                        lifetime,
-                    );
-                    assertActive(data.revision);
-                    assertLiveChallenge(lifetime);
-                    if (!methods.length)
-                        throw new Error("tfa_method_unavailable");
-                    data.result = {
-                        ...candidate,
-                        outcome: "tfa_required",
-                        loginAttemptId: attempt.id,
-                        methods,
-                    };
-                } catch (error) {
-                    clearAttempt(attempt.id);
-                    throw error;
-                }
+                data.result = { ...candidate, outcome: "tfa_required" };
                 return;
             }
             if (status.requiresSetup) {
-                const issueToken = ctx.capabilities.require<
-                    (
-                        subject: string,
-                        role: SessionCandidate["role"],
-                        ttlSeconds: number | null,
-                        options: { providerId: string; setupPending: boolean },
-                    ) => string
-                >("auth:issueAccessToken");
+                pendingChallenges.set(data, {
+                    outcome: "tfa_setup_required",
+                    issue: () => {
+                        const issueToken = ctx.capabilities.require<
+                            (
+                                subject: string,
+                                role: SessionCandidate["role"],
+                                ttlSeconds: number | null,
+                                options: {
+                                    providerId: string;
+                                    setupPending: boolean;
+                                },
+                            ) => string
+                        >("auth:issueAccessToken");
+                        return {
+                            token: issueToken(
+                                candidate.accountId,
+                                candidate.role,
+                                candidate.ttlSeconds,
+                                {
+                                    providerId: candidate.providerId,
+                                    setupPending: true,
+                                },
+                            ),
+                        };
+                    },
+                });
                 data.result = {
                     ...candidate,
                     outcome: "tfa_setup_required",
-                    token: issueToken(
-                        candidate.accountId,
-                        candidate.role,
-                        candidate.ttlSeconds,
-                        {
-                            providerId: candidate.providerId,
-                            setupPending: true,
-                        },
-                    ),
                 };
                 return;
             }
@@ -145,15 +171,10 @@ export function registerSessionAssessment(
         candidate: SessionCandidate,
     ): Promise<Record<string, unknown>> => {
         const expected = revision;
-        const flowCandidate = { ...candidate };
-        let retainedAttempt = false;
         try {
             if (!active || policyChanging)
                 throw new Error("tfa_assessment_unavailable");
-            const result = await root.flow.run(
-                "tfa:assessSession",
-                flowCandidate,
-            );
+            const result = await root.flow.run("tfa:assessSession", candidate);
             if (
                 !active ||
                 policyChanging ||
@@ -176,16 +197,18 @@ export function registerSessionAssessment(
                         return [];
                     return [entry.result as Record<string, unknown>];
                 });
-            const assessment =
-                current.outcome !== "assured"
-                    ? current
-                    : (returned.findLast(
-                          (gate) => gate.outcome !== "assured",
-                      ) ?? current);
-            retainedAttempt =
-                assessment.outcome === "tfa_required" &&
-                assessment.loginAttemptId ===
-                    createdAttempts.get(flowCandidate)?.id;
+            if (isTerminalDenial(current)) return current;
+            const denial = returned.findLast(isTerminalDenial);
+            if (denial) return denial;
+
+            const assessment = isPendingChallenge(current)
+                ? current
+                : (returned.findLast(isPendingChallenge) ?? current);
+            // Only the selected challenge can create credentials after policy evaluation.
+            const pending = pendingChallenges.get(result.data);
+            if (pending && pending.outcome === assessment.outcome) {
+                return { ...assessment, ...(await pending.issue()) };
+            }
             return assessment.outcome === "assured"
                 ? {
                       ...assessment,
@@ -204,10 +227,6 @@ export function registerSessionAssessment(
                 errorName: error instanceof Error ? error.name : "UnknownError",
             });
             return { outcome: "tfa_unavailable" };
-        } finally {
-            const attempt = createdAttempts.get(flowCandidate);
-            createdAttempts.delete(flowCandidate);
-            if (attempt && !retainedAttempt) attempt.clear(attempt.id);
         }
     };
     ctx.capabilities.contribute("tfa:assessSession", assess);
