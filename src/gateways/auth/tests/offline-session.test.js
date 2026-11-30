@@ -1,3 +1,5 @@
+import { createCapabilityRegistry } from "../../../ui/reuse/capabilities.js";
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { registerFloatingMenus } from "../../../ui/reuse/floating-menu-queue.js";
 import { installPageReadiness } from "../../../ui/reuse/page-readiness.js";
 import { installTutorials } from "../../../ui/reuse/tutorials/index.js";
@@ -9,7 +11,7 @@ import assert from "node:assert/strict";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { BROWSER_FLOW_CONTRACTS } from "../../../ui/reuse/flow-contracts.js";
 import { createReuseResources } from "../../../ui/reuse/resources.js";
-import { createSubPageRegistry } from "../../../ui/reuse/sub-page-registry.js";
+import { createNestedPageRegistry } from "../../../ui/reuse/sub-page-registry.js";
 
 function fixture() {
     const values = new Map([
@@ -31,6 +33,7 @@ function fixture() {
     const { uiCtx } = loadTestModule(
         new URL("../../../ui/reuse/ui-ctx.js", import.meta.url),
         {
+            "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
             "./flow-contracts.js": { BROWSER_FLOW_CONTRACTS },
             "./tutorials/index.js": { installTutorials },
             "./page-readiness.js": { installPageReadiness },
@@ -38,7 +41,9 @@ function fixture() {
             "./offline-runtime.js": { registerOfflineRuntime },
             "./resources.js": { createReuseResources },
             "./top-banners.js": { createTopBanners },
-            "./sub-page-registry.js": { createSubPageRegistry },
+            "./sub-page-registry.js": {
+                createNestedPageRegistry: createNestedPageRegistry,
+            },
         },
     );
     const window = new EventTarget();
@@ -46,6 +51,7 @@ function fixture() {
     const auth = loadTestModule(
         new URL("../ui/session-flow-hooks.js", import.meta.url),
         {
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "./external-profile-sync.js": {},
             "./session-identity.js": { createSessionIdentityClient },
             "/static/reuse/flow-registry.js": {},

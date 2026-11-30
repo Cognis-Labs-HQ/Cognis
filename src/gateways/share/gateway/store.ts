@@ -1,7 +1,7 @@
 import type { BootstrapLog } from "../../shared.js";
 import { createHash, randomBytes } from "node:crypto";
-import type { StructuredDbWhereClause } from "../../db/reuse/db-command.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
+import type { StructuredDatabaseWhereClause } from "../../db/reuse/db-command.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 import {
     issueShareTokenValue,
     parseShareToken,
@@ -129,7 +129,7 @@ function parseRecord(
 
 export class ShareTokenStore {
     constructor(
-        private readonly db: DbExecutor,
+        private readonly db: DatabaseExecutor,
         private readonly log?: BootstrapLog,
     ) {}
 
@@ -655,7 +655,7 @@ export class ShareTokenStore {
         // expiry deletion must first exclude empty rows before applying the
         // timestamp comparison. Tokens that expired within the retention
         // window are kept so their owner can still see them as "Expired".
-        const where: StructuredDbWhereClause[] = [
+        const where: StructuredDatabaseWhereClause[] = [
             { column: "expires_at", operator: "!=", value: "" as const },
             { column: "expires_at", operator: "<", value: retentionCutoffIso },
         ];

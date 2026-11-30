@@ -1,3 +1,4 @@
+import { MemoryDatabase } from "../../../tooling/reuse/memory-database.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isExpired } from "../gateway/store.js";

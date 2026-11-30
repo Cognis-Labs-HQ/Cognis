@@ -12,4 +12,4 @@ Escape はフォーカスを移動せずにヘルプを閉じ、他の Escape �
 
 ## コミット
 
-- [271efe6a5f68664197197a702374ce4e578f47b2](https://github.com/Cognis-Labs-HQ/Cognis/commit/271efe6a5f68664197197a702374ce4e578f47b2)
+- [271efe6](https://github.com/Cognis-Labs-HQ/Cognis/commit/271efe6a5f68664197197a702374ce4e578f47b2)

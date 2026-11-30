@@ -18,4 +18,4 @@ Die Registrierung verhindert das Absenden, wenn erforderliche Abschlusshandler, 
 
 ## Commits
 
-- [2ca3f67183c56d0f93b9352c81e1ed9c4778b87b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
+- [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)

@@ -12,4 +12,4 @@
 
 ## コミット
 
-- [13ef351a6b5c00b5fdb3b8493b931c2bf2aedd23](https://github.com/Cognis-Labs-HQ/Cognis/commit/13ef351a6b5c00b5fdb3b8493b931c2bf2aedd23)
+- [13ef351](https://github.com/Cognis-Labs-HQ/Cognis/commit/13ef351a6b5c00b5fdb3b8493b931c2bf2aedd23)

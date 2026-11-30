@@ -12,4 +12,4 @@ Route-backed tests cover anonymous and email-bound issuance, rejected input, aut
 
 ## Commits
 
-- [129004ce0a9bdda5b0ca28d61de6c197574129c6](https://github.com/Cognis-Labs-HQ/Cognis/commit/129004ce0a9bdda5b0ca28d61de6c197574129c6)
+- [129004c](https://github.com/Cognis-Labs-HQ/Cognis/commit/129004ce0a9bdda5b0ca28d61de6c197574129c6)

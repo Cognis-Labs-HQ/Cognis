@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { captureAccountGuard } from "../../../ui/reuse/offline-identity.js";
@@ -13,6 +14,7 @@ for (const [code, key] of [
             new URL("../ui/login-flow.js", import.meta.url),
             {
                 "/static/reuse/offline-identity.js": { captureAccountGuard },
+                "/static/reuse/capabilities.js": createDiagnosticFixture(),
                 "/static/reuse/auth-setup-route.js": {
                     redirectToRequiredTfaSetup() {},
                 },
