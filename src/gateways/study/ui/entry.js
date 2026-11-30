@@ -1,5 +1,5 @@
 import {
-    loadStudySubNavigationModel,
+    loadStudyNestedNavigationModel,
     readSelectedStudyLanguageCode,
 } from "./sub-navigation.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";
@@ -50,7 +50,7 @@ export function registerStudyEntry(ctx) {
                 const selected = readSelectedStudyLanguageCode();
                 let model;
                 try {
-                    model = await loadStudySubNavigationModel({
+                    model = await loadStudyNestedNavigationModel({
                         fallbackLanguageCode: selected,
                         signal: AbortSignal.any([
                             ctx.signal,

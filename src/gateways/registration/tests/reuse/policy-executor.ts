@@ -1,10 +1,10 @@
-import type { DbExecutor } from "../../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
 } from "../../../db/reuse/db-command.js";
 
-export class PolicyExecutor implements DbExecutor {
+export class PolicyExecutor implements DatabaseExecutor {
     private readonly tables = new Map<string, Record<string, unknown>[]>();
 
     async ensureTable(definition: { name: string }): Promise<void> {
@@ -13,8 +13,8 @@ export class PolicyExecutor implements DbExecutor {
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows = this.tables.get(command.table);
         if (!rows) throw new Error(`Unexpected table: ${command.table}`);
         if (command.option === "SELECT") {
@@ -46,7 +46,7 @@ export class PolicyExecutor implements DbExecutor {
     }
 
     async transaction<T>(
-        callback: (executor: DbExecutor) => Promise<T>,
+        callback: (executor: DatabaseExecutor) => Promise<T>,
     ): Promise<T> {
         return callback(this);
     }

@@ -1,3 +1,4 @@
+import { bindCapability } from "./capabilities.js";
 import { registerPageRedraw } from "./page-redraw.js";
 /**
  * Client-side application router for the Cognis dashboard shell.
@@ -12,7 +13,7 @@ import { registerPageRedraw } from "./page-redraw.js";
  * inline auth logic or session-state variables in this file.
  *
  * Public exports:
- *   initRouter(root)    — wire up click interception and popstate handling.
+ *   initializeRouter(root)    — wire up click interception and popstate handling.
  *                         Call once after the dashboard shell is rendered.
  *   navigateTo(path, options) — navigate in-app with optional history state.
  *   getCurrentBase()    — returns the base path of the currently mounted page.
@@ -20,8 +21,8 @@ import { registerPageRedraw } from "./page-redraw.js";
  *   `router:invalidateRoutes` — ctx capability for invalidating those routes.
  *
  * Usage:
- *   import { initRouter } from '../reuse/app-router.js';
- *   initRouter(document.querySelector('#app'));
+ *   import { initializeRouter } from '../reuse/app-router.js';
+ *   initializeRouter(document.querySelector('#app'));
  *
  * Double-mount guard: when the router imports a page module for the first
  * time, the browser evaluates its top-level code, including the module-level
@@ -38,6 +39,7 @@ import { registerPageRedraw } from "./page-redraw.js";
  * @param {HTMLElement} root — the #app element.
  * @returns {void}
  */
+import { reportClientError } from "./error-reporting.js";
 
 import { isOffline, offlineWorkerRequest } from "./offline-state.js";
 import {
@@ -55,6 +57,8 @@ import {
     loadWithSpaImportGuard,
 } from "./page-entry.js";
 import {
+    findMatchingRoute,
+    internalNavigationPath,
     getCurrentRoutePath,
     normalizeSameOriginRoutePath,
 } from "./route-path.js";
@@ -74,6 +78,8 @@ import {
     observePerformance,
     recordRouteMount,
 } from "./performance-telemetry.js";
+
+const log = bindCapability("ui:log");
 
 observePerformance();
 
@@ -99,10 +105,6 @@ const ROUTE_STYLE_BUNDLES = {
         "/static/styles/license.css",
     ],
 };
-
-function normalizePath(path) {
-    return String(path).split("?")[0].split("#")[0];
-}
 
 const routerState = (globalThis[Symbol.for("cognis.appRouterState")] ??= {
     allRoutes: null,
@@ -273,13 +275,6 @@ installComponentPageBroker({
         ) ?? null,
 });
 
-function findMatchingRoute(routes, path) {
-    const pathWithoutQueryOrFragment = normalizePath(path);
-    return routes.find((route) =>
-        route.pattern.test(pathWithoutQueryOrFragment),
-    );
-}
-
 async function loadAllRoutes() {
     if (routerState.allRoutes) return routerState.allRoutes;
     if (isOffline()) return [...STATIC_ROUTES, ...(await loadSpaRoutes())];
@@ -397,7 +392,7 @@ async function loadRouteContent(
     // Load the destination entry before authentication so its gateway-owned
     // flow hooks participate in this navigation's authenticate-session run.
     // The router flag prevents the entry's direct-load mount from running.
-    let mod;
+    let moduleExports;
     try {
         if (!isOffline()) {
             await ensureHostUiProviders();
@@ -410,14 +405,14 @@ async function loadRouteContent(
             );
         }
         if (!(await allowOfflineRoute(route, path, signal))) return false;
-        mod = await loadWithSpaImportGuard(() => route.load(path));
+        moduleExports = await loadWithSpaImportGuard(() => route.load(path));
     } catch (error) {
         if (
             signal.aborted ||
             navigationSequence !== routerState.navigationSequence
         )
             return false;
-        console.error("[router] route load error for", path, error);
+        void log("error", "[router] route load error for", path, error);
         finishPageLoading();
         if (isOffline()) return false;
         await openRuntimeErrorPopup({
@@ -531,7 +526,7 @@ async function loadRouteContent(
             signal.addEventListener("abort", () => observer?.disconnect(), {
                 once: true,
             });
-            await mod.mount(routeRoot, {
+            await moduleExports.mount(routeRoot, {
                 signal,
                 shareContext: session?.shareContext ?? null,
             });
@@ -549,7 +544,7 @@ async function loadRouteContent(
             recordRouteMount(path, performance.now() - routeMountStartedAt);
         } catch (error) {
             if (!signal.aborted) {
-                console.error("[router] mount() error for", path, error);
+                void log("error", "[router] mount() error for", path, error);
                 finishPageLoading();
                 observer?.disconnect();
                 if (routerState.commitPage === commit)
@@ -569,7 +564,7 @@ async function loadRouteContent(
         if (signal.aborted) {
             return false;
         }
-        console.error("[router] route load error for", path, error);
+        void log("error", "[router] route load error for", path, error);
         finishPageLoading();
         if (isOffline()) return false;
         await openRuntimeErrorPopup({
@@ -706,7 +701,7 @@ export function invalidateSpaRouteCache() {
                 !isOffline() &&
                 offlineWorkerRequest("COGNIS_REFRESH_OFFLINE_ROUTES"),
         )
-        .catch(console.error);
+        .catch(reportClientError);
     routerState.allRoutes = null;
     routerState.allRoutesPromise = null;
 }
@@ -715,7 +710,7 @@ export function getCurrentBase() {
     return routerState.currentBase;
 }
 
-export function initRouter(root) {
+export function initializeRouter(root) {
     if (root) routerState.root = root;
     if (routerState.initialized) return;
     routerState.initialized = true;
@@ -846,14 +841,6 @@ export function initRouter(root) {
     });
 }
 
-function internalNavigationPath(href) {
-    if (!href || href.startsWith("#")) return null;
-    return (
-        normalizeSameOriginRoutePath(href, { baseUrl: window.location.href }) ||
-        null
-    );
-}
-
 function installOfflineNavigation() {
     let pending = false;
     let updateRequested = false;
@@ -931,11 +918,12 @@ function installOfflineNavigation() {
         "cognis:offline-policy-changed",
     ])
         window.addEventListener(type, () => {
-            void transition().catch((error) =>
-                console.error("[offline] page transition failed", {
-                    operation: "recoverActivePage",
-                    errorName: error?.name,
-                }),
+            void transition().catch(
+                (error) =>
+                    void log("error", "[offline] page transition failed", {
+                        operation: "recoverActivePage",
+                        errorName: error?.name,
+                    }),
             );
         });
     if (typeof MutationObserver !== "undefined")
