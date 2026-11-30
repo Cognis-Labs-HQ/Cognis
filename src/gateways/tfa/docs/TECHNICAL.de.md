@@ -10,7 +10,7 @@
 
 Bootstrap in `src/gateways/tfa/bootstrap.ts`:
 
-1. `DbTfaStore` erzeugen und Schema sicherstellen.
+1. `DatabaseTfaStore` erzeugen und Schema sicherstellen.
 2. Adapter unter `src/adapters/tfa/` entdecken.
 3. Persistierte Adapterkonfiguration laden.
 4. API- und Adapter-Adminrouten registrieren.
@@ -60,6 +60,8 @@ Jeder Adapter unter `src/adapters/tfa/<adapter-id>/` implementiert methodenspezi
 Adapter deklarieren Metadaten und Einstellungen. Konten verwalten bestätigte Methoden; verfügbare Anbieter bestimmen hinzufügbare und prüfbare Methoden.
 
 ## Verhalten
+
+Die Eingabe gibt ihre Anmeldeversuchs-ID vor Abschluss der Zustellung zurück. Authenticator und Wiederherstellungscodes bleiben während einer ausstehenden E-Mail nutzbar. Erst- und Wiederholungsanfragen haben eine Frist von 15 Sekunden. Solange die Zustellung läuft, startet dieselbe Methode keine doppelte Anfrage. Eine neue Eingabe bricht die vorherige Anfrage ab und ersetzt deren Wiederholungsaktion; verspätete Antworten ändern weder die neue Eingabe noch die ausgewählte Methode.
 
 ### TFA Gateway
 
