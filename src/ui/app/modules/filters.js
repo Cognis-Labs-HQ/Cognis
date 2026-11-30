@@ -1,3 +1,5 @@
+import { isPresentationTranslationKey } from "./presentation.js";
+
 export function createModuleFilters() {
     return { view: "all", categories: new Set() };
 }
@@ -83,8 +85,7 @@ export function formatModuleTag(tag, modules, i18n) {
             if (localized && localized !== tag) return localized;
         }
     }
-    const localized = i18n.t(tag);
-    if (localized !== tag) return localized;
+    if (isPresentationTranslationKey(tag)) return i18n.t(tag);
     return String(tag)
         .split(/[-_\s]+/)
         .filter(Boolean)
