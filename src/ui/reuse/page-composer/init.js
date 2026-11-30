@@ -224,8 +224,6 @@ export function createPageComposer(
     const saveLayoutByKey = createLayoutSaveHandler({
         ctx: uiCtx,
         save: persistLayoutByKey,
-        notify: showToast,
-        i18n,
         signal: tutorialLifetime.signal,
     });
 
@@ -462,9 +460,6 @@ export function createPageComposer(
         i18n,
         saveLayoutByKey,
         cloneLayoutData,
-        compact: () => {
-            if (!subPageNavigation) compactPlacements();
-        },
         initialize: () => gridOverlayHandlers.initializePlacements(),
         render: () => render(),
         endEditMode,
@@ -887,7 +882,7 @@ export function createPageComposer(
         if (
             composerDestroyed ||
             composerState.savePending ||
-            subComposerHandlers.hasPendingSave()
+            nestedComposerHandlers.hasPendingSave()
         )
             return;
         const previousScrollLeft = window.scrollX;
