@@ -96,7 +96,7 @@ function parseToken(rawToken: string): { tokenId: string; tokenHash: string } {
 
 export function createAdapter(dependencies: {
     dbExecutor: DatabaseExecutor;
-    accountStore: LocalAccountStore;
+    accountStore: Pick<LocalAccountStore, "register" | "delete" | "exists">;
     canSendInviteEmail: () => boolean;
     sendInviteEmail: (
         recipient: string,

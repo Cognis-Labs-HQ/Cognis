@@ -31,7 +31,7 @@ test("public registration persists display name through the account store", asyn
                 };
                 return { username, role: role ?? "user", enabled: true };
             },
-        } as never,
+        },
         async createProfile(accountId, handle, role, displayName) {
             profileArgumentsList = { accountId, handle, role, displayName };
         },
