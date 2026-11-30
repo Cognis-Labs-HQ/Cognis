@@ -1,8 +1,11 @@
 import { extendI18n } from "../../reuse/i18n.js";
 
+export function isPresentationTranslationKey(value) {
+    return typeof value === "string" && /^(?:module|ui)\./.test(value);
+}
+
 function resolveManifestString(moduleI18n, value) {
-    if (typeof value !== "string") return value;
-    return moduleI18n.t(value) || value;
+    return isPresentationTranslationKey(value) ? moduleI18n.t(value) : value;
 }
 
 export async function localizeModulePresentation(
@@ -16,9 +19,19 @@ export async function localizeModulePresentation(
         : module.id
           ? `/static/modules/${module.id}/languages`
           : undefined;
-    const moduleI18n = await extend(baseI18n, stringsBaseUrl, {
-        revision: presentation.ui?.stringsRevision,
-    });
+    const values = [
+        presentation.name,
+        presentation.summary,
+        presentation.description,
+        ...(presentation.categories ?? []),
+        ...(presentation.tags ?? []),
+    ];
+    const moduleI18n = values.some(isPresentationTranslationKey)
+        ? await extend(baseI18n, stringsBaseUrl, {
+              revision: presentation.ui?.stringsRevision,
+              requireAvailableBundle: true,
+          })
+        : baseI18n;
     module.localizedPresentation = {
         name: resolveManifestString(moduleI18n, presentation.name),
         summary: resolveManifestString(moduleI18n, presentation.summary),
@@ -46,7 +59,7 @@ export function resolveLocalizedReadme(module, locale) {
         module.readmes?.default ??
         module.readme ??
         module.localizedPresentation?.description ??
-        module.description ??
+        (module.presentationError ? "" : module.description) ??
         ""
     );
 }
