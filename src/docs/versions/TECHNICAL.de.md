@@ -58,7 +58,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Profile (Social)      | `src/adapters/social/profile/`      | `4.0.1` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.8.3` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.45` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
 | Library (Study)       | `src/adapters/study/library/`       | `4.1.35` |
