@@ -12,6 +12,10 @@ The Core export provides one canonical `AccessRole` type. Module manifests decla
 
 File namespace definitions accept readonly `allowComponents` lists. Flow helpers accept an undefined stage-results collection without changing result selection or authorization.
 
+### Gateway Bootstrap Failures
+
+`GatewayRegistry.hasBootstrapFailure(id)` distinguishes a discovered gateway that failed to import or initialize from an optional gateway that is absent. The host records failures without creating executable registrations. Early registration, rollback, disable and re-enable do not clear this evidence; only a complete successful bootstrap does. Required gateway failures still abort startup. Invalid or missing manifests without a usable identity remain outside this signal. Policy consumers may honor deliberate administrative disablement while rejecting failed enabled initialization.
+
 ## Configuration
 
 The host supplies stores and registries. Module manifests declare stable UUIDs, dependencies and entrypoints. Database transport configuration belongs to [DB](/docs/gateways/db/technical); role ordering and exact-role checks are defined in [Access Policy](/docs/acl-matrix/technical).

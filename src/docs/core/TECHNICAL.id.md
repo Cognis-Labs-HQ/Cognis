@@ -12,6 +12,10 @@ Ekspor Core menyediakan satu tipe `AccessRole` yang baku. Manifest modul mendekl
 
 Definisi namespace berkas menerima daftar `allowComponents` hanya-baca. Helper alur menerima kumpulan hasil tahap yang tidak tersedia tanpa mengubah pemilihan hasil atau otorisasi.
 
+### Kegagalan Bootstrap Gateway
+
+`GatewayRegistry.hasBootstrapFailure(id)` membedakan gateway yang ditemukan tetapi gagal diimpor atau diinisialisasi dari gateway opsional yang tidak ada. Host mencatat kegagalan tanpa membuat registrasi yang dapat dijalankan. Registrasi awal, pembatalan, penonaktifan, dan pengaktifan kembali tidak menghapus bukti ini; hanya bootstrap yang sepenuhnya berhasil menghapusnya. Kegagalan gateway wajib tetap menghentikan startup. Manifest tidak valid atau tidak ada tanpa identitas yang dapat digunakan berada di luar sinyal ini. Kebijakan dapat menghormati penonaktifan administrator yang disengaja sambil menolak inisialisasi aktif yang gagal.
+
 ## Konfigurasi
 
 Host memasok penyimpanan dan registry. Manifes modul menyatakan UUID tetap, dependensi, dan titik masuk. Pengaturan koneksi ada pada [DB](/docs/gateways/db/technical); urutan dan pemeriksaan peran ada pada [Kebijakan Akses](/docs/acl-matrix/technical).

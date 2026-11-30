@@ -5,7 +5,7 @@
     "type": "module",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.8",
+        "@cognis/core": "<=0.6.9",
         "@cognis/gateways": "<=0.4.8"
     },
     "entrypoints": {
