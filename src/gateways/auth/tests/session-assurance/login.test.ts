@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+    issueAccessToken,
     revokeAccessTokensForSubject,
     verifyAccessToken,
 } from "../../access-tokens.js";
@@ -367,6 +368,84 @@ for (const flowId of ["auth:prepareLogin", "auth:prepareSession"]) {
         });
     }
 }
+
+for (const outcome of ["tfa_required", "tfa_setup_required"]) {
+    test(`a return-only login denial discards a pending ${outcome} challenge`, async () => {
+        const fixture = await createLoginFixture();
+        fixture.requireTfa();
+        const attemptId = "pending-attempt";
+        const otherAttemptId = "other-attempt";
+        const attempts = new Set([otherAttemptId]);
+        let setupToken: string | undefined;
+        fixture.capabilities.contribute(
+            "tfa:clearPendingLoginAttempt",
+            (id: string) => attempts.delete(id),
+        );
+        fixture.capabilities.contribute("tfa:assessSession", async () => {
+            if (outcome === "tfa_required") {
+                attempts.add(attemptId);
+                return { outcome, loginAttemptId: attemptId };
+            }
+            setupToken = issueAccessToken(
+                candidate.accountId,
+                candidate.role,
+                1800,
+                {
+                    providerId: candidate.providerId,
+                    setupPending: true,
+                },
+            );
+            return { ...candidate, outcome, token: setupToken };
+        });
+
+        const allowed = await fixture.request();
+        assert.equal(allowed.status, 200);
+        const challenge = JSON.parse(allowed.payload).data;
+        if (outcome === "tfa_required") {
+            assert.equal(challenge.loginAttemptId, attemptId);
+            assert.equal(attempts.delete(attemptId), true);
+        } else {
+            assert.equal(challenge.token, setupToken);
+            assert.equal(
+                verifyAccessToken(challenge.token)?.setupPending,
+                true,
+            );
+            assert.equal(revokeAccessTokensForSubject(candidate.accountId), 1);
+        }
+
+        fixture.root.flow.extend(
+            "auth:prepareLogin",
+            "authorizeSession",
+            { id: "proof:denyPendingChallenge", order: 1000 },
+            () => ({ sessionResult: { outcome: "account_disabled" } }),
+        );
+
+        const response = await fixture.request();
+        assert.equal(response.status, 403);
+        const denial = JSON.parse(response.payload);
+        assert.equal(denial.error.code, "account_disabled");
+        assert.equal(denial.data, undefined);
+        assert.equal(response.headers["set-cookie"], undefined);
+        assert.deepEqual([...attempts], [otherAttemptId]);
+        if (outcome === "tfa_setup_required") assert.ok(setupToken);
+        assert.equal(revokeAccessTokensForSubject(candidate.accountId), 0);
+        assert.equal(fixture.state.activations, 0);
+        assert.equal(fixture.state.logins, 0);
+    });
+}
+
+test("a return-only pending login requirement prevents session commitment", async () => {
+    const fixture = await createLoginFixture();
+    fixture.root.flow.extend(
+        "auth:prepareLogin",
+        "authorizeSession",
+        { id: "proof:requireChallenge", order: 1000 },
+        () => ({ sessionResult: { outcome: "tfa_required" } }),
+    );
+    assert.equal((await fixture.login()).outcome, "tfa_required");
+    assert.equal(fixture.state.activations, 0);
+    assert.equal(revokeAccessTokensForSubject(candidate.accountId), 0);
+});
 
 for (const outcome of ["success", "assured"]) {
     test(`premature primary ${outcome} cannot bypass final assurance`, async () => {
