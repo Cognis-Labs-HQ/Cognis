@@ -7,8 +7,8 @@ import {
     registerLimitedAuthPathAllowance,
     type GatewayBootstrapContext,
 } from "../../shared.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
-import { DbTfaStore } from "../reuse/tfa-store.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
+import { DatabaseTfaStore } from "../reuse/tfa-store.js";
 import { CoreTfaGateway } from "../gateway.js";
 import { createTfaRoutes } from "./tfa-routes.js";
 import { createTfaAdapterAdminRoutes } from "./adapter-admin-routes.js";
@@ -28,9 +28,10 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         required: false,
         hasAdapters: true,
     });
-    const dbExecutor = ctx.capabilities.require<DbExecutor>("db:executor");
+    const databaseExecutor =
+        ctx.capabilities.require<DatabaseExecutor>("db:executor");
 
-    const store = new DbTfaStore(dbExecutor);
+    const store = new DatabaseTfaStore(databaseExecutor);
     await store.ensureSchema();
 
     const dispatchNotification =
@@ -73,14 +74,14 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         providesCapabilities: ["tfa:pageTutorials"],
         access: { minRole: "user" },
     });
-    const gatewayUiDir = path.resolve(
+    const gatewayUiDirectory = path.resolve(
         process.cwd(),
         "src",
         "gateways",
         "tfa",
         "ui",
     );
-    ctx.uiRegistry?.registerStaticDir("tfa", gatewayUiDir);
+    ctx.uiRegistry?.registerStaticDirectory("tfa", gatewayUiDirectory);
     const adapterLanguageResources = gateway
         .listAdapters()
         .map((adapter) => adapter.stringsBaseUrl)
@@ -115,15 +116,15 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         }
         return false;
     });
-    const adapterDirs = await readdir(tfaAdaptersRoot, {
+    const adapterDirectories = await readdir(tfaAdaptersRoot, {
         withFileTypes: true,
     }).catch(() => []);
-    for (const adapterDir of adapterDirs) {
-        if (!adapterDir.isDirectory()) continue;
-        ctx.uiRegistry?.registerAdapterStaticDir(
+    for (const adapterDirectory of adapterDirectories) {
+        if (!adapterDirectory.isDirectory()) continue;
+        ctx.uiRegistry?.registerAdapterStaticDirectory(
             "tfa",
-            adapterDir.name,
-            path.join(tfaAdaptersRoot, adapterDir.name),
+            adapterDirectory.name,
+            path.join(tfaAdaptersRoot, adapterDirectory.name),
         );
     }
     const isGatewayEnabled = () =>

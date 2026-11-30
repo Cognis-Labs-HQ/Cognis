@@ -1,11 +1,11 @@
 import type { TfaMethodAdapter } from "../../gateway.js";
 import type {
-    DbTfaStore,
+    DatabaseTfaStore,
     RecoveryCodeRecord,
     PendingTfaSetup,
 } from "../../reuse/tfa-store.js";
 
-export function createStoreMock(): Omit<DbTfaStore, never> & {
+export function createStoreMock(): Omit<DatabaseTfaStore, never> & {
     recoveryCodes: RecoveryCodeRecord[];
 } {
     const state = {

@@ -52,8 +52,8 @@ function fixture() {
         registerRoute: () => {
             throw new Error("Unexpected registerRoute call");
         },
-        registerStaticDir: () => {
-            throw new Error("Unexpected registerStaticDir call");
+        registerStaticDirectory: () => {
+            throw new Error("Unexpected registerStaticDirectory call");
         },
         registerNavbarPlugin: () => {
             throw new Error("Unexpected registerNavbarPlugin call");

@@ -1,3 +1,4 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import "./external-profile-sync.js";
 /**
  * Auth-gateway default hooks for the `authenticate-session` and `load-page`
@@ -36,6 +37,8 @@ import "/static/adapters/auth/keyring/keyring.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { isOffline } from "/static/reuse/offline-state.js";
 import { apiFetch } from "/static/reuse/api-client.js";
+
+const log = bindCapability("ui:log");
 
 const AUTH_SETUP_CACHE_TTL_MS = 5_000;
 let authSetupCacheExpiresAt = 0;
@@ -333,7 +336,7 @@ uiCtx.extendFlow(
             ) {
                 return { requiresSetup: false, redirectTo: null };
             }
-            console.error("[auth]:setup-enforcement-failed", {
+            void log("error", "[auth]:setup-enforcement-failed", {
                 component: "auth",
                 operation: "enforceSetup",
                 error,
@@ -480,7 +483,9 @@ window.addEventListener("cognis:api-access-denied", async (event) => {
         }
         window.location.replace("/dashboard");
     } catch (error) {
-        console.error("[auth-gateway]:session-revalidation-failed", { error });
+        void log("error", "[auth-gateway]:session-revalidation-failed", {
+            error,
+        });
         sessionExpiryNavigationPending = false;
     }
 });
@@ -490,9 +495,9 @@ uiCtx.extendFlow(
     "authenticate",
     { id: "auth-gateway:load-page-authenticate" },
     async (stageCtx) => {
-        const mountFn = stageCtx.input?.mount;
+        const mountCallback = stageCtx.input?.mount;
         if (PUBLIC_AUTH_PATHNAMES.has(window.location.pathname)) {
-            stageCtx.data.mountFn = mountFn;
+            stageCtx.data.mountFn = mountCallback;
             stageCtx.data.session = null;
             return { authenticated: false };
         }
@@ -504,7 +509,7 @@ uiCtx.extendFlow(
             stageCtx.data.redirected = true;
             return { authenticated: false, redirected: true };
         }
-        stageCtx.data.mountFn = mountFn;
+        stageCtx.data.mountFn = mountCallback;
         stageCtx.data.session = session;
         return { authenticated: session?.authenticated === true };
     },
@@ -516,10 +521,10 @@ uiCtx.extendFlow(
     { id: "auth-gateway:load-page-mount" },
     async (stageCtx) => {
         if (stageCtx.data.redirected) return { mounted: false };
-        const mountFn = stageCtx.data.mountFn ?? stageCtx.input?.mount;
-        if (typeof mountFn !== "function") return { mounted: false };
+        const mountCallback = stageCtx.data.mountFn ?? stageCtx.input?.mount;
+        if (typeof mountCallback !== "function") return { mounted: false };
         const root = stageCtx.input?.root ?? null;
-        await mountFn(root);
+        await mountCallback(root);
         return { mounted: true };
     },
 );
