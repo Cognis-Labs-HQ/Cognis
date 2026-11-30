@@ -1,4 +1,4 @@
-import { createFiles, createDatabase } from "../reuse/capabilities.js";
+import { createMemoryFiles, createDatabase } from "../reuse/capabilities.js";
 import { createEntry } from "../reuse/fixtures.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -37,19 +37,11 @@ const schema: LibrarySchema = {
 };
 
 test("reference image upload validates bytes and keeps files private; reads follow card and staged-request access through registered flows", async () => {
-    const stored = new Map<string, Uint8Array>();
     const files = new LibraryImageStore(
-        createFiles({
-            put: async (_actor, key, data, options) => {
+        createMemoryFiles({
+            beforePut(_actor, _key, _data, options) {
                 assert.equal(options?.publicRead, false);
-                stored.set(key, data);
-                return {
-                    key,
-                    size: data.byteLength,
-                    lastModified: new Date(0),
-                };
             },
-            get: async (_actor, key) => stored.get(key) ?? null,
         }),
     );
     let readable = true;
@@ -145,16 +137,8 @@ test("image uploads reject MIME mismatches, active content and oversized payload
 test("discarding staged images follows owner authorization and keeps images referenced by cards or requests", async () => {
     const stored = new Map<string, Uint8Array>();
     const files = new LibraryImageStore(
-        createFiles({
-            put: async (_actor, key, data) => {
-                stored.set(key, data);
-                return {
-                    key,
-                    size: data.byteLength,
-                    lastModified: new Date(0),
-                };
-            },
-            get: async (_actor, key) => stored.get(key) ?? null,
+        createMemoryFiles({
+            objects: stored,
             delete: async (_actor, key) => stored.delete(key),
         }),
     );

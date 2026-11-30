@@ -1,16 +1,19 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { profileFetch as apiFetch } from "./offline-client.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { showToast } from "/static/reuse/toast.js";
 import { openImageCropPopup } from "./crop-popup.js";
-import { sourceRectToCoverObjectPositionPercent } from "./image-crop.js";
+import { sourceRectangleToCoverObjectPositionPercent } from "./image-crop.js";
+
+const log = bindCapability("ui:log");
 
 function clampBannerPanPercent(value) {
     return Math.min(100, Math.max(0, Number(value) || 0));
 }
 
-function sourceRectToPanPercent(sourceRect, imageWidth, imageHeight) {
-    const panPosition = sourceRectToCoverObjectPositionPercent(
-        sourceRect,
+function sourceRectangleToPanPercent(sourceRectangle, imageWidth, imageHeight) {
+    const panPosition = sourceRectangleToCoverObjectPositionPercent(
+        sourceRectangle,
         imageWidth,
         imageHeight,
     );
@@ -30,20 +33,21 @@ export function shouldPreserveOriginalGif(kind, file) {
     return kind === "banner" && isGifFile(file);
 }
 
-export function isCropResultWithSourceRect(cropResult) {
+function isCropResultWithSourceRectangle(cropResult) {
     if (!cropResult || typeof cropResult !== "object") return false;
     if (!("sourceRect" in cropResult)) return false;
-    const sourceRect = cropResult.sourceRect;
-    if (!sourceRect || typeof sourceRect !== "object") return false;
+    const sourceRectangle = cropResult.sourceRect;
+    if (!sourceRectangle || typeof sourceRectangle !== "object") return false;
     return (
         Number.isFinite(Number(cropResult.imageWidth)) &&
         Number.isFinite(Number(cropResult.imageHeight)) &&
-        Number.isFinite(Number(sourceRect.sourceX)) &&
-        Number.isFinite(Number(sourceRect.sourceY)) &&
-        Number.isFinite(Number(sourceRect.sourceWidth)) &&
-        Number.isFinite(Number(sourceRect.sourceHeight))
+        Number.isFinite(Number(sourceRectangle.sourceX)) &&
+        Number.isFinite(Number(sourceRectangle.sourceY)) &&
+        Number.isFinite(Number(sourceRectangle.sourceWidth)) &&
+        Number.isFinite(Number(sourceRectangle.sourceHeight))
     );
 }
+export { isCropResultWithSourceRectangle };
 
 export function createProfileImageUploadActions({
     getState,
@@ -57,8 +61,8 @@ export function createProfileImageUploadActions({
 }) {
     const pendingUploads = new Set();
 
-    const log = (message, error) =>
-        console.error(message, {
+    const reportUploadError = (message, error) =>
+        log("error", message, {
             component: "social-profile",
             operation: "updateHeroMedia",
             errorName: error?.name,
@@ -80,11 +84,11 @@ export function createProfileImageUploadActions({
             refreshPage();
             if (kind === "avatar")
                 void updateNavbarAvatar().catch((error) =>
-                    log("[profile] navbar refresh failed", error),
+                    reportUploadError("[profile] navbar refresh failed", error),
                 );
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
-            log("[profile] image deletion failed", error);
+            reportUploadError("[profile] image deletion failed", error);
             if (isCurrent())
                 showToast(i18n.t("ui.app.profile.remove_image_failed"), {
                     variant: "error",
@@ -139,7 +143,8 @@ export function createProfileImageUploadActions({
                 const receipt = await response.json();
                 responseData = receipt?.data ?? {};
             } catch (error) {
-                console.error(
+                void log(
+                    "error",
                     "[profile] unable to read optional upload response",
                     {
                         component: "social-profile",
@@ -162,9 +167,9 @@ export function createProfileImageUploadActions({
             } else {
                 if (
                     preserveOriginalGif &&
-                    isCropResultWithSourceRect(cropResult)
+                    isCropResultWithSourceRectangle(cropResult)
                 ) {
-                    const panPosition = sourceRectToPanPercent(
+                    const panPosition = sourceRectangleToPanPercent(
                         cropResult.sourceRect,
                         cropResult.imageWidth,
                         cropResult.imageHeight,
@@ -192,25 +197,29 @@ export function createProfileImageUploadActions({
                         panY: nextBannerPanY,
                     });
                 } catch (error) {
-                    console.error("[profile] unable to save banner layout", {
-                        component: "social-profile",
-                        operation: "save-banner-layout",
-                        errorName: error?.name,
-                    });
+                    void log(
+                        "error",
+                        "[profile] unable to save banner layout",
+                        {
+                            component: "social-profile",
+                            operation: "save-banner-layout",
+                            errorName: error?.name,
+                        },
+                    );
                 }
             }
 
             if (kind === "avatar") {
                 if (isCurrent())
                     void updateNavbarAvatar().catch((error) =>
-                        log("[profile] navbar refresh failed", error),
+                        reportUploadError("[profile] navbar refresh failed", error),
                     );
             }
             return true;
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
             if (!delivered) throw error;
-            console.error("[profile] uploaded image view refresh failed", {
+            void log("error", "[profile] uploaded image view refresh failed", {
                 operation: "refreshAfterUpload",
                 errorName: error?.name,
             });
