@@ -4,7 +4,7 @@
 
 ## Batas Autentikasi Bertipe
 
-Deklarasi Auth dan TFA kini menjelaskan peran akun, bidang identitas eksternal, perintah basis data, dan proyeksi sesi kuki yang sudah ada. Validasi batas waktu sesi tetap menerima nilai angka yang sama. Jaminan masuk dan percobaan faktor sekali pakai tidak berubah.
+Auth 2.2.16 dan TFA 1.3.16 menerbitkan kontrak yang diperbarui. Deklarasi Auth dan TFA kini menjelaskan peran akun, bidang identitas eksternal, perintah basis data, dan proyeksi sesi kuki yang sudah ada. Validasi batas waktu sesi tetap menerima nilai angka yang sama. Jaminan masuk dan percobaan faktor sekali pakai tidak berubah.
 
 ## Pengujian Komponen Sesuai Kontrak
 

@@ -118,7 +118,11 @@ Browser-Sitzungsergebnisse bewahren einen neutralen Fehlergrund der alternativen
 
 Die Ungültigmachung der Passwortbestätigung wird nur für eine authentifizierte vollständige Kontositzung ausgeführt. Anonyme Seiten und Share-Gastseiten können den Schlüsselbund sperren oder ersetzen, ohne eine nur für Konten bestimmte Anfrage `DELETE /api/v1/auth/verify` zu senden.
 
+Für den Zugriff auf HTML-Seiten liefert `getCookieSession` aus einem gültigen Sitzungscookie die Felder `sub`, `role`, `providerId` und `setupPending`. Bei einem fehlenden Cookie oder einem ungültigen Token liefert die Funktion `null`. Die Seitenidentität enthält kein `ttlSeconds`. Für eine individuelle Sitzungsdauer sendet der Client mit `PUT /api/v1/auth/login-session-timeout` den Wert `timeoutMinutes` als JSON-Ganzzahl. Der erlaubte Bereich reicht von 1 bis zum konfigurierten Maximum. Bei einem Maximum von 0 sind individuelle Sitzungsdauern deaktiviert.
+
 ### Externe Profilanbieter
+
+Der für die Kontobereitstellung verwendete Datensatz `AuthenticatedSession` erfordert die Zeichenketten `accountId` und `provider`. Er kann außerdem `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role` und `registrationToken` enthalten.
 
 SSO-Module können `auth:registerExternalProfileProvider` über CTX registrieren. Der Resolver erhält Anbieter-ID, Cognis-Konto-ID, externe Benutzer-ID und authentifizierte Anbietersitzung und kann einen durchsuchbaren Benutzernamen, Anzeigename, Biografie, Ort, Website sowie Avatar- und Bannerdaten zurückgeben. Cognis verwendet außerdem einen in der Anbietersitzung gelieferten `handle` oder `username` als anfänglichen Profilnamen, statt eine undurchsichtige externe Konto-ID als Benutzernamen anzuzeigen. Der Profiladapter speichert diese Daten bei der ersten Erstellung des externen Kontos über seine eigenen Speicherfunktionen. Ein gültiger `profileVisibility`-Wert (`hidden`, `private`, `friends` oder `community`) wird als Sichtbarkeit des neuen Profils gespeichert.
 
@@ -189,10 +193,6 @@ Die Auth-eigene Fähigkeit `auth:login` der Version 1 führt `auth:prepareLogin`
 TFA stellt `tfa:assessSession` als Fähigkeit der Version 1 mit eigenem gestuftem Ablauf bereit. Ein bekannter aktiver TFA-Gateway ohne funktionierende Prüfung sperrt die Anmeldung. Bewusst nicht vorhandene oder administrativ deaktivierte TFA bleibt optional. Gespeicherte aktive Einrichtung bleibt bei Anbieterausfällen erforderlich; Wiederherstellungscodes bleiben verfügbar. Eine gespeicherte administrative Deaktivierung hebt diese Pflicht ausdrücklich auf. Fehler in optionalen Herausgebermetadaten entfernen keinen ansonsten gültigen Anbieter.
 
 Faktorprüfung und Einrichtungsabschluss verwenden beide den Auth-eigenen Sitzungsabschluss. `auth:consumePendingLoginAttempt` verbraucht einen nicht abgelaufenen, primär authentifizierten Versuch nach erfolgreicher Faktorprüfung atomar. Gleichzeitige oder wiederholte Abschlüsse können ihn nicht erneut verwenden. Auch die Einrichtungsprüfung verhindert einen gleichzeitigen Abschluss derselben Einrichtung. Bei einem fehlgeschlagenen Abschluss werden weder gewöhnliches Token noch Cookie geliefert; nach Behebung erneut anmelden. Beim Bereinigen des Besitzers werden Prüf- und Abschlussabläufe sowie ausstehende Anmeldeversuche entfernt; veraltete laufende Arbeit wird sicher abgelehnt. Bedienelemente und Ablauf der bestehenden Tutorials bleiben gleich; nicht verfügbare Sitzungen zeigen übersetzte Fehlermeldungen.
-
-### Typisierte Authentifizierungsgrenzen
-
-Gemeinsames Verhalten: [TFA](/docs/gateways/tfa/technical).
 
 ## Sicherheit
 

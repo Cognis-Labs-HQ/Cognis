@@ -51,6 +51,8 @@ Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak bol
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Mereset status TFA pengguna                | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | Menampilkan adapter terdaftar              | Admin  |
 
+Rute status, metode, preferensi, dan kode pemulihan yang menerima parameter kueri `accountId` secara bawaan menggunakan akun terautentikasi (`sub`). Nilai `accountId` yang tidak kosong mengharuskan peran terautentikasi (`AccessRole`) `admin` atau `owner`. Pemanggil dengan peran di bawahnya menerima HTTP 403.
+
 ### Kontrak Adapter
 
 Setiap adapter di `src/adapters/tfa/<adapter-id>/` mengimplementasikan setup dan verifikasi khusus metode. Alur bersama seperti kode pemulihan, urutan preferensi, dan enforcement global tetap berada di gateway agar metode baru dapat ditambahkan tanpa menduplikasi kebijakan.
@@ -113,10 +115,6 @@ Kapabilitas versi 1 `tfa:assessSession` menjalankan tahap milik TFA `readPolicy`
 Penolakan kebijakan akhir diprioritaskan atas tantangan yang tertunda. Upaya login dan token penyiapan hanya dibuat setelah semua hook penilaian selesai.
 
 Host juga menyimpan bukti kegagalan yang tidak dapat dijalankan untuk gateway yang ditemukan dengan identitas manifest valid tetapi bootstrap tidak dapat diimpor. Hanya bootstrap berhasil menghapus bukti ini. Pembatalan menghapus rute dan kait penilaian yang dapat dijalankan; penonaktifan disengaja tetap diizinkan, sedangkan pengaktifan kembali tanpa inisialisasi berhasil menolak akses. Manifest hilang atau tidak valid tanpa identitas yang dapat digunakan tidak dapat diklasifikasikan oleh sinyal ini. Pemanggil Auth memakai kapabilitas versi 1 `auth:login`, bukan alur persiapan mentah.
-
-### Batas Autentikasi Bertipe
-
-Deklarasi Auth dan TFA kini menjelaskan peran akun, bidang identitas eksternal, perintah basis data, dan proyeksi sesi kuki yang sudah ada. Validasi batas waktu sesi tetap menerima nilai angka yang sama. Jaminan masuk dan percobaan faktor sekali pakai tidak berubah.
 
 ## Keamanan
 

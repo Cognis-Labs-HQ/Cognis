@@ -51,6 +51,8 @@ These capabilities are the supported integration surface for auth and UI code. O
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Reset a user's TFA state                             | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | List registered adapters                             | Admin  |
 
+The status, methods, preferences and recovery-code routes that accept an `accountId` query parameter default to the authenticated subject (`sub`). Supplying a non-empty `accountId` requires an authenticated `AccessRole` of `admin` or `owner`. A caller below that threshold receives HTTP 403.
+
 ### Adapter Contract
 
 Each adapter directory under `src/adapters/tfa/<adapter-id>/` provides the method-specific logic. Adapters declare identity for admin listings and implement setup / verification flows, but they do not own shared persistence for preferences or recovery codes. Those shared flows remain in `CoreTfaGateway` so additional methods can be introduced without duplicating policy.
@@ -115,10 +117,6 @@ The version-1 `tfa:assessSession` capability runs the TFA-owned `readPolicy` and
 A terminal policy denial takes precedence over a pending challenge. Pending login attempts and setup tokens are created only after the assessment hooks finish.
 
 The host also retains non-executable failure evidence for a discovered gateway whose valid manifest identifies it but whose bootstrap cannot be imported. Only a successful bootstrap clears this evidence. Rollback removes executable routes and assessment hooks; deliberate disablement remains permitted, while re-enable without successful initialization fails closed. Missing or invalid manifests without usable identity cannot be classified by this signal. Auth callers use the version-1 `auth:login` capability, not raw preparation flows.
-
-### Typed Authentication Boundaries
-
-Auth and TFA declarations now describe the existing account roles, external identity fields, database commands and cookie session projections. Session timeout validation retains the same accepted numeric values. Login assurance and single-use factor attempts remain unchanged.
 
 ## Security
 

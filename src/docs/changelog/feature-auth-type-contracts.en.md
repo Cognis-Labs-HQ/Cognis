@@ -4,7 +4,7 @@
 
 ## Typed Authentication Boundaries
 
-Auth and TFA declarations now describe the existing account roles, external identity fields, database commands and cookie session projections. Session timeout validation retains the same accepted numeric values. Login assurance and single-use factor attempts remain unchanged.
+Auth 2.2.16 and TFA 1.3.16 publish the updated contracts. Auth and TFA declarations now describe the existing account roles, external identity fields, database commands and cookie session projections. Session timeout validation retains the same accepted numeric values. Login assurance and single-use factor attempts remain unchanged.
 
 ## Faithful Component Tests
 
