@@ -154,30 +154,15 @@ export function createLayoutPersistence({ apiFetch }) {
         return nextProfiles;
     }
 
-    function saveFailure(outcome, status) {
-        return Object.assign(new Error("Layout save was not acknowledged"), {
+    function saveFailure(outcome, httpStatus) {
+        const message =
+            outcome === "unavailable"
+                ? "layout_session_unavailable"
+                : "Layout save was not acknowledged";
+        return Object.assign(new Error(message), {
             layoutSaveOutcome: outcome,
-            status,
+            httpStatus,
         });
-    }
-
-    async function loadLayout() {
-        const loaded = await loadLayoutByKey(preferenceKey, gridColumns);
-        layoutProfiles = loaded.profiles;
-        return cloneLayoutData(loaded.layout);
-    }
-
-    function hasStoredLayoutProfiles() {
-        return Object.keys(layoutProfiles?.layoutsByGrid ?? {}).length > 0;
-    }
-
-    async function saveLayout() {
-        layoutProfiles = await saveLayoutByKey(
-            preferenceKey,
-            layoutProfiles,
-            gridColumns,
-            layout,
-        );
     }
 
     function cloneLayoutData(layoutData) {

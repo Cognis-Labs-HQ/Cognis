@@ -48,7 +48,17 @@ export async function composerFixture({
             matches: query.includes("max-width") ? width <= 640 : false,
         });
     window.scrollTo = () => {};
-    window.HTMLElement.prototype.setPointerCapture = () => {};
+    const capturedPointers = new Map();
+    window.HTMLElement.prototype.setPointerCapture = function (pointerId) {
+        capturedPointers.set(pointerId, this);
+    };
+    window.HTMLElement.prototype.hasPointerCapture = function (pointerId) {
+        return capturedPointers.get(pointerId) === this;
+    };
+    window.HTMLElement.prototype.releasePointerCapture = function (pointerId) {
+        if (this.hasPointerCapture(pointerId))
+            capturedPointers.delete(pointerId);
+    };
     window.HTMLElement.prototype.getBoundingClientRect = function () {
         return {
             x: 0,
@@ -94,7 +104,14 @@ export async function composerFixture({
     capabilities.set("ui:log", (level, message, metadata) =>
         logs.push({ level, message, metadata }),
     );
+    const flows = new Map(Object.entries(BROWSER_FLOW_CONTRACTS));
     const ctx = {
+        flowExists: (name) => flows.has(name),
+        registerFlow(name, stages) {
+            assert.ok(!flows.has(name), name);
+            flows.set(name, stages);
+            return () => flows.delete(name);
+        },
         capabilities: {
             get: (name) => capabilities.get(name),
             contribute(name, value) {
@@ -104,21 +121,15 @@ export async function composerFixture({
             },
         },
         extendFlow(name, stage, metadata, handler) {
-            assert.ok(
-                BROWSER_FLOW_CONTRACTS[name]?.includes(stage),
-                `${name}:${stage}`,
-            );
+            assert.ok(flows.get(name)?.includes(stage), `${name}:${stage}`);
             const key = `${name}:${stage}`;
             if (!hooks.has(key)) hooks.set(key, []);
             hooks.get(key).push({ ...metadata, handler });
         },
         async runFlow(name, input) {
-            assert.ok(
-                BROWSER_FLOW_CONTRACTS[name],
-                `Unregistered flow ${name}`,
-            );
-            const result = {};
-            for (const stage of BROWSER_FLOW_CONTRACTS[name]) {
+            assert.ok(flows.has(name), `Unregistered flow ${name}`);
+            const result = { data: {} };
+            for (const stage of flows.get(name)) {
                 const registered = hooks.get(`${name}:${stage}`) ?? [];
                 assert.ok(
                     registered.length,
@@ -129,6 +140,7 @@ export async function composerFixture({
                 )) {
                     result[stage] = await hook.handler({
                         input,
+                        data: result.data,
                         results: result,
                     });
                 }
@@ -260,6 +272,7 @@ export async function composerFixture({
         AbortController: window.AbortController,
         AbortSignal: window.AbortSignal,
         ResizeObserver,
+        structuredClone,
         URL,
         Response,
         Headers,
