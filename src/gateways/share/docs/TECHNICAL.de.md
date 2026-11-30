@@ -94,6 +94,12 @@ Eine eingebundene Link-Freigabeseite darf eine ansonsten gültige Komponentensei
 
 Die Freigabeseite prüft nach asynchroner Vorbereitung das Abbruchsignal. Schließen verhindert spätes Rendern; Deaktivieren beendet Wartungsaufgaben und spätere Ablaufhinweise.
 
+### Typisierte Token-Ergebnisse
+
+Share deklariert die Token-Felder der Erstellungs-, Änderungs- und Listenfunktionen, einschließlich Metadaten, Ablaufzeit, Empfängern und gewährten Berechtigungen. Bootstrap-Callbacks und strukturierte Abfragetests verwenden explizite Verträge. Eigentümerprüfungen und der Widerruf durch eine leere Berechtigungsliste bleiben erhalten.
+
+Synthetische Tests prüfen gespeicherte Token-Ergebnisse, abgewiesene Änderungen durch Nicht-Eigentümer und die Bereinigung von Gastprofilen. Empfänger-, Passwort-, Adapter- und Ablaufprüfungen behalten ihr bisheriges Verhalten.
+
 ## Sicherheit
 
 ### Sicherheitsgrenze
