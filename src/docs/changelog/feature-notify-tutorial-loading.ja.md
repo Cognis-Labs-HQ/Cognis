@@ -12,4 +12,4 @@
 
 ## コミット
 
-- [259a14e8891311577230fe8d391a80b0aefacd10](https://github.com/Cognis-Labs-HQ/Cognis/commit/259a14e8891311577230fe8d391a80b0aefacd10)
+- [259a14e](https://github.com/Cognis-Labs-HQ/Cognis/commit/259a14e8891311577230fe8d391a80b0aefacd10)

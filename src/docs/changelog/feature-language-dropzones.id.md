@@ -16,5 +16,5 @@ Fungsi bantu gestur tetap berada dalam Pengaturan. Kesalahan kelayakan membersih
 
 ## Komit
 
-- [11a1483d602de961698d40e71a4294ae6aaed206](https://github.com/Cognis-Labs-HQ/Cognis/commit/11a1483d602de961698d40e71a4294ae6aaed206)
-- [e1366a2c893e370f434822f4201581c296f20449](https://github.com/Cognis-Labs-HQ/Cognis/commit/e1366a2c893e370f434822f4201581c296f20449)
+- [11a1483](https://github.com/Cognis-Labs-HQ/Cognis/commit/11a1483d602de961698d40e71a4294ae6aaed206)
+- [e1366a2](https://github.com/Cognis-Labs-HQ/Cognis/commit/e1366a2c893e370f434822f4201581c296f20449)

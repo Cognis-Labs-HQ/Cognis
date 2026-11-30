@@ -232,15 +232,15 @@ function renderMessageStatus(
         return "";
     }
     if (!isDelivered) {
-        const titleAttr = escapeHtml(
+        const titleAttribute = escapeHtml(
             i18n.t("module.social.messages.receipt_sent"),
         );
-        return `<span class="messages-message-status" title="${titleAttr}" aria-label="${titleAttr}"><span class="messages-status-badge messages-status-badge--sent">${statusUnknownSvgMarkup()}</span></span>`;
+        return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--sent">${statusUnknownSvgMarkup()}</span></span>`;
     }
-    const titleAttr = escapeHtml(
+    const titleAttribute = escapeHtml(
         i18n.t("module.social.messages.receipt_delivered"),
     );
-    return `<span class="messages-message-status" title="${titleAttr}" aria-label="${titleAttr}"><span class="messages-status-badge messages-status-badge--delivered">${statusSentSvgMarkup()}</span></span>`;
+    return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--delivered">${statusSentSvgMarkup()}</span></span>`;
 }
 
 async function formatRoomEventText(message, i18n) {
@@ -423,12 +423,8 @@ export function parseEncodedPayload(rawPayload) {
 export async function openReactionDetailsPopup(reactionDetailsRows, i18n) {
     const rows = Array.isArray(reactionDetailsRows) ? reactionDetailsRows : [];
     if (rows.length === 0) return;
-    const heading =
-        i18n?.t("module.social.messages.emoji_more") ??
-        i18n?.t("module.social.messages.reactions") ??
-        "Reactions";
-    const closeLabel =
-        i18n?.t("ui.reuse.close") ?? i18n?.t("ui.reuse.cancel") ?? "Close";
+    const heading = i18n.t("adapter.social.messages.reactions");
+    const closeLabel = i18n.t("ui.reuse.close");
     const detailRows = rows.flatMap((row) => {
         const emoji = String(row?.emoji ?? "").trim();
         const emojiLabel = emojiDisplayName(emoji, i18n);
@@ -805,8 +801,8 @@ async function renderThreadSnapshot(
                 timeLabel || statusBlock
                     ? `<span class="messages-message-meta">${timeLabel}${statusBlock}</span>`
                     : "";
-            const innerMetaRow = isSpeechBubbles ? "" : metadataRow;
-            const outerMetaRow = isSpeechBubbles ? metadataRow : "";
+            const innerMetadataRow = isSpeechBubbles ? "" : metadataRow;
+            const outerMetadataRow = isSpeechBubbles ? metadataRow : "";
             return `${showDateDivider}<div id="message-${escapeHtml(encodeURIComponent(messageRecord.id))}" class="messages-message-row${ownRowClass}" data-message-id="${escapeHtml(messageRecord.id)}" data-thread-key="message-${escapeHtml(messageRecord.id)}" data-search-label="${escapeHtml(displayName)}" data-search-description="${escapeHtml(formatDate(messageRecord.createdAt, ""))}" data-search-text="${escapeHtml([messageSearchText, formatDate(messageRecord.createdAt, "")].filter(Boolean).join(" "))}">
         ${isOwn ? "" : formatMessageAvatar(messageRecord)}
         <div class="messages-message-wrap">
@@ -816,10 +812,10 @@ async function renderThreadSnapshot(
             ${senderLabel}
             <div class="messages-message-content">
               ${renderMessageBodyMarkup(messageRecord.text)}
-              ${innerMetaRow}
+              ${innerMetadataRow}
             </div>
           </div>
-          ${outerMetaRow}
+          ${outerMetadataRow}
           <span data-reaction-slot="active" data-search-exclude="true">${reactionRows.activeRow}</span>
         </div>
       </div>`;

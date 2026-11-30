@@ -6,8 +6,6 @@ Antarmuka publik dan aturan operasional Verifikasi Email.
 
 Metode TFA menyediakan penyiapan dan verifikasi serta tujuan melalui notify:registerEmailPurpose. Pengiriman memakai notify:sendEmail dan notify:emailDeliveryPolicy.
 
-### Persyaratan
-
 ## Konfigurasi
 
 - Pengirim SMTP gateway Notifikasi harus dikonfigurasi dan diaktifkan.
@@ -21,8 +19,6 @@ Metode Kode Email mengirim kode sekali pakai untuk penyiapan dan login melalui p
 ### Contoh Penggunaan
 
 1. Di Administrasi, konfigurasikan dan aktifkan SMTP pada gateway Notifikasi. 2. Atur **Panjang Kode** di sana, misalnya menjadi 8 digit, lalu simpan. Kode verifikasi email baru serta kode penyiapan dan login TFA Kode Email menggunakan nilai tersebut. 3. Di Pengaturan, aktifkan TFA Kode Email dan masukkan kode yang dikirim ke alamat email utama akun yang sudah diverifikasi. Saat login, gunakan kode dari tantangan terbaru; pengiriman ulang menerbitkan kode pengganti berdasarkan kebijakan terkini.
-
-### Spesifikasi Teknis
 
 #### Konfigurasi dan Penyimpanan
 
