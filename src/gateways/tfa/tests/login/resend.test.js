@@ -143,8 +143,6 @@ test("a delayed 429 response with an elapsed deadline does not restart the old r
 
 for (const failure of ["http", "network", "invalid-json"]) {
     test(`${failure} resend failure permits an explicit retry`, async (context) => {
-        const errors = [];
-        context.mock.method(console, "error", (...args) => errors.push(args));
         const host = await fixture(context);
         await host.advance(30_000);
         host.state.respond = () => {
@@ -160,7 +158,7 @@ for (const failure of ["http", "network", "invalid-json"]) {
         await host.click();
         assertAvailable(host, true);
         if (failure === "network") {
-            assert.equal(errors.length, 1);
+            assert.equal(host.diagnostics.length, 1);
             assert.equal(host.state.notices.at(-1).options.variant, "error");
         }
         host.state.respond = () =>
@@ -208,14 +206,12 @@ test("cancelling a pending resend and reopening does not let the old completion 
 });
 
 test("failed cancellation does not permanently disable the surviving attempt", async (context) => {
-    const errors = [];
-    context.mock.method(console, "error", (...args) => errors.push(args));
     const host = await fixture(context);
     host.state.cancelResponse = () =>
         Response.json({ error: {} }, { status: 503 });
     host.root.querySelector("#login-tfa-cancel").click();
     await settle();
-    assert.equal(errors.length, 1);
+    assert.equal(host.diagnostics.length, 1);
     assert.equal(host.state.notices.at(-1).options.variant, "error");
     await host.advance(30_000);
     assertAvailable(host, true);
