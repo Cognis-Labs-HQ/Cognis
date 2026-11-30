@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
+import { createCapabilityRegistry } from "../../../ui/reuse/capabilities.js";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { BROWSER_FLOW_CONTRACTS } from "../../../ui/reuse/flow-contracts.js";
 import { registerFloatingMenus } from "../../../ui/reuse/floating-menu-queue.js";
@@ -8,7 +10,7 @@ import { installTutorials } from "../../../ui/reuse/tutorials/index.js";
 import { createTopBanners } from "../../../ui/reuse/top-banners.js";
 import { registerOfflineRuntime } from "../../../ui/reuse/offline-runtime.js";
 import { createReuseResources } from "../../../ui/reuse/resources.js";
-import { createSubPageRegistry } from "../../../ui/reuse/sub-page-registry.js";
+import { createNestedPageRegistry } from "../../../ui/reuse/sub-page-registry.js";
 
 function storage(entries = []) {
     const values = new Map(entries);
@@ -48,13 +50,14 @@ function fixture({
         new URL("../../../ui/reuse/ui-ctx.js", import.meta.url),
         {
             "./flow-contracts.js": { BROWSER_FLOW_CONTRACTS },
+            "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
             "./tutorials/index.js": { installTutorials },
             "./page-readiness.js": { installPageReadiness },
             "./floating-menu-queue.js": { registerFloatingMenus },
             "./offline-runtime.js": { registerOfflineRuntime },
             "./resources.js": { createReuseResources },
             "./top-banners.js": { createTopBanners },
-            "./sub-page-registry.js": { createSubPageRegistry },
+            "./sub-page-registry.js": { createNestedPageRegistry },
         },
     );
     const currentIdentity = () =>
@@ -101,6 +104,7 @@ function fixture({
     loadTestModule(
         new URL("../ui/session-flow-hooks.js", import.meta.url),
         {
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "/static/reuse/page-flow-catalog.js": {},
             "/static/reuse/ui-ctx.js": { uiCtx },
             "./received-share.js": {

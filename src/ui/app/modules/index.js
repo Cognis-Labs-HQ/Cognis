@@ -10,6 +10,8 @@ import {
     reportModuleStateReadFailure,
     reportModuleActionFailure,
 } from "./lifecycle.js";
+import { bindCapability } from "../../reuse/capabilities.js";
+
 import { guides } from "./guides.js";
 import { formatModuleTag } from "./filters.js";
 import {
@@ -74,6 +76,8 @@ import {
     renderRepositoryLink as renderRepository,
     renderRestartWarning as renderRestart,
 } from "./detail-rendering.js";
+
+const log = bindCapability("ui:log");
 
 let i18n;
 let composer;
