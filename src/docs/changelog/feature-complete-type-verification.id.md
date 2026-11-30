@@ -14,5 +14,5 @@ Pengujian cakupan membandingkan inventaris compiler dengan inventaris sumber yan
 
 ## Commit
 
-- [8ce78580a8ea9c0d4b902fcabbfb96c4f2968079](https://github.com/Cognis-Labs-HQ/Cognis/commit/8ce78580a8ea9c0d4b902fcabbfb96c4f2968079)
-- [5f1d33a024d4c9c3ac385cb27a8e8c51ff8654c3](https://github.com/Cognis-Labs-HQ/Cognis/commit/5f1d33a024d4c9c3ac385cb27a8e8c51ff8654c3)
+- [8ce7858](https://github.com/Cognis-Labs-HQ/Cognis/commit/8ce78580a8ea9c0d4b902fcabbfb96c4f2968079)
+- [5f1d33a](https://github.com/Cognis-Labs-HQ/Cognis/commit/5f1d33a024d4c9c3ac385cb27a8e8c51ff8654c3)
