@@ -178,8 +178,10 @@ export async function decryptRoomMessage(
         );
         return notificationTextDecoder.decode(decrypted).trim() || null;
     } catch {
-        console.warn(
+        void uiCtx.capabilities.get("ui:log")?.(
+            "warn",
             "[notify-internal] Failed to decrypt latest room message.",
+            { component: "notify-internal", operation: "decryptRoomMessage" },
         );
         return null;
     }

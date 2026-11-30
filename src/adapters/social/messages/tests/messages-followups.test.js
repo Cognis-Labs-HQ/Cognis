@@ -9,18 +9,18 @@ import { createRoomKeyStore } from "../ui/room-keys.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
 
 function readMessagesUiBundle() {
-    const uiDir = resolve(ROOT, "src/adapters/social/messages/ui");
-    return readdirSync(uiDir)
+    const uiDirectory = resolve(ROOT, "src/adapters/social/messages/ui");
+    return readdirSync(uiDirectory)
         .filter((entry) => entry.endsWith(".js") || entry.endsWith(".mjs"))
         .sort()
-        .map((entry) => readFileSync(join(uiDir, entry), "utf8"))
+        .map((entry) => readFileSync(join(uiDirectory, entry), "utf8"))
         .join("\n");
 }
 
 function readMessagesCssBundle() {
-    const uiDir = resolve(ROOT, "src/adapters/social/messages/ui");
+    const uiDirectory = resolve(ROOT, "src/adapters/social/messages/ui");
     return ["messages.css", "thread.css"]
-        .map((entry) => readFileSync(join(uiDir, entry), "utf8"))
+        .map((entry) => readFileSync(join(uiDirectory, entry), "utf8"))
         .join("\n");
 }
 
