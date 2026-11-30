@@ -1,7 +1,10 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
 import { encryptMessage } from "./message-utils.js";
 import { resolveMessageTemplateVariables } from "./message-templates.js";
 import { showToast } from "/static/reuse/toast.js";
+
+const log = bindCapability("ui:log");
 
 /** Retain the draft until encrypted delivery or durable queuing has succeeded. */
 export function createMessageSender({
@@ -45,7 +48,7 @@ export function createMessageSender({
             try {
                 key = await requireRoomKey(selectedRoomId);
             } catch (error) {
-                console.error("[messages] requireRoomKey failed", error);
+                void log("error", "[messages] requireRoomKey failed", error);
                 key = null;
             }
             if (!key) {
@@ -54,12 +57,15 @@ export function createMessageSender({
                 });
                 return;
             }
-            const { iv, ciphertext } = await encryptMessage(key, text);
+            const { iv: iv, ciphertext } = await encryptMessage(key, text);
             const response = await apiFetch(
                 `/api/v1/social/messages/rooms/${encodeURIComponent(selectedRoomId)}/messages`,
                 {
                     method: "POST",
-                    body: JSON.stringify({ ciphertext, iv }),
+                    body: JSON.stringify({
+                        ciphertext,
+                        iv: iv,
+                    }),
                 },
             );
             if (!response.ok) {
@@ -103,7 +109,8 @@ export function createMessageSender({
                 roomState.startLiveRefreshPolling();
             }
         } catch (error) {
-            console.error(
+            void log(
+                "error",
                 delivered
                     ? "[messages] message view refresh failed"
                     : "[messages] message delivery failed",
