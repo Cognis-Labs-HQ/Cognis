@@ -40,7 +40,7 @@ const TOAST_AUTO_DISMISS_MS = 6_000;
 const RELATIVE_TIME_TICK_MS = 1000;
 const CSS_HREF = "/static/gateways/notify-internal/notifications.css";
 
-function waitForNotificationStyles(link, signal) {
+function waitForNotificationStyles(link, signal, log) {
     return new Promise((resolve) => {
         const finish = () => {
             link.removeEventListener("load", finish);
@@ -49,7 +49,8 @@ function waitForNotificationStyles(link, signal) {
             resolve();
         };
         const failed = () => {
-            console.error(
+            void log?.(
+                "error",
                 "[notify-internal] notification styles failed to load",
                 { component: "notify-internal", operation: "loadStyles" },
             );
@@ -62,14 +63,14 @@ function waitForNotificationStyles(link, signal) {
     });
 }
 
-function loadNotificationStyles(signal) {
+function loadNotificationStyles(signal, log) {
     const existing = document.querySelector(`link[href="${CSS_HREF}"]`);
     if (existing?.sheet) return Promise.resolve();
-    if (existing) return waitForNotificationStyles(existing, signal);
+    if (existing) return waitForNotificationStyles(existing, signal, log);
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = CSS_HREF;
-    const stylesReady = waitForNotificationStyles(link, signal);
+    const stylesReady = waitForNotificationStyles(link, signal, log);
     document.head.appendChild(link);
     return stylesReady;
 }
@@ -837,7 +838,7 @@ export async function mountProvider(ctx) {
     window.addEventListener("pagehide", dispose, { signal });
     window.addEventListener("storage", () => isActive(), { signal });
     try {
-        await loadNotificationStyles(signal);
+        await loadNotificationStyles(signal, ctx.capabilities.get("ui:log"));
         if (!isActive()) return dispose;
         i18n = await createI18n({
             componentStringBaseUrls: [

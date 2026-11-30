@@ -230,15 +230,15 @@ function renderMessageStatus(
         return "";
     }
     if (!isDelivered) {
-        const titleAttr = escapeHtml(
+        const titleAttribute = escapeHtml(
             i18n.t("module.social.messages.receipt_sent"),
         );
-        return `<span class="messages-message-status" title="${titleAttr}" aria-label="${titleAttr}"><span class="messages-status-badge messages-status-badge--sent">${statusUnknownSvgMarkup()}</span></span>`;
+        return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--sent">${statusUnknownSvgMarkup()}</span></span>`;
     }
-    const titleAttr = escapeHtml(
+    const titleAttribute = escapeHtml(
         i18n.t("module.social.messages.receipt_delivered"),
     );
-    return `<span class="messages-message-status" title="${titleAttr}" aria-label="${titleAttr}"><span class="messages-status-badge messages-status-badge--delivered">${statusSentSvgMarkup()}</span></span>`;
+    return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--delivered">${statusSentSvgMarkup()}</span></span>`;
 }
 
 async function formatRoomEventText(message, i18n) {
@@ -414,12 +414,8 @@ export function parseEncodedPayload(rawPayload) {
 export async function openReactionDetailsPopup(reactionDetailsRows, i18n) {
     const rows = Array.isArray(reactionDetailsRows) ? reactionDetailsRows : [];
     if (rows.length === 0) return;
-    const heading =
-        i18n?.t("module.social.messages.emoji_more") ??
-        i18n?.t("module.social.messages.reactions") ??
-        "Reactions";
-    const closeLabel =
-        i18n?.t("ui.reuse.close") ?? i18n?.t("ui.reuse.cancel") ?? "Close";
+    const heading = i18n.t("adapter.social.messages.reactions");
+    const closeLabel = i18n.t("ui.reuse.close");
     const detailRows = rows.flatMap((row) => {
         const emoji = String(row?.emoji ?? "").trim();
         const emojiLabel = emojiDisplayName(emoji, i18n);

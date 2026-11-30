@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -36,8 +37,8 @@ export async function mountRegistrationPage({
                 this[key] = { value };
             this.elements = { namedItem: () => null };
         }
-        addEventListener(key, fn) {
-            this.handlers[key] = fn;
+        addEventListener(key, callback) {
+            this.handlers[key] = callback;
         }
     }
     class Input {
@@ -50,7 +51,7 @@ export async function mountRegistrationPage({
     };
     const window = new EventTarget();
     window.location = { search: "", href: "/register" };
-    window.setTimeout = (fn) => timers.push(fn);
+    window.setTimeout = (callback) => timers.push(callback);
     const i18n = { locale: "en", t: (key) => key };
     const fetchImpl = async (url, options = {}) => {
         requests.push({ url, options });
@@ -108,6 +109,7 @@ export async function mountRegistrationPage({
         clearInterval,
     });
     const fakes = {
+        "/static/reuse/capabilities.js": createDiagnosticFixture(),
         "synthetic:consent": {
             createRegistrationField() {
                 throw new Error("synthetic_field_failure");

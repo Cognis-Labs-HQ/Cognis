@@ -12,5 +12,5 @@ Profile 4.0.0 benötigt den passenden Navigationsvertrag der Shell. Beide müsse
 
 ## Commits
 
-- [f78e449025c0a14e90a69d6164203d9ab2a35a7f](https://github.com/Cognis-Labs-HQ/Cognis/commit/f78e449025c0a14e90a69d6164203d9ab2a35a7f)
-- [e2c162f806ab6b8866aaa388b1124b4ec9bd9723](https://github.com/Cognis-Labs-HQ/Cognis/commit/e2c162f806ab6b8866aaa388b1124b4ec9bd9723)
+- [f78e449](https://github.com/Cognis-Labs-HQ/Cognis/commit/f78e449025c0a14e90a69d6164203d9ab2a35a7f)
+- [e2c162f](https://github.com/Cognis-Labs-HQ/Cognis/commit/e2c162f806ab6b8866aaa388b1124b4ec9bd9723)

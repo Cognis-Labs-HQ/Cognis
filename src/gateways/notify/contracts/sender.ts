@@ -18,7 +18,7 @@ export interface NotifyAdapterBootstrapCtx {
         gatewayId?: string,
     ): void;
     registerNavbarPlugin(scriptUrl: string): void;
-    registerStaticDir(urlPrefix: string, absoluteDir: string): void;
+    registerStaticDirectory(urlPrefix: string, absoluteDirectory: string): void;
     requireAuth(
         req: IncomingMessage,
         res: ServerResponse,
@@ -131,9 +131,9 @@ export interface NotificationSender {
     registerChannel?(
         category: NotificationCategory,
     ): NotificationChannelRegistration;
-    test?(to: string, config?: Record<string, unknown>): Promise<void>;
+    test?(recipient: string, config?: Record<string, unknown>): Promise<void>;
     isConfigured?(): boolean;
-    getEnvValues?(): Record<string, string | undefined>;
+    getEnvironmentValues?(): Record<string, string | undefined>;
     getRequiredFields?(): string[];
     listQueue?(): NotificationSenderQueueEntry[];
     getQueueItem?(notificationId: string): NotificationSenderQueueEntry | null;
