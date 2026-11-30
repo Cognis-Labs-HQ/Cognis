@@ -1,4 +1,7 @@
-import { createFiles, createAudioProvider } from "./reuse/capabilities.js";
+import {
+    createMemoryFiles,
+    createAudioProvider,
+} from "./reuse/capabilities.js";
 import { createEntry, createLayer, createSchema } from "./reuse/fixtures.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -21,16 +24,10 @@ function tone() {
 function fixture() {
     const objects = new Map<string, Uint8Array>();
     const cache = new LibraryAudioCache(
-        createFiles({
-            get: async (_actor, key) => objects.get(key) ?? null,
-            put: async (_actor, key, data, options) => {
+        createMemoryFiles({
+            objects,
+            beforePut(_actor, _key, _data, options) {
                 assert.equal(options?.publicRead, false);
-                objects.set(key, data);
-                return {
-                    key,
-                    size: data.byteLength,
-                    lastModified: new Date(0),
-                };
             },
         }),
     );
