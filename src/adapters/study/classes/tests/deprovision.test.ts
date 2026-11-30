@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CapabilityStore, GatewayRegistry } from "@cognis/core";
 import { createFlowContractFixture } from "../../../../tooling/reuse/flow-contract-fixture.js";
-import type { DbExecutor } from "../../../../gateways/db/reuse/db-executor.js";
-import type { StructuredDbCommand } from "../../../../gateways/db/reuse/db-command.js";
+import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
+import type { StructuredDatabaseCommand } from "../../../../gateways/db/reuse/db-command.js";
 import { bootstrapStudyAdapter } from "../index.js";
 
 test("classes cleanup uses only the committed outcome for its exact flow invocation", async () => {
@@ -20,9 +20,9 @@ test("classes cleanup uses only the committed outcome for its exact flow invocat
         method: "deletedAccount",
     });
     const { root, setOutcome, calls } = fixture;
-    const commands: StructuredDbCommand[] = [];
+    const commands: StructuredDatabaseCommand[] = [];
     const logs: Array<Record<string, unknown> | undefined> = [];
-    const database: DbExecutor = {
+    const database: DatabaseExecutor = {
         async ensureTable() {},
         async transaction(operation) {
             return operation(database);
@@ -55,7 +55,7 @@ test("classes cleanup uses only the committed outcome for its exact flow invocat
         gatewayRegistry: new GatewayRegistry(),
         registerRoute() {},
         registerNavbarPlugin() {},
-        registerStaticDir() {},
+        registerStaticDirectory() {},
         registerPageExtension() {},
         registerCapabilityProvider() {},
         onAvailabilityChange() {

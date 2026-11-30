@@ -16,5 +16,5 @@ Menu tertunda juga dibatalkan saat fokus berpindah, sehingga persiapan yang terl
 
 ## Komit
 
-- [731807501377b0b3e868c97bb2334d5da4b43ee8](https://github.com/Cognis-Labs-HQ/Cognis/commit/731807501377b0b3e868c97bb2334d5da4b43ee8)
-- [1f6984009dd260f08ab607f247202b90a4807ef2](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f6984009dd260f08ab607f247202b90a4807ef2)
+- [7318075](https://github.com/Cognis-Labs-HQ/Cognis/commit/731807501377b0b3e868c97bb2334d5da4b43ee8)
+- [1f69840](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f6984009dd260f08ab607f247202b90a4807ef2)

@@ -12,5 +12,5 @@ Localized toasts distinguish confirmed, queued, rejected and unconfirmed changes
 
 ## Commits
 
-- [0882ab047e7e8d27d48285a5d35587a50f0b70b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/0882ab047e7e8d27d48285a5d35587a50f0b70b5)
-- [dcbe1fe6381ab855837e680222c6d2ab2edd7bcd](https://github.com/Cognis-Labs-HQ/Cognis/commit/dcbe1fe6381ab855837e680222c6d2ab2edd7bcd)
+- [0882ab0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0882ab047e7e8d27d48285a5d35587a50f0b70b5)
+- [dcbe1fe](https://github.com/Cognis-Labs-HQ/Cognis/commit/dcbe1fe6381ab855837e680222c6d2ab2edd7bcd)

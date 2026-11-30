@@ -53,7 +53,7 @@ export function createTfaRoutes(
         url: URL,
     ): Promise<boolean> => {
         const revision = lifetime?.capture();
-        const logMeta = {
+        const logMetadata = {
             component: "tfa-gateway",
             method: req.method ?? "GET",
             path: url.pathname,
@@ -126,7 +126,7 @@ export function createTfaRoutes(
                 );
             } catch (error) {
                 log?.("error", "Pending login lifetime is unavailable.", {
-                    ...logMeta,
+                    ...logMetadata,
                     operation: "read_login_lifetime",
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",
@@ -280,7 +280,7 @@ export function createTfaRoutes(
                 );
             } catch (error) {
                 log?.("error", "Pending login lifetime is unavailable.", {
-                    ...logMeta,
+                    ...logMetadata,
                     operation: "read_login_lifetime",
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",
@@ -308,7 +308,7 @@ export function createTfaRoutes(
                         error,
                     ): import("../gateway.js").TfaLoginVerificationResult => {
                         log?.("error", "Second-factor verification failed.", {
-                            ...logMeta,
+                            ...logMetadata,
                             operation: "verifyLogin",
                             accountId: pendingAttempt.accountId,
                             errorName:
@@ -371,7 +371,7 @@ export function createTfaRoutes(
             );
             if (!apiToken) return true;
             log?.("info", "Login succeeded after TFA verification.", {
-                ...logMeta,
+                ...logMetadata,
                 accountId: pendingAttempt.accountId,
                 provider: pendingAttempt.provider,
                 role: pendingAttempt.role,
@@ -418,7 +418,7 @@ export function createTfaRoutes(
             const targetAccountId = target.accountId;
             const status = await gateway.getUserStatus(targetAccountId);
             log?.("debug", "Read TFA status.", {
-                ...logMeta,
+                ...logMetadata,
                 accountId: claims.sub,
                 targetAccountId,
             });
@@ -797,7 +797,7 @@ export function createTfaRoutes(
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: { reset: true } }));
             log?.("warn", "Admin reset user TFA state.", {
-                ...logMeta,
+                ...logMetadata,
                 accountId: claims.sub,
                 targetAccountId: accountId,
             });
@@ -837,7 +837,7 @@ export function createTfaRoutes(
                 )({ required: enforceAllUsers });
             } catch (error) {
                 log?.("error", "Could not update mandatory TFA enforcement.", {
-                    ...logMeta,
+                    ...logMetadata,
                     operation: "applyEnforcementPolicy",
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",

@@ -20,7 +20,7 @@ function layoutFor(elements, columns, layout = { placements: [], hidden: [] }) {
     const state = {
         elements,
         layout,
-        gridCols: columns,
+        gridColumns: columns,
         gridRows: 6,
         contentGrid: { getBoundingClientRect: () => ({ width: columns * 90 }) },
     };
@@ -223,11 +223,14 @@ for (const width of [320, 390, 640]) {
         const desktop = renderer.computeViewPlacements();
         const saved = structuredClone(state.layout);
         state.contentGrid = { getBoundingClientRect: () => ({ width }) };
-        state.gridCols = Math.floor(width / 90);
+        state.gridColumns = Math.floor(width / 90);
         const compact = renderer.computeViewPlacements();
-        assertBounded(compact, state.gridCols);
+        assertBounded(compact, state.gridColumns);
         assert.ok(
-            compact.every(({ col, w }) => col === 0 && w === state.gridCols),
+            compact.every(
+                ({ col: column, w: width }) =>
+                    column === 0 && width === state.gridColumns,
+            ),
         );
         assert.deepEqual(
             compact.map(({ id }) => id),
@@ -235,7 +238,7 @@ for (const width of [320, 390, 640]) {
         );
         assert.deepEqual(state.layout, saved);
         state.contentGrid = { getBoundingClientRect: () => ({ width: 1080 }) };
-        state.gridCols = 12;
+        state.gridColumns = 12;
         assert.deepEqual(renderer.computeViewPlacements(), desktop);
     });
 }

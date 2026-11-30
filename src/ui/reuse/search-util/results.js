@@ -12,6 +12,7 @@
  * @module reuse/search-util/results
  */
 
+
 import { createSearchMatchResolver, escapeHtml } from "./matching.js";
 import { MIN_SEARCH_QUERY_LENGTH } from "./state.js";
 import { selectSearchResult } from "./selection.js";

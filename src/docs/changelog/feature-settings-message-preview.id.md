@@ -8,5 +8,5 @@ Tampilan memperlihatkan percakapan fiktif berlabel di bawah Gaya Pesan. Contoh p
 
 ## Komit
 
-- [2e8efdb753c98e3236a9fab2a26d059007837a4b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2e8efdb753c98e3236a9fab2a26d059007837a4b)
-- [0ff67bc0e7b040e6f4b472eda3712822ce3fe85e](https://github.com/Cognis-Labs-HQ/Cognis/commit/0ff67bc0e7b040e6f4b472eda3712822ce3fe85e)
+- [2e8efdb](https://github.com/Cognis-Labs-HQ/Cognis/commit/2e8efdb753c98e3236a9fab2a26d059007837a4b)
+- [0ff67bc](https://github.com/Cognis-Labs-HQ/Cognis/commit/0ff67bc0e7b040e6f4b472eda3712822ce3fe85e)
