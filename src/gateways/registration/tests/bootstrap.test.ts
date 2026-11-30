@@ -8,7 +8,7 @@ import { bootstrap } from "../bootstrap.js";
 import { createCapabilities, createEmptyExecutor } from "./reuse/bootstrap.js";
 
 import { UIRegistry } from "../../../api/reuse/ui-registry.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 import {
     createRequest,
     createResponse,
@@ -44,7 +44,7 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
         id: "constructRegistrationUi",
         stages: ["compose-form"],
     });
-    const dbExecutor: DbExecutor = {
+    const databaseExecutor: DatabaseExecutor = {
         executeCommand: async (command: { table?: string }) =>
             command.table === "registration_adapter_configs"
                 ? {
@@ -56,9 +56,9 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
                   }
                 : { rows: [], rowCount: 0 },
         ensureTable: async () => {},
-        transaction: async (callback) => callback(dbExecutor),
+        transaction: async (callback) => callback(databaseExecutor),
     };
-    const map = createCapabilities(dbExecutor);
+    const map = createCapabilities(databaseExecutor);
 
     class AssetRegistry extends UIRegistry {
         override resolveAssetUrl(assetUrl: string): string {
@@ -106,28 +106,31 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
                     ) && provider.access?.minRole === "admin",
             ),
     );
-    const staticDir = uiRegistry.getStaticDir("registration");
-    assert.ok(staticDir);
-    assert.equal(existsSync(path.resolve(staticDir, "admin-section.js")), true);
-    assert.equal(existsSync(path.resolve(staticDir, "navbar.js")), true);
-    assert.equal(existsSync(path.resolve(staticDir, "client.js")), true);
-    const tokenStaticDir = uiRegistry.getAdapterStaticDir(
+    const staticDirectory = uiRegistry.getStaticDirectory("registration");
+    assert.ok(staticDirectory);
+    assert.equal(
+        existsSync(path.resolve(staticDirectory, "admin-section.js")),
+        true,
+    );
+    assert.equal(existsSync(path.resolve(staticDirectory, "navbar.js")), true);
+    assert.equal(existsSync(path.resolve(staticDirectory, "client.js")), true);
+    const tokenStaticDirectory = uiRegistry.getAdapterStaticDirectory(
         "registration",
         "token",
     );
-    assert.ok(tokenStaticDir);
+    assert.ok(tokenStaticDirectory);
     assert.equal(
-        existsSync(path.resolve(tokenStaticDir, "authorization.js")),
+        existsSync(path.resolve(tokenStaticDirectory, "authorization.js")),
         true,
     );
     const registeredTypingMessages = uiRegistry.listAuthTypingMessages();
     assert.equal(registeredTypingMessages.length, 1);
-    const msg = registeredTypingMessages[0];
-    assert.equal(msg.id, "registration-register-today");
-    assert.equal(msg.textKey, "ui.app.login.typing.sample.7");
-    assert.equal(msg.ownerType, "adapter");
-    assert.equal(msg.ownerId, "public");
-    assert.equal(typeof msg.isEnabled, "function");
+    const message = registeredTypingMessages[0];
+    assert.equal(message.id, "registration-register-today");
+    assert.equal(message.textKey, "ui.app.login.typing.sample.7");
+    assert.equal(message.ownerType, "adapter");
+    assert.equal(message.ownerId, "public");
+    assert.equal(typeof message.isEnabled, "function");
     const gateResult = await systemCtx.flow.run("gateAccountCreation", {
         accountId: "sso-user",
         providerId: "external-sso",
@@ -158,8 +161,8 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
 });
 
 test("registration:public:isEnabled capability returns false when gateway is disabled", async () => {
-    const dbExec = createEmptyExecutor();
-    const map = createCapabilities(dbExec);
+    const databaseExecutor = createEmptyExecutor();
+    const map = createCapabilities(databaseExecutor);
 
     const registry = new GatewayRegistry();
 
@@ -189,8 +192,8 @@ test("registration:public:isEnabled capability returns false when gateway is dis
 });
 
 test("registration:public:register capability throws when gateway is disabled", async () => {
-    const dbExec = createEmptyExecutor();
-    const map = createCapabilities(dbExec);
+    const databaseExecutor = createEmptyExecutor();
+    const map = createCapabilities(databaseExecutor);
 
     const registry = new GatewayRegistry();
 
@@ -204,13 +207,13 @@ test("registration:public:register capability throws when gateway is disabled", 
     });
 
     await registry.disable("registration");
-    const registerFn = map.require<(input: unknown) => Promise<unknown>>(
+    const registerCallback = map.require<(input: unknown) => Promise<unknown>>(
         "registration:public:register",
     );
-    assert.equal(typeof registerFn, "function");
+    assert.equal(typeof registerCallback, "function");
 
     await assert.rejects(
-        () => registerFn({ username: "u", password: "p" }),
+        () => registerCallback({ username: "u", password: "p" }),
         /gateway_disabled/,
         "should throw gateway_disabled when gateway is disabled",
     );
@@ -218,7 +221,7 @@ test("registration:public:register capability throws when gateway is disabled", 
 
 test("registration adapter routes announce controls and accept empty config saves", async () => {
     const routeRegistry = new RouteRegistry();
-    const dbExecutor: DbExecutor = {
+    const databaseExecutor: DatabaseExecutor = {
         executeCommand: async ({
             option,
             table,
@@ -239,11 +242,11 @@ test("registration adapter routes announce controls and accept empty config save
         },
         ensureTable: async () => {},
         transaction: async <T>(
-            callback: (executor: DbExecutor) => Promise<T>,
-        ) => callback(dbExecutor),
+            callback: (executor: DatabaseExecutor) => Promise<T>,
+        ) => callback(databaseExecutor),
     };
 
-    const capabilityStore = createCapabilities(dbExecutor);
+    const capabilityStore = createCapabilities(databaseExecutor);
     capabilityStore.contribute("auth:routeContext", createRouteContext());
     await bootstrap({
         capabilities: capabilityStore,

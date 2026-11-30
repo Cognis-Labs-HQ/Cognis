@@ -12,4 +12,4 @@ Interne Benachrichtigungen 0.5.37 bewahren native Linkaktionen mit Zusatztasten 
 
 ## Commits
 
-- [cca185654bf96f4c24c641193639590254286ce4](https://github.com/Cognis-Labs-HQ/Cognis/commit/cca185654bf96f4c24c641193639590254286ce4)
+- [cca1856](https://github.com/Cognis-Labs-HQ/Cognis/commit/cca185654bf96f4c24c641193639590254286ce4)

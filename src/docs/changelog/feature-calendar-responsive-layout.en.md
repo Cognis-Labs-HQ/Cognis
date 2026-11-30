@@ -16,5 +16,5 @@ Day all-day and timed rows share their minimum slot height. Compact events keep 
 
 ## Commits
 
-- [d5003ac877bae38fb0442ab26f42dbf06a37d58a](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)
-- [95ab90bd547dccb67245521453976bb74a320628](https://github.com/Cognis-Labs-HQ/Cognis/commit/95ab90bd547dccb67245521453976bb74a320628)
+- [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)
+- [95ab90b](https://github.com/Cognis-Labs-HQ/Cognis/commit/95ab90bd547dccb67245521453976bb74a320628)

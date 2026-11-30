@@ -14,36 +14,34 @@ import {
     type RouteContext,
 } from "../../api/reuse/route-context.js";
 import { loadAdapterAdminCatalog } from "../reuse/adapter-admin-catalog.js";
-import type { DbExecutor } from "../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../db/reuse/db-executor.js";
 import {
     LoggingPreferenceStore,
     type LoggingPreferenceValue,
 } from "./preference-store.js";
 
-export const SUPPORTED_LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
-type LogLevel = (typeof SUPPORTED_LOG_LEVELS)[number];
+import {
+    SUPPORTED_LOG_LEVELS,
+    LEVEL_PRIORITY,
+    isLogLevel,
+    type LogLevel,
+} from "./ui/reuse/levels.js";
+export { SUPPORTED_LOG_LEVELS } from "./ui/reuse/levels.js";
 
-const ALLOWED_LEVELS = new Set<LogLevel>(["debug", "info", "warn", "error"]);
 const DEFAULT_ROTATE_MAX_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ROTATE_MAX_FILES = 10;
 const MAX_KEYWORD_LENGTH = 120;
 const MAX_SNAPSHOT_ENTRIES = 300;
 const STREAM_POLL_INTERVAL_MS = 1500;
 const STREAM_HEARTBEAT_INTERVAL_MS = 15000;
-const LEVEL_PRIORITY: Record<LogLevel, number> = {
-    debug: 10,
-    info: 20,
-    warn: 30,
-    error: 40,
-};
 
 function parseSeverityThreshold(value: string | null): LogLevel | null {
     if (!value || value === "all") return null;
     const normalizedValue = value.trim().toLowerCase();
     // Severity filtering accepts exactly one threshold level.
     if (normalizedValue.includes(",")) return null;
-    if (!ALLOWED_LEVELS.has(normalizedValue as LogLevel)) return null;
-    return normalizedValue as LogLevel;
+    if (!isLogLevel(normalizedValue)) return null;
+    return normalizedValue;
 }
 
 function parseKeywordFilter(value: string | null): string {
@@ -73,12 +71,14 @@ function normalizeLogEntry(rawLine: string): Record<string, unknown> {
     try {
         const parsed = JSON.parse(rawLine) as Record<string, unknown>;
         const level = String(parsed.level ?? "info").toLowerCase();
-        const ts = parsed.ts ? String(parsed.ts) : new Date().toISOString();
+        const timestamp = parsed.ts
+            ? String(parsed.ts)
+            : new Date().toISOString();
         const message = parsed.message ? String(parsed.message) : rawLine;
         return {
             ...parsed,
-            ts,
-            level: ALLOWED_LEVELS.has(level as LogLevel) ? level : "info",
+            ts: timestamp,
+            level: isLogLevel(level) ? level : "info",
             message,
         };
     } catch {
@@ -98,7 +98,7 @@ function matchesFilters(
     timeRangeMs: number | null,
 ): boolean {
     const level = String(entry.level ?? "").toLowerCase() as LogLevel;
-    if (!ALLOWED_LEVELS.has(level)) {
+    if (!isLogLevel(level)) {
         return false;
     }
     if (
@@ -108,9 +108,9 @@ function matchesFilters(
         return false;
     }
     if (timeRangeMs !== null) {
-        const tsMs = parseTimestampMs(entry);
-        if (tsMs === null) return false;
-        if (Date.now() - tsMs > timeRangeMs) {
+        const timestampMs = parseTimestampMs(entry);
+        if (timestampMs === null) return false;
+        if (Date.now() - timestampMs > timeRangeMs) {
             return false;
         }
     }
@@ -148,6 +148,7 @@ function createLoggingRoutes(
     getFilePath: () => string,
     log?: BootstrapLog,
     routeContext?: RouteContext,
+    browserConsoleAllowed: (level: LogLevel) => boolean = () => false,
 ) {
     const ctx = resolveRouteContext(routeContext);
     return async (
@@ -164,11 +165,7 @@ function createLoggingRoutes(
             const body = (await readJson(req)) as Record<string, unknown>;
             const level = String(body.level ?? "info") as LogLevel;
             const message = String(body.message ?? "").trim();
-            if (
-                !ALLOWED_LEVELS.has(level) ||
-                !message ||
-                message.length > 2000
-            ) {
+            if (!isLogLevel(level) || !message || message.length > 2000) {
                 res.writeHead(400, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -180,18 +177,24 @@ function createLoggingRoutes(
                 );
                 return true;
             }
-            const submittedMeta =
+            const submittedMetadata =
                 body.meta &&
                 typeof body.meta === "object" &&
                 !Array.isArray(body.meta)
                     ? (body.meta as Record<string, unknown>)
                     : {};
             log?.(level, message, {
-                ...submittedMeta,
+                ...submittedMetadata,
                 source: "browser",
                 accountId: claims.sub,
             });
-            res.writeHead(204);
+            res.writeHead(204, {
+                "x-cognis-log-console": String(
+                    ctx.hasMinRole(claims.role, "admin") &&
+                        browserConsoleAllowed(level),
+                ),
+                "cache-control": "no-store",
+            });
             res.end();
             return true;
         }
@@ -210,7 +213,7 @@ function createLoggingRoutes(
         const timeRangeMs = parseTimeRangeFilter(
             url.searchParams.get("timeRange"),
         );
-        let seq = 0;
+        let sequence = 0;
         let contentLength = 0;
         let pendingLine = "";
         let closed = false;
@@ -218,7 +221,7 @@ function createLoggingRoutes(
         const pushEntry = (entry: Record<string, unknown>) => {
             if (!matchesFilters(entry, severityThreshold, keyword, timeRangeMs))
                 return;
-            writeSseEvent(res, "log", { id: seq++, ...entry });
+            writeSseEvent(res, "log", { id: sequence++, ...entry });
         };
 
         const processLines = (lines: string[]) => {
@@ -248,7 +251,10 @@ function createLoggingRoutes(
                         ),
                     );
                 for (const entry of entries.slice(-MAX_SNAPSHOT_ENTRIES)) {
-                    writeSseEvent(res, "log", { id: seq++, ...entry });
+                    writeSseEvent(res, "log", {
+                        id: sequence++,
+                        ...entry,
+                    });
                 }
             } catch (error) {
                 log?.(
@@ -578,13 +584,14 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     const log = ctx.log;
     const routeContext =
         ctx.capabilities.get<RouteContext>("auth:routeContext");
-    const dbExecutor = ctx.capabilities.require<DbExecutor>("db:executor");
-    const preferenceStore = new LoggingPreferenceStore(dbExecutor);
+    const databaseExecutor =
+        ctx.capabilities.require<DatabaseExecutor>("db:executor");
+    const preferenceStore = new LoggingPreferenceStore(databaseExecutor);
     await preferenceStore.ensureSchema();
-    const level = ALLOWED_LEVELS.has(process.env.LOG_LEVEL as LogLevel)
+    const level = isLogLevel(process.env.LOG_LEVEL)
         ? (process.env.LOG_LEVEL as LogLevel)
         : "info";
-    const fileLevel = ALLOWED_LEVELS.has(process.env.LOG_FILE_LEVEL as LogLevel)
+    const fileLevel = isLogLevel(process.env.LOG_FILE_LEVEL)
         ? (process.env.LOG_FILE_LEVEL as LogLevel)
         : "debug";
     const filePath = process.env.LOG_FILE ?? "/app/logs/app.log";
@@ -610,9 +617,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         process.env.LOG_ROTATE_COMPRESS !== "false";
 
     const fileAppend =
-        ctx.capabilities.get<(fp: string, content: string) => Promise<void>>(
-            "file:append",
-        );
+        ctx.capabilities.get<
+            (filePath: string, content: string) => Promise<void>
+        >("file:append");
 
     const logger = new Logger(
         level,
@@ -637,6 +644,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             () => logger.getConfiguration().filePath,
             runtimeLog,
             routeContext,
+            (entryLevel) =>
+                LEVEL_PRIORITY[entryLevel] >=
+                LEVEL_PRIORITY[logger.getConfiguration().consoleLevel],
         ),
         "logging",
     );
@@ -652,7 +662,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         }
     }
     for (const adapter of adapterCatalog) {
-        ctx.uiRegistry?.registerAdapterStaticDir(
+        ctx.uiRegistry?.registerAdapterStaticDirectory(
             "logging",
             adapter.id,
             path.join(adaptersRoot, "logging", adapter.id),
@@ -679,7 +689,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         "logging",
     );
 
-    const uiDir = path.resolve(
+    const uiDirectory = path.resolve(
         process.cwd(),
         "src",
         "gateways",
@@ -691,9 +701,18 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         label: "Logs",
         scriptUrl: "/static/gateways/logging/admin-section.js",
     });
-    ctx.uiRegistry?.registerStaticDir("logging", uiDir);
+    ctx.uiRegistry?.registerStaticDirectory("logging", uiDirectory);
 
     ctx.routeRegistry.registerPrefix("/api/v1/logging", "logging");
+    ctx.uiRegistry?.registerCapabilityProvider({
+        scriptUrl: "/static/gateways/logging/browser.js",
+        providesCapabilities: [
+            "ui:log",
+            "logging:browser",
+            "logging:recentEntries",
+        ],
+        public: true,
+    });
     ctx.uiRegistry?.registerCapabilityProvider({
         scriptUrl: "/static/gateways/logging/tutorials.js",
         providesCapabilities: ["logging:pageTutorials"],

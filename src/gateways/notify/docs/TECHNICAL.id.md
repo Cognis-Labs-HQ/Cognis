@@ -37,8 +37,6 @@ Adapter pengirim memiliki pengaturan transportasi dan uji. Akun memilih pengirim
 
 Gateway menyalurkan notifikasi melalui adapter pengirim opsional tanpa mewajibkan transport email. Adapter mengekspor `createNotificationSender()` dan mengelola konfigurasi, koneksi, antrean, serta pengiriman uji sendiri. Notifikasi dalam aplikasi tetap tersedia tanpa penyedia email.
 
-### Spesifikasi Teknis
-
 ### Aksi Email
 
 Penyedia email opsional menyediakan `notify:registerEmailPurpose(id, action)`, `notify:sendEmail`, `notify:emailAvailable`, dan `notify:emailDeliveryPolicy`. Pemanggil menyediakan konten sendiri dan mendaftarkan tujuan miliknya hanya saat bootstrap. Pengiriman memerlukan tujuan tersebut, penerima, dan variabel; pengiriman tidak pernah membuat antrean. Alamat tersimpan tetap dapat dibaca tanpa penyedia email.
