@@ -1,5 +1,11 @@
+/**
+ * Reads Share route filters, expiry values and supported password transports.
+ * Public exports: normalizeExpiresAt validates an optional ISO expiry; readResourceFilter reads resource identifiers; readSharePassword resolves supported headers, Basic authentication and query input in precedence order.
+ * @example const password = readSharePassword(request, url); const filter = readResourceFilter(url);
+ */
 import type { IncomingMessage } from "node:http";
 
+/** @param {unknown} value Incoming expiry. @returns {string|undefined|null} Normalized ISO time, empty removal value, omitted value, or null for invalid input. */
 export function normalizeExpiresAt(value: unknown): string | undefined | null {
     if (value === undefined) return undefined;
     if (typeof value !== "string") return null;
@@ -11,6 +17,7 @@ export function normalizeExpiresAt(value: unknown): string | undefined | null {
         : null;
 }
 
+/** @param {URL} url Current request URL. @returns {{resourceType?:string,resourceId?:string}} Nonempty resource filters. */
 export function readResourceFilter(url: URL): {
     resourceType?: string;
     resourceId?: string;
@@ -25,24 +32,25 @@ export function readResourceFilter(url: URL): {
     };
 }
 
+/** @param {IncomingMessage} request Current request. @param {URL} url Parsed request URL. @returns {string|null} First supported nonempty password, or null. */
 export function readSharePassword(
-    req: IncomingMessage,
+    request: IncomingMessage,
     url: URL,
 ): string | null {
     for (const headerName of [
         "x-cognis-share-password",
         "x-cognis-calendar-passphrase",
     ]) {
-        const value = req.headers[headerName];
+        const value = request.headers[headerName];
         const password = String(
             Array.isArray(value) ? value[0] : (value ?? ""),
         );
         if (password) return password;
     }
     const authorization = String(
-        Array.isArray(req.headers.authorization)
-            ? req.headers.authorization[0]
-            : (req.headers.authorization ?? ""),
+        Array.isArray(request.headers.authorization)
+            ? request.headers.authorization[0]
+            : (request.headers.authorization ?? ""),
     );
     if (authorization.startsWith("Basic ")) {
         const decoded = Buffer.from(
