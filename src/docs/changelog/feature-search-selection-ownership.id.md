@@ -14,5 +14,5 @@ Pemilihan pada bilah navigasi meneruskan hasil `false` dari `navigateTo` sebelum
 
 ## Komit
 
-- [e525efe46929da164daf08778861d64bcc351342](https://github.com/Cognis-Labs-HQ/Cognis/commit/e525efe46929da164daf08778861d64bcc351342)
-- [bb1e2f1722ed24d10b2f24f84ad38be33932c788](https://github.com/Cognis-Labs-HQ/Cognis/commit/bb1e2f1722ed24d10b2f24f84ad38be33932c788)
+- [e525efe](https://github.com/Cognis-Labs-HQ/Cognis/commit/e525efe46929da164daf08778861d64bcc351342)
+- [bb1e2f1](https://github.com/Cognis-Labs-HQ/Cognis/commit/bb1e2f1722ed24d10b2f24f84ad38be33932c788)

@@ -1,3 +1,4 @@
+import { createCapabilityRegistry } from "../capabilities.js";
 import { registerFloatingMenus } from "../floating-menu-queue.js";
 import { installPageReadiness } from "../page-readiness.js";
 import { installTutorials } from "../tutorials/index.js";
@@ -18,11 +19,12 @@ function loadUiCtxForTests() {
         console,
         BROWSER_FLOW_CONTRACTS,
         createReuseResources: () => Object.freeze({}),
-        createSubPageRegistry: () => Object.freeze({}),
+        createNestedPageRegistry: () => Object.freeze({}),
     };
     return loadTestModule(
         new URL("../ui-ctx.js", import.meta.url),
         {
+            "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
             "./flow-contracts.js": context,
             "./tutorials/index.js": { installTutorials },
             "./page-readiness.js": { installPageReadiness },
@@ -216,10 +218,10 @@ test("uiCtx exposes the shared broadcast publisher before a page or provider mou
     );
     const first = await import("../ui-ctx.js");
     const publisher = first.uiCtx.capabilities.get("ui:broadcast");
-    const subPages = first.uiCtx.capabilities.get("ui:subPages");
+    const nestedPages = first.uiCtx.capabilities.get("ui:subPages");
     const second = await import("../ui-ctx.js?broadcast-lifecycle");
     assert.equal(second.uiCtx.capabilities.get("ui:broadcast"), publisher);
-    assert.equal(second.uiCtx.capabilities.get("ui:subPages"), subPages);
+    assert.equal(second.uiCtx.capabilities.get("ui:subPages"), nestedPages);
 });
 
 test("uiCtx installs executable floating-menu queue flows before page providers mount", async () => {

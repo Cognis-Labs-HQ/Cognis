@@ -12,5 +12,5 @@ Deleted channels resolve to the current default branch while valid choices and i
 
 ## Commits
 
-- [1218f77880f555ba45174a29d375c3bee5825622](https://github.com/Cognis-Labs-HQ/Cognis/commit/1218f77880f555ba45174a29d375c3bee5825622)
-- [d43df50371d28231e72fcdfa41ba26b6c4b3fedf](https://github.com/Cognis-Labs-HQ/Cognis/commit/d43df50371d28231e72fcdfa41ba26b6c4b3fedf)
+- [1218f77](https://github.com/Cognis-Labs-HQ/Cognis/commit/1218f77880f555ba45174a29d375c3bee5825622)
+- [d43df50](https://github.com/Cognis-Labs-HQ/Cognis/commit/d43df50371d28231e72fcdfa41ba26b6c4b3fedf)
