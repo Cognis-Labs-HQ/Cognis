@@ -1,11 +1,11 @@
 {
     "name": "@cognis/adapter-registration-token",
-    "version": "0.1.41",
+    "version": "0.1.45",
     "private": true,
     "type": "module",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.3",
-        "@cognis/gateways": "<=0.4.3"
+        "@cognis/core": "<=0.6.8",
+        "@cognis/gateways": "<=0.4.8"
     }
 }
