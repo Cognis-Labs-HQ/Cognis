@@ -7,9 +7,9 @@ import { GatewayService } from "@cognis/core";
 import { revokeAccessTokensForSubject } from "../../access-tokens.js";
 import { createLoginFixture } from "./fixture.js";
 
-test("real host-discovered TFA import failure denies Auth without activation or token", async (t) => {
+test("real host-discovered TFA import failure denies Auth without activation or token", async (testContext) => {
     const directory = await mkdtemp(path.join(tmpdir(), "auth-host-failure-"));
-    t.after(() => rm(directory, { recursive: true, force: true }));
+    testContext.after(() => rm(directory, { recursive: true, force: true }));
     await mkdir(path.join(directory, "tfa"));
     await writeFile(
         path.join(directory, "tfa", "manifest.json"),

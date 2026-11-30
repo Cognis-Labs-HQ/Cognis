@@ -14,4 +14,4 @@ Beim Wechsel der gewählten Option wird die Fehlerdarstellung für die gesamte G
 
 ## Commits
 
-- [769cf90d473487329d2bac477f1a3bd6881242c9](https://github.com/Cognis-Labs-HQ/Cognis/commit/769cf90d473487329d2bac477f1a3bd6881242c9)
+- [769cf90](https://github.com/Cognis-Labs-HQ/Cognis/commit/769cf90d473487329d2bac477f1a3bd6881242c9)
