@@ -242,6 +242,7 @@ for (const nested of [false, true]) {
         ]);
         click(fixture, ".composer-reset-btn");
         click(fixture, ".composer-discard-btn");
+        await settle();
         assert.equal(fixture.snapshot().writes, 2);
         fixture.complete(0, 500);
         await settle();
