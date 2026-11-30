@@ -19,7 +19,7 @@ import { showToast } from "./toast.js";
  * @returns {string} Escaped thumbnail markup.
  */
 export function renderImagePreview({
-    src = "",
+    src: src = "",
     alt = "",
     removeId,
     removeLabel,
@@ -64,7 +64,11 @@ export function bindImagePreviews(root, { signal }) {
                     uiCtx.capabilities.get("ui:imagePreview") !== preview);
             try {
                 if (!preview) throw new Error("image_preview_unavailable");
-                await preview.open({ src, alt: image.alt, signal });
+                await preview.open({
+                    src: src,
+                    alt: image.alt,
+                    signal,
+                });
                 if (button.isConnected && !signal?.aborted)
                     button.focus({ preventScroll: true });
             } catch (error) {

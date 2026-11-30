@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { writeTerminalReport } from "../reuse/terminal-output.ts";
 import { describeProgress, withCommandProgress } from "./reuse/progress.ts";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -48,7 +49,7 @@ function parseRequiredUsageFields(usage: string): string[] {
     return Array.from(usage.matchAll(/<([^>]+)>/g)).map((match) => match[1]);
 }
 
-async function resolveCommandArgs(
+async function resolveCommandArgumentsList(
     command: string,
     args: string[],
 ): Promise<string[]> {
@@ -81,10 +82,13 @@ export async function executeRegisteredCommand(
     }
 
     const parsed = parseOutputOptions(args);
-    const resolvedArgs = await resolveCommandArgs(command, parsed.args);
+    const resolvedArgumentsList = await resolveCommandArgumentsList(
+        command,
+        parsed.args,
+    );
 
     return spec.handler({
-        args: resolvedArgs,
+        args: resolvedArgumentsList,
         apiBaseUrl: options.apiBaseUrl,
         getApiToken: options.getApiToken,
         verbose: options.verbose || parsed.verbose,
@@ -111,8 +115,8 @@ async function main(): Promise<void> {
     const packageJson = await import("./package.json", {
         with: { type: "json" },
     });
-    const originalArgs = process.argv.slice(2);
-    const parsed = parseOutputOptions(originalArgs);
+    const originalArgumentsList = process.argv.slice(2);
+    const parsed = parseOutputOptions(originalArgumentsList);
     const argv = parsed.args;
     const apiBaseUrl = process.env.COGNIS_API_URL ?? "http://localhost:3000";
     let apiTokenPromise: Promise<string> | null = null;
@@ -122,7 +126,7 @@ async function main(): Promise<void> {
     };
 
     if (argv[0] === "--version") {
-        console.log(packageJson.default.version);
+        writeTerminalReport("stdout", packageJson.default.version);
         return;
     }
 
@@ -146,8 +150,11 @@ async function main(): Promise<void> {
 
     if (!registry.has(command)) {
         if (printCommandGroupHelp(command)) return;
-        console.error(`Unknown command: ${command}`);
-        console.error("Run `cognisctl --help` to see available commands.");
+        writeTerminalReport("stderr", `Unknown command: ${command}`);
+        writeTerminalReport(
+            "stderr",
+            "Run `cognisctl --help` to see available commands.",
+        );
         process.exit(1);
     }
 
@@ -155,7 +162,9 @@ async function main(): Promise<void> {
     const execute = () =>
         executeRegisteredCommand(
             command,
-            originalArgs.slice(originalArgs.indexOf(command) + 1),
+            originalArgumentsList.slice(
+                originalArgumentsList.indexOf(command) + 1,
+            ),
             {
                 apiBaseUrl,
                 getApiToken,
@@ -186,7 +195,8 @@ const isDirectExecution =
 if (isDirectExecution) {
     main().catch((error) => {
         if (error instanceof ApiRequestError) {
-            console.error(
+            writeTerminalReport(
+                "stderr",
                 renderApiErrorPayload({
                     status: error.status,
                     statusText: error.statusText,
@@ -195,7 +205,10 @@ if (isDirectExecution) {
                 }),
             );
         } else {
-            console.error(error instanceof Error ? error.message : error);
+            writeTerminalReport(
+                "stderr",
+                error instanceof Error ? error.message : error,
+            );
         }
         process.exit(1);
     });

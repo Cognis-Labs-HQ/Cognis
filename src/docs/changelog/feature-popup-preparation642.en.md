@@ -18,4 +18,4 @@ The five-second bound applies only to the stylesheet attempt, not total `openPop
 
 ## Commits
 
-- [159312aacb50c9bbba134b9bcd4ec59ed0920545](https://github.com/Cognis-Labs-HQ/Cognis/commit/159312aacb50c9bbba134b9bcd4ec59ed0920545)
+- [159312a](https://github.com/Cognis-Labs-HQ/Cognis/commit/159312aacb50c9bbba134b9bcd4ec59ed0920545)

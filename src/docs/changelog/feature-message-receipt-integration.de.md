@@ -12,5 +12,5 @@ Wählen Sie **Gesehen von** neben einer gesendeten Nachricht, um Leser und Lesez
 
 ## Commits
 
-- [87188a48af8072d9c3ed6c1bb63af3086245ef27](https://github.com/Cognis-Labs-HQ/Cognis/commit/87188a48af8072d9c3ed6c1bb63af3086245ef27)
-- [14a38834154bac5af948c178c2788e7f5c0eb3dd](https://github.com/Cognis-Labs-HQ/Cognis/commit/14a38834154bac5af948c178c2788e7f5c0eb3dd)
+- [87188a4](https://github.com/Cognis-Labs-HQ/Cognis/commit/87188a48af8072d9c3ed6c1bb63af3086245ef27)
+- [14a3883](https://github.com/Cognis-Labs-HQ/Cognis/commit/14a38834154bac5af948c178c2788e7f5c0eb3dd)
