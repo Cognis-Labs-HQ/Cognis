@@ -16,4 +16,4 @@ Actual executable PTY and public-registration tests cover collisions, output sep
 
 ## Commits
 
-- [b0e67efd30970e4329914952e194f7b4bf0d036c](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0e67efd30970e4329914952e194f7b4bf0d036c)
+- [b0e67ef](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0e67efd30970e4329914952e194f7b4bf0d036c)
