@@ -72,7 +72,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.7.59` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.45` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
 | Library (Study)       | `src/adapters/study/library/`       | `4.1.35` |
