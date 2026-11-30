@@ -21,6 +21,14 @@ import {
     resolveDocumentsArchiveRoot,
 } from "../../routes/docs/index.js";
 
+let archiveRoot: string;
+
+test.before(async () => {
+    archiveRoot = await mkdtemp(join(tmpdir(), "cognis-docs-routes-"));
+});
+
+test.after(() => rm(archiveRoot, { recursive: true, force: true }));
+
 test("docs archive defaults to a writable user path outside containers", () => {
     assert.equal(
         resolveDocumentsArchiveRoot({}, "/home/example"),
@@ -178,7 +186,7 @@ test("docs refresh archived content for the installed version", async () => {
 });
 
 test("docs route handles docs index with markdown slugs", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     const handled = await route(
@@ -243,7 +251,7 @@ test("docs route discovers external module docs and changelogs", async () => {
 });
 
 test("docs route supports slug lookup", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     const handled = await route(
@@ -264,7 +272,7 @@ test("docs route supports slug lookup", async () => {
 });
 
 test("docs route returns group and title metadata", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     await route(
@@ -288,7 +296,7 @@ test("docs route returns group and title metadata", async () => {
 });
 
 test("docs route falls back to English when requested lang is missing", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     const handled = await route(
@@ -309,7 +317,7 @@ test("docs route falls back to English when requested lang is missing", async ()
 });
 
 test("docs route uses secondary language before falling back to English", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     const handled = await route(
@@ -335,7 +343,7 @@ test("docs route uses secondary language before falling back to English", async 
 });
 
 test("docs route indexes every changelog markdown stem and serves generated changelog landing page", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     await route(
@@ -383,7 +391,7 @@ test("docs route indexes every changelog markdown stem and serves generated chan
 });
 
 test("docs route renders changelog feature branch from file slug", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     let body = "";
     const handled = await route(
@@ -414,7 +422,7 @@ test("docs route renders changelog feature branch from file slug", async () => {
 });
 
 test("docs route serves changelog slugs containing registry host dots", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     const handled = await route(
         { method: "GET" } as any,
@@ -433,7 +441,7 @@ test("docs route serves changelog slugs containing registry host dots", async ()
 });
 
 test("docs route returns 404 for unknown slug", async () => {
-    const route = createDocumentsRoutes();
+    const route = createDocumentsRoutes({ archiveRoot });
     let status = 0;
     const handled = await route(
         { method: "GET" } as any,
