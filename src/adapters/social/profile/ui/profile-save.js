@@ -18,12 +18,6 @@ export async function saveProfileFields(
         awaitCloseDecision = async () => {},
     },
 ) {
-    const log = (level, message, error) =>
-        console[level](message, {
-            component: "social-profile",
-            operation: "saveProfile",
-            errorName: error?.name,
-        });
     if (!isCurrent()) return false;
     let receipt;
     try {
@@ -39,7 +33,11 @@ export async function saveProfileFields(
         )
             throw new Error("profile_save_unconfirmed");
     } catch (error) {
-        log("error", "[profile] save was not accepted", { operation: "saveProfile", errorName: error?.name });
+        log("error", "[profile] save was not accepted", {
+            component: "social-profile",
+            operation: "saveProfile",
+            errorName: error?.name,
+        });
         await awaitCloseDecision();
         if (isCurrent())
             showToast(
@@ -64,20 +62,28 @@ export async function saveProfileFields(
     try {
         localStorage.setItem("cognis_display_name", nextProfile.displayName);
     } catch (error) {
-        log(
-            "error",
-            "[profile] saved display name cache refresh failed",
-            { operation: "refreshAfterSave", errorName: error?.name },
-        );
+        log("error", "[profile] saved display name cache refresh failed", {
+            component: "social-profile",
+            operation: "refreshAfterSave",
+            errorName: error?.name,
+        });
     }
     try {
         refreshProfileCards(["hero", "social-links", "posts-new"]);
         bindProfileHeroEvents();
     } catch (error) {
-        log("error", "[profile] saved profile view refresh failed", error);
+        log("error", "[profile] saved profile view refresh failed", {
+            component: "social-profile",
+            operation: "refreshAfterSave",
+            errorName: error?.name,
+        });
     }
     void updateNavbarAvatar().catch((error) =>
-        log("error", "[profile] navbar refresh failed", error),
+        log("error", "[profile] navbar refresh failed", {
+            component: "social-profile",
+            operation: "refreshAfterSave",
+            errorName: error?.name,
+        }),
     );
     return true;
 }
