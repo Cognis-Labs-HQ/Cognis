@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
@@ -12,7 +13,7 @@ test("documentation titles arrive before content, content concurrency is bounded
         activeUiLanguage: () => "ja",
         enabledUiLanguages: () => ["en", "ja"],
     };
-    const { loadDocsBundleMarkdown, loadDocsIndex, readDocsLanguages } =
+    const { loadDocumentsBundleMarkdown, loadDocumentsIndex, readDocumentsLanguages } =
         loadTestModule(new URL("../../docs-client.js", import.meta.url), {
             "./ui-language-state.js": languageState,
             "./presentation.js": {
@@ -23,14 +24,18 @@ test("documentation titles arrive before content, content concurrency is bounded
                     throw new Error("Use the injected public request contract");
                 },
             },
-        });
-    const { collectGlobalDocsSearchGroups } = loadTestModule(
+        },
+    });
+    const {
+        collectGlobalDocumentsSearchGroups: collectGlobalDocumentsSearchGroups,
+    } = loadTestModule(
         new URL("../docs-index.js", import.meta.url),
         {
+            "../capabilities.js": createDiagnosticFixture(),
             "../docs-client.js": {
-                loadDocsBundleMarkdown,
-                loadDocsIndex,
-                readDocsLanguages,
+                loadDocumentsBundleMarkdown,
+                loadDocumentsIndex,
+                readDocumentsLanguages,
                 resolveDocsGroupLabels: async () =>
                     new Map([["platform", "Platform"]]),
             },
@@ -45,10 +50,10 @@ test("documentation titles arrive before content, content concurrency is bounded
                     return {
                         ok: true,
                         json: async () => ({
-                            data: Array.from({ length: 25 }, (_, i) => ({
-                                slug: `guide-${i}`,
+                            data: Array.from({ length: 25 }, (_, index) => ({
+                                slug: `guide-${index}`,
                                 version: "1.0.0",
-                                title: `ガイド ${i}`,
+                                title: `ガイド ${index}`,
                             })),
                         }),
                     };
@@ -69,7 +74,7 @@ test("documentation titles arrive before content, content concurrency is bounded
             },
         },
     );
-    const indexing = collectGlobalDocsSearchGroups({
+    const indexing = collectGlobalDocumentsSearchGroups({
         signal: controller.signal,
         onResults: (groups) => emitted.push(groups),
     });
