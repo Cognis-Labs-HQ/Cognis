@@ -19,7 +19,7 @@ import {
     requireOrganizerOwnedSourceEvent,
     requireWritableSharedSourceEvent,
     resolveCreatedSeries,
-    resolveEventMeta,
+    resolveEventMetadata,
     resolveAvailabilityStatus,
     sendCalendarError,
     sendJson,
@@ -35,7 +35,7 @@ import { handleCalendarEventRoutes } from "./calendar-event-routes.js";
 import { handleCalendarResponseRoute } from "./respond-route.js";
 import { handleCalendarShareRoutes } from "./share-routes.js";
 import type { CalendarShareRegistry } from "./share-registry.js";
-import { requireSharedCalendarPassword } from "./shared-password.js";
+import { requireSharedCalendarAccess } from "./shared-access.js";
 import { rejectInactiveSharedCalendar } from "./shared-calendar-guards.js";
 
 export function createCalendarCoreRoutes({
@@ -177,7 +177,9 @@ export function createCalendarCoreRoutes({
                 return true;
             }
             if (req.method === "GET") {
-                sendJson(res, 200, { data: gateway.listEvents(calendarId) });
+                sendJson(res, 200, {
+                    data: gateway.listEvents(calendarId),
+                });
                 return true;
             }
             const body = (await readJson(req)) as Record<string, unknown>;
@@ -429,8 +431,8 @@ export function createCalendarCoreRoutes({
         }
         if (
             await handleCalendarMutationRoutes({
-                req,
-                res,
+                req: req,
+                res: res,
                 url,
                 ctx,
                 gateway,
@@ -452,8 +454,8 @@ export function createCalendarCoreRoutes({
             const shareClaims = ctx.requireAuth(req, res, "user");
             if (!shareClaims) return true;
             const handledShareRoute = await handleCalendarShareRoutes({
-                req,
-                res,
+                req: req,
+                res: res,
                 url,
                 claims: { sub: shareClaims.sub },
                 gateway,
@@ -484,9 +486,9 @@ export function createCalendarCoreRoutes({
                     : null;
             if (
                 activeSharedCalendar &&
-                !(await requireSharedCalendarPassword({
-                    req,
-                    res,
+                !(await requireSharedCalendarAccess({
+                    req: req,
+                    res: res,
                     shareTokenId: activeSharedCalendar.shareTokenId,
                     accountId: claims.sub,
                     ownerCalendarId: activeSharedCalendar.ownerCalendarId,
@@ -501,7 +503,7 @@ export function createCalendarCoreRoutes({
                     accountId: claims.sub,
                     calendarId,
                     activeShare: activeSharedCalendar,
-                    res,
+                    res: res,
                 })
             ) {
                 return true;
@@ -567,12 +569,13 @@ export function createCalendarCoreRoutes({
                         : null;
                 if (
                     activeSharedCalendar &&
-                    !(await requireSharedCalendarPassword({
-                        req,
-                        res,
+                    !(await requireSharedCalendarAccess({
+                        req: req,
+                        res: res,
                         shareTokenId: activeSharedCalendar.shareTokenId,
                         accountId: claims.sub,
                         ownerCalendarId: activeSharedCalendar.ownerCalendarId,
+                        requiredCapability: "calendar:write",
                         getCapability,
                     }))
                 ) {
@@ -584,7 +587,7 @@ export function createCalendarCoreRoutes({
                         accountId: claims.sub,
                         calendarId,
                         activeShare: activeSharedCalendar,
-                        res,
+                        res: res,
                     })
                 ) {
                     return true;
@@ -676,7 +679,10 @@ export function createCalendarCoreRoutes({
                       });
                 if (replayed) {
                     await gateway.flushStore();
-                    sendJson(res, 201, { data: createdEvent, replayed: true });
+                    sendJson(res, 201, {
+                        data: createdEvent,
+                        replayed: true,
+                    });
                     return true;
                 }
                 const createdSeries = resolveCreatedSeries(
@@ -770,8 +776,8 @@ export function createCalendarCoreRoutes({
 
         if (
             await handleCalendarEventRoutes({
-                req,
-                res,
+                req: req,
+                res: res,
                 url,
                 ctx,
                 gateway,
@@ -801,9 +807,9 @@ export function createCalendarCoreRoutes({
                 );
             if (
                 responseSharedCalendar?.recipientAccountId === claims.sub &&
-                !(await requireSharedCalendarPassword({
-                    req,
-                    res,
+                !(await requireSharedCalendarAccess({
+                    req: req,
+                    res: res,
                     shareTokenId: responseSharedCalendar.shareTokenId,
                     accountId: claims.sub,
                     ownerCalendarId: responseSharedCalendar.ownerCalendarId,
@@ -813,8 +819,8 @@ export function createCalendarCoreRoutes({
                 return true;
             }
             await handleCalendarResponseRoute({
-                req,
-                res,
+                req: req,
+                res: res,
                 url,
                 claims,
                 calendarId: responseCalendarId,

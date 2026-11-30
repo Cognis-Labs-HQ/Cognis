@@ -3,7 +3,7 @@ import test from "node:test";
 import { CapabilityStore, GatewayRegistry, createCtx } from "@cognis/core";
 import { bootstrapSocialAdapter } from "../index.js";
 import { MessagesProfileStore } from "./profile-store.js";
-import type { DbExecutor } from "../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
 
 test("Messages bootstrap publishes the presentation provider with adapter availability", async () => {
     const root = createCtx();
@@ -12,7 +12,7 @@ test("Messages bootstrap publishes the presentation provider with adapter availa
         stages: ["cleanup-dependencies"],
     });
     const capabilities = new CapabilityStore();
-    const database: DbExecutor = {
+    const database: DatabaseExecutor = {
         async ensureTable() {},
         async executeCommand() {
             return { rows: [] };
@@ -39,7 +39,7 @@ test("Messages bootstrap publishes the presentation provider with adapter availa
         gatewayRegistry: new GatewayRegistry(),
         registerRoute() {},
         registerNavbarPlugin() {},
-        registerStaticDir() {},
+        registerStaticDirectory() {},
         isGatewayEnabled: () => true,
         isAdapterEnabled: () => enabled,
         registerCapabilityProvider: (provider) => providers.push(provider),
