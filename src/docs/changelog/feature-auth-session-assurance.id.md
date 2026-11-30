@@ -16,7 +16,9 @@ Core 0.6.4 mencatat kegagalan bootstrap gateway yang ditemukan secara terpisah d
 
 ## Pertahankan katalog saat terjemahan gagal
 
-Jika tampilan modul di Marketplace tidak dapat diterjemahkan, entri menampilkan ID modul dan pesan status dalam bahasa pengguna. Browser mencatat modul yang terdampak dan menampilkan katalog. Penyegaran katalog mencoba memuat terjemahan kembali.
+Terjemahan modul yang hilang dan paket bahasa yang tidak tersedia memiliki pesan kesalahan yang berbeda dalam bahasa pengguna. Entri tetap menampilkan ID dan kontrol modul. Label filter berasal dari modul yang berhasil diterjemahkan. Penyegaran katalog mencoba memuat tampilan kembali.
+
+API 0.13.44 menyediakan kedua metode registrasi direktori statis yang diterbitkan melalui cakupan modul yang sama.
 
 ## Commit
 

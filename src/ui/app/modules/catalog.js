@@ -11,25 +11,27 @@ async function prepareCatalog(modules, i18n, signal) {
         modules.map(async (module) => {
             try {
                 await localizeModulePresentation(module, i18n);
+                delete module.presentationError;
             } catch (error) {
                 signal?.throwIfAborted();
-                const unavailable = i18n.t(
-                    "ui.app.modules.presentation_unavailable",
-                );
-                module.localizedPresentation = {
-                    name: module.id ?? module.uuid,
-                    summary: unavailable,
-                    description: unavailable,
-                };
+                delete module.localizedPresentation;
+                const missingTranslation =
+                    error?.code === "missing_translation";
+                module.presentationError = missingTranslation
+                    ? "missing_translation"
+                    : "presentation_unavailable";
                 void log(
                     "error",
-                    "module_marketplace_presentation_unavailable",
+                    missingTranslation
+                        ? "module_marketplace_translation_missing"
+                        : "module_marketplace_presentation_unavailable",
                     {
                         component: "module-marketplace",
                         operation: "prepareCatalog",
                         moduleId: module.id,
                         moduleUuid: module.uuid,
                         errorName: error?.name,
+                        errorCode: error?.code,
                         translationKey:
                             error?.code === "missing_translation"
                                 ? error.key

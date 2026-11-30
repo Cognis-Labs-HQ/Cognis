@@ -16,7 +16,9 @@ Core 0.6.4 records discovered gateway bootstrap failures separately from executa
 
 ## Keep the catalog available when translations fail
 
-When a module’s Marketplace presentation cannot be translated, its listing shows the module ID and a localized status message. The browser logs the affected module and continues rendering the catalog. Refreshing the catalog retries the translation.
+A missing required module translation and an unavailable language bundle have distinct localized error messages. The affected listing retains its module ID and controls, while filter labels come from successfully localized modules. Refreshing the catalog retries presentation loading.
+
+API 0.13.44 exposes both published module static-directory registration methods through the same module scope.
 
 ## Commits
 

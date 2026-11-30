@@ -84,7 +84,10 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
                         id === "elevenlabs-tts" &&
                         translationFailure === "bundle"
                     )
-                        throw new TypeError("Fixture bundle unavailable");
+                        throw Object.assign(
+                            new Error("Fixture bundle unavailable"),
+                            { code: "translation_bundle_unavailable" },
+                        );
                     const bundle = new Map([
                         [
                             `module.${id.replaceAll("-", ".")}.name`,
@@ -104,9 +107,11 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
                     ]);
                     if (
                         id === "elevenlabs-tts" &&
-                        translationFailure === "name"
+                        ["name", "tag"].includes(translationFailure)
                     )
-                        bundle.delete("module.elevenlabs.tts.name");
+                        bundle.delete(
+                            `module.elevenlabs.tts.${translationFailure}`,
+                        );
                     return {
                         t: (key) => {
                             if (!bundle.has(key)) throw missing(key);
@@ -420,11 +425,8 @@ test("discovery prepares detached copies and isolates a missing translation", as
     release();
     const discovered = await pending;
     assert.equal(discovered[0].localizedPresentation.name, "Japanese");
-    assert.equal(discovered[1].localizedPresentation.name, "elevenlabs-tts");
-    assert.equal(
-        discovered[1].localizedPresentation.summary,
-        state.i18n.t("ui.app.modules.presentation_unavailable"),
-    );
+    assert.equal(discovered[1].id, "elevenlabs-tts");
+    assert.equal(discovered[1].presentationError, "missing_translation");
     assert.equal(state.diagnostics.at(-1)[2].translationKey, incoming.name);
     assert.deepEqual(structuredClone(published), before);
 });
@@ -501,23 +503,38 @@ test("saving source settings still triggers discovery after the visible source l
     assert.deepEqual(state.errors, []);
 });
 
-for (const failTranslations of ["name", "bundle"]) {
+for (const failTranslations of ["name", "tag", "bundle"]) {
     test(`one module's ${failTranslations} failure keeps the catalog visible and refresh can recover it`, async (context) => {
         const state = await fixture(context, { failTranslations });
         assert.match(state.storeMarkup, /<h3>Japanese/);
         assert.match(state.storeMarkup, /<h3>elevenlabs-tts/);
-        assert.match(state.storeMarkup, /Module details are unavailable/);
+        assert.match(
+            state.storeMarkup,
+            failTranslations === "bundle"
+                ? /Module details are unavailable/
+                : /A required module translation is missing/,
+        );
+        assert.match(
+            state.sidebar.outerHTML,
+            /data-store-category="module.study.language.ja.tag"/,
+        );
+        assert.doesNotMatch(
+            state.sidebar.outerHTML,
+            /module.elevenlabs.tts.tag/,
+        );
         assert.deepEqual(state.messages, []);
         assert.deepEqual(state.errors, []);
         assert.equal(
             state.diagnostics[0][1],
-            "module_marketplace_presentation_unavailable",
+            failTranslations === "bundle"
+                ? "module_marketplace_presentation_unavailable"
+                : "module_marketplace_translation_missing",
         );
         assert.equal(state.diagnostics[0][2].moduleId, "elevenlabs-tts");
-        if (failTranslations === "name")
+        if (failTranslations !== "bundle")
             assert.equal(
                 state.diagnostics[0][2].translationKey,
-                "module.elevenlabs.tts.name",
+                `module.elevenlabs.tts.${failTranslations}`,
             );
 
         state.repairTranslations();
@@ -529,18 +546,22 @@ for (const failTranslations of ["name", "bundle"]) {
         assert.equal(state.isRefreshPending(), false);
         assert.match(state.storeMarkup, /<h3>Japanese/);
         assert.match(state.storeMarkup, /<h3>ElevenLabs Speech/);
+        assert.match(
+            state.sidebar.outerHTML,
+            /data-store-category="module.elevenlabs.tts.tag"/,
+        );
     });
 }
 
-test("an unresolved module tag or literal label can still be used as a filter", () => {
+test("an unresolved translation key fails explicitly and literal tags remain usable", () => {
     const i18n = {
         t: (key) => {
             throw missing(key);
         },
     };
-    assert.equal(
-        filters.formatModuleTag("module.example.speech-tools", [], i18n),
-        "Speech Tools",
+    assert.throws(
+        () => filters.formatModuleTag("module.example.speech-tools", [], i18n),
+        { code: "missing_translation", key: "module.example.speech-tools" },
     );
     assert.equal(
         filters.formatModuleTag("speech-tools", [], i18n),

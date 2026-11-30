@@ -466,6 +466,7 @@ test("external module bootstrap ingests navigation, SPA routes, and ctx capabili
                 throw new Error("auth capability unavailable");
             }
             ctx.registerStaticDirectory("", ctx.moduleRoot + "/ui");
+            ctx.registerStaticDir("/media/", ctx.moduleRoot + "/media");
             ctx.registerNavbarPlugin({ scriptUrl: "/static/modules/meetings/navbar.js", providesCapabilities: ["voip:startCall"] });
             ctx.registerSpaRoute({ id: "meetings", pattern: "^/meetings$", base: "/meetings", scriptUrl: "/static/modules/meetings/app.js" });
             ctx.registerAuthTypingMessage({ id: "meetings-ready", textKey: "module.meetings.ready" });
@@ -526,6 +527,17 @@ test("external module bootstrap ingests navigation, SPA routes, and ctx capabili
     );
     try {
         await extensions.refresh();
+        assert.deepEqual(uiRegistry.resolveModulePath("meetings/index.js"), {
+            dir: path.join(moduleRoot, "ui"),
+            relPath: "index.js",
+        });
+        assert.deepEqual(
+            uiRegistry.resolveModulePath("meetings/media/avatar.svg"),
+            {
+                dir: path.join(moduleRoot, "media"),
+                relPath: "avatar.svg",
+            },
+        );
         assert.equal(uiRegistry.listNavbarPlugins().length, 2);
         assert.deepEqual(
             uiRegistry.listCapabilityProviders().map((provider) => ({

@@ -14,7 +14,7 @@ This index records shipped component versions and explains tested dependency cei
 
 | Component  | Path       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.43` |
+| API Server | `src/api/` | `0.13.44` |
 
 ## Configuration
 

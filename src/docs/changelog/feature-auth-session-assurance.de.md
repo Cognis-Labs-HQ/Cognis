@@ -16,7 +16,9 @@ Core 0.6.4 erfasst Bootstrap-Fehler gefundener Gateways getrennt von ausführbar
 
 ## Katalog bei Übersetzungsfehlern anzeigen
 
-Wenn die Darstellung eines Moduls im Marktplatz nicht übersetzt werden kann, zeigt der Eintrag die Modul-ID und eine lokalisierte Statusmeldung. Der Browser protokolliert das betroffene Modul und zeigt den Katalog an. Beim Aktualisieren des Katalogs wird die Übersetzung erneut geladen.
+Für eine fehlende erforderliche Modulübersetzung und ein nicht verfügbares Sprachpaket gibt es unterschiedliche lokalisierte Fehlermeldungen. Der betroffene Eintrag behält seine Modul-ID und Bedienelemente. Filterbezeichnungen stammen aus erfolgreich lokalisierten Modulen. Beim Aktualisieren des Katalogs wird die Darstellung erneut geladen.
+
+API 0.13.44 stellt beide veröffentlichten Methoden zur Registrierung statischer Modulverzeichnisse im selben Modulkontext bereit.
 
 ## Commits
 
