@@ -1,3 +1,4 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { createPageComposer } from "/static/reuse/page-composer/index.js";
 import {
     loadAuthFooterPlugins,
@@ -46,6 +47,8 @@ import {
     loadRegistrationConfig,
 } from "/static/gateways/auth/login-client.js";
 import { buildPasswordCriteria, resetAuthSessionForRegister } from "./form.js";
+
+const log = bindCapability("ui:log");
 const REGISTER_EMAIL_MAX_CHARACTERS = 320;
 const REGISTER_USERNAME_MAX_CHARACTERS = 25;
 const REGISTER_DISPLAY_NAME_MAX_CHARACTERS = 80;
@@ -79,9 +82,9 @@ export async function mount(root, { signal } = {}) {
     }
 
     const params = new URLSearchParams(window.location.search);
-    const tokenParam = params.get("token");
-    const token = String(tokenParam ?? "").trim();
-    const hasTokenParam = tokenParam !== null;
+    const tokenParameter = params.get("token");
+    const token = String(tokenParameter ?? "").trim();
+    const hasTokenParameter = tokenParameter !== null;
     const accountCreationAuthorization = readAccountCreationAuthorization(
         await getPendingAccountCreation().catch(() => null),
     );
@@ -121,13 +124,13 @@ export async function mount(root, { signal } = {}) {
             inviteData = null;
             tokenInvalid = true;
         }
-    } else if (hasTokenParam) {
+    } else if (hasTokenParameter) {
         tokenInvalid = true;
     }
 
     try {
         const registrationConfig = await loadRegistrationConfig();
-        if (!token && !hasTokenParam) {
+        if (!token && !hasTokenParameter) {
             openRegistrationsEnabled = registrationConfig.registrationsEnabled;
         }
         requiredFields = registrationConfig.requiredFields;
@@ -140,7 +143,8 @@ export async function mount(root, { signal } = {}) {
                     i18n: await extendI18n(i18n, descriptor.stringsBaseUrl),
                 });
             } catch (error) {
-                console.error(
+                void log(
+                    "error",
                     JSON.stringify({
                         level: "error",
                         component: "register-page",
@@ -159,13 +163,13 @@ export async function mount(root, { signal } = {}) {
         }
         registrationIntegrationsReady = true;
     } catch {
-        if (!token && !hasTokenParam) openRegistrationsEnabled = false;
+        if (!token && !hasTokenParameter) openRegistrationsEnabled = false;
     }
 
     try {
-        const policyRes = await fetch("/api/v1/auth/password-policy");
-        if (policyRes.ok) {
-            const policyPayload = await policyRes.json();
+        const policyResponse = await fetch("/api/v1/auth/password-policy");
+        if (policyResponse.ok) {
+            const policyPayload = await policyResponse.json();
             passwordPolicy = normalizePasswordPolicy(
                 policyPayload?.data,
                 passwordPolicy,
@@ -176,10 +180,10 @@ export async function mount(root, { signal } = {}) {
     }
 
     try {
-        const langRes = await fetch("/api/v1/system/languages");
-        if (langRes.ok) {
-            const langPayload = await langRes.json();
-            availableLanguages = langPayload.data ?? [];
+        const languageResponse = await fetch("/api/v1/system/languages");
+        if (languageResponse.ok) {
+            const languagePayload = await languageResponse.json();
+            availableLanguages = languagePayload.data ?? [];
         }
     } catch {
         availableLanguages = [];
@@ -308,7 +312,8 @@ export async function mount(root, { signal } = {}) {
                 });
                 if (field) registerFormFields.push(field);
             } catch (error) {
-                console.error(
+                void log(
+                    "error",
                     JSON.stringify({
                         level: "error",
                         component: "register-page",
@@ -434,7 +439,7 @@ export async function mount(root, { signal } = {}) {
     }
 
     async function promptVerificationCodeForRegister(emailAddress) {
-        let inputEl = null;
+        let inputElement = null;
         const action = await openPopup({
             title: i18n.t("ui.app.settings.emails_verify_title"),
             body: () => `
@@ -452,13 +457,16 @@ export async function mount(root, { signal } = {}) {
                 },
             ],
             onOpen: (overlay) => {
-                inputEl = overlay.querySelector("#reg-verify-code-input");
+                inputElement = overlay.querySelector("#reg-verify-code-input");
             },
         });
-        if (action !== "confirm" || !(inputEl instanceof HTMLInputElement)) {
+        if (
+            action !== "confirm" ||
+            !(inputElement instanceof HTMLInputElement)
+        ) {
             return null;
         }
-        return inputEl.value.trim();
+        return inputElement.value.trim();
     }
 
     async function runEmailVerificationAfterRegister(
@@ -675,7 +683,8 @@ export async function mount(root, { signal } = {}) {
                                         i18n.t("ui.app.register.error.generic"),
                                         { variant: "error" },
                                     );
-                                    console.error(
+                                    void log(
+                                        "error",
                                         JSON.stringify({
                                             level: "error",
                                             component: "auth",
@@ -770,7 +779,8 @@ export async function mount(root, { signal } = {}) {
                                         const body = await response
                                             .json()
                                             .catch((error) => {
-                                                console.warn(
+                                                void log(
+                                                    "warn",
                                                     JSON.stringify({
                                                         level: "warn",
                                                         component:
@@ -807,16 +817,18 @@ export async function mount(root, { signal } = {}) {
                                         });
                                         return;
                                     }
-                                    const regPayload = await response
+                                    const registryPayload = await response
                                         .json()
                                         .catch(() => null);
                                     const verifyToken = String(
-                                        regPayload?.data?.verifyToken ?? "",
+                                        registryPayload?.data?.verifyToken ??
+                                            "",
                                     );
                                     authenticatedToken = verifyToken;
                                     accountCreated = true;
                                     const registeredUsername = String(
-                                        regPayload?.data?.username ?? username,
+                                        registryPayload?.data?.username ??
+                                            username,
                                     );
                                     if (email && verifyToken) {
                                         await runEmailVerificationAfterRegister(
@@ -866,7 +878,8 @@ export async function mount(root, { signal } = {}) {
                                     window.location.href = "/login";
                                 }, 1200);
                             } catch (error) {
-                                console.error(
+                                void log(
+                                    "error",
                                     JSON.stringify({
                                         level: "error",
                                         component: "register-page",

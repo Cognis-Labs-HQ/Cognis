@@ -28,7 +28,7 @@ export class CoreAuthGateway {
 
 Bootstrap di `src/gateways/auth/bootstrap.ts` dan `src/gateways/auth/bootstrap/`:
 
-1. Menginstansiasi `DbLocalAccountStore` dari `src/adapters/auth/local/store.ts`.
+1. Menginstansiasi `DatabaseLocalAccountStore` dari `src/adapters/auth/local/store.ts`.
 2. Menginstansiasi `CoreAuthGateway` dengan DB executor dan tipe.
 3. Memuat adapter lokal melalui `setLocalAdapter()`.
 4. Memanggil `discoverAdapters(authAdaptersRoot)` untuk memuat semua adapter lainnya.
@@ -160,7 +160,7 @@ Auth menyediakan `session:isOfflineValid` sebagai otoritas sinkron tanpa jaringa
 
 ### Antrean Terikat Akun
 
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/api/technical).
+Perilaku ini dijelaskan dalam [kontrak bersama](/docs/ui/technical).
 
 ### Percobaan Pendaftaran SSO Terbatas
 
@@ -194,7 +194,7 @@ Perilaku bersama: [TFA](/docs/gateways/tfa/technical).
 
 Format token tersimpan 2 mewajibkan kolom keamanan eksplisit dan menolak format yang tidak didukung serta rekaman cacat atau ambigu. Sesi yang ditolak harus masuk kembali; tidak ada konversi format otomatis. Kredensial normal, terbatas, dan dicabut yang valid mempertahankan kewenangannya setelah mulai ulang. Kegagalan penyimpanan token dilaporkan, bukan diakui sebagai penulisan yang berhasil.
 
-Kapabilitas auth:revokeSetupPendingAccessTokens tidak menerima argumen dan mencabut semua sesi tertunda; pengecualian berdasarkan akun tidak lagi didukung.
+Kapabilitas auth:revokeSetupPendingAccessTokens tidak menerima argumen dan mencabut semua sesi tertunda untuk setiap akun.
 
 ## Keamanan
 
