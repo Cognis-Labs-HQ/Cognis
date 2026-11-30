@@ -14,7 +14,7 @@ const SHOW_DELAY_MS = 250;
 const HIDE_DELAY_MS = 150;
 const PREVIEW_ROLE_LABELS = new Set(["teacher", "admin", "owner"]);
 const profileCache = new Map();
-let previewEl = null;
+let previewElement = null;
 let activeLink = null;
 let showTimer = null;
 let hideTimer = null;
@@ -38,8 +38,8 @@ export function mountProfilePreviews(scope) {
             clearTimeout(showTimer);
             clearTimeout(hideTimer);
             profileCache.clear();
-            previewEl?.remove();
-            previewEl = null;
+            previewElement?.remove();
+            previewElement = null;
             activeLink = null;
             activeScope = null;
             previewContext = null;
@@ -90,27 +90,27 @@ async function loadProfilePreview(handle, context) {
 }
 
 function ensurePreview() {
-    if (previewEl) return previewEl;
-    previewEl = document.createElement("aside");
-    previewEl.className = "profile-mini-preview";
-    previewEl.setAttribute("role", "dialog");
-    previewEl.setAttribute("aria-modal", "false");
-    previewEl.hidden = true;
-    previewEl.addEventListener("mouseenter", () => {
+    if (previewElement) return previewElement;
+    previewElement = document.createElement("aside");
+    previewElement.className = "profile-mini-preview";
+    previewElement.setAttribute("role", "dialog");
+    previewElement.setAttribute("aria-modal", "false");
+    previewElement.hidden = true;
+    previewElement.addEventListener("mouseenter", () => {
         if (hideTimer) clearTimeout(hideTimer);
     });
-    previewEl.addEventListener("mouseleave", () => {
-        if (!previewEl.contains(document.activeElement)) scheduleHide();
+    previewElement.addEventListener("mouseleave", () => {
+        if (!previewElement.contains(document.activeElement)) scheduleHide();
     });
-    previewEl.addEventListener("focusin", () => {
+    previewElement.addEventListener("focusin", () => {
         if (hideTimer) clearTimeout(hideTimer);
     });
-    previewEl.addEventListener("focusout", (event) => {
-        if (!restoringFocus && !previewEl.contains(event.relatedTarget))
+    previewElement.addEventListener("focusout", (event) => {
+        if (!restoringFocus && !previewElement.contains(event.relatedTarget))
             scheduleHide();
     });
-    document.body.appendChild(previewEl);
-    return previewEl;
+    document.body.appendChild(previewElement);
+    return previewElement;
 }
 
 function renderAvatar(profile) {
@@ -123,18 +123,21 @@ function renderAvatar(profile) {
 }
 
 function positionPreview(link, preview) {
-    const rect = link.getBoundingClientRect();
+    const rectangle = link.getBoundingClientRect();
     const width = Math.min(320, window.innerWidth - 24);
     preview.style.width = `${width}px`;
-    const previewRect = preview.getBoundingClientRect();
+    const previewRectangle = preview.getBoundingClientRect();
     const left = Math.max(
         12,
-        Math.min(window.innerWidth - previewRect.width - 12, rect.left),
+        Math.min(
+            window.innerWidth - previewRectangle.width - 12,
+            rectangle.left,
+        ),
     );
-    const belowTop = rect.bottom + 10;
-    const aboveTop = rect.top - previewRect.height - 10;
+    const belowTop = rectangle.bottom + 10;
+    const aboveTop = rectangle.top - previewRectangle.height - 10;
     const top =
-        belowTop + previewRect.height < window.innerHeight
+        belowTop + previewRectangle.height < window.innerHeight
             ? belowTop
             : Math.max(12, aboveTop);
     preview.style.left = `${left}px`;
@@ -249,7 +252,7 @@ function scheduleHide() {
     if (hideTimer) clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
         activeLink = null;
-        if (previewEl) previewEl.hidden = true;
+        if (previewElement) previewElement.hidden = true;
     }, HIDE_DELAY_MS);
 }
 
@@ -262,7 +265,7 @@ export function bindProfilePreviews(i18n = null) {
         "mouseover",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link || link === activeLink || previewEl?.contains(link))
+            if (!link || link === activeLink || previewElement?.contains(link))
                 return;
             if (hideTimer) clearTimeout(hideTimer);
             if (showTimer) clearTimeout(showTimer);
@@ -274,7 +277,7 @@ export function bindProfilePreviews(i18n = null) {
         "focusin",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link || restoringFocus || previewEl?.contains(link)) return;
+            if (!link || restoringFocus || previewElement?.contains(link)) return;
             if (showTimer) clearTimeout(showTimer);
             showTimer = setTimeout(() => showPreview(link), SHOW_DELAY_MS);
         },
@@ -284,11 +287,11 @@ export function bindProfilePreviews(i18n = null) {
         "mouseout",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link || previewEl?.contains(link)) return;
+            if (!link || previewElement?.contains(link)) return;
             const related = event.relatedTarget;
             if (
                 related &&
-                (link.contains(related) || previewEl?.contains(related))
+                (link.contains(related) || previewElement?.contains(related))
             )
                 return;
             scheduleHide();
@@ -301,8 +304,8 @@ export function bindProfilePreviews(i18n = null) {
             const link = event.target.closest?.('a[href^="/profile/"]');
             if (
                 link &&
-                !previewEl?.contains(link) &&
-                !previewEl?.contains(event.relatedTarget)
+                !previewElement?.contains(link) &&
+                !previewElement?.contains(event.relatedTarget)
             )
                 scheduleHide();
         },
@@ -311,17 +314,17 @@ export function bindProfilePreviews(i18n = null) {
     document.addEventListener(
         "keydown",
         (event) => {
-            if (event.key !== "Escape" || !previewEl || previewEl.hidden)
+            if (event.key !== "Escape" || !previewElement || previewElement.hidden)
                 return;
             event.preventDefault();
             opening++;
             openingController?.abort();
             clearTimeout(showTimer);
             clearTimeout(hideTimer);
-            const returnTarget = previewEl.contains(document.activeElement)
+            const returnTarget = previewElement.contains(document.activeElement)
                 ? activeLink
                 : null;
-            previewEl.hidden = true;
+            previewElement.hidden = true;
             restoringFocus = true;
             try {
                 returnTarget?.focus();

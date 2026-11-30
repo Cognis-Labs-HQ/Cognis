@@ -8,4 +8,4 @@ Pengujian Classes dan Flashcards kini menolak operasi bootstrap yang tidak digun
 
 ## Komit
 
-- [ea9fbe3eb4b75e2b4d3e997f61bb9d3c3fafc5f6](https://github.com/Cognis-Labs-HQ/Cognis/commit/ea9fbe3eb4b75e2b4d3e997f61bb9d3c3fafc5f6)
+- [ea9fbe3](https://github.com/Cognis-Labs-HQ/Cognis/commit/ea9fbe3eb4b75e2b4d3e997f61bb9d3c3fafc5f6)
