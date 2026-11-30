@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides } from "../../app/modules/guides.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -236,6 +237,7 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
     const page = await importTestModule(
         new URL("../../app/modules/index.js", import.meta.url),
         {
+            "../../reuse/capabilities.js": createDiagnosticFixture(),
             "./guides.js": { guides },
             "./lifecycle.js": lifecycle,
             "./catalog.js": catalog,
@@ -326,7 +328,9 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
         },
         {
             window,
-            console: { error: (...args) => errors.push(args) },
+            console: {
+                error: (...args) => errors.push(args),
+            },
             AbortController,
             CustomEvent: class extends Event {
                 constructor(name, options) {

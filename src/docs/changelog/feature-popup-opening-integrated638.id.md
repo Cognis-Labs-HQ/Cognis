@@ -12,5 +12,5 @@ Dialog induk aktif dan pembukaan yang lebih baru mempertahankan kepemilikannya. 
 
 ## Komit
 
-- [bc19cea34dc3a2c52b07ac47ed49d2fdfb8b5301](https://github.com/Cognis-Labs-HQ/Cognis/commit/bc19cea34dc3a2c52b07ac47ed49d2fdfb8b5301)
-- [3e9a85d44408718a08618b285cd0e802184d5841](https://github.com/Cognis-Labs-HQ/Cognis/commit/3e9a85d44408718a08618b285cd0e802184d5841)
+- [bc19cea](https://github.com/Cognis-Labs-HQ/Cognis/commit/bc19cea34dc3a2c52b07ac47ed49d2fdfb8b5301)
+- [3e9a85d](https://github.com/Cognis-Labs-HQ/Cognis/commit/3e9a85d44408718a08618b285cd0e802184d5841)

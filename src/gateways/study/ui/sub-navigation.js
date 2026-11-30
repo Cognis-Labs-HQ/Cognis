@@ -30,7 +30,7 @@ async function loadLearningLanguages(signal) {
         : [];
 }
 
-const SUB_NAV_CACHE = {
+const SUBJECT_NAVIGATION_CACHE = {
     learningLanguages: null,
 };
 
@@ -50,7 +50,7 @@ const managementDisabledAttributes = () =>
 
 const navigationScopes = new WeakMap();
 
-export function bindStudySubNavigation(
+function bindStudyNestedNavigation(
     root,
     { signal: externalSignal, i18n } = {},
 ) {
@@ -145,6 +145,7 @@ export function bindStudySubNavigation(
         { signal },
     );
 }
+export { bindStudyNestedNavigation };
 
 /**
  * Clears the in-memory sub-navigation cache. Call this after any operation
@@ -153,13 +154,14 @@ export function bindStudySubNavigation(
  *
  * @returns {void}
  */
-export function clearStudySubNavCache() {
-    SUB_NAV_CACHE.learningLanguages = null;
+function clearStudyNestedNavigationCache() {
+    SUBJECT_NAVIGATION_CACHE.learningLanguages = null;
     uiCtx.capabilities.get("ui:subPages")?.invalidate("study");
     globalThis.window?.dispatchEvent?.(
         new CustomEvent("cognis:study-enrollment-changed"),
     );
 }
+export { clearStudyNestedNavigationCache };
 
 function resolveDefaultChildPageUrl(modules) {
     const firstModulePageUrl = (modules ?? [])
@@ -186,16 +188,16 @@ function resolveRememberedStudyPageUrl(currentPath) {
  * page.
  *
  * Public exports:
- *   loadStudySubNavigationModel — loads the active learning languages,
+ *   loadStudyNestedNavigationModel — loads the active learning languages,
  *   resolves display labels, selects the active language, and fetches child
  *   component links for the active and switchable Study languages.
- *   renderStudySubNavigation — renders the shared Study child-page
+ *   renderStudyNestedNavigation — renders the shared Study child-page
  *   sub-navigation HTML string from the loaded model.
- *   clearStudySubNavCache — clears the in-memory cache; call after the user
+ *   clearStudyNestedNavigationCache — clears the in-memory cache; call after the user
  *   changes their learning-language preferences so the next render is fresh.
  *
  * Usage:
- *   const model = await loadStudySubNavigationModel({
+ *   const model = await loadStudyNestedNavigationModel({
  *     fallbackLanguageCode: 'ja',
  *   });
  *
@@ -210,7 +212,7 @@ function resolveRememberedStudyPageUrl(currentPath) {
  *   languagePageUrlsByCode: Map<string, string>
  * }>} Model data for shared Study child-page sub-navigation rendering.
  */
-export async function loadStudySubNavigationModel({
+async function loadStudyNestedNavigationModel({
     fallbackLanguageCode,
     signal,
 } = {}) {
@@ -379,26 +381,28 @@ export async function loadStudySubNavigationModel({
         languagePageUrlsByCode,
     };
 }
+export { loadStudyNestedNavigationModel };
 
 /** A composer slot shared by Study pages; route selection remains render-time state. */
-export function createStudySubNavigationSlot(model, i18n) {
+function createStudyNestedNavigationSlot(model, i18n) {
     return {
         id: "study-subnav",
         label: i18n.t("ui.reuse.study"),
         render: () =>
-            renderStudySubNavigation({
+            renderStudyNestedNavigation({
                 model,
                 currentPath: window.location.pathname,
                 i18n,
             }),
     };
 }
+export { createStudyNestedNavigationSlot };
 
 /**
  * Renders the shared Study child-page sub-navigation HTML.
  *
  * Usage:
- *   const subNavigationHtml = renderStudySubNavigation({
+ *   const subNavigationHtml = renderStudyNestedNavigation({
  *     model,
  *     currentPath: window.location.pathname,
  *     i18n,
@@ -417,7 +421,7 @@ export function createStudySubNavigationSlot(model, i18n) {
  * }} options - Render context for the shared Study child-page sub-navigation.
  * @returns {string} HTML string for the Study child-page sub-navigation.
  */
-export function renderStudySubNavigation({ model, currentPath, i18n }) {
+function renderStudyNestedNavigation({ model, currentPath, i18n }) {
     const libraryUrl = buildLibraryUrl();
     const hasLibraryModule = (model.modules ?? []).some(
         (component) => String(component?.id ?? "").trim() === "library",
@@ -532,3 +536,4 @@ export function renderStudySubNavigation({ model, currentPath, i18n }) {
         </div>
     `;
 }
+export { renderStudyNestedNavigation };

@@ -12,5 +12,5 @@ Public-renderer and synthetic Administration tests cover variants, escaping, dis
 
 ## Commits
 
-- [7c9a423c6cc9ba0e6ff04206be67d63a1571e086](https://github.com/Cognis-Labs-HQ/Cognis/commit/7c9a423c6cc9ba0e6ff04206be67d63a1571e086)
-- [7c619943cbca088db20c5bd35220afc568cb962c](https://github.com/Cognis-Labs-HQ/Cognis/commit/7c619943cbca088db20c5bd35220afc568cb962c)
+- [7c9a423](https://github.com/Cognis-Labs-HQ/Cognis/commit/7c9a423c6cc9ba0e6ff04206be67d63a1571e086)
+- [7c61994](https://github.com/Cognis-Labs-HQ/Cognis/commit/7c619943cbca088db20c5bd35220afc568cb962c)
