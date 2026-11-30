@@ -95,7 +95,7 @@ export async function mount(root, { signal } = {}) {
             id: "app-icon",
             label: i18n.t("ui.app.dashboard.element.app_icon.label"),
             pinned: true,
-            gridSize: { default: [2, 2], min: [2, 2], max: [4, 4] },
+            gridSize: { default: [3, 2], min: [3, 2], max: [4, 4] },
             render: () => `
       <div class="dashboard-app-icon">
         <img src="/static/assets/icons/cognis-icon-384.png" alt="${i18n.t("ui.shared.brand.name")}" class="dashboard-app-icon-img" />
@@ -106,7 +106,7 @@ export async function mount(root, { signal } = {}) {
         {
             id: "welcome",
             label: i18n.t("ui.app.dashboard.element.welcome.label"),
-            gridSize: { default: [4, 2], min: [2, 2] },
+            gridSize: { default: [4, 2], min: [3, 2] },
             render: () => `
       <h2 class="dashboard-welcome-heading">${i18n.t("ui.layout.greeting")} ${displayName}</h2>
       <p class="dashboard-welcome-account">${account}</p>
