@@ -1,4 +1,7 @@
-import { createFiles, createAudioProvider } from "../reuse/capabilities.js";
+import {
+    createMemoryFiles,
+    createAudioProvider,
+} from "../reuse/capabilities.js";
 import { createEntry, createSchema } from "../reuse/fixtures.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -6,23 +9,10 @@ import { LibraryAudioCache } from "../../audio-cache.js";
 import { readAuthorizedEntryAudio } from "../../service/audio.js";
 import { createLibraryFlow } from "../reuse/flows.js";
 import { LibraryStore } from "../../store.js";
-import type { DbExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 
 test("only global administrators can regenerate, bypassing cache and replacing an explicit recording", async () => {
-    const objects = new Map<string, Uint8Array>();
-    const cache = new LibraryAudioCache(
-        createFiles({
-            get: async (_actor, key) => objects.get(key) ?? null,
-            put: async (_actor, key, data) => {
-                objects.set(key, data);
-                return {
-                    key,
-                    size: data.byteLength,
-                    lastModified: new Date(0),
-                };
-            },
-        }),
-    );
+    const cache = new LibraryAudioCache(createMemoryFiles());
     await cache.store("manual", "audio/mpeg", new Uint8Array([1]));
     await cache.store("generated", "audio/mpeg", new Uint8Array([2]));
     const entry = createEntry({
@@ -151,7 +141,7 @@ function regenerationStore(
             position: 0,
         },
     ];
-    const database: DbExecutor = {
+    const database: DatabaseExecutor = {
         ensureTable: async () => {},
         transaction: async (operation) => operation(database),
         executeCommand: async (command) => {
@@ -199,20 +189,7 @@ for (const concurrent of [false, true])
                 : undefined,
         );
         const before = structuredClone(row);
-        const objects = new Map<string, Uint8Array>();
-        const cache = new LibraryAudioCache(
-            createFiles({
-                get: async (_actor, key) => objects.get(key) ?? null,
-                put: async (_actor, key, data) => {
-                    objects.set(key, data);
-                    return {
-                        key,
-                        size: data.byteLength,
-                        lastModified: new Date(0),
-                    };
-                },
-            }),
-        );
+        const cache = new LibraryAudioCache(createMemoryFiles());
         const schema = createSchema({
             layers: [
                 {

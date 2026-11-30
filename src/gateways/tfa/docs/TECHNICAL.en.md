@@ -10,7 +10,7 @@ The public interfaces and operational rules of Two-Factor Authentication.
 
 Bootstrap in `src/gateways/tfa/bootstrap.ts` performs this sequence:
 
-1. Create `DbTfaStore` and ensure the schema exists.
+1. Create `DatabaseTfaStore` and ensure the schema exists.
 2. Discover adapters in `src/adapters/tfa/`.
 3. Load persisted adapter configs.
 4. Register API routes and adapter admin routes.
@@ -60,6 +60,8 @@ Each adapter directory under `src/adapters/tfa/<adapter-id>/` provides the metho
 Method adapters declare setup/login metadata and configuration schemas. Accounts manage confirmed methods in Settings; provider availability determines which methods can be added or challenged.
 
 ## Behavior
+
+The prompt returns its login attempt ID before challenge delivery completes, so authenticator and recovery-code verification remain available while email is pending. Initial and resend requests have a 15-second deadline. A method cannot start a duplicate request while its delivery is pending. Opening a new prompt aborts the previous request and replaces its resend handler; late responses cannot change the new prompt or the selected method.
 
 ### TFA Gateway
 

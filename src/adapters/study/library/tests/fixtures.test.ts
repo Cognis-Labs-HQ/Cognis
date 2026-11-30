@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { LibraryStore } from "../store.js";
+import { readSchemaJson } from "../store/schema-storage.js";
 import { createEntry, createSchema } from "./reuse/fixtures.js";
 import {
     createAudioProvider,
@@ -143,5 +145,29 @@ test("memory database persists structured commands, rolls back failures and reje
         (await database.executeCommand({ option: "DELETE", table: "entries" }))
             .rowCount,
         1,
+    );
+});
+
+test("schema storage reassembles continuation chunks in numeric position order", async () => {
+    const database = new MemoryDatabase();
+    const store = new LibraryStore(database);
+    await store.ensureSchema();
+    const schema = createSchema({
+        metadata: {
+            labels: {
+                en: "abcdefghijklmn"
+                    .split("")
+                    .map((letter) => letter.repeat(60_000))
+                    .join(""),
+            },
+        },
+    });
+
+    await store.saveSchema(schema);
+
+    assert.ok(
+        (await readSchemaJson(database, schema.id, schema.version)) ===
+            JSON.stringify(schema),
+        "schema JSON should match after reading more than ten continuation chunks",
     );
 });
