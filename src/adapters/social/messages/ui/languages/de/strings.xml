@@ -104,4 +104,7 @@
   <string name="module.social.messages.leave_refresh_failed">Sie haben das Gespräch verlassen, aber die Raumliste konnte nicht aktualisiert werden. Öffnen Sie Nachrichten erneut; wiederholen Sie den Austritt nicht.</string>
   <string name="module.social.messages.leave_succeeded">Sie haben das Gespräch verlassen.</string>
   <string name="module.social.messages.leave_uncertain">Die Austrittsanfrage konnte nicht bestätigt werden. Prüfen Sie vor einem erneuten Versuch Ihre Gespräche; die Anfrage wird nicht automatisch erneut gesendet.</string>
+  <string name="adapter.social.messages.room_key_prompt_title">Raumverschlüsselungsschlüssel</string>
+  <string name="adapter.social.messages.room_key_prompt">Gib den Verschlüsselungsschlüssel des Raums ein.</string>
+  <string name="adapter.social.messages.reactions">Reaktionen</string>
 </resources>

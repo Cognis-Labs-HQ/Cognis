@@ -14,4 +14,4 @@ This is a bounded Messages continuation of #542 and #330; both broader audits re
 
 ## Commits
 
-- [b3b0832d70a5051865a0fb78ca0c78fd6ce902a9](https://github.com/Cognis-Labs-HQ/Cognis/commit/b3b0832d70a5051865a0fb78ca0c78fd6ce902a9)
+- [b3b0832](https://github.com/Cognis-Labs-HQ/Cognis/commit/b3b0832d70a5051865a0fb78ca0c78fd6ce902a9)

@@ -6,7 +6,7 @@ import {
     readBrowserLocales,
 } from "../../reuse/i18n.js";
 
-export function initLanguagePrefs(
+function initializeLanguagePreferences(
     root,
     initialPriority,
     { onDirtyChange, signal } = {},
@@ -87,19 +87,21 @@ export function initLanguagePrefs(
         );
     }
 
-    function applyDrop(lang, targetTable, targetRow, targetIsAfter) {
+    function applyDrop(language, targetTable, targetRow, targetIsAfter) {
         if (
-            !getSupportedLanguageCodes().includes(lang) ||
+            !getSupportedLanguageCodes().includes(language) ||
             !targetTable ||
             (isOffline() &&
                 (targetTable?.id !== "preferred-languages" ||
-                    !languagePriority.includes(lang)))
+                    !languagePriority.includes(language)))
         )
             return;
 
         const previousPriority = JSON.stringify(languagePriority);
         if (targetTable?.id === "preferred-languages") {
-            languagePriority = languagePriority.filter((item) => item !== lang);
+            languagePriority = languagePriority.filter(
+                (item) => item !== language,
+            );
             if (targetRow) {
                 const targetIso = targetRow.getAttribute("data-lang-row");
                 const index = languagePriority.indexOf(targetIso);
@@ -107,18 +109,18 @@ export function initLanguagePrefs(
                     languagePriority.splice(
                         targetIsAfter ? index + 1 : index,
                         0,
-                        lang,
+                        language,
                     );
-                else languagePriority.push(lang);
+                else languagePriority.push(language);
             } else {
-                languagePriority.push(lang);
+                languagePriority.push(language);
             }
         }
 
         if (targetTable?.id === "available-languages") {
-            if (lang !== "en")
+            if (language !== "en")
                 languagePriority = languagePriority.filter(
-                    (item) => item !== lang,
+                    (item) => item !== language,
                 );
         }
 
@@ -192,7 +194,7 @@ export function initLanguagePrefs(
         signal,
     });
     return {
-        init,
+        init: init,
         renderTables,
         syncFromBrowser() {
             if (isOffline()) return;
@@ -212,3 +214,4 @@ export function initLanguagePrefs(
         discard,
     };
 }
+export { initializeLanguagePreferences };

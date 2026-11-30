@@ -1,3 +1,4 @@
+import { calendarSharePermission } from "../reuse/share-permission.js";
 import path from "node:path";
 import {
     registerCanonicalFlow,
@@ -9,10 +10,10 @@ import {
     resolveRouteContext,
     type RouteContext,
 } from "../../../api/reuse/route-context.js";
-import type { DbExecutor } from "../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
 import type { GatewayBootstrapContext } from "../../shared.js";
-import { DbCalendarStore } from "../store.js";
+import { DatabaseCalendarStore } from "../store.js";
 import { normalizeCalendarColor } from "../color.js";
 import {
     CoreCalendarGateway,
@@ -33,7 +34,8 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     const getDispatchNotification = () =>
         ctx.capabilities.get<NotificationDispatcher>("notify:dispatch") ?? null;
     const adaptersRoot = path.join(ctx.adaptersRoot, "calendar");
-    const dbExecutor = ctx.capabilities.get<DbExecutor>("db:executor");
+    const databaseExecutor =
+        ctx.capabilities.get<DatabaseExecutor>("db:executor");
     const getPreferenceStore = () =>
         ctx.capabilities.get<UserPreferenceStore>("preferences:store");
     const systemCtx = ctx.capabilities.get<Ctx>("system:ctx");
@@ -71,9 +73,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     const { resolveAccountDisplayName, resolveShareableUsers } =
         profileResolvers;
 
-    if (dbExecutor) {
+    if (databaseExecutor) {
         try {
-            const store = new DbCalendarStore(dbExecutor);
+            const store = new DatabaseCalendarStore(databaseExecutor);
             await store.ensureSchema();
             await gateway.attachStore(store);
             const deleteAccountActivity = async (accountId: string) => {
@@ -125,7 +127,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         }
     }
     const shareRegistry = new CalendarShareRegistry(
-        dbExecutor ?? null,
+        databaseExecutor ?? null,
         ctx.log,
     );
     await shareRegistry.ensureSchema();
@@ -261,6 +263,13 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             expiresAt: string;
         }) => {
             if (delivery.resourceType !== "calendar") return null;
+            const permission = calendarSharePermission(
+                delivery.grantedCapabilities,
+            );
+            if (!permission) {
+                await removeDeliveredCalendarShare(delivery.shareId);
+                return null;
+            }
             if (delivery.ownerAccountId === delivery.recipientAccountId) {
                 return {
                     navigationUrl: `/calendar?calendarId=${encodeURIComponent(delivery.resourceId)}`,
@@ -294,11 +303,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                 ownerCalendarId: delivery.resourceId,
                 recipientAccountId: delivery.recipientAccountId,
                 recipientCalendarId,
-                permission: delivery.grantedCapabilities.includes(
-                    "calendar:write",
-                )
-                    ? "write"
-                    : "read",
+                permission,
                 expiresAt: delivery.expiresAt,
             });
             scheduleCalendarShareExpiry(delivery.shareId, delivery.expiresAt);
@@ -308,11 +313,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                 operation: "deliver_user_share",
                 calendarId: delivery.resourceId,
                 recipientAccountId: delivery.recipientAccountId,
-                permission: delivery.grantedCapabilities.includes(
-                    "calendar:write",
-                )
-                    ? "write"
-                    : "read",
+                permission,
             });
             return {
                 navigationUrl: `/calendar?calendarId=${encodeURIComponent(recipientCalendarId)}`,
@@ -741,6 +742,13 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                 ) {
                     return null;
                 }
+                const permission = calendarSharePermission(
+                    updatedToken.grantedCapabilities,
+                );
+                if (!permission) {
+                    await removeDeliveredCalendarShare(updatedToken.id);
+                    return { reconciled: true, deliveredCount: 0 };
+                }
                 const recipientIds = new Set(
                     (updatedToken.accessControls?.recipients ?? [])
                         .filter((recipient) => recipient.type === "user")
@@ -766,11 +774,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                         recipientDisplayName:
                             deliveredShare.recipientDisplayName,
                         recipientAvatarKey: deliveredShare.recipientAvatarKey,
-                        permission: updatedToken.grantedCapabilities?.includes(
-                            "calendar:write",
-                        )
-                            ? "write"
-                            : "read",
+                        permission,
                         expiresAt: String(updatedToken.expiresAt ?? ""),
                     });
                 }
