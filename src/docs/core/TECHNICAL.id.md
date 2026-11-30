@@ -6,6 +6,12 @@ Core mendefinisikan eksekusi ctx, siklus hidup komponen, dan kontrak tipe netral
 
 `createCtx()` menyediakan registrasi/pencarian kapabilitas dan flow bertahap. `ctx.flow.exists`, `extend`, dan `run` menangani flow bernama; hasilnya memuat `data` dan `stageResults`. `system:contracts` merupakan registry kontrak runtime berversi milik pemilik domain. `AuthAccountStore`, `AccessRole`, dan `RoleAccessPolicy` adalah tipe ekspor, bukan ID kapabilitas yang otomatis terdaftar.
 
+### Kontrak Tipe Publik
+
+Ekspor Core menyediakan satu tipe `AccessRole` yang baku. Manifest modul mendeklarasikan `requiresCapabilities` opsional selain kapabilitas yang disediakan, dan daftar akun menyertakan `accountId` stabil untuk konsumen yang bekerja dalam lingkup akun. Pemilik komponen mempertahankan nama dan metadata pelokalan dalam deskriptor penyedia UI.
+
+Definisi namespace berkas menerima daftar `allowComponents` hanya-baca. Helper alur menerima kumpulan hasil tahap yang tidak tersedia tanpa mengubah pemilihan hasil atau otorisasi.
+
 ## Konfigurasi
 
 Host memasok penyimpanan dan registry. Manifes modul menyatakan UUID tetap, dependensi, dan titik masuk. Pengaturan koneksi ada pada [DB](/docs/gateways/db/technical); urutan dan pemeriksaan peran ada pada [Kebijakan Akses](/docs/acl-matrix/technical).

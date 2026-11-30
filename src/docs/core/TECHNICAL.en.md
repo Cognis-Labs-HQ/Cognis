@@ -6,6 +6,12 @@ Core defines ctx execution, component lifecycle and provider-neutral type contra
 
 `createCtx()` exposes capability registration/lookup and staged flows. `ctx.flow.exists`, `extend` and `run` operate on named flows; run results contain `data` and `stageResults`. `system:contracts` is the versioned runtime contract registry; domain owners define their contracts there. `AuthAccountStore`, `AccessRole` and `RoleAccessPolicy` are exported types, not automatically registered capability IDs.
 
+### Public Type Contracts
+
+The Core export provides one canonical `AccessRole` type. Module manifests declare optional `requiresCapabilities` alongside the capabilities they provide, and account listings expose the stable `accountId` used by account-scoped consumers. Component owners retain their names and localization metadata in UI provider descriptors.
+
+File namespace definitions accept readonly `allowComponents` lists. Flow helpers accept an undefined stage-results collection without changing result selection or authorization.
+
 ## Configuration
 
 The host supplies stores and registries. Module manifests declare stable UUIDs, dependencies and entrypoints. Database transport configuration belongs to [DB](/docs/gateways/db/technical); role ordering and exact-role checks are defined in [Access Policy](/docs/acl-matrix/technical).

@@ -8,7 +8,7 @@ Dieser Index erfasst ausgelieferte Komponentenversionen und erklärt getestete A
 
 | Komponente | Pfad       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.42` |
+| API Server | `src/api/` | `0.13.43` |
 
 ## Konfiguration
 
@@ -90,7 +90,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 | Komponente   | Pfad        | Version |
 | ------------ | ----------- | ------- |
-| Core Package | `src/core/` | `0.6.7` |
+| Core Package | `src/core/` | `0.6.8` |
 
 ### Werkzeuge
 

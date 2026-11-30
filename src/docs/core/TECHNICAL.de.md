@@ -6,6 +6,12 @@ Core definiert ctx-Ausführung, Komponentenlebenszyklen und anbieterneutrale Typ
 
 `createCtx()` stellt Capabilities und gestufte Flows bereit. `ctx.flow.exists`, `extend` und `run` arbeiten mit benannten Flows; Ergebnisse enthalten `data` und `stageResults`. `system:contracts` ist das versionierte Laufzeitregister; Fachkomponenten definieren dort ihre Verträge. `AuthAccountStore`, `AccessRole` und `RoleAccessPolicy` sind exportierte Typen, keine automatisch registrierten Capability-IDs.
 
+### Öffentliche Typverträge
+
+Der Core-Export stellt einen einheitlichen Typ `AccessRole` bereit. Modulmanifeste deklarieren optionale `requiresCapabilities` neben den bereitgestellten Fähigkeiten. Kontolisten enthalten die stabile `accountId` für kontobezogene Verbraucher. Komponenteninhaber behalten ihre Namen und Lokalisierungsmetadaten in UI-Anbieterbeschreibungen.
+
+Datei-Namespace-Definitionen akzeptieren schreibgeschützte `allowComponents`-Listen. Flow-Helfer akzeptieren eine nicht vorhandene Ergebnissammlung, ohne Ergebnisauswahl oder Autorisierung zu ändern.
+
 ## Konfiguration
 
 Der Host liefert Speicher und Register. Modulmanifeste deklarieren stabile UUIDs, Abhängigkeiten und Einstiegspunkte. Datenbankverbindungen gehören zu [DB](/docs/gateways/db/technical), Rollenordnung und exakte Rollenprüfung zu [Zugriffsregeln](/docs/acl-matrix/technical).

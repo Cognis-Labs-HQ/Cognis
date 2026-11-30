@@ -8,13 +8,13 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 | Komponen     | Jalur       | Versi   |
 | ------------ | ----------- | ------- |
-| Core Package | `src/core/` | `0.6.7` |
+| Core Package | `src/core/` | `0.6.8` |
 
 ### API
 
 | Komponen   | Jalur      | Versi     |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.42` |
+| API Server | `src/api/` | `0.13.43` |
 
 ## Konfigurasi
 

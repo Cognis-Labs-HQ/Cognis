@@ -8,13 +8,13 @@ This index records shipped component versions and explains tested dependency cei
 
 | Component    | Path        | Version |
 | ------------ | ----------- | ------- |
-| Core Package | `src/core/` | `0.6.7` |
+| Core Package | `src/core/` | `0.6.8` |
 
 ### API
 
 | Component  | Path       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.42` |
+| API Server | `src/api/` | `0.13.43` |
 
 ## Configuration
 
