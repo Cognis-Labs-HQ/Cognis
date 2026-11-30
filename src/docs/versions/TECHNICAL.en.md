@@ -64,7 +64,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.25` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.7.54` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.45` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.16` |
 | Library (Study)       | `src/adapters/study/library/`       | `4.1.34` |
