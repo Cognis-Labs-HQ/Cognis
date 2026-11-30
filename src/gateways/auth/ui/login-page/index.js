@@ -1,4 +1,5 @@
 import { createLoginContinuation } from "./continuation.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { createLoginSubmitHandler } from "./submit.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import {
@@ -41,6 +42,8 @@ import {
 import "/static/reuse/flow-registry.js";
 import "/static/adapters/auth/keyring/keyring.js";
 
+const log = bindCapability("ui:log");
+
 const AUTH_SOURCE_PREFERENCE_KEY = "cognis_login_auth_source";
 
 /**
@@ -80,7 +83,7 @@ export async function mount(root, { signal } = {}) {
         signal,
         apply: (data, isCurrent) => handleAuthResult(data, "", isCurrent),
         onError: (error) => {
-            console.error("[auth] login continuation failed", {
+            void log("error", "[auth] login continuation failed", {
                 component: "auth",
                 operation: "resumeLogin",
                 errorName: error?.name,
@@ -190,33 +193,33 @@ export async function mount(root, { signal } = {}) {
                     });
                 };
                 credentialProviders.forEach((method) => {
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    btn.dataset.loginProviderId = method.id;
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.dataset.loginProviderId = method.id;
                     if (method.id === "local" || method.id === "ldap") {
                         const methodLabelKey = `ui.app.login.provider.${method.id}`;
                         const translatedMethodName = i18n.t(methodLabelKey);
-                        btn.textContent =
+                        button.textContent =
                             translatedMethodName &&
                             translatedMethodName !== methodLabelKey
                                 ? translatedMethodName
                                 : method.name;
                     } else {
-                        btn.textContent = method.name;
+                        button.textContent = method.name;
                     }
-                    btn.className = "auth-provider-btn";
-                    btn.setAttribute(
+                    button.className = "auth-provider-btn";
+                    button.setAttribute(
                         "aria-pressed",
                         String(method.id === "local"),
                     );
-                    btn.addEventListener("click", () => {
+                    button.addEventListener("click", () => {
                         selectCredentialProvider(method);
                     });
                     if (method.id === "local") {
-                        btn.classList.add("auth-provider-btn--active");
+                        button.classList.add("auth-provider-btn--active");
                     }
-                    methodButtons.set(method.id, btn);
-                    toggleContainer.appendChild(btn);
+                    methodButtons.set(method.id, button);
+                    toggleContainer.appendChild(button);
                 });
                 const overflowButton = document.createElement("button");
                 overflowButton.type = "button";
@@ -547,15 +550,15 @@ export async function mount(root, { signal } = {}) {
     }
 
     async function requestPasswordResetLink() {
-        const emailEl = document.querySelector("#login-link-email");
-        const email = String(emailEl?.value ?? "")
+        const emailElement = document.querySelector("#login-link-email");
+        const email = String(emailElement?.value ?? "")
             .trim()
             .toLowerCase();
         if (!email) {
             showToast(i18n.t("ui.app.login.login_link.email_required"), {
                 variant: "warning",
             });
-            emailEl?.focus();
+            emailElement?.focus();
             return;
         }
         const response = await fetch("/api/v1/auth/request-login-link", {
@@ -709,10 +712,10 @@ export async function mount(root, { signal } = {}) {
         if (!loginToken) return;
         try {
             passwordResetTokenHandled = true;
-            const checkRes = await fetch(
+            const checkResponse = await fetch(
                 `/api/v1/auth/check-login-link?token=${encodeURIComponent(loginToken)}`,
             );
-            if (!checkRes.ok) {
+            if (!checkResponse.ok) {
                 passwordResetTokenHandled = false;
                 showPasswordResetLinkInvalid();
                 return;
@@ -819,7 +822,7 @@ export async function mount(root, { signal } = {}) {
                             pendingKeyringPassword,
                             isCurrent,
                         ).catch((error) => {
-                            console.error("[auth] login prompt failed", {
+                            void log("error", "[auth] login prompt failed", {
                                 errorName: error?.name,
                             });
                             if (isCurrent())

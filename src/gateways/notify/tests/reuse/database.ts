@@ -1,24 +1,29 @@
-import type { DbExecutor } from "../../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
 import type {
-    StructuredDbCommand,
-    StructuredDbCommandResult,
+    StructuredDatabaseCommand,
+    StructuredDatabaseCommandResult,
 } from "../../../db/reuse/db-command.js";
-import type { StructuredDbTableDef } from "../../../db/reuse/db-table.js";
+import type { StructuredDatabaseTableDefinition } from "../../../db/reuse/db-table.js";
 
 type Row = Record<string, unknown>;
 
-export class NotificationTestDatabase implements DbExecutor {
+export class NotificationTestDatabase implements DatabaseExecutor {
     private readonly tables = new Map<string, Row[]>();
-    private readonly schemas = new Map<string, StructuredDbTableDef>();
+    private readonly schemas = new Map<
+        string,
+        StructuredDatabaseTableDefinition
+    >();
 
-    async ensureTable(schema: StructuredDbTableDef): Promise<void> {
+    async ensureTable(
+        schema: StructuredDatabaseTableDefinition,
+    ): Promise<void> {
         this.schemas.set(schema.name, schema);
         if (!this.tables.has(schema.name)) this.tables.set(schema.name, []);
     }
 
     async executeCommand(
-        command: StructuredDbCommand,
-    ): Promise<StructuredDbCommandResult> {
+        command: StructuredDatabaseCommand,
+    ): Promise<StructuredDatabaseCommandResult> {
         const rows = this.tables.get(command.table);
         if (!rows) throw new Error(`Unknown test table: ${command.table}`);
         if (command.option === "INSERT") {
@@ -91,7 +96,7 @@ export class NotificationTestDatabase implements DbExecutor {
     }
 
     async transaction<T>(
-        callback: (executor: DbExecutor) => Promise<T>,
+        callback: (executor: DatabaseExecutor) => Promise<T>,
     ): Promise<T> {
         const snapshot = structuredClone(this.tables);
         try {

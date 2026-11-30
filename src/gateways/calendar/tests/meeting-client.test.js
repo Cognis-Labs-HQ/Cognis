@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
@@ -5,7 +6,7 @@ import { uiCtx } from "../../../ui/reuse/ui-ctx.js";
 import { createProviderLifecycle } from "../../../ui/reuse/provider-lifecycle.js";
 import { registerScopedUiActions } from "../../../ui/reuse/scoped-actions.js";
 
-test("Calendar delegates meeting creation to the installed provider through ctx", async (t) => {
+test("Calendar delegates meeting creation to the installed provider through ctx", async (testContext) => {
     const calls = [];
     let destination = "/provider-owned-meeting/id";
     const lifecycle = createProviderLifecycle({
@@ -32,10 +33,11 @@ test("Calendar delegates meeting creation to the installed provider through ctx"
             },
         }),
     });
-    t.after(() => lifecycle.reconcile([]));
+    testContext.after(() => lifecycle.reconcile([]));
     const client = loadTestModule(
         new URL("../ui/calendar-api.js", import.meta.url),
         {
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "./offline-client.js": {
                 calendarFetch: () =>
                     assert.fail(
