@@ -3,11 +3,11 @@ import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import test from "node:test";
 import { CapabilityStore, createCtx, hasMinRole } from "@cognis/core";
-import type { DbExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 import type { RouteContext } from "../../../../../api/reuse/route-context.js";
 import type { SocialMessagesProfileStore } from "../../profile-store-contract.js";
 import { createMessagesRoutes } from "../../routes/index.js";
-import { DbMessagesStore } from "../../store.js";
+import { DatabaseMessagesStore } from "../../store.js";
 
 function unexpectedCall(): never {
     throw new Error("Unexpected access-boundary fixture operation");
@@ -16,7 +16,7 @@ function unexpectedCall(): never {
 function fixture(guestAuthorized: boolean, existingMember = false) {
     let messageReads = 0;
     let profileReads = 0;
-    const executor: DbExecutor = {
+    const executor: DatabaseExecutor = {
         ensureTable: unexpectedCall,
         transaction: (callback) => callback(executor),
         async executeCommand(command) {
@@ -119,7 +119,7 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
         isFollowing: unexpectedCall,
     };
     const route = createMessagesRoutes({
-        messagesStore: new DbMessagesStore(executor),
+        messagesStore: new DatabaseMessagesStore(executor),
         profileStore,
         dispatch: null,
         isAdapterEnabled: () => true,
