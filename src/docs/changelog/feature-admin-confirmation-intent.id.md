@@ -12,5 +12,5 @@ Adaptor yang dikunci secara individual tetap dikelola oleh gateway-nya. Tindakan
 
 ## Komit
 
-- [8eb94e34f3747bcab037af29ae0e323650611fbd](https://github.com/Cognis-Labs-HQ/Cognis/commit/8eb94e34f3747bcab037af29ae0e323650611fbd)
-- [d7172168d2beab6bbd86d6e689a65d27fdaafa00](https://github.com/Cognis-Labs-HQ/Cognis/commit/d7172168d2beab6bbd86d6e689a65d27fdaafa00)
+- [8eb94e3](https://github.com/Cognis-Labs-HQ/Cognis/commit/8eb94e34f3747bcab037af29ae0e323650611fbd)
+- [d717216](https://github.com/Cognis-Labs-HQ/Cognis/commit/d7172168d2beab6bbd86d6e689a65d27fdaafa00)

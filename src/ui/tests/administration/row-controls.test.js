@@ -6,7 +6,7 @@ import test from "node:test";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { renderComponentsContent } from "../../app/administration/render-components.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
-import { installI18nEnvironment } from "../../reuse/tests/fixtures/i18n-environment.js";
+import { installI18nEnvironment } from "../../../tooling/reuse/i18n-environment.js";
 import { adapterCompositeKey } from "../../app/administration/adapter-controls.js";
 import { isModuleEnabled } from "../../app/administration/toggle-flows.js";
 import { Control, localizedRows, rowFixture } from "./fixtures/rows.js";
