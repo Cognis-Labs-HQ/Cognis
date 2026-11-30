@@ -14,6 +14,18 @@ Tambahkan kontrak pemilik bertahap, konsumsi percobaan atomik, perlindungan peny
 
 Core 0.6.4 mencatat kegagalan bootstrap gateway yang ditemukan secara terpisah dari registrasi yang dapat dijalankan. Auth membedakan ketidakhadiran opsional dan penonaktifan disengaja dari inisialisasi gagal. Auth 2.2.5 dan TFA 1.3.7 memakai kapabilitas akhir setelah semua pemeriksaan kebijakan yang dapat diperluas, dengan pembersihan token milik operasi dan batas siklus hidup nontransaksional yang dijelaskan.
 
+## Pertahankan katalog saat terjemahan gagal
+
+Terjemahan modul yang hilang dan paket bahasa yang tidak tersedia memiliki pesan kesalahan yang berbeda dalam bahasa pengguna. Entri tetap menampilkan ID dan kontrol modul. Label filter berasal dari modul yang berhasil diterjemahkan. Penyegaran katalog mencoba memuat tampilan kembali.
+
+## Terapkan otorisasi login sebelum mengirim tantangan TFA
+
+Auth 2.2.15 mematuhi penolakan akhir setelah pemeriksaan TFA dan membatalkan upaya login atau token penyiapan yang tertunda. Modul eksternal mendaftarkan aset statis dengan `ctx.registerStaticDirectory`.
+
+## Terapkan kebijakan TFA sebelum membuat tantangan
+
+TFA 1.3.15 memprioritaskan penolakan kebijakan akhir atas tantangan yang tertunda dan hanya membuat upaya login atau token penyiapan setelah semua hook penilaian selesai.
+
 ## Commit
 
 - [16c520f](https://github.com/Cognis-Labs-HQ/Cognis/commit/16c520fe40b0feebf51fe58f0f3ae080dd44a428)
