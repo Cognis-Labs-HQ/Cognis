@@ -7,6 +7,9 @@
  * filterSearchGroupsForType(groups, "user");
  * @module reuse/search-util/matching
  */
+
+import { bindCapability } from "../capabilities.js";
+
 import { uiCtx } from "../ui-ctx.js";
 import { search } from "./capability.js";
 import { REGISTERED_SEARCH_CATEGORY_HOOKS } from "./state.js";
@@ -14,6 +17,8 @@ import {
     filterVisibleSearchGroups as filterVisibleGroups,
     isSearchResultVisibleToUser as isVisibleResult,
 } from "./visibility.js";
+
+const log = bindCapability("ui:log");
 export { search } from "./capability.js";
 /**
  * Converts a singular category token into a basic plural form for placeholder
@@ -63,7 +68,7 @@ export function normalizeSearchOptions(options = {}) {
         onThisPage: Boolean(options.onThisPage),
     };
 }
-function escapeRegex(value) {
+function escapeRegularExpression(value) {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 export function createSearchMatchResolver(query, options = {}) {
@@ -94,7 +99,7 @@ export function createSearchMatchResolver(query, options = {}) {
         ? query
         : query.toLowerCase();
     const expression = normalizedOptions.wholeWord
-        ? new RegExp(`\\b${escapeRegex(resolvedQuery)}\\b`)
+        ? new RegExp(`\\b${escapeRegularExpression(resolvedQuery)}\\b`)
         : null;
 
     return (value) => {
@@ -214,8 +219,8 @@ export function normalizeSearchGroup(group) {
 }
 
 function isVisibleSearchElement(element) {
-    const rect = element.getBoundingClientRect?.();
-    return Boolean(rect && rect.width > 0 && rect.height > 0);
+    const rectangle = element.getBoundingClientRect?.();
+    return Boolean(rectangle && rectangle.width > 0 && rectangle.height > 0);
 }
 
 function resolveVisibleContentCategory(element) {
@@ -382,7 +387,7 @@ export async function collectGlobalSettingsSearchGroups({ signal } = {}) {
     return [{ category: "Settings", items }];
 }
 
-export { collectGlobalDocsSearchGroups } from "./docs-index.js";
+export { collectGlobalDocumentsSearchGroups } from "./docs-index.js";
 
 export function collectVisibleNavigationSearchGroups() {
     const items = [];
@@ -575,7 +580,7 @@ async function resolveSearchProviderContribution(
         }
     } catch (error) {
         if (options.signal?.aborted) return;
-        console.warn("[search-bar]:category-provider-failed", {
+        void log("warn", "[search-bar]:category-provider-failed", {
             categoryId,
             error,
         });
@@ -606,7 +611,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
             }
             return groups;
         } catch (error) {
-            console.warn("[search-bar]:search-flow-failed", { error });
+            void log("warn", "[search-bar]:search-flow-failed", { error });
         }
     }
 
@@ -736,7 +741,7 @@ export async function filterLocalGroupsIncrementally(
             );
         } catch (error) {
             if (options.signal?.aborted) return;
-            console.warn("[search-bar]:category-provider-failed", {
+            void log("warn", "[search-bar]:category-provider-failed", {
                 categoryId: avenue.categoryId,
                 error,
             });
@@ -757,19 +762,19 @@ export function buildSearchUrl(
             : "";
     const resolvedTypeFilter = normalizeResultType(rawTypeFilter);
     const connector = endpoint.includes("?") ? "&" : "?";
-    const typeFilterParam = resolvedTypeFilter
+    const typeFilterParameter = resolvedTypeFilter
         ? `&type=${encodeURIComponent(resolvedTypeFilter)}`
         : "";
     const options = normalizeSearchOptions(searchOptions);
-    const optionParams = [
+    const optionParameters = [
         options.wholeWord ? "wholeWord=1" : "",
         options.regex ? "regex=1" : "",
         options.caseSensitive ? "caseSensitive=1" : "",
     ]
         .filter(Boolean)
         .join("&");
-    const optionSuffix = optionParams ? `&${optionParams}` : "";
-    return `${endpoint}${connector}q=${encodeURIComponent(query)}${typeFilterParam}${optionSuffix}`;
+    const optionSuffix = optionParameters ? `&${optionParameters}` : "";
+    return `${endpoint}${connector}q=${encodeURIComponent(query)}${typeFilterParameter}${optionSuffix}`;
 }
 
 function normalizeSearchUrlKey(url) {

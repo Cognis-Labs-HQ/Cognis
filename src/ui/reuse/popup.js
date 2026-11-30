@@ -1,3 +1,4 @@
+import { bindCapability } from "./capabilities.js";
 import { watchComposerPresentation } from "./page-composer/presentation.js";
 /**
  * Reusable popup / modal dialog.
@@ -121,6 +122,8 @@ import { createI18n } from "./i18n.js";
 import { lockPageScroll } from "./page-scroll-lock.js";
 import { createFormDirtyTracker } from "./unsaved-changes.js";
 
+const log = bindCapability("ui:log");
+
 /** @typedef {ReturnType<typeof createPopupContentApi> & {updateBody: (body: string | (() => string)) => HTMLElement | null, setPage: (id: string) => boolean, pageId?: string, markDirty: () => void, requestClose?: () => void}} PopupApi */
 
 let stylesheetReady = null;
@@ -147,7 +150,8 @@ async function getPopupStylesheetCache() {
     try {
         return await globalThis.caches.open(POPUP_STYLESHEET_CACHE);
     } catch (error) {
-        console.error(
+        void log(
+            "error",
             `[popup] Failed to open stylesheet cache "${POPUP_STYLESHEET_CACHE}":`,
             error,
         );
@@ -174,7 +178,8 @@ async function refreshPopupStylesheet() {
             installedStylesheet.textContent = await response.text();
         }
     } catch (error) {
-        console.error(
+        void log(
+            "error",
             `[popup] Failed to refresh stylesheet cache for "${POPUP_STYLESHEET_URL}":`,
             error,
         );
@@ -388,7 +393,7 @@ export async function openPopup({
     onAction,
     closeProtection = false,
     signal,
-    timeoutMs = 0,
+    timeoutMs: timeoutMs = 0,
     timeoutActionId = null,
     closeButtonVariant = "cancel",
     mandatory = false,
@@ -564,8 +569,8 @@ export async function openPopup({
 
         const closeButtonClass =
             closeButtonVariant === "neutral"
-                ? "popup-close-btn btn-close btn-neutral"
-                : "popup-close-btn btn-close btn-cancel";
+                ? "popup-close-button btn-close btn-neutral"
+                : "popup-close-button btn-close btn-cancel";
 
         const actionButtons = renderPopupActions(effectiveActions);
 
@@ -614,11 +619,11 @@ export async function openPopup({
             const nextPage = popupPages.find((page) => page.id === pageId);
             if (!nextPage) return false;
             currentPage = nextPage;
-            const headingEl = overlay.querySelector(".popup-heading");
-            const bodyEl = overlay.querySelector(".popup-body");
-            let footerEl = overlay.querySelector(".popup-footer");
-            if (headingEl) {
-                headingEl.innerHTML = renderPopupHeading(
+            const headingElement = overlay.querySelector(".popup-heading");
+            const bodyElement = overlay.querySelector(".popup-body");
+            let footerElement = overlay.querySelector(".popup-footer");
+            if (headingElement) {
+                headingElement.innerHTML = renderPopupHeading(
                     currentPage.title ?? title,
                     currentPage.titleDetail ?? titleDetail,
                     currentPage.titleAction ?? titleAction,
@@ -626,12 +631,12 @@ export async function openPopup({
                     currentPage.titleItems ?? titleItems,
                     currentPage.titleDetailItems ?? titleDetailItems,
                 );
-                bindActionButtons(headingEl);
+                bindActionButtons(headingElement);
                 fitPopupTitleRow();
             }
-            if (bodyEl) {
-                bodyEl.innerHTML = resolvePageValue(currentPage.body, body);
-                bindActionButtons(bodyEl);
+            if (bodyElement) {
+                bodyElement.innerHTML = resolvePageValue(currentPage.body, body);
+                bindActionButtons(bodyElement);
             }
             if (closeProtection) {
                 closeProtectionTracker?.destroy();
@@ -641,14 +646,14 @@ export async function openPopup({
             }
             const pageActions = currentPage.actions ?? actions ?? [];
             if (pageActions.length) {
-                if (!footerEl) {
-                    footerEl = document.createElement("div");
-                    footerEl.className = "popup-footer";
-                    overlay.querySelector(".popup-dialog").append(footerEl);
+                if (!footerElement) {
+                    footerElement = document.createElement("div");
+                    footerElement.className = "popup-footer";
+                    overlay.querySelector(".popup-dialog").append(footerElement);
                 }
-                footerEl.innerHTML = renderPopupActions(pageActions);
-                bindActionButtons(footerEl);
-            } else footerEl?.remove();
+                footerElement.innerHTML = renderPopupActions(pageActions);
+                bindActionButtons(footerElement);
+            } else footerElement?.remove();
             onOpen?.(overlay, () => dismiss(null), {
                 setPage: renderPopupPage,
                 pageId: currentPage.id,
@@ -674,9 +679,9 @@ export async function openPopup({
 
         function bindActionButtons(root) {
             bindPopupActionIcons(root);
-            root.querySelectorAll("[data-popup-action]").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    const actionId = btn.dataset.popupAction;
+            root.querySelectorAll("[data-popup-action]").forEach((button) => {
+                button.addEventListener("click", async () => {
+                    const actionId = button.dataset.popupAction;
                     const resolvedActionId =
                         actionId === "close" ? null : actionId;
                     const closing =
@@ -685,9 +690,9 @@ export async function openPopup({
                     if (
                         dismissed ||
                         !focusLifecycle?.isTopmost() ||
-                        !overlay.contains(btn) ||
-                        !isPopupControlAvailable(btn, { visible: false }) ||
-                        btn.closest('[aria-disabled="true"]') ||
+                        !overlay.contains(button) ||
+                        !isPopupControlAvailable(button, { visible: false }) ||
+                        button.closest('[aria-disabled="true"]') ||
                         pendingActions.has(actionId) ||
                         (pendingActions.size && !closing)
                     )
@@ -790,8 +795,9 @@ export async function openPopup({
                 return;
             if (event.key === "Escape") {
                 if (mandatory) return;
-                dismiss(null).catch((error) =>
-                    console.error("[popup] dismiss failed:", error),
+                dismiss(null).catch(
+                    (error) =>
+                        void log("error", "[popup] dismiss failed:", error),
                 );
                 return;
             }
@@ -850,8 +856,13 @@ export async function openPopup({
         }
         if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
             timeoutHandle = setTimeout(() => {
-                dismiss(timeoutActionId).catch((error) =>
-                    console.error("[popup] timeout dismiss failed:", error),
+                dismiss(timeoutActionId).catch(
+                    (error) =>
+                        void log(
+                            "error",
+                            "[popup] timeout dismiss failed:",
+                            error,
+                        ),
                 );
             }, timeoutMs);
 

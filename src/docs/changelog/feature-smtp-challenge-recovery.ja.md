@@ -22,8 +22,8 @@ SMTP TFAは公開契約レジストリから `notify:deliverEmail` バージョ�
 
 ## コミット
 
-- [38c133dcaab2bf4a6ec83af69eddc619f66f1c6e](https://github.com/Cognis-Labs-HQ/Cognis/commit/38c133dcaab2bf4a6ec83af69eddc619f66f1c6e)
-- [f08147c498b49ec2be082a94bf72dc240bc3cb62](https://github.com/Cognis-Labs-HQ/Cognis/commit/f08147c498b49ec2be082a94bf72dc240bc3cb62)
-- [a7ace92b92a455dfb5b060920749a591997d0a43](https://github.com/Cognis-Labs-HQ/Cognis/commit/a7ace92b92a455dfb5b060920749a591997d0a43)
-- [3f537c9889526f904cbb482b8356d9364aa5c2bc](https://github.com/Cognis-Labs-HQ/Cognis/commit/3f537c9889526f904cbb482b8356d9364aa5c2bc)
-- [05f58cb334da6bbfb92eac49215af7c9b540e319](https://github.com/Cognis-Labs-HQ/Cognis/commit/05f58cb334da6bbfb92eac49215af7c9b540e319)
+- [38c133d](https://github.com/Cognis-Labs-HQ/Cognis/commit/38c133dcaab2bf4a6ec83af69eddc619f66f1c6e)
+- [f08147c](https://github.com/Cognis-Labs-HQ/Cognis/commit/f08147c498b49ec2be082a94bf72dc240bc3cb62)
+- [a7ace92](https://github.com/Cognis-Labs-HQ/Cognis/commit/a7ace92b92a455dfb5b060920749a591997d0a43)
+- [3f537c9](https://github.com/Cognis-Labs-HQ/Cognis/commit/3f537c9889526f904cbb482b8356d9364aa5c2bc)
+- [05f58cb](https://github.com/Cognis-Labs-HQ/Cognis/commit/05f58cb334da6bbfb92eac49215af7c9b540e319)

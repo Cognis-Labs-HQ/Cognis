@@ -79,6 +79,7 @@ Use the shared `ui:floatingMenus` queue and its staged flows for floating action
 - Check cold/direct navigation, repeated SPA mounts, disabled/uninstalled providers, admin/user permissions, pending/approved requests, transactional failures and dictionary/card duplication.
 - Keep versions, manifests, lockfiles, dependency ceilings and all four localized documents/changelogs synchronized. Document capabilities, constraints and lifecycle behavior accurately. Regenerate and verify provider package hashes after the final edits.
 - Avoid raw provider payloads in UI, unsafe error metadata and silent catches. Use appropriate user-facing errors and structured safe logs.
+- Route browser, worker and server diagnostics through the logging gateway. The gateway alone chooses browser-console and server outputs; only its own initialization may use a direct console fallback. Prefer structured event identifiers and safe metadata, and test the gateway boundary, output policy and lifecycle cleanup.
 
 ### Evidence and full review archive
 
@@ -383,6 +384,8 @@ Changelog entry structure is mandatory:
 - body content under each `##` — full details shown on the changelogs page only
 - `## Commits` — the final section containing a Markdown list of full GitHub commit links; localize this heading in each language file
 
+Commit link labels use short references (for example, the first seven characters), never a full commit SHA; preserve the immutable full SHA in the destination URL.
+
 Commit-list items must be contiguous: never place blank lines between commit links in a changelog's final commit section.
 
 The final commit section is bookkeeping metadata, not a release-summary change point. Do not omit the feature-branch line or commit section merely because the title, change headings, and bodies are already present. Use `N/A` as the branch and leave the commit list empty only for changelogs that do not belong to a feature branch.
@@ -402,7 +405,7 @@ Gateways, adapters, and modules are responsible for their own resources. This in
 - **Styles**: adapter-specific CSS lives inside the adapter, not under `src/ui/styles/`.
 - **Strings (i18n)**: each component can carry its own `languages/<lang>/strings.xml`; the i18n loader merges these at startup. Core-level `src/ui/languages/` files must contain only keys that are genuinely cross-component.
 - **User preferences**: adapters and gateways can contribute preference fields to the settings UI; the settings page is assembled from contributions rather than hardcoded sections.
-- **Docs**: each component places its documentation under a `docs/` subdirectory. The docs route auto-discovers all `docs/` directories across the codebase and serves them dynamically. Do not hardcode doc paths in the docs route. Follow the enforced document contract in `src/docs/standard/technical.en.md` and `src/tooling/reuse/documentation/structure.json`.
+- **Docs**: each component places its documentation under a `docs/` subdirectory. The docs route auto-discovers all `docs/` directories across the codebase and serves them dynamically. Do not hardcode doc paths in the docs route. Follow the enforced document contract in `src/docs/standard/TECHNICAL.en.md` and `src/tooling/reuse/documentation/structure.json`.
 - Implementation contracts, technical details, and usage examples belong in component docs, not source-file overview comments. Keep source comments limited to non-obvious constraints.
 
 ### Component documentation contract
@@ -419,9 +422,9 @@ Every component declares exactly `documentation.readme`, `documentation.usage` a
 - USAGE provides concrete CLI or procedural examples, prerequisites, expected results and troubleshooting. Do not invent commands or substitute generic assurances for procedures.
 - TECHNICAL documents public interfaces and endpoints, configuration, behavior, security and reference material. Keep related facts together and link to their owner instead of repeating shared paragraphs.
 
-The exact localized H2 names and order are defined in `src/tooling/reuse/documentation/structure.json`; extra, missing, duplicate, reordered or empty sections fail validation. Begin with one H1 of at most 30 characters and an informative introductory paragraph. Code fences must balance and headings must not skip levels. Unsupported interfaces or settings require an explicit explanation of the actual boundary, not an empty section or template placeholder.
+The exact localized H2 names and order are defined in `src/tooling/reuse/documentation/structure.json` and published as a complete role/language matrix in `src/docs/standard/TECHNICAL.<locale>.md`. Tests compare every published matrix with the schema so changes cannot silently leave the standard behind. Extra, missing, duplicate, reordered or empty sections and subsections fail validation. Begin with one nonempty H1 of at most 30 characters and an informative prose introduction. Use unindented ATX headings separated from content by blank lines; HTML and Setext headings are rejected. Comments cannot supply required content. Both backtick and tilde fences must balance, and headings must not skip levels. Info documents cannot contain implementation code under either fence syntax. Unsupported interfaces or settings require an explicit explanation of the actual boundary, not an empty section or template placeholder.
 
-Core documentation is discovered by directory. Each directory in `src/docs/` supplies `index.<locale>.md` for Info, `usage.<locale>.md` and `technical.<locale>.md` in all four languages. Put an API topic in `src/docs/api/index.en.md`, never `src/docs/api.en.md`. Changelogs use their separate branch convention. Components continue to declare their own README/USAGE/TECHNICAL paths rather than depending on core discovery.
+Core documentation is discovered by directory. Document basenames are case-sensitive: INFO, README, USAGE and TECHNICAL must be uppercase; lowercase and mixed-case variants fail validation. Each directory in `src/docs/` supplies `INFO.<locale>.md` for Info, `USAGE.<locale>.md` and `TECHNICAL.<locale>.md` in all four languages. Put an API topic in `src/docs/api/INFO.en.md`, never `src/docs/api.en.md`. Changelogs use their separate branch convention. Components continue to declare their own README/USAGE/TECHNICAL paths rather than depending on core discovery.
 
 The Docs reader opens Info on a new topic and offers Info, Usage and Technical controls. One component version snapshots all three views atomically; view changes preserve that version. Tests enforce complete bundles, manifest pointers, localization, structural rules and core entry paths. Run `npm run check:docs`; PR CI additionally compares newly added changelogs to the head branch.
 
@@ -554,23 +557,21 @@ Tests outside `src/core` must assume any gateway, adapter, or module outside the
 
 Prefer fully qualified database table names instead of aliases. When an alias is necessary, it must preserve the complete, descriptive table name; never shorten table names to initials, abbreviations, or single-letter aliases such as `a`, `i`, or `c`.
 
-Variable and binding names must be descriptive. Single-letter names are only acceptable in the roles listed below; all other one- or two-letter identifiers are forbidden in `const`, `let`, and `var` declarations and in `for-of` / `for-in` bindings:
+Variable names, import bindings, function/class and runtime enum/namespace bindings, signature parameter labels and private members must describe their role. Reject opaque shorthand such as `ft`, `gs`, `tgtRow`, `orig` and numbered placeholders. Conventional developer vocabulary such as `args`, `db`, LDAP `dn`, HTTP `req`/`res`, `env`, `opts` and `params` is meaningful as a standalone binding, parameter or private member and must not be mechanically expanded there. Composite identifiers must expand non-unit abbreviations. Measurement-unit tokens such as `ms`, `sec`, `px`, `rad` and `deg` stay abbreviated inside composites, for example `INVITE_EXPIRY_MS`, `timeoutSec`, `widthPx` and `angleDeg`; never mechanically expand those units. The `measurementUnits` glossary map records these exceptions. Other examples: `db` and `this.db`, but `databaseType`, `DatabaseExecutor` and `createDatabaseExecutor`; `args`, but `requestArguments`; `dn`, but `baseDistinguishedName`. Apply this to existing upstream code as well as new changes. Owned composite type identities and method names follow the same rule. Canonical dependency/platform names retain their external contracts. The shared glossary `src/tooling/reuse/ambiguous-name-words.json` defines the standalone vocabulary, measurement-unit exceptions, rejected composite abbreviations and canonical platform members.
 
-**Acceptable single-letter names:**
+Other short binding exceptions are:
 
-- `x`, `y` — 2-D spatial coordinates.
-- `w`, `h` — layout width / height (in grid units or pixels).
-- `_` — explicitly ignored binding.
-- `i`, `j`, `k` — numeric for-loop counters (e.g. `for (let i = 0; ...)`).
-- `r`, `c` — row / column counters in nested grid-cell loops.
+- `_` — an unused, unexported binding. Consuming its value or storing it as a parameter property is forbidden.
+- `id` — a unique identifier.
+- `i`, `j`, `k` — numeric `for` counters with a matching increment, decrement or arithmetic update. Collection bindings and unrelated updates do not qualify.
 
-**Acceptable two-letter names:**
+Use descriptive coordinate and dimension locals such as `horizontalCoordinate`, `verticalCoordinate`, `width`, `height`, `rowIndex` and `columnIndex`. A broad `x`/`y`/`w`/`h` exception must not hide harnesses, headings, list entries or other non-spatial values. Replace numbered placeholders such as `event2` with their actual role, such as `moveEvent` or `releaseEvent`.
 
-- `id` — a unique identifier; universally understood and unambiguous in any context.
+Established contract vocabulary (`ctx`, `log`, `i18n`), protocol terms and product names retain their meaning. Do not expand MariaDB or IndexedDB into a different product name. Match complete identifier words rather than substrings.
 
-Everything else must use a full descriptive name: `element` not `el`, `gridSize` not `gs`, `floatingToolbar` not `ft`, `resizeObserver` not `ro`, `gateway` not `gw`, `timestamp` not `ts`, `listItem` not `li`, `initVector` not `iv`, `timezone` not `tz`, `recipient` not `to`, etc.
+The syntax-tree detector in `src/tooling/reuse/ambiguous-names.js` checks bindings independently of line breaks, exports, declaration order and type annotations. `src/ui/tests/ambiguous-names.test.js` scans all JavaScript and TypeScript under `src`, including gateways, tooling, tests and fixtures, without baselines or file-specific exceptions. Parse failures fail validation. Regression cases cover rejected shorthand, direct conventional names, expanded composites, owned type/method declarations, canonical platform APIs, counter roles, ignored bindings and naming-only import/export aliases.
 
-A test in `src/ui/tests/ambiguous-names.test.js` enforces this rule automatically for all source files in the scanned directories.
+When renaming an owned API, update its declaration, exports, imports and every caller to one canonical name. Never expand an implementation name only to export it under the compressed name, or import the compressed name under the expanded name. Naming-only aliases fail validation. Retain canonical third-party API names rather than creating mechanical expansion aliases. Preserve public property/payload keys; destructuring may separate a stable data key from a descriptive local. Public data keys, literal text, generic type parameters and type-only import identities are not local variable bindings.
 
 ### Module cohesion
 

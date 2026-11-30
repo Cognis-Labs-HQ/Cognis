@@ -14,5 +14,5 @@ Messages 2.8.3 / Profile 4.0.0.
 
 ## コミット
 
-- [632c886ebe8f011651f70a09fc4f27a7631012f8](https://github.com/Cognis-Labs-HQ/Cognis/commit/632c886ebe8f011651f70a09fc4f27a7631012f8)
-- [49bd7a066acf64b03dc12aa93fe2af432a6fde3e](https://github.com/Cognis-Labs-HQ/Cognis/commit/49bd7a066acf64b03dc12aa93fe2af432a6fde3e)
+- [632c886](https://github.com/Cognis-Labs-HQ/Cognis/commit/632c886ebe8f011651f70a09fc4f27a7631012f8)
+- [49bd7a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/49bd7a066acf64b03dc12aa93fe2af432a6fde3e)

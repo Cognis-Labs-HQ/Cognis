@@ -10,6 +10,7 @@ import { createBackgroundRefresh } from "./reuse/background-refresh.js";
  * the authenticated user's encrypted keyring and cached for the page lifetime.
  */
 
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { guides } from "./guides.js";
 
 import { messagesFetch as apiFetch } from "./offline-client.js";
@@ -68,6 +69,8 @@ import {
     resolveThreadRoomKey,
 } from "./runtime-bridges.js";
 
+const log = bindCapability("ui:log");
+
 export async function mount(root, { signal } = {}) {
     const i18n = await createMessagesI18n();
     if (signal?.aborted) return;
@@ -107,7 +110,7 @@ export async function mount(root, { signal } = {}) {
         ? decodeURIComponent(initialRoomMatch[1])
         : rememberedRoomId;
 
-    let composerInputRef = null;
+    let composerInputReference = null;
     let composerDrafts;
 
     let syncOpenRoomPreviews = () => {};
@@ -139,7 +142,7 @@ export async function mount(root, { signal } = {}) {
             try {
                 await activateRoomAction(action, room, { signal });
             } catch (error) {
-                console.error("[messages] VoIP call action failed", {
+                void log("error", "[messages] VoIP call action failed", {
                     component: "social-messages",
                     operation: "start_voip_call",
                     roomId: roomState.getSelectedRoomId(),
@@ -154,7 +157,7 @@ export async function mount(root, { signal } = {}) {
 
     composerDrafts = createMessageDrafts({
         root,
-        getInput: () => composerInputRef,
+        getInput: () => composerInputReference,
         getSelectedRoomId: roomState.getSelectedRoomId,
         isActive: roomState.isActive,
         manager: draftManager,
@@ -318,7 +321,7 @@ export async function mount(root, { signal } = {}) {
                 const composerInput = document.getElementById(
                     "messages-composer-input",
                 );
-                composerInputRef =
+                composerInputReference =
                     composerInput instanceof HTMLTextAreaElement
                         ? composerInput
                         : null;
