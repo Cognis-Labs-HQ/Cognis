@@ -17,6 +17,8 @@ The public interfaces and operational rules of Application Server.
 
 The `langs` query is an ordered comma-separated language list for both index titles and document bodies. A regional locale tries its base language before the next preference; English remains available as the mandatory fallback. The same resolution applies to Info, Usage and Technical at the requested component version.
 
+A core topic directory supplies its relative directory name as the slug; the root topic uses `index`. Component slugs identify the manifest owner. All three views resolve their localized file family through the [documentation contract](/docs/standard/technical).
+
 ## Configuration
 
 ### Documentation Reader
@@ -27,11 +29,13 @@ The `langs` query is an ordered comma-separated language list for both index tit
 
 ### Document Diffs
 
+`docs:versionStore.createStore({ namespace, database, documents })` creates a namespaced store with `ensureSchema`, `getLatest`, `getVersion`, `deleteAll`, `publish` and `diff` operations. `diff(fromHash, toHash)` requires both versions to belong to the same slug.
+
 Document diffs let a module explain the differences between two immutable document versions before a user acts on the newer copy.
 
 ### Markdown comparison views
 
-Use `renderMarkdownDocumentDiff(diff)` from the browser `ui:documentDiff` capability to render the complete destination document through the host Markdown renderer. Unchanged content keeps its normal document presentation, while additions, replacements, and removals receive green, orange, and red overlays with overview-rail navigation. The renderer processes the composed comparison in one Markdown pass, preserving fenced code blocks, lists, quotations, and other structures that cross changed lines.
+Use `renderMarkdownDocumentDifference(diff)` from the browser `ui:documentDiff` capability to render the complete destination document through the host Markdown renderer. Unchanged content keeps its normal document presentation, while additions, replacements, and removals receive green, orange, and red overlays with overview-rail navigation. The renderer processes the composed comparison in one Markdown pass, preserving fenced code blocks, lists, quotations, and other structures that cross changed lines.
 
 ### Documentation Reader
 
@@ -43,7 +47,7 @@ Shared behavior: [TFA](/docs/gateways/tfa/technical).
 
 Unrelated settings writes never apply TFA policy. When the TFA read capability exists, system reads and omitted-field writes use its current policy; read failure returns an error instead of reporting disabled enforcement. Without that optional capability, the stored preference is only a mirror and may be stale. Explicit policy changes still require the owner capability.
 
-Account guards now accept only session-purpose credentials. A mixed resource route must explicitly obtain `share:getGuestClaims(request)`, then apply its resource and capability authorization. Missing or invalid guest admission falls back only to normal account authentication, never to account authorization with guest claims. A module route that performs this complete admission in its handler omits outer account-role metadata; management routes keep it. Only provider and app-route discovery accept live guest credentials for rendering, with existing role visibility filters. The no-store identity endpoint returns only verified subject, role, provider, purpose and setup state.
+Account guards accept only session-purpose credentials. A mixed resource route must explicitly obtain `share:getGuestClaims(request)`, then apply its resource and capability authorization. Missing or invalid guest admission falls back only to normal account authentication, never to account authorization with guest claims. A module route that performs this complete admission in its handler omits outer account-role metadata; management routes keep it. Only provider and app-route discovery accept live guest credentials for rendering, with existing role visibility filters. The no-store identity endpoint returns only verified subject, role, provider, purpose and setup state.
 
 `Promise<{ sub: string; role: "user"; providerId: string; purpose: "share"; setupPending: false } | null>`
 

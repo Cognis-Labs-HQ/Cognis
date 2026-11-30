@@ -28,7 +28,7 @@ export class CoreAuthGateway {
 
 Bootstrap in `src/gateways/auth/bootstrap.ts` und `src/gateways/auth/bootstrap/`:
 
-1. Instanziiert `DbLocalAccountStore` aus `src/adapters/auth/local/store.ts`.
+1. Instanziiert `DatabaseLocalAccountStore` aus `src/adapters/auth/local/store.ts`.
 2. Instanziiert `CoreAuthGateway` mit dem DB-Executor und -Typ.
 3. Lädt den lokalen Adapter über `setLocalAdapter()`.
 4. Ruft `discoverAdapters(authAdaptersRoot)` auf, um alle anderen Adapter zu laden.
@@ -164,7 +164,7 @@ Auth veröffentlicht `session:isOfflineValid` als synchrone, netzwerkfreie Insta
 
 ### Kontogebundene Warteschlangen
 
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/api/technical).
+Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/ui/technical).
 
 ### Begrenzte SSO-Registrierungsversuche
 
@@ -198,7 +198,7 @@ Gemeinsames Verhalten: [TFA](/docs/gateways/tfa/technical).
 
 Das gespeicherte Tokenformat 2 verlangt explizite Sicherheitsfelder und verwirft nicht unterstützte Formate sowie ungültige oder mehrdeutige Datensätze. Abgewiesene Sitzungen erfordern eine erneute Anmeldung; Formate werden nicht automatisch umgewandelt. Gültige normale, eingeschränkte und widerrufene Zugangstoken behalten ihre Berechtigungen nach einem Neustart. Speicherfehler werden gemeldet statt als erfolgreiche Schreibvorgänge bestätigt.
 
-Die Capability auth:revokeSetupPendingAccessTokens akzeptiert keine Argumente und widerruft alle ausstehenden Sitzungen; Ausnahmen für einzelne Konten werden nicht mehr unterstützt.
+Die Capability auth:revokeSetupPendingAccessTokens akzeptiert keine Argumente und widerruft alle ausstehenden Sitzungen aller Konten.
 
 ### Geltungsbereich der Anmeldung
 
