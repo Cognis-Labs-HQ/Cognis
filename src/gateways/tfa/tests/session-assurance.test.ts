@@ -398,3 +398,49 @@ for (const rejection of ["returned", "mutated", "thrown"]) {
         assert.equal(fixture.state.issued.length, 0);
     });
 }
+
+for (const challenge of ["enrolled factor", "required setup"]) {
+    test(`late assessment denial prevents issuance for ${challenge}`, async () => {
+        const fixture = await createSessionFixture();
+        const enrolled = challenge === "enrolled factor";
+        if (enrolled) await fixture.enroll();
+        else fixture.store.getEnforceAllUsers = async () => true;
+
+        const expectedOutcome = enrolled
+            ? "tfa_required"
+            : "tfa_setup_required";
+        let deny = true;
+        fixture.root.flow.extend(
+            "tfa:assessSession",
+            "resolveChallenge",
+            { id: "proof:denyPendingChallenge", order: 1000 },
+            ({ data }) => {
+                assert.equal(
+                    (data.result as { outcome: string }).outcome,
+                    expectedOutcome,
+                );
+                if (deny) return { result: { outcome: "tfa_unavailable" } };
+            },
+        );
+
+        assert.deepEqual(await fixture.assess(), {
+            outcome: "tfa_unavailable",
+        });
+        assert.equal(fixture.attempts.size, 0);
+        assert.equal(fixture.state.issued.length, 0);
+        assert.equal(fixture.state.commits, 0);
+
+        deny = false;
+        const allowed = await fixture.assess();
+        assert.equal(allowed.outcome, expectedOutcome);
+        if (enrolled) {
+            assert.equal(fixture.attempts.size, 1);
+            assert.ok(fixture.attempts.has(String(allowed.loginAttemptId)));
+        } else {
+            assert.equal(allowed.token, "restricted-token");
+            assert.deepEqual(fixture.state.issued, [
+                { providerId: "local", setupPending: true },
+            ]);
+        }
+    });
+}
