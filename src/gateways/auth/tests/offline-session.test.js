@@ -29,6 +29,7 @@ function fixture() {
     let purpose = "session";
     let clockOffset = 0;
     let loseSetupConnection = false;
+    let identityGatewayFailure;
     let instance = "instance:learner";
     const { uiCtx } = loadTestModule(
         new URL("../../../ui/reuse/ui-ctx.js", import.meta.url),
@@ -72,6 +73,13 @@ function fixture() {
                         );
                         pending.entered.resolve();
                         return pending.response.promise;
+                    }
+                    if (
+                        identityGatewayFailure &&
+                        url === "/api/v1/auth/session-identity"
+                    ) {
+                        offline = true;
+                        return { ok: false, status: identityGatewayFailure };
                     }
                     if (
                         loseSetupConnection &&
@@ -139,6 +147,9 @@ function fixture() {
             clockOffset += 6_000;
             loseSetupConnection = true;
         },
+        loseConnectionDuringIdentity: (status) => {
+            identityGatewayFailure = status;
+        },
         deny: () => {
             status = 401;
         },
@@ -159,6 +170,21 @@ test("a verified tab keeps its session offline without network requests", async 
     assert.equal((await authenticate(state)).authenticated, true);
     assert.equal(state.calls(), requests);
 });
+
+for (const status of [502, 503, 504]) {
+    test(`identity gateway response ${status} preserves an already verified offline session`, async () => {
+        const state = fixture();
+        assert.equal((await authenticate(state)).authenticated, true);
+        const offlineIdentity = state.uiCtx.capabilities.get(
+            "session:getOfflineIdentity",
+        );
+        const previous = offlineIdentity();
+        state.loseConnectionDuringIdentity(status);
+        assert.equal((await authenticate(state)).authenticated, true);
+        assert.deepEqual(offlineIdentity(), previous);
+        assert.equal(state.values.get("cognis_access_token"), previous.session);
+    });
+}
 
 test("stored tokens alone, changed accounts, expired sessions and server denials cannot authorize offline use", async () => {
     const cold = fixture();

@@ -32,9 +32,14 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                         suppressAccessDeniedEvent: true,
                     },
                 );
-                const identity = response.ok
-                    ? (await response.json())?.data
-                    : null;
+                if (started !== generation) return null;
+                if (!response.ok) {
+                    if (response.status !== 401 && response.status !== 403)
+                        throw new Error("session_identity_unavailable");
+                    identities.delete(token);
+                    return null;
+                }
+                const identity = (await response.json())?.data;
                 if (started !== generation) return null;
                 if (
                     !identity ||
@@ -43,8 +48,7 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                     !identity.sub ||
                     typeof identity.role !== "string"
                 ) {
-                    identities.delete(token);
-                    return null;
+                    throw new Error("invalid_session_identity");
                 }
                 identities.delete(token);
                 identities.set(token, Object.freeze({ ...identity }));
