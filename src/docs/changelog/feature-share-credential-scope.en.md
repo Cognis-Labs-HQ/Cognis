@@ -18,7 +18,7 @@ Share records identity verification failures with stable diagnostic event IDs an
 
 ## Keep Module Dependency Icons Visible
 
-The install and enable icons use the button color in both themes, including before the saved theme is applied.
+The install and enable icons use the button color in both themes, including before the saved theme is applied. The module dependency dialog and Flashcards export reuse the same download icon.
 
 ## Align Share Table Action Icons
 
@@ -33,3 +33,4 @@ The Share table centers its action icons and uses pure white in dark mode and th
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
 - [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
 - [048f135](https://github.com/Cognis-Labs-HQ/Cognis/commit/048f135da5a66c05e95c1bab35debcdc4f76ddc0)
+- [e08db0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/e08db0b00a11ed25c1917b08257a2fa5c3e87542)

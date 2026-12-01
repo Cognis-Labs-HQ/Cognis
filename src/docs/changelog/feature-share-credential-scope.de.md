@@ -18,7 +18,7 @@ Share protokolliert Fehler bei der Identitätsprüfung mit stabilen Ereigniskenn
 
 ## Symbole für Modulabhängigkeiten sichtbar halten
 
-Die Symbole zum Installieren und Aktivieren übernehmen in beiden Designs die Schaltflächenfarbe, auch bevor das gespeicherte Design angewendet wird.
+Die Symbole zum Installieren und Aktivieren übernehmen in beiden Designs die Schaltflächenfarbe, auch bevor das gespeicherte Design angewendet wird. Der Dialog für Modulabhängigkeiten und der Flashcards-Export verwenden dasselbe Downloadsymbol.
 
 ## Aktionssymbole der Share-Tabelle ausrichten
 
@@ -33,3 +33,4 @@ Die Share-Tabelle zentriert die Aktionssymbole und verwendet im dunklen Design r
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
 - [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
 - [048f135](https://github.com/Cognis-Labs-HQ/Cognis/commit/048f135da5a66c05e95c1bab35debcdc4f76ddc0)
+- [e08db0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/e08db0b00a11ed25c1917b08257a2fa5c3e87542)

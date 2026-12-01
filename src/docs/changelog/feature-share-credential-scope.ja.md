@@ -18,7 +18,7 @@ Share は本人確認の失敗を安定した診断イベント ID で記録し�
 
 ## モジュール依存関係のアイコンを見やすく表示
 
-インストールと有効化のアイコンは、保存済みのテーマが適用される前も、各テーマのボタン色を使用します。
+インストールと有効化のアイコンは、保存済みのテーマが適用される前も、各テーマのボタン色を使用します。モジュール依存関係ダイアログと Flashcards のエクスポートで同じダウンロードアイコンを使用します。
 
 ## Share テーブルの操作アイコンを整列
 
@@ -33,3 +33,4 @@ Share テーブルの操作アイコンを中央に配置し、ダークテー�
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
 - [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
 - [048f135](https://github.com/Cognis-Labs-HQ/Cognis/commit/048f135da5a66c05e95c1bab35debcdc4f76ddc0)
+- [e08db0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/e08db0b00a11ed25c1917b08257a2fa5c3e87542)
