@@ -26,6 +26,12 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
+            - name: Review error log events
+              if: github.event_name == 'pull_request'
+              uses: ./.github/actions/diagnostic-review
+              with:
+                  base: ${{ github.event.pull_request.base.sha }}
+
             - name: Typecheck
               run: npm run typecheck
 

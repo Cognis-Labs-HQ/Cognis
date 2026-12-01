@@ -1,0 +1,51 @@
+{
+    "rejected": [
+        [
+            "ctx.log?.(\"error\", \"Failed to load records.\", { component: \"fixture\" });",
+            "Failed to load records."
+        ],
+        [
+            "ctx.capabilities.get(\"ui:log\")?.(\"error\", \"Could not load module.\");",
+            "Could not load module."
+        ],
+        [
+            "const report = bindCapability(\"ui:log\"); report(\"error\", `Unable to load ${target}.`);",
+            "Unable to load slot."
+        ],
+        [
+            "const detail = \"Upload failed\"; logger.error(detail);",
+            "Upload failed"
+        ],
+        ["console.error(new Error(\"Could not start\"));", "Could not start"],
+        [
+            "console.error(\"task_failed\", \"Task could not start.\");",
+            "Task could not start."
+        ],
+        [
+            "logger.error({ taskId }, \"Failed to load task.\");",
+            "Failed to load task."
+        ],
+        [
+            "logger.error({ message: \"Task is missing.\" });",
+            "Task is missing."
+        ],
+        [
+            "logger.fatal(ok ? \"job_completed\" : \"Failed during the job\");",
+            "Failed during the job"
+        ],
+        [
+            "writeConsoleLog(\"error\", \"Unexpected \" + state);",
+            "Unexpected slot"
+        ]
+    ],
+    "accepted": [
+        "log(\"error\", \"module_load_failed\", { errorName: error.name });",
+        "logger.error(\"module.load_failed\");",
+        "log(\"error\", code);",
+        "log(\"error\", `load_failed_${kind}`);",
+        "log(\"error\", `${error.message}`);",
+        "sendError(response, 403, \"forbidden\", \"Access denied.\");",
+        "throw new Error(\"Failing here does not produce a log call.\");",
+        "log(\"info\", \"Startup complete.\");"
+    ]
+}
