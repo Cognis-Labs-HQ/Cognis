@@ -14,9 +14,9 @@ const checker = fileURLToPath(
 );
 const gitAvailable = spawnSync("git", ["--version"]).status === 0;
 
-function checkout(t) {
+function checkout(context) {
     const directory = mkdtempSync(join(tmpdir(), "diagnostic-review-"));
-    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    context.after(() => rmSync(directory, { recursive: true, force: true }));
     return directory;
 }
 
@@ -27,8 +27,8 @@ function review(directory, base, options = {}, mode = "--base") {
     });
 }
 
-test("a runner with no Git can continue its build after an annotated skip", (t) => {
-    const directory = checkout(t);
+test("a runner with no Git can continue its build after an annotated skip", (context) => {
+    const directory = checkout(context);
     const options = { PATH: directory };
     const result = review(directory, "HEAD", options);
     assert.equal(result.status, 0, result.stderr);
@@ -48,8 +48,8 @@ test("a runner with no Git can continue its build after an annotated skip", (t) 
 test(
     "a source archive can continue its build after an annotated skip",
     { skip: !gitAvailable },
-    (t) => {
-        const result = review(checkout(t), "HEAD");
+    (context) => {
+        const result = review(checkout(context), "HEAD");
         assert.equal(result.status, 0, result.stderr);
         assert.match(
             result.stdout,
@@ -61,8 +61,8 @@ test(
 test(
     "comparison flags new prose only when the base is available",
     { skip: !gitAvailable },
-    (t) => {
-        const directory = checkout(t);
+    (context) => {
+        const directory = checkout(context);
         const git = (...args) =>
             execFileSync("git", ["-C", directory, ...args], {
                 encoding: "utf8",
