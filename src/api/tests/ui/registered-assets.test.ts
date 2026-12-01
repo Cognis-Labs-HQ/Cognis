@@ -141,7 +141,7 @@ test("provider discovery retains injected authorization and live owner lifecycle
         const response = createResponseRecorder();
         assert.equal(
             await serveProviders(
-                { method: "GET" } as IncomingMessage,
+                { method: "GET", headers: {} } as IncomingMessage,
                 response.res as unknown as ServerResponse,
                 new URL("http://localhost/api/v1/ui/capability-providers"),
                 context,
