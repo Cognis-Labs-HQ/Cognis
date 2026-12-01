@@ -43,7 +43,14 @@ jobs:
               env:
                   DOCS_BASE_REF: ${{ github.base_ref }}
                   DOCS_HEAD_REF: ${{ github.head_ref }}
-              run: npm run check:docs -- --base "origin/$DOCS_BASE_REF" --branch "$DOCS_HEAD_REF"
+              run: |
+                  if ! command -v git >/dev/null 2>&1; then
+                    echo "::warning::Skipped changelog comparison because Git is not installed."
+                  elif ! git merge-base "origin/$DOCS_BASE_REF" HEAD >/dev/null 2>&1; then
+                    echo "::warning::Skipped changelog comparison because the checkout lacks the pull request history."
+                  else
+                    npm run check:docs -- --base "origin/$DOCS_BASE_REF" --branch "$DOCS_HEAD_REF"
+                  fi
 
             - name: Full test suite
               run: npm test

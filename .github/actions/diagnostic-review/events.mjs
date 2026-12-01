@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { collectScopes, findInitializer } from "./scopes.mjs";
 
 const require = createRequire(resolve("package.json"));
 const { parsers } = require("prettier/plugins/typescript");
@@ -37,7 +38,7 @@ function bindsLogger(node) {
     );
 }
 
-function messageText(node, bindings, visiting = new Set()) {
+function messageText(node, owners, visiting = new Set()) {
     if (node?.type === "Literal" && typeof node.value === "string")
         return node.value;
     if (node?.type === "TemplateLiteral") {
@@ -47,30 +48,39 @@ function messageText(node, bindings, visiting = new Set()) {
         return parts.some(Boolean) ? parts.join("slot") : null;
     }
     if (node?.type === "BinaryExpression" && node.operator === "+") {
-        const left = messageText(node.left, bindings, visiting);
-        const right = messageText(node.right, bindings, visiting);
+        const left = messageText(node.left, owners, visiting);
+        const right = messageText(node.right, owners, visiting);
         if (left == null && right == null) return null;
         return (left ?? "slot") + (right ?? "slot");
     }
-    if (node?.type === "Identifier" && !visiting.has(node.name)) {
-        const value = bindings.get(node.name);
-        if (!value) return null;
-        return messageText(value, bindings, new Set([...visiting, node.name]));
+    if (node?.type === "Identifier") {
+        const value = findInitializer(owners, node);
+        if (!value || visiting.has(value)) return null;
+        return messageText(value, owners, new Set([...visiting, value]));
     }
     if (node?.type === "NewExpression" && /Error$/.test(name(node.callee)))
-        return messageText(node.arguments[0], bindings, visiting);
+        return messageText(node.arguments[0], owners, visiting);
     return null;
 }
 
-function messageArguments(node, aliases, bindings) {
+function isLogger(node, owners, seen = new Set()) {
+    if (loggerNames.test(name(node) ?? "") || bindsLogger(node)) return true;
+    if (node?.type !== "Identifier") return false;
+    const value = findInitializer(owners, node);
+    if (!value || seen.has(value)) return false;
+    return isLogger(value, owners, new Set([...seen, value]));
+}
+
+function messageArguments(node, owners) {
     const callee = node.callee;
     const method = name(callee);
     const receiver = name(callee?.object);
-    const isLogger = (value) =>
-        loggerNames.test(value ?? "") || aliases.has(value);
     if (levels.has(method)) {
         if (receiver === "console") return node.arguments;
-        if (isLogger(receiver) || callee?.object?.type === "ThisExpression") {
+        if (
+            isLogger(callee?.object, owners) ||
+            callee?.object?.type === "ThisExpression"
+        ) {
             const [first, second] = node.arguments;
             return first?.type === "ObjectExpression"
                 ? [first, second]
@@ -78,8 +88,8 @@ function messageArguments(node, aliases, bindings) {
         }
     }
     if (method === "logError") return [node.arguments[0]];
-    const level = messageText(node.arguments[0], bindings);
-    return (isLogger(method) || bindsLogger(callee)) && levels.has(level)
+    const level = messageText(node.arguments[0], owners);
+    return isLogger(callee, owners) && levels.has(level)
         ? [node.arguments[1]]
         : [];
 }
@@ -104,28 +114,13 @@ function messageCandidates(argument) {
 export function errorLogEvents(source) {
     if (!/\b(?:error|fatal|logError)\b/.test(source)) return [];
     const tree = parsers.typescript.parse(source);
-    const aliases = new Set();
-    const bindings = new Map();
-    const seen = new Set();
-    const duplicates = new Set();
-    walk(tree, (node) => {
-        if (node.type !== "VariableDeclarator" || node.id.type !== "Identifier")
-            return;
-        const identifier = node.id.name;
-        if (seen.has(identifier)) duplicates.add(identifier);
-        seen.add(identifier);
-        const value = node.init;
-        if (!value) return;
-        bindings.set(identifier, value);
-        if (bindsLogger(value)) aliases.add(identifier);
-    });
-    for (const identifier of duplicates) bindings.delete(identifier);
+    const owners = collectScopes(tree);
     const issues = [];
     walk(tree, (node) => {
         if (node.type !== "CallExpression") return;
-        for (const argument of messageArguments(node, aliases, bindings)) {
+        for (const argument of messageArguments(node, owners)) {
             for (const candidate of messageCandidates(argument)) {
-                const message = messageText(candidate, bindings);
+                const message = messageText(candidate, owners);
                 if (
                     !message ||
                     !/\p{L}/u.test(message) ||

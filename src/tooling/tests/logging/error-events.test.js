@@ -16,6 +16,30 @@ test("accepts diagnostic identifiers, runtime values, and unrelated strings", ()
         assert.deepEqual(errorLogEvents(source), [], source);
 });
 
+test("resolves messages and logging aliases in their own lexical scopes", () => {
+    const source = [
+        'const detail = "Display label";',
+        'const report = bindCapability("ui:log");',
+        'function one(detail) { report("error", detail); }',
+        'function two(report) { report("error", "User callback argument"); }',
+        'function three() { const detail = "Failed to load."; report("error", detail); }',
+        'function four() { const detail = "Failed to save."; report("error", detail); }',
+        'function five({ detail }) { log("error", detail); }',
+        'function six() { if (ok) { var detail = read(); } log("error", detail); }',
+        'try { work(); } catch (detail) { report("error", detail); }',
+        '{ const report = sendText; report("error", "An unrelated string"); }',
+        '{ const relay = report; const detail = "A block failure"; relay("error", detail); }',
+        "const original = detail;",
+        '{ const detail = getMessage(); log("error", original); }',
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 5, message: "Failed to load." },
+        { line: 6, message: "Failed to save." },
+        { line: 11, message: "A block failure" },
+        { line: 13, message: "Display label" },
+    ]);
+});
+
 test("existing debt does not hide an additional copy or a new message", () => {
     const existing = { line: 3, message: "Old prose" };
     const moved = { ...existing, line: 8 };
