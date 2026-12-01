@@ -6,6 +6,11 @@
 
 Pemeriksaan otomatis menandai pesan log galat dan fatal baru yang memuat teks yang ditulis langsung. Gunakan ID peristiwa yang stabil dan metadata terstruktur untuk diagnosis.
 
+## Tangani cakupan leksikal dan riwayat Git yang tidak tersedia
+
+Pemeriksaan mencari pesan dan alias pencatat log dalam cakupan penggunaannya. Jika Git atau riwayat checkout tidak tersedia, CI melaporkan bahwa perbandingan dilewati dan melanjutkan build.
+
 ## Komit
 
 - [4727a7f](https://github.com/Cognis-Labs-HQ/Cognis/commit/4727a7fdb8d91ef82c1985f3d35efa4ecd698d00)
+- [bf02cf4](https://github.com/Cognis-Labs-HQ/Cognis/commit/bf02cf49f252219217ca4d6cba101ea3cf898e18)

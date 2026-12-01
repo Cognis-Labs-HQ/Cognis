@@ -6,6 +6,11 @@
 
 Automated review flags new error and fatal log messages that contain hardcoded prose. Use stable event IDs and structured metadata for diagnostics.
 
+## Use lexical scope and handle missing history
+
+The check resolves messages and logger aliases in the scope where they are used. If Git or the checkout history is unavailable, CI reports that the comparison was skipped and continues the build.
+
 ## Commits
 
 - [4727a7f](https://github.com/Cognis-Labs-HQ/Cognis/commit/4727a7fdb8d91ef82c1985f3d35efa4ecd698d00)
+- [bf02cf4](https://github.com/Cognis-Labs-HQ/Cognis/commit/bf02cf49f252219217ca4d6cba101ea3cf898e18)

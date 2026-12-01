@@ -6,6 +6,11 @@
 
 Die automatische Prüfung markiert neue Fehlerprotokolle mit fest codiertem Freitext. Verwenden Sie stabile Ereigniskennungen und strukturierte Metadaten für die Diagnose.
 
+## Gültigkeitsbereiche und fehlende Git-Historie berücksichtigen
+
+Die Prüfung löst Meldungen und Logger-Aliasse in ihrem jeweiligen Gültigkeitsbereich auf. Fehlen Git oder die Historie des Arbeitsverzeichnisses, meldet CI den übersprungenen Vergleich und setzt den Build fort.
+
 ## Commits
 
 - [4727a7f](https://github.com/Cognis-Labs-HQ/Cognis/commit/4727a7fdb8d91ef82c1985f3d35efa4ecd698d00)
+- [bf02cf4](https://github.com/Cognis-Labs-HQ/Cognis/commit/bf02cf49f252219217ca4d6cba101ea3cf898e18)
