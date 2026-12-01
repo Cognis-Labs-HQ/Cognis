@@ -16,6 +16,11 @@ Completion extensions use declared operations rather than arbitrary authenticate
 
 Registration blocks submission when required completion handlers, declarations or form fields are unavailable. Operation declarations are captured before extension callbacks, and leaving verification closes its popup and revokes the credential.
 
+## Run Onboarding in Auth Stages
+
+Auth 2.2.20 executes registered onboarding operations in its authorization and execution flow. Failures use stable diagnostic event IDs.
+
 ## Commits
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
+- [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
