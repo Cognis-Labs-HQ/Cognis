@@ -16,6 +16,10 @@ Auth は本人確認サービスの障害時にも検証済みのオフライン
 
 Share は本人確認の失敗を安定した診断イベント ID で記録し、既存のエラーメタデータを保持します。
 
+## モジュール依存関係のアイコンを見やすく表示
+
+インストールと有効化のアイコンは、保存済みのテーマが適用される前も、各テーマのボタン色を使用します。
+
 ## コミット
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
@@ -23,3 +27,4 @@ Share は本人確認の失敗を安定した診断イベント ID で記録し�
 - [0deea17](https://github.com/Cognis-Labs-HQ/Cognis/commit/0deea1701af7b4b1ca9da660a6ab299200125d0c)
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
+- [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)

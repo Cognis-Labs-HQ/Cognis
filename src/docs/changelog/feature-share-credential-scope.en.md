@@ -16,6 +16,10 @@ Auth preserves a verified offline session during identity-service interruptions.
 
 Share records identity verification failures with stable diagnostic event IDs and preserves the existing error metadata.
 
+## Keep Module Dependency Icons Visible
+
+The install and enable icons use the button color in both themes, including before the saved theme is applied.
+
 ## Commits
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
@@ -23,3 +27,4 @@ Share records identity verification failures with stable diagnostic event IDs an
 - [0deea17](https://github.com/Cognis-Labs-HQ/Cognis/commit/0deea1701af7b4b1ca9da660a6ab299200125d0c)
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
+- [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
