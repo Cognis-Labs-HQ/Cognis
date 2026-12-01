@@ -1,0 +1,14 @@
+name: Review diagnostic events
+description: Detect hardcoded prose in new error log calls
+inputs:
+    base:
+        description: Git revision to compare against the pull request
+        required: true
+runs:
+    using: composite
+    steps:
+        - name: Check new error logs
+          shell: bash
+          env:
+              DIAGNOSTIC_REVIEW_BASE: ${{ inputs.base }}
+          run: node "$GITHUB_ACTION_PATH/check.mjs" --base "$DIAGNOSTIC_REVIEW_BASE"
