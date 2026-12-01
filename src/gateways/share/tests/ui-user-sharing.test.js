@@ -410,7 +410,7 @@ test("unavailable share links navigate to the native error page", () => {
     assert.match(sessionFlowSource, /response\.status === 404/);
     assert.match(
         sessionFlowSource,
-        /navigateToMissingShare\(\)[\s\S]*restoreGuestToken\(\)[\s\S]*"\/error\?code=404"[\s\S]*watchShareStatus\(shareId, \(response\)[\s\S]*response\.status === 404[\s\S]*navigateToMissingShare\(\)/,
+        /navigateToMissingShare\(\)[\s\S]*restoreGuestToken\(\)[\s\S]*"\/error\?code=404"[\s\S]*watchShareStatus\(\s*shareId,\s*\(response\)[\s\S]*response\.status === 404[\s\S]*navigateToMissingShare\(\)/,
     );
     assert.match(statusMonitorSource, /onUnavailable\(response\)/);
     assert.match(
