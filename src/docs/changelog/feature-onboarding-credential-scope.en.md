@@ -33,3 +33,4 @@ Owners and admins can share active group and classroom rooms with a Cognis accou
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
 - [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)
+- [7414260](https://github.com/Cognis-Labs-HQ/Cognis/commit/7414260f7348c9af0cd64155cddaea6b3ccb8bb2)
