@@ -28,15 +28,23 @@ export async function createGatewayHost(testContext, gateways) {
     };
     capabilities.contribute("system:ctx", root);
     capabilities.contribute("db:executor", new MemoryDatabase());
-    capabilities.contribute(
-        "auth:routeContext",
-        createAuthContext(
-            new Map([
-                ["owner-token", { sub: "owner", role: "admin" }],
-                ["recipient-token", { sub: "recipient", role: "user" }],
-            ]),
-        ),
+    const authContext = createAuthContext(
+        new Map([
+            [
+                "owner-token",
+                { sub: "owner", role: "admin", purpose: "session" },
+            ],
+            [
+                "recipient-token",
+                { sub: "recipient", role: "user", purpose: "session" },
+            ],
+        ]),
     );
+    capabilities.contribute("auth:routeContext", authContext);
+    capabilities.contribute("auth:readCredentialClaims", (request, purpose) => {
+        const claims = authContext.getAuthClaims(request);
+        return claims?.purpose === purpose ? claims : null;
+    });
     const disposers = [];
     testContext.after(async () => {
         for (const dispose of disposers.reverse()) await dispose();
