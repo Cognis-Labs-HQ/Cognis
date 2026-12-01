@@ -74,3 +74,55 @@ test("existing debt does not hide an additional copy or a new message", () => {
         introduced,
     ]);
 });
+
+test("checks logical error message fallbacks through aliases", () => {
+    const source = [
+        'log("error", provided || "Failed to save");',
+        'const message = "Failed to load" || "load_failed";',
+        'log("error", message);',
+        'log("error", provided ?? "Failed to read");',
+        'log("error", provided && "Failed to retry");',
+        'log("error", "A truthy condition" && "retry_failed");',
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 1, message: "Failed to save" },
+        { line: 3, message: "Failed to load" },
+        { line: 4, message: "Failed to read" },
+        { line: 5, message: "Failed to retry" },
+    ]);
+});
+
+test("unwraps TypeScript assertions around messages and branches", () => {
+    const source = [
+        'const message = "Failed to save" as const;',
+        'log("error" as const, message);',
+        'const conditional = (ok ? "Failed to read" : "read_failed") satisfies string;',
+        'log("error", conditional!);',
+        'log("error", <string>("Could " + ("not load" as const)));',
+        'log("error", "save_failed" as const);',
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 2, message: "Failed to save" },
+        { line: 4, message: "Failed to read" },
+        { line: 5, message: "Could not load" },
+    ]);
+});
+
+test("checks browser log strings while keeping structured metadata out of the message", () => {
+    const source = [
+        'const log = bindCapability("ui:log");',
+        'log("error", "save_failed", { message: "Diagnostic metadata" }, "Failed to save.");',
+        "const browserLog = log;",
+        'browserLog("error", "load_failed", metadata, provided ?? "Failed to load.");',
+        'ctx.capabilities.get("ui:log")?.("error", "read_failed", "Failed to read.");',
+        'log("error", "retry_failed", {}, { message: "Detail metadata" }, new Error("Error metadata"));',
+        'const serverLog = ctx.getCapability("logging:log");',
+        'serverLog("error", "save_failed", { message: "Server metadata" }, "Ignored server argument");',
+        'function report(browserLog) { browserLog("error", "save_failed", {}, "Unrelated argument"); }',
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 2, message: "Failed to save." },
+        { line: 4, message: "Failed to load." },
+        { line: 5, message: "Failed to read." },
+    ]);
+});

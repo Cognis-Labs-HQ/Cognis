@@ -8,6 +8,19 @@ const levels = new Set(["error", "fatal"]);
 const loggerNames =
     /^(?:log|logger|writeConsoleLog|diagnostic|emitLog|[a-z]+Logger)$/i;
 const eventId = /^[a-z][a-z0-9]*(?:[._:-][a-z0-9]+)+$/;
+const transparentExpressions = new Set([
+    "ChainExpression",
+    "TSAsExpression",
+    "TSInstantiationExpression",
+    "TSNonNullExpression",
+    "TSSatisfiesExpression",
+    "TSTypeAssertion",
+]);
+
+function unwrapExpression(node) {
+    while (transparentExpressions.has(node?.type)) node = node.expression;
+    return node;
+}
 
 function walk(node, visit) {
     if (!node || typeof node !== "object") return;
@@ -26,19 +39,8 @@ function name(node) {
     if (node?.type === "MemberExpression") return name(node.property);
 }
 
-function bindsLogger(node) {
-    return (
-        node?.type === "CallExpression" &&
-        ["bindCapability", "bind", "get", "require"].includes(
-            name(node.callee),
-        ) &&
-        ["ui:log", "logging:log", "logging:logger"].includes(
-            name(node.arguments[0]),
-        )
-    );
-}
-
 function messageText(node, owners, visiting = new Set()) {
+    node = unwrapExpression(node);
     if (node?.type === "Literal" && typeof node.value === "string")
         return node.value;
     if (node?.type === "TemplateLiteral") {
@@ -63,22 +65,34 @@ function messageText(node, owners, visiting = new Set()) {
     return null;
 }
 
-function isLogger(node, owners, seen = new Set()) {
-    if (loggerNames.test(name(node) ?? "") || bindsLogger(node)) return true;
-    if (node?.type !== "Identifier") return false;
-    const value = findInitializer(owners, node);
-    if (!value || seen.has(value)) return false;
-    return isLogger(value, owners, new Set([...seen, value]));
+function loggerKind(node, owners, seen = new Set()) {
+    node = unwrapExpression(node);
+    if (
+        node?.type === "CallExpression" &&
+        ["bindCapability", "bind", "get", "require"].includes(name(node.callee))
+    ) {
+        const capability = messageText(node.arguments[0], owners);
+        if (["ui:log", "logging:log", "logging:logger"].includes(capability))
+            return capability;
+    }
+    if (node?.type === "Identifier") {
+        const value = findInitializer(owners, node);
+        if (value && !seen.has(value)) {
+            const kind = loggerKind(value, owners, new Set([...seen, value]));
+            if (kind) return kind;
+        }
+    }
+    return loggerNames.test(name(node) ?? "") ? "logger" : null;
 }
 
-function messageArguments(node, owners) {
+function messageArguments(node, owners, kind) {
     const callee = node.callee;
     const method = name(callee);
     const receiver = name(callee?.object);
     if (levels.has(method)) {
         if (receiver === "console") return node.arguments;
         if (
-            isLogger(callee?.object, owners) ||
+            loggerKind(callee?.object, owners) ||
             callee?.object?.type === "ThisExpression"
         ) {
             const [first, second] = node.arguments;
@@ -88,55 +102,64 @@ function messageArguments(node, owners) {
         }
     }
     if (method === "logError") return [node.arguments[0]];
-    const level = messageText(node.arguments[0], owners);
-    return isLogger(callee, owners) && levels.has(level)
-        ? [node.arguments[1]]
-        : [];
+    if (!kind || !levels.has(messageText(node.arguments[0], owners))) return [];
+    // The browser gateway treats any string after the level as message text.
+    return kind === "ui:log" ? node.arguments.slice(1) : [node.arguments[1]];
 }
 
-function messageCandidates(argument, owners, visiting = new Set(), line) {
-    if (!argument) return [];
-    if (argument.type === "Identifier") {
-        const value = findInitializer(owners, argument);
-        if (!value || visiting.has(value)) return [];
-        return messageCandidates(
-            value,
-            owners,
-            new Set([...visiting, value]),
-            line ?? argument.loc.start.line,
-        );
-    }
-    if (argument.type === "ConditionalExpression") {
+function messageCandidates(argument, owners, stringsOnly) {
+    function collect(argument, visiting, line) {
+        argument = unwrapExpression(argument);
+        if (!argument) return [];
+        if (argument.type === "Identifier") {
+            const value = findInitializer(owners, argument);
+            if (!value || visiting.has(value)) return [];
+            return collect(
+                value,
+                new Set([...visiting, value]),
+                line ?? argument.loc.start.line,
+            );
+        }
+        if (argument.type === "ConditionalExpression") {
+            return [
+                ...collect(argument.consequent, visiting, line),
+                ...collect(argument.alternate, visiting, line),
+            ];
+        }
+        if (argument.type === "LogicalExpression") {
+            const right = collect(argument.right, visiting, line);
+            // A short-circuited && can only return a falsy left operand.
+            return argument.operator === "&&"
+                ? right
+                : [...collect(argument.left, visiting, line), ...right];
+        }
+        if (argument.type === "ObjectExpression") {
+            if (stringsOnly) return [];
+            return argument.properties
+                .filter((property) =>
+                    ["event", "msg", "message"].includes(name(property.key)),
+                )
+                .flatMap((property) => collect(property.value, visiting, line));
+        }
+        if (
+            argument.type === "NewExpression" &&
+            /Error$/.test(name(argument.callee))
+        )
+            return stringsOnly
+                ? []
+                : collect(
+                      argument.arguments[0],
+                      visiting,
+                      line ?? argument.loc.start.line,
+                  );
         return [
-            ...messageCandidates(argument.consequent, owners, visiting, line),
-            ...messageCandidates(argument.alternate, owners, visiting, line),
+            {
+                line: line ?? argument.loc.start.line,
+                message: messageText(argument, owners, visiting),
+            },
         ];
     }
-    if (argument.type === "ObjectExpression") {
-        return argument.properties
-            .filter((property) =>
-                ["event", "msg", "message"].includes(name(property.key)),
-            )
-            .flatMap((property) =>
-                messageCandidates(property.value, owners, visiting, line),
-            );
-    }
-    if (
-        argument.type === "NewExpression" &&
-        /Error$/.test(name(argument.callee))
-    )
-        return messageCandidates(
-            argument.arguments[0],
-            owners,
-            visiting,
-            line ?? argument.loc.start.line,
-        );
-    return [
-        {
-            line: line ?? argument.loc.start.line,
-            message: messageText(argument, owners, visiting),
-        },
-    ];
+    return collect(argument, new Set());
 }
 
 export function errorLogEvents(source) {
@@ -146,10 +169,12 @@ export function errorLogEvents(source) {
     const issues = [];
     walk(tree, (node) => {
         if (node.type !== "CallExpression") return;
-        for (const argument of messageArguments(node, owners)) {
+        const kind = loggerKind(node.callee, owners);
+        for (const argument of messageArguments(node, owners, kind)) {
             for (const { line, message } of messageCandidates(
                 argument,
                 owners,
+                kind === "ui:log",
             )) {
                 if (
                     !message ||
