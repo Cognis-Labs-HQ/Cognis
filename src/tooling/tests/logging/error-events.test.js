@@ -126,3 +126,43 @@ test("checks browser log strings while keeping structured metadata out of the me
         { line: 5, message: "Failed to read." },
     ]);
 });
+
+test("checks nested alternatives inside message templates and concatenations", () => {
+    const source = [
+        'log("error", `${ok ? "Failed to save" : "Failed to load"}`);',
+        'const fallback = detail ?? "Failed to read";',
+        'log("error", `[${code}] ${fallback}`);',
+        'log("error", (ok ? "Unable to " : "Could not ") + "connect");',
+        'log("error", `${ok ? "save_failed" : "load_failed"}`);',
+        'log("error", `[${ok ? code : other}] ${detail}`);',
+        'const recursive = ok ? "Try again" : recursive;',
+        'log("error", `${recursive}`);',
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 1, message: "Failed to save" },
+        { line: 1, message: "Failed to load" },
+        { line: 3, message: "[slot] Failed to read" },
+        { line: 4, message: "Unable to connect" },
+        { line: 4, message: "Could not connect" },
+        { line: 8, message: "Try again" },
+    ]);
+});
+
+test("checks structured browser entries and ignores structured metadata", () => {
+    const source = [
+        'const report = ctx.getCapability("logging:browser");',
+        'report({ level: "error", message: "Failed to save." });',
+        'const entry = { level: "fatal", message: provided || "Failed to load.", meta: { message: "Diagnostic metadata" } };',
+        "report(entry);",
+        'ctx.capabilities.get("logging:browser")?.({ level: "info", message: "Task started." });',
+        'report({ level: "error", message: "task_failed", meta: { message: "Diagnostic metadata" } });',
+        'report({ level: "error", message: "task_failed", details: [{ message: "Detail metadata" }, "Failed to start."] });',
+        'report({ level: fatal ? "fatal" : "error", message: "Failed to close." });',
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 2, message: "Failed to save." },
+        { line: 4, message: "Failed to load." },
+        { line: 7, message: "Failed to start." },
+        { line: 8, message: "Failed to close." },
+    ]);
+});

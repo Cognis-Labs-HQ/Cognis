@@ -47,42 +47,85 @@ function name(node) {
     if (node?.type === "MemberExpression") return name(node.property);
 }
 
-// Null fragments represent runtime values and are only rendered for diagnostics.
-function messageParts(node, owners, visiting = new Set()) {
+function alternatives(node, owners, visiting = new Set(), line) {
     node = unwrapExpression(node);
-    if (node?.type === "Literal" && typeof node.value === "string")
-        return [node.value];
-    if (node?.type === "TemplateLiteral") {
-        return node.quasis.flatMap((part, index) => {
-            const text = part.value.cooked ?? part.value.raw;
-            const expression = node.expressions[index];
-            return expression
-                ? [
-                      text,
-                      ...(messageParts(expression, owners, visiting) ?? [null]),
-                  ]
-                : [text];
-        });
-    }
-    if (node?.type === "BinaryExpression" && node.operator === "+") {
-        const left = messageParts(node.left, owners, visiting);
-        const right = messageParts(node.right, owners, visiting);
-        if (left == null && right == null) return null;
-        return [...(left ?? [null]), ...(right ?? [null])];
-    }
+    const expand = (expression) =>
+        alternatives(expression, owners, visiting, line);
     if (node?.type === "Identifier") {
         const value = findInitializer(owners, node);
-        if (!value || visiting.has(value)) return null;
-        return messageParts(value, owners, new Set([...visiting, value]));
+        if (!value || visiting.has(value)) return [{ visiting, line }];
+        return alternatives(
+            value,
+            owners,
+            new Set([...visiting, value]),
+            line ?? node.loc.start.line,
+        );
     }
-    if (node?.type === "NewExpression" && /Error$/.test(name(node.callee)))
-        return messageParts(node.arguments[0], owners, visiting);
-    return null;
+    if (node?.type === "ConditionalExpression")
+        return [...expand(node.consequent), ...expand(node.alternate)];
+    if (node?.type === "LogicalExpression") {
+        // A short-circuited && can only return a falsy left operand.
+        const left =
+            node.operator === "&&" ? [{ visiting, line }] : expand(node.left);
+        return [...left, ...expand(node.right)];
+    }
+    return [{ node, visiting, line }];
+}
+
+function concatenate(left, right) {
+    return left.flatMap((prefix) =>
+        right.map((suffix) => [...prefix, ...suffix]),
+    );
+}
+
+// Null fragments represent runtime values and are only rendered for diagnostics.
+function messageParts(expression, owners, visiting) {
+    return alternatives(expression, owners, visiting).flatMap(
+        ({ node, visiting }) => {
+            if (node?.type === "Literal" && typeof node.value === "string")
+                return [[node.value]];
+            if (node?.type === "TemplateLiteral") {
+                let variants = [[]];
+                for (const [index, part] of node.quasis.entries()) {
+                    const text = part.value.cooked ?? part.value.raw;
+                    variants = variants.map((prefix) => [...prefix, text]);
+                    if (node.expressions[index])
+                        variants = concatenate(
+                            variants,
+                            messageParts(
+                                node.expressions[index],
+                                owners,
+                                visiting,
+                            ),
+                        );
+                }
+                return variants;
+            }
+            if (node?.type === "BinaryExpression" && node.operator === "+")
+                return concatenate(
+                    messageParts(node.left, owners, visiting),
+                    messageParts(node.right, owners, visiting),
+                );
+            if (
+                node?.type === "NewExpression" &&
+                /Error$/.test(name(node.callee))
+            )
+                return messageParts(node.arguments[0], owners, visiting);
+            return [[null]];
+        },
+    );
 }
 
 function staticText(node, owners) {
-    const parts = messageParts(node, owners);
-    return parts && !parts.includes(null) ? parts.join("") : null;
+    const variants = messageParts(node, owners);
+    if (variants.length !== 1 || variants[0].includes(null)) return null;
+    return variants[0].join("");
+}
+
+function isErrorLevel(node, owners, visiting) {
+    return messageParts(node, owners, visiting).some(
+        (parts) => !parts.includes(null) && levels.has(parts.join("")),
+    );
 }
 
 function loggerKind(node, owners, seen = new Set()) {
@@ -92,7 +135,14 @@ function loggerKind(node, owners, seen = new Set()) {
         capabilityLookups.has(name(node.callee))
     ) {
         const capability = staticText(node.arguments[0], owners);
-        if (["ui:log", "logging:log", "logging:logger"].includes(capability))
+        if (
+            [
+                "ui:log",
+                "logging:log",
+                "logging:logger",
+                "logging:browser",
+            ].includes(capability)
+        )
             return capability;
     }
     if (node?.type === "Identifier") {
@@ -122,67 +172,85 @@ function messageArguments(node, owners, kind) {
         }
     }
     if (method === "logError") return [node.arguments[0]];
-    if (!kind || !levels.has(staticText(node.arguments[0], owners))) return [];
+    if (!kind || !isErrorLevel(node.arguments[0], owners)) return [];
     // The browser gateway treats any string after the level as message text.
     return kind === "ui:log" ? node.arguments.slice(1) : [node.arguments[1]];
 }
 
-function messageCandidates(argument, owners, stringsOnly) {
+function messageCandidates(argument, owners, stringsOnly, initial) {
     function collect(argument, visiting, line) {
-        argument = unwrapExpression(argument);
-        if (!argument) return [];
-        if (argument.type === "Identifier") {
-            const value = findInitializer(owners, argument);
-            if (!value || visiting.has(value)) return [];
-            return collect(
-                value,
-                new Set([...visiting, value]),
-                line ?? argument.loc.start.line,
-            );
-        }
-        if (argument.type === "ConditionalExpression") {
-            return [
-                ...collect(argument.consequent, visiting, line),
-                ...collect(argument.alternate, visiting, line),
-            ];
-        }
-        if (argument.type === "LogicalExpression") {
-            const right = collect(argument.right, visiting, line);
-            // A short-circuited && can only return a falsy left operand.
-            return argument.operator === "&&"
-                ? right
-                : [...collect(argument.left, visiting, line), ...right];
-        }
-        if (argument.type === "ObjectExpression") {
-            if (stringsOnly) return [];
-            return argument.properties
-                .filter((property) =>
-                    ["event", "msg", "message"].includes(name(property.key)),
+        return alternatives(argument, owners, visiting, line).flatMap(
+            ({ node, visiting, line }) => {
+                if (!node) return [];
+                if (node.type === "ObjectExpression") {
+                    if (stringsOnly) return [];
+                    return node.properties
+                        .filter((property) =>
+                            ["event", "msg", "message"].includes(
+                                name(property.key),
+                            ),
+                        )
+                        .flatMap((property) =>
+                            collect(property.value, visiting, line),
+                        );
+                }
+                if (
+                    node.type === "NewExpression" &&
+                    /Error$/.test(name(node.callee))
                 )
-                .flatMap((property) => collect(property.value, visiting, line));
-        }
-        if (
-            argument.type === "NewExpression" &&
-            /Error$/.test(name(argument.callee))
-        )
-            return stringsOnly
-                ? []
-                : collect(
-                      argument.arguments[0],
-                      visiting,
-                      line ?? argument.loc.start.line,
-                  );
-        const parts = messageParts(argument, owners, visiting);
-        if (!parts?.some((part) => part !== null && /\p{L}/u.test(part)))
-            return [];
-        return [
-            {
-                line: line ?? argument.loc.start.line,
-                message: parts.map((part) => part ?? "slot").join(""),
+                    return stringsOnly
+                        ? []
+                        : collect(
+                              node.arguments[0],
+                              visiting,
+                              line ?? node.loc.start.line,
+                          );
+                return messageParts(node, owners, visiting)
+                    .filter((parts) =>
+                        parts.some((part) => /\p{L}/u.test(part ?? "")),
+                    )
+                    .map((parts) => ({
+                        line: line ?? node.loc.start.line,
+                        message: parts.map((part) => part ?? "slot").join(""),
+                    }));
             },
-        ];
+        );
     }
-    return collect(argument, new Set());
+    return collect(argument, initial?.visiting, initial?.line);
+}
+
+function structuredBrowserMessages(entry, owners) {
+    return alternatives(entry, owners).flatMap(({ node, visiting, line }) => {
+        if (node?.type !== "ObjectExpression") return [];
+        const fields = new Map(
+            node.properties
+                .filter((property) => property.type === "Property")
+                .map((property) => [
+                    property.computed
+                        ? staticText(property.key, owners)
+                        : name(property.key),
+                    property.value,
+                ]),
+        );
+        if (!isErrorLevel(fields.get("level"), owners, visiting)) return [];
+        const candidates = [fields.get("message"), fields.get("meta")].flatMap(
+            (value) =>
+                messageCandidates(value, owners, true, { visiting, line }),
+        );
+        for (const detail of alternatives(
+            fields.get("details"),
+            owners,
+            visiting,
+            line,
+        )) {
+            if (detail.node?.type !== "ArrayExpression") continue;
+            for (const item of detail.node.elements)
+                candidates.push(
+                    ...messageCandidates(item, owners, true, detail),
+                );
+        }
+        return candidates;
+    });
 }
 
 export function errorLogEvents(source) {
@@ -193,16 +261,14 @@ export function errorLogEvents(source) {
     walk(tree, (node) => {
         if (node.type !== "CallExpression") return;
         const kind = loggerKind(node.callee, owners);
-        for (const argument of messageArguments(node, owners, kind)) {
-            for (const { line, message } of messageCandidates(
-                argument,
-                owners,
-                kind === "ui:log",
-            )) {
-                if (eventId.test(message)) continue;
-                issues.push({ line, message });
-            }
-        }
+        const candidates =
+            kind === "logging:browser"
+                ? structuredBrowserMessages(node.arguments[0], owners)
+                : messageArguments(node, owners, kind).flatMap((argument) =>
+                      messageCandidates(argument, owners, kind === "ui:log"),
+                  );
+        for (const { line, message } of candidates)
+            if (!eventId.test(message)) issues.push({ line, message });
     });
     return issues;
 }
