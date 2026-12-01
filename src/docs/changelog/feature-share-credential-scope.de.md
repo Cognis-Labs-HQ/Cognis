@@ -20,6 +20,10 @@ Share protokolliert Fehler bei der Identitätsprüfung mit stabilen Ereigniskenn
 
 Die Symbole zum Installieren und Aktivieren übernehmen in beiden Designs die Schaltflächenfarbe, auch bevor das gespeicherte Design angewendet wird.
 
+## Aktionssymbole der Share-Tabelle ausrichten
+
+Die Share-Tabelle zentriert die Aktionssymbole und verwendet im dunklen Design reines Weiß und im hellen Design die Textfarbe.
+
 ## Änderungen
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
@@ -28,3 +32,4 @@ Die Symbole zum Installieren und Aktivieren übernehmen in beiden Designs die Sc
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
 - [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
+- [048f135](https://github.com/Cognis-Labs-HQ/Cognis/commit/048f135da5a66c05e95c1bab35debcdc4f76ddc0)

@@ -20,6 +20,10 @@ Share は本人確認の失敗を安定した診断イベント ID で記録し�
 
 インストールと有効化のアイコンは、保存済みのテーマが適用される前も、各テーマのボタン色を使用します。
 
+## Share テーブルの操作アイコンを整列
+
+Share テーブルの操作アイコンを中央に配置し、ダークテーマでは白、ライトテーマではテーマの文字色を使用します。
+
 ## コミット
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
@@ -28,3 +32,4 @@ Share は本人確認の失敗を安定した診断イベント ID で記録し�
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
 - [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
+- [048f135](https://github.com/Cognis-Labs-HQ/Cognis/commit/048f135da5a66c05e95c1bab35debcdc4f76ddc0)

@@ -20,6 +20,10 @@ Share records identity verification failures with stable diagnostic event IDs an
 
 The install and enable icons use the button color in both themes, including before the saved theme is applied.
 
+## Align Share Table Action Icons
+
+The Share table centers its action icons and uses pure white in dark mode and the theme text color in light mode.
+
 ## Commits
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
@@ -28,3 +32,4 @@ The install and enable icons use the button color in both themes, including befo
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
 - [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
 - [71e116f](https://github.com/Cognis-Labs-HQ/Cognis/commit/71e116f479df0be455711ad9a75d1a7183bd94ba)
+- [048f135](https://github.com/Cognis-Labs-HQ/Cognis/commit/048f135da5a66c05e95c1bab35debcdc4f76ddc0)
