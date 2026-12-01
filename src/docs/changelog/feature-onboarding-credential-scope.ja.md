@@ -20,7 +20,12 @@
 
 Auth 2.2.20 は登録済みのオンボーディング処理を認可と実行の各ステージで処理します。失敗は安定した診断イベント ID で記録します。
 
+## コンポーネントのバージョンを同期
+
+Messages 2.7.57 にはルーム認可の構成変更が含まれます。Call は更新した検証済みバージョン上限を使用し、API Server 0.13.46 にはプロバイダーリクエストの処理変更が含まれます。
+
 ## コミット
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
+- [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)

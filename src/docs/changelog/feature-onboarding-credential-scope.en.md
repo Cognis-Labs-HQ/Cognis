@@ -20,7 +20,12 @@ Registration blocks submission when required completion handlers, declarations o
 
 Auth 2.2.20 executes registered onboarding operations in its authorization and execution flow. Failures use stable diagnostic event IDs.
 
+## Synchronize Component Versions
+
+Messages 2.7.57 records the room-authorization refactor. Call uses the updated tested ceiling, and API Server 0.13.46 records the provider request handling change.
+
 ## Commits
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
+- [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)

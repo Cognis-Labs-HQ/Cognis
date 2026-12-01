@@ -20,7 +20,12 @@ Pendaftaran menolak pengiriman jika penangan penyelesaian, deklarasi, atau kolom
 
 Auth 2.2.20 menjalankan operasi onboarding terdaftar melalui alur otorisasi dan eksekusi. Kegagalan memakai ID peristiwa yang stabil.
 
+## Selaraskan Versi Komponen
+
+Messages 2.7.57 mencatat penataan ulang otorisasi ruang. Call memakai batas versi teruji yang diperbarui, dan API Server 0.13.46 mencatat perubahan penanganan permintaan penyedia.
+
 ## Komit
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
+- [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)
