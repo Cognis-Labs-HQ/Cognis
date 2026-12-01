@@ -24,7 +24,6 @@ import type { Ctx } from "@cognis/core";
 import { createChatroomMembershipCapability } from "./membership.js";
 import { createChatroomDeletionCapability } from "./chatroom-deletion.js";
 import { createRoomMembershipResolver } from "./room-membership.js";
-import { registerMessagesShareLinks } from "./share-links.js";
 
 const ADAPTER_UI_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -120,9 +119,6 @@ export async function bootstrapSocialAdapter(
 
     const messagesStore = new DatabaseMessagesStore(databaseExecutor);
     await messagesStore.ensureSchema();
-    registerMessagesShareLinks(ctx.flow, messagesStore, profileStore, () =>
-        ctx.isAdapterEnabled(),
-    );
     const membership = createChatroomMembershipCapability(
         messagesStore,
         profileStore,
@@ -247,29 +243,6 @@ export async function bootstrapSocialAdapter(
         runDeleteChatroomFlow,
     );
 
-    type ExternalRoomAuthorizer = (input: {
-        claims: { sub: string; role: string };
-        roomId: string;
-        requiredCapability: "chat:read" | "chat:write";
-    }) => Promise<{ external: boolean; authorized: boolean }>;
-    const externalRoomAuthorizers = new Set<ExternalRoomAuthorizer>();
-    ctx.capabilities.contribute(
-        "social:messages:registerExternalRoomAuthorizer",
-        (authorizer: ExternalRoomAuthorizer) => {
-            externalRoomAuthorizers.add(authorizer);
-            return () => externalRoomAuthorizers.delete(authorizer);
-        },
-    );
-    ctx.capabilities.contribute(
-        "social:messages:authorizeExternalRoomAccess",
-        async (input: Parameters<ExternalRoomAuthorizer>[0]) => {
-            for (const authorize of externalRoomAuthorizers) {
-                const result = await authorize(input);
-                if (result.external) return result;
-            }
-            return { external: false, authorized: false };
-        },
-    );
     const deleteAccountActivity = async (
         accountId: string,
         subjectHandle = accountId,

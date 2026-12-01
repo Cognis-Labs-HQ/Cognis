@@ -22,16 +22,10 @@ Auth 2.2.20 executes registered onboarding operations in its authorization and e
 
 ## Synchronize Component Versions
 
-Messages 2.7.59 records the room-authorization refactor. Call uses the updated tested ceiling, and API Server 0.13.46 records the provider request handling change.
-
-## Share Messages by Link
-
-Create public links to messages you wrote. Sharing a snapshot of a room requires approval from its other active members and the authors of the included messages. Visitors can view the resulting link with or without a Cognis account.
+Messages 2.7.60 requires a signed-in account and room membership to read or post messages and receive room keys. Call uses the updated tested ceiling. API Server 0.13.46 records the provider request handling change.
 
 ## Commits
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
 - [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)
-- [7414260](https://github.com/Cognis-Labs-HQ/Cognis/commit/7414260f7348c9af0cd64155cddaea6b3ccb8bb2)
-- [bb3b9a4](https://github.com/Cognis-Labs-HQ/Cognis/commit/bb3b9a4f687838e5ea0dccd990be61624622ccd6)

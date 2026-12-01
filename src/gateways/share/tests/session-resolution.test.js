@@ -17,7 +17,6 @@ function fixture(
     testContext,
     {
         signedIn = false,
-        directAccess = false,
         pausePrompt = false,
         pauseActivation = false,
         answers = ["fixture-password"],
@@ -51,7 +50,6 @@ function fixture(
         ends: 0,
         toasts: [],
         navigations: [],
-        watches: [],
     };
     const gate = deferred();
     const activationGate = deferred();
@@ -109,7 +107,6 @@ function fixture(
                       shareId: "share-fixture",
                       resourceType: "fixture",
                       resourceId: "item",
-                      directAccess,
                       guestAccessToken: "guest-token",
                       guestProfile: { displayName: "Visitor" },
                       guestKeyring: {
@@ -202,9 +199,7 @@ function fixture(
             },
             "./status-monitor.js": {
                 stopShareStatusWatch() {},
-                watchShareStatus(shareId, onUnavailable, options) {
-                    calls.watches.push({ shareId, onUnavailable, options });
-                },
+                watchShareStatus() {},
             },
         },
         globals,
@@ -355,28 +350,4 @@ test("an incorrect password still permits a deliberate retry", async (testContex
     assert.equal(shareSession.calls.prompts, 2);
     assert.equal(shareSession.calls.activations, 1);
     assert.equal(shareSession.calls.toasts.length, 1);
-});
-
-test("signed-in public viewers retain their session and leave the page after link revocation", async (testContext) => {
-    const shareSession = fixture(testContext, {
-        signedIn: true,
-        directAccess: true,
-    });
-    const resolved = await shareSession.run();
-    assert.equal(resolved.authenticated, true);
-    assert.equal(resolved.isGuestSession, false);
-    assert.equal(shareSession.calls.activations, 0);
-    assert.equal(
-        shareSession.local.get("cognis_access_token"),
-        "account-token",
-    );
-    const watch = shareSession.calls.watches[0];
-    assert.equal(watch.shareId, "share-fixture");
-    assert.equal(watch.options.linkToken, "shr_fixture");
-    await watch.onUnavailable({ status: 404 });
-    assert.deepEqual(shareSession.calls.navigations, ["/error?code=404"]);
-    assert.equal(
-        shareSession.local.get("cognis_access_token"),
-        "account-token",
-    );
 });

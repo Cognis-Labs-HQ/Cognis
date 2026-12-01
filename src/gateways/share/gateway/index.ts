@@ -749,23 +749,18 @@ export class CoreShareGateway {
         approvalAction: string;
         approvalTarget: string;
         targetAccountIds: string[];
-        requiresExplicitApproval?: boolean;
         ttlSeconds: number;
     }): Promise<{ mintRequestId: string }> {
         const result = await this.approvalRequestStore.createBatch(input);
         return { mintRequestId: result.mintRequestId };
     }
 
-    async resolveApprovalStatus(
-        mintRequestId: string,
-        requiresExplicitApproval = false,
-    ): Promise<{
+    async resolveApprovalStatus(mintRequestId: string): Promise<{
         allResponded: boolean;
         anyDeclined: boolean;
     }> {
         return this.approvalRequestStore.resolveExpiredAndSummarize(
             mintRequestId,
-            requiresExplicitApproval,
         );
     }
 

@@ -13,8 +13,6 @@
   <string name="share.error.renderer_missing">This shared item cannot be displayed right now.</string>
   <string name="share.approval.title">Share Link Request</string>
   <string name="share.approval.message">%requester% has requested to %action% for "%target%".</string>
-  <string name="share.approval.public.content">%requester% wants to share a snapshot of ‘%target%’ with anyone who has the link. Approve to let visitors read messages included in the snapshot.</string>
-  <string name="share.approval.chat">this conversation</string>
   <string name="share.approval.default_action">create a share link</string>
   <string name="share.approval.approve">Approve</string>
   <string name="share.approval.decline">Decline</string>

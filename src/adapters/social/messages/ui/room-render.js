@@ -184,40 +184,11 @@ export function renderConversationPrompt(i18n) {
     return `<p class="messages-empty">${escapeHtml(i18n.t("module.social.messages.choose_conversation"))}</p>`;
 }
 
-export function renderPendingRequestBanner(pendingRequest, i18n) {
-    if (!pendingRequest) return "";
-    const requesterLabel =
-        pendingRequest.requester?.displayName ||
-        pendingRequest.requester?.handle ||
-        pendingRequest.requester?.accountId ||
-        "";
-    if (pendingRequest.direction === "incoming" && pendingRequest.canRespond) {
-        return `<div class="messages-request-banner" data-request-id="${escapeHtml(pendingRequest.id)}">
-    <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_incoming").replace("{name}", requesterLabel))}</span>
-    <div class="messages-request-banner-actions">
-      <button type="button" class="messages-request-banner-approve" aria-label="${escapeHtml(i18n.t("module.social.messages.approve_request"))}">✅</button>
-      <button type="button" class="messages-request-banner-reject" aria-label="${escapeHtml(i18n.t("module.social.messages.reject_request"))}">❌</button>
-    </div>
-  </div>`;
-    }
-    if (pendingRequest.direction === "outgoing") {
-        const recipientLabel =
-            pendingRequest.recipient?.displayName ||
-            pendingRequest.recipient?.handle ||
-            pendingRequest.recipient?.accountId ||
-            "";
-        return `<div class="messages-request-banner">
-    <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_outgoing").replace("{name}", recipientLabel))}</span>
-  </div>`;
-    }
-    return "";
-}
-
 export function renderThreadHeader(
     room,
     currentAccountId,
     i18n,
-    { actions = [], shareAvailable = false } = {},
+    { actions = [] } = {},
 ) {
     if (!room) return "";
     const members = room.members ?? [];
@@ -225,11 +196,6 @@ export function renderThreadHeader(
         (member) => member.accountId === currentAccountId,
     );
     const leaveHandle = currentMember?.handle || "";
-    const canShare =
-        shareAvailable &&
-        leaveHandle &&
-        !room.isArchived &&
-        !room.pendingRequest;
     const canSetAvatar =
         room.kind === "classroom" &&
         ["teacher", "admin", "owner"].includes(
@@ -253,7 +219,6 @@ export function renderThreadHeader(
       <div class="messages-thread-actions">
         ${headerActions.map(renderActionButton).join("")}
         ${canSetAvatar ? `<label class="messages-room-avatar-btn">${escapeHtml(i18n.t("module.social.messages.set_avatar"))}<input id="messages-room-avatar-input" type="file" accept="image/*" hidden /></label>` : ""}
-        ${canShare ? `<button id="messages-room-share-btn" class="messages-room-share-btn btn-neutral" type="button">${escapeHtml(i18n.t("module.social.messages.share.room"))}</button>` : ""}
         ${
             leaveHandle
                 ? `<button id="messages-room-leave-btn" class="messages-room-leave-btn btn-cancel" type="button" data-leave-handle="${escapeHtml(leaveHandle)}">${escapeHtml(i18n.t("module.social.messages.leave_room"))}</button>`

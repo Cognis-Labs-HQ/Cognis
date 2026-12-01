@@ -24,8 +24,6 @@ import { apiFetch } from "/static/reuse/api-client.js";
 
 const SHARE_API = "/api/v1/share/tokens";
 const SHARE_METHODS_API = "/api/v1/share/methods";
-// Minting can wait up to 60 seconds for the Share approval flow.
-const SHARE_MINT_TIMEOUT_MS = 75_000;
 
 export function resolveShareExpiry(expiresInHours) {
     const hours = Number(expiresInHours);
@@ -98,7 +96,6 @@ export function buildShareTokenCallbacks({
         }) => {
             const response = await apiFetch(SHARE_API, {
                 method: "POST",
-                timeoutMs: SHARE_MINT_TIMEOUT_MS,
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({
                     resourceType,

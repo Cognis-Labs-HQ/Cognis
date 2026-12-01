@@ -32,16 +32,6 @@
   <string name="module.social.messages.request_action_failed">Nachrichtenanfrage konnte nicht aktualisiert werden.</string>
   <string name="module.social.messages.members">Mitglieder</string>
   <string name="module.social.messages.set_avatar">Avatar festlegen</string>
-  <string name="module.social.messages.share.room">Raum teilen</string>
-  <string name="module.social.messages.share.message">Nachricht teilen</string>
-  <string name="module.social.messages.share.links">Freigabelinks</string>
-  <string name="module.social.messages.share.message.confirm">Alle mit dem Link können diese Nachricht lesen.</string>
-  <string name="module.social.messages.share.room.confirm">Ein Raumlink teilt eine Momentaufnahme mit bis zu 50 aktuellen Nachrichten. Raummitglieder und die Verfasser der enthaltenen Nachrichten müssen zustimmen, bevor andere die Momentaufnahme über den Link ansehen können.</string>
-  <string name="module.social.messages.share.failed">Die Freigabelinks konnten nicht geöffnet werden.</string>
-  <string name="module.social.messages.shared.message">Geteilte Nachricht</string>
-  <string name="module.social.messages.shared.room">Geteilte Unterhaltung</string>
-  <string name="module.social.messages.tutorial.messages.share.message.body">Erstelle einen öffentlichen Link zu einer eigenen Nachricht. Alle mit dem Link können sie lesen.</string>
-  <string name="module.social.messages.tutorial.messages.share.room.body">Erstelle einen öffentlichen Link zu einer Momentaufnahme des Raums, nachdem die Mitglieder und Verfasser zugestimmt haben.</string>
   <string name="module.social.messages.leave_room">Raum verlassen</string>
   <string name="module.social.messages.leave_failed">Raum konnte nicht verlassen werden.</string>
   <string name="module.social.messages.leave_confirm_title">Diesen Raum verlassen?</string>

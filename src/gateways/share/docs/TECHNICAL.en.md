@@ -12,10 +12,6 @@ Shareable components declare a `share` block in their manifest with `shareable`,
 
 `share:resolveDelegatedAccess` accepts guest claims plus a target `resourceType`, `resourceId`, and `requiredCapability`. Share resolves the token's original resource and runs `resolve-share-delegated-access` with `{ source, target }`. A source-resource hook may authorize only by returning the exact source and target identifiers, a non-empty `sourceCapability`, and `allowedCapabilities`. Share independently verifies that the original token grants `sourceCapability`; mismatched identifiers or capabilities fail closed. Target components never import or name the source provider.
 
-Resource owners can supply specific approval targets and require explicit responses in the existing Share approval flow. An expired request without approval prevents minting under that policy. Jitsi Meet continues to use the same flow with its meeting-specific target resolution and timeout policy.
-
-Signed-in viewers of a public link keep their account session. The status monitor checks possession of the same link against its active Share record.
-
 ## Configuration
 
 Shareable manifests declare renderer and guest API scopes. Each share records permissions, recipients, expiry and optional protection; method adapters own their input pages.

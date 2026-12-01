@@ -32,16 +32,6 @@
   <string name="module.social.messages.request_action_failed">Gagal memperbarui permintaan pesan.</string>
   <string name="module.social.messages.members">anggota</string>
   <string name="module.social.messages.set_avatar">Atur avatar</string>
-  <string name="module.social.messages.share.room">Bagikan Ruang</string>
-  <string name="module.social.messages.share.message">Bagikan Pesan</string>
-  <string name="module.social.messages.share.links">Tautan Berbagi</string>
-  <string name="module.social.messages.share.message.confirm">Siapa pun yang memiliki tautan dapat membaca pesan ini.</string>
-  <string name="module.social.messages.share.room.confirm">Tautan ruang membagikan salinan hingga 50 pesan terbaru. Anggota ruang dan penulis pesan yang disertakan harus menyetujui sebelum siapa pun yang memiliki tautan dapat melihatnya.</string>
-  <string name="module.social.messages.share.failed">Tautan berbagi tidak dapat dibuka.</string>
-  <string name="module.social.messages.shared.message">Pesan yang dibagikan</string>
-  <string name="module.social.messages.shared.room">Percakapan yang dibagikan</string>
-  <string name="module.social.messages.tutorial.messages.share.message.body">Buat tautan publik ke pesan yang Anda tulis. Siapa pun yang memiliki tautan dapat membacanya.</string>
-  <string name="module.social.messages.tutorial.messages.share.room.body">Buat tautan publik ke salinan percakapan setelah anggota dan penulis pesan menyetujuinya.</string>
   <string name="module.social.messages.leave_room">Tinggalkan Ruang</string>
   <string name="module.social.messages.leave_failed">Gagal meninggalkan ruang.</string>
   <string name="module.social.messages.leave_confirm_title">Tinggalkan Ruang Ini?</string>

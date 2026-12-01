@@ -12,10 +12,6 @@ Komponen yang dapat dibagikan mendeklarasikan blok `share` di manifest dengan `s
 
 `share:resolveDelegatedAccess` menerima klaim tamu beserta `resourceType`, `resourceId`, dan `requiredCapability` target. Share menyelesaikan sumber daya asal token lalu menjalankan `resolve-share-delegated-access` dengan `{ source, target }`. Hook pemilik sumber daya asal hanya dapat mengizinkan dengan mengembalikan pengenal asal dan target yang persis, `sourceCapability` yang tidak kosong, serta `allowedCapabilities`. Share memverifikasi secara mandiri bahwa token asal memberikan `sourceCapability`; pengenal atau kapabilitas yang tidak cocok ditolak secara aman. Komponen target tidak pernah mengimpor atau menyebut penyedia asal.
 
-Pemilik sumber daya dapat menentukan pengguna yang perlu menyetujui dan mewajibkan respons eksplisit dalam alur persetujuan Share yang sudah ada. Permintaan yang kedaluwarsa tanpa persetujuan mencegah penerbitan berdasarkan kebijakan ini. Jitsi Meet tetap menggunakan alur yang sama dengan pemilihan peserta dan kebijakan batas waktunya sendiri.
-
-Pengguna yang membuka tautan publik tetap menggunakan sesi akunnya. Pemantau status memeriksa kepemilikan tautan yang sama terhadap catatan Share yang aktif.
-
 ## Konfigurasi
 
 Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimpan izin, penerima, kedaluwarsa, dan perlindungan; adapter memiliki halaman masukan.

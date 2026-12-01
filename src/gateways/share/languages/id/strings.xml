@@ -13,8 +13,6 @@
   <string name="share.error.renderer_missing">Item bersama ini belum bisa ditampilkan sekarang.</string>
   <string name="share.approval.title">Permintaan Tautan Berbagi</string>
   <string name="share.approval.message">%requester% telah meminta untuk %action% bagi "%target%".</string>
-  <string name="share.approval.public.content">%requester% ingin membagikan salinan ‘%target%’ kepada siapa pun yang memiliki tautan. Setujui agar pengunjung dapat membaca pesan yang disertakan.</string>
-  <string name="share.approval.chat">percakapan ini</string>
   <string name="share.approval.default_action">membuat tautan berbagi</string>
   <string name="share.approval.approve">Setujui</string>
   <string name="share.approval.decline">Tolak</string>

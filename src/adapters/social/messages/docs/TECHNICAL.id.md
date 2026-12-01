@@ -147,7 +147,7 @@ Halaman Pesan menyelesaikan kunci ruang melalui lingkup keyring `Social Messages
 
 ### Penyimpanan dan Rute Bertipe
 
-Setelah mengotorisasi akses ruang, Messages dapat memanggil `share:getGuestProfileForSubject` dengan ID pengirim yang tersimpan untuk mendapatkan nama tampilan dan kunci avatar tamu. Pencarian opsional ini hanya menyediakan metadata tampilan. Riwayat ruang tetap dapat dibaca saat profil tidak ditemukan.
+Rute ruang memerlukan akun yang masuk dan keanggotaan ruang. Syarat ini berlaku untuk membaca riwayat, mengirim pesan, dan menerima kunci ruang.
 
 ### Cakupan Kredensial
 
@@ -166,8 +166,6 @@ Kelayakan ruang, keanggotaan, dan pembacaan pesan diperiksa terpisah. Ruang tere
 | `^/messages(?:/\|$)` | Panduan Pesan | Pengguna masuk |
 
 Panduan didaftarkan melalui kapabilitas publik `ui:tutorials` dengan definisi, katalog, target, dan sinyal masa hidup milik komponen. Halaman, bagian yang terlihat, dan persyaratan akses menentukan ketersediaan. Pelepasan komponen melepas panduannya. Penyajian dan penyelesaian bersama dijelaskan dalam [kontrak tutorial host](/docs/tutorials).
-
-Pesan mendaftarkan sumber daya ke alur penerbitan, persetujuan, resolusi, dan pencabutan Share. Server memeriksa penulis pesan untuk tautan pesan dan keanggotaan aktif untuk kedua jenis tautan. Tautan ruang mencatat ID hingga 50 pesan teks terbaru dan memerlukan persetujuan eksplisit dari anggota aktif lain serta penulis pesan yang disertakan. Tampilan publik hanya menerima teks dan waktu pesan yang dipilih. Pesan berikutnya, kunci ruang, dan detail keanggotaan tetap privat.
 
 Sinyal router membatasi registrasi tutorial dan komposer halaman. Menggulir mempertahankan kontrol tutorial; target yang sudah tampil lalu hilang sementara dipulihkan tanpa maju diam-diam.
 

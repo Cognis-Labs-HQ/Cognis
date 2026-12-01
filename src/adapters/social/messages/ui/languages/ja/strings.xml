@@ -32,16 +32,6 @@
   <string name="module.social.messages.request_action_failed">メッセージリクエストを更新できませんでした。</string>
   <string name="module.social.messages.members">メンバー</string>
   <string name="module.social.messages.set_avatar">アバターを設定</string>
-  <string name="module.social.messages.share.room">ルームを共有</string>
-  <string name="module.social.messages.share.message">メッセージを共有</string>
-  <string name="module.social.messages.share.links">共有リンク</string>
-  <string name="module.social.messages.share.message.confirm">リンクを知っている人は誰でもこのメッセージを閲覧できます。</string>
-  <string name="module.social.messages.share.room.confirm">ルームの共有リンクは最新のメッセージを最大50件共有します。リンクで閲覧できるようになる前に、ルームのメンバーと対象メッセージの送信者全員の承認が必要です。</string>
-  <string name="module.social.messages.share.failed">共有リンクを開けませんでした。</string>
-  <string name="module.social.messages.shared.message">共有メッセージ</string>
-  <string name="module.social.messages.shared.room">共有された会話</string>
-  <string name="module.social.messages.tutorial.messages.share.message.body">自分が送信したメッセージの公開リンクを作成できます。リンクを知っている人は誰でも閲覧できます。</string>
-  <string name="module.social.messages.tutorial.messages.share.room.body">メンバーと対象メッセージの送信者が承認した後、ルームのスナップショットの公開リンクを作成できます。</string>
   <string name="module.social.messages.leave_room">ルームから退出</string>
   <string name="module.social.messages.leave_failed">ルームから退出できませんでした。</string>
   <string name="module.social.messages.leave_confirm_title">このルームから退出しますか？</string>

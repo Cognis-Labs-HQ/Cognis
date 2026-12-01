@@ -13,8 +13,6 @@
   <string name="share.error.renderer_missing">この共有項目は現在表示できません。</string>
   <string name="share.approval.title">共有リンクのリクエスト</string>
   <string name="share.approval.message">%requester%さんが「%target%」に対する「%action%」をリクエストしました。</string>
-  <string name="share.approval.public.content">%requester% さんが「%target%」のスナップショットをリンクを知っている人に公開しようとしています。承認すると、対象のメッセージを閲覧できるようになります。</string>
-  <string name="share.approval.chat">この会話</string>
   <string name="share.approval.default_action">共有リンクを作成すること</string>
   <string name="share.approval.approve">承認</string>
   <string name="share.approval.decline">拒否</string>

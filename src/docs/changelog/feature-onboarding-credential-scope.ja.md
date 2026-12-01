@@ -22,16 +22,10 @@ Auth 2.2.20 は登録済みのオンボーディング処理を認可と実行�
 
 ## コンポーネントのバージョンを同期
 
-Messages 2.7.59 にはルーム認可の構成変更が含まれます。Call は更新した検証済みバージョン上限を使用し、API Server 0.13.46 にはプロバイダーリクエストの処理変更が含まれます。
-
-## メッセージリンクの共有
-
-自分が送信したメッセージの公開リンクを作成できます。ルームのスナップショットを共有するには、他のアクティブなメンバーと対象メッセージの送信者の承認が必要です。Cognis アカウントの有無にかかわらず、リンクから閲覧できます。
+Messages 2.7.60 では、メッセージの閲覧や送信、ルーム鍵の受け取りにログインとルームへの参加が必要です。Call は更新した検証済みバージョン上限を使用します。API Server 0.13.46 にはプロバイダーリクエストの処理変更が含まれます。
 
 ## コミット
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
 - [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)
-- [7414260](https://github.com/Cognis-Labs-HQ/Cognis/commit/7414260f7348c9af0cd64155cddaea6b3ccb8bb2)
-- [bb3b9a4](https://github.com/Cognis-Labs-HQ/Cognis/commit/bb3b9a4f687838e5ea0dccd990be61624622ccd6)

@@ -20,7 +20,7 @@ import {
 } from "./access-resolution.js";
 
 const MAX_GUEST_TOKEN_TTL_SECONDS = 4 * 60 * 60;
-import { requestShareApproval, type ShareApprovalInput } from "./approval.js";
+import { requestShareApproval } from "./approval.js";
 
 export async function registerShareBootstrapHooks(input: {
     ctx: GatewayBootstrapContext;
@@ -143,14 +143,6 @@ export async function registerShareBootstrapHooks(input: {
                 ownerAccountId?: string;
                 meetingInstanceId?: string;
                 metadata?: Record<string, string>;
-                approval?: Pick<
-                    ShareApprovalInput,
-                    | "targetAccountIds"
-                    | "requiresExplicitApproval"
-                    | "action"
-                    | "target"
-                    | "requesterDisplayName"
-                >;
             } | null;
             const authorizeResult = getFirstMatchingStageResult(
                 stageCtx.stageResults,
@@ -175,7 +167,6 @@ export async function registerShareBootstrapHooks(input: {
                     resourceType: String(resourceResult.resourceType ?? ""),
                     resourceId: String(resourceResult.resourceId ?? ""),
                     requesterAccountId,
-                    ...resourceResult.approval,
                 },
             });
         },
@@ -218,7 +209,7 @@ export async function registerShareBootstrapHooks(input: {
             if (
                 !resourceResult?.valid ||
                 !authorizeResult?.authorized ||
-                approvalResult?.approved !== true
+                approvalResult?.approved === false
             ) {
                 return {
                     minted: false,

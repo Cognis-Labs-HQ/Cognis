@@ -32,16 +32,6 @@
   <string name="module.social.messages.request_action_failed">Failed to update message request.</string>
   <string name="module.social.messages.members">members</string>
   <string name="module.social.messages.set_avatar">Set avatar</string>
-  <string name="module.social.messages.share.room">Share Room</string>
-  <string name="module.social.messages.share.message">Share Message</string>
-  <string name="module.social.messages.share.links">Share Links</string>
-  <string name="module.social.messages.share.message.confirm">Anyone with the link can read this message.</string>
-  <string name="module.social.messages.share.room.confirm">A room link shares a snapshot of up to 50 recent messages. Room members and the authors of the included messages must approve before anyone with the link can view it.</string>
-  <string name="module.social.messages.share.failed">Couldn’t open share links.</string>
-  <string name="module.social.messages.shared.message">Shared message</string>
-  <string name="module.social.messages.shared.room">Shared conversation</string>
-  <string name="module.social.messages.tutorial.messages.share.message.body">Create a public link to a message you wrote. Anyone with the link can read it.</string>
-  <string name="module.social.messages.tutorial.messages.share.room.body">Create a public link to a room snapshot after its members and message authors approve.</string>
   <string name="module.social.messages.leave_room">Leave Room</string>
   <string name="module.social.messages.leave_failed">Failed to leave room.</string>
   <string name="module.social.messages.leave_confirm_title">Leave This Room?</string>

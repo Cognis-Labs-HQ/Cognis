@@ -35,8 +35,6 @@ class MemoryDatabase {
                         return value !== condition.value;
                     case "<":
                         return value < condition.value;
-                    case ">":
-                        return value > condition.value;
                     default:
                         throw new Error(
                             `Unsupported condition: ${condition.operator}`,
@@ -148,7 +146,6 @@ export async function createHost(context, configure = () => {}) {
         database,
         capabilities,
         root,
-        routes,
         dispatch: createJsonDispatcher(routes),
         issue: (options = {}) =>
             capabilities.require("share:mintToken")({

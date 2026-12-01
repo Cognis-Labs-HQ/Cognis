@@ -22,16 +22,10 @@ Auth 2.2.20 führt registrierte Onboarding-Operationen im Ablauf für Autorisier
 
 ## Komponentenversionen abgleichen
 
-Messages 2.7.59 enthält die Umstrukturierung der Raumberechtigung. Call verwendet die aktualisierte getestete Obergrenze. API Server 0.13.46 enthält die Anpassung der Anbieteranfragen.
-
-## Nachrichten per Link teilen
-
-Erstelle öffentliche Links zu eigenen Nachrichten. Für die Momentaufnahme eines Raums müssen die anderen aktiven Mitglieder und die Verfasser der enthaltenen Nachrichten zustimmen. Besucher können den Link mit oder ohne Cognis-Konto öffnen.
+Messages 2.7.60 setzt ein angemeldetes Konto und eine Raummitgliedschaft voraus, um Nachrichten zu lesen oder zu senden und Raumschlüssel zu erhalten. Call verwendet die aktualisierte getestete Obergrenze. API Server 0.13.46 enthält die Anpassung der Anbieteranfragen.
 
 ## Commits
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
 - [8170ba5](https://github.com/Cognis-Labs-HQ/Cognis/commit/8170ba5bc13dbef690068a13cfacad6522f62721)
 - [06ec151](https://github.com/Cognis-Labs-HQ/Cognis/commit/06ec151368b8e0808fdf4ded19c3f1999476a7d7)
-- [7414260](https://github.com/Cognis-Labs-HQ/Cognis/commit/7414260f7348c9af0cd64155cddaea6b3ccb8bb2)
-- [bb3b9a4](https://github.com/Cognis-Labs-HQ/Cognis/commit/bb3b9a4f687838e5ea0dccd990be61624622ccd6)
