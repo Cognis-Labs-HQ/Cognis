@@ -9,6 +9,18 @@
             "Could not load module."
         ],
         [
+            "const report = ctx.getCapability(\"logging:log\"); report(\"error\", \"Failed to save.\");",
+            "Failed to save."
+        ],
+        [
+            "const report = ctx.requireCapability<Log>(\"logging:log\"); report(\"fatal\", \"Failed to load.\");",
+            "Failed to load."
+        ],
+        [
+            "ctx.requireCapability(\"ui:log\")(\"error\", \"save_failed\", {}, \"Failed to save.\");",
+            "Failed to save."
+        ],
+        [
             "const report = bindCapability(\"ui:log\"); report(\"error\", `Unable to load ${target}.`);",
             "Unable to load slot."
         ],
@@ -44,6 +56,10 @@
         "log(\"error\", code);",
         "log(\"error\", `load_failed_${kind}`);",
         "log(\"error\", `${error.message}`);",
+        "log(\"error\", `[${error.code}] ${error.message}`);",
+        "log(\"error\", \"[\" + error.code + \"] \" + error.message);",
+        "const prefix = `[${error.code}] `; log(\"error\", prefix + error.message);",
+        "log(\"error\", `(404) ${error.message}`);",
         "sendError(response, 403, \"forbidden\", \"Access denied.\");",
         "throw new Error(\"Failing here does not produce a log call.\");",
         "log(\"info\", \"Startup complete.\");"

@@ -8,6 +8,14 @@ const levels = new Set(["error", "fatal"]);
 const loggerNames =
     /^(?:log|logger|writeConsoleLog|diagnostic|emitLog|[a-z]+Logger)$/i;
 const eventId = /^[a-z][a-z0-9]*(?:[._:-][a-z0-9]+)+$/;
+const capabilityLookups = new Set([
+    "bindCapability",
+    "bind",
+    "get",
+    "getCapability",
+    "require",
+    "requireCapability",
+]);
 const transparentExpressions = new Set([
     "ChainExpression",
     "TSAsExpression",
@@ -39,39 +47,51 @@ function name(node) {
     if (node?.type === "MemberExpression") return name(node.property);
 }
 
-function messageText(node, owners, visiting = new Set()) {
+// Null fragments represent runtime values and are only rendered for diagnostics.
+function messageParts(node, owners, visiting = new Set()) {
     node = unwrapExpression(node);
     if (node?.type === "Literal" && typeof node.value === "string")
-        return node.value;
+        return [node.value];
     if (node?.type === "TemplateLiteral") {
-        const parts = node.quasis.map(
-            (part) => part.value.cooked ?? part.value.raw,
-        );
-        return parts.some(Boolean) ? parts.join("slot") : null;
+        return node.quasis.flatMap((part, index) => {
+            const text = part.value.cooked ?? part.value.raw;
+            const expression = node.expressions[index];
+            return expression
+                ? [
+                      text,
+                      ...(messageParts(expression, owners, visiting) ?? [null]),
+                  ]
+                : [text];
+        });
     }
     if (node?.type === "BinaryExpression" && node.operator === "+") {
-        const left = messageText(node.left, owners, visiting);
-        const right = messageText(node.right, owners, visiting);
+        const left = messageParts(node.left, owners, visiting);
+        const right = messageParts(node.right, owners, visiting);
         if (left == null && right == null) return null;
-        return (left ?? "slot") + (right ?? "slot");
+        return [...(left ?? [null]), ...(right ?? [null])];
     }
     if (node?.type === "Identifier") {
         const value = findInitializer(owners, node);
         if (!value || visiting.has(value)) return null;
-        return messageText(value, owners, new Set([...visiting, value]));
+        return messageParts(value, owners, new Set([...visiting, value]));
     }
     if (node?.type === "NewExpression" && /Error$/.test(name(node.callee)))
-        return messageText(node.arguments[0], owners, visiting);
+        return messageParts(node.arguments[0], owners, visiting);
     return null;
+}
+
+function staticText(node, owners) {
+    const parts = messageParts(node, owners);
+    return parts && !parts.includes(null) ? parts.join("") : null;
 }
 
 function loggerKind(node, owners, seen = new Set()) {
     node = unwrapExpression(node);
     if (
         node?.type === "CallExpression" &&
-        ["bindCapability", "bind", "get", "require"].includes(name(node.callee))
+        capabilityLookups.has(name(node.callee))
     ) {
-        const capability = messageText(node.arguments[0], owners);
+        const capability = staticText(node.arguments[0], owners);
         if (["ui:log", "logging:log", "logging:logger"].includes(capability))
             return capability;
     }
@@ -102,7 +122,7 @@ function messageArguments(node, owners, kind) {
         }
     }
     if (method === "logError") return [node.arguments[0]];
-    if (!kind || !levels.has(messageText(node.arguments[0], owners))) return [];
+    if (!kind || !levels.has(staticText(node.arguments[0], owners))) return [];
     // The browser gateway treats any string after the level as message text.
     return kind === "ui:log" ? node.arguments.slice(1) : [node.arguments[1]];
 }
@@ -152,10 +172,13 @@ function messageCandidates(argument, owners, stringsOnly) {
                       visiting,
                       line ?? argument.loc.start.line,
                   );
+        const parts = messageParts(argument, owners, visiting);
+        if (!parts?.some((part) => part !== null && /\p{L}/u.test(part)))
+            return [];
         return [
             {
                 line: line ?? argument.loc.start.line,
-                message: messageText(argument, owners, visiting),
+                message: parts.map((part) => part ?? "slot").join(""),
             },
         ];
     }
@@ -176,12 +199,7 @@ export function errorLogEvents(source) {
                 owners,
                 kind === "ui:log",
             )) {
-                if (
-                    !message ||
-                    !/\p{L}/u.test(message) ||
-                    eventId.test(message)
-                )
-                    continue;
+                if (eventId.test(message)) continue;
                 issues.push({ line, message });
             }
         }
