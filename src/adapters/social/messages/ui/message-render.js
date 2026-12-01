@@ -16,6 +16,10 @@ import {
     stableJson,
 } from "./message-utils.js";
 import { messageRenderSignature } from "./room-render.js";
+import {
+    canOpenMessagesShare,
+    renderMessageShareButton,
+} from "./room-sharing.js";
 import { formatRoomEvent } from "./flows.js";
 
 const profileAvatars = () => {
@@ -779,6 +783,7 @@ export async function renderThread(
     searchableRoomMessages.set(roomId, decoded);
     let previousDateLabel = "";
     const readersAtMessage = buildLastReadMap(decoded);
+    const shareAvailable = !pendingRequest && canOpenMessagesShare();
     const isSpeechBubbles = resolveMessageStyle() === "speech_bubbles";
     const html = decoded
         .map((messageRecord) => {
@@ -795,6 +800,13 @@ export async function renderThread(
                 return `${showDateDivider}<div class="messages-room-event">${escapeHtml(roomEventLabel)}</div>`;
             }
             const isOwn = messageRecord.senderId === currentAccountId;
+            const shareButton =
+                shareAvailable &&
+                isOwn &&
+                messageRecord.contentType === "text/plain" &&
+                messageRecord.text
+                    ? `<button class="btn-neutral messages-message-share-btn" type="button" data-share-message>${escapeHtml(i18n.t("module.social.messages.share.message"))}</button>`
+                    : "";
             const ownClass = isOwn ? " messages-message--own" : "";
             const timeLabel = messageRecord.createdAt
                 ? `<time class="messages-message-time" datetime="${escapeHtml(messageRecord.createdAt)}">${escapeHtml(formatMessageTime(messageRecord.createdAt))}</time>`
@@ -852,6 +864,7 @@ export async function renderThread(
             <div class="messages-message-content">
               ${renderMessageBodyMarkup(messageRecord.text)}
               ${innerMetadataRow}
+              ${shareAvailable && isOwn ? renderMessageShareButton(messageRecord, i18n) : ""}
             </div>
           </div>
           ${outerMetadataRow}

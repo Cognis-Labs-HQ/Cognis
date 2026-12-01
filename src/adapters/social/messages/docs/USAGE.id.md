@@ -12,7 +12,9 @@ Buat ruang, pilih penerima, tulis draf, periksa Pratinjau, lalu kirim. Simpan ka
 
 Impor `uiCtx`, wajibkan `social:messagesUiClient`, lalu panggil `listRoomMessages(roomId, options)`, `openPrivateRoom(payload, options)`, atau `sendRoomMessage(roomId, payload)` dari kode browser.
 
-Untuk membagikan ruang grup atau kelas yang Anda miliki atau kelola, pilih **Bagikan Ruang** di sebelah **Tinggalkan Ruang**, pilih akun Cognis, lalu konfirmasi. Akun tersebut bergabung ke ruang dan dapat membaca riwayat pesan yang sudah ada.
+Pilih **Bagikan Pesan** pada pesan yang Anda tulis dan buat tautan. Siapa pun yang memiliki tautan dapat membaca pesan itu, baik dengan akun maupun sebagai tamu.
+
+Pilih **Bagikan Ruang** di sebelah **Tinggalkan Ruang** untuk membagikan salinan hingga 50 pesan terbaru. Anggota aktif lainnya dan penulis pesan yang disertakan harus menyetujui. Salin tautan setelah permintaan disetujui.
 
 ## Hasil yang Diharapkan
 

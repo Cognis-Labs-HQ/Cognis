@@ -12,6 +12,7 @@ export interface ShareApprovalRequestRecord {
     requesterDisplayName: string;
     approvalAction: string;
     approvalTarget: string;
+    requiresExplicitApproval: boolean;
     targetAccountId: string;
     status: ShareApprovalDecision;
     createdAt: string;
@@ -61,6 +62,7 @@ function parseRecord(
         requesterDisplayName: String(row.requester_display_name ?? "").trim(),
         approvalAction,
         approvalTarget,
+        requiresExplicitApproval: row.approval_policy === "explicit",
         targetAccountId,
         status,
         createdAt,
@@ -97,6 +99,7 @@ export class ShareApprovalRequestStore {
                 { name: "requester_display_name", type: "text" },
                 { name: "approval_action", type: "text", notNull: true },
                 { name: "approval_target", type: "text", notNull: true },
+                { name: "approval_policy", type: "text" },
                 { name: "target_account_id", type: "text", notNull: true },
                 { name: "status", type: "text", notNull: true },
                 { name: "created_at", type: "text", notNull: true },
@@ -114,6 +117,7 @@ export class ShareApprovalRequestStore {
         approvalAction: string;
         approvalTarget: string;
         targetAccountIds: string[];
+        requiresExplicitApproval?: boolean;
         ttlSeconds: number;
     }): Promise<{ mintRequestId: string; rows: ShareApprovalRequestRecord[] }> {
         const mintRequestId = randomUUID();
@@ -136,6 +140,8 @@ export class ShareApprovalRequestStore {
                 approvalAction: String(input.approvalAction ?? "").trim(),
                 approvalTarget: String(input.approvalTarget ?? "").trim(),
                 targetAccountId,
+                requiresExplicitApproval:
+                    input.requiresExplicitApproval === true,
                 status: "pending",
                 createdAt,
                 expiresAt,
@@ -155,6 +161,9 @@ export class ShareApprovalRequestStore {
                     requester_display_name: row.requesterDisplayName,
                     approval_action: row.approvalAction,
                     approval_target: row.approvalTarget,
+                    approval_policy: row.requiresExplicitApproval
+                        ? "explicit"
+                        : null,
                     target_account_id: row.targetAccountId,
                     status: row.status,
                     created_at: row.createdAt,
@@ -233,16 +242,18 @@ export class ShareApprovalRequestStore {
         if (record.status !== "pending" || isExpired(record.expiresAt)) {
             return false;
         }
-        await this.db.executeCommand({
+        const respondedAt = new Date().toISOString();
+        const updated = await this.db.executeCommand({
             option: "UPDATE",
             table: "share_approval_requests",
-            where: [{ column: "id", value: record.id }],
-            set: {
-                status: input.decision,
-                responded_at: new Date().toISOString(),
-            },
+            where: [
+                { column: "id", value: record.id },
+                { column: "status", value: "pending" },
+                { column: "expires_at", operator: ">", value: respondedAt },
+            ],
+            set: { status: input.decision, responded_at: respondedAt },
         });
-        return true;
+        return (updated.rowCount ?? 0) > 0;
     }
 
     /**
@@ -250,13 +261,21 @@ export class ShareApprovalRequestStore {
      * "approved" (the 60-second timeout fallback), then returns the current
      * decision summary.
      */
-    async resolveExpiredAndSummarize(mintRequestId: string): Promise<{
+    async resolveExpiredAndSummarize(
+        mintRequestId: string,
+        requiresExplicitApproval = false,
+    ): Promise<{
         allResponded: boolean;
         anyDeclined: boolean;
     }> {
         const rows = await this.listByMintRequestId(mintRequestId);
         for (const row of rows) {
-            if (row.status === "pending" && isExpired(row.expiresAt)) {
+            if (
+                !requiresExplicitApproval &&
+                !row.requiresExplicitApproval &&
+                row.status === "pending" &&
+                isExpired(row.expiresAt)
+            ) {
                 await this.db.executeCommand({
                     option: "UPDATE",
                     table: "share_approval_requests",
@@ -270,8 +289,17 @@ export class ShareApprovalRequestStore {
             }
         }
         return {
-            allResponded: rows.every((row) => row.status !== "pending"),
-            anyDeclined: rows.some((row) => row.status === "declined"),
+            allResponded:
+                (!requiresExplicitApproval || rows.length > 0) &&
+                rows.every((row) => row.status !== "pending"),
+            anyDeclined: rows.some(
+                (row) =>
+                    row.status === "declined" ||
+                    ((requiresExplicitApproval ||
+                        row.requiresExplicitApproval) &&
+                        row.status === "pending" &&
+                        isExpired(row.expiresAt)),
+            ),
         };
     }
 

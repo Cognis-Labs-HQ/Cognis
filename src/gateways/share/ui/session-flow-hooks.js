@@ -141,15 +141,19 @@ async function navigateToMissingShare() {
     }
 }
 
-function startShareStatusMonitor(shareId) {
+function startShareStatusMonitor(shareId, linkToken) {
     stopShareStatusMonitor();
     if (!shareId) return;
-    watchShareStatus(shareId, (response) => {
-        if (response.status === 404) {
-            return navigateToMissingShare();
-        }
-        publishShareRevoked(shareId);
-    });
+    watchShareStatus(
+        shareId,
+        (response) => {
+            if (response.status === 404) {
+                return navigateToMissingShare();
+            }
+            publishShareRevoked(shareId);
+        },
+        { linkToken },
+    );
 }
 
 window.addEventListener("cognis:api-access-denied", (event) => {
@@ -623,10 +627,7 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
     };
 
     if (shareData.directAccess === true && hasValidatedAccountSession) {
-        // Logged-in recipients retain their full account session. The
-        // renderer receives the scoped guest token separately for
-        // share-only API calls, so notification navigation never swaps
-        // localStorage credentials or appears to log the user out.
+        // Keep the current account session while the shared resource mounts.
         const accountSession = {
             authenticated: true,
             accountId: priorSessionResult?.accountId ?? ownAccountId,
@@ -642,7 +643,10 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
             session: accountSession,
             identity: sessionIdentity(),
         };
-        startShareStatusMonitor(shareContext.shareId);
+        startShareStatusMonitor(
+            shareContext.shareId,
+            shareToken.startsWith("shr_") ? shareToken : undefined,
+        );
         return accountSession;
     }
 

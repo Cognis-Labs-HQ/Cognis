@@ -17,7 +17,12 @@ async function pollShareStatus() {
     watch.pending = true;
     const response = await apiFetch(
         `/api/v1/share/status/${encodeURIComponent(watch.shareId)}`,
-        { suppressAccessDeniedEvent: true },
+        {
+            suppressAccessDeniedEvent: true,
+            ...(watch.linkToken
+                ? { headers: { "x-cognis-share-token": watch.linkToken } }
+                : {}),
+        },
     ).catch(() => null);
     watch.pending = false;
     if (activeWatch !== watch) return;
@@ -41,12 +46,13 @@ export function stopShareStatusWatch() {
     activeWatch = null;
 }
 
-export function watchShareStatus(shareId, onUnavailable) {
+export function watchShareStatus(shareId, onUnavailable, { linkToken } = {}) {
     stopShareStatusWatch();
     const normalizedShareId = String(shareId ?? "").trim();
     if (!normalizedShareId || typeof onUnavailable !== "function") return;
     activeWatch = {
         shareId: normalizedShareId,
+        linkToken,
         onUnavailable,
         pending: false,
         timer: null,

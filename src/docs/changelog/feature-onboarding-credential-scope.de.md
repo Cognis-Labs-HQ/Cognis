@@ -22,11 +22,11 @@ Auth 2.2.20 führt registrierte Onboarding-Operationen im Ablauf für Autorisier
 
 ## Komponentenversionen abgleichen
 
-Messages 2.7.58 enthält die Umstrukturierung der Raumberechtigung. Call verwendet die aktualisierte getestete Obergrenze. API Server 0.13.46 enthält die Anpassung der Anbieteranfragen.
+Messages 2.7.59 enthält die Umstrukturierung der Raumberechtigung. Call verwendet die aktualisierte getestete Obergrenze. API Server 0.13.46 enthält die Anpassung der Anbieteranfragen.
 
-## Nachrichtenräume teilen
+## Nachrichten per Link teilen
 
-Eigentümer und Administratoren können aktive Gruppen- und Klassenräume über den Raumkopf mit einem Cognis-Konto teilen. Nach der Bestätigung kann das hinzugefügte Konto den Nachrichtenverlauf lesen.
+Erstelle öffentliche Links zu eigenen Nachrichten. Für die Momentaufnahme eines Raums müssen die anderen aktiven Mitglieder und die Verfasser der enthaltenen Nachrichten zustimmen. Besucher können den Link mit oder ohne Cognis-Konto öffnen.
 
 ## Commits
 

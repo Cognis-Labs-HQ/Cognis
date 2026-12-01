@@ -10,7 +10,9 @@ Melde dich an; verschlüsselte Räume benötigen auch Zugriff auf deinen Schlüs
 
 Erstelle einen Raum, wähle Empfänger, schreibe einen Entwurf, prüfe die Vorschau und sende. Speichere wiederkehrende Formulierungen bei Bedarf als Vorlage.
 
-Um einen Gruppen- oder Klassenraum zu teilen, den du besitzt oder verwaltest, wähle **Raum teilen** neben **Raum verlassen**, suche ein Cognis-Konto und bestätige. Das Konto tritt dem Raum bei und kann den bisherigen Nachrichtenverlauf lesen.
+Wähle **Nachricht teilen** bei einer eigenen Nachricht und erstelle einen Link. Alle mit dem Link können diese Nachricht lesen, angemeldet oder als Gast.
+
+Wähle neben **Raum verlassen** die Schaltfläche **Raum teilen**, um eine Momentaufnahme mit bis zu 50 aktuellen Nachrichten zu teilen. Die anderen aktiven Mitglieder und die Verfasser der enthaltenen Nachrichten müssen zustimmen. Kopiere den Link nach der Freigabe.
 
 ## Erwartete Ergebnisse
 

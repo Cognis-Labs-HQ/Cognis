@@ -2,6 +2,12 @@ import type { GatewayBootstrapContext } from "../../shared.js";
 import type { CoreShareGateway } from "../gateway/index.js";
 import { CTX_CAPABILITY, type Ctx } from "@cognis/core";
 
+import {
+    approvalTargets,
+    decideShareApproval,
+    type ShareApprovalSummary,
+} from "../reuse/approval-policy.js";
+
 const APPROVAL_FLOW_ID = "request-share-approval";
 const APPROVAL_TIMEOUT_SECONDS = 60;
 const APPROVAL_POLL_INTERVAL_MS = 1_000;
@@ -13,6 +19,8 @@ export interface ShareApprovalInput {
     requesterDisplayName?: string;
     action?: string;
     target?: string;
+    targetAccountIds?: string[];
+    requiresExplicitApproval?: boolean;
 }
 
 export interface ShareApprovalResult {
@@ -56,6 +64,14 @@ export function registerShareApprovalFlow(input: {
         { id: "share-gateway:resolve-approval-targets" },
         async (stageCtx) => {
             const request = stageCtx.input as ShareApprovalInput;
+            if (request.targetAccountIds) {
+                return {
+                    targetAccountIds: approvalTargets(
+                        request.targetAccountIds,
+                        request.requesterAccountId,
+                    ),
+                };
+            }
             if (!input.ctx.flow.exists("resolve-share-approval-targets")) {
                 return { targetAccountIds: [] };
             }
@@ -63,22 +79,19 @@ export function registerShareApprovalFlow(input: {
                 "resolve-share-approval-targets",
                 request,
             );
-            const resolved = firstStageResult<{
-                targetAccountIds?: string[];
-                requesterDisplayName?: string;
-            }>(result.stageResults, "resolve-targets");
+            const resolved = (
+                result.stageResults["resolve-targets"] as
+                    | Array<{
+                          targetAccountIds?: string[];
+                          requesterDisplayName?: string;
+                      } | null>
+                    | undefined
+            )?.find((entry) => Array.isArray(entry?.targetAccountIds));
             return {
                 requesterDisplayName: resolved?.requesterDisplayName,
-                targetAccountIds: Array.from(
-                    new Set(
-                        (resolved?.targetAccountIds ?? [])
-                            .map((accountId) => String(accountId ?? "").trim())
-                            .filter(
-                                (accountId) =>
-                                    Boolean(accountId) &&
-                                    accountId !== request.requesterAccountId,
-                            ),
-                    ),
+                targetAccountIds: approvalTargets(
+                    resolved?.targetAccountIds ?? [],
+                    request.requesterAccountId,
                 ),
             };
         },
@@ -107,6 +120,8 @@ export function registerShareApprovalFlow(input: {
                     String(request.target ?? "").trim() || request.resourceType,
                 targetAccountIds: resolved.targetAccountIds,
                 ttlSeconds: APPROVAL_TIMEOUT_SECONDS,
+                requiresExplicitApproval:
+                    request.requiresExplicitApproval === true,
             });
             input.ctx.log?.(
                 "info",
@@ -135,26 +150,25 @@ export function registerShareApprovalFlow(input: {
                 requiresApproval: boolean;
                 mintRequestId?: string;
             }>(stageCtx.stageResults, "create-request");
-            if (!created?.requiresApproval || !created.mintRequestId)
-                return null;
+            const mintRequestId = created?.mintRequestId;
+            if (!created?.requiresApproval || !mintRequestId) return null;
+            const request = stageCtx.input as ShareApprovalInput;
             const deadline = Date.now() + APPROVAL_TIMEOUT_SECONDS * 1000;
-            let summary = await input.gateway.resolveApprovalStatus(
-                created.mintRequestId,
-            );
-            while (!summary.allResponded && Date.now() < deadline) {
+            const resolveStatus = () =>
+                input.gateway.resolveApprovalStatus(
+                    mintRequestId,
+                    request.requiresExplicitApproval === true,
+                );
+            let summary = await resolveStatus();
+            while (
+                !summary.allResponded &&
+                !summary.anyDeclined &&
+                Date.now() < deadline
+            ) {
                 await new Promise((resolve) =>
                     setTimeout(resolve, APPROVAL_POLL_INTERVAL_MS),
                 );
-                summary = await input.gateway.resolveApprovalStatus(
-                    created.mintRequestId,
-                );
-            }
-            if (!summary.allResponded) {
-                // The polling loop above is the primary path; this timeout
-                // fallback is handled by the status resolution below.
-                summary = await input.gateway.resolveApprovalStatus(
-                    created.mintRequestId,
-                );
+                summary = await resolveStatus();
             }
             return summary;
         },
@@ -171,17 +185,18 @@ export function registerShareApprovalFlow(input: {
             if (!created?.requiresApproval) {
                 return { approved: true, requiresApproval: false };
             }
-            const summary = firstStageResult<{ anyDeclined?: boolean }>(
+            const request = stageCtx.input as ShareApprovalInput;
+            const summary = firstStageResult<ShareApprovalSummary>(
                 stageCtx.stageResults,
                 "wait-for-responses",
             );
-            return summary?.anyDeclined
-                ? {
-                      approved: false,
-                      requiresApproval: true,
-                      reason: "share_approval_declined",
-                  }
-                : { approved: true, requiresApproval: true };
+            return {
+                ...decideShareApproval(
+                    summary,
+                    request.requiresExplicitApproval === true,
+                ),
+                requiresApproval: true,
+            };
         },
     );
 }

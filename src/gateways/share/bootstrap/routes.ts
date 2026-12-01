@@ -18,6 +18,7 @@ import {
     type RouteContext,
 } from "../../../api/reuse/route-context.js";
 import type { CoreShareGateway } from "../gateway/index.js";
+import { shareRecipientsAllowRequester } from "./access-resolution.js";
 import { buildGatewayAdapterAdminControls } from "../../../api/reuse/adapter-admin-controls.js";
 
 function sendJson(
@@ -25,7 +26,10 @@ function sendJson(
     statusCode: number,
     payload: Record<string, unknown>,
 ): void {
-    res.writeHead(statusCode, { "content-type": "application/json" });
+    res.writeHead(statusCode, {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+    });
     res.end(JSON.stringify(payload));
 }
 
@@ -226,7 +230,16 @@ export function createShareRoutes(input: {
                     (recipient) =>
                         recipient.type === "user" && recipient.id === accountId,
                 );
-            if (!authorized) {
+            const linkToken = req.headers["x-cognis-share-token"];
+            const hasPublicLink =
+                !authorized &&
+                claims.purpose === "session" &&
+                typeof linkToken === "string" &&
+                input.gateway.resolveRecordAdapter(record)?.delivery ===
+                    "public" &&
+                shareRecipientsAllowRequester(record, claims) &&
+                (await input.gateway.inspectToken(linkToken))?.id === shareId;
+            if (!authorized && !hasPublicLink) {
                 sendError(res, 403, "forbidden", "Share access was revoked.");
                 return true;
             }
@@ -853,6 +866,7 @@ export function createShareRoutes(input: {
                     resourceId: req.resourceId,
                     requesterDisplayName: req.requesterDisplayName,
                     action: req.approvalAction,
+                    requiresExplicitApproval: req.requiresExplicitApproval,
                     target: req.approvalTarget,
                     createdAt: req.createdAt,
                     expiresAt: req.expiresAt,

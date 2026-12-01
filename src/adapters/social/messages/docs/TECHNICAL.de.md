@@ -158,7 +158,7 @@ Der Adapter stellt die allgemeine Capability `social:messages:appendRoomEvent` f
 
 Anleitungen registrieren sich über die öffentliche Capability `ui:tutorials` mit komponenteneigenen Definitionen, Katalogen, Zielen und Lebenszyklus-Signalen. Seiten, sichtbare Bereiche und Zugriffsrechte bestimmen die Verfügbarkeit. Das Entfernen der Komponente gibt ihre Anleitungen frei. Darstellung und Abschluss beschreibt der [Tutorial-Vertrag des Hosts](/docs/tutorials).
 
-Die Anleitung hebt **Raum teilen** hervor, wenn die Schaltfläche in einem aktiven Gruppen- oder Klassenraum für dessen Eigentümer oder Administrator verfügbar ist. Nach der Kontosuche und Bestätigung ruft sie den vorhandenen Mitgliedschaftsendpunkt auf. Dieser prüft die Berechtigungen der handelnden Person und des Empfängers, bevor er das Mitglied hinzufügt.
+Nachrichten bindet seine Ressourcen in die Abläufe von Share für Erstellung, Zustimmung, Auflösung und Widerruf ein. Der Server prüft die Urheberschaft bei einzelnen Nachrichten und die aktive Mitgliedschaft bei beiden Freigabearten. Ein Raumlink speichert die Kennungen von bis zu 50 aktuellen Textnachrichten und erfordert die ausdrückliche Zustimmung der anderen aktiven Mitglieder und der enthaltenen Verfasser. Die öffentliche Ansicht erhält nur die ausgewählten Nachrichtentexte und Zeitangaben. Spätere Nachrichten, Raumschlüssel und Mitgliederdaten bleiben privat.
 
 Das Routersignal begrenzt Tutorialregistrierungen und den Seiten-Composer. Beim Scrollen bleiben Tutorialaktionen erhalten; ein vorübergehend verlorenes gezeigtes Ziel wird ohne stilles Fortschreiten wiederhergestellt.
 

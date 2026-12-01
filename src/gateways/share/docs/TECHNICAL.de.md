@@ -12,6 +12,10 @@ Freigabefähige Komponenten deklarieren in ihrem Manifest einen `share`-Block mi
 
 `share:resolveDelegatedAccess` akzeptiert Gast-Claims sowie `resourceType`, `resourceId` und `requiredCapability` des Ziels. Share löst die ursprüngliche Ressource des Tokens auf und führt `resolve-share-delegated-access` mit `{ source, target }` aus. Ein Hook der Quellressource darf nur autorisieren, indem er die exakten Quell- und Zielkennungen, eine nicht leere `sourceCapability` und `allowedCapabilities` zurückgibt. Share prüft unabhängig, dass das ursprüngliche Token `sourceCapability` gewährt; abweichende Kennungen oder Fähigkeiten werden sicher abgelehnt. Zielkomponenten importieren oder benennen den Quellanbieter niemals.
 
+Ressourcenanbieter können im vorhandenen Share-Zustimmungsablauf bestimmte Personen zur Zustimmung auswählen und ausdrückliche Antworten verlangen. Eine abgelaufene Anfrage ohne Zustimmung verhindert in diesem Fall die Erstellung. Jitsi Meet verwendet weiterhin denselben Ablauf mit seiner eigenen Teilnehmerauswahl und Fristregel.
+
+Angemeldete Personen behalten beim Öffnen eines öffentlichen Links ihre Kontositzung. Die Statusprüfung gleicht denselben Link mit seinem aktiven Share-Datensatz ab.
+
 ## Konfiguration
 
 Teilbare Manifeste deklarieren Renderer und Gastbereiche. Freigaben speichern Rechte, Empfänger, Ablauf und Schutz; Adapter besitzen Eingabeseiten.

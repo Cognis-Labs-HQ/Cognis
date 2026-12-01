@@ -5,214 +5,101 @@ import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fi
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
 const i18n = { t: (key) => key };
-const room = {
-    id: "room/1",
-    kind: "group",
-    title: "Planning",
-    members: [{ accountId: "owner", handle: "owner", role: "owner" }],
-};
-const ignoreFixtureEvent = () => {};
-const localStorage = { getItem: () => null, setItem: ignoreFixtureEvent };
-const uiContext = {
-    capabilities: {
-        get: () => ({
-            buildMarkup: () => "",
-            isUnavailable: () => false,
-        }),
-    },
-};
-const { renderThreadHeader } = loadTestModule(
-    new URL("../ui/room-render.js", import.meta.url),
-    {
-        "/static/reuse/ui-ctx.js": { uiCtx: uiContext },
-        "/static/reuse/escape-html.js": { escapeHtml },
-        "/static/reuse/member-display-name.js": {
-            resolveMemberDisplayName: (member) => member.handle,
-        },
-        "./message-utils.js": { stableJson: JSON.stringify },
-    },
-    { localStorage },
-);
 
-test("active group owners and classroom admins see Share Room beside Leave Room", () => {
-    for (const eligibleRoom of [
-        room,
-        {
-            ...room,
-            kind: "classroom",
-            avatarKey: "avatar",
-            members: [{ ...room.members[0], role: "admin" }],
-        },
-    ]) {
-        const markup = renderThreadHeader(eligibleRoom, "owner", i18n);
-        assert.match(
-            markup,
-            /id="messages-room-share-btn"[^>]*>[^<]+<\/button>\s*<button id="messages-room-leave-btn"/,
-        );
-    }
-    for (const otherRoom of [
-        { ...room, kind: "dm" },
-        { ...room, isArchived: true },
-        { ...room, pendingRequest: { id: "pending" } },
-        { ...room, members: [{ ...room.members[0], role: "member" }] },
-        { ...room, members: [] },
-    ]) {
-        assert.doesNotMatch(
-            renderThreadHeader(otherRoom, "owner", i18n),
-            /id="messages-room-share-btn"/,
-        );
-    }
-});
-
-async function openSharing({ status = 200 } = {}) {
-    const writes = [];
-    const toasts = [];
-    const header = { querySelectorAll: () => [] };
-    const share = new EventTarget();
-    let search;
-    let options;
-    let confirm;
-    const elements = {
-        "messages-thread-header-slot": header,
-        "messages-thread-list": {},
-        "messages-room-share-btn": share,
-    };
-
-    const messagesFetch = async (path, request) => {
-        if (path.endsWith("/members")) {
-            writes.push({ path, ...request });
-            return new Response(null, { status });
-        }
-        return Response.json({ data: room });
-    };
-    const sharePorts = {
-        "/static/reuse/capabilities.js": createDiagnosticFixture(),
-        "./offline-client.js": { messagesFetch },
-        "/static/reuse/escape-html.js": { escapeHtml },
-        "/static/reuse/popup.js": {
-            openPopup: (properties) => {
-                options = properties;
-                return new Promise((resolve) => {
-                    confirm = resolve;
-                });
-            },
-        },
-        "/static/reuse/toast.js": {
-            showToast: (label, { variant }) => toasts.push({ label, variant }),
-        },
-    };
-    const sharingModule = loadTestModule(
+function sharingFixture({ choice = "continue", isAvailable = true } = {}) {
+    const dialogs = [];
+    const shares = [];
+    const { openMessagesShare, renderMessageShareButton } = loadTestModule(
         new URL("../ui/room-sharing.js", import.meta.url),
         {
-            ...sharePorts,
-            "/static/reuse/search-util/popup.js": {
-                openSearchPopup: (properties) => {
-                    search = properties;
-                    return () => properties.onClose();
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
+            "/static/reuse/escape-html.js": { escapeHtml },
+            "/static/reuse/popup.js": {
+                openPopup: async (options) => {
+                    dialogs.push(options);
+                    return choice;
+                },
+            },
+            "/static/reuse/toast.js": { showToast: assert.fail },
+            "/static/reuse/ui-ctx.js": {
+                uiCtx: {
+                    capabilities: {
+                        get: () =>
+                            isAvailable
+                                ? (options) => shares.push(options)
+                                : undefined,
+                    },
                 },
             },
         },
     );
-    const { createMessagesRoomState } = loadTestModule(
-        new URL("../ui/room-state.js", import.meta.url),
-        {
-            ...sharePorts,
-            "./runtime-bridges.js": {
-                hydrateProfileAvatars: ignoreFixtureEvent,
-            },
-            "./reaction-state.js": {},
-            "/static/reuse/offline-state.js": { isOffline: () => false },
-            "./offline-room.js": {},
-            "./file-namespaces.js": {},
-            "/static/reuse/ui-ctx.js": { uiCtx: uiContext },
-            "./emoji-helpers.js": {},
-            "./message-render.js": { renderThread: async () => null },
-            "./message-utils.js": {},
-            "./room-render.js": { renderThreadHeader },
-            "./room-sharing.js": sharingModule,
-        },
-        {
-            document: {
-                getElementById: (id) => elements[id],
-                querySelector: () => null,
-            },
-            HTMLButtonElement: EventTarget,
-            window: new EventTarget(),
-            localStorage,
-        },
-    );
-    const controller = new AbortController();
-    const state = createMessagesRoomState({
-        i18n,
-        currentAccountId: "owner",
-        resolveThreadRoomKey: async () => null,
-        signal: controller.signal,
-    });
-    await state.openRoom(room.id);
-    assert.match(header.innerHTML, /id="messages-room-share-btn"/);
-    share.dispatchEvent(new Event("click"));
-    assert.equal(search.endpoint, "/api/v1/social/messages/users/lookup");
-    assert.equal(search.typeFilter, "user");
     return {
-        select: (handle) => search.onSelect({ handle }),
-        confirmation: () => options,
-        confirm: (choice) => confirm(choice),
-        switchRoom: () => state.setSelectedRoomId("other"),
-        toasts,
-        writes,
+        open: (options) =>
+            openMessagesShare({
+                roomId: "original-room",
+                i18n,
+                isCurrent: () => true,
+                ...options,
+            }),
+        renderMessageShareButton,
+        dialogs,
+        shares,
     };
 }
 
-test("sharing confirms the recipient and submits to the selected room membership endpoint", async () => {
-    const sharing = await openSharing();
-    const share = sharing.select("recipient");
-    assert.deepEqual(sharing.writes, []);
-    assert.equal(
-        sharing.confirmation().title,
-        "module.social.messages.share.room",
+test("Messages opens the existing link-only popup for a message or room after confirmation", async () => {
+    const sharing = sharingFixture();
+    await sharing.open({ messageId: "own-message" });
+    await sharing.open({});
+    assert.deepEqual(
+        sharing.shares.map((share) => [share.resourceType, share.resourceId]),
+        [
+            ["messages-message", "own-message"],
+            ["messages-room", "original-room"],
+        ],
     );
-    sharing.confirm("share");
-    await share;
-    assert.deepEqual(sharing.writes, [
-        {
-            path: "/api/v1/social/messages/rooms/room%2F1/members",
-            method: "POST",
-            body: '{"handle":"recipient"}',
-        },
-    ]);
-    assert.deepEqual(sharing.toasts, [
-        {
-            label: "module.social.messages.share.room.success",
-            variant: "success",
-        },
-    ]);
+    for (const options of sharing.shares) {
+        assert.equal(options.allowedPermissions.join(","), "read");
+        assert.equal(options.allowedMethodIds.join(","), "link");
+    }
+    assert.match(sharing.dialogs[0].body, /share\.message\.confirm/);
+    assert.match(sharing.dialogs[1].body, /share\.room\.confirm/);
 });
 
-test("cancelled and stale confirmations leave membership untouched", async () => {
-    for (const choice of ["cancel", "share"]) {
-        const sharing = await openSharing();
-        const share = sharing.select("recipient");
-        if (choice === "share") sharing.switchRoom();
-        sharing.confirm(choice);
-        await share;
-        assert.deepEqual(sharing.writes, []);
+test("dismissal and missing Share provider produce no links", async () => {
+    for (const fixture of [
+        sharingFixture({ choice: "cancel" }),
+        sharingFixture({ isAvailable: false }),
+    ]) {
+        await fixture.open({});
+        assert.deepEqual(fixture.shares, []);
     }
 });
 
-test("an existing member and a denied share get localized feedback", async () => {
-    const existing = await openSharing();
-    await existing.select("owner");
-    assert.deepEqual(existing.writes, []);
-    assert.equal(
-        existing.toasts[0].label,
-        "module.social.messages.share.room.member",
+test("only readable message content receives a share control", () => {
+    const sharing = sharingFixture();
+    assert.match(
+        sharing.renderMessageShareButton(
+            { contentType: "text/plain", text: "Hello" },
+            i18n,
+        ),
+        /data-share-message/,
     );
-
-    const denied = await openSharing({ status: 403 });
-    const share = denied.select("recipient");
-    denied.confirm("share");
-    await share;
-    assert.deepEqual(denied.toasts, [
-        { label: "module.social.messages.share.room.failed", variant: "error" },
-    ]);
+    assert.equal(
+        sharing.renderMessageShareButton(
+            { contentType: "text/plain", text: null },
+            i18n,
+        ),
+        "",
+    );
+    assert.equal(
+        sharing.renderMessageShareButton(
+            {
+                contentType: "application/vnd.cognis.room-event+json",
+                text: "event",
+            },
+            i18n,
+        ),
+        "",
+    );
 });

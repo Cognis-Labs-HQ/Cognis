@@ -24,6 +24,7 @@ import type { Ctx } from "@cognis/core";
 import { createChatroomMembershipCapability } from "./membership.js";
 import { createChatroomDeletionCapability } from "./chatroom-deletion.js";
 import { createRoomMembershipResolver } from "./room-membership.js";
+import { registerMessagesShareLinks } from "./share-links.js";
 
 const ADAPTER_UI_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -119,6 +120,9 @@ export async function bootstrapSocialAdapter(
 
     const messagesStore = new DatabaseMessagesStore(databaseExecutor);
     await messagesStore.ensureSchema();
+    registerMessagesShareLinks(ctx.flow, messagesStore, profileStore, () =>
+        ctx.isAdapterEnabled(),
+    );
     const membership = createChatroomMembershipCapability(
         messagesStore,
         profileStore,

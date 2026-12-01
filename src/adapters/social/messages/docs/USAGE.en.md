@@ -12,7 +12,9 @@ Create a room, choose recipients, write a draft, inspect Preview and send. Save 
 
 Import `uiCtx`, require `social:messagesUiClient`, and call `listRoomMessages(roomId, options)`, `openPrivateRoom(payload, options)`, or `sendRoomMessage(roomId, payload)` from browser code.
 
-To share a group or classroom room you own or administer, select **Share Room** beside **Leave Room**, choose a Cognis account and confirm. The account joins the room and can read its existing message history.
+Choose **Share Message** on a message you wrote and create a link. Anyone with the link can read that message, whether signed in or visiting as a guest.
+
+Choose **Share Room** beside **Leave Room** to share a snapshot of up to 50 recent messages. The room’s other active members and the authors of the included messages must approve. Copy the link once the request is approved.
 
 ## Expected Results
 

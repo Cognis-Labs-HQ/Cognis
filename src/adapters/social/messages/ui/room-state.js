@@ -25,7 +25,7 @@ import {
     renderThread,
 } from "./message-render.js";
 import { normalizeReactionEmoji } from "./message-utils.js";
-import { createRoomSharing } from "./room-sharing.js";
+import { canOpenMessagesShare, openMessagesShare } from "./room-sharing.js";
 import {
     roomListRenderSignature,
     renderRoomList,
@@ -66,13 +66,6 @@ export function createMessagesRoomState({
     let roomOpenPromise = null;
     let readyRoomId = null;
     let selectedRoomActions = [];
-    const roomSharing = createRoomSharing({
-        i18n,
-        signal,
-        isRoomOpen: (roomId) =>
-            !signal?.aborted && roomId === String(selectedRoomId),
-        refreshRoom: openRoom,
-    });
 
     function keyringAccessSuppressed() {
         return (
@@ -202,7 +195,6 @@ export function createMessagesRoomState({
     }
 
     async function performOpenRoom(roomId) {
-        roomSharing.close();
         if (isOffline() && !canOpenCachedRoom(roomId)) {
             showToast(i18n.t("ui.reuse.offline_no_cached_content"), {
                 variant: "info",
@@ -249,6 +241,7 @@ export function createMessagesRoomState({
                 i18n,
                 {
                     actions: selectedRoomActions,
+                    shareAvailable: canOpenMessagesShare(),
                 },
             );
             void hydrateProfileAvatars(headerSlot);
@@ -707,7 +700,14 @@ export function createMessagesRoomState({
 
         document
             .getElementById("messages-room-share-btn")
-            ?.addEventListener("click", () => roomSharing.open(room));
+            ?.addEventListener("click", () =>
+                openMessagesShare({
+                    roomId: room.id,
+                    i18n,
+                    signal,
+                    isCurrent: () => String(room.id) === String(selectedRoomId),
+                }),
+            );
 
         const leaveButton = document.getElementById("messages-room-leave-btn");
         leaveButton?.addEventListener("click", async () => {
@@ -892,7 +892,6 @@ export function createMessagesRoomState({
     }
 
     function cleanup() {
-        roomSharing.close();
         window.removeEventListener(
             "cognis:keyring-access-state",
             handleKeyringAccessState,

@@ -13,6 +13,8 @@
   <string name="share.error.renderer_missing">Dieses geteilte Element kann derzeit nicht angezeigt werden.</string>
   <string name="share.approval.title">Anfrage für Freigabelink</string>
   <string name="share.approval.message">%requester% hat beantragt, %action% für „%target%“ auszuführen.</string>
+  <string name="share.approval.public.content">%requester% möchte eine Momentaufnahme von „%target%“ für alle mit dem Link freigeben. Wenn du zustimmst, können diese Personen die enthaltenen Nachrichten lesen.</string>
+  <string name="share.approval.chat">diese Unterhaltung</string>
   <string name="share.approval.default_action">einen Freigabelink zu erstellen</string>
   <string name="share.approval.approve">Genehmigen</string>
   <string name="share.approval.decline">Ablehnen</string>

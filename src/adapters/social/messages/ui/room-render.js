@@ -217,7 +217,7 @@ export function renderThreadHeader(
     room,
     currentAccountId,
     i18n,
-    { actions = [] } = {},
+    { actions = [], shareAvailable = false } = {},
 ) {
     if (!room) return "";
     const members = room.members ?? [];
@@ -226,11 +226,10 @@ export function renderThreadHeader(
     );
     const leaveHandle = currentMember?.handle || "";
     const canShare =
+        shareAvailable &&
         leaveHandle &&
-        (room.kind === "group" || room.kind === "classroom") &&
         !room.isArchived &&
-        !room.pendingRequest &&
-        (currentMember.role === "owner" || currentMember.role === "admin");
+        !room.pendingRequest;
     const canSetAvatar =
         room.kind === "classroom" &&
         ["teacher", "admin", "owner"].includes(

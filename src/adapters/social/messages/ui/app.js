@@ -48,6 +48,7 @@ import {
 } from "./message-render.js";
 import { resolveMessageTemplateVariables } from "./message-templates.js";
 import { createMessageSender } from "./send-message.js";
+import { openMessagesShare } from "./room-sharing.js";
 import { createMessagesRoomState } from "./room-state.js";
 import { renderRoomList, renderConversationPrompt } from "./room-render.js";
 import { renderMessagesSidebar } from "./sidebar.js";
@@ -401,6 +402,27 @@ export async function mount(root, { signal } = {}) {
                     "click",
                     async (clickEvent) => {
                         hideAllMessageHoverPopups();
+                        const shareButton = clickEvent.target.closest(
+                            "[data-share-message]",
+                        );
+                        if (shareButton) {
+                            const messageId =
+                                shareButton.closest("[data-message-id]")
+                                    ?.dataset.messageId;
+                            const roomId = roomState.getSelectedRoomId();
+                            if (messageId && roomId)
+                                await openMessagesShare({
+                                    roomId,
+                                    messageId,
+                                    i18n,
+                                    signal,
+                                    isCurrent: () =>
+                                        shareButton.isConnected &&
+                                        roomState.getSelectedRoomId() ===
+                                            roomId,
+                                });
+                            return;
+                        }
                         const moreButton = clickEvent.target.closest(
                             "[data-reaction-more]",
                         );

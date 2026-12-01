@@ -8,8 +8,7 @@ import { formatApprovalMessage } from "./approval-message.js";
  * Share gateway navbar plugin: polls for pending share-link creation
  * approval requests targeting the current user and surfaces each as a
  * tick/cross popup ("User X has requested to create a share link"). Each
- * popup auto-resolves to "approve" after 60 seconds via `openPopup`'s
- * timeout support, mirroring the server-side auto-approve fallback.
+ * popup uses the resource’s approval policy for dismissal and timeout.
  *
  * Because the Share gateway registers this script as a navbar plugin, it is
  * only ever loaded when the Share gateway is enabled — if the gateway is
@@ -53,8 +52,7 @@ async function respondToApproval(approvalId, decision) {
             },
         );
     } catch {
-        // Best-effort: if the response fails to reach the server, the
-        // 60-second server-side timeout will auto-approve on our behalf.
+        // The server applies the resource’s policy when the request expires.
     }
 }
 
@@ -64,8 +62,15 @@ async function showApprovalPopup(approval, i18n) {
     shownApprovalIds.add(approval.id);
     try {
         const message = formatApprovalMessage(
-            i18n.t("share.approval.message"),
-            approval,
+            i18n.t(
+                approval.requiresExplicitApproval
+                    ? "share.approval.public.content"
+                    : "share.approval.message",
+            ),
+            approval.requiresExplicitApproval &&
+                approval.target === approval.resourceType
+                ? { ...approval, target: i18n.t("share.approval.chat") }
+                : approval,
             {
                 action: i18n.t("share.approval.default_action"),
                 target: approval.resourceType || "",
@@ -87,8 +92,16 @@ async function showApprovalPopup(approval, i18n) {
                 },
             ],
             timeoutMs: APPROVAL_TIMEOUT_MS,
-            timeoutActionId: "approved",
+            timeoutActionId: approval.requiresExplicitApproval
+                ? null
+                : "approved",
         });
+        if (
+            approval.requiresExplicitApproval &&
+            result !== "approved" &&
+            result !== "declined"
+        )
+            return;
         const decision = result === "declined" ? "declined" : "approved";
         await respondToApproval(approval.id, decision);
     } finally {
