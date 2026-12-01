@@ -48,9 +48,6 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
         const resolveShareGuestId = ctx.getCapability<
             (claims: { sub?: string }) => string
         >("share:resolveGuestId");
-        const resolveShareGuestSessionId = ctx.getCapability<
-            (claims: { sub?: string }) => string
-        >("share:resolveGuestSessionId");
         const shareGuestId = resolveShareGuestId?.(claims) ?? "";
         const authorizeExternalRoomAccess = ctx.getCapability<
             (input: {
@@ -59,12 +56,12 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 requiredCapability: "chat:read" | "chat:write";
             }) => Promise<{ external: boolean; authorized: boolean }>
         >("social:messages:authorizeExternalRoomAccess");
-        const getGuestProfile = ctx.getCapability<
-            (guestId: string) => Promise<{
+        const getGuestProfileForSubject = ctx.getCapability<
+            (subject: string) => Promise<{
                 displayName: string;
                 avatarKey: string | null;
             } | null>
-        >("share:getGuestProfile");
+        >("share:getGuestProfileForSubject");
 
         const room = await messagesStore.getRoom(roomId);
         if (!room) {
@@ -351,7 +348,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 // the loop above. Enrich message senders that are share
                 // guests separately, sourcing identity from the Share
                 // gateway's temporary guest profile.
-                if (getGuestProfile) {
+                if (getGuestProfileForSubject) {
                     const uniqueSenderIds = new Set(
                         messages
                             .map((message) => message.senderId)
@@ -360,50 +357,29 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                                     !profilesByAccountId.has(senderId),
                             ),
                     );
-                    const guestSessionIdsBySender = new Map(
-                        Array.from(uniqueSenderIds)
-                            .map((senderId) => {
-                                if (!resolveShareGuestSessionId) {
-                                    throw new Error(
-                                        "Share guest session resolver is unavailable.",
-                                    );
-                                }
-                                return [
-                                    senderId,
-                                    resolveShareGuestSessionId({
-                                        sub: senderId,
-                                    }),
-                                ] as const;
-                            })
-                            .filter(([, guestSessionId]) => guestSessionId),
-                    );
                     await Promise.all(
-                        Array.from(guestSessionIdsBySender.entries()).map(
-                            async ([senderId, guestSessionId]) => {
-                                const guestProfile = await getGuestProfile(
-                                    guestSessionId,
-                                ).catch(() => null);
-                                if (!guestProfile) return;
-                                const senderProfile = {
-                                    accountId: senderId,
-                                    handle: "",
-                                    displayName: guestProfile.displayName,
-                                    role: "user",
-                                    bio: null,
-                                    location: null,
-                                    website: null,
-                                    avatarKey: guestProfile.avatarKey,
-                                    bannerKey: null,
-                                    visibility: "community" as const,
-                                    createdAt: "",
-                                    updatedAt: "",
-                                };
-                                profilesByAccountId.set(
-                                    senderId,
-                                    senderProfile,
+                        Array.from(uniqueSenderIds).map(async (senderId) => {
+                            const guestProfile =
+                                await getGuestProfileForSubject(senderId).catch(
+                                    () => null,
                                 );
-                            },
-                        ),
+                            if (!guestProfile) return;
+                            const senderProfile = {
+                                accountId: senderId,
+                                handle: "",
+                                displayName: guestProfile.displayName,
+                                role: "user",
+                                bio: null,
+                                location: null,
+                                website: null,
+                                avatarKey: guestProfile.avatarKey,
+                                bannerKey: null,
+                                visibility: "community" as const,
+                                createdAt: "",
+                                updatedAt: "",
+                            };
+                            profilesByAccountId.set(senderId, senderProfile);
+                        }),
                     );
                 }
                 const reactionsByMessage = new Map<

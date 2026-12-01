@@ -10,6 +10,8 @@ Gewöhnliche Kontoprüfungen akzeptieren nur bestätigte Sitzungsanmeldungen. Ga
 
 Auth und Share im Browser unterscheiden bestätigte Anmeldungen statt Kontonamenpräfixen oder Speichermarkierungen. Persönliche Lernaktivitäten, Profilverfügbarkeit und Offline-Übertragung unterstützen berechtigte Konten mit Präfixen und behalten bestehende Gastbeschränkungen. Verspätete Anmeldeergebnisse ersetzen keine neuere Sitzung.
 
+Auth erhält eine bestätigte Offline-Sitzung bei Ausfällen der Identitätsprüfung. Share stellt das gespeicherte Konto vor der Verarbeitung einer abgewiesenen Gastanmeldung wieder her. Messages lädt Gast-Anzeigedaten gespeicherter Absender nach der Autorisierung des Raumzugriffs.
+
 ## Änderungen
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)

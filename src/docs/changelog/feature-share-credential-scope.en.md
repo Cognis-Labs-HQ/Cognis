@@ -10,6 +10,8 @@ Ordinary account guards accept only verified session-purpose credentials. Guest-
 
 Auth and Share browser flows classify verified credentials rather than account-name prefixes or storage markers. Personal Study activity, Profile availability and offline delivery preserve legitimate prefixed accounts and their existing guest restrictions. Late authentication work cannot replace a newer session.
 
+Auth preserves a verified offline session during identity-service interruptions. Share restores the saved account before Auth handles a rejected guest credential, and Messages resolves guest display metadata for stored senders after authorizing the room read.
+
 ## Commits
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)

@@ -410,13 +410,26 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        const verifyIdentity = uiCtx.capabilities.get("session:verifyIdentity");
+        if (!verifyIdentity) return null;
+        const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+        const startingIdentity = sessionIdentity();
+        let identity;
         try {
-            await uiCtx.capabilities.get("session:verifyIdentity")?.();
+            identity = await verifyIdentity(token);
         } catch (error) {
             void log("error", "[share] session identity unavailable", {
                 operation: "verifySessionIdentity",
                 errorName: error?.name,
             });
+            return null;
+        }
+        if (startingIdentity !== sessionIdentity()) return null;
+        if (!identity && token && token === activatedGuestToken) {
+            stageCtx.data.shareGuestRejected =
+                shareToken === activeShareSession?.shareToken ||
+                isActiveShareContentRoute(activeShareSession);
+            restoreGuestToken();
             return null;
         }
         const hasAccountSession = hasStoredAccountSession();
@@ -447,6 +460,8 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        if (stageCtx.data.shareGuestRejected)
+            return { authenticated: false, reason: "share_access_denied" };
         if (
             activeShareSession?.session?.isGuestSession &&
             !isViewingAsGuest()

@@ -10,6 +10,8 @@ Pemeriksaan akun biasa hanya menerima kredensial sesi terverifikasi. Penangan su
 
 Alur peramban Auth dan Share mengelompokkan kredensial terverifikasi, bukan awalan nama akun atau penanda penyimpanan. Aktivitas belajar pribadi, ketersediaan Profil, dan pengiriman luring mendukung akun sah berawalan khusus sambil mempertahankan pembatasan tamu. Hasil autentikasi yang terlambat tidak dapat mengganti sesi lebih baru.
 
+Auth mempertahankan sesi luring terverifikasi ketika layanan identitas terganggu. Share memulihkan akun tersimpan sebelum Auth menangani kredensial tamu yang ditolak. Messages mengambil metadata tampilan tamu pengirim tersimpan setelah mengotorisasi pembacaan ruang.
+
 ## Komit
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)

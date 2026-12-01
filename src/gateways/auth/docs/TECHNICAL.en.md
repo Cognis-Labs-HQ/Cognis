@@ -162,6 +162,8 @@ See the [shared contract](/docs/features/technical) for this behavior.
 
 Auth publishes `session:isOfflineValid` as the synchronous, network-free authority for verified offline access. It checks completed setup, the current account/token and session expiry. Queue owners consume this contract rather than interpreting auth storage. Account setup skips alternate guest sessions; server setup-status uses Share’s classification capability before requesting TFA or email integrations. Normal local and SSO accounts retain required setup enforcement.
 
+When identity verification becomes unavailable during a request, offline authorization uses the previously verified session for the same account and token. An explicit denial (HTTP 401 or 403) invalidates the session.
+
 ### Account-bound Queues
 
 See the [shared contract](/docs/ui/technical) for this behavior.
