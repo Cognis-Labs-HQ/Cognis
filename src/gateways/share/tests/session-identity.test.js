@@ -24,6 +24,7 @@ function storage(entries = []) {
 function fixture({
     directAccess = true,
     keyring = true,
+    clearRejectedToken = false,
     beforeResolve = async () => {},
     beforeVerify = async () => {},
 } = {}) {
@@ -89,8 +90,19 @@ function fixture({
         "authenticate-session",
         "validate-stored-token",
         { id: "fixture:account" },
-        () => {
-            const identity = currentIdentity();
+        async () => {
+            const token = localStorage.getItem("cognis_access_token");
+            const identity = clearRejectedToken
+                ? await uiCtx.capabilities.get("session:verifyIdentity")(token)
+                : currentIdentity();
+            if (
+                clearRejectedToken &&
+                !identity &&
+                token === localStorage.getItem("cognis_access_token")
+            ) {
+                localStorage.removeItem("cognis_access_token");
+                localStorage.removeItem("cognis_account");
+            }
             return identity?.purpose === "session"
                 ? {
                       valid: true,
@@ -220,8 +232,8 @@ test("failed guest keyring activation never yields an authenticated guest", asyn
     );
 });
 
-test("guest resource navigation retains scope and server revocation ends the active guest", async () => {
-    const state = fixture({ directAccess: false });
+test("a rejected active guest restores the account before the Auth validation hook", async () => {
+    const state = fixture({ directAccess: false, clearRejectedToken: true });
     await state.run();
     state.window.location = new URL("https://fixture.invalid/calendar/shared");
     assert.equal((await state.run()).isGuestSession, true);
@@ -231,6 +243,52 @@ test("guest resource navigation retains scope and server revocation ends the act
         state.localStorage.getItem("cognis_access_token"),
         "account-token",
     );
+    assert.equal(
+        state.localStorage.getItem("cognis_account"),
+        "share:ordinary",
+    );
+    assert.deepEqual(state.calls.at(-1), ["end"]);
+    assert.equal(
+        state.sessionStorage.getItem("cognis_prev_access_token"),
+        null,
+    );
+});
+
+test("a late guest rejection cannot replace a newer account session", async () => {
+    const started = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    let delayGuestVerification = false;
+    const state = fixture({
+        directAccess: false,
+        clearRejectedToken: true,
+        beforeVerify: async (token) => {
+            if (delayGuestVerification && token === "guest-token") {
+                started.resolve();
+                await release.promise;
+            }
+        },
+    });
+    assert.equal((await state.run()).isGuestSession, true);
+    state.window.location = new URL("https://fixture.invalid/calendar/shared");
+    state.identities.delete("guest-token");
+    delayGuestVerification = true;
+    const pending = state.run();
+    await started.promise;
+    state.identities.set("new-account-token", {
+        sub: "new-account",
+        role: "user",
+        purpose: "session",
+    });
+    state.localStorage.setItem("cognis_access_token", "new-account-token");
+    state.localStorage.setItem("cognis_account", "new-account");
+    release.resolve();
+    await pending;
+    state.window.dispatchEvent(new Event("beforeunload"));
+    assert.equal(
+        state.localStorage.getItem("cognis_access_token"),
+        "new-account-token",
+    );
+    assert.equal(state.localStorage.getItem("cognis_account"), "new-account");
 });
 
 test("delayed share resolution and guest verification cannot replace a newer account session", async () => {
