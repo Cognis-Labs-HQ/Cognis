@@ -219,11 +219,11 @@ body[data-theme="dark"] .module-icon-settings {
 }
 
 .module-dependency-action-icon--download {
-    mask-image: url("/static/assets/reuse/download-dark.svg");
+    mask-image: url("/static/assets/reuse/download.svg");
 }
 
 .module-dependency-action-icon--play {
-    mask-image: url("/static/assets/reuse/play-dark.svg");
+    mask-image: url("/static/assets/reuse/play.svg");
 }
 
 .module-dependency-download.button-loading .module-dependency-action-icon {

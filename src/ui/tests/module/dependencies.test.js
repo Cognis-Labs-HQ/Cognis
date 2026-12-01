@@ -121,11 +121,11 @@ test("module dependency popup renders navigable cards and action-specific labels
     );
     assert.match(
         styles,
-        /\.module-dependency-action-icon--play\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/play-dark\.svg"\);/,
+        /\.module-dependency-action-icon--play\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/play\.svg"\);/,
     );
     assert.match(
         styles,
-        /\.module-dependency-action-icon--download\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/download-dark\.svg"\);/,
+        /\.module-dependency-action-icon--download\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/download\.svg"\);/,
     );
     assert.match(
         styles,
