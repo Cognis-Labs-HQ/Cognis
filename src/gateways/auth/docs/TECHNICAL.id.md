@@ -162,6 +162,8 @@ Perilaku ini dijelaskan dalam [kontrak bersama](/docs/features/technical).
 
 Auth menyediakan `session:isOfflineValid` sebagai otoritas sinkron tanpa jaringan untuk akses luring terverifikasi. Pemeriksaan mencakup penyiapan yang selesai, akun dan token aktif, serta kedaluwarsa sesi. Pemilik antrean memakai kontrak ini alih-alih menafsirkan penyimpanan autentikasi sendiri. Penyiapan akun melewati sesi tamu alternatif; endpoint setup-status di server memakai kapabilitas klasifikasi Share sebelum meminta integrasi TFA atau email. Akun lokal dan SSO biasa tetap wajib menyelesaikan penyiapan.
 
+Saat verifikasi identitas tidak tersedia selama permintaan, otorisasi luring menggunakan sesi yang sudah diverifikasi untuk akun dan token yang sama. Penolakan eksplisit (HTTP 401 atau 403) membatalkan sesi.
+
 ### Antrean Terikat Akun
 
 Perilaku ini dijelaskan dalam [kontrak bersama](/docs/ui/technical).
