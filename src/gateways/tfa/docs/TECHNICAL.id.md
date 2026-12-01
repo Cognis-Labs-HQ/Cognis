@@ -116,6 +116,14 @@ Penolakan kebijakan akhir diprioritaskan atas tantangan yang tertunda. Upaya log
 
 Host juga menyimpan bukti kegagalan yang tidak dapat dijalankan untuk gateway yang ditemukan dengan identitas manifest valid tetapi bootstrap tidak dapat diimpor. Hanya bootstrap berhasil menghapus bukti ini. Pembatalan menghapus rute dan kait penilaian yang dapat dijalankan; penonaktifan disengaja tetap diizinkan, sedangkan pengaktifan kembali tanpa inisialisasi berhasil menolak akses. Manifest hilang atau tidak valid tanpa identitas yang dapat digunakan tidak dapat diklasifikasikan oleh sinyal ini. Pemanggil Auth memakai kapabilitas versi 1 `auth:login`, bukan alur persiapan mentah.
 
+### Perubahan kebijakan TFA
+
+Semua jalur penegakan TFA memakai alur kebijakan milik komponen. Menonaktifkan penegakan mencabut seluruh kredensial dengan penyiapan tertunda, termasuk kredensial lama administrator pelaksana, tanpa mengubah sesi normal. Pembersihan mendahului penulisan kebijakan dan aman diulang. Penyedia yang tidak tersedia atau kegagalan penulisan menghasilkan kegagalan; berkas token dan basis data bukan satu transaksi. Kegagalan penulisan kebijakan dapat mempertahankan kebijakan yang lebih ketat dengan kredensial tertunda yang sudah dicabut. Penggantian berkas atomik lokal tidak menjamin ketahanan terhadap kerusakan perangkat keras atau menyinkronkan beberapa proses server.
+
+Selama penulisan kebijakan yang diserialkan, TFA menangguhkan penilaian sesi baru dan membatalkan jaminan penilaian sebelumnya. Pembacaan kebijakan yang masih berjalan tidak dapat menerbitkan token terbatas setelah pembersihan, dan penerbitan sesi normal membutuhkan jaminan terkini. Penyelesaian penyiapan memeriksa ulang kredensial asli sebelum komit akhir, sehingga token yang dicabut selama verifikasi faktor tidak dapat diperbarui menjadi sesi.
+
+Alur kebijakan memerlukan operasi sekali pakai dan status eksekusi yang dipegang pemiliknya. Pemanggilan alur langsung dan pengulangan operasi yang ditangkap ditolak sebelum mutasi; integrasi harus memanggil kapabilitas kebijakan.
+
 ## Keamanan
 
 Penyiapan, konfirmasi, penghapusan, dan verifikasi memakai alur terlindungi. Adapter memvalidasi tantangan; metode belum terkonfirmasi atau gagal tidak dianggap berhasil.

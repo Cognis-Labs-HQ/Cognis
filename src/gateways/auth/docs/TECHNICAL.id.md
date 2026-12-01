@@ -190,6 +190,12 @@ TFA menyediakan kapabilitas versi 1 `tfa:assessSession` beserta alur bertahapnya
 
 Verifikasi faktor dan penyelesaian penyiapan sama-sama memakai penyelesaian sesi milik Auth. `auth:consumePendingLoginAttempt` menghabiskan percobaan terautentikasi utama yang belum kedaluwarsa secara atomik setelah faktor berhasil diverifikasi; penyelesaian bersamaan atau berulang tidak dapat memakainya lagi. Verifikasi penyiapan juga mencegah penyelesaian bersamaan untuk penyiapan yang sama. Kegagalan penyelesaian tidak mengembalikan token biasa atau cookie; login kembali setelah penyebabnya diperbaiki. Pembersihan pemilik menghapus alur penilaian dan penyelesaian serta percobaan login tertunda; pekerjaan lama yang masih berjalan ditolak dengan aman. Kontrol dan urutan tutorial login serta penyiapan tetap sama; sesi yang tidak tersedia menggunakan notifikasi kesalahan terjemahan.
 
+### Siklus token terbatas
+
+Format token tersimpan 2 mewajibkan kolom keamanan eksplisit dan menolak format yang tidak didukung serta rekaman cacat atau ambigu. Sesi yang ditolak harus masuk kembali; tidak ada konversi format otomatis. Kredensial normal, terbatas, dan dicabut yang valid mempertahankan kewenangannya setelah mulai ulang. Kegagalan penyimpanan token dilaporkan, bukan diakui sebagai penulisan yang berhasil.
+
+Kapabilitas auth:revokeSetupPendingAccessTokens tidak menerima argumen dan mencabut semua sesi tertunda untuk setiap akun.
+
 ## Keamanan
 
 Autentikasi memvalidasi kredensial sebelum sesi dan TFA wajib. Otorisasi akun, peran, dan sumber daya tetap terpisah; penolakan keyring tidak mengubah identitas.
