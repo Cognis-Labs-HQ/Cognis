@@ -131,6 +131,25 @@ test("Share activity uses the reusable scalable graph", () => {
     assert.match(bootstrapSource, /styles\/reuse\/graph\.css/);
 });
 
+test("Share action icons share centered geometry and theme colors", () => {
+    assert.match(
+        styleSource,
+        /\.shares-actions button\s*\{[^}]*align-items: center;[^}]*justify-content: center;[^}]*padding: 0;/,
+    );
+    assert.match(
+        styleSource,
+        /\.shares-action-icon\s*\{[^}]*background-color: #fff;[^}]*mask-position: center;/,
+    );
+    assert.match(
+        styleSource,
+        /body\[data-theme="light"\] \.shares-action-icon\s*\{[^}]*background-color: var\(--text\);/,
+    );
+    assert.match(
+        styleSource,
+        /\.shares-action-icon--revoke,\s*\.shares-action-icon--reject\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/icons\/toolbar-close\.svg"\);/,
+    );
+});
+
 test("Shares table filters rerender rows and keeps compact columns and actions", () => {
     assert.match(pageSource, /activeFilter = filter\.dataset\.shareFilter/);
     assert.match(pageSource, /refreshOverview\(\)/);
