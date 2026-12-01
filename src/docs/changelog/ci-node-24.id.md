@@ -1,4 +1,4 @@
-# Jalankan GitHub Actions dengan Node.js 24
+# CI dengan Node.js 24
 
 **Cabang Fitur:** ci-node-24
 

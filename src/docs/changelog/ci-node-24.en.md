@@ -1,4 +1,4 @@
-# Run GitHub Actions on Node.js 24
+# CI on Node.js 24
 
 **Feature Branch:** ci-node-24
 

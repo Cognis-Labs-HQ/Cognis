@@ -1,4 +1,4 @@
-# GitHub Actions mit Node.js 24 ausführen
+# CI mit Node.js 24
 
 **Feature-Zweig:** ci-node-24
 

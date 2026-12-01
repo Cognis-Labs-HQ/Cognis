@@ -1,4 +1,4 @@
-# GitHub Actions を Node.js 24 で実行
+# CI を Node.js 24 で実行
 
 **機能ブランチ:** ci-node-24
 
