@@ -12,9 +12,14 @@ Auth und Share im Browser unterscheiden bestätigte Anmeldungen statt Kontonamen
 
 Auth erhält eine bestätigte Offline-Sitzung bei Ausfällen der Identitätsprüfung. Share stellt das gespeicherte Konto vor der Verarbeitung einer abgewiesenen Gastanmeldung wieder her. Messages lädt Gast-Anzeigedaten gespeicherter Absender nach der Autorisierung des Raumzugriffs.
 
+## Stabile Share-Fehlerereignisse verwenden
+
+Share protokolliert Fehler bei der Identitätsprüfung mit stabilen Ereigniskennungen und behält die vorhandenen Fehlermetadaten bei.
+
 ## Änderungen
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
 - [1a2d25e](https://github.com/Cognis-Labs-HQ/Cognis/commit/1a2d25e7dc0ef6f19225f5e6cd5ccc65fcb74897)
 - [0deea17](https://github.com/Cognis-Labs-HQ/Cognis/commit/0deea1701af7b4b1ca9da660a6ab299200125d0c)
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
+- [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)

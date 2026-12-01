@@ -12,9 +12,14 @@ Auth and Share browser flows classify verified credentials rather than account-n
 
 Auth preserves a verified offline session during identity-service interruptions. Share restores the saved account before Auth handles a rejected guest credential, and Messages resolves guest display metadata for stored senders after authorizing the room read.
 
+## Use Stable Share Error Events
+
+Share records identity verification failures with stable diagnostic event IDs and preserves the existing error metadata.
+
 ## Commits
 
 - [d4ce81f](https://github.com/Cognis-Labs-HQ/Cognis/commit/d4ce81f358beccf5b559295be48b4f0ee0cc2408)
 - [1a2d25e](https://github.com/Cognis-Labs-HQ/Cognis/commit/1a2d25e7dc0ef6f19225f5e6cd5ccc65fcb74897)
 - [0deea17](https://github.com/Cognis-Labs-HQ/Cognis/commit/0deea1701af7b4b1ca9da660a6ab299200125d0c)
 - [5b5406b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b5406b24da755fa937a949fc918057376d2fa9f)
+- [89ab6bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/89ab6bb215b66c5ad16028e646d395d9b8b4a5ca)
