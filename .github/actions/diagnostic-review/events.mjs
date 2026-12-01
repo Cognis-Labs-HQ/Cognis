@@ -94,21 +94,49 @@ function messageArguments(node, owners) {
         : [];
 }
 
-function messageCandidates(argument) {
-    if (argument?.type === "ConditionalExpression") {
+function messageCandidates(argument, owners, visiting = new Set(), line) {
+    if (!argument) return [];
+    if (argument.type === "Identifier") {
+        const value = findInitializer(owners, argument);
+        if (!value || visiting.has(value)) return [];
+        return messageCandidates(
+            value,
+            owners,
+            new Set([...visiting, value]),
+            line ?? argument.loc.start.line,
+        );
+    }
+    if (argument.type === "ConditionalExpression") {
         return [
-            ...messageCandidates(argument.consequent),
-            ...messageCandidates(argument.alternate),
+            ...messageCandidates(argument.consequent, owners, visiting, line),
+            ...messageCandidates(argument.alternate, owners, visiting, line),
         ];
     }
-    if (argument?.type === "ObjectExpression") {
+    if (argument.type === "ObjectExpression") {
         return argument.properties
             .filter((property) =>
                 ["event", "msg", "message"].includes(name(property.key)),
             )
-            .flatMap((property) => messageCandidates(property.value));
+            .flatMap((property) =>
+                messageCandidates(property.value, owners, visiting, line),
+            );
     }
-    return [argument];
+    if (
+        argument.type === "NewExpression" &&
+        /Error$/.test(name(argument.callee))
+    )
+        return messageCandidates(
+            argument.arguments[0],
+            owners,
+            visiting,
+            line ?? argument.loc.start.line,
+        );
+    return [
+        {
+            line: line ?? argument.loc.start.line,
+            message: messageText(argument, owners, visiting),
+        },
+    ];
 }
 
 export function errorLogEvents(source) {
@@ -119,15 +147,17 @@ export function errorLogEvents(source) {
     walk(tree, (node) => {
         if (node.type !== "CallExpression") return;
         for (const argument of messageArguments(node, owners)) {
-            for (const candidate of messageCandidates(argument)) {
-                const message = messageText(candidate, owners);
+            for (const { line, message } of messageCandidates(
+                argument,
+                owners,
+            )) {
                 if (
                     !message ||
                     !/\p{L}/u.test(message) ||
                     eventId.test(message)
                 )
                     continue;
-                issues.push({ line: candidate.loc.start.line, message });
+                issues.push({ line, message });
             }
         }
     });

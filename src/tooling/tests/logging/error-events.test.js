@@ -40,6 +40,30 @@ test("resolves messages and logging aliases in their own lexical scopes", () => 
     ]);
 });
 
+test("checks both branches of conditional messages reached through local aliases", () => {
+    const source = [
+        'const message = ok ? "Failed to save" : "Failed to load";',
+        "const alias = message;",
+        'log("error", alias);',
+        'log("error", ok ? "Failed to close" : "close_failed");',
+        'const structured = { message: ok ? "Failed to read" : "read_failed" };',
+        "logger.error(structured);",
+        'const recursive = ok ? "Failed to retry" : recursive;',
+        'log("error", recursive);',
+        "function report(alias) { log('error', alias); }",
+        "console.error(new Error(message));",
+    ].join("\n");
+    assert.deepEqual(errorLogEvents(source), [
+        { line: 3, message: "Failed to save" },
+        { line: 3, message: "Failed to load" },
+        { line: 4, message: "Failed to close" },
+        { line: 6, message: "Failed to read" },
+        { line: 8, message: "Failed to retry" },
+        { line: 10, message: "Failed to save" },
+        { line: 10, message: "Failed to load" },
+    ]);
+});
+
 test("existing debt does not hide an additional copy or a new message", () => {
     const existing = { line: 3, message: "Old prose" };
     const moved = { ...existing, line: 8 };
