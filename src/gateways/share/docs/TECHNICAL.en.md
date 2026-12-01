@@ -58,7 +58,9 @@ Guest component windows also receive the active Share context as a provider moun
 
 ### Guest Sessions
 
-When a share token is resolved, the Share gateway issues a short-lived guest access token (`purpose: share`) bound to that share record (`sub: share:<shareId>`). The share page temporarily swaps this token into `localStorage` so API calls made by mounted shared pages run as an anonymous guest session, then restores the previous token on unload. After the scoped guest token is active, the Share page loads host UI capability providers before importing the resource renderer, so shared components can consume declared capabilities such as profile-avatar rendering.
+When a share token is resolved, the Share gateway issues a short-lived guest access token (`purpose: share`) bound to that share record (`sub: share:<shareId>:<guestId>`). The share page temporarily swaps this token into `localStorage` so API calls made by mounted shared pages run as an anonymous guest session, then restores the previous token on unload. After the scoped guest token is active, the Share page loads host UI capability providers before importing the resource renderer, so shared components can consume declared capabilities such as profile-avatar rendering.
+
+Share restores the saved account and ends the temporary keyring when Auth rejects the active guest credential. Restoration runs before account validation and requires that the same guest credential still owns the current session. The read-only `share:getGuestProfileForSubject` capability matches a stored subject to its temporary profile and returns only its display name and avatar key.
 
 Anonymous guests never unlock an account keyring. Share activates the delivered guest keyring with its server-issued session material, keeps it unlocked without a user password for the guest session, and deletes its session-only encrypted vault when that session ends. Account keyring lookup and persistence remain available only when the visitor entered with a validated non-guest account session, including after a guest page refresh.
 

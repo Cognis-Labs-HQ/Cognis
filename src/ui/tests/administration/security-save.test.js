@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { environment, deferred, settings, policy } from "./fixtures/save.js";
 
+const { enforceTfaForAllUsers, ...generalSettings } = settings;
+
 for (const mode of ["cold", "mounted", "unmounted"]) {
     test(`shared Save does not write unchanged Security when ${mode}`, async () => {
         const fixture = await environment();
@@ -19,16 +21,22 @@ for (const mode of ["cold", "mounted", "unmounted"]) {
     });
 }
 
-test("loaded Security saves only its dirty endpoint with unchanged values preserved", async () => {
+test("general Security saves without an optional TFA policy provider", async () => {
     const fixture = await environment();
     await fixture.openSecurity();
+    fixture.intercept((request) =>
+        request.method === "PUT" &&
+        Object.hasOwn(request.body, "enforceTfaForAllUsers")
+            ? { ok: false, status: 503 }
+            : undefined,
+    );
     await fixture.edit("trusted-domains", "trusted.example, second.example");
     await fixture.save();
     assert.deepEqual(
         fixture.writes().map(({ body }) => body),
         [
             {
-                ...settings,
+                ...generalSettings,
                 trustedDomains: ["trusted.example", "second.example"],
             },
         ],
@@ -38,6 +46,34 @@ test("loaded Security saves only its dirty endpoint with unchanged values preser
         false,
     );
     assert.equal(fixture.section.isDirty(), false);
+});
+
+test("an explicit TFA policy change is sent and stays dirty when rejected", async () => {
+    const fixture = await environment();
+    await fixture.openSecurity();
+    const requestedPolicy = !enforceTfaForAllUsers;
+    await fixture.edit("enforce-tfa-for-all-users", requestedPolicy, "change");
+    fixture.intercept((request) =>
+        request.method === "PUT" ? { ok: false, status: 503 } : undefined,
+    );
+    await assert.rejects(fixture.section.save(), /save_failed/);
+    assert.equal(fixture.section.isDirty(), true);
+    assert.deepEqual(fixture.writes()[0].body, {
+        ...generalSettings,
+        enforceTfaForAllUsers: requestedPolicy,
+    });
+
+    fixture.intercept(undefined);
+    await fixture.section.save();
+    assert.equal(fixture.section.isDirty(), false);
+    assert.deepEqual(fixture.writes()[1].body, fixture.writes()[0].body);
+
+    await fixture.edit("require-teacher-approval", true, "change");
+    await fixture.section.save();
+    assert.deepEqual(fixture.writes()[2].body, {
+        ...generalSettings,
+        requireTeacherManualApproval: true,
+    });
 });
 
 test("drafts survive detached controls, refresh and discard", async () => {
@@ -223,7 +259,7 @@ test("repeated refresh replaces listeners and preserves draft controls", async (
     await fixture.save();
     assert.deepEqual(
         fixture.writes().map(({ body }) => body),
-        [{ ...settings, loginSessionTimeoutMinutes: 0 }],
+        [{ ...generalSettings, loginSessionTimeoutMinutes: 0 }],
     );
 });
 
