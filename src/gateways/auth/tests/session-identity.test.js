@@ -20,7 +20,9 @@ function fixture() {
         async (url, options) => {
             requests.push({ url, ...options });
             return {
-                ok: !deny,
+                ok: !deny && identities.has(options.accessToken),
+                status:
+                    deny || !identities.has(options.accessToken) ? 401 : 200,
                 json: async () => ({
                     data: identities.get(options.accessToken),
                 }),
