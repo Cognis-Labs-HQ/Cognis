@@ -100,6 +100,10 @@ Ansichtsschaltflächen aktualisieren ihre sichtbare Auswahl und den gedrückten 
 
 Beim Start verwendet der Kalender die Protokollierungs- und Routenschnittstellen des Hosts. Der Kalenderspeicher reiht Schreibvorgänge in eine Warteschlange ein. Die ICS- und CalDAV-Adapter registrieren ihre HTTP-Routen über den Adapterkontext des Kalender-Gateways.
 
+### Geltungsbereich der Anmeldung
+
+Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
+
 ## Sicherheit
 
 Kalenderänderungen brauchen Eigentum oder übertragenes Bearbeitungsrecht. Freigaben prüfen Bereich, Ablauf und Schutz; Erinnerungen nutzen die beim Start registrierte Kategorie.

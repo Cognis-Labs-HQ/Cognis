@@ -155,6 +155,16 @@ function fixture(
         },
         globals,
     );
+    const identities = new Map([
+        ["account-token", { sub: "account-owner", purpose: "session" }],
+        ["guest-token", { sub: "share:fixture", purpose: "share" }],
+    ]);
+    capabilities.contribute("session:verifyIdentity", async (token) =>
+        identities.get(token ?? local.get("cognis_access_token")),
+    );
+    capabilities.contribute("session:getVerifiedIdentity", () =>
+        identities.get(local.get("cognis_access_token")),
+    );
     ctx.extendFlow(
         "authenticate-session",
         "validate-stored-token",
@@ -162,6 +172,7 @@ function fixture(
         () => ({
             valid: local.get("cognis_account") === "account-owner",
             accountId: "account-owner",
+            purpose: "session",
             role: "user",
         }),
     );

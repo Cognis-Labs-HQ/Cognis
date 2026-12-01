@@ -166,6 +166,8 @@ Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/features/technical).
 
 Auth veröffentlicht `session:isOfflineValid` als synchrone, netzwerkfreie Instanz für bestätigten Offline-Zugriff. Geprüft werden abgeschlossene Einrichtung, aktuelles Konto und Token sowie der Sitzungsablauf. Warteschlangen verwenden diesen Vertrag statt eigener Auswertung des Auth-Speichers. Die Kontoeinrichtung überspringt alternative Gastsitzungen. Der Server-Endpunkt setup-status verwendet Shares Klassifizierungsfähigkeit vor TFA- oder E-Mail-Integrationen. Für normale lokale und SSO-Konten bleibt die vorgeschriebene Einrichtung verbindlich.
 
+Ist die Identitätsprüfung während einer Anfrage nicht verfügbar, verwendet die Offline-Autorisierung die zuvor bestätigte Sitzung für dasselbe Konto und Token. Eine ausdrückliche Ablehnung (HTTP 401 oder 403) macht die Sitzung ungültig.
+
 ### Kontogebundene Warteschlangen
 
 Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/ui/technical).
@@ -199,6 +201,10 @@ Faktorprüfung und Einrichtungsabschluss verwenden beide den Auth-eigenen Sitzun
 Das gespeicherte Tokenformat 2 verlangt explizite Sicherheitsfelder und verwirft nicht unterstützte Formate sowie ungültige oder mehrdeutige Datensätze. Abgewiesene Sitzungen erfordern eine erneute Anmeldung; Formate werden nicht automatisch umgewandelt. Gültige normale, eingeschränkte und widerrufene Zugangstoken behalten ihre Berechtigungen nach einem Neustart. Speicherfehler werden gemeldet statt als erfolgreiche Schreibvorgänge bestätigt.
 
 Die Capability auth:revokeSetupPendingAccessTokens akzeptiert keine Argumente und widerruft alle ausstehenden Sitzungen aller Konten.
+
+### Geltungsbereich der Anmeldung
+
+Kontoaktionen erfordern bestätigte Kontositzungen. Aktionen für freigegebene Ressourcen prüfen Gastanmeldungen ausdrücklich und kontrollieren die aktuelle Freigabe vor den Ressourcenberechtigungen. Kontonamen bestimmen niemals den Anmeldetyp. Widerrufener oder abgelaufener Zugriff wird abgelehnt.
 
 ## Sicherheit
 

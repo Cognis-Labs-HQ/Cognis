@@ -13,7 +13,11 @@ function unexpectedCall(): never {
     throw new Error("Unexpected access-boundary fixture operation");
 }
 
-function fixture(guestAuthorized: boolean) {
+function fixture(
+    guestAuthorized: boolean,
+    existingMember = false,
+    hasGuestProfiles = true,
+) {
     let messageReads = 0;
     let profileReads = 0;
     const executor: DatabaseExecutor = {
@@ -39,7 +43,18 @@ function fixture(guestAuthorized: boolean) {
                 command.table === "chatroom_members" ||
                 command.table === "chat_message_requests"
             ) {
-                return { rows: [] };
+                return {
+                    rows:
+                        existingMember && command.table === "chatroom_members"
+                            ? [
+                                  {
+                                      chatroom_id: "room",
+                                      account_id: "visitor",
+                                      role: "member",
+                                  },
+                              ]
+                            : [],
+                };
             }
             if (command.table === "chat_messages") {
                 messageReads++;
@@ -48,7 +63,7 @@ function fixture(guestAuthorized: boolean) {
                         {
                             id: "message",
                             chatroom_id: "room",
-                            sender_id: "guest-sender",
+                            sender_id: "share:grant:guest-sender",
                             ciphertext: "ciphertext",
                             iv: "iv",
                             auth_tag: "tag",
@@ -58,22 +73,37 @@ function fixture(guestAuthorized: boolean) {
                     ],
                 };
             }
+            if (command.table === "chat_message_reactions") return { rows: [] };
             return unexpectedCall();
         },
     };
     const capabilities = new CapabilityStore();
-    if (guestAuthorized) {
+    if (guestAuthorized || existingMember) {
+        capabilities.contribute("share:getGuestClaims", async () => ({
+            sub: "visitor",
+            role: "user",
+            purpose: "share",
+        }));
         capabilities.contribute(
             "social:messages:authorizeExternalRoomAccess",
-            async () => ({ external: true, authorized: true }),
+            async () => ({ external: true, authorized: guestAuthorized }),
         );
     }
-    capabilities.contribute("share:getGuestProfile", async () => {
-        profileReads++;
-        return { displayName: "Guest", avatarKey: null };
-    });
+    if (hasGuestProfiles)
+        capabilities.contribute(
+            "share:getGuestProfileForSubject",
+            async (subject: string) => {
+                assert.equal(subject, "share:grant:guest-sender");
+                profileReads++;
+                return { displayName: "Guest", avatarKey: "guest-avatar" };
+            },
+        );
     const routeContext: RouteContext = {
-        requireAuth: () => ({ sub: "visitor", role: "user" }),
+        requireAuth: () => ({
+            sub: "visitor",
+            role: "user",
+            purpose: "session",
+        }),
         getAuthClaims: unexpectedCall,
         requireRoleAccess: unexpectedCall,
         canAccessUserData: unexpectedCall,
@@ -110,6 +140,11 @@ function fixture(guestAuthorized: boolean) {
         request.method = method;
         request.push(null);
         const response = new ServerResponse(request);
+        let body: string | undefined;
+        response.end = (chunk?: unknown) => {
+            body = typeof chunk === "string" ? chunk : undefined;
+            return response;
+        };
         await route(
             request,
             response,
@@ -117,7 +152,10 @@ function fixture(guestAuthorized: boolean) {
                 `http://localhost/api/v1/social/messages/rooms/room/${suffix}`,
             ),
         );
-        return response;
+        return {
+            statusCode: response.statusCode,
+            data: body && JSON.parse(body).data,
+        };
     }
     return {
         invoke,
@@ -141,15 +179,28 @@ for (const guestAuthorized of [false, true]) {
     }
 }
 
-test("missing guest-session resolver rejects enrichment without granting nonmember access", async () => {
+test("only authorized room readers can resolve stored guest sender metadata", async () => {
     const outsider = fixture(false);
     assert.equal((await outsider.invoke("GET", "messages")).statusCode, 403);
     assert.equal(outsider.messageReads(), 0);
     const guest = fixture(true);
-    await assert.rejects(
-        guest.invoke("GET", "messages"),
-        /Share guest session resolver is unavailable/,
-    );
+    const response = await guest.invoke("GET", "messages");
+    assert.equal(response.statusCode, 200);
     assert.equal(guest.messageReads(), 1);
-    assert.equal(guest.profileReads(), 0);
+    assert.equal(guest.profileReads(), 1);
+    assert.equal(response.data[0].senderDisplayName, "Guest");
+    assert.equal(response.data[0].senderAvatarKey, "guest-avatar");
+});
+
+test("an unavailable guest display provider does not block authorized room reads", async () => {
+    const guest = fixture(true, false, false);
+    const response = await guest.invoke("GET", "messages");
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.data[0].senderDisplayName, null);
+});
+
+test("guest credential cannot fall back to existing account membership after scope denial", async () => {
+    const state = fixture(false, true);
+    assert.equal((await state.invoke("GET", "messages")).statusCode, 403);
+    assert.equal(state.messageReads(), 0);
 });

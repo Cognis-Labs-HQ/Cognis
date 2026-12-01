@@ -536,7 +536,7 @@ export class CoreShareGateway {
         requiredCapability: string;
     }): Promise<{ authorized: boolean; shareId?: string }> {
         const accountId = input.accountId.trim();
-        if (!accountId || accountId.startsWith("share:")) {
+        if (!accountId) {
             return { authorized: false };
         }
         const records = await this.store.listByResource({
@@ -705,6 +705,21 @@ export class CoreShareGateway {
 
     async getGuestProfile(guestId: string): Promise<GuestProfileRecord | null> {
         return this.guestProfileStore.getById(guestId);
+    }
+
+    async getGuestProfileForSubject(
+        subject: string,
+    ): Promise<Pick<GuestProfileRecord, "displayName" | "avatarKey"> | null> {
+        const match = /^share:([^:]+):([^:]+)$/.exec(subject);
+        if (!match) return null;
+        const [, shareId, guestId] = match;
+        const profile = await this.getGuestProfile(guestId);
+        if (profile?.shareId !== shareId || profile.guestId !== guestId)
+            return null;
+        return {
+            displayName: profile.displayName,
+            avatarKey: profile.avatarKey,
+        };
     }
 
     async purgeExpiredShareTokens(): Promise<void> {

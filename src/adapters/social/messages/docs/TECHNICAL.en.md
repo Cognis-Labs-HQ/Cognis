@@ -200,7 +200,11 @@ The Messages page resolves room keys through the `Social Messages` keyring scope
 
 ### Typed Storage and Routes
 
-Social profile roles and visibility declarations now match stored records. Messages and profile routes retain their authorization checks while their callbacks, notification envelopes and database commands use explicit contracts. Missing guest-session resolution still fails before a guest profile is read.
+After authorizing room access, Messages can call `share:getGuestProfileForSubject` with a stored sender ID to obtain a guest display name and avatar key. This optional lookup supplies display metadata only. Missing profiles leave the room history readable.
+
+### Credential Scope
+
+Shared behavior: [Auth](/docs/gateways/auth/technical).
 
 ## Security
 

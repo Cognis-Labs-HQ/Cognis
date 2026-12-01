@@ -198,7 +198,15 @@ export function createShareRoutes(input: {
             /^\/api\/v1\/share\/status\/([^/]+)$/,
         );
         if (req.method === "GET" && statusMatch) {
-            const claims = routeContext.getAuthClaims(req);
+            const claims =
+                routeContext.getAuthClaims(req) ??
+                (await routeContext.getCapability<
+                    (req: IncomingMessage) => Promise<{
+                        sub: string;
+                        role: "user";
+                        purpose: "share";
+                    } | null>
+                >("share:getGuestClaims")?.(req));
             if (!claims) {
                 sendError(res, 401, "unauthorized", "Authentication required.");
                 return true;
@@ -674,8 +682,7 @@ export function createShareRoutes(input: {
             // requesters for direct-access purposes — only pass through
             // claims that belong to a genuine account session.
             const directAccessClaims =
-                requesterClaims &&
-                !resolveShareGuestId({ sub: requesterClaims.sub })
+                requesterClaims && requesterClaims.purpose === "session"
                     ? requesterClaims
                     : null;
             const flowResult = await input.flow.run("resolve-share-token", {
@@ -796,7 +803,14 @@ export function createShareRoutes(input: {
             req.method === "GET" &&
             url.pathname === "/api/v1/share/guest-profile"
         ) {
-            const claims = routeContext.requireAuth(req, res, "user");
+            const guest = await routeContext.getCapability<
+                (req: IncomingMessage) => Promise<{
+                    sub: string;
+                    role: "user";
+                    purpose: "share";
+                } | null>
+            >("share:getGuestClaims")?.(req);
+            const claims = guest ?? routeContext.requireAuth(req, res, "user");
             if (!claims) return true;
             const guestSessionId = resolveShareGuestSessionId(claims);
             if (!guestSessionId) {

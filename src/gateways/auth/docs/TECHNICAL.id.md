@@ -162,6 +162,8 @@ Perilaku ini dijelaskan dalam [kontrak bersama](/docs/features/technical).
 
 Auth menyediakan `session:isOfflineValid` sebagai otoritas sinkron tanpa jaringan untuk akses luring terverifikasi. Pemeriksaan mencakup penyiapan yang selesai, akun dan token aktif, serta kedaluwarsa sesi. Pemilik antrean memakai kontrak ini alih-alih menafsirkan penyimpanan autentikasi sendiri. Penyiapan akun melewati sesi tamu alternatif; endpoint setup-status di server memakai kapabilitas klasifikasi Share sebelum meminta integrasi TFA atau email. Akun lokal dan SSO biasa tetap wajib menyelesaikan penyiapan.
 
+Saat verifikasi identitas tidak tersedia selama permintaan, otorisasi luring menggunakan sesi yang sudah diverifikasi untuk akun dan token yang sama. Penolakan eksplisit (HTTP 401 atau 403) membatalkan sesi.
+
 ### Antrean Terikat Akun
 
 Perilaku ini dijelaskan dalam [kontrak bersama](/docs/ui/technical).
@@ -195,6 +197,10 @@ Verifikasi faktor dan penyelesaian penyiapan sama-sama memakai penyelesaian sesi
 Format token tersimpan 2 mewajibkan kolom keamanan eksplisit dan menolak format yang tidak didukung serta rekaman cacat atau ambigu. Sesi yang ditolak harus masuk kembali; tidak ada konversi format otomatis. Kredensial normal, terbatas, dan dicabut yang valid mempertahankan kewenangannya setelah mulai ulang. Kegagalan penyimpanan token dilaporkan, bukan diakui sebagai penulisan yang berhasil.
 
 Kapabilitas auth:revokeSetupPendingAccessTokens tidak menerima argumen dan mencabut semua sesi tertunda untuk setiap akun.
+
+### Cakupan Kredensial
+
+Operasi akun memerlukan sesi akun yang terverifikasi. Operasi sumber daya bersama memverifikasi kredensial tamu secara eksplisit dan memeriksa kembali izin berbagi saat ini sebelum menerapkan izin sumber daya. Nama akun tidak menentukan jenis kredensial. Akses yang dicabut atau kedaluwarsa ditolak.
 
 ## Keamanan
 

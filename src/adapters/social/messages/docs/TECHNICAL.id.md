@@ -147,7 +147,11 @@ Halaman Pesan menyelesaikan kunci ruang melalui lingkup keyring `Social Messages
 
 ### Penyimpanan dan Rute Bertipe
 
-Deklarasi peran dan visibilitas profil sosial kini sesuai dengan rekaman tersimpan. Rute pesan dan profil tetap mempertahankan pemeriksaan izin, sementara callback, notifikasi, dan perintah basis data menggunakan kontrak eksplisit. Resolusi sesi tamu yang tidak tersedia tetap menggagalkan proses sebelum profil tamu dibaca.
+Setelah mengotorisasi akses ruang, Messages dapat memanggil `share:getGuestProfileForSubject` dengan ID pengirim yang tersimpan untuk mendapatkan nama tampilan dan kunci avatar tamu. Pencarian opsional ini hanya menyediakan metadata tampilan. Riwayat ruang tetap dapat dibaca saat profil tidak ditemukan.
+
+### Cakupan Kredensial
+
+Perilaku bersama: [Auth](/docs/gateways/auth/technical).
 
 ## Keamanan
 

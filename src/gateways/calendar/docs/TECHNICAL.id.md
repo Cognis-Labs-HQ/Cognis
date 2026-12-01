@@ -100,6 +100,10 @@ Tombol tampilan memperbarui pilihan visual dan status ditekan secara bersamaan u
 
 Saat inisialisasi, Kalender menggunakan kontrak pencatatan dan perutean host. Penyimpanan Kalender mengantrekan operasi tulis. Adaptor ICS dan CalDAV mendaftarkan rute HTTP melalui konteks adaptor gateway Kalender.
 
+### Cakupan Kredensial
+
+Perilaku bersama: [Auth](/docs/gateways/auth/technical).
+
 ## Keamanan
 
 Mutasi kalender memerlukan kepemilikan atau izin edit terdelegasi. Berbagi memeriksa cakupan, kedaluwarsa, dan perlindungan; pengingat memakai kategori notifikasi terdaftar saat bootstrap.

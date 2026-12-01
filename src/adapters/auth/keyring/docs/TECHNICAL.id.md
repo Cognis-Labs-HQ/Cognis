@@ -32,8 +32,6 @@ const password = await keyring.resolve("meeting:123:password", {
 
 ## Konfigurasi
 
-### Konfigurasi
-
 Adapter wajib ini menggunakan `db:executor` aktif. Administrator mengatur ukuran maksimum brankas terenkripsi dalam MiB dan jumlah iterasi penurunan kata sandi melalui pengaturan adapter. Brankas yang sudah ada mempertahankan jumlah penurunan yang tersimpan; nilai konfigurasi berlaku saat brankas dibuat. Kapasitas bawaan brankas terenkripsi adalah 2 MiB.
 
 ## Perilaku
@@ -81,6 +79,10 @@ Pengaturan Keyring membaca status terkini saat bagian ditampilkan, termasuk kunj
 Konfigurasi Keyring mendeklarasikan paket bahasanya sendiri serta label terlokalisasi untuk ukuran maksimum brankas dan iterasi derivasi kata sandi. Popup Administrasi bersama menerjemahkan label tersebut melalui sumber daya XML yang sama dengan adaptor.
 
 Notifikasi siklus hidup keyring, kontrol pembukaan kunci, dan label Pengaturan dimuat dari katalog milik adaptor `ui/languages/<locale>/strings.xml`. Katalog memakai akar dokumen runtime `<resources>`; pembuatan keyring tamu menggunakan pesan siklus hidup terlokalisasi yang sama dengan keyring akun. Resolver dibuat ulang untuk bahasa antarmuka saat ini pada setiap penggunaan, sementara host menggabungkan dan menyimpan paket valid. Pemuatan katalog yang gagal dapat dicoba kembali tanpa mempertahankan salinan permanen dengan kunci yang hilang.
+
+### Cakupan Kredensial
+
+Perilaku bersama: [Auth](/docs/gateways/auth/technical).
 
 ## Keamanan
 

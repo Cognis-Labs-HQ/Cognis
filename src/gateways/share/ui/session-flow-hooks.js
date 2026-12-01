@@ -23,10 +23,9 @@
  * - A `beforeunload` listener (removed via AbortSignal) restores the prior
  *   token when the user leaves the share page.
  *
- * Once activated, the guest session stays recognised as authenticated (via
- * `GUEST_SESSION_ACTIVE_STORAGE_KEY`, shared with
- * `reuse/share-button.js`'s `isViewingAsGuest()`) for the remainder of the
- * tab, even on paths that no longer match `/share/:token`. This lets
+ * Guest identity is established by Auth's verified credential contract.
+ * Storage markers retain restoration state, never authentication evidence.
+ * The verified guest remains scoped while navigating its content route. This lets
  * client-side navigation to other dashboard routes mount long enough for the
  * guest-navigation guard (see `/static/reuse/guest-blocked-popup.js` and the
  * app router) to intercept it with a "Guests cannot view this page" popup
@@ -66,6 +65,7 @@ let activeGuestSession = null;
 let activeShareSession = null;
 let accessDeniedNavigationPending = false;
 let activeGuestKeyring = null;
+let activatedGuestToken = null;
 let pendingShareResolution = null;
 const sessionIdentity = () =>
     JSON.stringify([
@@ -104,9 +104,11 @@ uiCtx.extendFlow(
 );
 
 function hasStoredAccountSession() {
-    const token = String(localStorage.getItem(ACCESS_TOKEN_KEY) ?? "").trim();
-    const accountId = String(localStorage.getItem(ACCOUNT_KEY) ?? "").trim();
-    return Boolean(token && accountId && !accountId.startsWith("share:"));
+    const identity = uiCtx.capabilities.get("session:getVerifiedIdentity")?.();
+    return (
+        identity?.purpose === "session" &&
+        identity.sub === localStorage.getItem(ACCOUNT_KEY)
+    );
 }
 
 function discardStaleGuestMarkers() {
@@ -248,6 +250,25 @@ async function activateGuestToken(
 ) {
     const normalized = String(guestAccessToken ?? "").trim();
     if (!normalized) return null;
+    const startingToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+    const verifyIdentity = uiCtx.capabilities.get("session:verifyIdentity");
+    let identity;
+    try {
+        identity = await verifyIdentity?.(normalized);
+    } catch (error) {
+        void log("error", "share_guest_identity_unavailable", {
+            operation: "verifyGuestIdentity",
+            errorName: error?.name,
+        });
+        return null;
+    }
+    if (
+        !isCurrentResolution(resolution) ||
+        localStorage.getItem(ACCESS_TOKEN_KEY) !== startingToken ||
+        identity?.purpose !== "share" ||
+        identity.sub !== guestKeyring?.accountId
+    )
+        return null;
     const guestSessionAlreadyActive = isViewingAsGuest();
     const prior = localStorage.getItem(ACCESS_TOKEN_KEY);
     const priorAccount = localStorage.getItem(ACCOUNT_KEY);
@@ -273,6 +294,7 @@ async function activateGuestToken(
     sessionStorage.setItem(GUEST_TOKEN_ACTIVE_KEY, "1");
     document.body.dataset.shareGuest = "true";
     localStorage.setItem(ACCESS_TOKEN_KEY, normalized);
+    activatedGuestToken = normalized;
     const guestKeyringAccountId = String(guestKeyring?.accountId ?? "").trim();
     const guestKeyringPassphrase = String(guestKeyring?.passphrase ?? "");
     if (guestKeyringAccountId && guestKeyringPassphrase) {
@@ -310,9 +332,20 @@ async function activateGuestToken(
 function restoreGuestToken() {
     pendingShareResolution = null;
     stopShareStatusMonitor();
-    if (sessionStorage.getItem(GUEST_TOKEN_ACTIVE_KEY) !== "1") return;
+    if (
+        activatedGuestToken &&
+        localStorage.getItem(ACCESS_TOKEN_KEY) !== activatedGuestToken
+    )
+        return;
+    if (
+        !isViewingAsGuest() &&
+        (!activatedGuestToken ||
+            localStorage.getItem(ACCESS_TOKEN_KEY) !== activatedGuestToken)
+    )
+        return;
     uiCtx.capabilities.get("keyring:endTemporary")?.();
     activeGuestKeyring = null;
+    activatedGuestToken = null;
     const prior = sessionStorage.getItem(PREVIOUS_ACCESS_TOKEN_KEY);
     const priorAccount = sessionStorage.getItem(PREVIOUS_ACCOUNT_KEY);
     const priorDisplayName = sessionStorage.getItem(PREVIOUS_DISPLAY_NAME_KEY);
@@ -373,16 +406,45 @@ uiCtx.extendFlow(
     "authenticate-session",
     "validate-stored-token",
     { id: "share-gateway:restore-account-session", order: -100 },
-    (stageCtx) => {
+    async (stageCtx) => {
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        const verifyIdentity = uiCtx.capabilities.get("session:verifyIdentity");
+        if (!verifyIdentity) return null;
+        const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+        const startingIdentity = sessionIdentity();
+        let identity;
+        try {
+            identity = await verifyIdentity(token);
+        } catch (error) {
+            void log("error", "share_session_identity_unavailable", {
+                operation: "verifySessionIdentity",
+                errorName: error?.name,
+            });
+            return null;
+        }
+        if (startingIdentity !== sessionIdentity()) return null;
+        if (!identity && token && token === activatedGuestToken) {
+            stageCtx.data.shareGuestRejected =
+                shareToken === activeShareSession?.shareToken ||
+                isActiveShareContentRoute(activeShareSession);
+            restoreGuestToken();
+            return null;
+        }
         const hasAccountSession = hasStoredAccountSession();
-        if (isViewingAsGuest() && hasAccountSession) {
+        if (
+            hasAccountSession &&
+            sessionStorage.getItem(GUEST_TOKEN_ACTIVE_KEY)
+        ) {
             discardStaleGuestMarkers();
             return null;
         }
-        if (shareToken.startsWith("shr_")) return null;
+        if (
+            shareToken.startsWith("shr_") ||
+            isActiveShareContentRoute(activeShareSession)
+        )
+            return null;
         if (isViewingAsGuest()) {
             restoreGuestToken();
         }
@@ -398,6 +460,15 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        if (stageCtx.data.shareGuestRejected)
+            return { authenticated: false, reason: "share_access_denied" };
+        if (
+            activeShareSession?.session?.isGuestSession &&
+            !isViewingAsGuest()
+        ) {
+            restoreGuestToken();
+            return { authenticated: false, reason: "share_access_denied" };
+        }
         if (!shareToken) {
             if (isActiveShareContentRoute(activeShareSession)) {
                 return resolveActiveShareContentSession(activeShareSession);
@@ -455,12 +526,14 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
     // own account (e.g. they are the meeting owner or an invited
     // participant). Read this *before* any guest-token swap below.
     const priorSessionResult =
-        (stageCtx.stageResults?.["validate-stored-token"] ?? [])[0] ?? null;
+        (stageCtx.stageResults?.["validate-stored-token"] ?? []).find(
+            (result) => result?.purpose === "session",
+        ) ?? null;
     const ownAccountId = String(localStorage.getItem(ACCOUNT_KEY) ?? "").trim();
     const hasValidatedAccountSession =
         priorSessionResult?.valid === true &&
-        !isViewingAsGuest() &&
-        !ownAccountId.startsWith("share:");
+        priorSessionResult?.purpose === "session" &&
+        hasStoredAccountSession();
     let response;
     try {
         response = await resolveReceivedShare(shareToken, {
@@ -549,7 +622,7 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         directAccess: shareData.directAccess === true,
     };
 
-    if (shareData.directAccess === true) {
+    if (shareData.directAccess === true && hasValidatedAccountSession) {
         // Logged-in recipients retain their full account session. The
         // renderer receives the scoped guest token separately for
         // share-only API calls, so notification navigation never swaps
@@ -582,9 +655,11 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         shareData.guestKeyring,
         resolution,
     );
-    if (!abortController || !isCurrentResolution(resolution))
+    if (!isCurrentResolution(resolution))
         return { authenticated: false, reason: "share_resolution_cancelled" };
-    if (abortController && stageCtx.data) {
+    if (!abortController)
+        return { authenticated: false, reason: "share_access_denied" };
+    if (stageCtx.data) {
         stageCtx.data.shareAbortController = abortController;
     }
 

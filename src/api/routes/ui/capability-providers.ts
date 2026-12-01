@@ -18,7 +18,14 @@ export async function serveProviders(
     ) {
         return false;
     }
-    const claims = routeContext.getAuthClaims(req);
+    const guest = await routeContext.getCapability<
+        (req: IncomingMessage) => Promise<{ sub: string; role: "user" } | null>
+    >("share:getGuestClaims")?.(req);
+    const claims = guest ?? routeContext.getAuthClaims(req);
+    if (!claims && req.headers.authorization) {
+        routeContext.requireAuth(req, res, "user");
+        return true;
+    }
     let providers = (uiRegistry?.listCapabilityProviders() ?? []).filter(
         (provider) =>
             claims

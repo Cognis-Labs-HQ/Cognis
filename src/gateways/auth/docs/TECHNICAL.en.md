@@ -162,6 +162,8 @@ See the [shared contract](/docs/features/technical) for this behavior.
 
 Auth publishes `session:isOfflineValid` as the synchronous, network-free authority for verified offline access. It checks completed setup, the current account/token and session expiry. Queue owners consume this contract rather than interpreting auth storage. Account setup skips alternate guest sessions; server setup-status uses Share’s classification capability before requesting TFA or email integrations. Normal local and SSO accounts retain required setup enforcement.
 
+When identity verification becomes unavailable during a request, offline authorization uses the previously verified session for the same account and token. An explicit denial (HTTP 401 or 403) invalidates the session.
+
 ### Account-bound Queues
 
 See the [shared contract](/docs/ui/technical) for this behavior.
@@ -195,6 +197,10 @@ Factor verification and setup completion both use the Auth-owned final commit. `
 Persisted token format 2 requires explicit security fields and rejects unsupported formats, malformed or ambiguous records. Rejected sessions require signing in again; there is no automatic format conversion. Current valid normal, restricted and revoked credentials retain their authority across restart. Token persistence failures are reported rather than acknowledged as successful writes.
 
 The auth:revokeSetupPendingAccessTokens capability takes no arguments and revokes all pending sessions for every account.
+
+### Credential Scope
+
+Account operations require verified account sessions. Shared-resource operations explicitly verify guest credentials and recheck the current grant before applying resource permissions. Account names never determine credential type. Revoked or expired access is denied.
 
 ## Security
 
