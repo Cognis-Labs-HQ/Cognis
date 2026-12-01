@@ -256,7 +256,7 @@ async function activateGuestToken(
     try {
         identity = await verifyIdentity?.(normalized);
     } catch (error) {
-        void log("error", "[share] guest identity unavailable", {
+        void log("error", "share_guest_identity_unavailable", {
             operation: "verifyGuestIdentity",
             errorName: error?.name,
         });
@@ -418,7 +418,7 @@ uiCtx.extendFlow(
         try {
             identity = await verifyIdentity(token);
         } catch (error) {
-            void log("error", "[share] session identity unavailable", {
+            void log("error", "share_session_identity_unavailable", {
                 operation: "verifySessionIdentity",
                 errorName: error?.name,
             });
