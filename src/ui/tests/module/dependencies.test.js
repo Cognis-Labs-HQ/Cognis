@@ -117,19 +117,19 @@ test("module dependency popup renders navigable cards and action-specific labels
     );
     assert.match(
         styles,
-        /module-dependency-action-icon--play[^{]*\{[^}]*play-dark\.svg/,
+        /\.module-dependency-action-icon\s*\{[^}]*background-color: currentColor;/,
     );
     assert.match(
         styles,
-        /body\[data-theme="dark"\] \.module-dependency-action-icon--play[^{]*\{[^}]*play-light\.svg/,
+        /\.module-dependency-action-icon--play\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/play-dark\.svg"\);/,
     );
     assert.match(
         styles,
-        /module-dependency-action-icon--download[^{]*\{[^}]*download-dark\.svg/,
+        /\.module-dependency-action-icon--download\s*\{[^}]*mask-image: url\("\/static\/assets\/reuse\/download-dark\.svg"\);/,
     );
     assert.match(
         styles,
-        /body\[data-theme="dark"\] \.module-dependency-action-icon--download[^{]*\{[^}]*download-light\.svg/,
+        /\.module-dependency-download\.button-loading \.module-dependency-action-icon\s*\{[^}]*display: none;/,
     );
     assert.match(
         styles,
