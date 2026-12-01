@@ -124,7 +124,7 @@ Die Nachrichtenseite löst Raumschlüssel über den Schlüsselbundbereich `Socia
 
 ### Typisierte Speicherung und Routen
 
-Rollen und Sichtbarkeitsdeklarationen sozialer Profile entsprechen jetzt den gespeicherten Datensätzen. Nachrichten- und Profilrouten behalten ihre Berechtigungsprüfungen bei; Rückrufe, Benachrichtigungen und Datenbankbefehle verwenden explizite Verträge. Fehlt die Auflösung der Gastsitzung, schlägt der Vorgang weiterhin vor dem Lesen des Gastprofils fehl.
+Nach der Autorisierung des Raumzugriffs kann Messages eine gespeicherte Absender-ID an `share:getGuestProfileForSubject` übergeben, um Anzeigename und Avatarschlüssel eines Gasts zu laden. Die optionale Abfrage liefert nur Anzeigedaten. Der Raumverlauf bleibt bei fehlendem Profil lesbar.
 
 ### Geltungsbereich der Anmeldung
 
