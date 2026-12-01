@@ -123,3 +123,20 @@ test("guest admission observes expiry, grant revocation, recipient changes and d
     });
     assert.equal(await host.authenticate(), null);
 });
+
+test("stored guest subject resolves display metadata without granting credential authority", async (context) => {
+    const host = await guestHost(context);
+    const resolveProfile = host.capabilities.require(
+        "share:getGuestProfileForSubject",
+    );
+    const subject = (await host.authenticate()).sub;
+    host.credentials.clear();
+    assert.equal(await host.authenticate(), null);
+    assert.deepEqual(await resolveProfile(subject), {
+        displayName: "Synthetic Guest",
+        avatarKey: null,
+    });
+    assert.equal(await resolveProfile("share:ordinary"), null);
+    assert.equal(await resolveProfile("share:other:synthetic-guest"), null);
+    assert.equal(await resolveProfile({ sub: subject }), null);
+});
