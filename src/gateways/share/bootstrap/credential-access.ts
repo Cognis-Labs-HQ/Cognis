@@ -25,6 +25,19 @@ export function registerGuestCredentialAccess(
     gateway: CoreShareGateway,
 ): void {
     const root = ctx.capabilities.require<Ctx>("system:ctx");
+    root.requireCapability<CapabilityContracts>("system:contracts").define(
+        "share:getGuestProfileForSubject",
+        {
+            version: 1,
+            kind: "function",
+            description:
+                "Look up display metadata for a stored Share guest subject.",
+        },
+    );
+    ctx.capabilities.contribute(
+        "share:getGuestProfileForSubject",
+        gateway.getGuestProfileForSubject.bind(gateway),
+    );
     const verify = ctx.capabilities.require<
         (req: IncomingMessage, purpose: "share") => GuestClaims | null
     >("auth:readCredentialClaims");
