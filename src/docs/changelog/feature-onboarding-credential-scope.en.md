@@ -22,7 +22,11 @@ Auth 2.2.20 executes registered onboarding operations in its authorization and e
 
 ## Synchronize Component Versions
 
-Messages 2.7.57 records the room-authorization refactor. Call uses the updated tested ceiling, and API Server 0.13.46 records the provider request handling change.
+Messages 2.7.58 records the room-authorization refactor. Call uses the updated tested ceiling, and API Server 0.13.46 records the provider request handling change.
+
+## Share Messages Rooms
+
+Owners and admins can share active group and classroom rooms with a Cognis account from the room header. Confirming adds the account and gives it access to message history.
 
 ## Commits
 

@@ -32,6 +32,13 @@
   <string name="module.social.messages.request_action_failed">Gagal memperbarui permintaan pesan.</string>
   <string name="module.social.messages.members">anggota</string>
   <string name="module.social.messages.set_avatar">Atur avatar</string>
+  <string name="module.social.messages.share.room">Bagikan Ruang</string>
+  <string name="module.social.messages.share.room.search">Cari akun</string>
+  <string name="module.social.messages.share.room.confirm">Bagikan ruang ini dengan @{handle}? Akun tersebut akan dapat membaca riwayat pesan ruang ini.</string>
+  <string name="module.social.messages.share.room.member">Akun ini sudah menjadi anggota ruang.</string>
+  <string name="module.social.messages.share.room.failed">Ruang tidak dapat dibagikan dengan akun ini.</string>
+  <string name="module.social.messages.share.room.success">Ruang dibagikan.</string>
+  <string name="module.social.messages.tutorial.messages.share.room.body">Pilih akun Cognis dan konfirmasi untuk memberinya akses ke ruang ini dan riwayat pesannya.</string>
   <string name="module.social.messages.leave_room">Tinggalkan Ruang</string>
   <string name="module.social.messages.leave_failed">Gagal meninggalkan ruang.</string>
   <string name="module.social.messages.leave_confirm_title">Tinggalkan Ruang Ini?</string>

@@ -119,6 +119,7 @@ export async function mount(root, { signal } = {}) {
 
     const roomState = createMessagesRoomState({
         i18n,
+        signal,
         currentAccountId,
         initialSelectedRoomId,
         getRoomKey,

@@ -72,6 +72,15 @@ export const guides = [
                         bodyKey:
                             "module.social.messages.tutorial.messages.manage.room.body",
                     },
+                    {
+                        highlightNext: true,
+                        id: "share-room",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        selector: "#messages-room-share-btn",
+                        titleKey: "module.social.messages.share.room",
+                        bodyKey:
+                            "module.social.messages.tutorial.messages.share.room.body",
+                    },
                 ],
             },
         ],

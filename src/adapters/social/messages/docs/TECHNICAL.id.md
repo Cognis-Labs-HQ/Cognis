@@ -167,6 +167,8 @@ Kelayakan ruang, keanggotaan, dan pembacaan pesan diperiksa terpisah. Ruang tere
 
 Panduan didaftarkan melalui kapabilitas publik `ui:tutorials` dengan definisi, katalog, target, dan sinyal masa hidup milik komponen. Halaman, bagian yang terlihat, dan persyaratan akses menentukan ketersediaan. Pelepasan komponen melepas panduannya. Penyajian dan penyelesaian bersama dijelaskan dalam [kontrak tutorial host](/docs/tutorials).
 
+Panduan Pesan menyorot **Bagikan Ruang** saat tombol tersedia bagi pemilik atau administrator ruang grup atau kelas yang aktif. Setelah akun dicari dan dikonfirmasi, tombol memanggil endpoint keanggotaan yang sudah ada. Endpoint memeriksa izin pelaku dan penerima sebelum menambahkan anggota.
+
 Sinyal router membatasi registrasi tutorial dan komposer halaman. Menggulir mempertahankan kontrol tutorial; target yang sudah tampil lalu hilang sementara dipulihkan tanpa maju diam-diam.
 
 Panduan menjelaskan penulisan sekali, lalu menyorot input pesan dan kontrol pratinjau secara terpisah.

@@ -25,9 +25,11 @@ import {
     renderThread,
 } from "./message-render.js";
 import { normalizeReactionEmoji } from "./message-utils.js";
+import { createRoomSharing } from "./room-sharing.js";
 import {
     roomListRenderSignature,
     renderRoomList,
+    renderPendingRequestBanner,
     renderThreadHeader,
     renderConversationPrompt,
 } from "./room-render.js";
@@ -36,6 +38,7 @@ const log = bindCapability("ui:log");
 
 export function createMessagesRoomState({
     i18n,
+    signal,
     currentAccountId,
     initialSelectedRoomId = null,
     getRoomKey,
@@ -63,6 +66,13 @@ export function createMessagesRoomState({
     let roomOpenPromise = null;
     let readyRoomId = null;
     let selectedRoomActions = [];
+    const roomSharing = createRoomSharing({
+        i18n,
+        signal,
+        isRoomOpen: (roomId) =>
+            !signal?.aborted && roomId === String(selectedRoomId),
+        refreshRoom: openRoom,
+    });
 
     function keyringAccessSuppressed() {
         return (
@@ -113,38 +123,6 @@ export function createMessagesRoomState({
         return (await response.json()).data ?? null;
     }
 
-    function renderPendingRequestBanner(pendingRequest) {
-        if (!pendingRequest) return "";
-        const requesterLabel =
-            pendingRequest.requester?.displayName ||
-            pendingRequest.requester?.handle ||
-            pendingRequest.requester?.accountId ||
-            "";
-        if (
-            pendingRequest.direction === "incoming" &&
-            pendingRequest.canRespond
-        ) {
-            return `<div class="messages-request-banner" data-request-id="${escapeHtml(pendingRequest.id)}">
-        <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_incoming").replace("{name}", requesterLabel))}</span>
-        <div class="messages-request-banner-actions">
-          <button type="button" class="messages-request-banner-approve" aria-label="${escapeHtml(i18n.t("module.social.messages.approve_request"))}">✅</button>
-          <button type="button" class="messages-request-banner-reject" aria-label="${escapeHtml(i18n.t("module.social.messages.reject_request"))}">❌</button>
-        </div>
-      </div>`;
-        }
-        if (pendingRequest.direction === "outgoing") {
-            const recipientLabel =
-                pendingRequest.recipient?.displayName ||
-                pendingRequest.recipient?.handle ||
-                pendingRequest.recipient?.accountId ||
-                "";
-            return `<div class="messages-request-banner">
-        <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_outgoing").replace("{name}", recipientLabel))}</span>
-      </div>`;
-        }
-        return "";
-    }
-
     function getPendingRequestSignature(pendingRequest) {
         if (!pendingRequest) return "";
         return [
@@ -187,8 +165,10 @@ export function createMessagesRoomState({
             document.getElementById("messages-request-banner-slot");
         if (!pendingBannerSlot) return;
         pendingBannerSlotElement = pendingBannerSlot;
-        pendingBannerSlot.innerHTML =
-            renderPendingRequestBanner(pendingRequest);
+        pendingBannerSlot.innerHTML = renderPendingRequestBanner(
+            pendingRequest,
+            i18n,
+        );
     }
 
     function syncComposerAvailability(room) {
@@ -222,6 +202,7 @@ export function createMessagesRoomState({
     }
 
     async function performOpenRoom(roomId) {
+        roomSharing.close();
         if (isOffline() && !canOpenCachedRoom(roomId)) {
             showToast(i18n.t("ui.reuse.offline_no_cached_content"), {
                 variant: "info",
@@ -271,7 +252,7 @@ export function createMessagesRoomState({
                 },
             );
             void hydrateProfileAvatars(headerSlot);
-            bindRoomHeaderEvents();
+            bindRoomHeaderEvents(room);
         }
         syncComposerAvailability(room);
         syncPendingRequestBanner(room?.pendingRequest ?? null);
@@ -670,7 +651,7 @@ export function createMessagesRoomState({
         return "jpg";
     }
 
-    function bindRoomHeaderEvents() {
+    function bindRoomHeaderEvents(room) {
         document
             .getElementById("messages-thread-header-slot")
             ?.querySelectorAll("[data-room-action]")
@@ -723,6 +704,10 @@ export function createMessagesRoomState({
             );
             if (update.ok) await openRoom(selectedRoomId);
         });
+
+        document
+            .getElementById("messages-room-share-btn")
+            ?.addEventListener("click", () => roomSharing.open(room));
 
         const leaveButton = document.getElementById("messages-room-leave-btn");
         leaveButton?.addEventListener("click", async () => {
@@ -907,6 +892,7 @@ export function createMessagesRoomState({
     }
 
     function cleanup() {
+        roomSharing.close();
         window.removeEventListener(
             "cognis:keyring-access-state",
             handleKeyringAccessState,

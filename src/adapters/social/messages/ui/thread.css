@@ -95,6 +95,7 @@
     background: var(--color-surface-elevated);
 }
 
+.messages-room-share-btn,
 .messages-room-leave-btn {
     white-space: nowrap;
 }

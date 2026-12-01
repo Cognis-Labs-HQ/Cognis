@@ -22,7 +22,11 @@ Auth 2.2.20 menjalankan operasi onboarding terdaftar melalui alur otorisasi dan 
 
 ## Selaraskan Versi Komponen
 
-Messages 2.7.57 mencatat penataan ulang otorisasi ruang. Call memakai batas versi teruji yang diperbarui, dan API Server 0.13.46 mencatat perubahan penanganan permintaan penyedia.
+Messages 2.7.58 mencatat penataan ulang otorisasi ruang. Call memakai batas versi teruji yang diperbarui, dan API Server 0.13.46 mencatat perubahan penanganan permintaan penyedia.
+
+## Bagikan Ruang Pesan
+
+Pemilik dan administrator dapat membagikan ruang grup atau kelas yang aktif dengan akun Cognis dari header ruang. Konfirmasi menambahkan akun dan memberinya akses ke riwayat pesan.
 
 ## Komit
 

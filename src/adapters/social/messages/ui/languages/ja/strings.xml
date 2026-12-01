@@ -32,6 +32,13 @@
   <string name="module.social.messages.request_action_failed">メッセージリクエストを更新できませんでした。</string>
   <string name="module.social.messages.members">メンバー</string>
   <string name="module.social.messages.set_avatar">アバターを設定</string>
+  <string name="module.social.messages.share.room">ルームを共有</string>
+  <string name="module.social.messages.share.room.search">アカウントを検索</string>
+  <string name="module.social.messages.share.room.confirm">このルームを @{handle} と共有しますか？共有相手はルームのメッセージ履歴を閲覧できるようになります。</string>
+  <string name="module.social.messages.share.room.member">このアカウントはすでにルームのメンバーです。</string>
+  <string name="module.social.messages.share.room.failed">このアカウントとルームを共有できませんでした。</string>
+  <string name="module.social.messages.share.room.success">ルームを共有しました。</string>
+  <string name="module.social.messages.tutorial.messages.share.room.body">Cognis アカウントを選んで確定すると、相手がこのルームとメッセージ履歴にアクセスできるようになります。</string>
   <string name="module.social.messages.leave_room">ルームから退出</string>
   <string name="module.social.messages.leave_failed">ルームから退出できませんでした。</string>
   <string name="module.social.messages.leave_confirm_title">このルームから退出しますか？</string>

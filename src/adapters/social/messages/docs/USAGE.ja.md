@@ -12,6 +12,8 @@
 
 `uiCtx` をインポートして `social:messagesUiClient` を要求し、ブラウザーコードから `listRoomMessages(roomId, options)`、`openPrivateRoom(payload, options)`、`sendRoomMessage(roomId, payload)` を呼び出します。
 
+自分が所有または管理するグループやクラスのルームを共有するには、**ルームから退出** の隣の **ルームを共有** を選び、Cognis アカウントを選択して確定します。相手はルームに参加し、既存のメッセージ履歴を閲覧できます。
+
 ## 期待される結果
 
 確認済みのメッセージが履歴に表示されます。画面サイズの変更で下書きは失われず、暗号化された下書きは確認または永続キュー登録後に消去されます。

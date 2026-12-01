@@ -32,6 +32,13 @@
   <string name="module.social.messages.request_action_failed">Failed to update message request.</string>
   <string name="module.social.messages.members">members</string>
   <string name="module.social.messages.set_avatar">Set avatar</string>
+  <string name="module.social.messages.share.room">Share Room</string>
+  <string name="module.social.messages.share.room.search">Search for an account</string>
+  <string name="module.social.messages.share.room.confirm">Share this room with @{handle}? They’ll be able to read the room’s message history.</string>
+  <string name="module.social.messages.share.room.member">This account is already a room member.</string>
+  <string name="module.social.messages.share.room.failed">Couldn’t share the room with this account.</string>
+  <string name="module.social.messages.share.room.success">Room shared.</string>
+  <string name="module.social.messages.tutorial.messages.share.room.body">Choose a Cognis account and confirm to give it access to this room and its message history.</string>
   <string name="module.social.messages.leave_room">Leave Room</string>
   <string name="module.social.messages.leave_failed">Failed to leave room.</string>
   <string name="module.social.messages.leave_confirm_title">Leave This Room?</string>

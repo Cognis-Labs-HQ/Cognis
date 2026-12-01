@@ -234,6 +234,8 @@ The adapter exposes the generic `social:messages:appendRoomEvent` capability for
 
 Guides register through the public `ui:tutorials` capability with component-owned definitions, catalogs, targets and lifetime signals. Page matching, visible sections and access requirements determine availability. Removal of the component releases its guides. Shared presentation and completion behavior are documented in the [host tutorial contract](/docs/tutorials).
 
+The Messages guide highlights **Share Room** when an active group or classroom room exposes it to an owner or administrator. After account search and confirmation, the button calls the existing membership endpoint. The endpoint authorizes the actor and recipient before adding the member.
+
 The router signal bounds tutorial registrations and the page composer. Scrolling retains tutorial controls; a temporarily lost displayed target is recovered without silently advancing.
 
 The walkthrough explains composing once, targeting the message input and then its preview control separately.

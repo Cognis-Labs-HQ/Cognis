@@ -12,6 +12,8 @@ Buat ruang, pilih penerima, tulis draf, periksa Pratinjau, lalu kirim. Simpan ka
 
 Impor `uiCtx`, wajibkan `social:messagesUiClient`, lalu panggil `listRoomMessages(roomId, options)`, `openPrivateRoom(payload, options)`, atau `sendRoomMessage(roomId, payload)` dari kode browser.
 
+Untuk membagikan ruang grup atau kelas yang Anda miliki atau kelola, pilih **Bagikan Ruang** di sebelah **Tinggalkan Ruang**, pilih akun Cognis, lalu konfirmasi. Akun tersebut bergabung ke ruang dan dapat membaca riwayat pesan yang sudah ada.
+
 ## Hasil yang Diharapkan
 
 Pesan yang diakui muncul dalam riwayat. Draf bertahan saat ukuran berubah; draf terenkripsi dihapus setelah pengakuan atau antrean persisten.
