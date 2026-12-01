@@ -209,7 +209,7 @@ export function createRegistrationRoutes(
                 if (!onboarding) throw new Error("onboarding_unavailable");
                 onboardingOperations = onboarding.listOperations();
             } catch (error) {
-                log?.("error", "Registration onboarding is unavailable.", {
+                log?.("error", "registration_onboarding_unavailable", {
                     ...logMetadata,
                     operation: "redeemOnboarding",
                     errorName:

@@ -138,11 +138,11 @@ export function createSecurityRoutes({
                         : [];
                 });
             } catch (error) {
-                log?.("error", "Registration UI composition failed.", {
+                log?.("error", "registration_ui_composition_failed", {
                     ...logMetadata,
                     operation: "constructRegistrationUi",
-                    error:
-                        error instanceof Error ? error.message : String(error),
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
                 });
                 res.writeHead(503, {
                     "content-type": "application/json",

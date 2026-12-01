@@ -145,7 +145,7 @@ export function createRegistrationRoutes({
             if (!onboarding) throw new Error("onboarding_unavailable");
             onboardingOperations = onboarding.listOperations();
         } catch (error) {
-            log?.("error", "Registration onboarding is unavailable.", {
+            log?.("error", "registration_onboarding_unavailable", {
                 component: "auth",
                 operation: "registerOnboarding",
                 errorName: error instanceof Error ? error.name : "UnknownError",
@@ -171,18 +171,13 @@ export function createRegistrationRoutes({
         try {
             verifyToken = await onboarding.issue(result.username);
         } catch (error) {
-            log?.(
-                "error",
-                "Account created but onboarding authority could not be issued.",
-                {
-                    component: "auth",
-                    operation: "registerOnboarding",
-                    accountId: result.username,
-                    accountCreated: true,
-                    errorName:
-                        error instanceof Error ? error.name : "UnknownError",
-                },
-            );
+            log?.("error", "registration_onboarding_issue_failed", {
+                component: "auth",
+                operation: "registerOnboarding",
+                accountId: result.username,
+                accountCreated: true,
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
             res.writeHead(503, { "content-type": "application/json" });
             res.end(
                 JSON.stringify({

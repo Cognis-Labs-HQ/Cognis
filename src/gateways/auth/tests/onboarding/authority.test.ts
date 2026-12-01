@@ -180,31 +180,49 @@ test("raw flow and captured operation work cannot replay authority", async () =>
     const host = await fixture();
     let captured: OnboardingOperationContext | undefined;
     let envelope: unknown;
+    const stages: string[] = [];
     host.root.flow.extend(
-        "auth:prepareOnboarding",
+        "auth:dispatchOnboarding",
         "authorizeOperation",
         { id: "test:capture" },
-        ({ input }) => {
+        async ({ input, data }) => {
             envelope = input;
+            stages.push("authorize");
+            await assert.rejects(
+                host.root.flow.run("auth:dispatchOnboarding", input, { data }),
+                /onboarding_unauthorized/,
+            );
+        },
+    );
+    host.root.flow.extend(
+        "auth:dispatchOnboarding",
+        "executeOperation",
+        { id: "test:observeExecution", order: 1 },
+        () => {
+            stages.push("execute-hook");
         },
     );
     await host.register({
         id: "example:self",
         execute: async (context) => {
             captured = context;
+            stages.push("provider");
             return true;
         },
     });
     await assert.rejects(
-        host.root.flow.run("auth:prepareOnboarding", { action: "dispatch" }),
+        host.root.flow.run("auth:dispatchOnboarding", {
+            operation: "example:self",
+        }),
         /onboarding_unauthorized/,
     );
     assert.equal(
         await host.authority.dispatch(host.req(), "example:self", {}),
         true,
     );
+    assert.deepEqual(stages, ["authorize", "provider", "execute-hook"]);
     await assert.rejects(
-        host.root.flow.run("auth:prepareOnboarding", envelope),
+        host.root.flow.run("auth:dispatchOnboarding", envelope),
         /onboarding_unauthorized/,
     );
     await assert.rejects(captured!.assertCurrent(), /onboarding_unauthorized/);

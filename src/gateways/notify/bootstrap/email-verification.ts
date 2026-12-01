@@ -82,7 +82,7 @@ export function createEmailVerification(
                     variables: { code, verifyUrl },
                 });
             } catch (error) {
-                log?.("error", "Verification email delivery failed.", {
+                log?.("error", "verification_email_delivery_failed", {
                     component: "notify-gateway",
                     operation: "sendVerificationEmail",
                     accountId,
