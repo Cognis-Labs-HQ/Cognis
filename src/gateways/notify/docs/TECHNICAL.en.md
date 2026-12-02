@@ -15,15 +15,11 @@ Components use ctx capabilities rather than retaining the gateway implementation
 
 Provider contracts are exported from `@cognis/core`. Adapter bootstrap receives ctx capabilities and bounded host registration functions, without the concrete gateway. Provider tests delegate through `testSender(senderId, recipient, config)`.
 
-### Browser Capabilities
-
-The lifecycle-scoped `notify:emailClient` provides own-account email requests, trusted domains, administrator `listUserEmails`, online-only `resendUserEmail` and `emailAvailable`. Settings, Users and Administration resolve it through ctx. Email edits are cached and queued by their owning provider; verification remains online. `GET /api/v1/notify/email-delivery` is authenticated and returns only availability, not provider configuration.
-
 Offline Mode and Broadcast share the top banner stack above the header. Offline Mode has priority, cannot be dismissed and offers Recheck Connectivity and Refresh after recovery. Broadcast acknowledgement, audience and scheduling policies remain enforced independently. Banner backgrounds and collapsibility are configured through the shared banner capability.
 
 ### Provider-owned Contracts
 
-Notify owns transport-neutral sender and delivery-receipt types under `contracts/`. Provider-specific runtime declarations and optional action types belong to the contributing adapter. Providers supply configuration schemas, translations, conditional fields, configured-secret metadata and test fields; the gateway forwards them without assuming a transport. Notify contributes the email validation policy to Auth. Email delivery and factory capabilities exist only when an adapter provides them.
+Notify owns transport-neutral sender and delivery-receipt types under `contracts/`. Provider-specific runtime declarations and optional action types belong to the contributing adapter. Providers supply configuration schemas, translations, conditional fields, configured-secret metadata and test fields; the gateway forwards them without assuming a transport. Email delivery and factory capabilities exist only when an adapter provides them.
 
 Adapter contract registration follows [the shared gateway bootstrap contract](/docs/gateways).
 
@@ -37,12 +33,6 @@ Sender adapters own transport settings and diagnostic tests. Accounts select cat
 
 The gateway brokers notifications through optional sender adapters. It does not require an email transport. Adapters export `createNotificationSender()` and own their configuration, connections, queues and test delivery. In-app senders can remain available when email delivery is absent.
 
-### Email Actions
-
-An optional email provider contributes `notify:registerEmailPurpose(id, action)`, `notify:sendEmail`, `notify:emailAvailable` and `notify:emailCodeLength`. Consumers supply their own content; registration is allowed only during their bootstrap and returns an owner-scoped purpose. Sending requires that purpose, a recipient and variables. It never creates a queue. Without an email provider, email delivery actions are unavailable while stored addresses remain readable.
-
-Email verification applies equally to local and SSO accounts. Codes and verification tokens bind the complete account ID and address. Verification uses the email provider's code length, independently of TFA adapters. Delivery outages do not waive required verification. The security setting uses `userValidationMode: "email"` or `"none"`.
-
 ### Lifecycle
 
 Disable and unmount revoke owned registrations and pending delivery. Re-enable restores fresh channels without replaying cancelled messages. Other owners of a shared category remain active. Async message actions cannot enqueue after their registration is disposed or replaced.
@@ -51,19 +41,9 @@ Disable and unmount revoke owned registrations and pending delivery. Re-enable r
 
 Administrator configuration tests are available before a sender is enabled. Testing does not activate normal delivery; each provider owns its diagnostic transport and cleanup.
 
-### Typed Delivery Contracts
+### Optional Email Provider
 
-Sender queue inspection is optional and typed by the Notify contract. Bootstrap loads the gateway-owned store directly and exposes its email and preference operations without partial constructor assertions. Broadcast validation returns validated roles and scheduling values before persistence.
-
-### Onboarding Email Verification
-
-Notify contributes notify:email:add and notify:email:verify to auth:onboarding during its bootstrap. They accept only {email} and {email, code}; account identity comes from verified onboarding context. They reuse ordinary email-add and verification rules, including duplicate-address checks, delivery availability, code lifetime and cooldown errors. They do not allow email listing, deletion, primary-address changes, other-account access or notification administration.
-
-Notify contributes its registration verification notice and completion handler through `constructRegistrationUi`. It owns the prompts, code retry, and invite behavior. Delivery and code policy come from the active email capabilities in ctx, with public types under Notify’s contracts.
-
-Handlers recheck current authority before effects after asynchronous reads. Disabling or removing Notify removes the operations. Missing optional email operations may be skipped only when the selected registration policy does not require email; registered delivery failures remain errors. Verification codes and email links retain their separate lifetimes and do not create login sessions. The existing signed-in email settings tutorial is unchanged.
-
-An address may already be stored when delivery or revocation fails; a valid code may be consumed before a later authority check or database failure. Retry only after checking the current state.
+Browse and edit email addresses through the optional `notify:emailClient` capability. Settings, Users and notification preferences resolve it through ctx. See the [SMTP technical reference](/docs/adapters/notify/smtp/technical) for the address store, verification routes and Auth integration.
 
 ## Security
 

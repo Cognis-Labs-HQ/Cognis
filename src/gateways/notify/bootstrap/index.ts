@@ -1,51 +1,25 @@
-import { createEmailVerification } from "./email-verification.js";
-import {
-    registerEmailOnboarding,
-    contributeEmailRegistration,
-    EMAIL_VALIDATION_MODE,
-    type OnboardingOperations,
-} from "./onboarding.js";
-import type {
-    RegisterNotificationAction,
-    SendEmailAction,
-} from "../contracts/action-delivery.js";
 import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
-import { emailVerificationKey } from "./email-verification-key.js";
 import path from "node:path";
 import { readJson, type GatewayBootstrapContext } from "../../shared.js";
 import { CoreNotificationGateway } from "../gateway.js";
-import { TfaCodeService, InMemoryTfaStore } from "../../reuse/tfa-code.js";
-import {
-    VerifyTokenService,
-    InMemoryVerifyTokenStore,
-} from "../../../api/reuse/verify-token.js";
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
 import {
     parseSecuritySettings,
     SECURITY_SETTINGS_KEY,
 } from "../../../api/reuse/security-settings.js";
 import { type RouteContext } from "../../../api/reuse/route-context.js";
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { createNotificationRoutes } from "../routes/index.js";
-import { loadNotificationStores, serveHtmlPage } from "./stores.js";
-import { createUserEmailRoutes } from "./user-email-routes.js";
+import { loadNotificationStores } from "./stores.js";
+import { createGatewayUiRegistryHooks } from "../../reuse/ui-registry-hooks.js";
 import { createGatewayAdapterRoutes } from "./adapter-routes.js";
-
-export { createUserEmailRoutes };
 
 /**
  * Standard gateway bootstrap entry point. Discovers notification adapters,
- * wires all notification and user-email routes into the route registry, and
+ * wires notification routes into the route registry, and
  * registers this gateway in the gateway registry. Core never calls anything
  * inside this module directly.
  */
 export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
-    const onboarding =
-        ctx.capabilities.require<OnboardingOperations>("auth:onboarding");
-    const onboardingAvailable = () => {
-        const owner = ctx.gatewayRegistry.get("notify");
-        return owner?.status === "active";
-    };
     const manifestVersion = await readGatewayManifestVersion(
         import.meta.url,
         "../manifest.json",
@@ -61,7 +35,6 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
 
     const gateway = new CoreNotificationGateway(
         notificationPreferenceStore,
-        notificationStore,
         notificationStore,
     );
 
@@ -94,58 +67,20 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         gateway.listSenders(),
     );
     await gateway.bootstrapAdapters(notifyAdaptersRoot, {
+        ...createGatewayUiRegistryHooks(ctx.uiRegistry, "notify"),
         capabilities: ctx.capabilities,
+        isGatewayActive: () =>
+            ctx.gatewayRegistry.get("notify")?.status === "active",
+        registerCapabilityProvider: (provider) =>
+            ctx.uiRegistry?.registerCapabilityProvider(provider),
+        resolveAssetUrl: (url) => ctx.uiRegistry?.resolveAssetUrl(url) ?? url,
         registerRoute: (handler, gatewayId) =>
             ctx.routeRegistry.register(handler, gatewayId ?? "notify"),
-        registerNavbarPlugin: (scriptUrl) =>
-            ctx.uiRegistry?.registerNavbarPlugin({ scriptUrl }),
-        registerStaticDirectory: (prefix, dir) =>
-            ctx.uiRegistry?.registerStaticDirectory(prefix, dir),
         requireAuth: (req, res, minimumRole) =>
             Boolean(routeContext?.requireAuth(req, res, minimumRole)),
         readJson: (req) => readJson(req) as Promise<Record<string, unknown>>,
         log: ctx.log,
     });
-    const registerEmailAction =
-        ctx.capabilities.get<RegisterNotificationAction>(
-            "notify:registerEmailPurpose",
-        );
-    const emailVerificationPurpose = registerEmailAction
-        ? await registerEmailAction("emailVerification", (variables) => ({
-              subject: "Verify your Cognis email address",
-              body: `Your verification code is ${variables.code}.`,
-              actionUrl: variables.verifyUrl || undefined,
-              actionLabel: variables.verifyUrl ? "Verify email" : undefined,
-          }))
-        : undefined;
-    const sendEmail: SendEmailAction = (input) =>
-        ctx.capabilities.require<SendEmailAction>("notify:sendEmail")(input);
-    const emailAvailable = () =>
-        Boolean(
-            emailVerificationPurpose &&
-            ctx.capabilities.get<SendEmailAction>("notify:sendEmail") &&
-            ctx.capabilities.get<() => boolean>("notify:emailAvailable")?.(),
-        );
-    const emailDelivery = {
-        purpose: emailVerificationPurpose,
-        canSendVerificationEmail: emailAvailable,
-        sendEmail,
-    };
-    ctx.log?.("info", "Notification adapter bootstrapping complete.", {
-        component: "notify-gateway",
-    });
-
-    const tfaService = new TfaCodeService(new InMemoryTfaStore());
-    const verifyTokenService = new VerifyTokenService(
-        new InMemoryVerifyTokenStore(),
-    );
-    const getEmailCodeLength = () =>
-        ctx.capabilities.get<() => { codeLength?: number }>(
-            "notify:emailDeliveryPolicy",
-        )?.().codeLength;
-    const externalHost =
-        process.env.EXTERNAL_HOST ??
-        (process.env.HOST ? `http://${process.env.HOST}` : undefined);
     const preferenceStore =
         ctx.capabilities.get<UserPreferenceStore>("preferences:store");
     const getTrustedDomains = async (): Promise<string[]> => {
@@ -168,57 +103,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         createNotificationRoutes(gateway, notificationStore, {
             getTrustedDomains,
             routeContext,
-            emailAvailable,
         }),
-        "notify",
-    );
-    const emailVerification = createEmailVerification(
-        notificationStore,
-        tfaService,
-        verifyTokenService,
-        emailDelivery,
-        externalHost,
-        getEmailCodeLength,
-        ctx.log,
-    );
-    registerEmailOnboarding(
-        onboarding,
-        emailVerification,
-        emailAvailable,
-        onboardingAvailable,
-    );
-    contributeEmailRegistration(
-        ctx,
-        () => onboardingAvailable() && emailAvailable(),
-    );
-
-    ctx.routeRegistry.register(
-        createUserEmailRoutes(
-            notificationStore,
-            tfaService,
-            verifyTokenService,
-            emailDelivery,
-            externalHost,
-            routeContext,
-            getEmailCodeLength,
-            emailVerification,
-        ),
-        "notify",
-    );
-    ctx.routeRegistry.register(
-        async (
-            req: IncomingMessage,
-            res: ServerResponse,
-            url: URL,
-        ): Promise<boolean> => {
-            if (url.pathname !== "/verify-email" || req.method !== "GET")
-                return false;
-            await serveHtmlPage(
-                res,
-                path.join(uiDirectory, "verify-email.html"),
-            );
-            return true;
-        },
         "notify",
     );
     ctx.routeRegistry.register(
@@ -266,18 +151,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         scriptUrl: "/static/gateways/notify/broadcast-navbar-plugin.js",
     });
     ctx.uiRegistry?.registerStaticDirectory("notify", uiDirectory);
-    ctx.uiRegistry?.registerCapabilityProvider({
-        scriptUrl: "/static/gateways/notify/email-client.js",
-        providesCapabilities: ["notify:emailClient"],
-    });
     ctx.uiRegistry?.registerSettingsSection({
         id: "notifications",
         label: "Notifications",
         scriptUrl: "/static/gateways/notify/notification-prefs.js",
     });
-    const isGatewayEnabled = () =>
-        ctx.gatewayRegistry.get("notify")?.status !== "disabled";
-
     if (ctx.flow.exists("construct-settings-ui")) {
         ctx.flow.extend(
             "construct-settings-ui",
@@ -290,25 +168,6 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             }),
         );
     }
-    ctx.capabilities
-        .get<{ register(mode: unknown): void }>("auth:userValidationModes")
-        ?.register({
-            id: EMAIL_VALIDATION_MODE,
-            labelKey: "gateway.notify.validation.email",
-            stringsBaseUrl: "/static/gateways/notify/languages",
-            requiredFields: ["email"],
-            registrationCleanupDelayMs: 5 * 60 * 1000,
-            available: () => isGatewayEnabled() && emailAvailable(),
-            validate: async ({ accountId }: { accountId: string }) =>
-                (await notificationStore.getUserEmails(accountId)).some(
-                    (email) => email.primary && email.verified,
-                ),
-            integration: {
-                scriptUrl:
-                    "/static/gateways/notify/login-required-email-flow.js",
-            },
-        });
-
     /**
      * notify:dispatch — one-shot notification dispatch helper for other
      * components.
@@ -420,101 +279,6 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             ) => Promise<void> | void,
         ) => gateway.onSenderConfigChange(listenerId, listener),
     );
-    /**
-     * notify:isEmailRegistered — checks whether an email is already registered
-     * in notification-owned identity data.
-     */
-    ctx.capabilities.contribute(
-        "notify:isEmailRegistered",
-        async (email: string) => notificationStore.isEmailRegistered(email),
-    );
-    /**
-     * notify:upsertVerifiedPrimaryEmail — stores a verified primary email for
-     * an account.
-     */
-    ctx.capabilities.contribute(
-        "notify:upsertVerifiedPrimaryEmail",
-        async (accountId: string, email: string) =>
-            notificationStore.upsertVerifiedPrimaryEmail(accountId, email),
-    );
-    ctx.capabilities.contribute(
-        "notify:provisionUserEmails",
-        async (
-            accountId: string,
-            listedEmails: string[],
-            options?: { sendPrimaryVerification?: boolean },
-        ) => {
-            const emails = Array.from(
-                new Set(
-                    listedEmails
-                        .map((email) => email.trim().toLowerCase())
-                        .filter(Boolean),
-                ),
-            );
-            const acceptedEmails: string[] = [];
-            for (const email of emails) {
-                if (
-                    await notificationStore.isEmailRegisteredByOtherUser(
-                        email,
-                        accountId,
-                    )
-                ) {
-                    continue;
-                }
-                await notificationStore.addUserEmail(accountId, email);
-                acceptedEmails.push(email);
-            }
-            const primaryEmail = acceptedEmails[0];
-            if (!primaryEmail) return;
-            await notificationStore.setPrimaryEmail(accountId, primaryEmail);
-            const provisionedEmails =
-                await notificationStore.getUserEmails(accountId);
-            const primaryIsVerified = provisionedEmails.some(
-                (entry) =>
-                    entry.email === primaryEmail && entry.verified === true,
-            );
-            if (
-                options?.sendPrimaryVerification === true &&
-                !primaryIsVerified &&
-                emailVerificationPurpose &&
-                emailAvailable()
-            ) {
-                const key = emailVerificationKey(accountId, primaryEmail);
-                const code = tfaService.issueOrGet(
-                    key,
-                    15 * 60 * 1000,
-                    getEmailCodeLength(),
-                );
-                const watchToken = verifyTokenService.issueOrGet(key);
-                const verifyUrl = externalHost
-                    ? `${externalHost}/verify-email?token=${watchToken}`
-                    : undefined;
-                await sendEmail({
-                    purpose: emailVerificationPurpose,
-                    recipientEmail: primaryEmail,
-                    variables: { code, verifyUrl: verifyUrl ?? "" },
-                });
-            }
-        },
-    );
-    /**
-     * notify:hasVerifiedEmail — indicates whether an account currently has a
-     * verified email on file.
-     */
-    ctx.capabilities.contribute(
-        "notify:hasVerifiedEmail",
-        async (accountId: string) =>
-            notificationStore.hasVerifiedEmail(accountId),
-    );
-    ctx.capabilities.contribute(
-        "notify:getPrimaryEmail",
-        async (accountId: string) =>
-            notificationStore.getPrimaryEmail(accountId),
-    );
-    ctx.capabilities.contribute(
-        "notify:getAccountIdByEmail",
-        async (email: string) => notificationStore.getAccountIdByEmail(email),
-    );
     if (ctx.flow.exists("bootstrap-platform")) {
         ctx.flow.extend(
             "bootstrap-platform",
@@ -531,4 +295,3 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         senderCount: gateway.listSenders().length,
     });
 }
-import type { Ctx } from "@cognis/core";

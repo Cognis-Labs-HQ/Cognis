@@ -1,7 +1,7 @@
-import type { GatewayBootstrapContext } from "../../shared.js";
+import { requireBootstrapScope, type Ctx } from "@cognis/core";
 
-const ADD_EMAIL = "notify:email:add";
-const VERIFY_EMAIL = "notify:email:verify";
+const ADD_EMAIL = "notify:smtp:email:add";
+const VERIFY_EMAIL = "notify:smtp:email:verify";
 export const EMAIL_VALIDATION_MODE = "email";
 
 import {
@@ -86,40 +86,57 @@ export function registerEmailOnboarding(
     });
 }
 
-/** Notify owns the registration interaction for its optional email delivery. */
+/** SMTP contributes its verification interaction to registration. */
 export function contributeEmailRegistration(
-    ctx: GatewayBootstrapContext,
+    root: Ctx,
+    resolveAssetUrl: (url: string) => string,
     isAvailable: () => boolean,
 ): void {
-    if (!ctx.flow.exists("constructRegistrationUi")) return;
-    ctx.flow.extend(
-        "constructRegistrationUi",
-        "compose-form",
-        { id: "notify:registration-email", order: -100 },
-        ({ input }) => {
-            const requiresVerification =
-                (input as { validationMode?: string }).validationMode ===
-                EMAIL_VALIDATION_MODE;
-            if (!isAvailable()) {
-                if (requiresVerification)
-                    throw new Error("registration_verification_unavailable");
-                return null;
-            }
-            const scriptUrl =
-                "/static/gateways/notify/registration-verification.js";
-            return {
-                integrations: [
-                    {
-                        id: "notify:registration-email",
-                        scriptUrl:
-                            ctx.uiRegistry?.resolveAssetUrl(scriptUrl) ??
-                            scriptUrl,
-                        stringsBaseUrl: "/static/gateways/notify/languages",
-                        onboardingOperations: [ADD_EMAIL, VERIFY_EMAIL],
-                        requiresVerification,
-                    },
-                ],
-            };
-        },
-    );
+    const flowId = "constructRegistrationUi";
+    const stageId = "compose-form";
+    const hookId = "notify:smtp:registrationEmail";
+    if (!root.flow.exists(flowId)) return;
+    const scope = requireBootstrapScope(root);
+    const activate = () => {
+        if (
+            !root.flow.extend(
+                flowId,
+                stageId,
+                { id: hookId, order: -100 },
+                ({ input }) => {
+                    const requiresVerification =
+                        (input as { validationMode?: string })
+                            .validationMode === EMAIL_VALIDATION_MODE;
+                    if (!isAvailable()) {
+                        if (requiresVerification)
+                            throw new Error(
+                                "registration_verification_unavailable",
+                            );
+                        return null;
+                    }
+                    const scriptUrl =
+                        "/static/adapters/notify/smtp/registration-verification.js";
+                    return {
+                        integrations: [
+                            {
+                                id: "notify:registration-email",
+                                scriptUrl: resolveAssetUrl(scriptUrl),
+                                stringsBaseUrl:
+                                    "/static/adapters/notify/smtp/languages",
+                                onboardingOperations: [ADD_EMAIL, VERIFY_EMAIL],
+                                requiresVerification,
+                            },
+                        ],
+                    };
+                },
+            )
+        )
+            throw new Error("smtp_registration_hook_unavailable");
+    };
+    activate();
+    const dispose = () => {
+        root.removeFlowStageHook(flowId, stageId, hookId);
+    };
+    dispose.reactivate = activate;
+    scope.registerDisposer(dispose);
 }

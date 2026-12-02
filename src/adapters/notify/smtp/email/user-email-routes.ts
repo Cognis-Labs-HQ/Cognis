@@ -8,20 +8,19 @@ import {
     emailVerificationKey,
     parseEmailVerificationKey,
 } from "./email-verification-key.js";
-import { readJson } from "../../shared.js";
-import { TfaCodeService } from "../../reuse/tfa-code.js";
-import { VerifyTokenService } from "../../../api/reuse/verify-token.js";
+import { readJson } from "../../../../gateways/shared.js";
+import { TfaCodeService } from "../../../../gateways/reuse/tfa-code.js";
+import { VerifyTokenService } from "../../../../api/reuse/verify-token.js";
 import {
     resolveRouteContext,
     type RouteContext,
-} from "../../../api/reuse/route-context.js";
+} from "../../../../api/reuse/route-context.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { NotificationUserEmailStore } from "./stores.js";
+import type { NotificationUserEmailStore } from "./store.js";
 
 /**
  * Creates route handlers for all user email management endpoints. These routes
- * are owned by the notification gateway because they depend on the notification
- * store and verification email sender — concepts the core knows nothing about.
+ * are registered by the SMTP adapter and use its address store and verification delivery.
  *
  *   GET    /api/v1/notify/users/:id/emails
  *   POST   /api/v1/notify/users/:id/emails

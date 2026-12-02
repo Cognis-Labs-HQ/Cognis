@@ -4,7 +4,7 @@
 
 ## Onboarding Terbatas
 
-Pendaftaran memakai otoritas Auth berbatas waktu untuk operasi akun sendiri yang dideklarasikan, bukan sesi biasa. Notify tetap terbatas pada akun baru; login normal tetap menegakkan TFA.
+Pendaftaran memakai otoritas Auth berbatas waktu untuk operasi akun sendiri yang dideklarasikan, bukan sesi biasa. Verifikasi email tetap terbatas pada akun baru; login normal tetap menegakkan TFA.
 
 ## Penyelesaian Eksplisit
 
@@ -26,11 +26,15 @@ Messages 2.7.60 mewajibkan pengguna masuk dan menjadi anggota ruang untuk membac
 
 ## Pisahkan Penyedia Pendaftaran
 
-Notify menyediakan UI verifikasi melalui ctx. Auth mengulang pembersihan akun yang belum diverifikasi setelah kegagalan pencabutan sementara. Aksi email menggunakan kontrak Notify.
+Auth mengulang pembersihan akun yang belum diverifikasi setelah kegagalan pencabutan sementara. Aksi email menggunakan kontrak Notify.
 
 ## Pertahankan Alat Validasi Modul
 
 Instalasi produksi mempertahankan parser Prettier dari lockfile agar rilis modul lama yang sudah terpasang dapat menjalankan pemeriksaan aktivasi.
+
+## Pindahkan Fungsi Email ke SMTP
+
+SMTP mendaftarkan penyimpanan alamat, verifikasi, rute, dan kapabilitas browser melalui ctx. Tanpa SMTP, Notify tetap dapat mengirim melalui adapter lain dan pendaftaran dapat menggunakan undangan manual. Verifikasi email wajib tetap diblokir.
 
 ## Komit
 

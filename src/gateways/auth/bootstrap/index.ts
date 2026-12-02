@@ -444,6 +444,13 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
 
     const validationModes = registerUserValidationModes(ctx);
     ctx.capabilities.contribute(
+        "auth:assertRegistrationValidationAvailable",
+        async () => {
+            const { userValidationMode } = await readSecuritySettings();
+            await validationModes.assertSelectable(userValidationMode);
+        },
+    );
+    ctx.capabilities.contribute(
         "auth:getSetupIntegrations",
         async (accountId: string, role: string) => {
             const settings = await readSecuritySettings();

@@ -4,7 +4,7 @@
 
 ## Begrenztes Onboarding
 
-Registrierung verwendet zeitlich begrenzte Auth-Berechtigungen für deklarierte eigene Operationen, keine gewöhnlichen Sitzungen. Notify bleibt auf das neue Konto begrenzt; normale Anmeldung erzwingt weiterhin TFA.
+Registrierung verwendet zeitlich begrenzte Auth-Berechtigungen für deklarierte eigene Operationen, keine gewöhnlichen Sitzungen. Die E-Mail-Bestätigung bleibt auf das neue Konto begrenzt; normale Anmeldung erzwingt weiterhin TFA.
 
 ## Ausdrücklicher Abschluss
 
@@ -26,11 +26,15 @@ Messages 2.7.60 setzt ein angemeldetes Konto und eine Raummitgliedschaft voraus,
 
 ## Registrierungsanbieter trennen
 
-Notify stellt die Bestätigungsoberfläche über ctx bereit. Auth wiederholt die Bereinigung unbestätigter Konten nach vorübergehenden Widerrufsfehlern. E-Mail-Aktionen verwenden den Notify-Vertrag.
+Auth wiederholt die Bereinigung unbestätigter Konten nach vorübergehenden Widerrufsfehlern. E-Mail-Aktionen verwenden den Notify-Vertrag.
 
 ## Modulprüfwerkzeuge behalten
 
 Produktionsinstallationen behalten den im Lockfile erfassten Prettier-Parser, damit ältere installierte Modulversionen ihre Prüfungen beim Aktivieren ausführen können.
+
+## E-Mail-Funktionen in SMTP bündeln
+
+SMTP registriert Adressspeicher, Bestätigung, Routen und Browser-Funktionen über ctx. Ohne SMTP kann Notify über andere Adapter zustellen und die Registrierung manuelle Einladungen verwenden. Vorgeschriebene E-Mail-Bestätigungen bleiben gesperrt.
 
 ## Commits
 

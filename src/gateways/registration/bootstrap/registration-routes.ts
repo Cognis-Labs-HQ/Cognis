@@ -207,21 +207,27 @@ export function createRegistrationRoutes(
             let onboardingOperations: string[];
             try {
                 if (!onboarding) throw new Error("onboarding_unavailable");
+                await ctx.getCapability<() => Promise<void>>(
+                    "auth:assertRegistrationValidationAvailable",
+                )?.();
                 onboardingOperations = onboarding.listOperations();
             } catch (error) {
+                const code =
+                    error instanceof Error &&
+                    error.message === "user_validation_unavailable"
+                        ? "registration_configuration_unavailable"
+                        : "onboarding_unavailable";
                 log?.("error", "registration_onboarding_unavailable", {
                     ...logMetadata,
                     operation: "redeemOnboarding",
+                    code,
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",
                 });
                 res.writeHead(503, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
-                        error: {
-                            code: "onboarding_unavailable",
-                            message: "Registration completion is unavailable",
-                        },
+                        error: { code },
                     }),
                 );
                 return true;

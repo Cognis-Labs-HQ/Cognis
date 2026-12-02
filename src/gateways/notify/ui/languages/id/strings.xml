@@ -57,7 +57,6 @@
   <string name="gateway.notify.broadcast.acknowledge">Konfirmasi</string>
   <string name="gateway.notify.broadcast.action_failed">Gagal memperbarui status siaran.</string>
   <string name="gateway.notify.broadcast.invalid_redirect">URL pengalihan tidak valid atau tidak tepercaya.</string>
-  <string name="gateway.notify.validation.email">Alamat Email Terverifikasi</string>
   <string name="gateway.notify.tutorial.preferences.title">Preferensi Notifikasi</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.title">Kanal dan Kategori</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.body">Pilih kanal tersedia yang menerima setiap kategori notifikasi.</string>
@@ -73,6 +72,4 @@
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.body">Tinjau isi pengumuman, audiens, dan periode tampilan sebelum menerbitkan.</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.title">Status Penerbitan</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.body">Periksa siaran sebelum menyunting atau menghapusnya; penerbitan mengubah tampilan bagi pengguna lain.</string>
-  <string name="gateway.notify.registration.verification.prompt">Kode verifikasi telah dikirim ke {email}. Masukkan di bawah untuk mengonfirmasi alamat Anda.</string>
-  <string name="gateway.notify.registration.verification.notice">Anda harus memverifikasi alamat email dalam 5 menit setelah mendaftar, atau akun Anda akan dihapus secara otomatis.</string>
 </resources>

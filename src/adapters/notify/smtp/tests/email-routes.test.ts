@@ -1,22 +1,31 @@
-import { createRequest, createResponse } from "./reuse/http.js";
-import { emailVerificationKey } from "../bootstrap/email-verification-key.js";
+import {
+    createRequest,
+    createResponse,
+} from "../../../../api/tests/reuse/email-test-http.js";
+import { emailVerificationKey } from "../email/email-verification-key.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createUserEmailRoutes as createRoutes } from "../bootstrap.js";
-import { DatabaseNotificationStore } from "../notification-store.js";
-import { NotificationTestDatabase } from "./reuse/database.js";
-import { TfaCodeService, InMemoryTfaStore } from "../../reuse/tfa-code.js";
+import { createUserEmailRoutes as createRoutes } from "../email/user-email-routes.js";
+import { SmtpEmailStore } from "../email/store.js";
+import { NotificationTestDatabase } from "../../../../api/tests/reuse/notification-test-database.js";
+import {
+    TfaCodeService,
+    InMemoryTfaStore,
+} from "../../../../gateways/reuse/tfa-code.js";
 import {
     VerifyTokenService,
     InMemoryVerifyTokenStore,
-} from "../../../api/reuse/verify-token.js";
-import { issueAccessToken, createAuthContext } from "./reuse/auth.js";
+} from "../../../../api/reuse/verify-token.js";
+import {
+    issueAccessToken,
+    createAuthContext,
+} from "../../../../api/tests/reuse/email-test-auth.js";
 
 const EMAIL_PURPOSE = "test:verification";
 
-async function makeNotificationStore(): Promise<DatabaseNotificationStore> {
+async function makeNotificationStore(): Promise<SmtpEmailStore> {
     const db = new NotificationTestDatabase();
-    const store = new DatabaseNotificationStore(db);
+    const store = new SmtpEmailStore(db);
     await store.ensureSchema();
     return store;
 }

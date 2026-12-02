@@ -4,7 +4,7 @@
 
 ## Restricted Onboarding
 
-Registration now uses bounded Auth-owned authority for declared self-service operations, never ordinary sessions. Notify verification remains scoped to the new account; normal login still enforces TFA.
+Registration now uses bounded Auth-owned authority for declared self-service operations, never ordinary sessions. Email verification remains scoped to the new account; normal login still enforces TFA.
 
 ## Explicit Completion
 
@@ -26,11 +26,15 @@ Messages 2.7.60 requires a signed-in account and room membership to read or post
 
 ## Isolate Registration Providers
 
-Notify contributes its verification UI through ctx. Auth retries unverified-account cleanup after transient revocation failures. Email action consumers use the Notify contract.
+Auth retries unverified-account cleanup after transient revocation failures. Email action consumers use the Notify contract.
 
 ## Retain Module Validation Tools
 
 Production installs retain the locked Prettier parser so older installed module releases can pass their enable-time checks after development packages are pruned.
+
+## Move Email Ownership to SMTP
+
+SMTP now registers account email storage, verification, routes and browser capabilities through ctx. Without SMTP, Notify still dispatches through other adapters and registration can use manual invitations. Required email verification fails closed.
 
 ## Commits
 

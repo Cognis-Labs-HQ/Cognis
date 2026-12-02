@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
+import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import {
     addOnboardingEmail,
     verifyOnboardingEmail,
@@ -47,7 +47,7 @@ function fixture({
                 i18n: { t: (key) => key },
                 async executeOnboarding(operation, values) {
                     operations.push([operation, values]);
-                    if (operation === "notify:email:add") return addResult;
+                    if (operation === "notify:smtp:email:add") return addResult;
                     if (verificationAttempts++ === 0 && rejectCode)
                         throw Object.assign(new Error("invalid_code"), {
                             code: "invalid_code",
@@ -65,13 +65,13 @@ test("Notify retries an invalid verification code and accepts the configured len
     assert.equal(host.prompts(), 2);
     assert.equal(host.notifications.length, 1);
     assert.deepEqual(host.operations, [
-        ["notify:email:add", { email: "synthetic@example.test" }],
+        ["notify:smtp:email:add", { email: "synthetic@example.test" }],
         [
-            "notify:email:verify",
+            "notify:smtp:email:verify",
             { email: "synthetic@example.test", code: "1234567" },
         ],
         [
-            "notify:email:verify",
+            "notify:smtp:email:verify",
             { email: "synthetic@example.test", code: "1234567" },
         ],
     ]);

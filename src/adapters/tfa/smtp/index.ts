@@ -15,10 +15,12 @@ const MAX_CODE_GENERATION_ATTEMPTS = 10;
 
 interface SmtpTfaAdapterContext {
     canSendVerificationEmail?: () => boolean;
-    getEmailDeliveryPolicy?: () => {
-        minimumIntervalMs: number;
-        codeLength: number;
-    };
+    getEmailDeliveryPolicy?: () =>
+        | {
+              minimumIntervalMs: number;
+              codeLength: number;
+          }
+        | undefined;
     sendVerificationEmail?: (
         recipient: string,
         code: string,
@@ -71,14 +73,14 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     private get codeLength() {
         return clampVerificationCodeLength(
-            this.context.getEmailDeliveryPolicy?.().codeLength,
+            this.context.getEmailDeliveryPolicy?.()?.codeLength,
         );
     }
 
     private get deliveryIntervalMs() {
         return Math.max(
             0,
-            this.context.getEmailDeliveryPolicy?.().minimumIntervalMs ?? 0,
+            this.context.getEmailDeliveryPolicy?.()?.minimumIntervalMs ?? 0,
         );
     }
 
@@ -86,9 +88,9 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     async bootstrap(ctx: TfaAdapterBootstrapContext): Promise<void> {
         this.context.getEmailDeliveryPolicy = () =>
-            ctx.capabilities.require<
+            ctx.capabilities.get<
                 () => { minimumIntervalMs: number; codeLength: number }
-            >("notify:emailDeliveryPolicy")();
+            >("notify:emailDeliveryPolicy")?.();
         const register = ctx.capabilities.get<RegisterNotificationAction>(
             "notify:registerEmailPurpose",
         );
@@ -102,12 +104,16 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 code: string,
                 _verifyUrl?: string,
                 _theme?: string,
-            ) =>
-                ctx.capabilities.require<SendEmailAction>("notify:sendEmail")({
+            ) => {
+                const deliver =
+                    ctx.capabilities.get<SendEmailAction>("notify:sendEmail");
+                if (!deliver) throw new Error("email_delivery_unavailable");
+                return deliver({
                     purpose,
                     recipientEmail: recipient,
                     variables: { code },
                 });
+            };
             this.context.canSendVerificationEmail = () =>
                 ctx.capabilities.get<() => boolean>(
                     "notify:emailAvailable",
@@ -117,9 +123,10 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             };
             this.context.queueVerificationEmail = send;
         }
-        this.context.getPrimaryEmail = ctx.capabilities.get<
-            (accountId: string) => Promise<string | null>
-        >("notify:getPrimaryEmail");
+        this.context.getPrimaryEmail = async (accountId) =>
+            (await ctx.capabilities.get<(id: string) => Promise<string | null>>(
+                "notify:getPrimaryEmail",
+            )?.(accountId)) ?? null;
         ctx.registerSyncTarget({ gatewayId: "notify", adapterId: "smtp" });
         const setEnabled = ctx.capabilities.get<
             (id: string, enabled: boolean) => Promise<void>

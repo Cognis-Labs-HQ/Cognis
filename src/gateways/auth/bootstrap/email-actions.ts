@@ -30,18 +30,19 @@ export async function completeBootstrap(
                 actionLabel?: string;
             },
         ) => {
-            await ctx.capabilities.require<SendEmailAction>("notify:sendEmail")(
-                {
-                    purpose,
-                    recipientEmail: recipient,
-                    variables: {
-                        loginUrl,
-                        subject: options?.subject ?? "",
-                        body: options?.body ?? "",
-                        actionLabel: options?.actionLabel ?? "",
-                    },
+            const send =
+                ctx.capabilities.get<SendEmailAction>("notify:sendEmail");
+            if (!send) throw new Error("email_delivery_unavailable");
+            await send({
+                purpose,
+                recipientEmail: recipient,
+                variables: {
+                    loginUrl,
+                    subject: options?.subject ?? "",
+                    body: options?.body ?? "",
+                    actionLabel: options?.actionLabel ?? "",
                 },
-            );
+            });
         },
     );
     ctx.capabilities.get<(id: string, label: string) => void>(
