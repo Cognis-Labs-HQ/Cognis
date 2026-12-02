@@ -75,7 +75,7 @@ test("registration field factories fail independently", () => {
 
     assert.match(
         source,
-        /try \{[\s\S]*createRegistrationField\?\.\([\s\S]*operation: "create-registration-field"/,
+        /try \{[\s\S]*createRegistrationField\?\.\([\s\S]*"registration_field_creation_failed"/,
     );
 });
 

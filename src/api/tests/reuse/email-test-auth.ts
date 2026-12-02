@@ -5,7 +5,7 @@ import {
     isRoleAllowed,
     type AccessRole,
 } from "@cognis/core";
-import type { RouteContext } from "../../../../api/reuse/route-context.js";
+import type { RouteContext } from "../../reuse/route-context.js";
 
 type Claims = { sub: string; role: AccessRole; revoked: boolean };
 const tokens = new Map<string, Claims>();

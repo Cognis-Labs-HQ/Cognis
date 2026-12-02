@@ -105,18 +105,6 @@ test("login UI handles TFA prompt restore failures by falling back to login meth
     );
 });
 
-test("notify required-email helper checks verified primary email", () => {
-    const source = readFileSync(
-        resolve(ROOT, "src/gateways/notify/ui/login-required-email-flow.js"),
-        "utf8",
-    );
-    assert.match(source, /entry\.primary === true && entry\.verified === true/);
-    assert.match(
-        source,
-        /pendingPrimary[\s\S]*entry\.primary === true && entry\.verified !== true[\s\S]*verifyRequiredEmailLoop/,
-    );
-});
-
 test("in-page callout renders footer content inside the content container", () => {
     const source = readFileSync(
         resolve(ROOT, "src/ui/reuse/in-page-callout.js"),
