@@ -27,4 +27,7 @@
     <string name="adapter.smtp.config.greylist_retries">グレーリスト再試行回数</string>
     <string name="adapter.smtp.config.greylist_retry_delay">グレーリスト再試行間隔（ミリ秒）</string>
     <string name="adapter.smtp.config.test_recipient">テスト送信先</string>
+    <string name="gateway.notify.validation.email">確認済みメールアドレス</string>
+    <string name="gateway.notify.registration.verification.prompt">{email} に確認コードを送信しました。アドレスを確認するために下に入力してください。</string>
+    <string name="gateway.notify.registration.verification.notice">登録から5分以内にメールアドレスを確認しないと、アカウントが自動的に削除されます。</string>
 </resources>

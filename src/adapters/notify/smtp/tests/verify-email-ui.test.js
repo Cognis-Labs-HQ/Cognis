@@ -48,3 +48,15 @@ test("successful email verification animates the tick once", () => {
     assert.doesNotMatch(styles, /verify-tick-arrive[^;]*infinite/);
     assert.match(styles, /prefers-reduced-motion: reduce/);
 });
+
+test("SMTP required-email helper checks verified primary email", () => {
+    const source = readFileSync(
+        new URL("../ui/login-required-email-flow.js", import.meta.url),
+        "utf8",
+    );
+    assert.match(source, /entry\.primary === true && entry\.verified === true/);
+    assert.match(
+        source,
+        /pendingPrimary[\s\S]*entry\.primary === true && entry\.verified !== true[\s\S]*verifyRequiredEmailLoop/,
+    );
+});

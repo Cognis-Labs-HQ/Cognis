@@ -162,6 +162,7 @@ export async function loadUserEmails(accountId, { signal } = {}) {
         `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails`,
         { signal },
     );
+    if (response.status === 404) return [];
     if (!response.ok) throw new Error("user_email_metadata_unavailable");
     const payload = await response.json();
     assertAccount();

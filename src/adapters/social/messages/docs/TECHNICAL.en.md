@@ -200,7 +200,7 @@ The Messages page resolves room keys through the `Social Messages` keyring scope
 
 ### Typed Storage and Routes
 
-After authorizing room access, Messages can call `share:getGuestProfileForSubject` with a stored sender ID to obtain a guest display name and avatar key. This optional lookup supplies display metadata only. Missing profiles leave the room history readable.
+Room routes require a signed-in account and room membership. The same boundary applies to message history, posting, and room-key delivery.
 
 ### Credential Scope
 

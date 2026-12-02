@@ -203,7 +203,7 @@ export function createRequiredEmailEnforcementClient() {
 /** Enforces this owner's setup requirement for cookie and SSO session restoration. */
 export async function enforceSetup({ accountId }) {
     const i18n = await createI18n({
-        componentStringBaseUrls: ["/static/gateways/notify/languages"],
+        componentStringBaseUrls: ["/static/adapters/notify/smtp/languages"],
     });
     try {
         await createRequiredEmailEnforcementClient().enforceRequiredEmailSetup({

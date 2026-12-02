@@ -147,7 +147,7 @@ Halaman Pesan menyelesaikan kunci ruang melalui lingkup keyring `Social Messages
 
 ### Penyimpanan dan Rute Bertipe
 
-Setelah mengotorisasi akses ruang, Messages dapat memanggil `share:getGuestProfileForSubject` dengan ID pengirim yang tersimpan untuk mendapatkan nama tampilan dan kunci avatar tamu. Pencarian opsional ini hanya menyediakan metadata tampilan. Riwayat ruang tetap dapat dibaca saat profil tidak ditemukan.
+Rute ruang memerlukan akun yang masuk dan keanggotaan ruang. Syarat ini berlaku untuk membaca riwayat, mengirim pesan, dan menerima kunci ruang.
 
 ### Cakupan Kredensial
 

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
-import { createOfflineClientFixture } from "../../../tooling/reuse/offline-client-fixture.js";
+import { isEmailDeliveryAvailable } from "../ui/email-delivery.js";
+import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
+import { createOfflineClientFixture } from "../../../../tooling/reuse/offline-client-fixture.js";
 
 function clientFor(fixture) {
     return loadTestModule(
@@ -162,4 +163,13 @@ test("Notify's scoped administration methods own email discovery, resend and SMT
     });
     await assert.rejects(client.emailAvailable(), { name: "AbortError" });
     assert.equal(requests.length, 2);
+});
+
+test("an unavailable email provider does not block the rest of the page", async () => {
+    for (const status of [404, 503]) {
+        const available = await isEmailDeliveryAvailable(
+            async () => new Response(null, { status }),
+        );
+        assert.equal(available, false);
+    }
 });

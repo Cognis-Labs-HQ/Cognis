@@ -1,4 +1,4 @@
-import type { NotificationDeliveryReceipt } from "../../../../gateways/notify/contracts/sender.js";
+import type { NotificationDeliveryReceipt } from "./sender.js";
 
 /** Public ctx delivery contracts: callers own message construction and local action identifiers. */
 export interface NotificationActionMessage {

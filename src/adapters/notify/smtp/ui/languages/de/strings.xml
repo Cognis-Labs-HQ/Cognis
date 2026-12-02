@@ -27,4 +27,7 @@
     <string name="adapter.smtp.config.greylist_retries">Wiederholungen bei Greylisting</string>
     <string name="adapter.smtp.config.greylist_retry_delay">Greylisting-Wartezeit (ms)</string>
     <string name="adapter.smtp.config.test_recipient">Testempfänger</string>
+    <string name="gateway.notify.validation.email">Bestätigte E-Mail-Adresse</string>
+    <string name="gateway.notify.registration.verification.prompt">Ein Bestätigungscode wurde an {email} gesendet. Gib ihn unten ein, um deine Adresse zu bestätigen.</string>
+    <string name="gateway.notify.registration.verification.notice">Sie müssen Ihre E-Mail-Adresse innerhalb von 5 Minuten nach der Registrierung bestätigen, sonst wird Ihr Konto automatisch gelöscht.</string>
 </resources>
