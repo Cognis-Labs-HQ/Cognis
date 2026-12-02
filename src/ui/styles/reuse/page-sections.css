@@ -468,7 +468,6 @@ body:not([data-theme="light"]) .markdown-code-inline code {
     overflow-wrap: anywhere;
 }
 
-/* Leave room for the marker without adding it to the label’s wrapping width. */
 .form-builder-label-heading:has(> .form-builder-required-flag) {
     padding-inline-end: 1em;
 }
