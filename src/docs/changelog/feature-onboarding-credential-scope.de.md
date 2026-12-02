@@ -44,3 +44,5 @@ SMTP registriert Adressspeicher, Bestätigung, Routen und Browser-Funktionen üb
 - [86f4743](https://github.com/Cognis-Labs-HQ/Cognis/commit/86f47434d355329e4113ef758978fb17d08b96f9)
 - [9df735f](https://github.com/Cognis-Labs-HQ/Cognis/commit/9df735f958c290d30158fe5d7f76ca8955dc51e6)
 - [612db92](https://github.com/Cognis-Labs-HQ/Cognis/commit/612db9227631428e35f975a3a623420b2a923833)
+- [0c62e25](https://github.com/Cognis-Labs-HQ/Cognis/commit/0c62e254bdfdeaacaff401aa6ee316fa7f2f0f25)
+- [4aab270](https://github.com/Cognis-Labs-HQ/Cognis/commit/4aab27044e8e7b82b66f26e1cf7b40b5d6605270)
