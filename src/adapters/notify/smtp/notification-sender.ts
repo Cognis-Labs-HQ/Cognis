@@ -10,7 +10,7 @@ import type {
 import type {
     EmailActionInput,
     NotificationActionMessage,
-} from "./contracts/action-delivery.js";
+} from "../../../gateways/notify/contracts/action-delivery.js";
 import type { BootstrapDisposer } from "@cognis/core";
 import { requireBootstrapScope } from "@cognis/core";
 import { openSession, upgradeToTls } from "./smtp-session.js";
@@ -383,6 +383,14 @@ export class SmtpNotificationSender implements NotificationSender {
     private deliveryEnabled = true;
     private recipientTheme: (email: string) => Promise<"light" | "dark"> =
         async () => "light";
+
+    private resolvePrimaryEmail?: (accountId: string) => Promise<string | null>;
+
+    setPrimaryEmailResolver(
+        resolve: (accountId: string) => Promise<string | null>,
+    ): void {
+        this.resolvePrimaryEmail = resolve;
+    }
 
     setRecipientThemeResolver(
         resolve: (email: string) => Promise<"light" | "dark">,
@@ -760,9 +768,6 @@ export class SmtpNotificationSender implements NotificationSender {
     }
 
     async send(envelope: NotificationEnvelope): Promise<void> {
-        if (!envelope.recipientEmail) {
-            throw new Error("smtp_sender_requires_recipient_email");
-        }
         const queued = await this.sendTracked(envelope);
         await this.requireQueue(envelope.purpose).waitForResult(
             queued.notificationId,
@@ -772,14 +777,17 @@ export class SmtpNotificationSender implements NotificationSender {
     async sendTracked(
         envelope: NotificationEnvelope,
     ): Promise<{ notificationId: string }> {
-        if (!envelope.recipientEmail) {
+        const recipientEmail =
+            envelope.recipientEmail ??
+            (await this.resolvePrimaryEmail?.(envelope.recipientUsername));
+        if (!recipientEmail) {
             throw new Error("smtp_sender_requires_recipient_email");
         }
-        const theme = await this.getRecipientTheme(envelope.recipientEmail);
+        const theme = await this.getRecipientTheme(recipientEmail);
         return this.requireQueue(envelope.purpose).enqueue({
             purpose: envelope.purpose!,
             attachments: envelope.attachments,
-            recipientEmail: envelope.recipientEmail,
+            recipientEmail,
             recipientUsername: envelope.recipientUsername,
             category: envelope.category,
             presentation: envelope.presentation as

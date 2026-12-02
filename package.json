@@ -1,7 +1,7 @@
 {
     "name": "cognis",
     "private": true,
-    "version": "0.1.38",
+    "version": "0.1.39",
     "description": "Cognis monorepo scaffold",
     "workspaces": [
         "src/api",
@@ -26,9 +26,11 @@
         "cli": "node --import tsx src/tooling/cli/index.ts",
         "check:docs": "node src/tooling/scripts/check-documentation.mjs"
     },
+    "dependencies": {
+        "prettier": "^3.9.6"
+    },
     "devDependencies": {
         "esbuild": "^0.28.1",
-        "prettier": "^3.9.6",
         "tsx": "^4.23.10",
         "typescript": "^7.0.2"
     },

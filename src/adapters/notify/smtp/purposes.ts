@@ -1,3 +1,4 @@
+import { contributeEmailCapability } from "./email-capabilities.js";
 import { EMAIL_DELIVERY_RATE_LIMIT_MS } from "./rate-limit.js";
 import { createEmailTemplates } from "./email-templates.js";
 import {
@@ -14,7 +15,7 @@ import type {
     RegisterNotificationAction,
     SendEmailAction,
     EmailActionInput,
-} from "./contracts/action-delivery.js";
+} from "../../../gateways/notify/contracts/action-delivery.js";
 import type { SmtpNotificationSender } from "./notification-sender.js";
 
 /** SMTP owns registration, rendering and delivery; contributors provide all message actions. */
@@ -24,8 +25,7 @@ export async function registerSmtpActions(
 ) {
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const templates = await createEmailTemplates(root);
-    ctx.capabilities.contribute("notify:emailTemplates", templates);
-    root.contributePublicCapability("notify:emailTemplates", templates);
+    contributeEmailCapability(ctx, "notify:emailTemplates", templates, true);
     const actions = new Map<
         string,
         {
@@ -174,28 +174,35 @@ export async function registerSmtpActions(
         (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
             ReturnType<SendEmailAction>
         >;
-    ctx.capabilities.contribute("notify:registerEmailPurpose", register);
-    ctx.capabilities.contribute("notify:sendEmail", send);
+    contributeEmailCapability(
+        ctx,
+        "notify:registerEmailPurpose",
+        register,
+        true,
+    );
+    contributeEmailCapability(ctx, "notify:sendEmail", send, true);
     const deliveryPolicy = () => ({
         codeLength: sender.getCodeLength(),
         minimumIntervalMs: EMAIL_DELIVERY_RATE_LIMIT_MS,
     });
-    ctx.capabilities.contribute("notify:emailDeliveryPolicy", deliveryPolicy);
-    root.contributePublicCapability(
+    contributeEmailCapability(
+        ctx,
         "notify:emailDeliveryPolicy",
         deliveryPolicy,
+        true,
     );
-    ctx.capabilities.contribute("notify:emailCodeLength", () =>
+    contributeEmailCapability(ctx, "notify:emailCodeLength", () =>
         sender.getCodeLength(),
     );
-    ctx.capabilities.contribute(
+    contributeEmailCapability(
+        ctx,
         "notify:emailAvailable",
         () =>
-            ctx.capabilities.require<(id: string) => boolean>(
+            ctx.isGatewayActive() &&
+            ctx.capabilities.get<(id: string) => boolean>(
                 "notify:isSenderEnabled",
-            )(sender.senderId) && sender.isConfigured(),
+            )?.(sender.senderId) === true &&
+            sender.isConfigured(),
     );
-    root.contributePublicCapability("notify:registerEmailPurpose", register);
-    root.contributePublicCapability("notify:sendEmail", send);
     return { register, send };
 }
