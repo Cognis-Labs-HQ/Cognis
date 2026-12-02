@@ -460,6 +460,10 @@ body:not([data-theme="light"]) .markdown-code-inline code {
 
 .form-builder-label-heading {
     display: block;
+}
+
+.form-builder-label-heading,
+.form-builder-label-content {
     white-space: normal;
     overflow-wrap: anywhere;
 }

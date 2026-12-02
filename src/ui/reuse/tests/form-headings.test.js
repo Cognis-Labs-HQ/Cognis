@@ -182,6 +182,6 @@ test("shared heading CSS lets the text and marker wrap together", () => {
     );
     assert.match(
         css,
-        /\.form-builder-label-heading\s*\{[^}]*display: block;[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/,
+        /\.form-builder-label-heading,\s*\.form-builder-label-content\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/,
     );
 });
