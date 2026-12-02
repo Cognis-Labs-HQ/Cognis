@@ -206,6 +206,10 @@ Room routes require a signed-in account and room membership. The same boundary a
 
 Shared behavior: [Auth](/docs/gateways/auth/technical).
 
+### Message Text Wrapping
+
+Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages fit on one line when space permits. The renderer preserves explicit line breaks and Markdown formatting, displays HTML-like input as literal text, and wraps long strings without spaces.
+
 ## Security
 
 Room eligibility, membership changes and message reads are authorized independently. Encrypted rooms depend on client-held keys; the threat model below distinguishes protected content from visible routing metadata.

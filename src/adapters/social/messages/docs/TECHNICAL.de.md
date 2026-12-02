@@ -130,6 +130,10 @@ Raumrouten erfordern ein angemeldetes Konto und eine Mitgliedschaft im Raum. Das
 
 Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
 
+### Zeilenumbruch im Chat
+
+Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an der verfügbaren Gesprächsbreite umgebrochen. Kurze Nachrichten passen bei ausreichendem Platz in eine Zeile. Die Darstellung übernimmt ausdrückliche Zeilenumbrüche und Markdown-Formatierung, zeigt HTML-ähnliche Eingaben als Text an und bricht lange Zeichenfolgen ohne Leerzeichen um.
+
 ## Sicherheit
 
 Raumzugang, Mitgliedschaft und Nachrichtenlesen werden getrennt geprüft. Verschlüsselte Räume benötigen Clientschlüssel; das Bedrohungsmodell unterscheidet Inhalte von sichtbaren Routingdaten.

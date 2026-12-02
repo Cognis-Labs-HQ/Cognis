@@ -153,6 +153,10 @@ Rute ruang memerlukan akun yang masuk dan keanggotaan ruang. Syarat ini berlaku 
 
 Perilaku bersama: [Auth](/docs/gateways/auth/technical).
 
+### Pembungkusan Teks Pesan
+
+Teks pesan mengikuti lebar percakapan yang tersedia dalam gaya bawaan, gelembung percakapan, dan IRC. Pesan pendek tampil dalam satu baris jika ruangnya cukup. Tampilan mempertahankan pergantian baris eksplisit dan format Markdown, menampilkan masukan menyerupai HTML sebagai teks literal, dan membungkus rangkaian karakter panjang tanpa spasi.
+
 ## Keamanan
 
 Kelayakan ruang, keanggotaan, dan pembacaan pesan diperiksa terpisah. Ruang terenkripsi bergantung pada kunci klien; model ancaman membedakan konten dan metadata perutean.
