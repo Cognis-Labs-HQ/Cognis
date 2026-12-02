@@ -57,7 +57,6 @@
   <string name="gateway.notify.broadcast.acknowledge">Acknowledge</string>
   <string name="gateway.notify.broadcast.action_failed">Failed to update broadcast state.</string>
   <string name="gateway.notify.broadcast.invalid_redirect">The redirect URL is invalid or not trusted.</string>
-  <string name="gateway.notify.validation.email">Verified Email Address</string>
   <string name="gateway.notify.tutorial.preferences.title">Notification Preferences</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.title">Channels And Categories</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.body">Choose which available channels receive each category of notification.</string>

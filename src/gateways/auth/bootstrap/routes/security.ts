@@ -106,47 +106,64 @@ export function createSecurityRoutes({
         ) {
             const enabled = await registrationsEnabled();
             const { userValidationMode } = await readSecuritySettings();
-            const modes =
-                (await capabilities
-                    .get<{
-                        list(): Promise<
-                            Array<{ id: string; requiredFields?: string[] }>
-                        >;
-                    }>("auth:userValidationModes")
-                    ?.list()) ?? [];
-            const requiredFields =
-                modes.find((mode) => mode.id === userValidationMode)
-                    ?.requiredFields ?? [];
+            const validationModes = capabilities.get<{
+                list(): Promise<
+                    Array<{
+                        id: string;
+                        requiredFields?: string[];
+                        available?: boolean;
+                    }>
+                >;
+            }>("auth:userValidationModes");
+            let requiredFields: string[] = [];
             const registrationCtx = capabilities.get<Ctx>("system:ctx");
-            const flowResult = registrationCtx?.flow.exists(
-                "constructRegistrationUi",
-            )
-                ? await registrationCtx.flow
-                      .run("constructRegistrationUi", {})
-                      .catch((error: unknown) => {
-                          log?.(
-                              "warn",
-                              "Registration UI composition failed; serving the base registration configuration.",
-                              {
-                                  ...logMetadata,
-                                  error:
-                                      error instanceof Error
-                                          ? error.message
-                                          : String(error),
-                              },
-                          );
-                          return null;
-                      })
-                : null;
-            const integrations = (
-                flowResult?.stageResults["compose-form"] ?? []
-            ).flatMap((result) => {
-                if (!result || typeof result !== "object") return [];
-                const value = result as { integrations?: unknown };
-                return Array.isArray(value.integrations)
-                    ? value.integrations
-                    : [];
-            });
+            let integrations: unknown[] = [];
+            try {
+                if (validationModes) {
+                    const selectedMode = (await validationModes.list()).find(
+                        (mode) => mode.id === userValidationMode,
+                    );
+                    if (!selectedMode || selectedMode.available === false)
+                        throw new Error("user_validation_unavailable");
+                    requiredFields = selectedMode.requiredFields ?? [];
+                }
+                const flowResult = registrationCtx?.flow.exists(
+                    "constructRegistrationUi",
+                )
+                    ? await registrationCtx.flow.run(
+                          "constructRegistrationUi",
+                          { validationMode: userValidationMode },
+                      )
+                    : null;
+                integrations = (
+                    flowResult?.stageResults["compose-form"] ?? []
+                ).flatMap((result) => {
+                    if (!result || typeof result !== "object") return [];
+                    const value = result as { integrations?: unknown };
+                    return Array.isArray(value.integrations)
+                        ? value.integrations
+                        : [];
+                });
+            } catch (error) {
+                log?.("error", "registration_ui_composition_failed", {
+                    ...logMetadata,
+                    operation: "constructRegistrationUi",
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
+                res.writeHead(503, {
+                    "content-type": "application/json",
+                    "cache-control": "no-store",
+                });
+                res.end(
+                    JSON.stringify({
+                        error: {
+                            code: "registration_configuration_unavailable",
+                        },
+                    }),
+                );
+                return true;
+            }
             log?.("debug", "Read registration config.", {
                 ...logMetadata,
                 registrationsEnabled: enabled,

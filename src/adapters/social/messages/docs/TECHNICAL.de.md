@@ -124,7 +124,7 @@ Die Nachrichtenseite löst Raumschlüssel über den Schlüsselbundbereich `Socia
 
 ### Typisierte Speicherung und Routen
 
-Nach der Autorisierung des Raumzugriffs kann Messages eine gespeicherte Absender-ID an `share:getGuestProfileForSubject` übergeben, um Anzeigename und Avatarschlüssel eines Gasts zu laden. Die optionale Abfrage liefert nur Anzeigedaten. Der Raumverlauf bleibt bei fehlendem Profil lesbar.
+Raumrouten erfordern ein angemeldetes Konto und eine Mitgliedschaft im Raum. Das gilt für den Nachrichtenverlauf, das Senden von Nachrichten und die Zustellung von Raumschlüsseln.
 
 ### Geltungsbereich der Anmeldung
 

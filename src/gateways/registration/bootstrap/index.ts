@@ -1,7 +1,7 @@
 import type {
     RegisterNotificationAction,
     SendEmailAction,
-} from "../../../adapters/notify/smtp/contracts/action-delivery.js";
+} from "../../notify/contracts/action-delivery.js";
 import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
 import path from "node:path";
 import { type GatewayBootstrapContext } from "../../shared.js";
@@ -32,9 +32,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     const accountStore =
         ctx.capabilities.get<LocalAccountStore>("auth:accountStore");
     if (!accountStore) return;
-    const issueAccessToken = ctx.capabilities.get<
-        (subject: string, role: "user", ttlSeconds: number) => string
-    >("auth:issueAccessToken");
+    ctx.capabilities.require("auth:onboarding");
 
     const registerEmailAction =
         ctx.capabilities.get<RegisterNotificationAction>(
@@ -48,18 +46,21 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
               actionLabel: "Accept invitation",
           }))
         : undefined;
-    const canSendInviteEmail = ctx.capabilities.get<() => boolean>(
-        "notify:emailAvailable",
-    );
+    const canSendInviteEmail = () =>
+        Boolean(
+            invitePurpose &&
+            ctx.capabilities.get<() => boolean>("notify:emailAvailable")?.(),
+        );
     const sendInviteEmail = invitePurpose
         ? async (
               recipient: string,
               inviterDisplayName: string,
               inviteUrl: string,
           ) => {
-              await ctx.capabilities.require<SendEmailAction>(
-                  "notify:sendEmail",
-              )({
+              const send =
+                  ctx.capabilities.get<SendEmailAction>("notify:sendEmail");
+              if (!send) throw new Error("email_delivery_unavailable");
+              await send({
                   purpose: invitePurpose,
                   recipientEmail: recipient,
                   variables: { inviterDisplayName, inviteUrl },
@@ -89,12 +90,6 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
               await provisionQuota?.(accountId);
           }
         : undefined;
-    const isEmailRegistered = ctx.capabilities.get<
-        (email: string) => Promise<boolean>
-    >("notify:isEmailRegistered");
-    const upsertVerifiedPrimaryEmail = ctx.capabilities.get<
-        (accountId: string, email: string) => Promise<void>
-    >("notify:upsertVerifiedPrimaryEmail");
     const gateway = new CoreRegistrationGateway(databaseExecutor);
     await gateway.ensureSchema();
     ctx.log?.("info", "Registration gateway schema ready.", {
@@ -110,19 +105,25 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             dbExecutor: databaseExecutor,
             accountStore,
             log: ctx.log,
-            canSendInviteEmail: canSendInviteEmail ?? (() => false),
+            canSendInviteEmail,
             sendInviteEmail:
                 sendInviteEmail ??
                 (async () => {
                     throw new Error("email_delivery_unavailable");
                 }),
             createProfile: createProfileAndQuota,
-            isEmailRegistered: isEmailRegistered ?? (async () => false),
-            upsertVerifiedPrimaryEmail:
-                upsertVerifiedPrimaryEmail ??
-                (async () => {
-                    throw new Error("email_delivery_unavailable");
-                }),
+            async isEmailRegistered(email: string) {
+                return (
+                    (await ctx.capabilities.get<
+                        (email: string) => Promise<boolean>
+                    >("notify:isEmailRegistered")?.(email)) ?? false
+                );
+            },
+            get upsertVerifiedPrimaryEmail() {
+                return ctx.capabilities.get<
+                    (accountId: string, email: string) => Promise<void>
+                >("notify:upsertVerifiedPrimaryEmail");
+            },
         },
         ctx,
     );
@@ -156,7 +157,6 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             isGatewayEnabled,
             ctx.log,
             routeContext,
-            issueAccessToken,
         ),
         "registration",
     );

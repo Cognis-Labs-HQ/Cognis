@@ -16,10 +16,13 @@ import {
     selectSupportedLanguage,
     setPreferredLanguages,
 } from "/static/reuse/i18n.js";
-import { apiFetch } from "/static/reuse/api-client.js";
+import { uiCtx } from "/static/reuse/ui-ctx.js";
+import { ensureUiProvidersLoaded } from "/static/reuse/ui-provider-loader.js";
+import { redeemRegistrationInvite } from "../client.js";
+import { createRegistrationCompletion } from "./completion.js";
+import { loadRegistrationIntegrations } from "./integrations.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { showToast } from "/static/reuse/toast.js";
-import { openPopup } from "/static/reuse/popup.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import {
     loadAuthTypingSamples,
@@ -29,23 +32,13 @@ import {
     renderAuthBrandline,
     renderAuthLayout,
 } from "/static/reuse/auth-layout.js";
-import { formatCountdownClock } from "/static/gateways/auth/countdown.js";
 import { createFormBuilder } from "/static/reuse/form-builder.js";
-import {
-    DEFAULT_PASSWORD_POLICY,
-    normalizePasswordPolicy,
-} from "/static/gateways/auth/password-policy.js";
-import { bindConfirmPasswordRevalidation } from "/static/gateways/auth/reuse/bind-confirm-password-revalidation.js";
 import {
     bindAccountCreationAuthorization,
     readAccountCreationAuthorization,
     REGISTRATION_ERROR_CODES,
     renderAccountCreationAuthorization,
 } from "./authorization.js";
-import {
-    getPendingAccountCreation,
-    loadRegistrationConfig,
-} from "/static/gateways/auth/login-client.js";
 import { buildPasswordCriteria, resetAuthSessionForRegister } from "./form.js";
 
 const log = bindCapability("ui:log");
@@ -62,10 +55,13 @@ const REGISTER_DISPLAY_NAME_MAX_CHARACTERS = 80;
  */
 export async function mount(root, { signal } = {}) {
     const hadStoredSession = await resetAuthSessionForRegister();
-
+    const registrationClient = await ensureUiProvidersLoaded()
+        .then(() => uiCtx.capabilities.get("auth:registrationClient"))
+        .catch(() => undefined);
+    if (signal?.aborted) return;
     const i18n = await createI18n({
         componentStringBaseUrls: [
-            "/static/gateways/auth/languages",
+            ...(registrationClient ? [registrationClient.stringsBaseUrl] : []),
             "/static/gateways/registration/languages",
         ],
     });
@@ -86,7 +82,7 @@ export async function mount(root, { signal } = {}) {
     const token = String(tokenParameter ?? "").trim();
     const hasTokenParameter = tokenParameter !== null;
     const accountCreationAuthorization = readAccountCreationAuthorization(
-        await getPendingAccountCreation().catch(() => null),
+        await registrationClient?.getPendingAccountCreation().catch(() => null),
     );
     const prefilledEmail = String(params.get("email") ?? "")
         .trim()
@@ -101,7 +97,7 @@ export async function mount(root, { signal } = {}) {
     let invalidTokenToastToken = null;
     let availableLanguages = [];
     let selectedLanguage = DEFAULT_LOCALE;
-    let passwordPolicy = { ...DEFAULT_PASSWORD_POLICY };
+    const passwordPolicy = await registrationClient?.loadPasswordPolicy();
 
     if (token) {
         try {
@@ -129,54 +125,41 @@ export async function mount(root, { signal } = {}) {
     }
 
     try {
-        const registrationConfig = await loadRegistrationConfig();
+        if (!registrationClient)
+            throw new Error("registration_client_unavailable");
+        const registrationConfig =
+            await registrationClient.loadRegistrationConfig();
         if (!token && !hasTokenParameter) {
             openRegistrationsEnabled = registrationConfig.registrationsEnabled;
         }
         requiredFields = registrationConfig.requiredFields;
-        for (const descriptor of registrationConfig.integrations) {
-            try {
-                const integrationModule = await import(descriptor.scriptUrl);
-                registrationIntegrations.push({
-                    descriptor,
-                    module: integrationModule,
-                    i18n: await extendI18n(i18n, descriptor.stringsBaseUrl),
+        const loaded = await loadRegistrationIntegrations({
+            descriptors: registrationConfig.integrations,
+            loadModule: (scriptUrl) => import(scriptUrl),
+            loadI18n: (stringsBaseUrl) => extendI18n(i18n, stringsBaseUrl),
+            onError: (error, descriptor) => {
+                void log("error", "registration_integration_load_failed", {
+                    component: "register-page",
+                    integrationId: String(descriptor?.id ?? ""),
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
                 });
-            } catch (error) {
-                void log(
-                    "error",
-                    JSON.stringify({
-                        level: "error",
-                        component: "register-page",
-                        operation: "load-registration-integration",
-                        integrationId: String(descriptor.id),
-                        error:
-                            error instanceof Error
-                                ? error.message
-                                : String(error),
-                    }),
-                );
                 showToast(i18n.t("ui.app.register.error.generic"), {
                     variant: "error",
                 });
-            }
-        }
-        registrationIntegrationsReady = true;
-    } catch {
+            },
+        });
+        registrationIntegrations.push(...loaded.integrations);
+        registrationIntegrationsReady = loaded.ready;
+    } catch (error) {
+        void log("error", "registration_configuration_load_failed", {
+            component: "register-page",
+            errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+        showToast(i18n.t("ui.app.register.error.generic"), {
+            variant: "error",
+        });
         if (!token && !hasTokenParameter) openRegistrationsEnabled = false;
-    }
-
-    try {
-        const policyResponse = await fetch("/api/v1/auth/password-policy");
-        if (policyResponse.ok) {
-            const policyPayload = await policyResponse.json();
-            passwordPolicy = normalizePasswordPolicy(
-                policyPayload?.data,
-                passwordPolicy,
-            );
-        }
-    } catch {
-        // Use defaults when policy endpoint is unreachable.
     }
 
     try {
@@ -201,12 +184,11 @@ export async function mount(root, { signal } = {}) {
     })();
     const typingSamples = await loadAuthTypingSamples(i18n);
 
-    function createRegisterFormBuilder({
-        emailValue,
-        emailLocked,
-        emailRequired,
-    }) {
-        const passwordCriteria = buildPasswordCriteria(passwordPolicy);
+    function createRegisterFormBuilder({ emailValue, emailLocked }) {
+        const passwordCriteria = buildPasswordCriteria(
+            passwordPolicy,
+            registrationClient.countPatternMatches,
+        );
         const registerFormFields = [
             {
                 name: "email",
@@ -214,7 +196,6 @@ export async function mount(root, { signal } = {}) {
                 type: "email",
                 value: emailValue,
                 disabled: emailLocked,
-                required: emailRequired,
                 maxCharacters: REGISTER_EMAIL_MAX_CHARACTERS,
                 className: emailLocked ? "auth-input--locked" : "",
             },
@@ -312,21 +293,32 @@ export async function mount(root, { signal } = {}) {
                 });
                 if (field) registerFormFields.push(field);
             } catch (error) {
-                void log(
-                    "error",
-                    JSON.stringify({
-                        level: "error",
-                        component: "register-page",
-                        operation: "create-registration-field",
-                        integrationId: String(integration.descriptor.id),
-                        error:
-                            error instanceof Error
-                                ? error.message
-                                : String(error),
-                    }),
-                );
+                if (
+                    Object.hasOwn(
+                        integration.descriptor,
+                        "onboardingOperations",
+                    )
+                ) {
+                    registrationIntegrationsReady = false;
+                    showToast(i18n.t("ui.app.register.error.generic"), {
+                        variant: "error",
+                    });
+                }
+                void log("error", "registration_field_creation_failed", {
+                    component: "register-page",
+                    integrationId: String(integration.descriptor.id),
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
             }
         }
+        if (
+            requiredFields.some(
+                (name) =>
+                    !registerFormFields.some((field) => field.name === name),
+            )
+        )
+            registrationIntegrationsReady = false;
         return createFormBuilder(
             { i18n, escapeHtml },
             {
@@ -334,7 +326,11 @@ export async function mount(root, { signal } = {}) {
                 submitButtonClassName:
                     "btn-confirm btn-animated auth-form-action",
                 submitLabelKey: "ui.app.register.submit",
-                fields: registerFormFields,
+                fields: registerFormFields.map((field) =>
+                    requiredFields.includes(field.name)
+                        ? { ...field, required: true }
+                        : field,
+                ),
             },
         );
     }
@@ -357,7 +353,7 @@ export async function mount(root, { signal } = {}) {
         let formHtml = "";
         let messageHtml = "";
 
-        if (accountCreationHtml) {
+        if (accountCreationHtml && registrationIntegrationsReady) {
             formHtml = accountCreationHtml;
         } else if (isInvalid) {
             messageHtml = renderInPageCallout({
@@ -385,19 +381,26 @@ export async function mount(root, { signal } = {}) {
             const registerFormBuilder = createRegisterFormBuilder({
                 emailValue,
                 emailLocked,
-                emailRequired: requiredFields.includes("email"),
             });
-            const emailVerifyNoticeHtml =
-                !isInviteFlow && requiredFields.includes("email")
-                    ? renderInPageCallout({
-                          variant: "info",
-                          body: i18n.t("ui.app.register.email_verify_notice"),
-                      })
-                    : "";
+            const integrationNotices = registrationIntegrations
+                .map(({ module, descriptor, i18n: ownerI18n }) =>
+                    typeof module.createRegistrationNotice === "function"
+                        ? module.createRegistrationNotice({
+                              i18n: ownerI18n,
+                              invite: isInviteFlow,
+                              descriptor,
+                          })
+                        : null,
+                )
+                .filter((notice) => typeof notice === "string" && notice)
+                .map((notice) =>
+                    renderInPageCallout({ variant: "info", body: notice }),
+                )
+                .join("");
             formHtml = `
       ${invitedText ? `<p class="auth-intro">${escapeHtml(invitedText)}</p>` : ""}
       ${countdownHtml}
-      ${emailVerifyNoticeHtml}
+      ${integrationNotices}
       <div class="auth-form-shell">
         ${registerFormBuilder.render()}
       </div>
@@ -438,87 +441,25 @@ export async function mount(root, { signal } = {}) {
         });
     }
 
-    async function promptVerificationCodeForRegister(emailAddress) {
-        let inputElement = null;
-        const action = await openPopup({
-            title: i18n.t("ui.app.settings.emails_verify_title"),
-            body: () => `
-      <p>${escapeHtml(i18n.t("ui.app.register.verify_email_prompt").replace("{email}", emailAddress))}</p>
-      <label class="stack">
-        <span>${escapeHtml(i18n.t("ui.app.settings.emails_verify_submit"))}</span>
-        <input id="reg-verify-code-input" type="text" inputmode="numeric" maxlength="6" />
-      </label>
-    `,
-            actions: [
-                {
-                    id: "confirm",
-                    label: i18n.t("ui.app.settings.emails_verify_submit"),
-                    variant: "confirm",
-                },
-            ],
-            onOpen: (overlay) => {
-                inputElement = overlay.querySelector("#reg-verify-code-input");
-            },
-        });
-        if (
-            action !== "confirm" ||
-            !(inputElement instanceof HTMLInputElement)
-        ) {
-            return null;
-        }
-        return inputElement.value.trim();
-    }
-
-    async function runEmailVerificationAfterRegister(
-        accountId,
-        emailAddress,
-        verifyToken,
-    ) {
-        const addResponse = await fetch(
-            `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails`,
-            {
-                method: "POST",
-                headers: {
-                    "content-type": "application/json",
-                    authorization: `Bearer ${verifyToken}`,
-                },
-                body: JSON.stringify({ email: emailAddress }),
-            },
-        );
-        if (!addResponse.ok) {
-            const addPayload = await addResponse.json().catch(() => null);
-            const addCode = String(addPayload?.error?.code ?? "");
-            if (addCode === "email_delivery_unavailable") {
-                return;
-            }
-            return;
-        }
-        while (true) {
-            const code = await promptVerificationCodeForRegister(emailAddress);
-            if (!code) break;
-            const verifyResponse = await fetch(
-                `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails/${encodeURIComponent(emailAddress)}/verify`,
-                {
-                    method: "POST",
-                    headers: {
-                        "content-type": "application/json",
-                        authorization: `Bearer ${verifyToken}`,
-                    },
-                    body: JSON.stringify({ code }),
-                },
-            );
-            if (verifyResponse.ok) break;
-            if (verifyResponse.status === 422) {
-                showToast(i18n.t("ui.app.settings.emails_verify_invalid"), {
-                    variant: "error",
-                });
-                continue;
-            }
-            showToast(i18n.t("ui.app.settings.emails_verify_failed"), {
-                variant: "error",
-            });
-        }
-    }
+    const completion = createRegistrationCompletion({
+        createAccount: (account) =>
+            token
+                ? redeemRegistrationInvite({ ...account, token })
+                : registrationClient.registerPublicAccount(account),
+        createClient: (credential) =>
+            registrationClient.createOnboardingClient(credential, { signal }),
+        integrations: registrationIntegrations,
+        signal,
+        reportCleanupError: (error) =>
+            void log("error", "registration_onboarding_revoke_failed", {
+                component: "register-page",
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            }),
+    });
+    window.addEventListener("pagehide", completion.dispose, {
+        once: true,
+        ...(signal ? { signal } : {}),
+    });
 
     const composer = createPageComposer(root, {
         allowCustomization: false,
@@ -586,7 +527,9 @@ export async function mount(root, { signal } = {}) {
                                 .t("ui.app.register.token_expires_in")
                                 .replace(
                                     "{countdown}",
-                                    formatCountdownClock(remaining),
+                                    registrationClient.formatCountdownClock(
+                                        remaining,
+                                    ),
                                 );
                         }
                         updateCountdown();
@@ -600,7 +543,8 @@ export async function mount(root, { signal } = {}) {
                             root,
                             showToast,
                             signal,
-                            formatCountdownClock,
+                            formatCountdownClock:
+                                registrationClient?.formatCountdownClock,
                         })
                     ) {
                         return;
@@ -614,12 +558,11 @@ export async function mount(root, { signal } = {}) {
                     const registerFormBuilder = createRegisterFormBuilder({
                         emailValue: lockedEmail || "",
                         emailLocked: Boolean(lockedEmail),
-                        emailRequired: requiredFields.includes("email"),
                     });
                     const formController = registerFormBuilder.attach(form, {
                         signal: signal ?? undefined,
                     });
-                    bindConfirmPasswordRevalidation({
+                    registrationClient.bindConfirmPasswordRevalidation({
                         form,
                         formController,
                         passwordFieldName: "password",
@@ -641,6 +584,13 @@ export async function mount(root, { signal } = {}) {
                         "submit",
                         async (event) => {
                             event.preventDefault();
+                            if (!registrationIntegrationsReady) {
+                                showToast(
+                                    i18n.t("ui.app.register.error.generic"),
+                                    { variant: "error" },
+                                );
+                                return;
+                            }
                             if (!formController.validateAll(true)) {
                                 showToast(
                                     i18n.t(
@@ -685,19 +635,19 @@ export async function mount(root, { signal } = {}) {
                                     );
                                     void log(
                                         "error",
-                                        JSON.stringify({
-                                            level: "error",
-                                            component: "auth",
-                                            operation:
-                                                "validateRegistrationIntegration",
-                                            integrationId: integration.id,
-                                            error:
+                                        "registration_integration_validation_failed",
+                                        {
+                                            component: "register-page",
+                                            integrationId: String(
+                                                integration.descriptor.id,
+                                            ),
+                                            errorName:
                                                 error instanceof Error
-                                                    ? error.message
-                                                    : String(error),
-                                        }),
+                                                    ? error.name
+                                                    : "UnknownError",
+                                        },
                                     );
-                                    continue;
+                                    return;
                                 }
                                 if (validationMessage) {
                                     showToast(validationMessage, {
@@ -706,8 +656,6 @@ export async function mount(root, { signal } = {}) {
                                     return;
                                 }
                             }
-                            let authenticatedToken = "";
-                            let accountCreated = false;
                             if (password !== confirmPassword) {
                                 showToast(
                                     i18n.t(
@@ -717,151 +665,23 @@ export async function mount(root, { signal } = {}) {
                                 );
                                 return;
                             }
+                            registrationValues.email = email;
                             try {
-                                if (token) {
-                                    const response = await fetch(
-                                        "/api/v1/registration/redeem",
-                                        {
-                                            method: "POST",
-                                            headers: {
-                                                "content-type":
-                                                    "application/json",
-                                            },
-                                            body: JSON.stringify({
-                                                token,
-                                                username,
-                                                displayName,
-                                                password,
-                                                email,
-                                            }),
-                                        },
-                                    );
-                                    const body = await response.json();
-                                    if (!response.ok) {
-                                        const errorCode = String(
-                                            body?.error?.code ?? "generic",
-                                        );
-                                        const i18nCode = knownErrorCodes.has(
-                                            errorCode,
-                                        )
-                                            ? errorCode
-                                            : "generic";
-                                        showToast(
-                                            i18n.t(
-                                                `ui.app.register.error.${i18nCode}`,
-                                            ),
-                                            { variant: "error" },
-                                        );
-                                        return;
-                                    }
-                                    authenticatedToken = String(
-                                        body?.data?.verifyToken ?? "",
-                                    );
-                                    accountCreated = true;
-                                } else {
-                                    const response = await fetch(
-                                        "/api/v1/auth/register",
-                                        {
-                                            method: "POST",
-                                            headers: {
-                                                "content-type":
-                                                    "application/json",
-                                            },
-                                            body: JSON.stringify({
-                                                username,
-                                                password,
-                                                email,
-                                                displayName,
-                                            }),
-                                        },
-                                    );
-                                    if (!response.ok) {
-                                        const body = await response
-                                            .json()
-                                            .catch((error) => {
-                                                void log(
-                                                    "warn",
-                                                    JSON.stringify({
-                                                        level: "warn",
-                                                        component:
-                                                            "register-page",
-                                                        message:
-                                                            "register_parse_error",
-                                                        error:
-                                                            error instanceof
-                                                            Error
-                                                                ? error.message
-                                                                : String(error),
-                                                    }),
-                                                );
-                                                return null;
-                                            });
-                                        const code = String(
-                                            body?.error?.code ??
-                                                "register_failed",
-                                        );
-                                        const message =
-                                            code === "registrations_disabled"
-                                                ? i18n.t(
-                                                      "ui.app.register.closed",
-                                                  )
-                                                : knownErrorCodes.has(code)
-                                                  ? i18n.t(
-                                                        `ui.app.register.error.${code}`,
-                                                    )
-                                                  : i18n.t(
-                                                        "ui.app.register.error.generic",
-                                                    );
-                                        showToast(message, {
-                                            variant: "error",
-                                        });
-                                        return;
-                                    }
-                                    const registryPayload = await response
-                                        .json()
-                                        .catch(() => null);
-                                    const verifyToken = String(
-                                        registryPayload?.data?.verifyToken ??
-                                            "",
-                                    );
-                                    authenticatedToken = verifyToken;
-                                    accountCreated = true;
-                                    const registeredUsername = String(
-                                        registryPayload?.data?.username ??
-                                            username,
-                                    );
-                                    if (email && verifyToken) {
-                                        await runEmailVerificationAfterRegister(
-                                            registeredUsername,
-                                            email,
-                                            verifyToken,
-                                        );
-                                    }
-                                }
-                                for (const integration of registrationIntegrations) {
-                                    if (
-                                        !integration.module.completeRegistration
-                                    )
-                                        continue;
-                                    if (!authenticatedToken) {
-                                        throw new Error(
-                                            "registration_session_unavailable",
-                                        );
-                                    }
-                                    await integration.module.completeRegistration(
-                                        {
-                                            values: registrationValues,
-                                            i18n: integration.i18n,
-                                            descriptor: integration.descriptor,
-                                            apiFetch: (path, options = {}) =>
-                                                apiFetch(path, {
-                                                    ...options,
-                                                    accessToken:
-                                                        authenticatedToken,
-                                                }),
-                                        },
-                                    );
-                                }
+                                const result = await completion.run({
+                                    account: {
+                                        username,
+                                        displayName,
+                                        password,
+                                        email,
+                                    },
+                                    values: registrationValues,
+                                    invite: Boolean(token),
+                                });
+                                if (
+                                    result.outcome !== "completed" ||
+                                    signal?.aborted
+                                )
+                                    return;
                                 setPreferredLanguages(
                                     sanitizeLanguagePriority([
                                         chosenLanguage,
@@ -875,30 +695,34 @@ export async function mount(root, { signal } = {}) {
                                     variant: "success",
                                 });
                                 window.setTimeout(() => {
-                                    window.location.href = "/login";
+                                    if (completion.isCurrent())
+                                        window.location.href = "/login";
                                 }, 1200);
                             } catch (error) {
+                                if (!completion.isCurrent()) return;
                                 void log(
                                     "error",
-                                    JSON.stringify({
-                                        level: "error",
-                                        component: "register-page",
-                                        operation: "complete-registration",
-                                        error:
-                                            error instanceof Error
-                                                ? error.message
-                                                : String(error),
-                                    }),
-                                );
-                                showToast(
-                                    i18n.t("ui.app.register.error.generic"),
+                                    "registration_completion_failed",
                                     {
-                                        variant: "error",
+                                        component: "register-page",
+                                        errorName:
+                                            error instanceof Error
+                                                ? error.name
+                                                : "UnknownError",
                                     },
                                 );
-                                if (accountCreated) {
+                                showToast(
+                                    error.code === "registrations_disabled"
+                                        ? i18n.t("ui.app.register.closed")
+                                        : i18n.t(
+                                              `ui.app.register.error.${knownErrorCodes.has(error.code) ? error.code : "generic"}`,
+                                          ),
+                                    { variant: "error" },
+                                );
+                                if (error.accountCreated) {
                                     window.setTimeout(() => {
-                                        window.location.href = "/login";
+                                        if (completion.isCurrent())
+                                            window.location.href = "/login";
                                     }, 1200);
                                 }
                             }
