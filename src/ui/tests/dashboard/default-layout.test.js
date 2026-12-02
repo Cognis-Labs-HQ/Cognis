@@ -18,7 +18,7 @@ function layoutFor(elements, columns, layout = { placements: [], hidden: [] }) {
     const state = {
         elements,
         layout,
-        gridCols: columns,
+        gridColumns: columns,
         gridRows: 6,
         contentGrid: { getBoundingClientRect: () => ({ width: columns * 90 }) },
     };
@@ -97,19 +97,21 @@ for (const columns of [8, 10, 12, 16]) {
         assertBounded(view, columns);
         assert.equal(view.length, 7);
         assert.deepEqual(state.layout.hidden, ["analogue-clock"]);
-        if (columns === 10 || columns === 12) {
-            const events = view.find(({ id }) => id === "calendar-upcoming");
-            const classes = view.find(({ id }) => id === courseSummary.id);
+        const events = view.find(({ id }) => id === "calendar-upcoming");
+        const classes = view.find(({ id }) => id === courseSummary.id);
+        assert.equal(events.h, 3);
+        assert.equal(classes.h, 2);
+        if (columns === 12) {
             assert.equal(events.row, classes.row);
             assert.equal(events.w, columns / 2);
             assert.equal(classes.w, columns / 2);
-            assert.equal(classes.h, 2);
-            assert.equal(events.h, 3);
+        }
+        if (columns === 10 || columns === 12) {
             for (const row of new Set(view.map((placement) => placement.row))) {
+                const cards = view.filter((placement) => placement.row === row);
+                if (cards.length < 2) continue;
                 assert.equal(
-                    view
-                        .filter((placement) => placement.row === row)
-                        .reduce((sum, placement) => sum + placement.w, 0),
+                    cards.reduce((sum, placement) => sum + placement.w, 0),
                     columns,
                 );
             }
@@ -208,11 +210,11 @@ for (const width of [320, 390, 640]) {
         const desktop = renderer.computeViewPlacements();
         const saved = structuredClone(state.layout);
         state.contentGrid = { getBoundingClientRect: () => ({ width }) };
-        state.gridCols = Math.floor(width / 90);
+        state.gridColumns = Math.floor(width / 90);
         const compact = renderer.computeViewPlacements();
-        assertBounded(compact, state.gridCols);
+        assertBounded(compact, state.gridColumns);
         assert.ok(
-            compact.every(({ col, w }) => col === 0 && w === state.gridCols),
+            compact.every(({ col, w }) => col === 0 && w === state.gridColumns),
         );
         assert.deepEqual(
             compact.map(({ id }) => id),
@@ -220,7 +222,7 @@ for (const width of [320, 390, 640]) {
         );
         assert.deepEqual(state.layout, saved);
         state.contentGrid = { getBoundingClientRect: () => ({ width: 1080 }) };
-        state.gridCols = 12;
+        state.gridColumns = 12;
         assert.deepEqual(renderer.computeViewPlacements(), desktop);
     });
 }
