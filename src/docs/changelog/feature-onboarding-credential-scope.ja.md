@@ -46,3 +46,4 @@ SMTP がアドレスストア、確認、ルート、ブラウザーのケイパ
 - [612db92](https://github.com/Cognis-Labs-HQ/Cognis/commit/612db9227631428e35f975a3a623420b2a923833)
 - [0c62e25](https://github.com/Cognis-Labs-HQ/Cognis/commit/0c62e254bdfdeaacaff401aa6ee316fa7f2f0f25)
 - [4aab270](https://github.com/Cognis-Labs-HQ/Cognis/commit/4aab27044e8e7b82b66f26e1cf7b40b5d6605270)
+- [716f12d](https://github.com/Cognis-Labs-HQ/Cognis/commit/716f12dff6b5998f12bdd8d41917b45ffadf9fbb)
