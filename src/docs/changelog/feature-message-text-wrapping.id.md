@@ -8,7 +8,7 @@ Pesan tidak lagi menggunakan jumlah karakter untuk menentukan apakah teks dapat 
 
 ## Pertahankan Fitur Percakapan
 
-Pergantian baris eksplisit, Markdown, teks literal menyerupai HTML yang di-escape, dan pembungkusan teks panjang tanpa spasi tetap tersedia dalam gaya bawaan, gelembung percakapan, dan IRC. Pesan masuk dan keluar mempertahankan avatar, reaksi, tanda sudah dibaca, dan posisi metadata. Messages diperbarui ke 2.7.41 beserta batas atas dependensi dan dokumentasi yang selaras.
+Pergantian baris eksplisit, Markdown, teks literal menyerupai HTML yang di-escape, dan pembungkusan teks panjang tanpa spasi tetap tersedia dalam gaya bawaan, gelembung percakapan, dan IRC. Pesan masuk dan keluar mempertahankan avatar, reaksi, tanda sudah dibaca, dan posisi metadata. Messages diperbarui ke 2.7.61 beserta batas atas dependensi dan dokumentasi yang selaras.
 
 ## Komit
 

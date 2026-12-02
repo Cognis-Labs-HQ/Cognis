@@ -8,7 +8,7 @@ Messages no longer use character count to decide whether text can wrap. Short pa
 
 ## Preserve Conversation Features
 
-Explicit newlines, Markdown, escaped HTML-like text and long-token wrapping are retained across default, speech-bubble and IRC styles. Incoming and outgoing messages retain avatars, reactions, read receipts and metadata placement. Messages is updated to 2.7.41 with synchronized dependency ceilings and documentation.
+Explicit newlines, Markdown, escaped HTML-like text and long-token wrapping are retained across default, speech-bubble and IRC styles. Incoming and outgoing messages retain avatars, reactions, read receipts and metadata placement. Messages is updated to 2.7.61 with synchronized dependency ceilings and documentation.
 
 ## Commits
 

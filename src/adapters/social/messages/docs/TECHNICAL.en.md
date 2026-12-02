@@ -208,9 +208,7 @@ Shared behavior: [Auth](/docs/gateways/auth/technical).
 
 ### Message Text Wrapping
 
-Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages stay on one line when they fit. Explicit line breaks, Markdown formatting and literal HTML-like text retain their existing presentation; long unbroken text can wrap inside the message. The same behavior applies to incoming and outgoing messages without changing avatars, reactions or delivery metadata.
-
-The room-history step covers the same conversation region in the default, speech-bubble and IRC styles. Messages wrap within that region while preserving authored line breaks and Markdown. The guide keeps its existing targets, sequence and completion identity.
+Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages fit on one line when space permits. The renderer preserves explicit line breaks and Markdown formatting, displays HTML-like input as literal text, and wraps long strings without spaces.
 
 ## Security
 

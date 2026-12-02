@@ -8,7 +8,7 @@ Nachrichten verwenden nicht mehr die Zeichenzahl, um Zeilenumbrüche zu erlauben
 
 ## Gesprächsfunktionen beibehalten
 
-Ausdrückliche Zeilenumbrüche, Markdown, maskierter HTML-ähnlicher Text und Umbrüche langer Zeichenfolgen bleiben im Standard-, Sprechblasen- und IRC-Stil erhalten. Ein- und ausgehende Nachrichten behalten Avatare, Reaktionen, Lesebestätigungen und die Anordnung ihrer Metadaten. Messages wird mit abgestimmten Abhängigkeitsobergrenzen und Dokumentation auf 2.7.41 aktualisiert.
+Ausdrückliche Zeilenumbrüche, Markdown, maskierter HTML-ähnlicher Text und Umbrüche langer Zeichenfolgen bleiben im Standard-, Sprechblasen- und IRC-Stil erhalten. Ein- und ausgehende Nachrichten behalten Avatare, Reaktionen, Lesebestätigungen und die Anordnung ihrer Metadaten. Messages wird mit abgestimmten Abhängigkeitsobergrenzen und Dokumentation auf 2.7.61 aktualisiert.
 
 ## Commits
 
