@@ -34,6 +34,8 @@ The verifyToken response field carries onboarding authority only. The response's
 
 Completion extensions declare an onboardingOperations array in their registration descriptor and implement completeRegistration({values, i18n, descriptor, executeOnboarding}). executeOnboarding(operation, input) returns parsed operation data and rejects undeclared operations. Each operation also requires a current server handler registered with auth:onboarding; descriptor metadata cannot grant authority. Arbitrary authenticated apiFetch is not supplied. Providers must retain actual user choices, validation and version checks rather than treating registration as consent.
 
+Registration discovers its Auth client through ctx and runs providers’ completion callbacks in composition order. Each callback receives `invite` and a page-bound `signal`. Returning false cancels completion and triggers credential revocation. Operation calls must be declared by the provider and listed by Auth.
+
 This is a breaking extension contract. Migrate Terms of Service to 1.6.13 with its scoped consent operations and canonical constructRegistrationUi hook. Deploy the matching Cognis and module releases together, keeping registration unavailable during a mixed-version rollout. Do not enable the new signup workflow with an unmigrated completion provider. Other external providers must make the same migration; there is no broad-token fallback.
 
 The register page remains outside the authenticated tutorial system. Existing invitation and policy guides retain their controls and targets. Email verification and consent complete before normal login; registration does not complete TFA enrollment.

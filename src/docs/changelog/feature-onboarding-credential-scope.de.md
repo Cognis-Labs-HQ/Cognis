@@ -18,11 +18,15 @@ Die Registrierung verhindert das Absenden, wenn erforderliche Abschlusshandler, 
 
 ## Onboarding in Auth-Stufen ausführen
 
-Auth 2.2.20 führt registrierte Onboarding-Operationen im Ablauf für Autorisierung und Ausführung aus. Fehler verwenden stabile Ereigniskennungen.
+Auth 2.2.21 führt registrierte Onboarding-Operationen im Ablauf für Autorisierung und Ausführung aus. Fehler verwenden stabile Ereigniskennungen.
 
 ## Komponentenversionen abgleichen
 
 Messages 2.7.60 setzt ein angemeldetes Konto und eine Raummitgliedschaft voraus, um Nachrichten zu lesen oder zu senden und Raumschlüssel zu erhalten. Call verwendet die aktualisierte getestete Obergrenze. API Server 0.13.46 enthält die Anpassung der Anbieteranfragen.
+
+## Registrierungsanbieter trennen
+
+Notify stellt die Bestätigungsoberfläche über ctx bereit. Auth wiederholt die Bereinigung unbestätigter Konten nach vorübergehenden Widerrufsfehlern. E-Mail-Aktionen verwenden den Notify-Vertrag.
 
 ## Commits
 

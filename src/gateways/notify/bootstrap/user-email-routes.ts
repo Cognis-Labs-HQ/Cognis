@@ -295,7 +295,8 @@ export function createUserEmailRoutes(
             }
 
             if (req.method === "POST" && emailAction === "resend") {
-                if (!emailDelivery.canSendVerificationEmail()) {
+                const purpose = emailDelivery.purpose;
+                if (!purpose || !emailDelivery.canSendVerificationEmail()) {
                     res.writeHead(503, {
                         "content-type": "application/json",
                     });
@@ -349,7 +350,7 @@ export function createUserEmailRoutes(
                         ? `${externalHost}/verify-email?token=${watchToken}`
                         : undefined;
                     await emailDelivery.sendEmail({
-                        purpose: emailDelivery.purpose,
+                        purpose,
                         recipientEmail: email,
                         variables: { code, verifyUrl: verifyUrl ?? "" },
                     });

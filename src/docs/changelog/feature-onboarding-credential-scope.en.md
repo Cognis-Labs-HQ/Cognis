@@ -18,11 +18,15 @@ Registration blocks submission when required completion handlers, declarations o
 
 ## Run Onboarding in Auth Stages
 
-Auth 2.2.20 executes registered onboarding operations in its authorization and execution flow. Failures use stable diagnostic event IDs.
+Auth 2.2.21 executes registered onboarding operations in its authorization and execution flow. Failures use stable diagnostic event IDs.
 
 ## Synchronize Component Versions
 
 Messages 2.7.60 requires a signed-in account and room membership to read or post messages and receive room keys. Call uses the updated tested ceiling. API Server 0.13.46 records the provider request handling change.
+
+## Isolate Registration Providers
+
+Notify contributes its verification UI through ctx. Auth retries unverified-account cleanup after transient revocation failures. Email action consumers use the Notify contract.
 
 ## Commits
 

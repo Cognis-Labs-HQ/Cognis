@@ -34,6 +34,8 @@ verifyTokenはオンボーディング権限だけを持ち、onboardingOperatio
 
 拡張機能はonboardingOperationsを宣言し、completeRegistration({values, i18n, descriptor, executeOnboarding})を実装します。executeOnboarding(operation, input)は解析済みの結果を返し、未宣言の操作を拒否します。各操作にはauth:onboardingで登録された現在のサーバーハンドラーも必要です。任意の認証済みapiFetchは提供されません。ユーザーの実際の選択、入力検証、文書バージョン確認を維持し、登録自体を同意と見なしてはいけません。
 
+登録画面は ctx から Auth クライアントを取得し、合成順に完了コールバックを実行します。各コールバックは `invite` とページに紐づく `signal` を受け取ります。false を返すと完了が取り消され、資格情報が失効します。操作はプロバイダーが宣言し、Auth の一覧に含まれている必要があります。
+
 これは互換性のない契約変更です。Terms of Service 1.6.13は制限された同意操作とconstructRegistrationUiを使用します。対応するCognisとモジュールを同時に配備し、旧版と新版の混在中は登録を停止してください。他の完了処理提供元も移行が必要です。広い権限のトークンへの代替経路はありません。
 
 登録ページはログイン済みユーザー向けチュートリアルの対象外です。招待とポリシーのガイドは既存の操作と対象を維持します。メール確認と同意は通常のログインより前に行われ、登録によってTFA設定が完了することはありません。

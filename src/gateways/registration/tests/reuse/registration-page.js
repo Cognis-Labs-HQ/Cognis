@@ -12,7 +12,8 @@ export async function mountRegistrationPage({
     const requests = [],
         toasts = [],
         popups = [],
-        timers = [];
+        timers = [],
+        stringCatalogs = [];
     const descriptors =
         registrationDescriptors ??
         (fieldFailure
@@ -23,7 +24,17 @@ export async function mountRegistrationPage({
                       onboardingOperations: ["consent:record"],
                   },
               ]
-            : []);
+            : [
+                  {
+                      id: "verification-fixture",
+                      scriptUrl:
+                          "/static/gateways/notify/registration-verification.js",
+                      onboardingOperations: [
+                          "notify:email:add",
+                          "notify:email:verify",
+                      ],
+                  },
+              ]);
     class Form {
         constructor() {
             this.handlers = {};
@@ -108,7 +119,14 @@ export async function mountRegistrationPage({
         setInterval,
         clearInterval,
     });
+    let registrationClient;
     const fakes = {
+        "/static/reuse/ui-ctx.js": {
+            uiCtx: { capabilities: { get: () => registrationClient } },
+        },
+        "/static/reuse/ui-provider-loader.js": {
+            ensureUiProvidersLoaded: async () => {},
+        },
         "/static/reuse/capabilities.js": createDiagnosticFixture(),
         "synthetic:consent": {
             createRegistrationField() {
@@ -134,7 +152,10 @@ export async function mountRegistrationPage({
         "/static/reuse/page-entry.js": { mountWhenDirect: async () => {} },
         "/static/reuse/i18n.js": {
             DEFAULT_LOCALE: "en",
-            createI18n: async () => i18n,
+            createI18n: async ({ componentStringBaseUrls }) => {
+                stringCatalogs.push(...componentStringBaseUrls);
+                return i18n;
+            },
             extendI18n: async () => i18n,
             applyDocumentTitle: () => {},
             readPreferredLanguages: () => ["en"],
@@ -184,6 +205,7 @@ export async function mountRegistrationPage({
         },
         "/static/gateways/auth/password-policy.js": {
             DEFAULT_PASSWORD_POLICY: {},
+            countPatternMatches: () => 0,
             normalizePasswordPolicy: () => ({}),
         },
         "/static/gateways/auth/reuse/bind-confirm-password-revalidation.js": {
@@ -245,6 +267,20 @@ export async function mountRegistrationPage({
         cache.set(filename, module);
         return module;
     }
+    const authProvider = await get(
+        "/static/gateways/auth/onboarding-client.js",
+    );
+    await authProvider.link((specifier, ref) => get(specifier, ref.identifier));
+    await authProvider.evaluate();
+    authProvider.namespace.mountProvider({
+        capabilities: {
+            contribute(id, value) {
+                if (id !== "auth:registrationClient")
+                    throw new Error("unexpected capability " + id);
+                registrationClient = value;
+            },
+        },
+    });
     const file = path.join(
         base,
         "src/gateways/registration/ui/register/index.js",
@@ -254,5 +290,13 @@ export async function mountRegistrationPage({
     await module.evaluate();
     const controller = new AbortController();
     await module.namespace.mount(root, { signal: controller.signal });
-    return { requests, toasts, popups, timers, form, controller };
+    return {
+        requests,
+        toasts,
+        popups,
+        timers,
+        form,
+        controller,
+        stringCatalogs,
+    };
 }

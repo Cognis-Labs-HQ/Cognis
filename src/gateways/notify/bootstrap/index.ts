@@ -1,12 +1,14 @@
 import { createEmailVerification } from "./email-verification.js";
 import {
     registerEmailOnboarding,
+    contributeEmailRegistration,
+    EMAIL_VALIDATION_MODE,
     type OnboardingOperations,
 } from "./onboarding.js";
 import type {
     RegisterNotificationAction,
     SendEmailAction,
-} from "../../../adapters/notify/smtp/contracts/action-delivery.js";
+} from "../contracts/action-delivery.js";
 import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
 import { emailVerificationKey } from "./email-verification-key.js";
 import path from "node:path";
@@ -116,14 +118,19 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
               actionLabel: variables.verifyUrl ? "Verify email" : undefined,
           }))
         : undefined;
-    const sendEmail =
-        ctx.capabilities.get<SendEmailAction>("notify:sendEmail") ??
-        (async () => {
-            throw new Error("email_delivery_unavailable");
-        });
+    const sendEmail: SendEmailAction = (input) =>
+        ctx.capabilities.require<SendEmailAction>("notify:sendEmail")(input);
     const emailAvailable = () =>
-        ctx.capabilities.get<() => boolean>("notify:emailAvailable")?.() ===
-        true;
+        Boolean(
+            emailVerificationPurpose &&
+            ctx.capabilities.get<SendEmailAction>("notify:sendEmail") &&
+            ctx.capabilities.get<() => boolean>("notify:emailAvailable")?.(),
+        );
+    const emailDelivery = {
+        purpose: emailVerificationPurpose,
+        canSendVerificationEmail: emailAvailable,
+        sendEmail,
+    };
     ctx.log?.("info", "Notification adapter bootstrapping complete.", {
         component: "notify-gateway",
     });
@@ -133,9 +140,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         new InMemoryVerifyTokenStore(),
     );
     const getEmailCodeLength = () =>
-        ctx.capabilities.get<() => number | undefined>(
-            "notify:emailCodeLength",
-        )?.();
+        ctx.capabilities.get<() => { codeLength?: number }>(
+            "notify:emailDeliveryPolicy",
+        )?.().codeLength;
     const externalHost =
         process.env.EXTERNAL_HOST ??
         (process.env.HOST ? `http://${process.env.HOST}` : undefined);
@@ -169,11 +176,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         notificationStore,
         tfaService,
         verifyTokenService,
-        {
-            purpose: emailVerificationPurpose!,
-            canSendVerificationEmail: emailAvailable,
-            sendEmail,
-        },
+        emailDelivery,
         externalHost,
         getEmailCodeLength,
         ctx.log,
@@ -184,16 +187,17 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         emailAvailable,
         onboardingAvailable,
     );
+    contributeEmailRegistration(
+        ctx,
+        () => onboardingAvailable() && emailAvailable(),
+    );
+
     ctx.routeRegistry.register(
         createUserEmailRoutes(
             notificationStore,
             tfaService,
             verifyTokenService,
-            {
-                purpose: emailVerificationPurpose!,
-                canSendVerificationEmail: emailAvailable,
-                sendEmail,
-            },
+            emailDelivery,
             externalHost,
             routeContext,
             getEmailCodeLength,
@@ -289,10 +293,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     ctx.capabilities
         .get<{ register(mode: unknown): void }>("auth:userValidationModes")
         ?.register({
-            id: "email",
+            id: EMAIL_VALIDATION_MODE,
             labelKey: "gateway.notify.validation.email",
             stringsBaseUrl: "/static/gateways/notify/languages",
             requiredFields: ["email"],
+            registrationCleanupDelayMs: 5 * 60 * 1000,
             available: () => isGatewayEnabled() && emailAvailable(),
             validate: async ({ accountId }: { accountId: string }) =>
                 (await notificationStore.getUserEmails(accountId)).some(
@@ -471,6 +476,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             if (
                 options?.sendPrimaryVerification === true &&
                 !primaryIsVerified &&
+                emailVerificationPurpose &&
                 emailAvailable()
             ) {
                 const key = emailVerificationKey(accountId, primaryEmail);
@@ -484,7 +490,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                     ? `${externalHost}/verify-email?token=${watchToken}`
                     : undefined;
                 await sendEmail({
-                    purpose: emailVerificationPurpose!,
+                    purpose: emailVerificationPurpose,
                     recipientEmail: primaryEmail,
                     variables: { code, verifyUrl: verifyUrl ?? "" },
                 });

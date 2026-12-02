@@ -11,7 +11,7 @@ import {
 import type {
     RegisterNotificationAction,
     SendEmailAction,
-} from "../contracts/action-delivery.js";
+} from "../../../../gateways/notify/contracts/action-delivery.js";
 import { SmtpNotificationSender } from "../notification-sender.js";
 import { createMockSmtpServer, smtpSuccessHandler } from "./fixtures/server.js";
 

@@ -1,4 +1,6 @@
 import type { AccessRole } from "@cognis/core";
+import type { UserValidationModes } from "../../user-validation.js";
+import { scheduleRegistrationCleanup } from "../registration-cleanup.js";
 import type { OnboardingAuthority } from "../../onboarding/contracts.js";
 import { validateUsername } from "../../reuse/account-store.js";
 import type { AuthAccountStore } from "../index.js";
@@ -161,12 +163,67 @@ export function createRegistrationRoutes({
             );
             return true;
         }
+        const { userValidationMode } = await readSecuritySettings();
+        const validation = capabilities.get<UserValidationModes>(
+            "auth:userValidationModes",
+        );
+        try {
+            await validation?.assertSelectable?.(userValidationMode);
+        } catch (error) {
+            log?.("error", "registration_validation_policy_unavailable", {
+                component: "auth",
+                modeId: userValidationMode,
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
+            res.writeHead(503, {
+                "content-type": "application/json",
+                "cache-control": "no-store",
+            });
+            res.end(
+                JSON.stringify({
+                    error: { code: "registration_configuration_unavailable" },
+                }),
+            );
+            return true;
+        }
+        const cleanupDelay =
+            validation?.registrationCleanupDelay?.(userValidationMode);
         const result = await registerPublic({
             username,
             password,
             email,
             displayName: displayName || undefined,
         });
+        if (validation && cleanupDelay !== undefined) {
+            scheduleRegistrationCleanup({
+                accountId: result.username,
+                delayMs: cleanupDelay,
+                async shouldDelete() {
+                    const current = await readSecuritySettings();
+                    if (current.userValidationMode !== userValidationMode)
+                        return false;
+                    const account = await accountStore.getInfo(result.username);
+                    if (!account) return false;
+                    const role = account.role ?? result.role ?? "user";
+                    const decision = await validation.evaluate(
+                        userValidationMode,
+                        {
+                            accountId: result.username,
+                            role,
+                            isFounder:
+                                (role === "owner" || role === "admin") &&
+                                (await accountStore.isFounder(result.username)),
+                        },
+                        { forRegistrationCleanup: true },
+                    );
+                    return !decision.verified;
+                },
+                revoke: () => onboarding.revokeForAccount(result.username),
+                remove: () => accountStore.delete(result.username),
+                log,
+            });
+        }
+
         let verifyToken: string;
         try {
             verifyToken = await onboarding.issue(result.username);
@@ -189,46 +246,6 @@ export function createRegistrationRoutes({
                 }),
             );
             return true;
-        }
-
-        const { userValidationMode: registrationValidationMode } =
-            await readSecuritySettings();
-        const hasVerifiedEmail = capabilities.get<
-            (accountId: string) => Promise<boolean>
-        >("notify:hasVerifiedEmail");
-        if (hasVerifiedEmail && registrationValidationMode === "email") {
-            const fiveMinutesMs = 5 * 60 * 1000;
-            const timer = setTimeout(async () => {
-                try {
-                    const verified = await hasVerifiedEmail(result.username);
-                    if (!verified) {
-                        onboarding.revokeForAccount(result.username);
-                        await accountStore.delete(result.username);
-                        log?.(
-                            "info",
-                            "Deleted unverified account after 5-minute window.",
-                            {
-                                component: "auth-gateway",
-                                accountId: result.username,
-                            },
-                        );
-                    }
-                } catch (error) {
-                    log?.(
-                        "warn",
-                        "Failed to clean up unverified account after 5-minute window.",
-                        {
-                            component: "auth-gateway",
-                            accountId: result.username,
-                            error:
-                                error instanceof Error
-                                    ? error.message
-                                    : String(error),
-                        },
-                    );
-                }
-            }, fiveMinutesMs);
-            timer.unref();
         }
 
         log?.("info", "Registered public account.", {

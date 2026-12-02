@@ -73,4 +73,6 @@
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.body">Prüfen Sie Inhalt, Zielgruppe und Anzeigezeitraum vor der Veröffentlichung.</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.title">Veröffentlichungsstatus</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.body">Prüfen Sie Mitteilungen vor Bearbeitung oder Entfernung; Veröffentlichen ändert die Anzeige anderer Nutzer.</string>
+  <string name="gateway.notify.registration.verification.prompt">Ein Bestätigungscode wurde an {email} gesendet. Gib ihn unten ein, um deine Adresse zu bestätigen.</string>
+  <string name="gateway.notify.registration.verification.notice">Sie müssen Ihre E-Mail-Adresse innerhalb von 5 Minuten nach der Registrierung bestätigen, sonst wird Ihr Konto automatisch gelöscht.</string>
 </resources>

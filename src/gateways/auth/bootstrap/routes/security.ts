@@ -106,26 +106,33 @@ export function createSecurityRoutes({
         ) {
             const enabled = await registrationsEnabled();
             const { userValidationMode } = await readSecuritySettings();
-            const modes =
-                (await capabilities
-                    .get<{
-                        list(): Promise<
-                            Array<{ id: string; requiredFields?: string[] }>
-                        >;
-                    }>("auth:userValidationModes")
-                    ?.list()) ?? [];
-            const requiredFields =
-                modes.find((mode) => mode.id === userValidationMode)
-                    ?.requiredFields ?? [];
+            const validationModes = capabilities.get<{
+                list(): Promise<
+                    Array<{
+                        id: string;
+                        requiredFields?: string[];
+                        available?: boolean;
+                    }>
+                >;
+            }>("auth:userValidationModes");
+            let requiredFields: string[] = [];
             const registrationCtx = capabilities.get<Ctx>("system:ctx");
             let integrations: unknown[] = [];
             try {
+                if (validationModes) {
+                    const selectedMode = (await validationModes.list()).find(
+                        (mode) => mode.id === userValidationMode,
+                    );
+                    if (!selectedMode || selectedMode.available === false)
+                        throw new Error("user_validation_unavailable");
+                    requiredFields = selectedMode.requiredFields ?? [];
+                }
                 const flowResult = registrationCtx?.flow.exists(
                     "constructRegistrationUi",
                 )
                     ? await registrationCtx.flow.run(
                           "constructRegistrationUi",
-                          {},
+                          { validationMode: userValidationMode },
                       )
                     : null;
                 integrations = (

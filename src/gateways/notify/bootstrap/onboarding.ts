@@ -1,3 +1,9 @@
+import type { GatewayBootstrapContext } from "../../shared.js";
+
+const ADD_EMAIL = "notify:email:add";
+const VERIFY_EMAIL = "notify:email:verify";
+export const EMAIL_VALIDATION_MODE = "email";
+
 import {
     EmailVerificationError,
     type EmailVerification,
@@ -50,7 +56,7 @@ export function registerEmailOnboarding(
         }
     };
     onboarding.registerOperation({
-        id: "notify:email:add",
+        id: ADD_EMAIL,
         available: () => ownerAvailable() && deliveryAvailable(),
         async execute(context, input) {
             const body = readInput(input, ["email"]);
@@ -64,7 +70,7 @@ export function registerEmailOnboarding(
         },
     });
     onboarding.registerOperation({
-        id: "notify:email:verify",
+        id: VERIFY_EMAIL,
         available: ownerAvailable,
         async execute(context, input) {
             const body = readInput(input, ["email", "code"]);
@@ -78,4 +84,42 @@ export function registerEmailOnboarding(
             );
         },
     });
+}
+
+/** Notify owns the registration interaction for its optional email delivery. */
+export function contributeEmailRegistration(
+    ctx: GatewayBootstrapContext,
+    isAvailable: () => boolean,
+): void {
+    if (!ctx.flow.exists("constructRegistrationUi")) return;
+    ctx.flow.extend(
+        "constructRegistrationUi",
+        "compose-form",
+        { id: "notify:registration-email", order: -100 },
+        ({ input }) => {
+            const requiresVerification =
+                (input as { validationMode?: string }).validationMode ===
+                EMAIL_VALIDATION_MODE;
+            if (!isAvailable()) {
+                if (requiresVerification)
+                    throw new Error("registration_verification_unavailable");
+                return null;
+            }
+            const scriptUrl =
+                "/static/gateways/notify/registration-verification.js";
+            return {
+                integrations: [
+                    {
+                        id: "notify:registration-email",
+                        scriptUrl:
+                            ctx.uiRegistry?.resolveAssetUrl(scriptUrl) ??
+                            scriptUrl,
+                        stringsBaseUrl: "/static/gateways/notify/languages",
+                        onboardingOperations: [ADD_EMAIL, VERIFY_EMAIL],
+                        requiresVerification,
+                    },
+                ],
+            };
+        },
+    );
 }

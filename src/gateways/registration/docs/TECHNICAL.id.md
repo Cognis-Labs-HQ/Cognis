@@ -34,6 +34,8 @@ verifyToken hanya berisi otoritas onboarding; onboardingOperations mencantumkan 
 
 Ekstensi mendeklarasikan onboardingOperations dan menerapkan completeRegistration({values, i18n, descriptor, executeOnboarding}). executeOnboarding(operation, input) mengembalikan data hasil dan menolak operasi yang tidak dideklarasikan. Setiap operasi juga memerlukan penangan server aktif melalui auth:onboarding. apiFetch terautentikasi tanpa batas tidak disediakan. Pilihan pengguna, validasi, dan pemeriksaan versi tetap wajib; pendaftaran bukan persetujuan.
 
+Pendaftaran menemukan klien Auth melalui ctx dan menjalankan callback penyelesaian sesuai urutan komposisi. Setiap callback menerima `invite` dan `signal` yang terikat pada halaman. Nilai false membatalkan penyelesaian dan memicu pencabutan kredensial. Operasi harus dideklarasikan penyedia dan tercantum di Auth.
+
 Ini perubahan kontrak yang tidak kompatibel. Terms of Service 1.6.13 memakai operasi persetujuan terbatas dan constructRegistrationUi. Rilis Cognis dan modul yang sesuai harus diterapkan bersama; nonaktifkan pendaftaran selama versi masih bercampur. Penyedia penyelesaian lain juga harus dimigrasikan. Tidak ada jalur cadangan token berizin luas.
 
 Halaman pendaftaran tetap di luar tutorial pengguna yang sudah masuk. Panduan undangan dan kebijakan mempertahankan kontrol serta targetnya. Verifikasi email dan persetujuan mendahului login; pendaftaran tidak menyelesaikan penyiapan TFA.

@@ -5,7 +5,7 @@ import type { VerifyTokenService } from "../../../api/reuse/verify-token.js";
 import type { GatewayBootstrapContext } from "../../shared.js";
 
 export interface EmailVerificationDelivery {
-    purpose: string;
+    purpose?: string;
     canSendVerificationEmail(): boolean;
     sendEmail(input: {
         purpose: string;
@@ -59,7 +59,8 @@ export function createEmailVerification(
                     "email_taken",
                     "This email address is already registered by another user.",
                 );
-            if (!delivery.canSendVerificationEmail())
+            const purpose = delivery.purpose;
+            if (!purpose || !delivery.canSendVerificationEmail())
                 throw new EmailVerificationError(
                     503,
                     "email_delivery_unavailable",
@@ -77,7 +78,7 @@ export function createEmailVerification(
             let verificationEmailFailed = false;
             try {
                 await delivery.sendEmail({
-                    purpose: delivery.purpose,
+                    purpose,
                     recipientEmail: email,
                     variables: { code, verifyUrl },
                 });

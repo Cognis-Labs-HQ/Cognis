@@ -204,6 +204,8 @@ auth:revokeSetupPendingAccessTokensケイパビリティは引数を受け取ら
 
 Authはバージョン1のauth:onboarding契約を所有します。registerOperation({id, available?, execute})は呼び出した提供元の現在の起動スコープを取得し、IDはその所有者に属する必要があります。重複登録は拒否されます。削除、起動失敗、再有効化により実行中の処理も無効になります。listOperations()は一時的に利用できないハンドラーも含む登録済みIDを返しますが、この情報は権限ではありません。issue(accountId)はアカウントの存在を確認します。検証待ちのアカウントが有効化済みである必要はありません。
 
+検証プロバイダーは `registrationCleanupDelayMs` で未確認の公開登録アカウントの期限を設定できます。Auth は削除のたびに選択中のポリシーを再確認し、失効の保存エラーなど一時的な失敗を再試行します。ポリシーが変更された場合や、アカウントが確認済みまたは削除済みの場合は処理を終了します。登録画面は `auth:registrationClient` から公開ブラウザークライアントを取得します。
+
 POST /api/v1/auth/onboarding/operationsは{operation, input}を受け取ります。Authは目的、有効期限、アカウント、提供元の存続を確認し、`auth:dispatchOnboarding` の `authorizeOperation` と `executeOperation` を実行します。登録済みハンドラーは 2 番目のステージで実行され、実行権限と戻り値は機能の呼び出し内に保持されます。ハンドラーは{accountId, assertCurrent}を受け取り、非同期処理後の各変更直前にassertCurrentを待機する必要があります。要求内のアカウントID、通常の所有者権限、共有ゲストの識別を使用しないでください。入力検証は提供元が行います。既知のエラーは、400、409、422、429、503のstatusと、小文字とアンダースコアによる短いcodeを持つ{status, code}のみを返せます。予期しないエラーは内部情報を含まないonboarding_operation_failedになります。
 
 POST /api/v1/auth/onboarding/completeは完了またはキャンセル時に資格情報を失効させ、セッションには交換しません。通常のログイン成功時と未確認アカウント削除時にも、そのアカウントのオンボーディング資格情報だけを失効させます。中断された要求も有効期限で制限されます。保存形式2はオンボーディング目的、ユーザーロール、ローカル提供元、設定待ちでない状態、30分以内の期限を明示的に検証します。

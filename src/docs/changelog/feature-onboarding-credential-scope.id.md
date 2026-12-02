@@ -18,11 +18,15 @@ Pendaftaran menolak pengiriman jika penangan penyelesaian, deklarasi, atau kolom
 
 ## Jalankan Onboarding pada Tahap Auth
 
-Auth 2.2.20 menjalankan operasi onboarding terdaftar melalui alur otorisasi dan eksekusi. Kegagalan memakai ID peristiwa yang stabil.
+Auth 2.2.21 menjalankan operasi onboarding terdaftar melalui alur otorisasi dan eksekusi. Kegagalan memakai ID peristiwa yang stabil.
 
 ## Selaraskan Versi Komponen
 
 Messages 2.7.60 mewajibkan pengguna masuk dan menjadi anggota ruang untuk membaca atau mengirim pesan serta menerima kunci ruang. Call memakai batas versi teruji yang diperbarui. API Server 0.13.46 mencatat perubahan penanganan permintaan penyedia.
+
+## Pisahkan Penyedia Pendaftaran
+
+Notify menyediakan UI verifikasi melalui ctx. Auth mengulang pembersihan akun yang belum diverifikasi setelah kegagalan pencabutan sementara. Aksi email menggunakan kontrak Notify.
 
 ## Komit
 

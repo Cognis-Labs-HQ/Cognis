@@ -52,7 +52,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 
 | コンポーネント             | パス                                | バージョン |
 | -------------------------- | ----------------------------------- | ---------- |
-| SMTP Notification          | `src/adapters/notify/smtp/`         | `0.5.8`    |
+| SMTP Notification          | `src/adapters/notify/smtp/`         | `0.5.9`    |
 | Internal Notification      | `src/adapters/notify/internal/`     | `0.5.42`   |
 | Local File Storage         | `src/adapters/file/local/`          | `0.1.30`   |
 | File Quota                 | `src/adapters/file/quota/`          | `1.0.28`   |
@@ -61,7 +61,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | LDAP Auth                  | `src/adapters/auth/ldap/`           | `0.5.42`   |
 | OIDC Auth                  | `src/adapters/auth/oidc/`           | `0.1.27`   |
 | SAML Auth                  | `src/adapters/auth/saml/`           | `0.1.27`   |
-| SMTP TFA                   | `src/adapters/tfa/smtp/`            | `1.1.6`    |
+| SMTP TFA                   | `src/adapters/tfa/smtp/`            | `1.1.7`    |
 | TOTP TFA                   | `src/adapters/tfa/totp/`            | `1.0.32`   |
 | PostgreSQL Database        | `src/adapters/db/postgres/`         | `0.5.31`   |
 | MariaDB Database           | `src/adapters/db/mariadb/`          | `0.5.36`   |
@@ -88,13 +88,13 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | コンポーネント        | パス                          | バージョン |
 | --------------------- | ----------------------------- | ---------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.5`    |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.20`   |
-| Share                 | `src/gateways/share/`         | `1.9.19`   |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.21`   |
+| Share                 | `src/gateways/share/`         | `1.9.20`   |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.17`   |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.17`   |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.18`   |
 | Social                | `src/gateways/social/`        | `1.4.10`    |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11`   |
-| Registration          | `src/gateways/registration/`  | `1.2.14`   |
+| Registration          | `src/gateways/registration/`  | `1.2.15`   |
 | Logging               | `src/gateways/logging/`       | `1.5.26`   |
 | Observability         | `src/gateways/observability/` | `1.0.10`   |
 | Study                 | `src/gateways/study/`         | `2.6.19`   |

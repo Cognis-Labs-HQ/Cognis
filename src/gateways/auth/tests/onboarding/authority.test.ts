@@ -3,6 +3,7 @@ import test from "node:test";
 import { ServerResponse } from "node:http";
 import { runBootstrapScope } from "@cognis/core";
 import { registerAuthBootstrapHook } from "../../bootstrap/onboarding.js";
+import { registerUserValidationModes } from "../../user-validation.js";
 import { createRegistrationRoutes } from "../../bootstrap/routes/registration.js";
 import { createOnboardingRoutes } from "../../bootstrap/routes/onboarding.js";
 import { createLoginFixture } from "../session-assurance/fixture.js";
@@ -462,7 +463,7 @@ test("account cleanup invalidates pending issuance without blocking unrelated ac
     );
 });
 
-test("unverified registration cleanup revokes onboarding before deleting the account", async (context) => {
+test("a contributed cleanup policy retries failed revocation before deleting the account", async (context) => {
     context.mock.timers.enable({ apis: ["setTimeout"] });
     const host = await fixture();
     host.capabilities.contribute("registration:public:register", async () => ({
@@ -470,7 +471,36 @@ test("unverified registration cleanup revokes onboarding before deleting the acc
         role: "user",
         enabled: false,
     }));
-    host.capabilities.contribute("notify:hasVerifiedEmail", async () => false);
+    const modeId = "example:account-verification";
+    host.capabilities.remove("auth:userValidationModes");
+    const modes = await runBootstrapScope(host.root, "gateway:auth", async () =>
+        registerUserValidationModes(host.context.ctx),
+    );
+    let validations = 0;
+    await runBootstrapScope(host.root, "module:example", async () =>
+        modes.register({
+            id: modeId,
+            labelKey: "example.validation",
+            registrationCleanupDelayMs: 2_000,
+            validate: () => {
+                validations++;
+                return false;
+            },
+        }),
+    );
+    const firstAttempt = deferred();
+    let revocations = 0;
+    host.capabilities.remove("auth:onboarding");
+    host.capabilities.contribute("auth:onboarding", {
+        ...host.authority,
+        revokeForAccount(accountId: string) {
+            if (++revocations === 1) {
+                firstAttempt.resolve();
+                throw new Error("fixture_token_store_unavailable");
+            }
+            host.authority.revokeForAccount(accountId);
+        },
+    });
     const deleted = deferred();
     host.context.accountStore.delete = async () => {
         assert.equal(
@@ -484,7 +514,7 @@ test("unverified registration cleanup revokes onboarding before deleting the acc
         accountStore: host.context.accountStore,
         capabilities: host.capabilities,
         registrationsEnabled: async () => true,
-        readSecuritySettings: async () => ({ userValidationMode: "email" }),
+        readSecuritySettings: async () => ({ userValidationMode: modeId }),
     });
     const registered = await invoke(
         handler,
@@ -494,8 +524,18 @@ test("unverified registration cleanup revokes onboarding before deleting the acc
     );
     assert.equal(registered.status, 201);
     const ordinary = issueAccessToken("assurance-user", "user", 60);
-    context.mock.timers.tick(5 * 60 * 1000);
+    context.mock.timers.tick(2_000);
+    await firstAttempt.promise;
+    assert.equal(validations, 1);
+    assert.ok(
+        verifyAccessToken(registered.payload.data.verifyToken, {
+            purpose: "onboarding",
+        }),
+    );
+    context.mock.timers.tick(30_000);
     await deleted.promise;
+    assert.equal(validations, 2);
+    assert.equal(revocations, 2);
     assert.equal(
         verifyAccessToken(registered.payload.data.verifyToken, {
             purpose: "onboarding",

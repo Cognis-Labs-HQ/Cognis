@@ -34,6 +34,8 @@ verifyToken enthält ausschließlich Onboarding-Berechtigung; onboardingOperatio
 
 Erweiterungen deklarieren onboardingOperations und implementieren completeRegistration({values, i18n, descriptor, executeOnboarding}). executeOnboarding(operation, input) liefert gelesene Ergebnisdaten und lehnt nicht deklarierte Operationen ab. Jede Operation benötigt zusätzlich einen aktuellen Serverhandler über auth:onboarding. Beliebiges authentifiziertes apiFetch wird nicht bereitgestellt. Tatsächliche Benutzerauswahl, Validierung und Versionsprüfung bleiben erforderlich; Registrierung ist keine Zustimmung.
 
+Registration ermittelt seinen Auth-Client über ctx und führt Abschlussfunktionen in Kompositionsreihenfolge aus. Jede Funktion erhält `invite` und ein an die Seite gebundenes `signal`. Der Rückgabewert false bricht den Abschluss ab und löst den Widerruf aus. Aufrufe müssen vom Anbieter deklariert und von Auth gelistet sein.
+
 Dies ist eine inkompatible Vertragsänderung. Terms of Service 1.6.13 verwendet begrenzte Zustimmungsoperationen und constructRegistrationUi. Passende Cognis- und Modulversionen gemeinsam bereitstellen; Registrierung während gemischter Versionen gesperrt lassen. Weitere Abschlussanbieter müssen ebenfalls umgestellt werden. Es gibt keinen Rückfall auf umfassende Tokens.
 
 Die Registrierungsseite bleibt außerhalb der angemeldeten Tutorials. Einladungs- und Richtlinienführungen behalten ihre Steuerelemente und Ziele. E-Mail-Prüfung und Zustimmung erfolgen vor der Anmeldung; Registrierung beendet keine TFA-Einrichtung.

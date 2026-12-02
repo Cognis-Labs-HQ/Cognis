@@ -495,6 +495,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
 
     ctx.routeRegistry.registerPrefix("/api/v1/auth", "auth");
     ctx.uiRegistry?.registerCapabilityProvider({
+        scriptUrl: "/static/gateways/auth/onboarding-client.js",
+        providesCapabilities: ["auth:registrationClient"],
+        public: true,
+    });
+    ctx.uiRegistry?.registerCapabilityProvider({
         scriptUrl: "/static/gateways/auth/tutorials.js",
         providesCapabilities: ["auth:pageTutorials"],
         access: { minRole: "user" },

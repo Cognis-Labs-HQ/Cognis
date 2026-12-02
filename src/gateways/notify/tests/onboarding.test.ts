@@ -13,7 +13,10 @@ import {
 } from "../../../api/reuse/verify-token.js";
 import { InMemoryTfaStore, TfaCodeService } from "../../reuse/tfa-code.js";
 import { createEmailVerification } from "../bootstrap/email-verification.js";
-import { registerEmailOnboarding } from "../bootstrap/onboarding.js";
+import {
+    contributeEmailRegistration,
+    registerEmailOnboarding,
+} from "../bootstrap/onboarding.js";
 import { DatabaseNotificationStore } from "../notification-store.js";
 import { NotificationTestDatabase } from "./reuse/database.js";
 import { bootstrap } from "../bootstrap.js";
@@ -310,4 +313,49 @@ test("missing onboarding authority fails before Notify exposes routes", async ()
     );
     assert.equal(host.context.routeRegistry.getEntries().length, 0);
     assert.equal(host.context.gatewayRegistry.get("notify"), undefined);
+});
+
+test("registration UI contributions follow Notify bootstrap and delivery availability", async () => {
+    const root = createCtx();
+    root.registerFlow({
+        id: "constructRegistrationUi",
+        stages: ["compose-form"],
+    });
+    const ctx = { flow: root.flow } as Parameters<
+        typeof contributeEmailRegistration
+    >[0];
+    let available = true;
+    const disposers: Array<() => void | Promise<void>> = [];
+    await runBootstrapScope(
+        root,
+        "gateway:notify",
+        async () => contributeEmailRegistration(ctx, () => available),
+        (dispose) => disposers.push(dispose),
+    );
+    const contributed = await root.flow.run("constructRegistrationUi", {
+        validationMode: "email",
+    });
+    const integration = (
+        contributed.stageResults["compose-form"][0] as {
+            integrations: Array<{ onboardingOperations: string[] }>;
+        }
+    ).integrations[0];
+    assert.deepEqual(integration.onboardingOperations, [
+        "notify:email:add",
+        "notify:email:verify",
+    ]);
+    available = false;
+    await assert.rejects(
+        root.flow.run("constructRegistrationUi", { validationMode: "email" }),
+        /registration_verification_unavailable/,
+    );
+    const optional = await root.flow.run("constructRegistrationUi", {
+        validationMode: "none",
+    });
+    assert.deepEqual(optional.stageResults["compose-form"].filter(Boolean), []);
+    for (const dispose of disposers.reverse()) await dispose();
+    const unloaded = await root.flow.run("constructRegistrationUi", {
+        validationMode: "none",
+    });
+    assert.deepEqual(unloaded.stageResults["compose-form"].filter(Boolean), []);
 });
