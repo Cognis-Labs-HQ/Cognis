@@ -27,4 +27,7 @@
     <string name="adapter.smtp.config.greylist_retries">Greylist Retries</string>
     <string name="adapter.smtp.config.greylist_retry_delay">Greylist Retry Delay (ms)</string>
     <string name="adapter.smtp.config.test_recipient">Test Recipient</string>
+    <string name="gateway.notify.validation.email">Verified Email Address</string>
+    <string name="gateway.notify.registration.verification.prompt">A verification code was sent to {email}. Enter it below to confirm your address.</string>
+    <string name="gateway.notify.registration.verification.notice">You must verify your email address within 5 minutes of registering, or your account will be automatically deleted.</string>
 </resources>

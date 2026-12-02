@@ -1,3 +1,9 @@
+import { requireBootstrapScope, type Ctx } from "@cognis/core";
+
+const ADD_EMAIL = "notify:smtp:email:add";
+const VERIFY_EMAIL = "notify:smtp:email:verify";
+export const EMAIL_VALIDATION_MODE = "email";
+
 import {
     EmailVerificationError,
     type EmailVerification,
@@ -50,7 +56,7 @@ export function registerEmailOnboarding(
         }
     };
     onboarding.registerOperation({
-        id: "notify:email:add",
+        id: ADD_EMAIL,
         available: () => ownerAvailable() && deliveryAvailable(),
         async execute(context, input) {
             const body = readInput(input, ["email"]);
@@ -64,7 +70,7 @@ export function registerEmailOnboarding(
         },
     });
     onboarding.registerOperation({
-        id: "notify:email:verify",
+        id: VERIFY_EMAIL,
         available: ownerAvailable,
         async execute(context, input) {
             const body = readInput(input, ["email", "code"]);
@@ -78,4 +84,59 @@ export function registerEmailOnboarding(
             );
         },
     });
+}
+
+/** SMTP contributes its verification interaction to registration. */
+export function contributeEmailRegistration(
+    root: Ctx,
+    resolveAssetUrl: (url: string) => string,
+    isAvailable: () => boolean,
+): void {
+    const flowId = "constructRegistrationUi";
+    const stageId = "compose-form";
+    const hookId = "notify:smtp:registrationEmail";
+    if (!root.flow.exists(flowId)) return;
+    const scope = requireBootstrapScope(root);
+    const activate = () => {
+        if (
+            !root.flow.extend(
+                flowId,
+                stageId,
+                { id: hookId, order: -100 },
+                ({ input }) => {
+                    const requiresVerification =
+                        (input as { validationMode?: string })
+                            .validationMode === EMAIL_VALIDATION_MODE;
+                    if (!isAvailable()) {
+                        if (requiresVerification)
+                            throw new Error(
+                                "registration_verification_unavailable",
+                            );
+                        return null;
+                    }
+                    const scriptUrl =
+                        "/static/adapters/notify/smtp/registration-verification.js";
+                    return {
+                        integrations: [
+                            {
+                                id: "notify:registration-email",
+                                scriptUrl: resolveAssetUrl(scriptUrl),
+                                stringsBaseUrl:
+                                    "/static/adapters/notify/smtp/languages",
+                                onboardingOperations: [ADD_EMAIL, VERIFY_EMAIL],
+                                requiresVerification,
+                            },
+                        ],
+                    };
+                },
+            )
+        )
+            throw new Error("smtp_registration_hook_unavailable");
+    };
+    activate();
+    const dispose = () => {
+        root.removeFlowStageHook(flowId, stageId, hookId);
+    };
+    dispose.reactivate = activate;
+    scope.registerDisposer(dispose);
 }

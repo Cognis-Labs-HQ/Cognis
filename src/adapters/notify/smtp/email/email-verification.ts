@@ -1,11 +1,11 @@
 import { emailVerificationKey } from "./email-verification-key.js";
-import type { NotificationUserEmailStore } from "./stores.js";
-import type { TfaCodeService } from "../../reuse/tfa-code.js";
-import type { VerifyTokenService } from "../../../api/reuse/verify-token.js";
-import type { GatewayBootstrapContext } from "../../shared.js";
+import type { NotificationUserEmailStore } from "./store.js";
+import type { TfaCodeService } from "../../../../gateways/reuse/tfa-code.js";
+import type { VerifyTokenService } from "../../../../api/reuse/verify-token.js";
+import type { BootstrapLog } from "@cognis/core";
 
 export interface EmailVerificationDelivery {
-    purpose: string;
+    purpose?: string;
     canSendVerificationEmail(): boolean;
     sendEmail(input: {
         purpose: string;
@@ -31,9 +31,32 @@ export function createEmailVerification(
     delivery: EmailVerificationDelivery,
     externalHost?: string,
     codeLength?: () => number | undefined,
-    log?: GatewayBootstrapContext["log"],
+    log?: BootstrapLog,
 ) {
+    async function sendChallenge(
+        accountId: string,
+        email: string,
+        purpose: string,
+    ) {
+        const key = emailVerificationKey(accountId, email);
+        const code = codes.issueOrGet(key, 15 * 60 * 1000, codeLength?.());
+        const watchToken = links.issueOrGet(key);
+        const verifyUrl = externalHost
+            ? `${externalHost}/verify-email?token=${watchToken}`
+            : "";
+        await delivery.sendEmail({
+            purpose,
+            recipientEmail: email,
+            variables: { code, verifyUrl },
+        });
+        return watchToken;
+    }
     return {
+        async sendForProvisionedAddress(accountId: string, email: string) {
+            const purpose = delivery.purpose;
+            if (purpose && delivery.canSendVerificationEmail())
+                await sendChallenge(accountId, email, purpose);
+        },
         async add(
             accountId: string,
             address: string,
@@ -59,7 +82,8 @@ export function createEmailVerification(
                     "email_taken",
                     "This email address is already registered by another user.",
                 );
-            if (!delivery.canSendVerificationEmail())
+            const purpose = delivery.purpose;
+            if (!purpose || !delivery.canSendVerificationEmail())
                 throw new EmailVerificationError(
                     503,
                     "email_delivery_unavailable",
@@ -68,22 +92,13 @@ export function createEmailVerification(
             await assertCurrent();
             await store.addUserEmail(accountId, email);
             await assertCurrent();
-            const key = emailVerificationKey(accountId, email);
-            const code = codes.issueOrGet(key, 15 * 60 * 1000, codeLength?.());
-            const watchToken = links.issueOrGet(key);
-            const verifyUrl = externalHost
-                ? `${externalHost}/verify-email?token=${watchToken}`
-                : "";
+            let watchToken: string | undefined;
             let verificationEmailFailed = false;
             try {
-                await delivery.sendEmail({
-                    purpose: delivery.purpose,
-                    recipientEmail: email,
-                    variables: { code, verifyUrl },
-                });
+                watchToken = await sendChallenge(accountId, email, purpose);
             } catch (error) {
-                log?.("error", "Verification email delivery failed.", {
-                    component: "notify-gateway",
+                log?.("error", "verification_email_delivery_failed", {
+                    component: "notify-smtp",
                     operation: "sendVerificationEmail",
                     accountId,
                     errorName:
@@ -101,8 +116,8 @@ export function createEmailVerification(
                 verificationEmailFailed = true;
             }
             await assertCurrent();
-            log?.("info", "Email verification requested.", {
-                component: "notify-gateway",
+            log?.("info", "smtp_email_verification_requested", {
+                component: "notify-smtp",
                 operation: "addVerificationEmail",
                 accountId,
                 verificationEmailFailed,
@@ -137,8 +152,8 @@ export function createEmailVerification(
             await assertCurrent();
             await store.verifyUserEmail(accountId, email);
             await assertCurrent();
-            log?.("info", "Email address verified.", {
-                component: "notify-gateway",
+            log?.("info", "smtp_email_verified", {
+                component: "notify-smtp",
                 operation: "verifyEmail",
                 accountId,
             });

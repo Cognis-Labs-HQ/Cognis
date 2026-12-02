@@ -6,17 +6,22 @@ import {
     GatewayRegistry,
     runBootstrapScope,
 } from "@cognis/core";
-import { RouteRegistry } from "../../../api/reuse/route-registry.js";
+import { RouteRegistry } from "../../../../api/reuse/route-registry.js";
 import {
     InMemoryVerifyTokenStore,
     VerifyTokenService,
-} from "../../../api/reuse/verify-token.js";
-import { InMemoryTfaStore, TfaCodeService } from "../../reuse/tfa-code.js";
-import { createEmailVerification } from "../bootstrap/email-verification.js";
-import { registerEmailOnboarding } from "../bootstrap/onboarding.js";
-import { DatabaseNotificationStore } from "../notification-store.js";
-import { NotificationTestDatabase } from "./reuse/database.js";
-import { bootstrap } from "../bootstrap.js";
+} from "../../../../api/reuse/verify-token.js";
+import {
+    InMemoryTfaStore,
+    TfaCodeService,
+} from "../../../../gateways/reuse/tfa-code.js";
+import { createEmailVerification } from "../email/email-verification.js";
+import {
+    contributeEmailRegistration,
+    registerEmailOnboarding,
+} from "../email/onboarding.js";
+import { SmtpEmailStore } from "../email/store.js";
+import { NotificationTestDatabase } from "../../../../api/tests/reuse/notification-test-database.js";
 
 interface Operation {
     id: string;
@@ -43,7 +48,7 @@ async function fixture() {
     capabilities.contribute("system:ctx", system);
     const database = new NotificationTestDatabase();
     capabilities.contribute("db:executor", database);
-    const store = new DatabaseNotificationStore(database);
+    const store = new SmtpEmailStore(database);
     await store.ensureSchema();
     const sent: Array<{
         recipientEmail: string;
@@ -75,7 +80,7 @@ async function fixture() {
             },
         },
     );
-    await runBootstrapScope(system, "gateway:notify", async () =>
+    await runBootstrapScope(system, "adapter:notify:smtp", async () =>
         registerEmailOnboarding(
             capabilities.require("auth:onboarding"),
             service,
@@ -122,13 +127,13 @@ async function fixture() {
     };
 }
 
-test("Notify registers executable self-only add and verify operations", async () => {
+test("SMTP registers executable self-only add and verify operations", async () => {
     const host = await fixture();
     assert.deepEqual(
         [...host.operations.keys()],
-        ["notify:email:add", "notify:email:verify"],
+        ["notify:smtp:email:add", "notify:smtp:email:verify"],
     );
-    await host.call("notify:email:add", { email: " Alice@Example.com " });
+    await host.call("notify:smtp:email:add", { email: " Alice@Example.com " });
     assert.equal(host.sent[0].recipientEmail, "alice@example.com");
     assert.equal(
         (await host.store.getUserEmails("u_alice"))[0].verified,
@@ -138,14 +143,14 @@ test("Notify registers executable self-only add and verify operations", async ()
     const code = host.sent[0].variables.code;
     await assert.rejects(
         host.call(
-            "notify:email:verify",
+            "notify:smtp:email:verify",
             { email: "alice@example.com", code },
             "u_bob",
         ),
         { status: 422, code: "invalid_code" },
     );
     assert.deepEqual(
-        await host.call("notify:email:verify", {
+        await host.call("notify:smtp:email:verify", {
             email: "alice@example.com",
             code,
         }),
@@ -153,7 +158,10 @@ test("Notify registers executable self-only add and verify operations", async ()
     );
     assert.equal((await host.store.getUserEmails("u_alice"))[0].verified, true);
     await assert.rejects(
-        host.call("notify:email:verify", { email: "alice@example.com", code }),
+        host.call("notify:smtp:email:verify", {
+            email: "alice@example.com",
+            code,
+        }),
         { status: 422, code: "invalid_code" },
     );
 });
@@ -169,7 +177,7 @@ test("onboarding rejects subject injection and malformed payloads before effects
         { email: "a@example.com", accountId: "u_bob" },
         { email: "a@example.com", primary: true },
     ]) {
-        await assert.rejects(host.call("notify:email:add", input), {
+        await assert.rejects(host.call("notify:smtp:email:add", input), {
             status: 400,
             code: "invalid_email_verification_request",
         });
@@ -182,28 +190,31 @@ test("onboarding preserves delivery availability, conflicts and retry code coold
     const host = await fixture();
     await host.store.upsertVerifiedPrimaryEmail("u_bob", "taken@example.com");
     await assert.rejects(
-        host.call("notify:email:add", { email: "taken@example.com" }),
+        host.call("notify:smtp:email:add", { email: "taken@example.com" }),
         { status: 409, code: "email_taken" },
     );
-    await host.call("notify:email:add", { email: "a@example.com" });
+    await host.call("notify:smtp:email:add", { email: "a@example.com" });
     const code = host.sent[0].variables.code;
     host.rejectDelivery(new Error("email_rate_limited"));
     await assert.rejects(
-        host.call("notify:email:add", { email: "a@example.com" }),
+        host.call("notify:smtp:email:add", { email: "a@example.com" }),
         { status: 429, code: "rate_limited" },
     );
-    await host.call("notify:email:verify", { email: "a@example.com", code });
+    await host.call("notify:smtp:email:verify", {
+        email: "a@example.com",
+        code,
+    });
     await assert.rejects(
-        host.call("notify:email:add", { email: "a@example.com" }),
+        host.call("notify:smtp:email:add", { email: "a@example.com" }),
         { status: 409, code: "already_verified" },
     );
     host.unavailable();
     assert.equal(
-        await host.operations.get("notify:email:add")?.available?.(),
+        await host.operations.get("notify:smtp:email:add")?.available?.(),
         false,
     );
     await assert.rejects(
-        host.call("notify:email:add", { email: "b@example.com" }),
+        host.call("notify:smtp:email:add", { email: "b@example.com" }),
         { status: 503, code: "email_delivery_unavailable" },
     );
     assert.equal((await host.store.getUserEmails("u_alice")).length, 1);
@@ -213,7 +224,7 @@ test("revocation before add prevents persistence and delivery", async () => {
     const host = await fixture();
     host.revoke();
     await assert.rejects(
-        host.call("notify:email:add", { email: "a@example.com" }),
+        host.call("notify:smtp:email:add", { email: "a@example.com" }),
         /onboarding_unauthorized/,
     );
     assert.equal(host.sent.length, 0);
@@ -224,7 +235,7 @@ test("revocation after address persistence prevents code delivery and reports fa
     const host = await fixture();
     host.revokeAfterCheck(1);
     await assert.rejects(
-        host.call("notify:email:add", { email: "a@example.com" }),
+        host.call("notify:smtp:email:add", { email: "a@example.com" }),
         /onboarding_unauthorized/,
     );
     assert.equal(host.sent.length, 0);
@@ -233,10 +244,10 @@ test("revocation after address persistence prevents code delivery and reports fa
 
 test("revocation before verification prevents consuming the code or verifying email", async () => {
     const host = await fixture();
-    await host.call("notify:email:add", { email: "a@example.com" });
+    await host.call("notify:smtp:email:add", { email: "a@example.com" });
     host.revoke();
     await assert.rejects(
-        host.call("notify:email:verify", {
+        host.call("notify:smtp:email:verify", {
             email: "a@example.com",
             code: host.sent[0].variables.code,
         }),
@@ -252,7 +263,7 @@ test("delivery failure reports persisted pending address without claiming an ema
     const host = await fixture();
     host.rejectDelivery(new Error("synthetic_delivery_failure"));
     assert.deepEqual(
-        await host.call("notify:email:add", { email: "a@example.com" }),
+        await host.call("notify:smtp:email:add", { email: "a@example.com" }),
         {
             added: true,
             pendingVerification: true,
@@ -265,49 +276,49 @@ test("delivery failure reports persisted pending address without claiming an ema
     );
 });
 
-test("real Notify bootstrap contributes the scoped operation contract", async () => {
-    const host = await fixture();
-    host.operations.clear();
-    await runBootstrapScope(host.system, "gateway:notify", () =>
-        bootstrap(host.context),
+test("registration UI contributions follow SMTP bootstrap and delivery availability", async () => {
+    const root = createCtx();
+    root.registerFlow({
+        id: "constructRegistrationUi",
+        stages: ["compose-form"],
+    });
+    let available = true;
+    const disposers: Array<() => void | Promise<void>> = [];
+    await runBootstrapScope(
+        root,
+        "adapter:notify:smtp",
+        async () =>
+            contributeEmailRegistration(
+                root,
+                (url) => url,
+                () => available,
+            ),
+        (dispose) => disposers.push(dispose),
     );
-    assert.equal(host.operations.size, 2);
-    assert.equal(
-        await host.operations.get("notify:email:verify")?.available?.(),
-        true,
-    );
+    const contributed = await root.flow.run("constructRegistrationUi", {
+        validationMode: "email",
+    });
+    const integration = (
+        contributed.stageResults["compose-form"][0] as {
+            integrations: Array<{ onboardingOperations: string[] }>;
+        }
+    ).integrations[0];
+    assert.deepEqual(integration.onboardingOperations, [
+        "notify:smtp:email:add",
+        "notify:smtp:email:verify",
+    ]);
+    available = false;
     await assert.rejects(
-        host.call("notify:email:verify", {
-            email: "a@example.com",
-            code: "123456",
-        }),
-        { status: 422, code: "invalid_code" },
+        root.flow.run("constructRegistrationUi", { validationMode: "email" }),
+        /registration_verification_unavailable/,
     );
-    await host.context.gatewayRegistry.disable("notify");
-    assert.equal(
-        await host.operations.get("notify:email:verify")?.available?.(),
-        false,
-    );
-    assert.equal(
-        await host.operations.get("notify:email:add")?.available?.(),
-        false,
-    );
-    await host.context.gatewayRegistry.enable("notify");
-    assert.equal(
-        await host.operations.get("notify:email:verify")?.available?.(),
-        true,
-    );
-});
-
-test("missing onboarding authority fails before Notify exposes routes", async () => {
-    const host = await fixture();
-    await assert.rejects(
-        bootstrap({
-            ...host.context,
-            capabilities: new CapabilityStore(),
-        }),
-        /auth:onboarding/,
-    );
-    assert.equal(host.context.routeRegistry.getEntries().length, 0);
-    assert.equal(host.context.gatewayRegistry.get("notify"), undefined);
+    const optional = await root.flow.run("constructRegistrationUi", {
+        validationMode: "none",
+    });
+    assert.deepEqual(optional.stageResults["compose-form"].filter(Boolean), []);
+    for (const dispose of disposers.reverse()) await dispose();
+    const unloaded = await root.flow.run("constructRegistrationUi", {
+        validationMode: "none",
+    });
+    assert.deepEqual(unloaded.stageResults["compose-form"].filter(Boolean), []);
 });

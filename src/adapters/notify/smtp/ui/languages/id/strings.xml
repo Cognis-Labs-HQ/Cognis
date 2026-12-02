@@ -27,4 +27,7 @@
     <string name="adapter.smtp.config.greylist_retries">Percobaan Ulang Greylist</string>
     <string name="adapter.smtp.config.greylist_retry_delay">Jeda Percobaan Greylist (ms)</string>
     <string name="adapter.smtp.config.test_recipient">Penerima Uji</string>
+    <string name="gateway.notify.validation.email">Alamat Email Terverifikasi</string>
+    <string name="gateway.notify.registration.verification.prompt">Kode verifikasi telah dikirim ke {email}. Masukkan di bawah untuk mengonfirmasi alamat Anda.</string>
+    <string name="gateway.notify.registration.verification.notice">Anda harus memverifikasi alamat email dalam 5 menit setelah mendaftar, atau akun Anda akan dihapus secara otomatis.</string>
 </resources>

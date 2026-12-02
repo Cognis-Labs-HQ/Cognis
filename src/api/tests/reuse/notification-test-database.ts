@@ -1,9 +1,9 @@
-import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
+import type { DatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
 import type {
     StructuredDatabaseCommand,
     StructuredDatabaseCommandResult,
-} from "../../../db/reuse/db-command.js";
-import type { StructuredDatabaseTableDefinition } from "../../../db/reuse/db-table.js";
+} from "../../../gateways/db/reuse/db-command.js";
+import type { StructuredDatabaseTableDefinition } from "../../../gateways/db/reuse/db-table.js";
 
 type Row = Record<string, unknown>;
 
