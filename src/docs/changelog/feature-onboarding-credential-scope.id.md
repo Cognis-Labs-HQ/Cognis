@@ -28,6 +28,10 @@ Messages 2.7.60 mewajibkan pengguna masuk dan menjadi anggota ruang untuk membac
 
 Notify menyediakan UI verifikasi melalui ctx. Auth mengulang pembersihan akun yang belum diverifikasi setelah kegagalan pencabutan sementara. Aksi email menggunakan kontrak Notify.
 
+## Pertahankan Alat Validasi Modul
+
+Instalasi produksi mempertahankan parser Prettier dari lockfile agar rilis modul lama yang sudah terpasang dapat menjalankan pemeriksaan aktivasi.
+
 ## Komit
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)

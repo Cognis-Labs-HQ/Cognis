@@ -28,6 +28,10 @@ Messages 2.7.60 requires a signed-in account and room membership to read or post
 
 Notify contributes its verification UI through ctx. Auth retries unverified-account cleanup after transient revocation failures. Email action consumers use the Notify contract.
 
+## Retain Module Validation Tools
+
+Production installs retain the locked Prettier parser so older installed module releases can pass their enable-time checks after development packages are pruned.
+
 ## Commits
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)

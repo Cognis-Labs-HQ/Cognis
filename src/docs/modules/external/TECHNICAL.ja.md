@@ -98,6 +98,8 @@ await reuse.loadStylesheets(["layout.css", "page-sections.css"]);
 
 ### インストール依存関係
 
+有効化時には、インストール済みのモジュールに含まれるテストを実行します。本番ホストは、旧版モジュールのテストが読み込む Prettier パーサーをロックファイルに従って保持します。
+
 外部マニフェストでは、モジュールの UUID または ID の配列として `hardDependencies` と `softDependencies` を宣言できます。ハード依存関係は、続行前に管理者がインストールして有効化する必要があるため非推奨です。ソフト依存関係はインストールダイアログで任意に選択できます。
 
 無効なモジュールは通常の Bootstrap をインポートも実行もしません。無効時にも設定を公開する必要があるモジュールは `entrypoints.disabledApi` を宣言します。この分離ファイルは `registerDisabledApiRoutes(ctx)` をエクスポートし、`allowWhenDisabled` を明示したルートだけを登録できます。 モジュール所有の設定フローと、そのフローへのフックも登録できます。更新時や設定処理の失敗時には登録が削除されます。公開 capability は有効化まで利用できません。

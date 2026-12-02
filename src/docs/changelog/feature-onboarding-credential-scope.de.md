@@ -28,6 +28,10 @@ Messages 2.7.60 setzt ein angemeldetes Konto und eine Raummitgliedschaft voraus,
 
 Notify stellt die Bestätigungsoberfläche über ctx bereit. Auth wiederholt die Bereinigung unbestätigter Konten nach vorübergehenden Widerrufsfehlern. E-Mail-Aktionen verwenden den Notify-Vertrag.
 
+## Modulprüfwerkzeuge behalten
+
+Produktionsinstallationen behalten den im Lockfile erfassten Prettier-Parser, damit ältere installierte Modulversionen ihre Prüfungen beim Aktivieren ausführen können.
+
 ## Commits
 
 - [2ca3f67](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ca3f67183c56d0f93b9352c81e1ed9c4778b87b)
