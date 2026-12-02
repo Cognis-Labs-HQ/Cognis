@@ -214,7 +214,10 @@ for (const width of [320, 390, 640]) {
         const compact = renderer.computeViewPlacements();
         assertBounded(compact, state.gridColumns);
         assert.ok(
-            compact.every(({ col, w }) => col === 0 && w === state.gridColumns),
+            compact.every(
+                (placement) =>
+                    placement.col === 0 && placement.w === state.gridColumns,
+            ),
         );
         assert.deepEqual(
             compact.map(({ id }) => id),
