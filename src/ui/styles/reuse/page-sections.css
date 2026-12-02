@@ -460,15 +460,18 @@ body:not([data-theme="light"]) .markdown-code-inline code {
 
 .form-builder-label-heading {
     display: block;
-    white-space: nowrap;
-}
-
-.form-builder-label-content {
     white-space: normal;
     overflow-wrap: anywhere;
 }
 
+/* Leave room for the marker without adding it to the label’s wrapping width. */
+.form-builder-label-heading:has(> .form-builder-required-flag) {
+    padding-inline-end: 1em;
+}
+
 .form-builder-required-flag {
+    display: inline-block;
+    inline-size: 0;
     white-space: nowrap;
     color: var(--color-danger-outline-text);
     font-weight: 700;

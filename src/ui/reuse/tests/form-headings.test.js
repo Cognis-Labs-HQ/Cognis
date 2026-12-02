@@ -171,7 +171,7 @@ test("required updates share the heading across input types and repeated mounts"
     }
 });
 
-test("shared heading CSS owns shrinkability and an inline nonbreaking marker", () => {
+test("shared heading CSS lets the text and marker wrap together", () => {
     const css = readFileSync(
         new URL("../../styles/reuse/page-sections.css", import.meta.url),
         "utf8",
@@ -182,14 +182,6 @@ test("shared heading CSS owns shrinkability and an inline nonbreaking marker", (
     );
     assert.match(
         css,
-        /\.form-builder-label-heading\s*\{[^}]*display: block;[^}]*white-space: nowrap;/,
-    );
-    assert.match(
-        css,
-        /\.form-builder-label-content\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/,
-    );
-    assert.match(
-        css,
-        /\.form-builder-required-flag\s*\{[^}]*white-space: nowrap;/,
+        /\.form-builder-label-heading\s*\{[^}]*display: block;[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/,
     );
 });
