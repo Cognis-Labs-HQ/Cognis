@@ -1,3 +1,7 @@
+import {
+    MIN_VERIFICATION_CODE_LENGTH,
+    MAX_VERIFICATION_CODE_LENGTH,
+} from "../../../../gateways/reuse/verification-codes.js";
 import { emailVerificationKey } from "./email-verification-key.js";
 import type { NotificationUserEmailStore } from "./store.js";
 import type { TfaCodeService } from "../../../../gateways/reuse/tfa-code.js";
@@ -24,6 +28,34 @@ export class EmailVerificationError extends Error {
     }
 }
 
+export function resolveEmailCodeLength(
+    read?: () => number | undefined,
+    log?: BootstrapLog,
+): number {
+    let length: number | undefined;
+    try {
+        length = read?.();
+    } catch (error) {
+        log?.("error", "smtp_email_delivery_policy_unavailable", {
+            component: "notify-smtp",
+            operation: "resolveEmailCodeLength",
+            errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+    }
+    if (
+        !Number.isInteger(length) ||
+        length! < MIN_VERIFICATION_CODE_LENGTH ||
+        length! > MAX_VERIFICATION_CODE_LENGTH
+    ) {
+        throw new EmailVerificationError(
+            503,
+            "email_delivery_unavailable",
+            "Email verification is not available. Contact your administrator.",
+        );
+    }
+    return length!;
+}
+
 export function createEmailVerification(
     store: NotificationUserEmailStore,
     codes: TfaCodeService,
@@ -37,9 +69,10 @@ export function createEmailVerification(
         accountId: string,
         email: string,
         purpose: string,
+        length = resolveEmailCodeLength(codeLength, log),
     ) {
         const key = emailVerificationKey(accountId, email);
-        const code = codes.issueOrGet(key, 15 * 60 * 1000, codeLength?.());
+        const code = codes.issueOrGet(key, 15 * 60 * 1000, length);
         const watchToken = links.issueOrGet(key);
         const verifyUrl = externalHost
             ? `${externalHost}/verify-email?token=${watchToken}`
@@ -89,13 +122,19 @@ export function createEmailVerification(
                     "email_delivery_unavailable",
                     "Email verification is not available. Contact your administrator.",
                 );
+            const length = resolveEmailCodeLength(codeLength, log);
             await assertCurrent();
             await store.addUserEmail(accountId, email);
             await assertCurrent();
             let watchToken: string | undefined;
             let verificationEmailFailed = false;
             try {
-                watchToken = await sendChallenge(accountId, email, purpose);
+                watchToken = await sendChallenge(
+                    accountId,
+                    email,
+                    purpose,
+                    length,
+                );
             } catch (error) {
                 log?.("error", "verification_email_delivery_failed", {
                     component: "notify-smtp",

@@ -36,6 +36,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     const gateway = new CoreNotificationGateway(
         notificationPreferenceStore,
         notificationStore,
+        ctx.log,
     );
 
     const notifyAdaptersRoot = path.join(ctx.adaptersRoot, "notify");

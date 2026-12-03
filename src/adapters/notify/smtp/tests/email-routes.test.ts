@@ -32,6 +32,7 @@ async function makeNotificationStore(): Promise<SmtpEmailStore> {
 
 function createUserEmailRoutes(...args: Parameters<typeof createRoutes>) {
     args[5] ??= createAuthContext();
+    args[6] ??= () => 6;
     return createRoutes(...args);
 }
 

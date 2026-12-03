@@ -1,5 +1,6 @@
 import {
     createEmailVerification,
+    resolveEmailCodeLength,
     EmailVerificationError,
     type EmailVerificationDelivery,
     type EmailVerification,
@@ -76,7 +77,7 @@ export function createUserEmailRoutes(
         tfaService.issueOrGet(
             key,
             15 * 60 * 1000,
-            getVerificationCodeLength?.(),
+            resolveEmailCodeLength(getVerificationCodeLength),
         );
     return async (
         req: IncomingMessage,
@@ -367,7 +368,19 @@ export function createUserEmailRoutes(
                 } catch (error) {
                     const message =
                         error instanceof Error ? error.message : String(error);
-                    if (message === "email_rate_limited") {
+                    if (error instanceof EmailVerificationError) {
+                        res.writeHead(error.status, {
+                            "content-type": "application/json",
+                        });
+                        res.end(
+                            JSON.stringify({
+                                error: {
+                                    code: error.code,
+                                    message: error.message,
+                                },
+                            }),
+                        );
+                    } else if (message === "email_rate_limited") {
                         res.writeHead(429, {
                             "content-type": "application/json",
                         });
