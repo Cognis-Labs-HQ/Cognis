@@ -14,7 +14,7 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 | Komponen   | Jalur      | Versi     |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.48` |
+| API Server | `src/api/` | `0.13.49` |
 
 ## Konfigurasi
 
@@ -104,7 +104,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 
 | Komponen   | Jalur              | Versi    |
 | ---------- | ------------------ | -------- |
-| Cognis CLI | `src/tooling/cli/` | `0.4.13` |
+| Cognis CLI | `src/tooling/cli/` | `0.4.14` |
 
 [c]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/package.json
 [a]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/api/package.json
