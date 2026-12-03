@@ -6,6 +6,7 @@
  * @param {{canCreate?: boolean}} options Effective write permission.
  * @returns {string} Agenda markup.
  */
+import { compareEventsForDisplay } from "./calendar-event-dates.js";
 import { formatDate } from "/static/reuse/timestamp.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 
@@ -27,11 +28,7 @@ export function renderCalendarAgenda(
             ${
                 events.length
                     ? `<div class="calendar-agenda-events">${[...events]
-                          .sort(
-                              (first, second) =>
-                                  new Date(first.startAt) -
-                                  new Date(second.startAt),
-                          )
+                          .sort(compareEventsForDisplay)
                           .map(renderEvent)
                           .join("")}</div>`
                     : `<p class="calendar-empty">${escapeHtml(i18n.t("gateway.calendar.no_events"))}</p>`
