@@ -22,3 +22,4 @@ Ganztägige Termine erscheinen in der Tages-, Wochen-, Monats- und Jahresansicht
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)
 - [95ab90b](https://github.com/Cognis-Labs-HQ/Cognis/commit/95ab90bd547dccb67245521453976bb74a320628)
+- [7fec891](https://github.com/Cognis-Labs-HQ/Cognis/commit/7fec89118512fe5a2d297c00b0bad1b9a7c3bc9a)
