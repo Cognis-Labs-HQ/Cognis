@@ -167,7 +167,7 @@ test("TFA disable and scope cleanup discard pending codes while policy changes p
         false,
     );
     host.capabilities.remove("notify:emailDeliveryPolicy");
-    await assert.rejects(begin(), /not available/);
+    await assert.rejects(begin(), /email_delivery_unavailable/);
     host.disableOwner();
     await assert.rejects(begin(), /email_delivery_unavailable/);
     await host.dispose();
