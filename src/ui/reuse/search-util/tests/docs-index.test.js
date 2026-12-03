@@ -14,27 +14,30 @@ test("documentation titles arrive before content, content concurrency is bounded
         enabledUiLanguages: () => ["en", "ja"],
     };
     const {
-        loadDocumentsBundleMarkdown: loadDocumentsBundleMarkdown,
-        loadDocumentsIndex: loadDocumentsIndex,
-        readDocumentsLanguages: readDocumentsLanguages,
+        loadDocumentsBundleMarkdown,
+        loadDocumentsIndex,
+        readDocumentsLanguages,
     } = loadTestModule(new URL("../../docs-client.js", import.meta.url), {
         "./ui-language-state.js": languageState,
+        "./presentation.js": {
+            localizeModulePresentation: async (value) => value,
+        },
         "./api-client.js": {
             apiFetch: () => {
                 throw new Error("Use the injected public request contract");
             },
         },
     });
-    const {
-        collectGlobalDocumentsSearchGroups: collectGlobalDocumentsSearchGroups,
-    } = loadTestModule(
+    const { collectGlobalDocumentsSearchGroups } = loadTestModule(
         new URL("../docs-index.js", import.meta.url),
         {
             "../capabilities.js": createDiagnosticFixture(),
             "../docs-client.js": {
-                loadDocumentsBundleMarkdown: loadDocumentsBundleMarkdown,
-                loadDocumentsIndex: loadDocumentsIndex,
-                readDocumentsLanguages: readDocumentsLanguages,
+                loadDocumentsBundleMarkdown,
+                loadDocumentsIndex,
+                readDocumentsLanguages,
+                resolveDocsGroupLabels: async () =>
+                    new Map([["platform", "Platform"]]),
             },
             "../i18n.js": { createI18n: async () => ({ t: (key) => key }) },
         },

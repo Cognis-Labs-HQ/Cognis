@@ -6,6 +6,7 @@ import {
     loadDocumentsIndex,
     loadDocumentsBundleMarkdown,
     readDocumentsLanguages,
+    resolveDocsGroupLabels,
 } from "../../reuse/docs-client.js";
 import { applyDocumentTitle, createI18n } from "../../reuse/i18n.js";
 import { loadMarkdownDocumentHtml } from "../../reuse/markdown-document.js";
@@ -14,34 +15,6 @@ import { mountWhenDirect } from "../../reuse/page-entry.js";
 import { navigateTo } from "../../reuse/app-router.js";
 import { registerSearchIndex } from "../../reuse/search-util/popup.js";
 import { createSideMenu } from "../../reuse/side-menu.js";
-
-// platform is the fallback group for ungrouped root-level docs.
-const GROUP_KEYS = {
-    platform: "ui.app.docs.group.platform",
-    components: "ui.reuse.components",
-    gateways: "ui.app.docs.group.gateways",
-    "adapters/auth": "ui.app.docs.group.adapters_auth",
-    "adapters/db": "ui.app.docs.group.adapters_db",
-    "adapters/file": "ui.app.docs.group.adapters_file",
-    "adapters/notify": "ui.app.docs.group.adapters_notify",
-    "adapters/calendar": "ui.app.docs.group.adapters.calendar",
-    "adapters/registration": "ui.app.docs.group.adapters.registration",
-    "adapters/share": "ui.app.docs.group.adapters.share",
-    "adapters/social": "ui.app.docs.group.adapters.social",
-    "adapters/study": "ui.app.docs.group.adapters.study",
-    "adapters/tfa": "ui.app.docs.group.adapters.tfa",
-    modules: "ui.reuse.modules",
-    tooling: "ui.app.docs.group.tooling",
-};
-
-function groupLabel(i18n, group) {
-    const key = GROUP_KEYS[group];
-    if (key) return i18n.t(key);
-    return group
-        .split("/")
-        .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
-        .join(" › ");
-}
 
 function documentTitle(item) {
     return (
@@ -55,7 +28,12 @@ function documentTitle(item) {
     );
 }
 
-function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
+function createDocumentsSearchProvider(
+    i18n,
+    docs,
+    activeDocumentContent,
+    groupLabels,
+) {
     return async () => {
         const documentsItems = [];
         const changelogItems = [];
@@ -84,7 +62,7 @@ function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
             const searchItem = {
                 id: `docs:${item.slug}`,
                 label: title,
-                description: `${isChangelogDocument(item) ? i18n.t("ui.layout.footer.changelogs") : i18n.t("ui.reuse.docs")} / ${groupLabel(i18n, item.group || "platform")}`,
+                description: `${isChangelogDocument(item) ? i18n.t("ui.layout.footer.changelogs") : i18n.t("ui.reuse.docs")} / ${groupLabels.get(item.group || "platform")}`,
                 resultClass: "page",
                 url: isChangelogDocument(item)
                     ? changelogSlugToRoutePath(item.slug)
@@ -92,6 +70,7 @@ function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
                 searchText: [
                     title,
                     item.slug,
+                    groupLabels.get(item.group || "platform"),
                     item.group,
                     item.description,
                     contentText,
@@ -178,7 +157,7 @@ function changelogSlugToRoutePath(slug) {
     return "/changelogs";
 }
 
-function createNavigationGroups(i18n, items) {
+function createNavigationGroups(i18n, items, groupLabels) {
     const groups = new Map();
     for (const item of items) {
         const groupKey = item.group || "platform";
@@ -188,7 +167,7 @@ function createNavigationGroups(i18n, items) {
 
     return Array.from(groups, ([group, groupItems]) => ({
         id: group,
-        label: groupLabel(i18n, group),
+        label: groupLabels.get(group),
         items: groupItems.map((item) => ({
             id: item.slug,
             label: documentTitle(item),
@@ -292,17 +271,22 @@ export async function mount(root, { signal } = {}) {
     }
 
     const docs = await loadDocumentsIndex({ signal });
-    const navigationDocuments = docs.filter(
-        (document) => !isChangelogDocument(document),
-    );
+    const groupLabels = await resolveDocsGroupLabels(i18n, docs);
+    if (signal?.aborted) return;
+    const navigationDocuments = docs.filter((doc) => !isChangelogDocument(doc));
     const navigationMenu = createSideMenu({
-        groups: createNavigationGroups(i18n, navigationDocuments),
+        groups: createNavigationGroups(i18n, navigationDocuments, groupLabels),
         storageKeyPrefix: "docs-group-open",
         onSelect: (slug) => showDocument(slug, { signal }),
     });
     registerSearchIndex(
         "docs",
-        createDocumentsSearchProvider(i18n, docs, documentsSearchContent),
+        createDocumentsSearchProvider(
+            i18n,
+            docs,
+            documentsSearchContent,
+            groupLabels,
+        ),
     );
 
     const elements = [

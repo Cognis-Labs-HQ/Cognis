@@ -14,7 +14,7 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 | Komponen   | Jalur      | Versi     |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.46` |
+| API Server | `src/api/` | `0.13.47` |
 
 ## Konfigurasi
 

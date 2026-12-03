@@ -1,3 +1,8 @@
+import type { BootstrapLog } from "@cognis/core";
+import {
+    readGroupPresentation,
+    type DocGroupPresentation,
+} from "./presentation.js";
 import {
     mkdir,
     readFile,
@@ -22,6 +27,7 @@ export interface StoredDocument {
     versions: string[];
     sourceName: string;
     views: DocumentView[];
+    groupPresentation?: DocGroupPresentation;
 }
 
 interface Snapshot extends Omit<StoredDocument, "versions" | "title"> {
@@ -104,6 +110,7 @@ async function initializeDocumentsStore(
     sourceRoot: string | string[],
     archiveRoot: string,
     languages: string[] = ["en"],
+    log?: BootstrapLog,
 ): Promise<Map<string, StoredDocument>> {
     const live = new Map<string, Snapshot>();
     for (const root of Array.isArray(sourceRoot) ? sourceRoot : [sourceRoot]) {
@@ -159,6 +166,17 @@ async function initializeDocumentsStore(
             versions: versions.map((entry) => entry.version),
             views: snapshot.views,
         });
+    }
+    const sourceRoots = Array.isArray(sourceRoot) ? sourceRoot : [sourceRoot];
+    const presentations = new Map<string, DocGroupPresentation | undefined>();
+    for (const doc of stored.values()) {
+        if (!presentations.has(doc.group))
+            presentations.set(
+                doc.group,
+                await readGroupPresentation(sourceRoots, doc.group, log),
+            );
+        const presentation = presentations.get(doc.group);
+        if (presentation) doc.groupPresentation = presentation;
     }
     return stored;
 }

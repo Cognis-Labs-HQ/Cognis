@@ -483,7 +483,7 @@ export function buildServer(dependencies: ApiDependencies) {
         log,
         routeContext,
     );
-    const documentsRoutes = createDocumentsRoutes();
+    const documentsRoutes = createDocumentsRoutes({ log });
     const uiRoutes = createUiRoutes(
         dependencies.moduleRuntimeGateway,
         dependencies.uiRegistry,

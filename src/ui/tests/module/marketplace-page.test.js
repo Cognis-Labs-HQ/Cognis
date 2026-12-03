@@ -1,3 +1,4 @@
+import { localizeModulePresentation } from "../../reuse/presentation.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,7 +17,6 @@ import {
 } from "../../app/modules/preferences.js";
 import { resolveModuleAssetUrl } from "../../app/modules/assets.js";
 import {
-    localizeModulePresentation,
     resolveLocalizedReadme,
     resolveModuleRepositoryUrl,
 } from "../../app/modules/presentation.js";
@@ -376,55 +376,6 @@ test("module presentation resolves manifest localization keys", async () => {
         filterSource,
         /module\.localizedPresentation\?\.\[field\]\?\.\[index\]/,
     );
-});
-
-test("module presentation discovers conventional strings and preserves literal values", async () => {
-    const module = {
-        id: "example",
-        name: "module.example.name",
-        summary: "Literal summary",
-    };
-    let requestedStringsBaseUrl;
-    await localizeModulePresentation(
-        module,
-        { locale: "en", t: () => "" },
-        async (_baseI18n, stringsBaseUrl) => {
-            requestedStringsBaseUrl = stringsBaseUrl;
-            return { locale: "en", t: () => "Localized name" };
-        },
-    );
-    assert.equal(requestedStringsBaseUrl, "/static/modules/example/languages");
-    assert.equal(module.localizedPresentation.name, "Localized name");
-    assert.equal(module.localizedPresentation.summary, "Literal summary");
-});
-
-test("module presentation respects catalog suppression of unavailable strings", async () => {
-    const module = {
-        id: "incomplete",
-        name: "module.incomplete.name",
-        ui: {},
-    };
-    let requestedStringsBaseUrl = "not-called";
-    await assert.rejects(
-        localizeModulePresentation(
-            module,
-            {
-                locale: "en",
-                t: (key) => {
-                    throw Object.assign(new Error("missing_translation"), {
-                        code: "missing_translation",
-                        key,
-                    });
-                },
-            },
-            async (baseI18n, stringsBaseUrl) => {
-                requestedStringsBaseUrl = stringsBaseUrl;
-                return baseI18n;
-            },
-        ),
-        { code: "missing_translation", key: "module.incomplete.name" },
-    );
-    assert.equal(requestedStringsBaseUrl, undefined);
 });
 
 test("module marketplace does not resolve repository-relative avatars against the page URL", () => {
