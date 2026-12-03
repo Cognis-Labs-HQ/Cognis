@@ -1,0 +1,54 @@
+# Technische Referenz
+
+Öffentliche Schnittstellen und Betriebsregeln von Registrierung.
+
+## Schnittstellen
+
+`GET /api/v1/registration/state`
+
+`GET /api/v1/registration/policy`
+
+`PUT /api/v1/registration/policy`
+
+`POST /api/v1/registration/invite`
+
+`POST /api/v1/registration/redeem`
+
+`GET /api/v1/registration/tokens`
+
+`POST /api/v1/registration/tokens`
+
+`POST /api/v1/registration/redeem` akzeptiert `token`, `username`, `password` sowie optional `email` und `displayName`. Eine erfolgreiche Antwort enthält `createdAccountId`, `inviterAccountId`, den Onboarding-Nachweis `verifyToken` und die Auth-Operations-IDs in `onboardingOperations`.
+
+Die öffentliche Registrierung fragt die Verfügbarkeit über `registration:public:isEnabled` ab und erstellt das Konto über `registration:public:register`. Die Ausführung prüft den Zustand von Gateway und Anbieter und meldet bei fehlender Verfügbarkeit `gateway_disabled` beziehungsweise `public_disabled`.
+
+Die Registrierung erweitert `gateAccountCreation` für die Autorisierung der Kontoerstellung und `constructRegistrationUi` für den Aufbau des Formulars. Ein Abschlussanbieter liefert einen Deskriptor mit `onboardingOperations` und exportiert `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` gibt das Ergebnis der Operation zurück. Auth stellt den Browser-Client über ctx bereit.
+
+## Konfiguration
+
+Einladungsregeln und aktivierte Anbieter bestimmen die Erstellung von Konten und Einladungen. Token und Registrierungszustand werden über den Datenbankdienst gespeichert.
+
+## Verhalten
+
+Der Einladungsanbieter prüft das Token, erstellt das Konto und speichert die Einlösung. Die CLI-Befehle `invite:create`, `invite:list` und `invite:state` rufen die HTTP-Operationen des Gateways auf.
+
+### Registrierungsabschluss
+
+Die Registrierung prüft Deskriptoren und Abschlussfunktionen vor der Kontoerstellung. Sie hält die deklarierten Operationen fest, bevor sie Integrationen lädt. Eine fehlende erforderliche Abschlussfunktion oder ein Abschlussexport ohne Operationsdeklaration blockiert die Registrierung. Optionale Integrationen, die nur Felder bereitstellen, werden unabhängig geladen. Kann Auth die Registrierungskonfiguration nicht zusammenstellen, antwortet `GET /api/v1/auth/registration-config` mit HTTP 503 und `registration_configuration_unavailable`.
+
+Die Seite verarbeitet jeweils eine Übermittlung und ruft die Abschlussfunktionen in der Reihenfolge der Formularkomposition auf. Der Rückgabewert `false` bricht den Abschluss ab. Abschluss, Abbruch und Verlassen der Seite lösen den Widerruf des Nachweises aus. Eine nach dem Verlassen eintreffende Antwort wird ohne Funktionsaufrufe oder Navigation bereinigt. Schlägt die Nachweisausstellung bei bereits erstelltem Konto fehl, enthält die Fehlerantwort `data.accountCreated: true`. Kontoerstellung und Nachweisausstellung sind getrennte Vorgänge.
+
+## Sicherheit
+
+Die Zustandsabfrage verlangt eine Anmeldung. Richtlinienverwaltung verlangt Verwaltungsrechte; Erstellen und Auflisten von Einladungen folgen der geltenden Regel. Zurückgehaltene externe Identitäten bleiben serverseitig.
+
+Der von Auth ausgestellte Nachweis berechtigt ausschließlich zu den deklarierten Onboarding-Operationen für das erstellte Konto. Eine Operation muss in der Anbieterdeklaration und in der Auth-Liste stehen und über einen aktiven, mit `auth:onboarding` registrierten Serverhandler verfügen. Der Browser hält den Nachweis innerhalb der Registrierung. Einwilligungsanbieter müssen eine ausdrückliche Entscheidung erfassen und die Dokumentversion prüfen. Die reguläre Anmeldung wendet ihre eigenen TFA-Anforderungen an.
+
+## Referenz
+
+### Technische Spezifikation
+
+| Seite / Bereich                     | Anleitung            | Zugriff             |
+| ----------------------------------- | -------------------- | ------------------- |
+| `/invite`                           | Einladungsanleitung  | Angemeldeter Nutzer |
+| `/administration` · `#registration` | Registrierungsregeln | Administrator       |

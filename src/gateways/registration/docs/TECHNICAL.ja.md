@@ -1,0 +1,56 @@
+# 技術リファレンス
+
+登録 の公開インターフェースと運用規則を説明します。
+
+## インターフェース
+
+`GET /api/v1/registration/state`
+
+`GET /api/v1/registration/policy`
+
+`PUT /api/v1/registration/policy`
+
+`POST /api/v1/registration/invite`
+
+`POST /api/v1/registration/redeem`
+
+`GET /api/v1/registration/tokens`
+
+`POST /api/v1/registration/tokens`
+
+`POST /api/v1/registration/redeem` は `token`、`username`、`password`、任意の `email` と `displayName` を受け取ります。成功時の応答には `createdAccountId`、`inviterAccountId`、オンボーディング資格情報の `verifyToken`、Auth の操作 ID を格納する `onboardingOperations` が含まれます。
+
+公開登録は `registration:public:isEnabled` で利用可否を確認し、`registration:public:register` でアカウントを作成します。実行時にゲートウェイとプロバイダーの状態を確認し、利用できない場合はそれぞれ `gateway_disabled` または `public_disabled` を返します。
+
+登録はアカウント作成の認可に `gateAccountCreation` を、フォームの構成に `constructRegistrationUi` を拡張します。完了処理プロバイダーは `onboardingOperations` を含む記述子を提供し、`completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })` を公開します。`executeOnboarding(operation, input)` は操作の結果を返します。Auth は ctx 経由でブラウザークライアントを提供します。
+
+## 設定
+
+招待のポリシーと有効な登録プロバイダーにより、アカウントと招待を作成できる人を決定します。トークンと登録状態はデータベースのゲートウェイを通じて保存します。
+
+## 動作
+
+招待プロバイダーはトークンを検証し、アカウントを作成して招待の利用を記録します。CLI の `invite:create`、`invite:list`、`invite:state` はゲートウェイの HTTP 操作を呼び出します。
+
+### 登録の完了
+
+登録画面はアカウントの作成前に完了処理の記述子とハンドラーを検証し、連携機能を読み込む前に操作の宣言を固定します。必須ハンドラーが見つからない場合や、完了処理に操作の宣言がない場合は登録を停止します。任意の入力項目だけを提供する連携機能は個別に読み込まれます。Auth が登録設定を構成できない場合、`GET /api/v1/auth/registration-config` は HTTP 503 と `registration_configuration_unavailable` を返します。
+
+画面は一度に一件の送信を処理し、フォームの構成順にコールバックを実行します。`false` が返ると完了処理を取り消します。完了、取り消し、画面からの離脱時には資格情報の失効処理を行います。画面を離れた後に応答が届いた場合は、コールバックや画面遷移を実行せずに後処理を行います。アカウントの作成後に資格情報の発行が失敗した場合、エラー応答には `data.accountCreated: true` が含まれます。アカウントの作成と資格情報の発行は別々の操作です。
+
+## セキュリティ
+
+状態の参照にはログインが必要です。ポリシーの管理には管理者の権限が必要で、招待の作成と一覧は現在のポリシーに従います。保留中の外部認証情報はサーバーで管理します。
+
+Auth が発行する資格情報は、作成したアカウントに対する宣言済みのオンボーディング操作だけを許可します。操作はプロバイダーの宣言と Auth の操作一覧の両方に含まれ、`auth:onboarding` で登録した有効なサーバーハンドラーが必要です。ブラウザーは資格情報を登録処理内で保持します。同意を扱うプロバイダーは利用者の明示的な選択を取得し、文書のバージョンを検証します。通常のログインには固有の TFA 要件が適用されます。
+
+## リファレンス
+
+### 技術仕様
+
+| ページ・画面                        | ガイド       | アクセス           |
+| ----------------------------------- | ------------ | ------------------ |
+| `/invite`                           | 招待の使い方 | ログイン済み利用者 |
+| `/administration` · `#registration` | 登録の方針   | 管理者             |
+
+公開機能 `ui:tutorials` を通じて、コンポーネント所有の定義、カタログ、対象、ライフサイクルのシグナルを登録します。ページ、表示中の領域、アクセス権により利用可否が決まります。コンポーネントを解除するとガイドも解除します。共通の表示と完了動作は[ホストのチュートリアル契約](/docs/tutorials)を参照してください。
