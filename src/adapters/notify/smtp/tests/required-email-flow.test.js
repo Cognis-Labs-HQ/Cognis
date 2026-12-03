@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
+import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
 class Input {
     value = "";
