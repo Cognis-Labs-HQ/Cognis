@@ -132,6 +132,12 @@ Segarkan memeriksa daftar tanpa mengulangi perubahan. Hasil yang diakui atau bel
 
 Tutorial Umum mempertahankan target daftar email, pemilik, dan ID penyelesaiannya untuk daftar berisi maupun kosong. Petunjuk tindakan tertunda, antrean, dan Segarkan diperbarui dalam keempat bahasa. Penanganan verifikasi, pengiriman ulang, Tambah, kata sandi, dan tindakan siklus akun tetap sama. Aset UI bersama tidak memiliki versi paket terpisah.
 
+### Label Kontrol Administrasi
+
+Bagian Keamanan menghubungkan batas waktu sesi, mode validasi, dan sakelar persetujuan dengan judul terjemahan yang terlihat. Nilai angka tetap memakai nama batas waktu sesi masuk bawaan; pemilih Satuan menyertakan konteks tersebut beserta labelnya sendiri. Tombol informasi berada di luar label kontrol. Nilai keamanan tetap mengikuti alur Simpan dan Buang yang sudah ada.
+
+Gaya sakelar bersama tetap mengekspos kotak centang asli alih-alih memakai `display: none`, dengan garis fokus pada penggeser yang terlihat. Ini juga berlaku untuk Siaran, yang label dan draf dalam memorinya tidak berubah. Status tercentang dan nonaktif asli tetap menjadi acuan; ukuran baris komponen dan aturan perlindungan sakelar tetap dipertahankan.
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
