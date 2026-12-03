@@ -456,7 +456,7 @@ test("calendar toolbar includes pending quick responses with shared-calendar tar
     );
     assert.match(
         POPUP_MANAGER_RESPONSE_SOURCE,
-        /calendar-response-target-calendar/,
+        /templates\/response-calendar\.html/,
     );
     assert.match(
         POPUP_MANAGER_RESPONSE_SOURCE,

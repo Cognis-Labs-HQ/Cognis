@@ -1,3 +1,4 @@
+import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
     normalizeExpiresAt,
@@ -45,14 +46,6 @@ function sendDuplicateUserShareError(res: ServerResponse): void {
         "duplicate_user_share",
         "This item is already shared with one or more selected users.",
     );
-}
-
-function getFirstStageResult<T>(
-    stageResults: Record<string, unknown[]>,
-    stageId: string,
-): T | null {
-    const results = stageResults[stageId] as T[] | undefined;
-    return results?.[0] ?? null;
 }
 
 export function createShareRoutes(input: {
