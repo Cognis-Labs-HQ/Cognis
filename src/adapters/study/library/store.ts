@@ -1,4 +1,4 @@
-import { SerialOperations } from "../../../gateways/study/reuse/serial-operations.js";
+import { SerialOperations } from "../../../api/reuse/serial-operations.js";
 import { readSchemaJson, writeSchemaJson } from "./store/schema-storage.js";
 import {
     replacePackAssets,

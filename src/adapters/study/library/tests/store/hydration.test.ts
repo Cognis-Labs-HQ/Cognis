@@ -154,3 +154,49 @@ test("dictionary cache evicts the oldest expiring rows in bounded batches", asyn
         [evicted, ["old-final"]],
     );
 });
+
+test("dictionary cache writes stay ordered after a rejected write", async () => {
+    const firstTransactionStarted = Promise.withResolvers<void>();
+    const firstTransactionReleased = Promise.withResolvers<void>();
+    const writeFailure = new Error("dictionary cache write failed");
+    const transactionOrder: string[] = [];
+    let transactionCount = 0;
+    const database: DatabaseExecutor = {
+        ensureTable: async () => {},
+        transaction: async (operation) => {
+            if (++transactionCount === 1) {
+                transactionOrder.push("first started");
+                firstTransactionStarted.resolve();
+                await firstTransactionReleased.promise;
+                transactionOrder.push("first rejected");
+                throw writeFailure;
+            }
+            transactionOrder.push("second started");
+            return operation(database);
+        },
+        executeCommand: async () => ({ rows: [] }),
+    };
+    const store = new LibraryStore(database);
+    const timestamp = Date.UTC(2026, 11, 3);
+    const snapshot = {
+        value: [],
+        probedAt: timestamp,
+        publishedAt: timestamp,
+        expiresAt: timestamp + 60_000,
+    };
+    const firstWrite = assert.rejects(
+        store.saveDictionaryCache("first", snapshot),
+        writeFailure,
+    );
+    await firstTransactionStarted.promise;
+    const secondWrite = store.saveDictionaryCache("second", snapshot);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.deepEqual(transactionOrder, ["first started"]);
+    firstTransactionReleased.resolve();
+    await Promise.all([firstWrite, secondWrite]);
+    assert.deepEqual(transactionOrder, [
+        "first started",
+        "first rejected",
+        "second started",
+    ]);
+});

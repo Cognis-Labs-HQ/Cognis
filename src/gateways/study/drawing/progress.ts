@@ -1,6 +1,6 @@
 import { studyAttempt, type StudyAttempt } from "../reuse/attempt.js";
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
-import { SerialOperations } from "../reuse/serial-operations.js";
+import { SerialOperations } from "../../../api/reuse/serial-operations.js";
 
 const MAX_DRAWING_RECEIPTS = 1024;
 
