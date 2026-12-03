@@ -23,7 +23,7 @@ Offline Mode and Broadcast share the top banner stack above the header. Offline 
 
 #### Provider-owned Contracts
 
-Notify owns transport-neutral sender and delivery-receipt types under `contracts/`. Provider-specific runtime declarations and optional action types belong to the contributing adapter. Providers supply configuration schemas, translations, conditional fields, configured-secret metadata and test fields; the gateway forwards them without assuming a transport. Notify contributes the email validation policy to Auth. Email delivery and factory capabilities exist only when an adapter provides them.
+Notify owns transport-neutral sender and delivery-receipt types under `contracts/`. Provider-specific runtime declarations and optional action types belong to the contributing adapter. Providers supply configuration schemas, translations, conditional fields, configured-secret metadata and test fields; the gateway forwards them without assuming a transport. Email delivery and factory capabilities exist only when an adapter provides them.
 
 Configuration fields may provide an optional localized `infoKey`; the shared editor presents that help in an information tooltip beside the label. Blank numeric fields are omitted from configuration patches rather than converted to zero.
 

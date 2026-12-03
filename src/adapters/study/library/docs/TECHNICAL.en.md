@@ -422,7 +422,7 @@ Administrators and owners relocate personal cards directly into authorized share
 
 ### Efficient dictionary resolution
 
-Dictionary results render after reference hydration succeeds. Preview resolution requests only referenced entry IDs or provider record IDs and the atomic characters needed for pronunciations; the complete carousel library loads when opening a composer or navigating a linked card. Entry lists hydrate references in one batch rather than querying each card. Request lists read source existence only after authorization and use saved downstream context for completed request previews. Hidden fields use the same visibility selector in search and review previews. Expired dictionary-cache rows are removed on cache writes using an expiry index. Approved relocations invoke the same registered move flow as direct relocations, inside the decision transaction.
+Dictionary results render after reference hydration succeeds. Preview resolution requests only referenced entry IDs or provider record IDs and the atomic characters needed for pronunciations; the complete carousel library loads when opening a composer or navigating a linked card. Entry lists hydrate references in one batch rather than querying each card. Request lists read source existence only after authorization and use saved downstream context for completed request previews. Hidden fields use the same visibility selector in search and review previews. Cache writes remove expired dictionary results and retain up to 1,024 queries, evicting the earliest expiry first. Approved relocations invoke the same registered move flow as direct relocations, inside the decision transaction.
 
 Search also invokes the registered search flow on cache hits, so extension hooks apply consistently.
 

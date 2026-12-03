@@ -1,5 +1,8 @@
-import { NotificationTestDatabase } from "./reuse/database.js";
-import { createRequest, createResponse } from "./reuse/http.js";
+import { NotificationTestDatabase } from "../../../api/tests/reuse/notification-test-database.js";
+import {
+    createRequest,
+    createResponse,
+} from "../../../api/tests/reuse/email-test-http.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -11,7 +14,10 @@ import {
 import type { NotificationEnvelope } from "../contracts/sender.js";
 import { RouteRegistry } from "../../../api/reuse/route-registry.js";
 import { bootstrap as bootstrapImplementation } from "../bootstrap.js";
-import { issueAccessToken, createAuthContext } from "./reuse/auth.js";
+import {
+    issueAccessToken,
+    createAuthContext,
+} from "../../../api/tests/reuse/email-test-auth.js";
 
 function makeResponse() {
     let status = 0;
@@ -101,7 +107,7 @@ test("bootstrap registers notify gateway with GatewayRegistry", async () => {
     assert.equal(gateways[0].name, "Notification Gateway");
 });
 
-test("bootstrap contributes LDAP email provisioning capability", async () => {
+test("bootstrap works without SMTP and leaves email capabilities absent", async () => {
     const { gatewayRegistry, routeRegistry, capabilities, flow } =
         await makeCtx();
 
@@ -116,13 +122,18 @@ test("bootstrap contributes LDAP email provisioning capability", async () => {
     const provision = capabilities.get<
         (accountId: string, emails: string[]) => Promise<void>
     >("notify:provisionUserEmails");
-    assert.ok(provision);
-    await assert.doesNotReject(
-        provision("ldap-user", [
-            "primary@example.org",
-            "secondary@example.org",
-        ]),
-    );
+    assert.equal(provision, undefined);
+    assert.equal(capabilities.has("notify:sendEmail"), false);
+    assert.equal(capabilities.has("notify:getPrimaryEmail"), false);
+    for (const route of routeRegistry.getHandlers())
+        assert.equal(
+            await route(
+                createRequest({ method: "GET" }),
+                makeResponse(),
+                new URL("http://localhost/api/v1/notify/email-delivery"),
+            ),
+            false,
+        );
 });
 
 test("notify dispatch resolves profile handles to canonical account IDs", async () => {
@@ -216,8 +227,8 @@ test("bootstrap registers routes with RouteRegistry", async () => {
     });
 
     assert.ok(
-        routeRegistry.getHandlers().length >= 3,
-        "Expected at least three handlers registered (notification routes + email routes + adapter routes)",
+        routeRegistry.getHandlers().length >= 2,
+        "Expected notification and adapter routes",
     );
 });
 
@@ -393,39 +404,4 @@ test("notify gateway bootstrap registers broadcasts admin section scriptUrl that
         access(resolvedPath),
         `file referenced by scriptUrl must exist on disk: ${resolvedPath}`,
     );
-});
-
-test("notification email validation contributes its own account verifier to Auth", async () => {
-    const { InMemoryTestExecutor } =
-        await import("../../db/tests/in-memory-test-executor.js");
-    const context = await makeCtx();
-    context.capabilities.contribute("db:executor", new InMemoryTestExecutor());
-    let policy: {
-        validate(account: { accountId: string }): Promise<boolean>;
-        requiredFields: string[];
-        integration: { scriptUrl: string };
-        available(): boolean;
-    };
-    context.capabilities.contribute("auth:userValidationModes", {
-        register(mode: typeof policy) {
-            policy = mode;
-        },
-    });
-    await bootstrap({ ...context, adaptersRoot: "/nonexistent" });
-    const provision = context.capabilities.require<
-        (id: string, emails: string[]) => Promise<void>
-    >("notify:provisionUserEmails");
-    const verify = context.capabilities.require<
-        (id: string, email: string) => Promise<void>
-    >("notify:upsertVerifiedPrimaryEmail");
-    await provision("x:person", ["person@example.com"]);
-    assert.equal(await policy!.validate({ accountId: "x:person" }), false);
-    assert.deepEqual(policy!.requiredFields, ["email"]);
-    assert.equal(
-        policy!.integration.scriptUrl,
-        "/static/gateways/notify/login-required-email-flow.js",
-    );
-    assert.equal(policy!.available(), false);
-    await verify("x:person", "person@example.com");
-    assert.equal(await policy!.validate({ accountId: "x:person" }), true);
 });

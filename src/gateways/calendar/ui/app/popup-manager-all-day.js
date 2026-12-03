@@ -8,6 +8,8 @@
  * Example:
  * bindAllDayComposerControls({ overlay, signal });
  */
+import { resolveAllDayRange } from "../calendar-event-dates.js";
+
 function isMidnightDate(dateValue) {
     return (
         dateValue.getHours() === 0 &&
@@ -60,13 +62,7 @@ export function buildAllDayDateRangeValues(startDateValue, endDateValue) {
  * @returns {boolean}
  */
 export function isAllDayRange(startAt, endAt) {
-    const start = new Date(String(startAt ?? ""));
-    const end = new Date(String(endAt ?? ""));
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-        return false;
-    }
-    if (end.getTime() <= start.getTime()) return false;
-    return isMidnightDate(start) && isMidnightDate(end);
+    return resolveAllDayRange(startAt, endAt) !== null;
 }
 
 /**
