@@ -68,11 +68,6 @@ export interface NotificationConfigStore {
     ): Promise<void>;
 }
 
-export interface NotificationEmailStore {
-    getPrimaryEmail(accountId: string): Promise<string | null>;
-    getAccountIdByEmail(email: string): Promise<string | null>;
-}
-
 export class VolatileNotificationPreferenceStore implements NotificationPreferenceStore {
     private readonly preferences = new Map<string, string[]>();
 
@@ -158,7 +153,6 @@ export class CoreNotificationGateway implements NotificationGateway {
     constructor(
         private readonly preferenceStore: NotificationPreferenceStore,
         private readonly configStore?: NotificationConfigStore,
-        private readonly emailStore?: NotificationEmailStore,
         private readonly log?: BootstrapLog,
     ) {}
 
@@ -834,18 +828,6 @@ export class CoreNotificationGateway implements NotificationGateway {
         const notifications: NotificationDispatchReceipt[] = [];
         const errors: NotificationDispatchError[] = [];
 
-        const recipientEmail =
-            envelope.recipientEmail ??
-            (this.emailStore
-                ? ((await this.emailStore.getPrimaryEmail(
-                      envelope.recipientUsername,
-                  )) ?? undefined)
-                : undefined);
-
-        const resolvedEnvelope: NotificationEnvelope = recipientEmail
-            ? { ...envelope, recipientEmail }
-            : envelope;
-
         for (const id of effectiveSenderIds) {
             if (this.disabledSenders.has(id)) continue;
             const sender = this.senders.get(id);
@@ -856,14 +838,13 @@ export class CoreNotificationGateway implements NotificationGateway {
                         .get(envelope.category)
                         ?.queues.get(id) ?? sender;
                 if (isSenderWithTrackedSend(delivery)) {
-                    const receipt =
-                        await delivery.sendTracked(resolvedEnvelope);
+                    const receipt = await delivery.sendTracked(envelope);
                     notifications.push({
                         senderId: id,
                         notificationId: receipt.notificationId,
                     });
                 } else {
-                    await delivery.send(resolvedEnvelope);
+                    await delivery.send(envelope);
                 }
                 dispatched.push(id);
             } catch (error) {

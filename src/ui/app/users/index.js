@@ -388,10 +388,11 @@ async function runUserMenuAction(action, username) {
 
     if (action === "resend") {
         if (!emailDeliveryAvailable) return;
-        const emails =
-            (await uiCtx.capabilities
-                .get("notify:emailClient")
-                ?.listUserEmails({ accountId: username })) ?? [];
+        const emailClient = uiCtx.capabilities.get("notify:emailClient");
+        if (!emailClient) return;
+        const emails = await emailClient.listUserEmails({
+            accountId: username,
+        });
         const unverifiedEmail =
             emails.find(
                 (emailEntry) => emailEntry.primary && !emailEntry.verified,
@@ -404,15 +405,15 @@ async function runUserMenuAction(action, username) {
         }
         const res = await uiCtx.capabilities
             .get("notify:emailClient")
-            .resendUserEmail({
+            ?.resendUserEmail({
                 accountId: username,
                 email: unverifiedEmail.email,
             });
         showToast(
-            res.ok
+            res?.ok
                 ? i18n.t("ui.app.users.verification_resent")
                 : i18n.t("ui.reuse.save_failed"),
-            { variant: res.ok ? "success" : "error" },
+            { variant: res?.ok ? "success" : "error" },
         );
         return;
     }

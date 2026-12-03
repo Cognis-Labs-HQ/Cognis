@@ -175,7 +175,9 @@ export function mountLiveClock({
 }) {
     if (signal?.aborted) return;
     const displayElement = root.querySelector(`#${displayId}`);
-    const timezoneElement = timezoneId ? root.querySelector(`#${timezoneId}`) : null;
+    const timezoneElement = timezoneId
+        ? root.querySelector(`#${timezoneId}`)
+        : null;
     let clocks = clocksByRoot.get(root);
     const current = clocks?.get(displayId);
     if (

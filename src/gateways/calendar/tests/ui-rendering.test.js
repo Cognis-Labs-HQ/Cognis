@@ -74,10 +74,6 @@ const SHARE_RENDERER_SOURCE = readFileSync(
     resolve(ROOT, "src/gateways/calendar/ui/share-renderer.js"),
     "utf8",
 );
-const SHARE_RENDERER_CSS_SOURCE = readFileSync(
-    resolve(ROOT, "src/gateways/calendar/ui/share-renderer.css"),
-    "utf8",
-);
 const BOOTSTRAP_SOURCE = readFileSync(
     resolve(ROOT, "src/gateways/calendar/bootstrap/index.ts"),
     "utf8",
@@ -227,7 +223,7 @@ test("calendar CSS styles timed event lanes and current week highlights", () => 
     );
     assert.match(
         TIMED_GRID_CSS_SOURCE,
-        /\.calendar-day-view\s*\{[\s\S]*grid-template-rows:\s*auto auto minmax\(0, 1fr\);/s,
+        /\.calendar-week-header-grid\s*\{\s*position:\s*sticky;/s,
     );
     assert.match(
         TIMED_GRID_CSS_SOURCE,
@@ -423,8 +419,8 @@ test("calendar compact controls follow the composer presentation", () => {
 });
 
 test("calendar uses Composer viewport fitting for complete timed views", () => {
-    assert.match(APP_SOURCE, /fillViewport: true/);
-    assert.match(SHARE_RENDERER_SOURCE, /fillViewport: true/);
+    assert.match(APP_SOURCE, /fillViewport: "pane"/);
+    assert.match(SHARE_RENDERER_SOURCE, /fillViewport: "pane"/);
 });
 
 test("calendar toolbar includes pending quick responses with shared-calendar target exemption", () => {
@@ -460,7 +456,7 @@ test("calendar toolbar includes pending quick responses with shared-calendar tar
     );
     assert.match(
         POPUP_MANAGER_RESPONSE_SOURCE,
-        /calendar-response-target-calendar/,
+        /templates\/response-calendar\.html/,
     );
     assert.match(
         POPUP_MANAGER_RESPONSE_SOURCE,
@@ -729,7 +725,7 @@ test("calendar share renderer displays one calendar and enables scoped writes", 
         SHARE_RENDERER_SOURCE,
         /getSelectedView: \(\) => selectedView/,
     );
-    assert.match(SHARE_RENDERER_SOURCE, /fillViewport: true/);
+    assert.match(SHARE_RENDERER_SOURCE, /fillViewport: "pane"/);
     assert.match(SHARE_RENDERER_SOURCE, /\{ signal \}/);
 
     assert.match(SHARE_RENDERER_SOURCE, /data-timeslot-add/);
@@ -747,12 +743,8 @@ test("calendar share renderer displays one calendar and enables scoped writes", 
     assert.match(BOOTSTRAP_SOURCE, /calendar\.css/);
     assert.match(BOOTSTRAP_SOURCE, /share_import_success/);
     assert.match(
-        SHARE_RENDERER_CSS_SOURCE,
-        /\.calendar-share-page \.calendar-timeslot-grid\s*\{[\s\S]*overflow-y:\s*auto/,
-    );
-    assert.match(
-        SHARE_RENDERER_CSS_SOURCE,
-        /\.shared-calendar:has\(\.calendar-view-canvas\)\s*\{[\s\S]*grid-template-rows:\s*auto auto minmax\(0, 1fr\)/,
+        SHARE_RENDERER_SOURCE,
+        /class="calendar-section calendar-pane shared-calendar"/,
     );
 });
 

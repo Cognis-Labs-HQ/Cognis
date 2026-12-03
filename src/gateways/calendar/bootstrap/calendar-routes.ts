@@ -449,7 +449,9 @@ export function createCalendarCoreRoutes({
             return true;
         }
         if (
-            url.pathname.match(/^\/api\/v1\/calendar\/calendars\/[^/]+\/share/)
+            url.pathname.match(
+                /^\/api\/v1\/calendar\/calendars\/[^/]+\/share(?:\/|$)/,
+            )
         ) {
             const shareClaims = ctx.requireAuth(req, res, "user");
             if (!shareClaims) return true;

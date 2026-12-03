@@ -1,3 +1,7 @@
+import {
+    compareEventsForDisplay,
+    resolveAllDayRange,
+} from "./calendar-event-dates.js";
 import { renderCalendarAgenda } from "./calendar-agenda.js";
 import { formatDateTime, formatTime } from "/static/reuse/timestamp.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
@@ -137,8 +141,9 @@ function listEventsInWindow(events, startDate, endDate) {
     const startTime = startDate.getTime();
     const endTime = endDate.getTime();
     return events.filter((event) => {
-        const eventStart = new Date(event.startAt).getTime();
-        const eventEnd = new Date(event.endAt).getTime();
+        const allDayRange = resolveAllDayRange(event.startAt, event.endAt);
+        const eventStart = allDayRange?.start ?? new Date(event.startAt);
+        const eventEnd = allDayRange?.end ?? new Date(event.endAt);
         return eventStart < endTime && eventEnd > startTime;
     });
 }
@@ -342,10 +347,7 @@ function getResponseActionLabelKey(response) {
     return `gateway.calendar.response_action_${EVENT_RESPONSE_OPTIONS.includes(response) ? response : "pending"}`;
 }
 
-function formatEventTimeLabel(event, { allDayLabel = "" } = {}) {
-    if (isAllDayEvent(event)) {
-        return allDayLabel;
-    }
+function formatEventTimeLabel(event) {
     const startLabel = formatTime(event.startAt, "");
     const endLabel = formatTime(event.endAt, "");
     if (!startLabel) return "";
@@ -408,30 +410,37 @@ function renderEventButton(
     {
         compact = false,
         showTime = false,
+        showAllDayLabel = true,
         i18n = null,
         currentAccountId = null,
     } = {},
 ) {
     const allDayLabel = i18n?.t("gateway.calendar.all_day") ?? "";
-    const timeLabel = isAllDayEvent(event)
-        ? allDayLabel
+    const allDay = isAllDayEvent(event);
+    const timeLabel = allDay
+        ? showAllDayLabel
+            ? allDayLabel
+            : ""
         : showTime
-          ? formatEventTimeLabel(event, {
-                allDayLabel,
-            })
+          ? formatEventTimeLabel(event)
           : "";
-    const searchTimeLabel = timeLabel || formatDateTime(event.startAt);
+    const searchTimeLabel = allDay
+        ? allDayLabel
+        : timeLabel || formatDateTime(event.startAt);
     const meetingIcon = event.meetingUrl
         ? `<span class="calendar-slot-event-video-icon" title="${escapeHtml(i18n?.t("gateway.calendar.event_meeting_link") ?? "Meeting")}" aria-hidden="true">🎥</span>`
         : "";
     const eventAriaLabel = event.meetingUrl
         ? `${event.title} — ${i18n?.t("gateway.calendar.event_meeting_link") ?? "Meeting"}`
         : event.title;
+    const accessibleLabel = allDay
+        ? [eventAriaLabel, allDayLabel].filter(Boolean).join(" — ")
+        : eventAriaLabel;
     const isPending =
         currentAccountId &&
         event.createdBy !== currentAccountId &&
         String(event.responses?.[currentAccountId] ?? "pending") === "pending";
-    return `<button type="button" class="calendar-slot-event ${calendarEventStatusClasses(event.status)}${isPending ? " calendar-slot-event--pending" : ""}${compact ? " calendar-slot-event--compact" : ""}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="Calendar Events" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([searchTimeLabel, event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, searchTimeLabel, event.calendarName, event.location, event.description].filter(Boolean).join(" "))}" style="--calendar-event-stripe:${escapeHtml(event.calendarColor ?? "#1f8ceb")}" title="${escapeHtml(event.title)}" aria-label="${escapeHtml(eventAriaLabel)}">
+    return `<button type="button" class="calendar-slot-event ${calendarEventStatusClasses(event.status)}${isPending ? " calendar-slot-event--pending" : ""}${compact ? " calendar-slot-event--compact" : ""}${allDay ? " calendar-slot-event--all-day" : ""}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="Calendar Events" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([searchTimeLabel, event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, searchTimeLabel, event.calendarName, event.location, event.description].filter(Boolean).join(" "))}" style="--calendar-event-stripe:${escapeHtml(event.calendarColor ?? "#1f8ceb")}" aria-label="${escapeHtml(accessibleLabel)}">
       ${timeLabel ? `<span class="calendar-slot-event-time">${escapeHtml(timeLabel)}</span>` : ""}
       <strong class="calendar-slot-event-title">${meetingIcon}${escapeHtml(event.title)}</strong>
     </button>`;
@@ -493,29 +502,30 @@ function renderSlotEvents(
         previewLimit = TIMESLOT_EVENT_PREVIEW_LIMIT,
         compact = false,
         showTime = false,
+        showAllDayLabel = true,
         i18n = null,
         currentAccountId = null,
     } = {},
 ) {
     if (!slotEvents.length) return "";
-    const visibleEvents = slotEvents.slice(0, previewLimit);
-    const overflowCount = Math.max(0, slotEvents.length - visibleEvents.length);
-    return `<div class="calendar-slot-event-stack${compact ? " calendar-slot-event-stack--compact" : ""}">
-      ${visibleEvents
-          .map(
-              (event) =>
-                  `<div class="calendar-slot-event-card" style="--calendar-event-stripe:${escapeHtml(event.calendarColor ?? "#1f8ceb")}">` +
-                  renderEventButton(event, {
-                      compact,
-                      showTime,
-                      i18n,
-                      currentAccountId,
-                  }) +
-                  `</div>`,
-          )
-          .join("")}
-      ${overflowCount > 0 ? `<span class="calendar-slot-event-overflow-badge">+${overflowCount}</span>` : ""}
-    </div>`;
+    const render = (event) =>
+        renderEventButton(event, {
+            compact,
+            showTime,
+            showAllDayLabel,
+            i18n,
+            currentAccountId,
+        });
+    const orderedEvents = [...slotEvents].sort(compareEventsForDisplay);
+    const visibleEvents = orderedEvents.slice(0, previewLimit);
+    const hiddenEvents = orderedEvents.slice(previewLimit);
+    const overflow = hiddenEvents.length
+        ? `<details class="calendar-slot-event-overflow" data-calendar-event-overflow>
+            <summary class="calendar-slot-event-overflow-badge" aria-label="${escapeHtml(`+${hiddenEvents.length} ${i18n.t("gateway.calendar.events_count_suffix")}`)}">+${hiddenEvents.length}</summary>
+            <div class="calendar-slot-event-stack">${hiddenEvents.map(render).join("")}</div>
+          </details>`
+        : "";
+    return `<div class="calendar-slot-event-stack${compact ? " calendar-slot-event-stack--compact" : ""}">${visibleEvents.map(render).join("")}${overflow}</div>`;
 }
 
 function getISOWeekNumber(date) {
@@ -535,22 +545,7 @@ function shouldStopRenderingWeeks(weekEnd, monthStart) {
 }
 
 function isAllDayEvent(event) {
-    const start = new Date(event.startAt);
-    const end = new Date(event.endAt);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
-        return false;
-    if (end.getTime() <= start.getTime()) return false;
-    const startsAtMidnight =
-        start.getHours() === 0 &&
-        start.getMinutes() === 0 &&
-        start.getSeconds() === 0 &&
-        start.getMilliseconds() === 0;
-    const endsAtMidnight =
-        end.getHours() === 0 &&
-        end.getMinutes() === 0 &&
-        end.getSeconds() === 0 &&
-        end.getMilliseconds() === 0;
-    return startsAtMidnight && endsAtMidnight;
+    return resolveAllDayRange(event.startAt, event.endAt) !== null;
 }
 
 function renderDayView(events, day, i18n, currentAccountId = null) {
@@ -561,15 +556,12 @@ function renderDayView(events, day, i18n, currentAccountId = null) {
     });
     const dayStart = startOfDay(day);
     const dayEnd = addDays(dayStart, 1);
-    const allDayEvents = listEventsInWindow(events, dayStart, dayEnd).filter(
-        (event) => isAllDayEvent(event),
-    );
-    const timedEvents = listEventsInWindow(events, dayStart, dayEnd).filter(
-        (event) => !isAllDayEvent(event),
-    );
+    const dayEvents = listEventsInWindow(events, dayStart, dayEnd);
+    const allDayEvents = dayEvents.filter(isAllDayEvent);
+    const timedEvents = dayEvents.filter((event) => !isAllDayEvent(event));
     const allDayRow = `<div class="calendar-day-all-day-row">
   <div class="calendar-timeslot-label calendar-day-all-day-label">${escapeHtml(i18n.t("gateway.calendar.all_day"))}</div>
-  <div class="calendar-timeslot-events calendar-timeslot-events--click-add calendar-day-all-day-slot" data-timeslot-events data-slot-start="${dayStart.toISOString()}" data-slot-end="${dayEnd.toISOString()}">${allDayEvents.length ? renderSlotEvents(allDayEvents, { previewLimit: MONTH_EVENT_PREVIEW_LIMIT, compact: true, i18n, currentAccountId }) : ""}</div>
+  <div class="calendar-timeslot-events calendar-timeslot-events--click-add calendar-day-all-day-slot" data-timeslot-events data-slot-start="${dayStart.toISOString()}" data-slot-end="${dayEnd.toISOString()}">${allDayEvents.length ? renderSlotEvents(allDayEvents, { previewLimit: MONTH_EVENT_PREVIEW_LIMIT, compact: true, showAllDayLabel: false, i18n, currentAccountId }) : ""}</div>
 </div>`;
     const timedRows = renderTimeAxisRows(dayStart, {
         slotClassName:
@@ -582,7 +574,7 @@ function renderDayView(events, day, i18n, currentAccountId = null) {
     return `<div class="calendar-day-view">
   <h4 class="calendar-day-heading">${escapeHtml(dayLabel)}</h4>
   ${allDayRow}
-  <div class="calendar-timeslot-grid calendar-day-timed-grid">
+  <div class="calendar-day-timed-grid">
     <div class="calendar-day-timed-axis">${timedRows
         .map((row) => row.labelMarkup)
         .join("")}</div>
@@ -625,7 +617,7 @@ function renderWeekView(events, weekStart, i18n, currentAccountId = null) {
                 dayEnd,
             ).filter((event) => isAllDayEvent(event));
             const isCurrentDay = dayStart.getTime() === todayStart;
-            return `<div class="calendar-week-all-day-cell calendar-timeslot-events calendar-timeslot-events--click-add${isCurrentDay ? " calendar-week-slot--current-day" : ""}" data-timeslot-events data-slot-start="${dayStart.toISOString()}" data-slot-end="${dayEnd.toISOString()}">${dayEvents.length ? renderSlotEvents(dayEvents, { compact: true, i18n, currentAccountId }) : ""}</div>`;
+            return `<div class="calendar-week-all-day-cell calendar-timeslot-events calendar-timeslot-events--click-add${isCurrentDay ? " calendar-week-slot--current-day" : ""}" data-timeslot-events data-slot-start="${dayStart.toISOString()}" data-slot-end="${dayEnd.toISOString()}">${dayEvents.length ? renderSlotEvents(dayEvents, { compact: true, showAllDayLabel: false, i18n, currentAccountId }) : ""}</div>`;
         })
         .join("");
     const timedEvents = events.filter((event) => !isAllDayEvent(event));
@@ -634,8 +626,8 @@ function renderWeekView(events, weekStart, i18n, currentAccountId = null) {
         labelClassName: "calendar-week-timeslot-label",
         currentLabelClassName: "calendar-week-timeslot-label--current",
     });
-    return `<div class="calendar-week-view" data-calendar-week-view>
-  <div class="calendar-week-header-grid" data-calendar-week-header>
+    return `<div class="calendar-week-view">
+  <div class="calendar-week-header-grid">
     <div class="calendar-week-axis-label calendar-week-axis-label--corner" aria-hidden="true"></div>
     ${dayHeaders}
   </div>
@@ -643,49 +635,47 @@ function renderWeekView(events, weekStart, i18n, currentAccountId = null) {
     <div class="calendar-week-axis-label">${escapeHtml(i18n.t("gateway.calendar.all_day"))}</div>
     ${allDayCells}
   </div>
-  <div class="calendar-week-scroll-grid" data-calendar-week-scroll-grid>
-    <div class="calendar-week-timed-grid">
-      <div class="calendar-week-time-axis">${axisRows
-          .map((row) => row.labelMarkup)
-          .join("")}</div>
-      <div class="calendar-week-day-columns">${days
-          .map((day) => {
-              const dayStart = startOfDay(day);
-              const dayEnd = addDays(dayStart, 1);
-              const isCurrentDay = dayStart.getTime() === todayStart;
-              const timedRows = renderTimeAxisRows(dayStart, {
-                  slotClassName: "calendar-week-slot calendar-timeslot-events",
-                  labelClassName: "calendar-week-timeslot-label",
-                  currentSlotClassName: "calendar-week-slot--current-time",
-                  includeDayData: true,
-              });
-              const timedSlotMarkup = timedRows
-                  .map((row) => {
-                      const hasEvents =
-                          listEventsInWindow(timedEvents, row.start, row.end)
-                              .length > 0;
-                      return row.slotMarkup.replace(
-                          "calendar-week-slot calendar-timeslot-events",
-                          `calendar-week-slot calendar-timeslot-events${!hasEvents ? " calendar-timeslot-events--click-add" : ""}${isCurrentDay ? " calendar-week-slot--current-day" : ""}`,
-                      );
-                  })
-                  .join("");
-              const dayTimedEvents = listEventsInWindow(
-                  timedEvents,
-                  dayStart,
-                  dayEnd,
-              );
-              return `<div class="calendar-week-day-lane${isCurrentDay ? " calendar-week-day-lane--current" : ""}">
-            <div class="calendar-week-day-slots">${timedSlotMarkup}</div>
-            ${renderTimedEventLayer(dayTimedEvents, dayStart, dayEnd, {
-                i18n,
-                renderEventButton,
-                currentAccountId,
-            })}
-          </div>`;
-          })
-          .join("")}</div>
-    </div>
+  <div class="calendar-week-timed-grid">
+    <div class="calendar-week-time-axis">${axisRows
+        .map((row) => row.labelMarkup)
+        .join("")}</div>
+    <div class="calendar-week-day-columns">${days
+        .map((day) => {
+            const dayStart = startOfDay(day);
+            const dayEnd = addDays(dayStart, 1);
+            const isCurrentDay = dayStart.getTime() === todayStart;
+            const timedRows = renderTimeAxisRows(dayStart, {
+                slotClassName: "calendar-week-slot calendar-timeslot-events",
+                labelClassName: "calendar-week-timeslot-label",
+                currentSlotClassName: "calendar-week-slot--current-time",
+                includeDayData: true,
+            });
+            const dayTimedEvents = listEventsInWindow(
+                timedEvents,
+                dayStart,
+                dayEnd,
+            );
+            const timedSlotMarkup = timedRows
+                .map((row) => {
+                    const hasEvents =
+                        listEventsInWindow(dayTimedEvents, row.start, row.end)
+                            .length > 0;
+                    return row.slotMarkup.replace(
+                        "calendar-week-slot calendar-timeslot-events",
+                        `calendar-week-slot calendar-timeslot-events${!hasEvents ? " calendar-timeslot-events--click-add" : ""}${isCurrentDay ? " calendar-week-slot--current-day" : ""}`,
+                    );
+                })
+                .join("");
+            return `<div class="calendar-week-day-lane${isCurrentDay ? " calendar-week-day-lane--current" : ""}">
+          <div class="calendar-week-day-slots">${timedSlotMarkup}</div>
+          ${renderTimedEventLayer(dayTimedEvents, dayStart, dayEnd, {
+              i18n,
+              renderEventButton,
+              currentAccountId,
+          })}
+        </div>`;
+        })
+        .join("")}</div>
   </div>
 </div>`;
 }
@@ -712,17 +702,13 @@ function renderMonthGrid(events, currentDate, i18n, currentAccountId = null) {
           const dayStart = startOfDay(day);
           const dayEnd = addDays(dayStart, 1);
           const dayEvents = listEventsInWindow(events, dayStart, dayEnd);
-          const previewMarkup = dayEvents
-              .slice(0, MONTH_EVENT_PREVIEW_LIMIT)
-              .map((event) =>
-                  renderEventButton(event, {
-                      compact: true,
-                      showTime: !isAllDayEvent(event),
-                      i18n,
-                      currentAccountId,
-                  }),
-              )
-              .join("");
+          const previewMarkup = renderSlotEvents(dayEvents, {
+              previewLimit: MONTH_EVENT_PREVIEW_LIMIT,
+              compact: true,
+              showTime: true,
+              i18n,
+              currentAccountId,
+          });
           const placeholderCount = Math.max(
               0,
               MONTH_EVENT_PREVIEW_LIMIT -
@@ -733,13 +719,12 @@ function renderMonthGrid(events, currentDate, i18n, currentAccountId = null) {
               () =>
                   '<span class="calendar-month-event-placeholder" aria-hidden="true"></span>',
           ).join("");
-          const overflowCount = dayEvents.length - MONTH_EVENT_PREVIEW_LIMIT;
           return `<td><article class="calendar-month-day${day.getMonth() === monthStart.getMonth() ? "" : " calendar-month-day--outside"}">
           <header>
             <button type="button" class="calendar-day-jump" data-day-dot-date="${dayStart.toISOString()}">${day.getDate()}</button>
             <button type="button" class="calendar-all-day-create" data-month-create-date="${dayStart.toISOString()}">+</button>
           </header>
-          <div class="calendar-month-event-preview">${previewMarkup}${placeholders}${overflowCount > 0 ? `<div class="calendar-month-event-overflow">…</div>` : ""}</div>
+          <div class="calendar-month-event-preview">${previewMarkup}${placeholders}</div>
         </article></td>`;
       }).join("")}
     </tr>`);
@@ -780,6 +765,10 @@ function renderYearMonthMiniGrid(monthDate, events, i18n) {
           const dayStart = startOfDay(day);
           const dayEnd = addDays(dayStart, 1);
           const dayEvents = listEventsInWindow(events, dayStart, dayEnd);
+          const hasAllDayEvents = dayEvents.some(isAllDayEvent);
+          const dayDescription = hasAllDayEvents
+              ? `${dayLabel} — ${i18n.t("gateway.calendar.all_day")}`
+              : dayLabel;
           const dayPalette = collectDayPaletteColors(dayEvents);
           const styleProperties = [
               `--calendar-density:${Math.min(dayEvents.length, 4)}`,
@@ -796,7 +785,7 @@ function renderYearMonthMiniGrid(monthDate, events, i18n) {
                   `--calendar-day-background:${escapeHtml(dayBackground)}`,
               );
           }
-          return `<button type="button" class="calendar-year-day-dot${isOutsideMonth ? " calendar-year-day-dot--outside" : ""}${dayEvents.length > 0 ? " calendar-year-day-dot--active" : ""}" data-day-dot-date="${dayStart.toISOString()}" style="${styleProperties.join(";")}" aria-label="${escapeHtml(dayLabel)}">${day.getDate()}</button>`;
+          return `<button type="button" class="calendar-year-day-dot${isOutsideMonth ? " calendar-year-day-dot--outside" : ""}${dayEvents.length > 0 ? " calendar-year-day-dot--active" : ""}${hasAllDayEvents ? " calendar-year-day-dot--all-day" : ""}" data-day-dot-date="${dayStart.toISOString()}" style="${styleProperties.join(";")}" aria-label="${escapeHtml(dayDescription)}">${day.getDate()}</button>`;
       }).join("")}
     </div>`);
         if (shouldStopRenderingWeeks(weekEnd, monthStart)) break;
