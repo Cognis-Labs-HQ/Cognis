@@ -72,7 +72,7 @@ const LIGHT_PALETTE: ThemePalette = {
 let copyPromise: Promise<Map<string, string>> | undefined;
 async function emailCopy(key: string): Promise<string> {
     copyPromise ??= readFile(
-        new URL("./languages/en/strings.xml", import.meta.url),
+        new URL("./ui/languages/en/strings.xml", import.meta.url),
         "utf8",
     )
         .then(

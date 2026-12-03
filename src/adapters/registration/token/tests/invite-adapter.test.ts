@@ -471,3 +471,54 @@ test("founding users are limited to ten active pending invitations", async () =>
     );
     assert.equal(inserted, false);
 });
+
+test("manual invitations can be redeemed without an email provider", async () => {
+    const tables: string[] = [];
+    const adapter = createAdapter({
+        dbExecutor: createExecutor({
+            async ensureTable(schema) {
+                tables.push(schema.name);
+            },
+            async executeCommand(command) {
+                if (
+                    command.option === "SELECT" &&
+                    command.table === "registration_tokens"
+                )
+                    return {
+                        rows: [
+                            {
+                                id: "token-1",
+                                inviter_account_id: "inviter",
+                                invitee_email: "",
+                                expires_at: new Date(
+                                    Date.now() + 60_000,
+                                ).toISOString(),
+                                display_name: "Inviter",
+                            },
+                        ],
+                        rowCount: 1,
+                    };
+                return { rows: [], rowCount: 1 };
+            },
+        }),
+        accountStore: {
+            async register(username) {
+                return { username, role: "user", enabled: true };
+            },
+            async exists() {
+                return true;
+            },
+            delete: unexpectedOperation,
+        },
+        canSendInviteEmail: () => false,
+        sendInviteEmail: unexpectedOperation,
+        isEmailRegistered: async () => false,
+    });
+    const result = await adapter.invite!.redeemInvite({
+        token: "token-1.secret-value",
+        username: "learner",
+        password: "password",
+    });
+    assert.equal(result.createdAccountId, "learner");
+    assert.deepEqual(tables, ["registration_tokens"]);
+});
