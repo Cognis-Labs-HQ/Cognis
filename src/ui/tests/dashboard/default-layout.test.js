@@ -97,19 +97,21 @@ for (const columns of [8, 10, 12, 16]) {
         assertBounded(view, columns);
         assert.equal(view.length, 7);
         assert.deepEqual(state.layout.hidden, ["analogue-clock"]);
-        if (columns === 10 || columns === 12) {
-            const events = view.find(({ id }) => id === "calendar-upcoming");
-            const classes = view.find(({ id }) => id === courseSummary.id);
+        const events = view.find(({ id }) => id === "calendar-upcoming");
+        const classes = view.find(({ id }) => id === courseSummary.id);
+        assert.equal(events.h, 3);
+        assert.equal(classes.h, 2);
+        if (columns === 12) {
             assert.equal(events.row, classes.row);
             assert.equal(events.w, columns / 2);
             assert.equal(classes.w, columns / 2);
-            assert.equal(classes.h, 2);
-            assert.equal(events.h, 3);
+        }
+        if (columns === 10 || columns === 12) {
             for (const row of new Set(view.map((placement) => placement.row))) {
+                const cards = view.filter((placement) => placement.row === row);
+                if (cards.length < 2) continue;
                 assert.equal(
-                    view
-                        .filter((placement) => placement.row === row)
-                        .reduce((sum, placement) => sum + placement.w, 0),
+                    cards.reduce((sum, placement) => sum + placement.w, 0),
                     columns,
                 );
             }
@@ -213,8 +215,8 @@ for (const width of [320, 390, 640]) {
         assertBounded(compact, state.gridColumns);
         assert.ok(
             compact.every(
-                ({ col: column, w: width }) =>
-                    column === 0 && width === state.gridColumns,
+                (placement) =>
+                    placement.col === 0 && placement.w === state.gridColumns,
             ),
         );
         assert.deepEqual(

@@ -16,7 +16,11 @@ export async function loadPopupManager({ globals = {}, imports = {} } = {}) {
         "/static/reuse/capabilities.js": ["bindCapability"],
         "/static/reuse/ui-ctx.js": ["uiCtx"],
         "/static/reuse/info-tooltip.js": ["renderInfoTooltip"],
-        "/static/reuse/timestamp.js": ["formatDate", "formatDateTime"],
+        "/static/reuse/timestamp.js": [
+            "formatDate",
+            "formatDateTime",
+            "getBrowserDetectedTimezone",
+        ],
     };
 
     function load(url) {

@@ -159,11 +159,10 @@ export function canAccessUserData(
     return claims.sub === targetUsername || hasMinRole(claims.role, "admin");
 }
 
-export function readCredentialClaims(
+function assessCredential(
     req: IncomingMessage,
-    purpose: "session" | "share" = "session",
-): AuthClaims | null {
-    if (purpose !== "session" && purpose !== "share") return null;
+    purpose: "session" | "share",
+): AuthClaims | "tfa_setup_required" | null {
     const token = extractBearerToken(req) ?? extractCookieToken(req);
     if (!token) return null;
     const access = verifyAccessToken(token, { purpose });
@@ -174,7 +173,7 @@ export function readCredentialClaims(
         !isTfaSetupPendingPathAllowed(requestPath, access.sub) &&
         !isRegisteredLimitedPathAllowed(requestPath, access.sub)
     ) {
-        return null;
+        return "tfa_setup_required";
     }
     return {
         purpose,
@@ -186,6 +185,15 @@ export function readCredentialClaims(
     };
 }
 
+export function readCredentialClaims(
+    req: IncomingMessage,
+    purpose: "session" | "share" = "session",
+): AuthClaims | null {
+    if (purpose !== "session" && purpose !== "share") return null;
+    const claims = assessCredential(req, purpose);
+    return claims === "tfa_setup_required" ? null : claims;
+}
+
 export function getAuthClaims(req: IncomingMessage): AuthClaims | null {
     return readCredentialClaims(req, "session");
 }
@@ -195,23 +203,21 @@ export function requireAuth(
     res: ServerResponse,
     minRole: AccessRole = "user",
 ) {
-    const claims = getAuthClaims(req);
+    const claims = assessCredential(req, "session");
+    if (claims === "tfa_setup_required") {
+        res.writeHead(403, { "content-type": "application/json" });
+        res.end(
+            JSON.stringify({
+                error: {
+                    code: "tfa_setup_required",
+                    message:
+                        "Two-factor setup must be completed before accessing this resource",
+                },
+            }),
+        );
+        return null;
+    }
     if (!claims) {
-        const token = extractBearerToken(req) ?? extractCookieToken(req) ?? "";
-        const access = token ? verifyAccessToken(token) : null;
-        if (access?.setupPending) {
-            res.writeHead(403, { "content-type": "application/json" });
-            res.end(
-                JSON.stringify({
-                    error: {
-                        code: "tfa_setup_required",
-                        message:
-                            "Two-factor setup must be completed before accessing this resource",
-                    },
-                }),
-            );
-            return null;
-        }
         res.writeHead(401, { "content-type": "application/json" });
         res.end(
             JSON.stringify({
