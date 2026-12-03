@@ -3,15 +3,27 @@
  * Exports mountViewportLayout to bind sizing to a surface lifetime.
  * @example const dispose = mountViewportLayout(root, { signal });
  * @param {HTMLElement} root Page root.
- * @param {{signal?: AbortSignal}} options Page lifetime.
+ * @param {{fitPane?: boolean, signal?: AbortSignal}} options Page lifetime and optional pane fitting.
  * @returns {() => void} Idempotent cleanup.
  */
-export function mountViewportLayout(root, { signal } = {}) {
+export function mountViewportLayout(root, { fitPane = false, signal } = {}) {
     const workspace = root.querySelector(".workspace");
     if (!workspace || signal?.aborted) return () => {};
     const document = workspace.ownerDocument;
     const window = document.defaultView;
     workspace.classList.add("app-page--viewport");
+    if (fitPane) {
+        const shell = workspace.closest(".app-shell");
+        shell?.classList.add("app-shell--viewport-pane");
+        const dispose = () => {
+            signal?.removeEventListener("abort", dispose);
+            shell?.classList.remove("app-shell--viewport-pane");
+            workspace.classList.remove("app-page--viewport");
+        };
+        signal?.addEventListener("abort", dispose, { once: true });
+        return dispose;
+    }
+
     let frame;
     let disposed = false;
     const update = () => {

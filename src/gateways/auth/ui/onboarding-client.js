@@ -1,3 +1,15 @@
+import { formatCountdownClock } from "./countdown.js";
+import {
+    getPendingAccountCreation,
+    loadRegistrationConfig,
+} from "./login-client.js";
+import {
+    DEFAULT_PASSWORD_POLICY,
+    countPatternMatches,
+    normalizePasswordPolicy,
+} from "./password-policy.js";
+import { bindConfirmPasswordRevalidation } from "./reuse/bind-confirm-password-revalidation.js";
+
 function responseError(response, payload) {
     const code = String(payload?.error?.code ?? "onboarding_unavailable");
     const error = new Error(code);
@@ -74,4 +86,28 @@ export function createOnboardingClient(
             return completion;
         },
     };
+}
+
+async function loadPasswordPolicy() {
+    const response = await fetch("/api/v1/auth/password-policy").catch(
+        () => null,
+    );
+    const payload = response?.ok
+        ? await response.json().catch(() => null)
+        : null;
+    return normalizePasswordPolicy(payload?.data, DEFAULT_PASSWORD_POLICY);
+}
+
+export function mountProvider(ctx) {
+    ctx.capabilities.contribute("auth:registrationClient", {
+        createOnboardingClient,
+        registerPublicAccount,
+        loadRegistrationConfig,
+        getPendingAccountCreation,
+        loadPasswordPolicy,
+        bindConfirmPasswordRevalidation,
+        countPatternMatches,
+        formatCountdownClock,
+        stringsBaseUrl: "/static/gateways/auth/languages",
+    });
 }

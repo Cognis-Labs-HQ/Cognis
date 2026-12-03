@@ -24,6 +24,7 @@ export async function checkWorkspace(
         fixtureDirectory,
         staticRoots,
         screenshotPrefix,
+        paneSelector,
         setup,
         verifyViewport,
         afterMatrix,
@@ -79,24 +80,39 @@ export async function checkWorkspace(
                     true,
                     "Composer retains one sidebar control inside the content header",
                 );
-                const body = await browser.evaluate(`(() => {
-                    const body=document.querySelector('[data-composer-viewport-body]');
-                    return {height:body.getBoundingClientRect().height,minimum:20*parseFloat(getComputedStyle(document.documentElement).fontSize)};
-                })()`);
-                assert.ok(
-                    body.height >= body.minimum - 1,
-                    JSON.stringify(body),
-                );
-                if (body.height > body.minimum + 1)
-                    assert.ok(
-                        state.main.bottom <= height + 1,
-                        JSON.stringify(state),
+                if (paneSelector) {
+                    const pane = await browser.callFunction(
+                        `function(selector) {
+                            return {
+                                height: document.querySelector(selector).clientHeight,
+                                pageOverflow: document.scrollingElement.scrollHeight - innerHeight,
+                            };
+                        }`,
+                        [paneSelector],
                     );
-                else
+                    assert.ok(pane.height > 0, JSON.stringify(pane));
+                    assert.ok(pane.pageOverflow <= 1, JSON.stringify(pane));
+                    assert.ok(state.card.bottom <= state.footer.top + 1);
+                } else {
+                    const body = await browser.evaluate(`(() => {
+                        const body=document.querySelector('[data-composer-viewport-body]');
+                        return {height:body.getBoundingClientRect().height,minimum:20*parseFloat(getComputedStyle(document.documentElement).fontSize)};
+                    })()`);
                     assert.ok(
-                        state.main.height >= body.minimum,
-                        "Short screens retain the minimum reading area",
+                        body.height >= body.minimum - 1,
+                        JSON.stringify(body),
                     );
+                    if (body.height > body.minimum + 1)
+                        assert.ok(
+                            state.main.bottom <= height + 1,
+                            JSON.stringify(state),
+                        );
+                    else
+                        assert.ok(
+                            state.main.height >= body.minimum,
+                            "Short screens retain the minimum reading area",
+                        );
+                }
                 assert.ok(
                     state.card.bottom <= state.main.bottom + 1,
                     JSON.stringify(state),
@@ -106,7 +122,14 @@ export async function checkWorkspace(
                 );
                 assert.deepEqual(
                     insets,
-                    Array(4).fill(width <= 640 ? "14px" : "28px"),
+                    paneSelector && height <= 480
+                        ? [
+                              `${height * 0.02}px`,
+                              width <= 640 ? "14px" : "28px",
+                              `${height * 0.02}px`,
+                              width <= 640 ? "14px" : "28px",
+                          ]
+                        : Array(4).fill(width <= 640 ? "14px" : "28px"),
                 );
                 await verifyViewport(browser, width, height);
                 await captureScreenshot(
@@ -117,31 +140,33 @@ export async function checkWorkspace(
         }
     }
     await afterMatrix(browser);
-    await browser.resize(1819, 463);
-    const minimumHeight = await browser.evaluate(
-        "document.querySelector('.main-window').getBoundingClientRect().height",
-    );
-    await browser.evaluate(
-        "scrollTo(0,document.scrollingElement.scrollHeight);dispatchEvent(new Event('resize'))",
-    );
-    await browser.evaluate(
-        "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
-    );
-    assert.ok(
-        Math.abs(
-            (await browser.evaluate(
-                "document.querySelector('.main-window').getBoundingClientRect().height",
-            )) - minimumHeight,
-        ) <= 1,
-        "Scrolling a short page does not expand its fitted workspace",
-    );
-    assert.ok(
+    if (!paneSelector) {
+        await browser.resize(1819, 463);
+        const minimumHeight = await browser.evaluate(
+            "document.querySelector('.main-window').getBoundingClientRect().height",
+        );
         await browser.evaluate(
-            "document.querySelector('[data-composer-element]').getBoundingClientRect().bottom <= document.querySelector('.global-footer').getBoundingClientRect().top + 1",
-        ),
-        "The full workspace remains reachable above the footer at its minimum height",
-    );
-    await browser.evaluate("scrollTo(0,0)");
+            "scrollTo(0,document.scrollingElement.scrollHeight);dispatchEvent(new Event('resize'))",
+        );
+        await browser.evaluate(
+            "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
+        );
+        assert.ok(
+            Math.abs(
+                (await browser.evaluate(
+                    "document.querySelector('.main-window').getBoundingClientRect().height",
+                )) - minimumHeight,
+            ) <= 1,
+            "Scrolling a short page does not expand its fitted workspace",
+        );
+        assert.ok(
+            await browser.evaluate(
+                "document.querySelector('[data-composer-element]').getBoundingClientRect().bottom <= document.querySelector('.global-footer').getBoundingClientRect().top + 1",
+            ),
+            "The full workspace remains reachable above the footer at its minimum height",
+        );
+        await browser.evaluate("scrollTo(0,0)");
+    }
     await browser.resize(320, 568);
     await browser.evaluate('document.documentElement.style.fontSize="24px"');
     await browser.evaluate(
@@ -153,13 +178,32 @@ export async function checkWorkspace(
         ),
         "Enlarged text fits the content column",
     );
-    assert.ok(
-        await browser.evaluate(
-            "document.querySelector('[data-composer-viewport-body]').getBoundingClientRect().height >= 479",
-        ),
-        "Enlarged text retains the reading-area minimum",
-    );
+    if (paneSelector) {
+        assert.ok(
+            await browser.callFunction(
+                `function(selector) {
+                    return document.querySelector(selector).clientHeight > 0 &&
+                        document.scrollingElement.scrollHeight <= innerHeight + 1;
+                }`,
+                [paneSelector],
+            ),
+            "The pane fits the viewport with enlarged text",
+        );
+    } else {
+        assert.ok(
+            await browser.evaluate(
+                "document.querySelector('[data-composer-viewport-body]').getBoundingClientRect().height >= 479",
+            ),
+            "Enlarged text retains the reading-area minimum",
+        );
+    }
     await browser.evaluate("window.fixture.composer.destroy()");
+    assert.equal(
+        await browser.evaluate(
+            'Boolean(document.querySelector(".app-shell--viewport-pane, .app-page--viewport"))',
+        ),
+        false,
+    );
     assert.equal(
         await browser.evaluate(
             'document.querySelector(".workspace").style.getPropertyValue("--page-viewport-height")',
