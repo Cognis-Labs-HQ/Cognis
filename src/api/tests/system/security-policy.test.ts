@@ -67,6 +67,29 @@ for (const failure of ["missing", "throwing"]) {
     });
 }
 
+test("general system security settings save without TFA capabilities", async () => {
+    const { store, dispatch } = createPolicyFixture(new CapabilityStore());
+    await store.set(
+        "__system__",
+        SECURITY_SETTINGS_KEY,
+        JSON.stringify({ enforceTfaForAllUsers: true }),
+    );
+
+    const generalSettings = {
+        trustedDomains: ["trusted.example"],
+        requireTeacherManualApproval: false,
+        loginSessionTimeoutMinutes: 45,
+    };
+    assert.equal((await dispatch("PUT", generalSettings)).status, 200);
+    const saved = JSON.parse(
+        (await store.get("__system__", SECURITY_SETTINGS_KEY))!,
+    );
+    assert.deepEqual(saved.trustedDomains, generalSettings.trustedDomains);
+    assert.equal(saved.requireTeacherManualApproval, false);
+    assert.equal(saved.loginSessionTimeoutMinutes, 45);
+    assert.equal(saved.enforceTfaForAllUsers, true);
+});
+
 for (const initial of [true, false]) {
     test(`unrelated system write preserves direct owner policy after ${initial ? "disable" : "enable"}`, async () => {
         const capabilities = new CapabilityStore();

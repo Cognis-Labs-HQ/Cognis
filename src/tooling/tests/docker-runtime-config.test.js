@@ -77,3 +77,19 @@ test("the production image installs dependencies without registry audit requests
         /npm prune --ignore-scripts --omit=dev --no-audit --no-fund/,
     );
 });
+
+test("production pruning retains the parser used by installed module validation", async () => {
+    const [manifest, lockfile] = (
+        await Promise.all([
+            readRepositoryFile("package.json"),
+            readRepositoryFile("package-lock.json"),
+        ])
+    ).map((contents) => JSON.parse(contents));
+
+    const runtimeRange = manifest.dependencies?.prettier;
+    assert.equal(typeof runtimeRange, "string");
+    assert.equal(lockfile.packages[""].dependencies.prettier, runtimeRange);
+    const parser = lockfile.packages["node_modules/prettier"];
+    assert.ok(parser);
+    assert.notEqual(parser.dev, true);
+});

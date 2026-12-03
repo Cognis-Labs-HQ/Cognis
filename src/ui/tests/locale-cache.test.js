@@ -114,22 +114,32 @@ for (const cancelledIndex of [0, 1]) {
             networkSignal = signal;
             return current.promise;
         });
+        const cancelled = callers[cancelledIndex];
         const pending = callers.map((caller) =>
-            worker.request(catalogPath, undefined, {
+            worker.beginRequest(catalogPath, undefined, {
                 signal: caller.signal,
             }),
         );
-        await new Promise(setImmediate);
-        callers[cancelledIndex].abort(
-            new DOMException("cancelled", "AbortError"),
-        );
-        await assert.rejects(pending[cancelledIndex], { name: "AbortError" });
-        assert.equal(networkSignal.aborted, false);
-        current.resolve(new Response("current catalog"));
-        assert.equal(
-            await (await pending[1 - cancelledIndex]).text(),
-            "current catalog",
-        );
+        const aborted = pending[cancelledIndex];
+        const survivor = pending[1 - cancelledIndex];
+        const releaseWrites = worker.pauseAssetWrites();
+        try {
+            await new Promise(setImmediate);
+            cancelled.abort(new DOMException("cancelled", "AbortError"));
+            await assert.rejects(aborted.response, { name: "AbortError" });
+            assert.equal(networkSignal.aborted, false);
+            current.resolve(new Response("current catalog"));
+            assert.equal(
+                await (await survivor.response).text(),
+                "current catalog",
+            );
+        } finally {
+            releaseWrites();
+        }
+        await Promise.all([
+            assert.rejects(aborted.finished(), { name: "AbortError" }),
+            survivor.finished(),
+        ]);
         assert.equal(worker.requests.length, 2);
         worker.serve(() => new Response("next catalog"));
         assert.equal(

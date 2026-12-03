@@ -8,6 +8,8 @@ Every component declares `documentation.readme`, `documentation.usage` and `docu
 
 Document basenames are case-sensitive and uppercase. Lowercase or mixed-case INFO, README, USAGE and TECHNICAL variants are rejected, even if a correctly named file also exists.
 
+Under `src/`, place Markdown documentation in `src/docs/` or in the `docs/` directory owned by a component manifest. The published license files are static assets served by the license page.
+
 ### Required layouts
 
 Use exactly the following H2 headings, in this order, for the document’s language. Info uses the README layout, including core INFO files. Do not translate identifiers or use alternate heading names.
