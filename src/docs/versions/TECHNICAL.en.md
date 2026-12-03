@@ -89,7 +89,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Registration          | `src/gateways/registration/`  | `1.2.16` |
 | Logging               | `src/gateways/logging/`       | `1.5.26` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.19` |
+| Study                 | `src/gateways/study/`         | `2.6.20` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.33` |
 
 ### Tooling
