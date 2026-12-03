@@ -1,4 +1,9 @@
-import { formatDate, formatDateTime } from "/static/reuse/timestamp.js";
+import {
+    formatDate,
+    formatDateTime,
+    getBrowserDetectedTimezone,
+} from "/static/reuse/timestamp.js";
+import { resolveAllDayRange } from "../calendar-event-dates.js";
 
 export function renderReadOnlyEventPopupBody({
     eventData,
@@ -8,7 +13,6 @@ export function renderReadOnlyEventPopupBody({
     participantDirectory,
     renderParticipantName,
     buildParticipantCardHtml,
-    isAllDay,
 }) {
     const responseClassByValue = {
         accepted: "btn-confirm",
@@ -53,15 +57,22 @@ export function renderReadOnlyEventPopupBody({
               })
               .join("")}</div>`
         : `<p class="calendar-empty">${escapeHtml(i18n.t("gateway.calendar.no_attendees"))}</p>`;
-    const endDateForAllDay = new Date(eventData.event.endAt);
-    if (isAllDay && !Number.isNaN(endDateForAllDay.getTime())) {
-        // All-day events store endAt as an exclusive boundary (next day at midnight).
-        endDateForAllDay.setDate(endDateForAllDay.getDate() - 1);
-    }
+    const { startAt, endAt } = eventData.event;
+    const allDayRange = resolveAllDayRange(startAt, endAt);
+    if (allDayRange) allDayRange.end.setDate(allDayRange.end.getDate() - 1);
+    const dateOptions = allDayRange
+        ? { timeZone: getBrowserDetectedTimezone() }
+        : undefined;
+    const startLabel = allDayRange
+        ? formatDate(allDayRange.start, "", dateOptions)
+        : formatDateTime(startAt);
+    const endLabel = allDayRange
+        ? formatDate(allDayRange.end, "", dateOptions)
+        : formatDateTime(endAt);
     const eventDateRows = `<dt>${escapeHtml(i18n.t("gateway.calendar.event_start"))}</dt>
-              <dd>${escapeHtml(isAllDay ? formatDate(eventData.event.startAt) : formatDateTime(eventData.event.startAt))}</dd>
+              <dd>${escapeHtml(startLabel)}</dd>
               <dt>${escapeHtml(i18n.t("gateway.calendar.event_end"))}</dt>
-              <dd>${escapeHtml(isAllDay ? formatDate(endDateForAllDay.toISOString()) : formatDateTime(eventData.event.endAt))}</dd>`;
+              <dd>${escapeHtml(endLabel)}</dd>`;
     return `
           <div class="calendar-event-details">
             <dl class="calendar-event-detail-list">

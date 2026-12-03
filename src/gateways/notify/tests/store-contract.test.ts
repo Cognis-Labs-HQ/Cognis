@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseNotificationStore } from "../notification-store.js";
-import { NotificationTestDatabase } from "./reuse/database.js";
+import { NotificationTestDatabase } from "../../../api/tests/reuse/notification-test-database.js";
 
 test("notification configuration round trips through the structured store contract", async () => {
     const database = new NotificationTestDatabase();

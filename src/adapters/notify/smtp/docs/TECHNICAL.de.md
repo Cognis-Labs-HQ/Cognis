@@ -92,6 +92,14 @@ Für den SMTP-Verbindungsaufbau und die TLS-Aushandlung gilt jeweils eine Frist 
 
 SMTP-Warteschlangeneinträge behalten ihren erforderlichen Betreff bei Zustellung und Wiederholungen. TLS-Verbindungsoptionen enthalten das Abbruchsignal für direktes TLS und STARTTLS; Zertifikatsprüfung, Zeitlimits und Verbindungsbereinigung bleiben unverändert.
 
+### E-Mail-Adressen und Bestätigung
+
+SMTP besitzt das Schema `user_emails` und die Adressabfragen. Beim Start registriert der Adapter `notify:getPrimaryEmail`, `notify:getAccountIdByEmail`, `notify:isEmailRegistered`, `notify:hasVerifiedEmail`, `notify:upsertVerifiedPrimaryEmail` und `notify:provisionUserEmails` über ctx. Erst der SMTP-Sender löst Kontoadressen für die Zustellung auf. Vorhandene Adressen bleiben in ihrer ursprünglichen Tabelle.
+
+SMTP stellt die Adressverwaltung und Bestätigung unter `/api/v1/notify`, die öffentliche Seite `/verify-email` und den Browser-Anbieter `notify:emailClient` bereit. Die authentifizierte Statusabfrage meldet nur die Zustellverfügbarkeit. Ohne SMTP-Konfiguration bleiben vorhandene Adressen abrufbar und der Versand ist nicht verfügbar.
+
+Auth erhält den Prüfmodus `email` und die begrenzten Onboarding-Operationen `notify:smtp:email:add` und `notify:smtp:email:verify`. Der Adapter ergänzt `constructRegistrationUi`. Codes und Links sind an Konto und Adresse gebunden und haben getrennte Laufzeiten. Fehlt SMTP, bleibt die vorgeschriebene Prüfung gesperrt. Optionale E-Mail-Steuerelemente entfallen, andere Zustellwege und manuelle Einladungen funktionieren weiterhin.
+
 ## Sicherheit
 
 SMTP-Geheimnisse verwalten Administratoren. TLS und Zertifikatsprüfung bestimmen den Transportschutz; Bestätigungsmails nutzen registrierte Zwecke und geprüfte Empfängeradressen.

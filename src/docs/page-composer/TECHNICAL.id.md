@@ -142,7 +142,7 @@ Gunakan kisi Halaman pada kepala utama untuk berpindah tujuan. Pemilih halaman r
 
 Halaman tetap dengan satu elemen memakai `fillViewport: true`. Tandai area baca utama dengan `data-composer-viewport-body`; Composer menyediakan 20rem untuk area tersebut dan mengukur jarak serta kontrol di sekitarnya secara terpisah. Halaman menyesuaikan ruang layar yang tersisa bila cukup dan dapat digulir jika tinggi minimum tidak muat. Perubahan ukuran kontrol, penggantian konten, dan pembesaran teks menghitung ulang minimum. Pengguliran dokumen tidak menambah tinggi yang telah disesuaikan. Composer menyediakan tombol panel samping; `openToolbar(trigger)` dan `closeToolbar()` tetap tersedia untuk tindakan yang disengaja.
 
-Gunakan `contentScrolling: false` untuk dokumen biasa yang tumbuh mengikuti kontennya. Kalender dan Pesan menyesuaikan area tampilan dengan pengguliran internal pada area baca.
+Gunakan `contentScrolling: false` untuk dokumen biasa yang tumbuh mengikuti kontennya. Untuk tampilan tetap dengan pengguliran sendiri, gunakan `fillViewport: "pane"`. Ruang kerja berada di antara kepala dan kaki halaman, dan elemen menyediakan area gulir. Kalender menerapkannya pada kontrol dan acara.
 
 Dialog bersama menerima `surface: "reader"` untuk konten bacaan. Permukaan ini memakai penanda presentasi Composer, menjaga kepala dan kaki di luar isi bergulir, serta melepas pengamat presentasi saat ditutup.
 

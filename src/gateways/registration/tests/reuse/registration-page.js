@@ -8,11 +8,14 @@ export async function mountRegistrationPage({
     fieldFailure = false,
     registrationDescriptors,
 } = {}) {
-    const base = fileURLToPath(new URL("../../../../../", import.meta.url));
-    const requests = [],
-        toasts = [],
-        popups = [],
-        timers = [];
+    const uiRoot = fileURLToPath(new URL("../../ui/", import.meta.url));
+    const accountCreations = [];
+    const completedCredentials = [];
+    const onboardingCalls = [];
+    const toasts = [];
+    const popups = [];
+    const timers = [];
+    const stringCatalogs = [];
     const descriptors =
         registrationDescriptors ??
         (fieldFailure
@@ -23,7 +26,13 @@ export async function mountRegistrationPage({
                       onboardingOperations: ["consent:record"],
                   },
               ]
-            : []);
+            : [
+                  {
+                      id: "verification-fixture",
+                      scriptUrl: "synthetic:verification",
+                      onboardingOperations: ["verification-fixture:begin"],
+                  },
+              ]);
     class Form {
         constructor() {
             this.handlers = {};
@@ -41,9 +50,6 @@ export async function mountRegistrationPage({
             this.handlers[key] = callback;
         }
     }
-    class Input {
-        value = "123456";
-    }
     const form = new Form();
     const root = {
         querySelector: (selector) =>
@@ -53,30 +59,36 @@ export async function mountRegistrationPage({
     window.location = { search: "", href: "/register" };
     window.setTimeout = (callback) => timers.push(callback);
     const i18n = { locale: "en", t: (key) => key };
-    const fetchImpl = async (url, options = {}) => {
-        requests.push({ url, options });
-        let data = {};
-        if (url === "/api/v1/auth/registration-config")
-            data = {
-                registrationsEnabled: true,
-                requiredFields: fieldFailure ? [] : ["email"],
-                integrations: descriptors,
-            };
-        else if (url === "/api/v1/auth/register")
-            data = {
+    const registrationClient = {
+        stringsBaseUrl: "/fixture/account-catalog",
+        loadRegistrationConfig: async () => ({
+            registrationsEnabled: true,
+            requiredFields: fieldFailure ? [] : ["email"],
+            integrations: descriptors,
+        }),
+        getPendingAccountCreation: async () => null,
+        loadPasswordPolicy: async () => ({}),
+        countPatternMatches: (value, pattern) =>
+            [...value.matchAll(pattern)].length,
+        bindConfirmPasswordRevalidation() {},
+        formatCountdownClock: String,
+        async registerPublicAccount(account) {
+            accountCreations.push(account);
+            return {
                 verifyToken: "synthetic-only",
-                onboardingOperations: fieldFailure
-                    ? []
-                    : ["notify:email:add", "notify:email:verify"],
+                onboardingOperations: ["verification-fixture:begin"],
             };
-        else if (url === "/api/v1/system/languages") data = [];
-        else if (url === "/api/v1/auth/account-creation-attempt")
-            return { ok: false, json: async () => ({}) };
-        return {
-            ok: true,
-            status: url.endsWith("/complete") ? 204 : 200,
-            json: async () => ({ data }),
-        };
+        },
+        createOnboardingClient(credential) {
+            return {
+                async execute(operation, input) {
+                    onboardingCalls.push({ operation, input, credential });
+                },
+                async complete() {
+                    completedCredentials.push(credential);
+                },
+            };
+        },
     };
     const context = vm.createContext({
         console: { error() {}, warn() {} },
@@ -90,10 +102,15 @@ export async function mountRegistrationPage({
         String,
         Date,
         JSON,
-        fetch: fetchImpl,
+        async fetch(url) {
+            if (url === "/api/v1/auth/logout") return { ok: true, status: 204 };
+            if (url === "/api/v1/system/languages")
+                return { ok: true, json: async () => ({ data: [] }) };
+            throw new Error(`Unexpected fetch ${url}`);
+        },
+        localStorage: { getItem: () => null },
         window,
         HTMLFormElement: Form,
-        HTMLInputElement: Input,
         HTMLSelectElement: class {},
         FormData: class {
             entries() {
@@ -109,7 +126,43 @@ export async function mountRegistrationPage({
         clearInterval,
     });
     const fakes = {
+        "/static/reuse/ui-ctx.js": {
+            uiCtx: {
+                capabilities: {
+                    get(id) {
+                        if (id !== "auth:registrationClient")
+                            throw new Error(`Unexpected capability ${id}`);
+                        return registrationClient;
+                    },
+                },
+            },
+        },
+        "/static/reuse/ui-provider-loader.js": {
+            ensureUiProvidersLoaded: async () => {},
+        },
         "/static/reuse/capabilities.js": createDiagnosticFixture(),
+        "/static/reuse/auth-session.js": { clearStoredAuthSession() {} },
+        "synthetic:verification": {
+            async completeRegistration({ executeOnboarding, signal }) {
+                await executeOnboarding("verification-fixture:begin", {});
+                return new Promise((resolve) => {
+                    const popup = { signal, closed: signal.aborted };
+                    popups.push(popup);
+                    if (signal.aborted) {
+                        resolve(false);
+                        return;
+                    }
+                    signal.addEventListener(
+                        "abort",
+                        () => {
+                            popup.closed = true;
+                            resolve(false);
+                        },
+                        { once: true },
+                    );
+                });
+            },
+        },
         "synthetic:consent": {
             createRegistrationField() {
                 throw new Error("synthetic_field_failure");
@@ -134,7 +187,10 @@ export async function mountRegistrationPage({
         "/static/reuse/page-entry.js": { mountWhenDirect: async () => {} },
         "/static/reuse/i18n.js": {
             DEFAULT_LOCALE: "en",
-            createI18n: async () => i18n,
+            createI18n: async ({ componentStringBaseUrls }) => {
+                stringCatalogs.push(...componentStringBaseUrls);
+                return i18n;
+            },
             extendI18n: async () => i18n,
             applyDocumentTitle: () => {},
             readPreferredLanguages: () => ["en"],
@@ -146,24 +202,6 @@ export async function mountRegistrationPage({
         "/static/reuse/toast.js": {
             showToast: (...value) => toasts.push(value),
         },
-        "/static/reuse/popup.js": {
-            openPopup: (options) =>
-                new Promise((resolve) => {
-                    const popup = {
-                        options,
-                        closed: false,
-                        resolve: (value) => {
-                            popup.closed = true;
-                            resolve(value);
-                        },
-                    };
-                    popups.push(popup);
-                    options.onOpen({ querySelector: () => new Input() });
-                    options.signal?.addEventListener("abort", () =>
-                        popup.resolve(null),
-                    );
-                }),
-        },
         "/static/reuse/in-page-callout.js": { renderInPageCallout: () => "" },
         "/static/reuse/auth-typing.js": {
             loadAuthTypingSamples: async () => [],
@@ -173,36 +211,20 @@ export async function mountRegistrationPage({
             renderAuthBrandline: () => "",
             renderAuthLayout: ({ formPanelHtml }) => formPanelHtml,
         },
-        "/static/gateways/auth/countdown.js": {
-            formatCountdownClock: () => "",
-        },
         "/static/reuse/form-builder.js": {
             createFormBuilder: () => ({
                 render: () => "",
                 attach: () => ({ validateAll: () => true }),
             }),
         },
-        "/static/gateways/auth/password-policy.js": {
-            DEFAULT_PASSWORD_POLICY: {},
-            normalizePasswordPolicy: () => ({}),
-        },
-        "/static/gateways/auth/reuse/bind-confirm-password-revalidation.js": {
-            bindConfirmPasswordRevalidation: () => {},
-        },
     };
     const cache = new Map();
     async function get(id, parent) {
-        let filename;
-        if (fakes[id]) filename = id;
-        else if (id.startsWith("/static/gateways/"))
-            filename = path.join(
-                base,
-                "src/gateways",
-                id
-                    .slice("/static/gateways/".length)
-                    .replace(/^(auth|notify)\//, "$1/ui/"),
-            );
-        else filename = path.resolve(path.dirname(parent), id);
+        const filename = Object.hasOwn(fakes, id)
+            ? id
+            : path.resolve(path.dirname(parent), id);
+        if (!Object.hasOwn(fakes, id) && !filename.startsWith(uiRoot))
+            throw new Error(`Unexpected module ${id}`);
         if (cache.has(filename)) return cache.get(filename);
         let module;
         if (fakes[id]) {
@@ -212,18 +234,6 @@ export async function mountRegistrationPage({
                 function () {
                     for (const [key, value] of Object.entries(values))
                         this.setExport(key, value);
-                },
-                { context, identifier: filename },
-            );
-        } else if (filename.endsWith("/register/form.js")) {
-            module = new vm.SyntheticModule(
-                ["buildPasswordCriteria", "resetAuthSessionForRegister"],
-                function () {
-                    this.setExport("buildPasswordCriteria", () => []);
-                    this.setExport(
-                        "resetAuthSessionForRegister",
-                        async () => false,
-                    );
                 },
                 { context, identifier: filename },
             );
@@ -245,14 +255,21 @@ export async function mountRegistrationPage({
         cache.set(filename, module);
         return module;
     }
-    const file = path.join(
-        base,
-        "src/gateways/registration/ui/register/index.js",
-    );
+    const file = path.join(uiRoot, "register/index.js");
     const module = await get(file, file);
     await module.link((specifier, ref) => get(specifier, ref.identifier));
     await module.evaluate();
     const controller = new AbortController();
     await module.namespace.mount(root, { signal: controller.signal });
-    return { requests, toasts, popups, timers, form, controller };
+    return {
+        accountCreations,
+        completedCredentials,
+        onboardingCalls,
+        toasts,
+        popups,
+        timers,
+        form,
+        controller,
+        stringCatalogs,
+    };
 }

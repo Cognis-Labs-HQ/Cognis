@@ -18,7 +18,7 @@
  *   pageContext?: { title: string, subtitle: string },
  *   tutorials?: Array<{ owner: string, minRole?: string, definitions: object[], i18n?: object }>,
  *   toolbar?: Array<{ id: string, label: string, render: () => string }>,
- *   toolbarScrollable?: boolean, contentScrolling?: boolean, fillViewport?: boolean, enableDomParking?: boolean,
+ *   toolbarScrollable?: boolean, contentScrolling?: boolean, fillViewport?: boolean | "pane", enableDomParking?: boolean,
  *   stackAt?: "compact" | "medium", readingOrder?: string[],
  *   subNavigation?: Array<{ id: string, label: string, render: () => string }>,
  *   floatingMenu?: Array<{ id: string, label: string, render: () => string }>,
@@ -703,6 +703,7 @@ export function createPageComposer(
             if (elements.length !== 1 || allowCustomization)
                 throw new Error("viewport_layout_requires_one_fixed_element");
             viewportCleanup = mountViewportLayout(root, {
+                fitPane: fillViewport === "pane",
                 signal: tutorialLifetime.signal,
             });
         }

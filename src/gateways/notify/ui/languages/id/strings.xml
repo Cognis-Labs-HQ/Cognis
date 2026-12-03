@@ -57,7 +57,6 @@
   <string name="gateway.notify.broadcast.acknowledge">Konfirmasi</string>
   <string name="gateway.notify.broadcast.action_failed">Gagal memperbarui status siaran.</string>
   <string name="gateway.notify.broadcast.invalid_redirect">URL pengalihan tidak valid atau tidak tepercaya.</string>
-  <string name="gateway.notify.validation.email">Alamat Email Terverifikasi</string>
   <string name="gateway.notify.tutorial.preferences.title">Preferensi Notifikasi</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.title">Kanal dan Kategori</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.body">Pilih kanal tersedia yang menerima setiap kategori notifikasi.</string>
