@@ -14,10 +14,8 @@ export interface VerificationDelivery {
 
 export interface SmtpTfaAdapterContext {
     canSendVerificationEmail?: () => boolean;
-    getEmailDeliveryPolicy?: () => {
-        minimumIntervalMs: number;
-        codeLength: number;
-    };
+    getEmailDeliveryPolicy?: () =>
+        { minimumIntervalMs: number; codeLength: number } | undefined;
     deliverVerificationEmail?: (
         recipient: string,
         code: string,
