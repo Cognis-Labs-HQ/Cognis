@@ -1,3 +1,4 @@
+import { resolveAllDayRange } from "../calendar-event-dates.js";
 import { createCalendarEventUpdate } from "./popup-manager-event-update.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createSubmitEvent } from "./submit-event.js";
@@ -6,7 +7,6 @@ import { createCalendarEditPopupHandler } from "./popup-manager-calendar-edit.js
 import {
     bindAllDayComposerControls,
     buildAllDayDateRangeValues,
-    isAllDayRange,
 } from "./popup-manager-all-day.js";
 import {
     buildParticipantCardHtml,
@@ -17,10 +17,8 @@ import {
     normalizeUserIdentifier,
 } from "./popup-manager-participant-utils.js";
 import { getEventParticipants } from "./popup-manager-participant-mappers.js";
-import {
-    getSelectedReminderOffsets,
-    renderReminderField,
-} from "./popup-manager-reminders.js";
+import { getSelectedReminderOffsets } from "./popup-manager-reminders.js";
+import { renderEventComposerBody } from "../templates/event-composer.js";
 import { renderReadOnlyEventPopupBody } from "./popup-manager-read-only-render.js";
 import {
     buildConflictCreateKey,
@@ -198,10 +196,6 @@ export function createCalendarPopupManager({
             };
             const canRespond = eventData.meta?.canRespond === true;
             const renderEventPopupBody = () => {
-                const isAllDay = isAllDayRange(
-                    eventData.event.startAt,
-                    eventData.event.endAt,
-                );
                 return renderReadOnlyEventPopupBody({
                     eventData,
                     i18n,
@@ -210,7 +204,6 @@ export function createCalendarPopupManager({
                     participantDirectory,
                     renderParticipantName,
                     buildParticipantCardHtml,
-                    isAllDay,
                 });
             };
             const hydrateEventPopupParticipants = (container) => {
@@ -397,6 +390,10 @@ export function createCalendarPopupManager({
         const currentUserIdentifier = normalizeParticipantIdentifier(
             getCurrentAccountId?.(),
         );
+        const allDayRange = resolveAllDayRange(
+            eventData?.event?.startAt ?? startAt,
+            eventData?.event?.endAt ?? endAt,
+        );
         const popupBuilder = calendarUi.createEventComposerBuilder({
             i18n,
             calendars: writableCalendars,
@@ -405,10 +402,10 @@ export function createCalendarPopupManager({
                 title: eventData?.event?.title ?? "",
                 description: eventData?.event?.description ?? "",
                 startAt: normalizeDateTimeInputValue(
-                    eventData?.event?.startAt ?? startAt,
+                    allDayRange?.start ?? eventData?.event?.startAt ?? startAt,
                 ),
                 endAt: normalizeDateTimeInputValue(
-                    eventData?.event?.endAt ?? endAt,
+                    allDayRange?.end ?? eventData?.event?.endAt ?? endAt,
                 ),
                 status: eventData?.event?.status ?? "busy",
                 recurrence: eventData?.event?.recurrence ?? "none",
@@ -424,10 +421,7 @@ export function createCalendarPopupManager({
                   eventData.event.attendees ?? [],
               )
             : new Map();
-        const startsAsAllDay = isAllDayRange(
-            eventData?.event?.startAt ?? startAt,
-            eventData?.event?.endAt ?? endAt,
-        );
+        const startsAsAllDay = allDayRange !== null;
         let selectedParticipants = eventData
             ? getEventParticipants(eventData.event, eventParticipantDirectory)
             : [];
@@ -584,33 +578,18 @@ export function createCalendarPopupManager({
                     ? "gateway.calendar.edit_event"
                     : "gateway.calendar.event_composer",
             ),
-            body: () => `
-        ${popupBuilder.render()}
-        <label class="calendar-checkbox-row calendar-checkbox-row--styled calendar-all-day-toggle">
-          <input id="calendar-popup-all-day" type="checkbox"${startsAsAllDay ? " checked" : ""} />
-          <span>${escapeHtml(i18n.t("gateway.calendar.all_day"))}</span>
-        </label>
-        <label class="calendar-participants-row">
-          <span>${escapeHtml(i18n.t("gateway.calendar.attendees_label"))}</span>
-          <input id="calendar-popup-participant-search" type="text" placeholder="${escapeHtml(i18n.t("gateway.calendar.attendees_placeholder"))}" autocomplete="off" />
-          <div id="calendar-popup-participant-options" class="calendar-participant-options"></div>
-          <div id="calendar-popup-participant-chips" class="calendar-participant-list"></div>
-        </label>
-        ${showMeetingToggle ? `<label class="calendar-checkbox-row calendar-checkbox-row--styled"><input id="calendar-popup-create-meeting" type="checkbox" /> <span>${escapeHtml(i18n.t("gateway.calendar.create_meeting"))}</span></label>` : ""}
-        ${renderReminderField({
-            i18n,
-            escapeHtml,
-            selectedOffsets:
-                eventData?.event?.reminderOffsetsMinutes ??
-                getCalendars().find(
-                    (calendar) =>
-                        calendar.id ===
-                        (eventData?.calendar?.id ?? getSelectedCalendarId()),
-                )?.defaultReminderOffsetsMinutes ??
-                [],
-        })}
-        ${eventData?.event?.recurrence && eventData.event.recurrence !== "none" ? `<label class="calendar-checkbox-row calendar-checkbox-row--styled"><input id="calendar-popup-update-all" type="checkbox" /> <span>${escapeHtml(i18n.t("gateway.calendar.update_series"))}</span></label>` : ""}
-      `,
+            maxWidth: "56rem",
+            body: () =>
+                renderEventComposerBody({
+                    popupBuilder,
+                    i18n,
+                    escapeHtml,
+                    startsAsAllDay,
+                    showMeetingToggle,
+                    eventData,
+                    calendars: getCalendars(),
+                    selectedCalendarId: getSelectedCalendarId(),
+                }),
             closeProtection: true,
             actions: [
                 {

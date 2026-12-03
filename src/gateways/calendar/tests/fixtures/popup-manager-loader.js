@@ -2,12 +2,13 @@ import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fi
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-export async function loadPopupManager() {
+export async function loadPopupManager({ globals = {}, imports = {} } = {}) {
     const context = vm.createContext({
         Date,
         Map,
         Set,
         AbortController,
+        ...globals,
     });
     const modules = new Map();
     const diagnostics = createDiagnosticFixture();
@@ -15,7 +16,11 @@ export async function loadPopupManager() {
         "/static/reuse/capabilities.js": ["bindCapability"],
         "/static/reuse/ui-ctx.js": ["uiCtx"],
         "/static/reuse/info-tooltip.js": ["renderInfoTooltip"],
-        "/static/reuse/timestamp.js": ["formatDate", "formatDateTime"],
+        "/static/reuse/timestamp.js": [
+            "formatDate",
+            "formatDateTime",
+            "getBrowserDetectedTimezone",
+        ],
     };
 
     async function load(url) {
@@ -37,16 +42,17 @@ export async function loadPopupManager() {
                 contracts[specifier],
                 function () {
                     for (const name of contracts[specifier]) {
-                        this.setExport(
-                            name,
-                            specifier === "/static/reuse/capabilities.js"
+                        const value =
+                            imports[specifier]?.[name] ??
+                            (specifier === "/static/reuse/capabilities.js"
                                 ? diagnostics.bindCapability.bind(diagnostics)
-                                : () => {
-                                      throw new Error(
-                                          `Unexpected call: ${specifier}:${name}`,
-                                      );
-                                  },
-                        );
+                                : undefined) ??
+                            (() => {
+                                throw new Error(
+                                    `Unexpected call: ${specifier}:${name}`,
+                                );
+                            });
+                        this.setExport(name, value);
                     }
                 },
                 { context },

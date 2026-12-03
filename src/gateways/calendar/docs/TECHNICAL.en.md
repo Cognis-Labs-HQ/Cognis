@@ -12,7 +12,7 @@ Calendar resources define name, visibility and event data. Reminder preferences 
 
 ## Behavior
 
-The public renderer awaits its Calendar-owned stylesheets before mounting. Its title, controls and scrollable calendar occupy separate grid rows; the page composer determines the viewport fit and minimum workspace height.
+The public renderer awaits its Calendar-owned stylesheets before mounting. The shared calendar title, controls, and events appear in one scrollable pane.
 
 ### Share delivery
 
@@ -94,7 +94,7 @@ Previous, next and current-period navigation share the same renderer and delegat
 
 ### Readable Mobile Content
 
-Calendar retains usable space for agendas and time grids on short screens while scrolling its events internally. The Add Event icon beside each date provides a 44px touch target and an accessible label.
+The Calendar pane fits the available viewport. Controls, agendas, all-day rows, and time grids share one scroll area, including on short screens. The Add Event icon beside each date provides a 44px touch target and an accessible label.
 
 Calendar sidebar rows remain menu entries, and the New Calendar control retains a 44px touch target with theme-colored hover feedback.
 
@@ -109,6 +109,18 @@ Calendar bootstrap uses the host logging and route contracts. Calendar storage q
 ### Credential Scope
 
 Shared behavior: [Auth](/docs/gateways/auth/technical).
+
+### Responsive Event Planning
+
+New Event and Edit Event use a wider dialog on computers. Start and End, then Status and Recurrence, share rows when there is enough space. Title, Description, Calendar, participants and reminders retain full width. Narrow screens stack the fields in reading order; the dialog scrolls within the viewport and keeps its existing Save, Cancel and unsaved-change protection. All Day stays immediately after End. Date validation, writable-calendar filtering, meeting availability and offline queued changes follow the same contracts.
+
+Week headings wrap within their day columns and use compact stacked labels based on the calendar panel width, including beside a desktop sidebar. Day all-day and timed rows share their minimum slot height. Compact events keep their tighter spacing. Pending invitations overlay diagonal stripes and reduced opacity on the Busy, Free or Tentative background, with a dashed border; hovering retains both states.
+
+Event planning retains its creation-slot target and explains the wider form, compact reading order and scrolling. The events step explains the striped pending invitation state. The existing guide IDs, six steps, highlightNext values and page lifetime are unchanged; empty calendars keep the date-navigation and creation targets.
+
+All-day dates use an exclusive end and follow the selected calendar dates across time zones. Day and Week stack all-day events above the timed grid. Day, Week and Month previews can expand to show additional events. The agenda lists all entries for each date. Year marks dates with all-day events and opens the selected day for details.
+
+Hovering or focusing a date in a grid opens a Calendar preview with the date’s events. Individual event cards preview their own entry. All-day entries have a date-only label. Escape dismisses the preview. Week numbers in the Year grid stay on one line.
 
 ## Security
 
