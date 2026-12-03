@@ -20,7 +20,7 @@ import type {
     SendEmailAction,
     EmailActionInput,
     DeliverEmailAction,
-} from "./contracts/action-delivery.js";
+} from "../../../gateways/notify/contracts/action-delivery.js";
 import type { SmtpNotificationSender } from "./notification-sender.js";
 
 /** SMTP owns registration, rendering and delivery; contributors provide all message actions. */
@@ -210,10 +210,12 @@ export async function registerSmtpActions(
     contributeEmailCapability(ctx, "notify:sendEmail", send, true);
     const deliveryPolicy = () => {
         if (
-            ctx.capabilities.get("notify:emailDeliveryPolicy") !== deliveryPolicy ||
+            ctx.capabilities.get("notify:emailDeliveryPolicy") !==
+                deliveryPolicy ||
             !ctx.isGatewayActive() ||
-            ctx.capabilities.get<(id: string) => boolean>("notify:isSenderEnabled")
-                ?.(sender.senderId) !== true ||
+            ctx.capabilities.get<(id: string) => boolean>(
+                "notify:isSenderEnabled",
+            )?.(sender.senderId) !== true ||
             !sender.isConfigured()
         ) {
             throw new Error("email_delivery_unavailable");

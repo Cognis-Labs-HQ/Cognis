@@ -94,6 +94,7 @@ export async function createEntryFixture(context) {
     const offline = loadTestModule(
         new URL("../../ui/offline-content.js", import.meta.url),
         {
+            ...host.imports,
             "/static/reuse/offline-state.js":
                 host.imports["/static/reuse/offline-state.js"],
             "/static/reuse/ui-ctx.js": { uiCtx: host.ctx },
@@ -111,8 +112,8 @@ export async function createEntryFixture(context) {
         globals,
     );
     host.ctx.flowExists = uiCtx.flowExists;
-    const subPages = createNestedPageRegistry();
-    host.ctx.capabilities.contribute("ui:subPages", subPages);
+    const nestedPages = createNestedPageRegistry();
+    host.ctx.capabilities.contribute("ui:subPages", nestedPages);
     const library = loadTestModule(
         new URL("../../ui/library-client.js", import.meta.url),
         {
@@ -248,6 +249,7 @@ export async function createEntryFixture(context) {
     const mount = await importTestModule(
         new URL("../../ui/study.js", import.meta.url),
         {
+            ...host.imports,
             "./offline-page.js": {
                 mountOfflineStudyPage: async (_root, options) =>
                     state.composers.push({ offline: true, ...options }),

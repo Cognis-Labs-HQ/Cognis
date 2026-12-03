@@ -417,7 +417,7 @@ test("versioned bounded delivery reuses the staged SMTP flow and reports final t
         "adapter:notify:smtp",
     );
     const deliver = contracts.resolve<
-        import("../contracts/action-delivery.js").DeliverEmailAction
+        import("../../../../gateways/notify/contracts/action-delivery.js").DeliverEmailAction
     >("notify:deliverEmail", 1);
     const purpose = await runBootstrapScope(
         host.root,
