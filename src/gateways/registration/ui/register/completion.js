@@ -12,7 +12,6 @@ function cancelled() {
 export function createRegistrationCompletion({
     createAccount,
     createClient,
-    verifyEmail,
     integrations,
     signal,
     reportCleanupError,
@@ -36,6 +35,7 @@ export function createRegistrationCompletion({
             configurationError = error;
         }
     }
+    const interactionLifetime = new AbortController();
     let running = false;
     let accountCreated = false;
     let disposed = signal?.aborted === true;
@@ -46,6 +46,7 @@ export function createRegistrationCompletion({
     };
     const dispose = () => {
         disposed = true;
+        interactionLifetime.abort();
         if (client) client.complete().catch(reportCleanupError);
     };
     signal?.addEventListener("abort", dispose, { once: true });
@@ -58,26 +59,19 @@ export function createRegistrationCompletion({
             if (configurationError) throw configurationError;
             running = true;
             try {
-                const result = await createAccount(account);
+                const registration = await createAccount(account);
                 accountCreated = true;
-                client = createClient(result.verifyToken);
+                client = createClient(registration.verifyToken);
                 assertCurrent();
                 acceptingOperations = true;
-                if (!invite && account.email) {
-                    const verified = await verifyEmail(
-                        client.execute,
-                        account.email,
-                        result.onboardingOperations,
-                    );
-                    if (verified === false) throw cancelled();
-                    assertCurrent();
-                }
                 for (const integration of completionIntegrations) {
                     if (!integration.complete) continue;
                     const allowedOperations =
                         integration.descriptor.onboardingOperations;
-                    await integration.complete({
+                    const outcome = await integration.complete({
                         values,
+                        invite,
+                        signal: interactionLifetime.signal,
                         i18n: integration.i18n,
                         descriptor: integration.descriptor,
                         executeOnboarding: async (operation, input) => {
@@ -88,6 +82,14 @@ export function createRegistrationCompletion({
                                 throw new Error(
                                     "registration_operation_not_declared",
                                 );
+                            if (
+                                !registration.onboardingOperations?.includes(
+                                    operation,
+                                )
+                            )
+                                throw new Error(
+                                    "registration_operation_unavailable",
+                                );
                             const { execute: executeOnboarding } = client;
                             const result = await executeOnboarding(
                                 operation,
@@ -97,6 +99,7 @@ export function createRegistrationCompletion({
                             return result;
                         },
                     });
+                    if (outcome === false) throw cancelled();
                     assertCurrent();
                 }
                 acceptingOperations = false;
