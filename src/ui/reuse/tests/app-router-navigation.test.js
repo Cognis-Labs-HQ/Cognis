@@ -163,6 +163,16 @@ function createRouter({
         "./performance-telemetry.js": sandbox,
         "./page-flow-catalog.js": sandbox,
     };
+    imports["./offline-navigation-controls.js"] = loadTestModule(
+        new URL("../offline-navigation-controls.js", import.meta.url),
+        {
+            "./capabilities.js": createDiagnosticFixture(),
+            "./offline-navigation.js": imports["./offline-navigation.js"],
+            "./offline-state.js": sandbox,
+            "./route-path.js": imports["./route-path.js"],
+        },
+        sandbox,
+    );
     const reload = () =>
         loadTestModule(
             new URL("../app-router.js", import.meta.url),
