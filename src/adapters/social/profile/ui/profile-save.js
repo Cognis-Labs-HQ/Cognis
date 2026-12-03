@@ -72,6 +72,7 @@ export async function saveProfileFields(
         refreshProfileCards(["hero", "social-links", "posts-new"]);
         bindProfileHeroEvents();
     } catch (error) {
+        if (error?.code === "missing_translation") throw error;
         log("error", "[profile] saved profile view refresh failed", {
             component: "social-profile",
             operation: "refreshAfterSave",
