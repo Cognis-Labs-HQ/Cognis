@@ -17,27 +17,36 @@ test(
     { skip, timeout: 90000 },
     async (context) => {
         const server = await serveBrowserFixture(
-            fileURLToPath(new URL("../../../", import.meta.url)),
+            fileURLToPath(
+                new URL("./fixtures/required-headings/", import.meta.url),
+            ),
         );
         context.after(() => server.close());
         const browser = await launchChromium(executable);
         context.after(() => browser.close());
         await browser.command("Page.navigate", {
-            url: `${server.url}/src/ui/tests/fixtures/required-headings/index.html`,
+            url: `${server.url}/`,
         });
-        await browser.waitFor("Boolean(window.fixture)");
+        await browser.waitFor('typeof window.fixture?.mount === "function"');
         assert.equal(
             await browser.evaluate("window.fixture.error ?? null"),
             null,
         );
         assert.equal(
             await browser.evaluate(
-                "getComputedStyle(document.querySelector('.form-builder-label-heading')).whiteSpace",
+                "getComputedStyle(document.querySelector('.form-builder-label-heading')).overflowWrap",
             ),
-            "nowrap",
+            "anywhere",
         );
         for (let mount = 0; mount < 3; mount++) {
             if (mount) await browser.evaluate("window.fixture.mount()");
+            assert.equal(
+                await browser.evaluate(
+                    `getComputedStyle(document.querySelector('[name="password"]').labels[0]).display`,
+                ),
+                "grid",
+                "The password heading is rendered inside a grid label",
+            );
             await browser.evaluate(`(() => {
             const controller = window.fixture.controller;
             for (const name of ['longEnglish', 'longGerman', 'japanese', 'indonesian', 'consent', 'choice', 'radio', 'secret']) {
@@ -65,11 +74,13 @@ test(
                             range.setStart(last, last.length - 1);
                             range.setEnd(last, last.length);
                             const text = range.getBoundingClientRect();
-                            const marker = flag.getBoundingClientRect();
+                            range.setStart(flag.firstChild, flag.textContent.length - 1);
+                            range.setEnd(flag.firstChild, flag.textContent.length);
+                            const marker = range.getBoundingClientRect();
                             const bounds = heading.getBoundingClientRect();
-                            return { count: heading.querySelectorAll('[data-form-builder-required]').length,
+                            return { field: flag.dataset.formBuilderRequired, count: heading.querySelectorAll('[data-form-builder-required]').length,
                                 textTop: text.top, textBottom: text.bottom, markerTop: marker.top, markerBottom: marker.bottom,
-                                width: heading.clientWidth, scroll: heading.scrollWidth, right: bounds.right };
+                                width: heading.clientWidth, scroll: heading.scrollWidth, markerRight: marker.right, right: bounds.right };
                         });
                         return { headings, scroll: document.documentElement.scrollWidth,
                             value: document.querySelector('[name="longEnglish"]').value,
@@ -82,11 +93,12 @@ test(
                             assert.ok(
                                 heading.markerTop < heading.textBottom &&
                                     heading.markerBottom > heading.textTop,
-                                `Marker shares final text line: ${scenario}`,
+                                `Marker shares final text line: ${heading.field} at ${scenario}`,
                             );
                             assert.ok(
-                                heading.scroll <= heading.width + 1,
-                                `Heading does not overflow: ${scenario}`,
+                                heading.scroll <= heading.width + 1 &&
+                                    heading.markerRight <= heading.right + 1,
+                                `Heading and marker fit: ${heading.field} at ${scenario}`,
                             );
                         }
                         assert.ok(
