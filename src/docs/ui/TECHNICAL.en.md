@@ -211,6 +211,10 @@ Native `type="button"`, escaped text and attributes (`id`, `name`, `ariaLabel`, 
 
 Settings and Administration guides keep their existing targets and progression: this renderer adds no action or tutorial step. Contribution owners remain responsible for their own actions and guides.
 
+### Native layout actions
+
+Shared behavior: [Page Composer](/docs/page-composer/technical).
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.

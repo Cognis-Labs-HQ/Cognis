@@ -211,6 +211,10 @@ Natives `type="button"`, maskierte Texte und Attribute (`id`, `name`, `ariaLabel
 
 Die Anleitungen für Einstellungen und Administration behalten ihre Ziele und Abläufe: Dieser Renderer ergänzt weder eine Aktion noch einen Anleitungsschritt. Die beitragenden Komponenten bleiben für ihre eigenen Aktionen und Anleitungen verantwortlich.
 
+#### Native Layout-Aktionen
+
+Gemeinsames Verhalten: [Page Composer](/docs/page-composer/technical).
+
 ## Sicherheit
 
 Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.

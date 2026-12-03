@@ -234,6 +234,10 @@ Failed or unconfirmed saves keep the draft protected and show a localized toast 
 
 A retained nested editor can finish saving while its subpage is inactive without showing a late toast or changing another subpage's controls. Completion after the entire composer is torn down does not update the disposed view.
 
+### Native layout actions
+
+Main and nested layout panels use native `button type="button"` controls for Done, Discard and Reset. These actions do not submit an enclosing form or navigate. Pending layout submissions disable them through the existing editor lock; failed submissions restore the controls for an explicit retry. Done still saves and closes after acknowledgement, Discard restores the local baseline without writing, and Reset saves the default layout while editing continues. Existing action classes and the workspace tutorial target `#composer-edit-toggle` remain unchanged.
+
 ## Security
 
 Composer controls presentation and owned DOM lifetime, not resource authorization. Page actions still require their owner's flows; markup and stylesheet contributions must respect the shared panel and menu boundaries.
