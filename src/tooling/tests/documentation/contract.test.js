@@ -1,7 +1,4 @@
-import {
-    componentManifestFiles,
-    sourceFiles,
-} from "../../reuse/component-files.js";
+import { sourceFiles } from "../../reuse/component-files.js";
 import { duplicateTechnicalParagraphs } from "../../reuse/documentation/duplicates.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import {
+    validateDocumentationBundles,
     validateComponent,
     validateMarkdown,
     validateChangelogChanges,
@@ -31,13 +29,46 @@ import { markdown } from "./fixtures/documents.js";
 const ROOT = resolve(import.meta.dirname, "../../../..");
 
 test("every shipped component declares its complete localized documentation bundle", () => {
-    const failures = componentManifestFiles(ROOT).flatMap((manifest) =>
-        validateComponent(
-            manifest,
-            manifest === resolve(ROOT, "package.json") ? "src/docs" : "docs",
-        ).map((issue) => `${manifest}: ${issue}`),
+    assert.deepEqual(validateDocumentationBundles(ROOT), []);
+});
+
+test("repository validation rejects misplaced documentation regardless of its basename", (context) => {
+    const root = mkdtempSync(resolve(tmpdir(), "cognis-doc-placement-"));
+    context.after(() => rmSync(root, { recursive: true, force: true }));
+    const core = resolve(root, "src/docs");
+    mkdirSync(core, { recursive: true });
+    writeFileSync(
+        resolve(root, "package.json"),
+        JSON.stringify({
+            documentation: Object.fromEntries(
+                Object.entries(coreDocuments).map(([kind, name]) => [
+                    kind,
+                    `src/docs/${name}.en.md`,
+                ]),
+            ),
+        }),
     );
-    assert.deepEqual(failures, []);
+    for (const [kind, name] of Object.entries(coreDocuments)) {
+        for (const language of languages) {
+            writeFileSync(
+                resolve(core, `${name}.${language}.md`),
+                markdown(kind, language),
+            );
+        }
+    }
+    assert.deepEqual(validateDocumentationBundles(root), []);
+    const unpublished = resolve(root, "src/ui/app/dashboard/docs");
+    mkdirSync(unpublished, { recursive: true });
+    writeFileSync(resolve(unpublished, "overview.en.md"), "# Dashboard\n");
+    writeFileSync(resolve(root, "src/ui/README.en.md"), "# UI\n");
+    const issues = validateDocumentationBundles(root);
+    assert.equal(issues.length, 2);
+    assert.ok(
+        issues.some((issue) =>
+            issue.endsWith("src/ui/app/dashboard/docs/overview.en.md"),
+        ),
+    );
+    assert.ok(issues.some((issue) => issue.endsWith("src/ui/README.en.md")));
 });
 
 for (const language of languages) {

@@ -35,8 +35,7 @@ test("setup status supplies owner integrations for SSO sessions after limited TF
                 ? []
                 : [
                       {
-                          scriptUrl:
-                              "/static/gateways/notify/login-required-email-flow.js",
+                          scriptUrl: "/static/modules/example/setup.js",
                       },
                   ];
         },
