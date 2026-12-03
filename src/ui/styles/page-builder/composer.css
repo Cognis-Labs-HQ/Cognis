@@ -432,6 +432,8 @@
 .composer-edit-toggle[aria-disabled="true"] {
     opacity: 0.55;
     cursor: wait;
+}
+
 .sub-composer-inner.composer-view-grid {
     display: grid;
 }

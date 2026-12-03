@@ -1,7 +1,7 @@
 import {
     MIN_VERIFICATION_CODE_LENGTH,
     MAX_VERIFICATION_CODE_LENGTH,
-} from "../../reuse/verification-codes.js";
+} from "../../../../gateways/reuse/verification-codes.js";
 import { emailVerificationKey } from "./email-verification-key.js";
 import type { NotificationUserEmailStore } from "./store.js";
 import type { TfaCodeService } from "../../../../gateways/reuse/tfa-code.js";
@@ -129,7 +129,12 @@ export function createEmailVerification(
             let watchToken: string | undefined;
             let verificationEmailFailed = false;
             try {
-                watchToken = await sendChallenge(accountId, email, purpose, length);
+                watchToken = await sendChallenge(
+                    accountId,
+                    email,
+                    purpose,
+                    length,
+                );
             } catch (error) {
                 log?.("error", "verification_email_delivery_failed", {
                     component: "notify-smtp",

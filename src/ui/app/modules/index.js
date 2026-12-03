@@ -76,7 +76,6 @@ import {
     renderRestartWarning as renderRestart,
 } from "./detail-rendering.js";
 
-
 let i18n;
 let composer;
 let pageRoot;
