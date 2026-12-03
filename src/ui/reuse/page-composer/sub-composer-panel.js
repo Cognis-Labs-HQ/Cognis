@@ -12,7 +12,6 @@
  * @returns {{createSubElementsPanel: function(object): void}} Panel creation for a nested state; the owner removes the panel on unmount.
  */
 import { snapDragPlacement } from "./drag-placement.js";
-import { commitLayoutEdit, stageLayoutReset } from "./layout-save.js";
 import { bindComposerPointerDrag } from "./pointer-drag.js";
 
 import { halfGrid, snapGridFloor } from "./grid-math.js";
@@ -28,8 +27,6 @@ function createNestedComposerPanelHandlers({
     clampComposerPanelLeft,
     getComposerPanelHorizontalBounds,
     canSubPlace: canNestedPlace,
-    endEditMode,
-    saveLayout,
     initializeSubPlacements: initializeNestedPlacements,
     renderSubGrid: renderNestedGrid,
 }) {
@@ -273,38 +270,19 @@ function createNestedComposerPanelHandlers({
                 fitComposerPanel(panel);
             });
 
-        panel
-            .querySelector(".composer-done-btn")
-            .addEventListener("click", async (event) => {
+        for (const [selector, action] of [
+            [".composer-done-btn", () => state.editSession.save()],
+            [".composer-discard-btn", () => state.editSession.discard()],
+            [
+                ".composer-reset-btn",
+                () => state.editSession.save({ reset: true }),
+            ],
+        ]) {
+            panel.querySelector(selector).addEventListener("click", (event) => {
                 event.preventDefault();
-                await commitLayoutEdit({
-                    state,
-                    save: () => saveLayout(state),
-                    finish: endEditMode,
-                    render: () => renderNestedGrid(state),
-                });
+                void action();
             });
-
-        panel
-            .querySelector(".composer-discard-btn")
-            .addEventListener("click", (event) => {
-                event.preventDefault();
-                state.layout = state.layoutSnapshot;
-                state.editing = false;
-                endEditMode();
-                renderNestedGrid(state);
-            });
-
-        panel
-            .querySelector(".composer-reset-btn")
-            .addEventListener("click", (event) => {
-                event.preventDefault();
-                stageLayoutReset({
-                    state,
-                    initialize: () => initializeNestedPlacements(state),
-                    render: () => renderNestedGrid(state),
-                });
-            });
+        }
 
         panel.querySelectorAll("[data-composer-panel-item]").forEach((item) => {
             const elementId = item.dataset.composerPanelItem;
