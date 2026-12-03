@@ -1,3 +1,4 @@
+import { documentPageLifecycle } from "./document-page-lifecycle.js";
 import { bindCapability } from "./capabilities.js";
 import { registerPageRedraw } from "./page-redraw.js";
 /**
@@ -113,6 +114,7 @@ const routerState = (globalThis[Symbol.for("cognis.appRouterState")] ??= {
     root: null,
     currentBase: null,
     mountController: null,
+    documentRestore: null,
     commitPage: null,
     navigationSequence: 0,
     initialized: false,
@@ -332,7 +334,11 @@ function requestRouteNavigation(path, resume) {
 }
 
 async function navigateToStandaloneRoute(path, bypassGuard = false) {
-    if (!(await allowOfflineRoute(null, path))) {
+    const lifecycle = documentPageLifecycle(window);
+    const generation = lifecycle.generation;
+    const allowed = await allowOfflineRoute(null, path);
+    if (!lifecycle.isCurrent(generation)) return false;
+    if (!allowed) {
         await restoreAfterOfflineFailure(path);
         return false;
     }
@@ -348,11 +354,11 @@ async function navigateToStandaloneRoute(path, bypassGuard = false) {
 }
 
 async function loadRoute(path) {
+    const navigationController =
+        documentPageLifecycle(window).begin(restoreDocumentRoute);
+    if (!navigationController || navigationController.signal.aborted)
+        return false;
     const navigationSequence = ++routerState.navigationSequence;
-    if (routerState.mountController) {
-        routerState.mountController.abort();
-    }
-    const navigationController = new AbortController();
     routerState.mountController = navigationController;
     const { signal } = navigationController;
     const finishPageLoading = beginPageLoading();
@@ -367,6 +373,29 @@ async function loadRoute(path) {
     } finally {
         signal.removeEventListener("abort", finishPageLoading);
         finishPageLoading();
+    }
+}
+
+async function restoreDocumentRoute() {
+    const path = getCurrentRoutePath();
+    const lifecycle = documentPageLifecycle(window);
+    const restoration = { path, generation: lifecycle.generation };
+    const expectedSequence = routerState.navigationSequence + 1;
+    routerState.documentRestore = restoration;
+    try {
+        const mounted = await loadRoute(path);
+        if (
+            !mounted &&
+            expectedSequence === routerState.navigationSequence &&
+            lifecycle.isCurrent(restoration.generation) &&
+            isOffline()
+        )
+            await restoreAfterOfflineFailure(path);
+    } catch (error) {
+        await reportClientError(error);
+    } finally {
+        if (routerState.documentRestore === restoration)
+            routerState.documentRestore = null;
     }
 }
 
@@ -385,7 +414,8 @@ async function loadRouteContent(
     ) {
         return false;
     }
-    if (!(await allowOfflineRoute(route, path, signal))) return false;
+    if (!(await allowOfflineRoute(route, path, signal)) || signal.aborted)
+        return false;
     globalThis.__cognisPublicSpaRoute = route.public === true;
     globalThis.__cognisPublicSpaRoutePageContext = route.componentPage ?? null;
 
@@ -404,7 +434,8 @@ async function loadRouteContent(
                 ),
             );
         }
-        if (!(await allowOfflineRoute(route, path, signal))) return false;
+        if (!(await allowOfflineRoute(route, path, signal)) || signal.aborted)
+            return false;
         moduleExports = await loadWithSpaImportGuard(() => route.load(path));
     } catch (error) {
         if (
@@ -440,7 +471,8 @@ async function loadRouteContent(
     ) {
         return false;
     }
-    if (!(await allowOfflineRoute(route, path, signal))) return false;
+    if (!(await allowOfflineRoute(route, path, signal)) || signal.aborted)
+        return false;
     const session = route.public
         ? null
         : ((authResult?.stageResults?.["resolve-session"] ?? [])[0] ?? null);
@@ -589,8 +621,13 @@ export async function navigateTo(
         recoverOfflineFailure = true,
     } = {},
 ) {
+    const lifecycle = documentPageLifecycle(window);
+    const generation = lifecycle.generation;
     const route = await resolveRoute(path);
-    if (!(await allowOfflineRoute(route, path))) {
+    if (!lifecycle.isCurrent(generation)) return false;
+    const allowed = await allowOfflineRoute(route, path);
+    if (!lifecycle.isCurrent(generation)) return false;
+    if (!allowed) {
         if (recoverOfflineFailure) await restoreAfterOfflineFailure(path);
         return false;
     }
@@ -771,7 +808,10 @@ export function initializeRouter(root) {
         const routePath = internalNavigationPath(link.getAttribute("href"));
         if (routePath === null) return;
         event.preventDefault();
+        const lifecycle = documentPageLifecycle(window);
+        const generation = lifecycle.generation;
         const route = await resolveRoute(routePath);
+        if (!lifecycle.isCurrent(generation)) return;
         if (!route) {
             await navigateToStandaloneRoute(routePath);
             return;
@@ -786,7 +826,11 @@ export function initializeRouter(root) {
         }
         const path = window.location.pathname;
         const pathWithHash = getCurrentRoutePath();
+        if (routerState.documentRestore?.path === pathWithHash) return;
+        const lifecycle = documentPageLifecycle(window);
+        const generation = lifecycle.generation;
         const route = await resolveRoute(path);
+        if (!lifecycle.isCurrent(generation)) return;
         if (!route) {
             await navigateToStandaloneRoute(pathWithHash);
             return;
@@ -893,12 +937,16 @@ function installOfflineNavigation() {
         }
     };
     const transition = async () => {
+        const lifecycle = documentPageLifecycle(window);
+        const generation = lifecycle.generation;
         await update();
-        if (!isOffline()) return;
+        if (!lifecycle.isCurrent(generation) || !isOffline()) return;
         const path = getCurrentRoutePath();
         const route = await resolveRoute(path);
         if (!isOffline() || path !== getCurrentRoutePath()) return;
         if (await allowOfflineRoute(route, path)) return;
+        if (!lifecycle.isCurrent(generation) || path !== getCurrentRoutePath())
+            return;
         ++routerState.navigationSequence;
         routerState.mountController?.abort();
         window.dispatchEvent(new CustomEvent("cognis:route-will-change"));

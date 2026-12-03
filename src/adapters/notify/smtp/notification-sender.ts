@@ -769,6 +769,11 @@ export class SmtpNotificationSender implements NotificationSender {
 
     async send(envelope: NotificationEnvelope): Promise<void> {
         const queued = await this.sendTracked(envelope);
+        if (
+            typeof queued?.notificationId !== "string" ||
+            !queued.notificationId.trim()
+        )
+            throw new Error("smtp_notification_id_missing");
         await this.requireQueue(envelope.purpose).waitForResult(
             queued.notificationId,
         );

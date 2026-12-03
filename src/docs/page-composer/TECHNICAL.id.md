@@ -128,7 +128,7 @@ Bilah alat desktop memakai kolom bersama yang dibatasi agar konten memperoleh ru
 
 Nilai `layout` bersama adalah `compact` (hingga 640px), `medium` (hingga 900px), dan `regular`, berdasarkan lebar dalam kartu. Tampilan padat seperti Kalender memakai agenda pada kedua presentasi terbatas.
 
-Atribut gaya `data-composer-layout`, `data-composer-drawer`, dan `data-composer-touch` dikelola composer untuk tata letak dan masukan. Komposisi biasa maupun bersarang menerima konteks yang sama. Composer mengamati konten dan kartu, memulihkan nilai formulir, serta melepaskan pengamat dan penangan peristiwa saat halaman berakhir.
+Atribut gaya `data-composer-layout`, `data-composer-drawer`, dan `data-composer-touch` dikelola composer untuk tata letak dan masukan. Komposisi biasa maupun bersarang menerima konteks yang sama. Composer mengamati konten dan kartu, memulihkan nilai formulir, serta melepaskan pengamat dan penangan peristiwa saat halaman berakhir. Host membatalkan pemasangan aktif pada `pagehide`. Peristiwa `pageshow` dari cache memasang ulang titik masuk langsung atau rute SPA saat ini dengan sinyal baru. Penyedia yang terikat pada halaman dilepas bersama pemasangan lama dan diperoleh kembali oleh halaman yang dipulihkan.
 
 Perubahan tata letak memberi notifikasi melalui `onResize`; `onRender` memasang perilaku pada konten yang dihasilkan. Perubahan tata letak saja mempertahankan pengikatan kontrol yang tidak berubah. Penyegaran konten eksplisit memasang elemen yang diminta satu kali.
 

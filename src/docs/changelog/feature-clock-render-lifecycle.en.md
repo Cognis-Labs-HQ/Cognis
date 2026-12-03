@@ -10,6 +10,18 @@ Repeated dashboard redraws reuse the active clock. Replacing or hiding its displ
 
 Dashboard mount ownership follows navigation cancellation and replacement. Digital and analogue clocks retain their timezone, formatting, theme, accessibility and saved layout behavior.
 
+## Restore Pages Through Browser History
+
+The host releases the current page’s resources on pagehide. When the browser restores the document from the back-forward cache, the host remounts the current direct or SPA page with a fresh cancellation signal. Interrupted navigation cannot resume after restoration.
+
+## Apply reviewed contract fixes
+
+Authentication verifies each credential once per authorization check. SMTP validates queue receipts, preserves the previous challenge when delivery fails and samples new codes without retrying collisions. Calendar and Share reuse the owning templates and shared flow utilities.
+
+## Bound Study persistence
+
+Drawing retains 1,024 recent retry receipts per card. Older replays return saved guide progress without reapplying the attempt. The dictionary cache keeps up to 1,024 queries after expiry and capacity cleanup.
+
 ## Commits
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

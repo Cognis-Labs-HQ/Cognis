@@ -10,6 +10,18 @@ Wiederholtes Zeichnen des Dashboards verwendet die aktive Uhr weiter. Wird ihre 
 
 Die Zuständigkeit einer Dashboard-Instanz folgt dem Abbruch oder Ersatz der Navigation. Digital- und Analoguhren behalten Zeitzone, Zeitformat, Design, Barrierefreiheit und gespeicherte Anordnung bei.
 
+## Seiten aus dem Browserverlauf wiederherstellen
+
+Der Host gibt die Ressourcen der aktuellen Seite bei pagehide frei. Stellt der Browser das Dokument aus dem Vorwärts-/Rückwärts-Cache wieder her, bindet der Host die aktuelle direkte oder SPA-Seite mit einem neuen Abbruchsignal ein. Unterbrochene Navigationen werden nach der Wiederherstellung nicht fortgesetzt.
+
+## Geprüfte Verträge umsetzen
+
+Die Authentifizierung prüft jedes Anmeldetoken einmal pro Zugriffsprüfung. SMTP validiert Warteschlangenbelege, behält bei Zustellfehlern die vorherige Anfrage bei und zieht neue Codes ohne Wiederholungsversuche bei Kollisionen. Kalender und Share verwenden die zuständigen Vorlagen und gemeinsamen Flow-Hilfen.
+
+## Study-Speicherung begrenzen
+
+Zeichenübungen speichern je Karte 1.024 aktuelle Belege für Wiederholungen. Ältere Wiederholungen geben den gespeicherten Fortschritt zurück. Der Wörterbuchcache behält nach Ablauf- und Kapazitätsbereinigung bis zu 1.024 Abfragen.
+
 ## Commits
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

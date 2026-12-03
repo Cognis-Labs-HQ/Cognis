@@ -1,3 +1,4 @@
+import { documentPageLifecycle } from "../document-page-lifecycle.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { reportClientError } from "../error-reporting.js";
 import { uiCtx as flowEngine } from "../ui-ctx.js";
@@ -148,6 +149,7 @@ function createRouter({
         "./page-styles.js": sandbox,
         "./mount-scope.js": sandbox,
         "./page-entry.js": sandbox,
+        "./document-page-lifecycle.js": { documentPageLifecycle },
         "./route-path.js": loadTestModule(
             new URL("../route-path.js", import.meta.url),
             { "./capabilities.js": createDiagnosticFixture() },
@@ -664,3 +666,63 @@ for (const offline of [false, true]) {
         }
     });
 }
+
+test("SPA restoration interrupts a pending mount and remounts the current route once", async () => {
+    const firstMount = Promise.withResolvers();
+    const mounted = Promise.withResolvers();
+    const signals = [];
+    const router = createRouter({
+        routes: [
+            {
+                pattern: /^\/restorable$/,
+                base: "/restorable",
+                public: true,
+                load: async () => ({
+                    mount: async (_root, { signal }) => {
+                        signals.push(signal);
+                        if (signals.length === 1) {
+                            firstMount.resolve();
+                            await new Promise((resolve) =>
+                                signal.addEventListener("abort", resolve, {
+                                    once: true,
+                                }),
+                            );
+                        } else {
+                            mounted.resolve();
+                        }
+                    },
+                }),
+            },
+        ],
+    });
+    const interrupted = router.navigateTo("/restorable");
+    await firstMount.promise;
+    router.listeners.get("pagehide")({ persisted: true });
+    assert.equal(await interrupted, false);
+    await router.listeners.get("pageshow")({ persisted: true });
+    await mounted.promise;
+    await router.listeners.get("pageshow")({ persisted: true });
+    assert.equal(signals.length, 2);
+    assert.equal(signals[0].aborted, true);
+    assert.equal(signals[1].aborted, false);
+    assert.equal(router.location.pathname, "/restorable");
+});
+
+test("a navigation waiting for authorization cannot resume across document suspension", async () => {
+    const requested = Promise.withResolvers();
+    const authorization = Promise.withResolvers();
+    const router = createRouter({
+        allowOfflineRoute: () => {
+            requested.resolve();
+            return authorization.promise;
+        },
+    });
+    const navigation = router.navigateTo("/terms-of-service");
+    await requested.promise;
+    router.listeners.get("pagehide")({ persisted: true });
+    await router.listeners.get("pageshow")({ persisted: true });
+    authorization.resolve(true);
+    assert.equal(await navigation, false);
+    assert.equal(router.location.pathname, "/login");
+    assert.deepEqual(router.mounted, []);
+});

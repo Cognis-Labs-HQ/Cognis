@@ -1,3 +1,4 @@
+import { renderResponseCalendar } from "../templates/response-calendar.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 
 const log = bindCapability("ui:log");
@@ -91,19 +92,13 @@ export function createCalendarResponseHandler({
         }
         const action = await openPopup({
             title: i18n.t("gateway.calendar.accept_calendar_title"),
-            body: () => `
-                <div class="calendar-response-calendar-picker">
-                    <p>${escapeHtml(i18n.t("gateway.calendar.accept_calendar_prompt"))}</p>
-                    <select id="calendar-response-target-calendar" aria-label="${escapeHtml(i18n.t("gateway.calendar.event_calendar"))}">
-                        ${availableCalendars
-                            .map(
-                                (calendar) =>
-                                    `<option value="${escapeHtml(calendar.id)}"${calendar.id === selectedCalendarId ? " selected" : ""}>${escapeHtml(calendar.name || calendar.id)}</option>`,
-                            )
-                            .join("")}
-                    </select>
-                </div>
-            `,
+            body: () =>
+                renderResponseCalendar({
+                    i18n,
+                    escapeHtml,
+                    calendars: availableCalendars,
+                    selectedCalendarId,
+                }),
             actions: [
                 {
                     id: "save",

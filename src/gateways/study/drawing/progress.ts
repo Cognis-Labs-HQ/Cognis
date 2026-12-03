@@ -2,6 +2,35 @@ import { studyAttempt, type StudyAttempt } from "../reuse/attempt.js";
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
 import { SerialOperations } from "../reuse/serial-operations.js";
 
+const MAX_DRAWING_RECEIPTS = 1024;
+
+interface DrawingReceipts {
+    attemptIds?: string[];
+    attempts?: StudyAttempt[];
+    discardedThrough?: StudyAttempt;
+}
+
+function compareAttempts(first: StudyAttempt, second: StudyAttempt): number {
+    if (first.occurredAt !== second.occurredAt)
+        return first.occurredAt < second.occurredAt ? -1 : 1;
+    if (first.id === second.id) return 0;
+    return first.id < second.id ? -1 : 1;
+}
+
+function recordDrawingAttempt(
+    receipts: DrawingReceipts,
+    attempt: StudyAttempt,
+): void {
+    const ordered = [...(receipts.attempts ?? []), attempt].sort(
+        compareAttempts,
+    );
+    if (ordered.length > MAX_DRAWING_RECEIPTS) {
+        receipts.discardedThrough =
+            ordered[ordered.length - MAX_DRAWING_RECEIPTS - 1];
+    }
+    receipts.attempts = ordered.slice(-MAX_DRAWING_RECEIPTS);
+}
+
 export const DRAWING_PROGRESS_FLOWS = [
     {
         id: "study:drawing:readProgress",
@@ -97,11 +126,27 @@ export class DrawingProgressStore {
                     `study-drawing:${cardId}`,
                 );
                 const previous = parseDrawingProgress(stored);
-                const attempts: string[] = stored
-                    ? (JSON.parse(stored).attemptIds ?? [])
-                    : [];
-                if (input.attempt && attempts.includes(input.attempt.id))
-                    return previous;
+                const { attemptIds, attempts, discardedThrough } = stored
+                    ? (JSON.parse(stored) as DrawingReceipts)
+                    : {};
+                const receipts: DrawingReceipts = {
+                    attemptIds,
+                    attempts,
+                    discardedThrough,
+                };
+                if (input.attempt) {
+                    const attempt = studyAttempt(input.attempt);
+                    if (
+                        attemptIds?.includes(attempt.id) ||
+                        attempts?.some(
+                            (receipt) => receipt.id === attempt.id,
+                        ) ||
+                        (discardedThrough &&
+                            compareAttempts(attempt, discardedThrough) <= 0)
+                    )
+                        return previous;
+                    recordDrawingAttempt(receipts, attempt);
+                }
                 const progress = {
                     completed:
                         previous.completed || input.result !== "incorrect",
@@ -118,16 +163,7 @@ export class DrawingProgressStore {
                 await this.preferences.set(
                     accountId,
                     `study-drawing:${cardId}`,
-                    JSON.stringify({
-                        ...progress,
-                        ...(input.attempt || attempts.length
-                            ? {
-                                  attemptIds: input.attempt
-                                      ? [...attempts, input.attempt.id]
-                                      : attempts,
-                              }
-                            : {}),
-                    }),
+                    JSON.stringify({ ...progress, ...receipts }),
                 );
                 return progress;
             },

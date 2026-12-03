@@ -14,7 +14,7 @@ These defaults apply to newly placed cards. Saved positions, sizes and hidden ch
 
 ## Live Clock Updates
 
-Each visible clock refreshes once per second using your current timezone and time-format preferences. Rearranging cards or changing screen size keeps one live clock per display. Hiding a clock or leaving the dashboard stops its updates; showing it again starts a fresh display.
+Each visible clock refreshes once per second using your current timezone and time-format preferences. Rearranging cards or changing screen size keeps one live clock per display. Hiding a clock or leaving the dashboard stops its updates; showing it again starts a fresh display. When browser history restores the Dashboard, visible clocks start updating with the restored page.
 
 ## Workspace Guide
 

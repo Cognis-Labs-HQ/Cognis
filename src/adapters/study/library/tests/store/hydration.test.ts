@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type {
+    StructuredDatabaseSelectCommand,
+    StructuredDatabaseDeleteCommand,
+} from "../../../../../gateways/db/reuse/db-command.js";
 import { LibraryStore } from "../../store.js";
 import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 
@@ -100,4 +104,53 @@ test("saving dictionary results removes expired cache rows before upserting", as
     assert.equal(cleanup.where[0].column, "expires_at");
     assert.equal(cleanup.where[0].operator, "<=");
     assert.ok(Number.isFinite(Date.parse(cleanup.where[0].value)));
+});
+
+test("dictionary cache evicts the oldest expiring rows in bounded batches", async () => {
+    const commands: Parameters<DatabaseExecutor["executeCommand"]>[0][] = [];
+    const evicted = Array.from({ length: 128 }, (_, index) => `old-${index}`);
+    const database: DatabaseExecutor = {
+        ensureTable: async () => {},
+        transaction: async (operation) => operation(database),
+        executeCommand: async (command) => {
+            commands.push(command);
+            if (command.option === "SELECT" && command.count)
+                return { rows: [{ cnt: 1153 }] };
+            if (command.option === "SELECT" && command.limit === 128)
+                return { rows: evicted.map((key) => ({ cache_key: key })) };
+            if (command.option === "SELECT" && command.limit === 1)
+                return { rows: [{ cache_key: "old-final" }] };
+            return { rows: [] };
+        },
+    };
+    const now = Date.now();
+    await new LibraryStore(database).saveDictionaryCache("current", {
+        value: [],
+        probedAt: now,
+        publishedAt: now,
+        expiresAt: now + 86400000,
+    });
+    const evictionReads = commands.filter(
+        (command): command is StructuredDatabaseSelectCommand =>
+            command.option === "SELECT" && command.limit !== undefined,
+    );
+    assert.deepEqual(
+        evictionReads.map(({ limit }) => limit),
+        [128, 1],
+    );
+    assert.deepEqual(evictionReads[0].where, [
+        { column: "cache_key", operator: "!=", value: "current" },
+    ]);
+    assert.deepEqual(evictionReads[0].orderBy, [
+        { column: "expires_at", direction: "ASC" },
+        { column: "cache_key", direction: "ASC" },
+    ]);
+    const evictionWrites = commands.filter(
+        (command): command is StructuredDatabaseDeleteCommand =>
+            command.option === "DELETE" && command.where?.[0].operator === "IN",
+    );
+    assert.deepEqual(
+        evictionWrites.map((command) => command.where?.[0].value),
+        [evicted, ["old-final"]],
+    );
 });

@@ -10,6 +10,18 @@ Penggambaran ulang dasbor memakai kembali jam yang aktif. Mengganti atau menyemb
 
 Kepemilikan pemasangan dasbor mengikuti pembatalan dan penggantian navigasi. Jam digital dan analog mempertahankan zona waktu, format, tema, aksesibilitas, dan perilaku tata letak tersimpan.
 
+## Pulihkan Halaman dari Riwayat Peramban
+
+Host melepaskan sumber daya halaman aktif pada pagehide. Ketika peramban memulihkan dokumen dari cache mundur dan maju, host memasang ulang halaman langsung atau SPA yang aktif dengan sinyal pembatalan baru. Navigasi yang terputus tidak berlanjut setelah pemulihan.
+
+## Terapkan kontrak yang ditinjau
+
+Autentikasi memverifikasi setiap kredensial satu kali per pemeriksaan akses. SMTP memvalidasi tanda terima antrean, mempertahankan tantangan sebelumnya jika pengiriman gagal, dan mengambil kode baru tanpa mengulang undian akibat benturan. Calendar dan Share memakai templat pemilik dan utilitas alur bersama.
+
+## Batasi penyimpanan Study
+
+Latihan menggambar menyimpan 1.024 tanda terima percobaan terbaru per kartu. Pengulangan lama mengembalikan kemajuan panduan yang tersimpan. Cache kamus menyimpan hingga 1.024 kueri setelah pembersihan masa berlaku dan kapasitas.
+
 ## Komit
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

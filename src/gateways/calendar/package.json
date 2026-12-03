@@ -1,11 +1,11 @@
 {
     "name": "@cognis/gateway-calendar",
-    "version": "1.7.37",
+    "version": "1.7.38",
     "description": "Calendar gateway for events, shares, and exports.",
     "type": "module",
     "private": true,
     "dependencies": {
-        "@cognis/adapter-social-profile": "<=3.0.26",
+        "@cognis/adapter-social-profile": "<=3.0.27",
         "@cognis/gateways": "<=0.4.8"
     }
 }

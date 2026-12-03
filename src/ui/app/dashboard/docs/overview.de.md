@@ -14,7 +14,7 @@ Diese Vorgaben gelten für neu platzierte Karten. Gespeicherte Positionen, Grö�
 
 ## Laufende Uhranzeige
 
-Jede sichtbare Uhr wird einmal pro Sekunde mit Ihrer aktuellen Zeitzone und Zeitformat-Einstellung aktualisiert. Beim Umordnen der Karten oder Ändern der Bildschirmgröße bleibt pro Anzeige genau eine Uhr aktiv. Das Ausblenden einer Uhr oder Verlassen des Dashboards beendet ihre Aktualisierungen; beim erneuten Anzeigen startet sie wieder.
+Jede sichtbare Uhr wird einmal pro Sekunde mit Ihrer aktuellen Zeitzone und Zeitformat-Einstellung aktualisiert. Beim Umordnen der Karten oder Ändern der Bildschirmgröße bleibt pro Anzeige genau eine Uhr aktiv. Das Ausblenden einer Uhr oder Verlassen des Dashboards beendet ihre Aktualisierungen; beim erneuten Anzeigen startet sie wieder. Wenn der Browserverlauf das Dashboard wiederherstellt, aktualisieren sich sichtbare Uhren mit der wiederhergestellten Seite.
 
 ## Arbeitsbereich-Anleitung
 

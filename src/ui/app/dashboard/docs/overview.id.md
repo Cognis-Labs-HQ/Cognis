@@ -14,7 +14,7 @@ Nilai bawaan ini berlaku untuk kartu yang baru ditempatkan. Posisi, ukuran, dan 
 
 ## Pembaruan Jam
 
-Setiap jam yang terlihat diperbarui sekali per detik menggunakan preferensi zona waktu dan format waktu Anda saat ini. Mengatur ulang kartu atau mengubah ukuran layar mempertahankan satu jam aktif per tampilan. Menyembunyikan jam atau meninggalkan dasbor menghentikan pembaruannya; menampilkannya kembali memulai tampilan baru.
+Setiap jam yang terlihat diperbarui sekali per detik menggunakan preferensi zona waktu dan format waktu Anda saat ini. Mengatur ulang kartu atau mengubah ukuran layar mempertahankan satu jam aktif per tampilan. Menyembunyikan jam atau meninggalkan dasbor menghentikan pembaruannya; menampilkannya kembali memulai tampilan baru. Saat riwayat peramban memulihkan dasbor, jam yang terlihat kembali diperbarui bersama halaman.
 
 ## Panduan Ruang Kerja
 
