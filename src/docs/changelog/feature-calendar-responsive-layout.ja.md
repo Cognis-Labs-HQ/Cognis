@@ -14,7 +14,22 @@
 
 日表示の終日欄と時間枠は最小の高さを共有します。コンパクトな予定の間隔は小さいままです。未回答の招待には、予定あり・空き・仮予定の背景の上に斜線と低い不透明度、破線の枠が適用されます。マウスを重ねても両方の状態が維持されます。
 
+## 終日予定の日付
+
+終日予定は日、週、月、年の各表示とコンパクトなアジェンダで指定した日付に表示されます。日表示と週表示では時間枠の上に配置され、予定が多い場合はプレビューを展開できます。
+
+## カレンダーのプレビュー
+
+日付にポインターを重ねるかキーボードでフォーカスすると、ポップアップにその日の予定が表示されます。年表示の週番号は一行に収まります。
+
+## カレンダーパネルのスクロール
+
+アカウントと共有のカレンダーでは、操作部、終日予定、時間グリッドが一つのパネル内でスクロールします。画面の高さが低い場合もページは表示領域に収まります。
+
 ## コミット
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)
 - [95ab90b](https://github.com/Cognis-Labs-HQ/Cognis/commit/95ab90bd547dccb67245521453976bb74a320628)
+- [7fec891](https://github.com/Cognis-Labs-HQ/Cognis/commit/7fec89118512fe5a2d297c00b0bad1b9a7c3bc9a)
+- [b054a6e](https://github.com/Cognis-Labs-HQ/Cognis/commit/b054a6e88c2878e0d82225fdbc97d84a0857c477)
+- [d99d829](https://github.com/Cognis-Labs-HQ/Cognis/commit/d99d829c597f3e67e499e9047d6d3fe8736b7b20)
