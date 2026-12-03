@@ -116,7 +116,9 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             if (!enabled) clearChallenges();
             else this.active = true;
         });
-        const register = ctx.capabilities.get<RegisterNotificationAction>("notify:registerEmailPurpose");
+        const register = ctx.capabilities.get<RegisterNotificationAction>(
+            "notify:registerEmailPurpose",
+        );
         if (register) {
             const purpose = await register("loginCode", (variables) => ({
                 subject: "Your Cognis verification code",
@@ -424,8 +426,10 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                         email,
                         code,
                     );
-                    if (typeof queued?.notificationId !== "string" ||
-                        !queued.notificationId.trim())
+                    if (
+                        typeof queued?.notificationId !== "string" ||
+                        !queued.notificationId.trim()
+                    )
                         throw new Error("smtp_notification_id_missing");
                 } catch (error) {
                     if (this.getLiveChallenge(key)?.code === code) {
