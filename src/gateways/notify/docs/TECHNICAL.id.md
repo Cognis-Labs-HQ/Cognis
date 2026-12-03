@@ -45,6 +45,8 @@ Administrator dapat menguji konfigurasi sebelum pengirim diaktifkan. Pengujian t
 
 Alamat email dibaca dan diubah melalui kapabilitas opsional `notify:emailClient`. Pengaturan, Pengguna, dan preferensi notifikasi memperolehnya melalui ctx. Lihat [referensi teknis SMTP](/docs/adapters/notify/smtp/technical) untuk penyimpanan alamat, rute verifikasi, dan integrasi Auth.
 
+Pendaftaran memvalidasi judul dan langkah panduan terhadap katalog milik gateway sebelum menyediakan panduan. Bahasa Inggris, Jerman, Indonesia, dan Jepang didukung; nilai bahasa pilihan yang hilang atau kosong menggunakan kunci bahasa Inggris yang sama. Teks bahasa Inggris yang hilang tetap menghasilkan kesalahan terjemahan yang eksplisit. Mendaftarkan panduan di halaman dasbor lain tidak membuka Pengaturan atau Administrasi.
+
 ## Keamanan
 
 Verifikasi email mengikat akun dan alamat. Pengiriman hilang tidak membatalkan kebijakan; registrasi tujuan terbatas pada bootstrap dan pelepasan mencegah pesan terlambat.

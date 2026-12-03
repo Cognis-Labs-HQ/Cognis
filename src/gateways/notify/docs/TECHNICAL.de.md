@@ -47,6 +47,8 @@ Administratoren können Konfigurationen vor der Senderaktivierung testen. Tests 
 
 E-Mail-Adressen werden über die optionale Fähigkeit `notify:emailClient` gelesen und bearbeitet. Einstellungen, Benutzerverwaltung und Benachrichtigungseinstellungen lösen sie über ctx auf. Der [technische SMTP-Leitfaden](/docs/adapters/notify/smtp/technical) beschreibt Adressspeicher, Prüfpfade und Auth-Integration.
 
+Die Registrierung prüft Titel und Schritte anhand des eigenen Katalogs des Gateways, bevor die Anleitungen verfügbar werden. Englisch, Deutsch, Indonesisch und Japanisch werden unterstützt. Fehlende oder leere Werte der bevorzugten Sprache verwenden denselben englischen Schlüssel. Fehlender englischer Text bleibt ein ausdrücklicher Übersetzungsfehler. Die Registrierung auf einer anderen Dashboard-Seite navigiert nicht zu Einstellungen oder Verwaltung.
+
 ## Sicherheit
 
 E-Mail-Bestätigung bindet Konto und Adresse. Fehlende Zustellung hebt Richtlinien nicht auf; Zwecke werden beim Start registriert und nach Entsorgung nicht weiter genutzt.
