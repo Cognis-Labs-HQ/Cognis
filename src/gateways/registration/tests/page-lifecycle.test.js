@@ -10,16 +10,27 @@ async function settleUntil(predicate) {
 
 test("actual register mount closes its verification popup and revokes on navigation", async () => {
     const host = await mountRegistrationPage();
+    assert.deepEqual(host.stringCatalogs, [
+        "/fixture/account-catalog",
+        "/static/gateways/registration/languages",
+    ]);
     const running = host.form.handlers.submit({ preventDefault() {} });
     await settleUntil(() => host.popups.length === 1);
-    assert.equal(host.popups[0].options.signal, host.controller.signal);
+    assert.equal(host.popups[0].signal.aborted, false);
     host.controller.abort();
     await running;
     assert.equal(host.popups[0].closed, true);
-    assert.equal(
-        host.requests.filter((request) => request.url.endsWith("/complete"))
-            .length,
-        1,
+    assert.equal(host.popups[0].signal.aborted, true);
+    assert.deepEqual(
+        host.onboardingCalls.map(({ operation, credential }) => [
+            operation,
+            credential,
+        ]),
+        [["verification-fixture:begin", "synthetic-only"]],
+    );
+    assert.deepEqual(
+        new Set(host.completedCredentials),
+        new Set(["synthetic-only"]),
     );
     assert.equal(host.timers.length, 0);
 });
@@ -27,12 +38,7 @@ test("actual register mount closes its verification popup and revokes on navigat
 test("actual register mount blocks submission after declared field factory failure", async () => {
     const host = await mountRegistrationPage({ fieldFailure: true });
     await host.form.handlers.submit?.({ preventDefault() {} });
-    assert.equal(
-        host.requests.some(
-            (request) => request.url === "/api/v1/auth/register",
-        ),
-        false,
-    );
+    assert.deepEqual(host.accountCreations, []);
     assert.ok(
         host.toasts.some(
             ([message]) => message === "ui.app.register.error.generic",
@@ -64,12 +70,7 @@ for (const descriptor of [
             registrationDescriptors: [descriptor],
         });
         await host.form.handlers.submit?.({ preventDefault() {} });
-        assert.equal(
-            host.requests.some(
-                (request) => request.url === "/api/v1/auth/register",
-            ),
-            false,
-        );
+        assert.deepEqual(host.accountCreations, []);
         assert.ok(
             host.toasts.some(
                 ([message]) => message === "ui.app.register.error.generic",

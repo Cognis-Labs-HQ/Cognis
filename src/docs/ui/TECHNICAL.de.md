@@ -6,9 +6,18 @@ Der Browser-Host besitzt Routing, gemeinsame Darstellung, Lokalisierung und Wied
 
 `uiCtx.capabilities` löst aktive Browseranbieter auf; `bindCapability(id)` wartet mit begrenzten Startaufrufen auf deren Registrierung. `ui:log` sendet Diagnosen an [Logging](/docs/gateways/logging/technical). Seiten erhalten ein AbortSignal und entfernen eigene Registrierungen beim Ende. [Page Composer](/docs/page-composer/technical), [Tutorials](/docs/tutorials/technical) und [Komponentenfenster](/docs/focus-control/technical) definieren ihre öffentlichen UI-Verträge.
 
+### Gemeinsame Formularüberschriften
+
+Der gemeinsame Formularbaukasten fasst jede Feldüberschrift und ihre Pflichtfeldmarkierung in einem Textcontainer zusammen. Beschriftungen können in schmalen Formularen umbrechen; die Markierung verwendet ein geschütztes Leerzeichen und bleibt im Textfluss, statt eine eigene Rasterzelle zu bilden. Native Feldbeschriftungen, Pflichtattribute, Links in Beschriftungen und Hilfeschaltflächen behalten ihre Funktionen. `setFieldRequired` aktualisiert dieselbe Überschrift für Textfelder, Auswahllisten, mehrzeilige Felder, Kontrollkästchen und Optionsfelder.
+Die Überschrift verhindert einen Umbruch zwischen Inhalt und Markierung, während der innere Beschriftungstext auch innerhalb langer ungetrennter Wörter umbrechen darf.
+
 ## Konfiguration
 
 Sprache, Thema und Schrift kommen aus den Kontoeinstellungen. Gemeinsame Texte verwenden flache `ui.reuse.*`-Schlüssel, Komponentenkataloge ihren Eigentümernamensraum. Die Auflösung versucht die gewählte Sprache und dann Englisch; ein fehlender englischer Schlüssel ist ein Fehler. Oberflächen verwenden Thementokens. [Profile](/docs/adapters/social/profile/technical) speichert Kontoeinstellungen.
+
+### Passwortformular-Texte
+
+Komponentenübergreifende Passwortformulare verwenden `ui.reuse.password_requirements` und `ui.reuse.passwords_match` aus den Host-XML-Katalogen. Auth und Registration nutzen dieselben Schlüssel auf Englisch, Deutsch, Indonesisch und Japanisch.
 
 ## Verhalten
 
@@ -19,6 +28,12 @@ Der Service Worker speichert öffentliche Ressourcen, keine privaten API-Antwort
 Private Offline-Kopien und vorgemerkte Änderungen gehören zu Konto/Sitzung und Eigentümer. Öffentlicher Code im Cache gewährt keine Datenrechte. Hinweise, Ladeanzeigen und Popups folgen dem Host-Lebenszyklus; Anbieterfehler werden über das Gateway protokolliert.
 
 Toast-Hinweise laden ihr gemeinsames Stylesheet, ohne Erstellung oder Schließen zu verzögern. Gleichzeitige Hinweise teilen sich höchstens zwei Ladeversuche von jeweils fünf Sekunden. Nach einem gescheiterten Zyklus kann ein späterer Hinweis erneut laden. Externe Links bleiben erhalten; nur fehlgeschlagene Links des Toast-Laders werden entfernt. Schließen während des Ladens bleibt endgültig. Ziele und Ablauf der Seitentutorials bleiben unverändert.
+
+Implizites Absenden gebundener Formulare löst keine Dokumentanfrage des Browsers aus. Komponenten erhalten das Absendeereignis weiterhin. Interne Weiterleitungen verwenden den SPA-Router. Bewusste Wechsel zu serverseitig dargestellten Seiten beachten die Bestätigung ungespeicherter Änderungen und prüfen beim Fortsetzen erneut die Offline-Verfügbarkeit.
+
+`openPopup({ signal })` bindet einen Dialog an seinen Besitzer. Das Abbrechen des Signals schließt ihn einschließlich einer Verwerfen-Bestätigung und entfernt Ereignisbehandler, Zeitgeber, Formularüberwachung und Scrollsperren. Beim Entfernen eines ungültigen Seiten- oder Identitätskontexts erscheint keine weitere Nachfrage. Gleichzeitige Abbruchversuche teilen eine Bestätigung.
+
+Seitenüberlagerungen werden am Dokumentkörper eingehängt, damit Hintergrundfilter und Begrenzungsblöcke des Arbeitsbereichs die Fensterposition nicht verschieben. Das Zeichenfeld bleibt auf den sichtbaren Seitenbereich begrenzt und behält beim Scrollen seine verschobene Position.
 
 ### Tastaturnavigation in Dialogen
 
@@ -88,6 +103,15 @@ Die Auswahl in der Navigationsleiste gibt ein von `navigateTo` vor dem Routenabb
 
 Die Arbeitsplatzanleitung erklärt Auswahl, Warten und sichere Wiederholung. Ziele, Abschlusskennungen, Weiter, Zurück und erneute Wiedergabe bleiben erhalten. Die Suche gehört zur gemeinsamen UI und besitzt kein eigenständig versioniertes Paket oder Manifest.
 
+### Kontexthilfe
+
+Verwenden Sie `renderInfoTooltip(localizedText, localizedLabel, optionalId)` neben der vorhandenen Beschriftung oder Überschrift. Hilfetext und Schaltflächenbeschriftung stammen aus dem zuständigen XML-Katalog; Beschreibungen bleiben reiner Text. Die gemeinsame Hilfekomponente hat keine eigene Komponentenversion.
+
+Bewegen Sie den Zeiger auf die Informationsschaltfläche oder fokussieren Sie sie, um die Hilfe zu lesen. Sie bleibt geöffnet, solange die Schaltfläche fokussiert ist oder der Zeiger auf ihr oder dem Hilfefeld liegt. Eine andere Hilfeschaltfläche zeigt ihre Erklärung; beim Verlassen erscheint wieder eine noch fokussierte oder mit dem Zeiger berührte Erklärung. Escape schließt die Hilfe, ohne den Fokus zu verschieben oder andere Escape-Handler zu unterdrücken. Die geschlossene Interaktion muss enden, bevor dieselbe Schaltfläche die Hilfe erneut öffnet. Scrollen und Größenänderungen schließen das Hilfefeld weiterhin.
+Wechselt der Tastaturfokus die Erklärung, während der Zeiger auf dem gemeinsamen Hilfefeld bleibt, gehört diese Zeigerinteraktion zur neu angezeigten Erklärung, bis der Zeiger das Feld verlässt oder die Hilfe geschlossen wird.
+
+Das nicht fokussierbare Hilfefeld verwendet `role="tooltip"`; die aktive Schaltfläche ergänzt dessen ID in `aria-describedby`, ohne andere Beschreibungen zu ersetzen. Wird die Schaltfläche entfernt, verschwindet ihre Hilfe. Ein Dokumentwechsel entfernt alte Listener und Beobachter; beim Verlassen der Seite wird die aktive Hilfe geschlossen. Das feste, themenabhängige Hilfefeld behält seine Platzierungsregeln und überbrückt den Abstand mit einer transparenten Zeigerfläche ohne verzögerte Rückrufe.
+
 ### Formularvalidierung
 
 Als ungültig ausgewertete Felder erhalten `aria-invalid="true"`. Ihr `aria-describedby` verweist auf die vorhandenen übersetzten Kriterien, die aktuell nicht erfüllt sind, sowie auf Beschreibungen des Aufrufers. Nach einer Korrektur entfernt der Formularersteller nur seinen eigenen Ungültigkeitszustand und seine Beschreibungsverweise. Unberührte Steuerelemente und unbestimmte Kriterien (`null`) erhalten vor der Auswertung keinen ungültigen ARIA-Zustand. Bestehende Regeln für Pflichtfelder, optionale Felder und Rückgabewerte gelten weiterhin; native Gültigkeitsprüfungen und die Registerauswahl bleiben von benutzerdefinierten Kriterien getrennt.
@@ -108,6 +132,12 @@ Aktualisieren prüft die Liste, ohne eine Änderung zu wiederholen. Bestätigte 
 
 Die vorhandene allgemeine Einführung behält Ziel, Eigentümer und Abschlusskennung der E-Mail-Liste für gefüllte und leere Listen. Hinweise zu laufenden und vorgemerkten Aktionen sowie Aktualisieren sind in allen vier Sprachen angepasst. Bestätigung, erneuter Versand, Hinzufügen, Passwort- und Kontoverwaltungsaktionen behalten ihre bisherigen Abläufe. Gemeinsame UI-Dateien haben keine eigene Paketversion.
 
+### Bedienelemente in der Administration
+
+Im Bereich Sicherheit sind Sitzungsdauer, Validierungsmodus und Genehmigungsschalter mit ihren sichtbaren übersetzten Überschriften verknüpft. Der Zahlenwert behält den Namen der Standard-Anmeldesitzungsdauer; die Auswahl Einheit ergänzt diesen Kontext um ihre eigene sichtbare Beschriftung. Informationsschaltflächen stehen außerhalb der Feldbeschriftungen. Sicherheitswerte verwenden weiterhin den bisherigen Ablauf zum Speichern und Verwerfen.
+
+Die gemeinsame Schalterdarstellung hält das native Kontrollkästchen zugänglich, statt `display: none` zu verwenden, und zeigt einen Fokusrahmen am sichtbaren Schieber. Das gilt auch für Mitteilungen, deren Beschriftungen und Entwürfe im Arbeitsspeicher unverändert bleiben. Die nativen Zustände für Auswahl und Deaktivierung bleiben maßgeblich; Abmessungen der Komponentenzeilen und Schutzregeln für Schalter bleiben erhalten.
+
 ## Sicherheit
 
 Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.
@@ -118,3 +148,6 @@ Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigati
 - [src/ui/reuse/app-router.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/app-router.js)
 - [src/ui/reuse/i18n.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/i18n.js)
 - [src/ui/public/sw.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/public/sw.js)
+- [src/ui/reuse/form-builder.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/form-builder.js)
+- [src/ui/reuse/popup.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/popup.js)
+- [src/ui/reuse/page-overlay.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-overlay.js)
