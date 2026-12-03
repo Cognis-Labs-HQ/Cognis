@@ -635,7 +635,10 @@ export async function openPopup({
                 fitPopupTitleRow();
             }
             if (bodyElement) {
-                bodyElement.innerHTML = resolvePageValue(currentPage.body, body);
+                bodyElement.innerHTML = resolvePageValue(
+                    currentPage.body,
+                    body,
+                );
                 bindActionButtons(bodyElement);
             }
             if (closeProtection) {
@@ -649,7 +652,9 @@ export async function openPopup({
                 if (!footerElement) {
                     footerElement = document.createElement("div");
                     footerElement.className = "popup-footer";
-                    overlay.querySelector(".popup-dialog").append(footerElement);
+                    overlay
+                        .querySelector(".popup-dialog")
+                        .append(footerElement);
                 }
                 footerElement.innerHTML = renderPopupActions(pageActions);
                 bindActionButtons(footerElement);
