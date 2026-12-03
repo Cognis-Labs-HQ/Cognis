@@ -277,7 +277,8 @@ export function bindProfilePreviews(i18n = null) {
         "focusin",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link || restoringFocus || previewElement?.contains(link)) return;
+            if (!link || restoringFocus || previewElement?.contains(link))
+                return;
             if (showTimer) clearTimeout(showTimer);
             showTimer = setTimeout(() => showPreview(link), SHOW_DELAY_MS);
         },
@@ -314,7 +315,11 @@ export function bindProfilePreviews(i18n = null) {
     document.addEventListener(
         "keydown",
         (event) => {
-            if (event.key !== "Escape" || !previewElement || previewElement.hidden)
+            if (
+                event.key !== "Escape" ||
+                !previewElement ||
+                previewElement.hidden
+            )
                 return;
             event.preventDefault();
             opening++;
