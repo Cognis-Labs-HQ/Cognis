@@ -1,3 +1,4 @@
+import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
     normalizeExpiresAt,
@@ -45,14 +46,6 @@ function sendDuplicateUserShareError(res: ServerResponse): void {
         "duplicate_user_share",
         "This item is already shared with one or more selected users.",
     );
-}
-
-function getFirstStageResult<T>(
-    stageResults: Record<string, unknown[]>,
-    stageId: string,
-): T | null {
-    const results = stageResults[stageId] as T[] | undefined;
-    return results?.[0] ?? null;
 }
 
 export function createShareRoutes(input: {
@@ -603,7 +596,8 @@ export function createShareRoutes(input: {
                         variables: Record<string, string>;
                     }) => Promise<unknown>
                 >("notify:sendEmail");
-            if (!sendEmail) {
+            const { emailPurpose } = input;
+            if (!sendEmail || !emailPurpose) {
                 sendError(
                     res,
                     503,
@@ -644,7 +638,7 @@ export function createShareRoutes(input: {
             await Promise.all(
                 recipients.map(async (recipient) => {
                     await sendEmail({
-                        purpose: input.emailPurpose!,
+                        purpose: emailPurpose,
                         recipientEmail: recipient,
                         variables: {
                             url: shareUrl,

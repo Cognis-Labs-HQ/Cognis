@@ -27,25 +27,15 @@ Komponenten verwenden ctx-Fähigkeiten statt der Gateway-Implementierung:
 
 Die Verträge werden aus `@cognis/core` exportiert. Der Adapter-Bootstrap erhält ctx-Fähigkeiten und begrenzte Registrierungsfunktionen, keine konkrete Gateway-Instanz. Tests verwenden `testSender(senderId, recipient, config)`.
 
-### E-Mail-Aktionen
-
-Ein optionaler E-Mail-Anbieter stellt `notify:registerEmailPurpose(id, action)`, `notify:sendEmail`, `notify:emailAvailable` und `notify:emailCodeLength` bereit. Aufrufer liefern eigene Inhalte und registrieren ausschließlich während ihres Bootstraps einen besitzergebundenen Zweck. Der Versand benötigt diesen Zweck, Empfänger und Variablen und erstellt niemals eine Warteschlange. Ohne Anbieter bleiben gespeicherte Adressen lesbar.
-
-Die Verifizierung gilt für lokale und SSO-Konten. Codes und Tokens binden die vollständige Konto-ID und Adresse. Die Codelänge stammt vom E-Mail-Anbieter, unabhängig von TFA-Adaptern. Zustellprobleme heben die Verifizierungspflicht nicht auf. Die Sicherheitseinstellung verwendet `userValidationMode: "email"` oder `"none"`.
-
 ### Lebenszyklus
 
 Deaktivierung und Entfernen widerrufen eigene Registrierungen und ausstehende Zustellungen. Erneute Aktivierung erstellt frische Kanäle ohne Wiederholung abgebrochener Nachrichten. Andere Besitzer gemeinsamer Kategorien bleiben aktiv. Asynchrone Aktionen dürfen nach Aufhebung oder Ersetzung ihrer Registrierung nichts einreihen.
-
-### Browser-Fähigkeiten
-
-`notify:emailClient` stellt lebenszyklusgebundene eigene E-Mail-Anfragen, vertrauenswürdige Domänen, administrative `listUserEmails`, ausschließlich online nutzbares `resendUserEmail` sowie `emailAvailable` bereit. Einstellungen, Benutzerverwaltung und Administration lösen den Vertrag über ctx auf. Der zuständige Anbieter puffert E-Mail-Änderungen; Verifizierung bleibt online. Das authentifizierte `GET /api/v1/notify/email-delivery` liefert nur Verfügbarkeit, keine Konfiguration.
 
 Offline-Modus und Broadcast teilen den Bannerstapel oberhalb des Kopfbereichs. Der Offline-Modus hat Vorrang, ist nicht schließbar und bietet Verbindungsprüfung sowie Aktualisierung nach Wiederherstellung. Bestätigung, Zielgruppen und Zeitpläne für Broadcast bleiben unabhängig wirksam. Hintergrund und Einklappbarkeit werden über die gemeinsame Banner-Fähigkeit festgelegt.
 
 ### Verträge des Anbieters
 
-Notify besitzt unter `contracts/` transportneutrale Sender- und Zustellbelegtypen. Anbieterspezifische Laufzeitdefinitionen und optionale Aktionstypen gehören zum beitragenden Adapter. Anbieter liefern Konfigurationsschemata, Übersetzungen, bedingte Felder, Geheimnispräsenz und Testfelder; das Gateway reicht sie ohne Transportannahmen weiter. Notify trägt die E-Mail-Prüfrichtlinie bei Auth ein. Zustell- und Vorlagenfähigkeiten bestehen nur mit einem entsprechenden Adapter.
+Notify besitzt unter `contracts/` transportneutrale Sender- und Zustellbelegtypen. Anbieterspezifische Laufzeitdefinitionen und optionale Aktionstypen gehören zum beitragenden Adapter. Anbieter liefern Konfigurationsschemata, Übersetzungen, bedingte Felder, Geheimnispräsenz und Testfelder; das Gateway reicht sie ohne Transportannahmen weiter. Zustell- und Vorlagenfähigkeiten bestehen nur mit einem entsprechenden Adapter.
 
 Die Vertragsregistrierung von Adaptern folgt dem [gemeinsamen Gateway-Bootstrap-Vertrag](/docs/gateways).
 
@@ -53,17 +43,9 @@ Die Vertragsregistrierung von Adaptern folgt dem [gemeinsamen Gateway-Bootstrap-
 
 Administratoren können Konfigurationen vor der Senderaktivierung testen. Tests aktivieren keine normale Zustellung; jeder Anbieter verwaltet seinen Diagnosetransport und dessen Bereinigung.
 
-### Typisierte Zustellverträge
+### Optionaler E-Mail-Anbieter
 
-Die optionale Warteschlangenabfrage ist im Notify-Vertrag typisiert. Der Bootstrap lädt den Gateway-eigenen Speicher direkt und stellt dessen E-Mail- und Einstellungsmethoden ohne unvollständige Konstruktor-Typzusicherungen bereit. Die Broadcast-Prüfung liefert gültige Rollen und Zeitangaben vor dem Speichern.
-
-### E-Mail beim Onboarding
-
-Notify registriert notify:email:add und notify:email:verify über auth:onboarding. Erlaubt sind nur {email} und {email, code}; die Kontoidentität stammt aus dem geprüften Kontext. Die Operationen verwenden dieselben Regeln wie das gewöhnliche Hinzufügen und Bestätigen: Adresskonflikte, Zustellverfügbarkeit, Codegültigkeit und Wartezeiten. Auflisten, Löschen, Primäradressänderung, Fremdkontozugriff und Administration sind ausgeschlossen.
-
-Nach asynchronen Lesevorgängen wird die Berechtigung vor Wirkungen erneut geprüft. Deaktivierung oder Entfernung von Notify entfernt die Operationen. Fehlende optionale Operationen dürfen nur ohne vorgeschriebene E-Mail-Prüfung übersprungen werden; registrierte Zustellfehler bleiben Fehler. Codes und E-Mail-Links behalten eigene Lebensdauern und erzeugen keine Sitzung. Das Tutorial der angemeldeten E-Mail-Einstellungen bleibt unverändert.
-
-Eine Adresse kann bereits gespeichert sein, wenn Zustellung oder Widerruf fehlschlagen; ein gültiger Code kann vor einer späteren Berechtigungsprüfung oder einem Datenbankfehler verbraucht werden. Vor erneutem Versuch den aktuellen Zustand prüfen.
+E-Mail-Adressen werden über die optionale Fähigkeit `notify:emailClient` gelesen und bearbeitet. Einstellungen, Benutzerverwaltung und Benachrichtigungseinstellungen lösen sie über ctx auf. Der [technische SMTP-Leitfaden](/docs/adapters/notify/smtp/technical) beschreibt Adressspeicher, Prüfpfade und Auth-Integration.
 
 ## Sicherheit
 

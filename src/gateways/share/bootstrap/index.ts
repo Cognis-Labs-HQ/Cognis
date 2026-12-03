@@ -1,7 +1,7 @@
 import { registerGuestCredentialAccess } from "./credential-access.js";
 import { requireBootstrapScope, type Ctx } from "@cognis/core";
 import { createShareMaintenance } from "./maintenance.js";
-import type { RegisterNotificationAction } from "../../../adapters/notify/smtp/contracts/action-delivery.js";
+import type { RegisterNotificationAction } from "../../notify/contracts/action-delivery.js";
 import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
