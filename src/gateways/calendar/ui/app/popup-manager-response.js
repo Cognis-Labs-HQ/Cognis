@@ -1,14 +1,19 @@
-import { renderResponseCalendar } from "../templates/response-calendar.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 
 const log = bindCapability("ui:log");
+
+async function loadResponseMarkup(url, signal) {
+    const response = await fetch(url, { signal });
+    if (!response.ok) throw new Error("calendar_response_template_unavailable");
+    return response.text();
+}
 
 export function createCalendarResponseHandler({
     i18n,
     calendarUi,
     showToast,
     openPopup,
-    escapeHtml,
+    signal,
     getCalendars,
     getSelectedCalendarId,
     setSelectedCalendarId,
@@ -21,10 +26,22 @@ export function createCalendarResponseHandler({
         if (eventData.event.recurrence === "none") {
             return false;
         }
+        const body = await loadResponseMarkup(
+            "/static/gateways/calendar/ui/templates/response-scope.html",
+            signal,
+        );
+        if (signal?.aborted) return null;
         const scopeAction = await openPopup({
             title: i18n.t("gateway.calendar.response_scope_title"),
-            body: () =>
-                `<p>${escapeHtml(i18n.t("gateway.calendar.response_scope_prompt"))}</p>`,
+            body,
+            signal,
+            onOpen(overlay) {
+                overlay.querySelector(
+                    "[data-calendar-response-prompt]",
+                ).textContent = i18n.t(
+                    "gateway.calendar.response_scope_prompt",
+                );
+            },
             actions: [
                 {
                     id: "single",
@@ -90,15 +107,36 @@ export function createCalendarResponseHandler({
         if (!selectedCalendarId) {
             selectedCalendarId = availableCalendars[0].id;
         }
+        const body = await loadResponseMarkup(
+            "/static/gateways/calendar/ui/templates/response-calendar.html",
+            signal,
+        );
+        if (signal?.aborted) return null;
         const action = await openPopup({
             title: i18n.t("gateway.calendar.accept_calendar_title"),
-            body: () =>
-                renderResponseCalendar({
-                    i18n,
-                    escapeHtml,
-                    calendars: availableCalendars,
-                    selectedCalendarId,
-                }),
+            body,
+            signal,
+            onOpen(overlay) {
+                overlay.querySelector(
+                    "[data-calendar-response-prompt]",
+                ).textContent = i18n.t(
+                    "gateway.calendar.accept_calendar_prompt",
+                );
+                const select = overlay.querySelector(
+                    "#calendar-response-target-calendar",
+                );
+                select.setAttribute(
+                    "aria-label",
+                    i18n.t("gateway.calendar.event_calendar"),
+                );
+                for (const calendar of availableCalendars) {
+                    const option = select.ownerDocument.createElement("option");
+                    option.value = calendar.id;
+                    option.textContent = calendar.name || calendar.id;
+                    select.append(option);
+                }
+                select.value = selectedCalendarId;
+            },
             actions: [
                 {
                     id: "save",

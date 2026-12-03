@@ -454,7 +454,10 @@ test("calendar toolbar includes pending quick responses with shared-calendar tar
         POPUP_MANAGER_RESPONSE_SOURCE,
         /calendar\?\.visibility === "shared"/,
     );
-    assert.match(POPUP_MANAGER_RESPONSE_SOURCE, /renderResponseCalendar/);
+    assert.match(
+        POPUP_MANAGER_RESPONSE_SOURCE,
+        /templates\/response-calendar\.html/,
+    );
     assert.match(
         POPUP_MANAGER_RESPONSE_SOURCE,
         /gateway\.calendar\.accept_calendar_title/,

@@ -22,6 +22,10 @@ Authentication verifies each credential once per authorization check. SMTP valid
 
 Drawing retains 1,024 recent retry receipts per card. Older replays return saved guide progress without reapplying the attempt. The dictionary cache keeps up to 1,024 queries after expiry and capacity cleanup.
 
+## Use Standard Documentation and Templates
+
+Dashboard documentation is available through the Info, Usage and Technical views. Calendar response dialogs load HTML templates and populate labels and choices at runtime. Drawing saves only the bounded receipt format.
+
 ## Commits
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

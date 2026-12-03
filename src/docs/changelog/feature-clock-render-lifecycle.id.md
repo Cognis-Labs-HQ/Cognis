@@ -22,6 +22,10 @@ Autentikasi memverifikasi setiap kredensial satu kali per pemeriksaan akses. SMT
 
 Latihan menggambar menyimpan 1.024 tanda terima percobaan terbaru per kartu. Pengulangan lama mengembalikan kemajuan panduan yang tersimpan. Cache kamus menyimpan hingga 1.024 kueri setelah pembersihan masa berlaku dan kapasitas.
 
+## Gunakan Dokumentasi dan Templat Standar
+
+Dokumentasi Dasbor tersedia melalui tampilan Info, Penggunaan, dan Teknis. Dialog respons Calendar memuat templat HTML dan mengisi label serta pilihan saat dijalankan. Latihan menggambar hanya menyimpan format tanda terima yang dibatasi.
+
 ## Komit
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

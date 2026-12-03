@@ -83,8 +83,8 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Registration          | `src/gateways/registration/`  | `1.2.16` |
 | Logging               | `src/gateways/logging/`       | `1.5.26` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.21` |
-| Calendar              | `src/gateways/calendar/`      | `1.7.38` |
+| Study                 | `src/gateways/study/`         | `2.6.22` |
+| Calendar              | `src/gateways/calendar/`      | `1.7.39` |
 
 ### Kernverträge
 

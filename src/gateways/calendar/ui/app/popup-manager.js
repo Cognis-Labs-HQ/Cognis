@@ -151,7 +151,7 @@ export function createCalendarPopupManager({
             calendarUi,
             showToast,
             openPopup,
-            escapeHtml,
+            signal,
             getCalendars,
             getSelectedCalendarId,
             setSelectedCalendarId,

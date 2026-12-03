@@ -22,6 +22,10 @@ Die Authentifizierung prüft jedes Anmeldetoken einmal pro Zugriffsprüfung. SMT
 
 Zeichenübungen speichern je Karte 1.024 aktuelle Belege für Wiederholungen. Ältere Wiederholungen geben den gespeicherten Fortschritt zurück. Der Wörterbuchcache behält nach Ablauf- und Kapazitätsbereinigung bis zu 1.024 Abfragen.
 
+## Standarddokumentation und Vorlagen nutzen
+
+Die Dashboard-Dokumentation ist über die Ansichten Info, Verwendung und Technik verfügbar. Die Antwortdialoge im Kalender laden HTML-Vorlagen und füllen Beschriftungen und Optionen zur Laufzeit. Zeichenübungen speichern nur das begrenzte Belegformat.
+
 ## Commits
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)

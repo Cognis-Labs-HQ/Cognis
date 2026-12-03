@@ -5,7 +5,6 @@ import { SerialOperations } from "../../../api/reuse/serial-operations.js";
 const MAX_DRAWING_RECEIPTS = 1024;
 
 interface DrawingReceipts {
-    attemptIds?: string[];
     attempts?: StudyAttempt[];
     discardedThrough?: StudyAttempt;
 }
@@ -126,18 +125,16 @@ export class DrawingProgressStore {
                     `study-drawing:${cardId}`,
                 );
                 const previous = parseDrawingProgress(stored);
-                const { attemptIds, attempts, discardedThrough } = stored
+                const { attempts, discardedThrough } = stored
                     ? (JSON.parse(stored) as DrawingReceipts)
                     : {};
                 const receipts: DrawingReceipts = {
-                    attemptIds,
                     attempts,
                     discardedThrough,
                 };
                 if (input.attempt) {
                     const attempt = studyAttempt(input.attempt);
                     if (
-                        attemptIds?.includes(attempt.id) ||
                         attempts?.some(
                             (receipt) => receipt.id === attempt.id,
                         ) ||
