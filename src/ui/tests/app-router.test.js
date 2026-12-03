@@ -415,13 +415,17 @@ test("router aborts the previous mount's signal on navigation", () => {
     );
     assert.match(
         src,
-        /routerState.mountController\.abort\(\)/,
-        "app-router.js must abort the previous AbortController on navigation",
+        /documentPageLifecycle\(window\)\.begin\(restoreDocumentRoute\)/,
+        "The router must acquire its mount signal from the document page owner",
+    );
+    const lifecycle = readFileSync(
+        resolve(ROOT, "src/ui/reuse/document-page-lifecycle.js"),
+        "utf8",
     );
     assert.match(
-        src,
-        /new AbortController\(\)/,
-        "app-router.js must create a new AbortController for each mount",
+        lifecycle,
+        /const controller = new AbortController\(\)/,
+        "The document page owner must provide a fresh AbortController for each mount",
     );
     assert.match(
         src,

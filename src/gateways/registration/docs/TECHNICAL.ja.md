@@ -18,31 +18,27 @@
 
 `POST /api/v1/registration/tokens`
 
+`POST /api/v1/registration/redeem` は `token`、`username`、`password`、任意の `email` と `displayName` を受け取ります。成功時の応答には `createdAccountId`、`inviterAccountId`、オンボーディング資格情報の `verifyToken`、Auth の操作 ID を格納する `onboardingOperations` が含まれます。
+
+公開登録は `registration:public:isEnabled` で利用可否を確認し、`registration:public:register` でアカウントを作成します。実行時にゲートウェイとプロバイダーの状態を確認し、利用できない場合はそれぞれ `gateway_disabled` または `public_disabled` を返します。
+
+登録はアカウント作成の認可に `gateAccountCreation` を、フォームの構成に `constructRegistrationUi` を拡張します。完了処理プロバイダーは `onboardingOperations` を含む記述子を提供し、`completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })` を公開します。`executeOnboarding(operation, input)` は操作の結果を返します。Auth は ctx 経由でブラウザークライアントを提供します。
+
 ## 設定
 
 招待のポリシーと有効な登録プロバイダーにより、アカウントと招待を作成できる人を決定します。トークンと登録状態はデータベースのゲートウェイを通じて保存します。
 
 ## 動作
 
-CLI の `invite:create`、`invite:list`、`invite:state` は、宣言された HTTP 操作を呼び出します。招待の利用では、アカウントの作成前にトークンとポリシーを検証します。
+招待プロバイダーはトークンを検証し、アカウントを作成して招待の利用を記録します。CLI の `invite:create`、`invite:list`、`invite:state` はゲートウェイの HTTP 操作を呼び出します。
 
 招待方法のガイドでは、招待先の修正について説明します。招待メールの送信ではメールアドレスが必須で、翻訳されたフィードバックを表示し、修正が必要な欄にフォーカスを戻します。「招待を作成」と Enter キーは同じ検証を行います。ダイアログを閉じると未完了の入力は破棄され、再度開くと空欄になります。登録トークンと招待履歴の操作は従来どおりです。
 
-招待の引き換えはPOST /api/v1/registration/redeemを使用し、token、username、passwordと任意のemail、displayNameを含むJSONオブジェクトを送信します。ゲートウェイは入力全体を招待プロバイダーに渡します。トークン検証、アカウント作成、引き換え状態の永続化はプロバイダーが担当し、失敗はルートのエラー処理に伝播します。公開登録ではregistration:public:isEnabledで利用可能性を確認し、registration:public:registerで実行します。無効なゲートウェイはgateway_disabledで実行を拒否し、公開プロバイダーが利用できない場合はpublic_disabledで拒否します。利用可能性は実行時に確認されます。ブートストラップはこれらの機能を登録し、ctxを通じて既存のgateAccountCreationとconstructRegistrationUiフローを拡張します。呼び出し側は具体的なアダプターをインポートせず、これらのインターフェースを利用します。
+### 登録の完了
 
-### 制限された完了処理
+登録画面はアカウントの作成前に完了処理の記述子とハンドラーを検証し、連携機能を読み込む前に操作の宣言を固定します。必須ハンドラーが見つからない場合や、完了処理に操作の宣言がない場合は登録を停止します。任意の入力項目だけを提供する連携機能は個別に読み込まれます。Auth が登録設定を構成できない場合、`GET /api/v1/auth/registration-config` は HTTP 503 と `registration_configuration_unavailable` を返します。
 
-verifyTokenはオンボーディング権限だけを持ち、onboardingOperationsは登録済みIDを示します。ブラウザーは登録処理内で資格情報を保持し、ログイン画面へ戻る前に失効させます。重複送信は同じ進行中の試行を共有します。ページ終了後の応答は拡張機能や画面遷移を実行せず後処理します。失効処理の失敗を成功として表示しません。アカウント作成後に資格情報の発行が失敗した場合、accountCreatedによりログインでの復旧を案内できます。招待の引き換えと保存は不可分ではありません。
-
-拡張機能はonboardingOperationsを宣言し、completeRegistration({values, i18n, descriptor, executeOnboarding})を実装します。executeOnboarding(operation, input)は解析済みの結果を返し、未宣言の操作を拒否します。各操作にはauth:onboardingで登録された現在のサーバーハンドラーも必要です。任意の認証済みapiFetchは提供されません。ユーザーの実際の選択、入力検証、文書バージョン確認を維持し、登録自体を同意と見なしてはいけません。
-
-これは互換性のない契約変更です。Terms of Service 1.6.13は制限された同意操作とconstructRegistrationUiを使用します。対応するCognisとモジュールを同時に配備し、旧版と新版の混在中は登録を停止してください。他の完了処理提供元も移行が必要です。広い権限のトークンへの代替経路はありません。
-
-登録ページはログイン済みユーザー向けチュートリアルの対象外です。招待とポリシーのガイドは既存の操作と対象を維持します。メール確認と同意は通常のログインより前に行われ、登録によってTFA設定が完了することはありません。
-
-すべての操作宣言は、拡張機能のインポートやコールバックの実行前にコピーされ、変更できない状態になります。オンボーディング操作を宣言するプロバイダーは、アカウント作成が許可される前に呼び出し可能な完了ハンドラーを読み込む必要があります。フィールド生成処理や他の拡張機能が、取得済みの権限を拡大することはできません。
-
-登録設定の構成に失敗した場合、空の連携一覧ではなく registration_configuration_unavailable が返されます。操作宣言のない未移行の完了処理も登録をブロックします。任意のフィールド専用プラグインは、引き続き独立して読み込まれます。
+画面は一度に一件の送信を処理し、フォームの構成順にコールバックを実行します。`false` が返ると完了処理を取り消します。完了、取り消し、画面からの離脱時には資格情報の失効処理を行います。画面を離れた後に応答が届いた場合は、コールバックや画面遷移を実行せずに後処理を行います。アカウントの作成後に資格情報の発行が失敗した場合、エラー応答には `data.accountCreated: true` が含まれます。アカウントの作成と資格情報の発行は別々の操作です。
 
 ### パスワードフォームの文言
 
@@ -57,6 +53,8 @@ Registration 1.2.10 はホスト所有の `ui.reuse.password_requirements` と `
 ## セキュリティ
 
 状態の参照にはログインが必要です。ポリシーの管理には管理者の権限が必要で、招待の作成と一覧は現在のポリシーに従います。保留中の外部認証情報はサーバーで管理します。
+
+Auth が発行する資格情報は、作成したアカウントに対する宣言済みのオンボーディング操作だけを許可します。操作はプロバイダーの宣言と Auth の操作一覧の両方に含まれ、`auth:onboarding` で登録した有効なサーバーハンドラーが必要です。ブラウザーは資格情報を登録処理内で保持します。同意を扱うプロバイダーは利用者の明示的な選択を取得し、文書のバージョンを検証します。通常のログインには固有の TFA 要件が適用されます。
 
 ## リファレンス
 
