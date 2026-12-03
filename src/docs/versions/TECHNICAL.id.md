@@ -52,7 +52,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 
 | Komponen              | Jalur                               | Versi    |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.12` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.13` |
 | Internal Notification | `src/adapters/notify/internal/`     | `0.5.42` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
@@ -61,7 +61,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
-| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.10` |
+| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.11` |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.32` |
 | PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.32` |
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
@@ -88,9 +88,9 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Komponen              | Jalur                         | Versi    |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.24` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.25` |
 | Share                 | `src/gateways/share/`         | `1.9.22` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.20` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.21` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.20` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |

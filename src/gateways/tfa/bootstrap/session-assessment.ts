@@ -1,3 +1,5 @@
+import { readLoginLifetime } from "./login-lifetime.js";
+import { assertLiveChallenge } from "../challenge-lifetimes.js";
 import {
     registerBootstrapFlow,
     requireBootstrapScope,
@@ -17,7 +19,12 @@ interface SessionCandidate {
 
 interface PendingChallenge {
     outcome: "tfa_required" | "tfa_setup_required";
-    issue: () => { loginAttemptId: string } | { token: string };
+    issue: () =>
+        | Promise<{
+              loginAttemptId: string;
+              methods: Awaited<ReturnType<CoreTfaGateway["getLoginMethods"]>>;
+          }>
+        | { token: string };
 }
 
 function isPendingChallenge({ outcome }: Record<string, unknown>): boolean {
@@ -88,28 +95,39 @@ export function registerSessionAssessment(
                 ReturnType<CoreTfaGateway["getUserStatus"]>
             >;
             if (status.hasConfiguredMethod) {
-                const methods = await gateway.getLoginMethods(
-                    candidate.accountId,
-                );
-                assertActive(data.revision);
-                if (!methods.length) {
-                    data.result = { outcome: "tfa_unavailable" };
-                    return;
-                }
+                const challengeRevision = data.revision;
                 pendingChallenges.set(data, {
                     outcome: "tfa_required",
-                    issue: () => {
+                    issue: async () => {
                         const createAttempt = ctx.capabilities.require<
                             (input: SessionCandidate) => { id: string }
                         >("tfa:createPendingLoginAttempt");
-                        return { loginAttemptId: createAttempt(candidate).id };
+                        const clearAttempt = ctx.capabilities.require<
+                            (id: string) => void
+                        >("tfa:clearPendingLoginAttempt");
+                        const attempt = createAttempt(candidate);
+                        try {
+                            const lifetime = readLoginLifetime(
+                                ctx.capabilities,
+                                attempt.id,
+                                candidate.accountId,
+                            );
+                            const methods = await gateway.getLoginMethods(
+                                candidate.accountId,
+                                lifetime,
+                            );
+                            assertActive(challengeRevision);
+                            assertLiveChallenge(lifetime);
+                            if (!methods.length)
+                                throw new Error("tfa_method_unavailable");
+                            return { loginAttemptId: attempt.id, methods };
+                        } catch (error) {
+                            clearAttempt(attempt.id);
+                            throw error;
+                        }
                     },
                 });
-                data.result = {
-                    ...candidate,
-                    outcome: "tfa_required",
-                    methods,
-                };
+                data.result = { ...candidate, outcome: "tfa_required" };
                 return;
             }
             if (status.requiresSetup) {
@@ -189,7 +207,7 @@ export function registerSessionAssessment(
             // Only the selected challenge can create credentials after policy evaluation.
             const pending = pendingChallenges.get(result.data);
             if (pending && pending.outcome === assessment.outcome) {
-                return { ...assessment, ...pending.issue() };
+                return { ...assessment, ...(await pending.issue()) };
             }
             return assessment.outcome === "assured"
                 ? {
