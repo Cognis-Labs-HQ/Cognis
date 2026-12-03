@@ -45,7 +45,7 @@ Offline-Modus und Broadcast teilen den Bannerstapel oberhalb des Kopfbereichs. D
 
 #### Verträge des Anbieters
 
-Notify besitzt unter `contracts/` transportneutrale Sender- und Zustellbelegtypen. Anbieterspezifische Laufzeitdefinitionen und optionale Aktionstypen gehören zum beitragenden Adapter. Anbieter liefern Konfigurationsschemata, Übersetzungen, bedingte Felder, Geheimnispräsenz und Testfelder; das Gateway reicht sie ohne Transportannahmen weiter. Notify trägt die E-Mail-Prüfrichtlinie bei Auth ein. Zustell- und Vorlagenfähigkeiten bestehen nur mit einem entsprechenden Adapter.
+Notify besitzt unter `contracts/` transportneutrale Sender- und Zustellbelegtypen. Anbieterspezifische Laufzeitdefinitionen und optionale Aktionstypen gehören zum beitragenden Adapter. Anbieter liefern Konfigurationsschemata, Übersetzungen, bedingte Felder, Geheimnispräsenz und Testfelder; das Gateway reicht sie ohne Transportannahmen weiter. Zustell- und Vorlagenfähigkeiten bestehen nur mit einem entsprechenden Adapter.
 
 Konfigurationsfelder können einen optionalen lokalisierten `infoKey` angeben. Der gemeinsame Editor zeigt dessen Hilfetext als Informationshinweis neben der Beschriftung. Leere Zahlenfelder werden bei Konfigurationsänderungen ausgelassen, statt in null umgewandelt zu werden.
 

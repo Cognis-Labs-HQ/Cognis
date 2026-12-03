@@ -3,6 +3,7 @@ import test from "node:test";
 import {
     CapabilityStore,
     createCtx,
+    getBootstrapScope,
     runBootstrapScope,
     type BootstrapDisposer,
     type CapabilityContracts,
@@ -11,7 +12,17 @@ import {
 import type {
     RegisterNotificationAction,
     SendEmailAction,
-} from "../contracts/action-delivery.js";
+} from "../../../../gateways/notify/contracts/action-delivery.js";
+import {
+    createRequest,
+    createResponse,
+} from "../../../../api/tests/reuse/email-test-http.js";
+import {
+    createAuthContext,
+    issueAccessToken,
+} from "../../../../api/tests/reuse/email-test-auth.js";
+import { NotificationTestDatabase } from "../../../../api/tests/reuse/notification-test-database.js";
+import type { NotifyAdapterBootstrapCtx } from "../../../../gateways/notify/contracts/sender.js";
 import { SmtpNotificationSender } from "../notification-sender.js";
 import { createMockSmtpServer, smtpSuccessHandler } from "./fixtures/server.js";
 
@@ -41,14 +52,45 @@ async function fixture(
             : {}),
     });
     const root = createCtx();
+    root.registerFlow({
+        id: "constructRegistrationUi",
+        stages: ["compose-form"],
+    });
+    const operations: string[] = [];
+    const policies: Array<{
+        id: string;
+        available(): boolean;
+        validate(account: { accountId: string }): Promise<boolean>;
+    }> = [];
     const capabilities = new CapabilityStore();
     capabilities.contribute("system:ctx", root);
+    capabilities.contribute("db:executor", new NotificationTestDatabase());
+    capabilities.contribute("auth:onboarding", {
+        registerOperation(operation: { id: string }) {
+            assert.ok(
+                operation.id.startsWith(
+                    `${getBootstrapScope(root)?.owner.slice(8)}:`,
+                ),
+            );
+            operations.push(operation.id);
+        },
+    });
+    capabilities.contribute("auth:userValidationModes", {
+        register(policy: (typeof policies)[number]) {
+            assert.equal(getBootstrapScope(root)?.owner, "adapter:notify:smtp");
+            policies.push(policy);
+        },
+    });
+    capabilities.contribute("auth:routeContext", createAuthContext());
     const cleanup: BootstrapDisposer[] = [];
     testContext.after(async () => {
         for (const dispose of cleanup.reverse()) await dispose();
     });
     const routes: Array<
-        (req: never, res: never, url: URL) => Promise<boolean>
+        Parameters<NotifyAdapterBootstrapCtx["registerRoute"]>[0]
+    > = [];
+    const providers: Array<
+        Parameters<NotifyAdapterBootstrapCtx["registerCapabilityProvider"]>[0]
     > = [];
     capabilities.contribute("notify:isSenderEnabled", () => true);
     capabilities.contribute(
@@ -56,9 +98,15 @@ async function fixture(
         (_id: string, recipient: string, config: Record<string, unknown>) =>
             sender.test!(recipient, config),
     );
-    const ctx = {
+    const ctx: NotifyAdapterBootstrapCtx = {
         capabilities,
-        registerRoute: (route: (typeof routes)[number]) => routes.push(route),
+        isGatewayActive: () => true,
+        registerRoute: (route) => routes.push(route),
+        registerCapabilityProvider: (provider) => providers.push(provider),
+        registerStaticDirectory() {},
+        registerAdapterStaticDirectory() {},
+        registerNavbarPlugin() {},
+        resolveAssetUrl: (url) => url,
         requireAuth: () => true,
         readJson: async (): Promise<Record<string, unknown>> => ({
             to: "admin@example.test",
@@ -67,7 +115,7 @@ async function fixture(
     await runBootstrapScope(
         root,
         "adapter:notify:smtp",
-        () => sender.bootstrap(ctx as never),
+        () => sender.bootstrap(ctx),
         (dispose) => cleanup.push(dispose),
     );
     return {
@@ -77,6 +125,9 @@ async function fixture(
         capabilities,
         cleanup,
         routes,
+        providers,
+        operations,
+        policies,
         ctx,
         register: capabilities.require<RegisterNotificationAction>(
             "notify:registerEmailPurpose",
@@ -224,7 +275,7 @@ test("SMTP adapter owns its authenticated test route", async (testContext) => {
         end: () => {},
     };
     assert.equal(
-        await host.routes[0](
+        await host.routes.at(-1)!(
             { method: "POST" } as never,
             response as never,
             new URL(
@@ -293,7 +344,7 @@ test("SMTP diagnostic delivery works while disabled and retains concealed creden
         config: { password: "" },
     });
     let status = 0;
-    await host.routes[0](
+    await host.routes.at(-1)!(
         { method: "POST" } as never,
         {
             writeHead: (code: number) => {
@@ -355,4 +406,78 @@ test("SMTP owns normalized defaults, bounds and revocable policy availability", 
     host.sender.setConfig({ host: "synthetic.invalid" });
     for (const dispose of host.cleanup) await dispose();
     assert.throws(policy, /email_delivery_unavailable/);
+});
+
+test("SMTP supplies email identity and routes through its bootstrap lifetime", async (testContext) => {
+    const host = await fixture(testContext);
+    const { capabilities, root } = host;
+    const provision = capabilities.require<
+        (accountId: string, emails: string[]) => Promise<void>
+    >("notify:provisionUserEmails");
+    const verify = capabilities.require<
+        (accountId: string, email: string) => Promise<void>
+    >("notify:upsertVerifiedPrimaryEmail");
+    const [policy] = host.policies;
+    assert.equal(policy.id, "email");
+    assert.equal(policy.available(), true);
+    await provision("ldap:learner", ["learner@example.test"]);
+    assert.equal(await policy.validate({ accountId: "ldap:learner" }), false);
+    await verify("ldap:learner", "learner@example.test");
+    assert.equal(await policy.validate({ accountId: "ldap:learner" }), true);
+    assert.deepEqual(host.operations, [
+        "notify:smtp:email:add",
+        "notify:smtp:email:verify",
+    ]);
+    assert.equal(host.providers[0].isEnabled?.(), true);
+
+    const responseToAvailability = async (authorization?: string) => {
+        let status = 0;
+        let body = "";
+        for (const route of host.routes) {
+            if (
+                await route(
+                    createRequest({
+                        method: "GET",
+                        headers: { authorization },
+                    }),
+                    createResponse({
+                        writeHead(code) {
+                            status = code;
+                        },
+                        end(payload) {
+                            body = payload;
+                        },
+                    }),
+                    new URL("http://localhost/api/v1/notify/email-delivery"),
+                )
+            )
+                break;
+        }
+        return { status, body };
+    };
+    assert.equal((await responseToAvailability()).status, 401);
+    const authorization = `Bearer ${issueAccessToken("ldap:learner", "user", 60)}`;
+    const response = await responseToAvailability(authorization);
+    assert.equal(response.status, 200);
+    assert.deepEqual(JSON.parse(response.body), { data: { available: true } });
+
+    const constructRegistrationUi = () =>
+        root.flow.run("constructRegistrationUi", { validationMode: "none" });
+    assert.ok(
+        (await constructRegistrationUi()).stageResults["compose-form"][0],
+    );
+    for (const dispose of [...host.cleanup].reverse()) await dispose();
+    assert.equal(capabilities.has("notify:getPrimaryEmail"), false);
+    assert.equal(root.hasCapability("notify:sendEmail"), false);
+    assert.equal(host.providers[0].isEnabled?.(), false);
+    assert.equal((await responseToAvailability(authorization)).status, 0);
+    assert.deepEqual(
+        (await constructRegistrationUi()).stageResults["compose-form"],
+        [],
+    );
+    for (const dispose of host.cleanup) await dispose.reactivate?.();
+    assert.equal(capabilities.has("notify:getPrimaryEmail"), true);
+    assert.equal(root.hasCapability("notify:sendEmail"), true);
+    assert.equal(host.providers[0].isEnabled?.(), true);
+    assert.equal(await policy.validate({ accountId: "ldap:learner" }), true);
 });
