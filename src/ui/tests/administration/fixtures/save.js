@@ -189,7 +189,10 @@ export async function environment({ createContribution } = {}) {
     );
     const overrides = {
         bindDependencyLinks: loadTestModule(
-            new URL("../../../app/administration/dependency-links.js", import.meta.url),
+            new URL(
+                "../../../app/administration/dependency-links.js",
+                import.meta.url,
+            ),
             { "./render-components.js": { buildScrollTargetId } },
             globals,
         ).bindDependencyLinks,
