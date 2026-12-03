@@ -108,6 +108,14 @@ Entri antrean SMTP mempertahankan subjek wajibnya selama pengiriman dan percobaa
 
 `notify:deliverEmail` versi 1 menerima tujuan terdaftar, penerima, variabel, serta `signal: AbortSignal` dan waktu absolut milidetik `expiresAt` yang wajib. Alur validate/render/enqueue dan antrean tujuan yang sudah ada digunakan kembali. Penerimaan mengembalikan `{ receipt, completion }`; `completion` menghasilkan tanda terima akhir `sent` atau `failed`. Status antrean, pembatasan laju, atau proses pengiriman bukan bukti terkirim. Pembatalan, kedaluwarsa, atau pelepasan tujuan menghentikan antrean dan transport; hasil terlambat tidak dapat menimpa kegagalan. Perilaku tertunda `notify:sendEmail` tetap sama. Dua jeda greylist bawaan masing-masing lima menit tetap dibatasi tenggat pemilik. Pesan yang sudah diterima server SMTP tujuan tidak dapat ditarik kembali.
 
+### Alamat Email dan Verifikasi
+
+SMTP memiliki skema `user_emails` dan kueri alamat. Saat bootstrap, adapter mendaftarkan `notify:getPrimaryEmail`, `notify:getAccountIdByEmail`, `notify:isEmailRegistered`, `notify:hasVerifiedEmail`, `notify:upsertVerifiedPrimaryEmail`, dan `notify:provisionUserEmails` melalui ctx. Pengirim SMTP mencari alamat akun saat mengirim notifikasi. Alamat lama tetap ada di tabel asal.
+
+SMTP menyediakan pengelolaan dan verifikasi alamat di `/api/v1/notify`, halaman publik `/verify-email`, serta penyedia browser `notify:emailClient`. Respons status yang memerlukan autentikasi hanya mengungkapkan ketersediaan pengiriman. Jika SMTP belum dikonfigurasi, alamat yang tersimpan tetap dapat dibaca dan pengiriman tidak tersedia.
+
+Auth menerima mode validasi `email` dan operasi onboarding terbatas `notify:smtp:email:add` serta `notify:smtp:email:verify`. Adapter menambahkan integrasi ke `constructRegistrationUi`. Kode dan tautan terkait dengan akun dan alamat, dengan masa berlaku terpisah. Jika SMTP tidak ada, verifikasi wajib tetap diblokir, kontrol email opsional disembunyikan, dan pengiriman non-email serta undangan manual tetap berfungsi.
+
 ## Keamanan
 
 Rahasia SMTP dikelola administrator. Mode TLS dan validasi sertifikat menentukan perlindungan; email verifikasi memakai tujuan terdaftar dan alamat penerima tervalidasi.

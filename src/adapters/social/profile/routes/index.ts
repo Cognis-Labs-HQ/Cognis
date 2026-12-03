@@ -1,3 +1,4 @@
+import { getFirstStageResult } from "../../../../api/reuse/flow-helpers.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
     resolveRouteContext,
@@ -13,7 +14,6 @@ import type {
 } from "../store-contract.js";
 import { readRawBody, readJson } from "../../../../api/reuse/read-json.js";
 import {
-    getFirstStageResult,
     replaceProfileMedia,
     type ProfileMediaMutationResult,
 } from "./media-flow-hooks.js";
@@ -398,7 +398,7 @@ export function createProfileRoutes(
                 });
                 const persistResult =
                     getFirstStageResult<ProfileMediaMutationResult>(
-                        flowResult,
+                        flowResult.stageResults,
                         "persist-media",
                     );
                 if (persistResult?.reason === "profile_not_found") {
@@ -529,7 +529,7 @@ export function createProfileRoutes(
                 });
                 const persistResult =
                     getFirstStageResult<ProfileMediaMutationResult>(
-                        flowResult,
+                        flowResult.stageResults,
                         "persist-removal",
                     );
                 if (persistResult?.reason === "profile_not_found") {
@@ -648,7 +648,7 @@ export function createProfileRoutes(
                 });
                 const persistResult =
                     getFirstStageResult<ProfileMediaMutationResult>(
-                        flowResult,
+                        flowResult.stageResults,
                         "persist-media",
                     );
                 if (persistResult?.reason === "profile_not_found") {
@@ -773,7 +773,7 @@ export function createProfileRoutes(
                 });
                 const persistResult =
                     getFirstStageResult<ProfileMediaMutationResult>(
-                        flowResult,
+                        flowResult.stageResults,
                         "persist-removal",
                     );
                 if (persistResult?.reason === "profile_not_found") {

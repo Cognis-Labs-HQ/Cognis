@@ -1,1 +1,1 @@
-export { bootstrap, createUserEmailRoutes } from "./bootstrap/index.js";
+export { bootstrap } from "./bootstrap/index.js";
