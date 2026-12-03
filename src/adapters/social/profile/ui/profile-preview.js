@@ -4,7 +4,10 @@ import { renderMarkdown } from "/static/reuse/markdown-renderer.js";
 import { getRoleLabel, normalizeRoleValue } from "/static/reuse/access-role.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 
-import { getAvatarContext } from "./profile-avatar.js";
+import {
+    getAvatarContext,
+    updateProfileAvatarImage,
+} from "./profile-avatar.js";
 import { profileReadState } from "./reuse/avatar-cache.js";
 
 const SHOW_DELAY_MS = 250;
@@ -22,6 +25,7 @@ let previewContext = null;
 let previewHandle = null;
 let opening = 0;
 let openingController = null;
+let restoringFocus = false;
 
 export function mountProfilePreviews(scope) {
     activeScope = scope;
@@ -34,8 +38,8 @@ export function mountProfilePreviews(scope) {
             clearTimeout(showTimer);
             clearTimeout(hideTimer);
             profileCache.clear();
-            previewEl?.remove();
-            previewEl = null;
+            previewElement?.remove();
+            previewElement = null;
             activeLink = null;
             activeScope = null;
             previewContext = null;
@@ -89,26 +93,32 @@ function ensurePreview() {
     if (previewElement) return previewElement;
     previewElement = document.createElement("aside");
     previewElement.className = "profile-mini-preview";
-    previewElement.setAttribute("role", "tooltip");
+    previewElement.setAttribute("role", "dialog");
+    previewElement.setAttribute("aria-modal", "false");
     previewElement.hidden = true;
     previewElement.addEventListener("mouseenter", () => {
         if (hideTimer) clearTimeout(hideTimer);
     });
-    previewElement.addEventListener("mouseleave", scheduleHide);
+    previewElement.addEventListener("mouseleave", () => {
+        if (!previewElement.contains(document.activeElement)) scheduleHide();
+    });
+    previewElement.addEventListener("focusin", () => {
+        if (hideTimer) clearTimeout(hideTimer);
+    });
+    previewElement.addEventListener("focusout", (event) => {
+        if (!restoringFocus && !previewElement.contains(event.relatedTarget))
+            scheduleHide();
+    });
     document.body.appendChild(previewElement);
     return previewElement;
 }
 
 function renderAvatar(profile) {
     const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
-    return renderer.buildMarkup({
+    return renderer.buildContent({
+        profile,
         avatarKey: profile?.avatarKey,
-        label: profile?.displayName || profile?.handle || "",
-        colorSeed: profile?.handle || profile?.displayName || "",
-        avatarClass: "profile-mini-preview__avatar-content",
-        imageClass: "profile-mini-preview__avatar-img",
-        fallbackClass: "profile-mini-preview__avatar-initials",
-        showAvailability: false,
+        size: "medium",
     });
 }
 
@@ -152,6 +162,7 @@ async function showPreview(link) {
         activeLink === link;
     activeLink = link;
     const preview = ensurePreview();
+    preview.setAttribute("aria-label", handle);
     preview.hidden = false;
     const retainedImage =
         previewContext === context && previewHandle === handle
@@ -179,6 +190,7 @@ async function showPreview(link) {
     if (!avatarRenderer) return;
 
     const name = profile.displayName || profile.handle || handle;
+    preview.setAttribute("aria-label", name);
     const handleText = profile.handle || handle;
     const normalizedRole = normalizeRoleValue(profile.role);
     const roleLabel = PREVIEW_ROLE_LABELS.has(normalizedRole)
@@ -207,7 +219,7 @@ async function showPreview(link) {
     const template = document.createElement("template");
     template.innerHTML = `
         <div class="profile-mini-preview__header">
-            <div class="profile-mini-preview__avatar">${renderAvatar(profile)}${availabilityMarkup}</div>
+            <a class="profile-mini-preview__avatar" href="/profile/${escapeHtml(encodeURIComponent(handleText.replace(/^@/, "")))}" aria-label="${escapeHtml(name)}">${renderAvatar(profile)}${availabilityMarkup}</a>
             <div class="profile-mini-preview__identity">
                 <strong>${escapeHtml(name)}</strong>
                 <span>@${escapeHtml(handleText)}</span>
@@ -219,7 +231,10 @@ async function showPreview(link) {
     `;
     if (retainedImage?.dataset.avatarKey === profile.avatarKey) {
         const placeholder = template.content.querySelector("[data-avatar-key]");
-        placeholder?.replaceWith(retainedImage);
+        if (placeholder) {
+            updateProfileAvatarImage(retainedImage, placeholder);
+            placeholder.replaceWith(retainedImage);
+        }
     }
     preview.replaceChildren(template.content);
     previewContext = context;
@@ -250,7 +265,8 @@ export function bindProfilePreviews(i18n = null) {
         "mouseover",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link || link === activeLink) return;
+            if (!link || link === activeLink || previewElement?.contains(link))
+                return;
             if (hideTimer) clearTimeout(hideTimer);
             if (showTimer) clearTimeout(showTimer);
             showTimer = setTimeout(() => showPreview(link), SHOW_DELAY_MS);
@@ -261,7 +277,8 @@ export function bindProfilePreviews(i18n = null) {
         "focusin",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link) return;
+            if (!link || restoringFocus || previewElement?.contains(link))
+                return;
             if (showTimer) clearTimeout(showTimer);
             showTimer = setTimeout(() => showPreview(link), SHOW_DELAY_MS);
         },
@@ -271,11 +288,11 @@ export function bindProfilePreviews(i18n = null) {
         "mouseout",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (!link) return;
+            if (!link || previewElement?.contains(link)) return;
             const related = event.relatedTarget;
             if (
                 related &&
-                (link.contains(related) || previewEl?.contains(related))
+                (link.contains(related) || previewElement?.contains(related))
             )
                 return;
             scheduleHide();
@@ -286,7 +303,40 @@ export function bindProfilePreviews(i18n = null) {
         "focusout",
         (event) => {
             const link = event.target.closest?.('a[href^="/profile/"]');
-            if (link) scheduleHide();
+            if (
+                link &&
+                !previewElement?.contains(link) &&
+                !previewElement?.contains(event.relatedTarget)
+            )
+                scheduleHide();
+        },
+        options,
+    );
+    document.addEventListener(
+        "keydown",
+        (event) => {
+            if (
+                event.key !== "Escape" ||
+                !previewElement ||
+                previewElement.hidden
+            )
+                return;
+            event.preventDefault();
+            opening++;
+            openingController?.abort();
+            clearTimeout(showTimer);
+            clearTimeout(hideTimer);
+            const returnTarget = previewElement.contains(document.activeElement)
+                ? activeLink
+                : null;
+            previewElement.hidden = true;
+            restoringFocus = true;
+            try {
+                returnTarget?.focus();
+            } finally {
+                restoringFocus = false;
+            }
+            activeLink = null;
         },
         options,
     );

@@ -61,7 +61,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.31` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `4.0.0`  |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.8.1`  |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
