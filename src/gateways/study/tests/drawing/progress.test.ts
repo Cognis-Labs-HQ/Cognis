@@ -309,3 +309,42 @@ test("drawing rejects oversized JSON before recording progress or rewards", asyn
     assert.equal(state.recorded.length, 0);
     assert.equal(state.values.size, 0);
 });
+
+test("drawing retires old receipts without letting an evicted attempt replay", async () => {
+    const { service, preferences } = fixture();
+    const occurredAt = (index: number) =>
+        new Date(Date.UTC(2026, 9, 19) + index * 1000).toISOString();
+    const attempt = (index: number) => ({
+        id: `attempt-${index}`,
+        occurredAt: occurredAt(index),
+    });
+    const preferenceKey = "study-drawing:card-a";
+    await preferences.set(
+        "learner",
+        preferenceKey,
+        JSON.stringify({
+            completed: true,
+            hiddenStrokeCount: 1,
+            attempts: Array.from({ length: 1024 }, (_, index) =>
+                attempt(index),
+            ),
+        }),
+    );
+    const complete = (value: { id: string; occurredAt: string }) =>
+        service.complete("learner", "card-a", {
+            strokeCount: 5,
+            mistakes: 0,
+            attempt: value,
+        });
+
+    assert.equal((await complete(attempt(1024))).hiddenStrokeCount, 2);
+    const stored = JSON.parse(
+        (await preferences.get("learner", preferenceKey))!,
+    );
+    assert.equal(stored.attempts.length, 1024);
+    assert.deepEqual(stored.discardedThrough, attempt(0));
+
+    assert.equal((await complete(attempt(0))).hiddenStrokeCount, 2);
+    assert.equal((await complete(attempt(8))).hiddenStrokeCount, 2);
+    assert.equal((await complete(attempt(1026))).hiddenStrokeCount, 3);
+});

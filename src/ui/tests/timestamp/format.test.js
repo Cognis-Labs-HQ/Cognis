@@ -1,6 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatDateTime, formatTime } from "../../reuse/timestamp.js";
+import {
+    formatDate,
+    formatDateTime,
+    formatTime,
+} from "../../reuse/timestamp.js";
+
+test("formatDate can preserve a civil date in a timezone other than the saved preference", () => {
+    const previousLocalStorage = globalThis.localStorage;
+    globalThis.localStorage = {
+        getItem: (key) =>
+            key === "cognis_timezone" ? "Pacific/Honolulu" : null,
+    };
+
+    try {
+        const date = new Date("2026-11-01T00:00:00Z");
+
+        assert.equal(
+            formatDate(date, "", { timeZone: "UTC" }),
+            new Intl.DateTimeFormat(undefined, {
+                dateStyle: "long",
+                timeZone: "UTC",
+            }).format(date),
+        );
+        assert.notEqual(
+            formatDate(date),
+            formatDate(date, "", { timeZone: "UTC" }),
+        );
+    } finally {
+        globalThis.localStorage = previousLocalStorage;
+    }
+});
 
 test("formatDateTime can include seconds when requested", () => {
     const previousLocalStorage = globalThis.localStorage;

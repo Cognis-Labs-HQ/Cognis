@@ -147,7 +147,7 @@ Halaman Pesan menyelesaikan kunci ruang melalui lingkup keyring `Social Messages
 
 ### Penyimpanan dan Rute Bertipe
 
-Deklarasi peran dan visibilitas profil sosial kini sesuai dengan rekaman tersimpan. Rute pesan dan profil tetap mempertahankan pemeriksaan izin, sementara callback, notifikasi, dan perintah basis data menggunakan kontrak eksplisit. Resolusi sesi tamu yang tidak tersedia tetap menggagalkan proses sebelum profil tamu dibaca.
+Rute ruang memerlukan akun yang masuk dan keanggotaan ruang. Syarat ini berlaku untuk membaca riwayat, mengirim pesan, dan menerima kunci ruang.
 
 ### Cakupan Kredensial
 
@@ -155,9 +155,7 @@ Perilaku bersama: [Auth](/docs/gateways/auth/technical).
 
 ### Pembungkusan Teks Pesan
 
-Teks pesan membungkus sesuai lebar percakapan yang tersedia dalam gaya bawaan, gelembung percakapan, dan IRC. Pesan pendek tetap satu baris jika muat. Pergantian baris eksplisit, format Markdown, dan teks literal menyerupai HTML tetap dipertahankan; teks panjang tanpa spasi dapat membungkus di dalam pesan. Perilaku ini berlaku untuk pesan masuk dan keluar tanpa mengubah avatar, reaksi, atau informasi pengiriman.
-
-Langkah riwayat percakapan mencakup area percakapan yang sama dalam gaya bawaan, gelembung percakapan, dan IRC. Pesan membungkus di dalam area tersebut dengan tetap mempertahankan pergantian baris dan Markdown. Panduan mempertahankan target, urutan, dan identitas penyelesaiannya.
+Teks pesan mengikuti lebar percakapan yang tersedia dalam gaya bawaan, gelembung percakapan, dan IRC. Pesan pendek tampil dalam satu baris jika ruangnya cukup. Tampilan mempertahankan pergantian baris eksplisit dan format Markdown, menampilkan masukan menyerupai HTML sebagai teks literal, dan membungkus rangkaian karakter panjang tanpa spasi.
 
 ### Pembaruan Percakapan Asinkron
 
