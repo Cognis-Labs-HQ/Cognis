@@ -1,5 +1,4 @@
 import { clearStoredAuthSession } from "/static/reuse/auth-session.js";
-import { countPatternMatches } from "/static/gateways/auth/password-policy.js";
 
 export async function resetAuthSessionForRegister() {
     const hadStoredSession =
@@ -15,7 +14,7 @@ export async function resetAuthSessionForRegister() {
     return hadStoredSession;
 }
 
-export function buildPasswordCriteria(policy) {
+export function buildPasswordCriteria(policy, countPatternMatches) {
     const requirements = [
         [
             "minLength",

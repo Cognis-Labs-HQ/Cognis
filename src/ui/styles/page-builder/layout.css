@@ -427,9 +427,31 @@ code {
     }
 }
 
+.app-shell--viewport-pane {
+    height: 100dvh;
+}
+
+.app-shell--viewport-pane > .site-header {
+    flex-shrink: 0;
+}
+
+.app-shell--viewport-pane > .app-page--viewport {
+    --page-viewport-height: 100%;
+    flex: 1;
+    min-height: 0;
+}
+
+@media (max-height: 480px) {
+    .app-shell--viewport-pane > .app-page--viewport {
+        --composer-grid-block-inset: 2dvh;
+        padding-block: 2dvh;
+    }
+}
+
 .app-page--viewport .main-window {
     height: var(--page-viewport-height);
     min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
 }
 
 .app-page--viewport .content-panel,
@@ -444,10 +466,6 @@ code {
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
     grid-auto-rows: minmax(0, 1fr);
-}
-
-.app-page--viewport .main-window {
-    grid-template-rows: minmax(0, 1fr);
 }
 
 @media (max-width: 900px) {

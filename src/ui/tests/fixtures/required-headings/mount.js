@@ -13,7 +13,7 @@ function mount() {
         { i18n: { t: String }, escapeHtml },
         {
             formId: "headings",
-            formClassName: "share-links-create-form",
+            formClassName: "grid-label-form",
             includeSubmitButton: false,
             fields: [
                 {

@@ -58,7 +58,6 @@
   <string name="gateway.notify.broadcast.acknowledge">確認</string>
   <string name="gateway.notify.broadcast.action_failed">一斉通知の状態更新に失敗しました。</string>
   <string name="gateway.notify.broadcast.invalid_redirect">リダイレクトURLが無効か、信頼されていません。</string>
-  <string name="gateway.notify.validation.email">確認済みメールアドレス</string>
   <string name="gateway.notify.tutorial.preferences.title">通知の設定</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.title">通知先と種類</string>
   <string name="gateway.notify.tutorial.preferences.channels.and.categories.body">通知の種類ごとに、受け取る通知先を選びます。</string>

@@ -112,6 +112,7 @@ test(
                 [390, 844],
                 [768, 1024],
                 [1440, 900],
+                [1440, 390],
                 [390, 844],
             ]) {
                 await browser.resize(width, height);
@@ -121,6 +122,8 @@ test(
                     const header = section.querySelector('.calendar-view-header').getBoundingClientRect();
                     const canvas = section.querySelector('.calendar-view-canvas').getBoundingClientRect();
                     return { headerHeight: header.height, overlap: header.bottom - canvas.top,
+                        pageOverflow: document.scrollingElement.scrollHeight - innerHeight,
+                        paneHeight: section.clientHeight,
                         styles: [...document.querySelectorAll('link[rel=stylesheet]')].some(link => link.href.includes('share-renderer.css')) };
                 })()`);
                 assert.equal(geometry.styles, true);
@@ -129,6 +132,8 @@ test(
                     JSON.stringify(geometry),
                 );
                 assert.ok(geometry.overlap <= 1, JSON.stringify(geometry));
+                assert.ok(geometry.pageOverflow <= 1, JSON.stringify(geometry));
+                assert.ok(geometry.paneHeight > 0, JSON.stringify(geometry));
                 assert.equal(
                     await browser.evaluate(
                         "document.querySelector('.calendar-nav-month-label').textContent",
@@ -150,7 +155,10 @@ test(
             }
         }
         const verifyDrillDown = async () => {
-            await browser.resize(1440, 900);
+            await browser.resize(1600, 900);
+            await browser.waitFor(
+                'document.querySelector("[data-composer-element]").dataset.composerLayout === "regular"',
+            );
             await browser.evaluate(`(() => {
                 const date = document.querySelector('[data-calendar-date]');
                 date.value = '2032-05-06';
