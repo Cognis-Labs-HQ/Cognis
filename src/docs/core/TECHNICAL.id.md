@@ -24,6 +24,8 @@ Host memasok penyimpanan dan registry. Manifes modul menyatakan UUID tetap, depe
 
 Layanan gateway dan modul memuat kontribusi dalam lingkup pemilik. Disposisi menghapus registrasi; bootstrap gagal membatalkannya. Flow menjalankan tahap yang dideklarasikan secara berurutan dan mengumpulkan hasil untuk handler berikutnya. Instalasi, pengaktifan, serta penghapusan modul mengikuti siklus hidup host, bukan impor implementasi komponen lain.
 
+Gateway basis data menyelaraskan skema terpasang dengan deklarasi milik setiap komponen. Penangan permintaan, gateway, adapter, modul, dan kode peramban menggunakan kontrak saat ini.
+
 ## Keamanan
 
 Siklus hidup dan resolusi struktur kontrak tidak mengotorisasi operasi sumber daya. Pemilik memvalidasi akun, peran, serta sumber daya sebelum pekerjaan terlindungi. Modul eksternal menerima kontrak publik terbatas, bukan akses bebas ke internal host.
