@@ -474,7 +474,7 @@ Administrator dan pemilik langsung memindahkan kartu pribadi ke cakupan bersama 
 
 ### Resolusi Kamus yang Efisien
 
-Hasil kamus ditampilkan setelah referensi berhasil dimuat. Pratinjau hanya mengambil ID entri atau ID penyedia yang dirujuk serta karakter dasar untuk pelafalan. Seluruh pustaka karusel dimuat saat membuka editor atau kartu tertaut. Daftar entri memuat referensi sekaligus, bukan per kartu. Daftar permintaan menggunakan baris yang tersedia dan tidak membaca sumber untuk permintaan tanpa izin atau yang sudah selesai. Pencarian dan tinjauan memakai pemilih visibilitas yang sama untuk kolom tersembunyi. Baris cache kedaluwarsa dihapus saat cache ditulis dengan indeks waktu kedaluwarsa. Relokasi yang disetujui menjalankan alur terdaftar yang sama dengan relokasi langsung di dalam transaksi keputusan.
+Hasil kamus ditampilkan setelah referensi berhasil dimuat. Pratinjau hanya mengambil ID entri atau ID penyedia yang dirujuk serta karakter dasar untuk pelafalan. Seluruh pustaka karusel dimuat saat membuka editor atau kartu tertaut. Daftar entri memuat referensi sekaligus, bukan per kartu. Daftar permintaan menggunakan baris yang tersedia dan tidak membaca sumber untuk permintaan tanpa izin atau yang sudah selesai. Pencarian dan tinjauan memakai pemilih visibilitas yang sama untuk kolom tersembunyi. Penulisan cache menghapus hasil kamus yang kedaluwarsa dan menyimpan hingga 1.024 kueri dengan menghapus hasil yang paling cepat kedaluwarsa terlebih dahulu. Relokasi yang disetujui menjalankan alur terdaftar yang sama dengan relokasi langsung di dalam transaksi keputusan.
 
 Hasil dari cache juga menjalankan alur pencarian terdaftar agar kait ekstensi diterapkan secara konsisten.
 

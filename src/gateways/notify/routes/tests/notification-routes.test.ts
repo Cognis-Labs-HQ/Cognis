@@ -1,4 +1,7 @@
-import { createRequest, createResponse } from "../../tests/reuse/http.js";
+import {
+    createRequest,
+    createResponse,
+} from "../../../../api/tests/reuse/email-test-http.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createNotificationRoutes as createRoutes } from "../index.js";
@@ -6,7 +9,10 @@ import {
     CoreNotificationGateway,
     VolatileNotificationPreferenceStore,
 } from "../../gateway.js";
-import { issueAccessToken, createAuthContext } from "../../tests/reuse/auth.js";
+import {
+    issueAccessToken,
+    createAuthContext,
+} from "../../../../api/tests/reuse/email-test-auth.js";
 
 import type {
     NotificationEnvelope,

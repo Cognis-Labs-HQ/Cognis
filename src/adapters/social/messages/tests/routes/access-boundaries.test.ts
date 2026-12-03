@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import test from "node:test";
-import { CapabilityStore, createCtx, hasMinRole } from "@cognis/core";
+import { createCtx, hasMinRole } from "@cognis/core";
 import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-executor.js";
 import type { RouteContext } from "../../../../../api/reuse/route-context.js";
 import type { SocialMessagesProfileStore } from "../../profile-store-contract.js";
@@ -13,9 +13,8 @@ function unexpectedCall(): never {
     throw new Error("Unexpected access-boundary fixture operation");
 }
 
-function fixture(guestAuthorized: boolean, existingMember = false) {
+function fixture({ isMember = false, isSession = true } = {}) {
     let messageReads = 0;
-    let profileReads = 0;
     const executor: DatabaseExecutor = {
         ensureTable: unexpectedCall,
         transaction: (callback) => callback(executor),
@@ -41,7 +40,7 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
             ) {
                 return {
                     rows:
-                        existingMember && command.table === "chatroom_members"
+                        isMember && command.table === "chatroom_members"
                             ? [
                                   {
                                       chatroom_id: "room",
@@ -59,7 +58,7 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
                         {
                             id: "message",
                             chatroom_id: "room",
-                            sender_id: "guest-sender",
+                            sender_id: "former-member",
                             ciphertext: "ciphertext",
                             iv: "iv",
                             auth_tag: "tag",
@@ -69,30 +68,15 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
                     ],
                 };
             }
+            if (command.table === "chat_message_reactions") return { rows: [] };
             return unexpectedCall();
         },
     };
-    const capabilities = new CapabilityStore();
-    if (guestAuthorized || existingMember) {
-        capabilities.contribute("share:getGuestClaims", async () => ({
-            sub: "visitor",
-            role: "user",
-            purpose: "share",
-        }));
-        capabilities.contribute(
-            "social:messages:authorizeExternalRoomAccess",
-            async () => ({ external: true, authorized: guestAuthorized }),
-        );
-    }
-    capabilities.contribute("share:getGuestProfile", async () => {
-        profileReads++;
-        return { displayName: "Guest", avatarKey: null };
-    });
     const routeContext: RouteContext = {
         requireAuth: () => ({
             sub: "visitor",
             role: "user",
-            purpose: "session",
+            purpose: isSession ? "session" : undefined,
         }),
         getAuthClaims: unexpectedCall,
         requireRoleAccess: unexpectedCall,
@@ -102,17 +86,12 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
         setPageSecurityHeaders: unexpectedCall,
         lookupAccessToken: unexpectedCall,
         revokeAccessTokensForSubject: unexpectedCall,
-        getCapability: (id) => capabilities.get(id),
-        requireCapability: (id) => {
-            const value = capabilities.get(id);
-            if (value === undefined)
-                throw new Error(`Missing capability: ${id}`);
-            return capabilities.get(id)!;
-        },
+        getCapability: () => undefined,
+        requireCapability: unexpectedCall,
         flow: createCtx().flow,
     };
     const profileStore: SocialMessagesProfileStore = {
-        getProfile: unexpectedCall,
+        getProfile: async () => null,
         getProfileByHandle: unexpectedCall,
         searchProfiles: unexpectedCall,
         isBlocked: unexpectedCall,
@@ -130,6 +109,11 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
         request.method = method;
         request.push(null);
         const response = new ServerResponse(request);
+        let body: string | undefined;
+        response.end = (chunk?: unknown) => {
+            body = typeof chunk === "string" ? chunk : undefined;
+            return response;
+        };
         await route(
             request,
             response,
@@ -137,45 +121,39 @@ function fixture(guestAuthorized: boolean, existingMember = false) {
                 `http://localhost/api/v1/social/messages/rooms/room/${suffix}`,
             ),
         );
-        return response;
+        return {
+            statusCode: response.statusCode,
+            data: body && JSON.parse(body).data,
+        };
     }
-    return {
-        invoke,
-        messageReads: () => messageReads,
-        profileReads: () => profileReads,
-    };
+    return { invoke, messageReads: () => messageReads };
 }
 
-for (const guestAuthorized of [false, true]) {
-    for (const [method, suffix] of [
-        ["POST", "members"],
-        ["DELETE", "members/owner"],
-    ]) {
-        test(`${guestAuthorized ? "authorized guest" : "nonmember"} cannot mutate room membership through ${method}`, async () => {
-            const harness = fixture(guestAuthorized);
+for (const [method, suffix] of [
+    ["GET", "messages"],
+    ["POST", "messages"],
+    ["POST", "key-contribution"],
+    ["POST", "key-contribution/acknowledge"],
+    ["POST", "members"],
+    ["DELETE", "members/owner"],
+]) {
+    test(`room ${method} ${suffix} requires both a session and membership`, async () => {
+        for (const harness of [
+            fixture(),
+            fixture({ isMember: true, isSession: false }),
+        ]) {
             const response = await harness.invoke(method, suffix);
             assert.equal(response.statusCode, 403);
             assert.equal(harness.messageReads(), 0);
-            assert.equal(harness.profileReads(), 0);
-        });
-    }
+        }
+    });
 }
 
-test("missing guest-session resolver rejects enrichment without granting nonmember access", async () => {
-    const outsider = fixture(false);
-    assert.equal((await outsider.invoke("GET", "messages")).statusCode, 403);
-    assert.equal(outsider.messageReads(), 0);
-    const guest = fixture(true);
-    await assert.rejects(
-        guest.invoke("GET", "messages"),
-        /Share guest session resolver is unavailable/,
-    );
-    assert.equal(guest.messageReads(), 1);
-    assert.equal(guest.profileReads(), 0);
-});
-
-test("guest credential cannot fall back to existing account membership after scope denial", async () => {
-    const state = fixture(false, true);
-    assert.equal((await state.invoke("GET", "messages")).statusCode, 403);
-    assert.equal(state.messageReads(), 0);
+test("members can read room history when an old sender has no profile", async () => {
+    const harness = fixture({ isMember: true });
+    const response = await harness.invoke("GET", "messages");
+    assert.equal(response.statusCode, 200);
+    assert.equal(harness.messageReads(), 1);
+    assert.equal(response.data[0].senderId, "former-member");
+    assert.equal(response.data[0].senderDisplayName, null);
 });
