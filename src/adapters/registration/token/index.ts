@@ -110,7 +110,7 @@ export function createAdapter(dependencies: {
         displayName?: string,
     ) => Promise<void>;
     isEmailRegistered: (email: string) => Promise<boolean>;
-    upsertVerifiedPrimaryEmail: (
+    upsertVerifiedPrimaryEmail?: (
         accountId: string,
         email: string,
     ) => Promise<void>;
@@ -127,7 +127,6 @@ export function createAdapter(dependencies: {
         sendInviteEmail,
         createProfile,
         isEmailRegistered,
-        upsertVerifiedPrimaryEmail,
         log,
     } = dependencies;
 
@@ -182,27 +181,6 @@ export function createAdapter(dependencies: {
                     name: "idx_reg_tokens_invitee_email",
                 },
             ],
-        });
-        await databaseExecutor.ensureTable({
-            name: "user_emails",
-            columns: [
-                { name: "account_id", type: "text", notNull: true },
-                { name: "email", type: "text", notNull: true },
-                {
-                    name: "is_primary",
-                    type: "boolean",
-                    notNull: true,
-                    default: "false",
-                },
-                {
-                    name: "verified",
-                    type: "boolean",
-                    notNull: true,
-                    default: "false",
-                },
-            ],
-            primaryKey: ["account_id", "email"],
-            uniqueKeys: [["email"]],
         });
     }
 
@@ -516,10 +494,12 @@ export function createAdapter(dependencies: {
         }
         const invite = await resolveInvite(input.token);
         if (!invite) throw new Error("invalid_token");
+        const { upsertVerifiedPrimaryEmail } = dependencies;
         const registrationEmail =
             normalizeEmail(invite.inviteeEmail) ||
             normalizeEmail(input.email ?? "");
-        if (!registrationEmail) throw new Error("invitee_email_required");
+        if (!registrationEmail && upsertVerifiedPrimaryEmail)
+            throw new Error("invitee_email_required");
 
         const inviterStillExists = await accountStore.exists(
             invite.inviterAccountId,
@@ -534,10 +514,11 @@ export function createAdapter(dependencies: {
             displayName,
         );
         try {
-            await upsertVerifiedPrimaryEmail(
-                created.username,
-                registrationEmail,
-            );
+            if (registrationEmail)
+                await upsertVerifiedPrimaryEmail?.(
+                    created.username,
+                    registrationEmail,
+                );
         } catch (error) {
             await rollbackCreatedAccount(created.username);
             throw error;
@@ -627,7 +608,7 @@ export function createAdapter(dependencies: {
         }
         try {
             if (input.emailVerified) {
-                await upsertVerifiedPrimaryEmail(
+                await dependencies.upsertVerifiedPrimaryEmail?.(
                     input.accountId,
                     normalizeEmail(input.email),
                 );

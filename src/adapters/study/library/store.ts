@@ -1,3 +1,4 @@
+import { SerialOperations } from "../../../api/reuse/serial-operations.js";
 import { readSchemaJson, writeSchemaJson } from "./store/schema-storage.js";
 import {
     replacePackAssets,
@@ -45,7 +46,10 @@ import {
 } from "./push-requests.js";
 import { markEntriesViewed, moveEntry, viewedEntryIds } from "./entry-state.js";
 
+const MAX_DICTIONARY_CACHE_ENTRIES = 1024;
+
 export class LibraryStore {
+    private readonly cacheWrites = new SerialOperations();
     private readonly transactionContext =
         new AsyncLocalStorage<DatabaseExecutor>();
 
@@ -83,27 +87,66 @@ export class LibraryStore {
         key: string,
         snapshot: CacheSnapshot<LibraryDictionaryResult[]>,
     ): Promise<void> {
-        await this.db.executeCommand({
-            option: "DELETE",
-            table: "study_library_dictionary_cache",
-            where: [
-                {
-                    column: "expires_at",
-                    operator: "<=",
-                    value: new Date().toISOString(),
-                },
-            ],
-        });
-        await this.upsert(
-            this.db,
-            "study_library_dictionary_cache",
-            ["cache_key"],
-            {
-                cache_key: key,
-                results_json: JSON.stringify(snapshot),
-                cached_at: new Date(snapshot.publishedAt).toISOString(),
-                expires_at: new Date(snapshot.expiresAt).toISOString(),
-            },
+        await this.cacheWrites.run("dictionary", () =>
+            this.transaction(async () => {
+                const table = "study_library_dictionary_cache";
+                await this.db.executeCommand({
+                    option: "DELETE",
+                    table,
+                    where: [
+                        {
+                            column: "expires_at",
+                            operator: "<=",
+                            value: new Date().toISOString(),
+                        },
+                    ],
+                });
+                await this.upsert(this.db, table, ["cache_key"], {
+                    cache_key: key,
+                    results_json: JSON.stringify(snapshot),
+                    cached_at: new Date(snapshot.publishedAt).toISOString(),
+                    expires_at: new Date(snapshot.expiresAt).toISOString(),
+                });
+                const count = await this.db.executeCommand({
+                    option: "SELECT",
+                    table,
+                    count: true,
+                });
+                let overflow =
+                    Number(count.rows?.[0]?.cnt ?? 0) -
+                    MAX_DICTIONARY_CACHE_ENTRIES;
+                while (overflow > 0) {
+                    const expiredFirst = await this.db.executeCommand({
+                        option: "SELECT",
+                        table,
+                        columns: ["cache_key"],
+                        where: [
+                            { column: "cache_key", operator: "!=", value: key },
+                        ],
+                        orderBy: [
+                            { column: "expires_at", direction: "ASC" },
+                            { column: "cache_key", direction: "ASC" },
+                        ],
+                        limit: Math.min(overflow, 128),
+                    });
+                    const keys = (expiredFirst.rows ?? []).map(
+                        (row) => row.cache_key,
+                    );
+                    if (!keys.length) break;
+                    await this.db.executeCommand({
+                        option: "DELETE",
+                        table,
+                        where: [
+                            {
+                                column: "cache_key",
+                                operator: "IN",
+                                value: keys,
+                            },
+                        ],
+                    });
+                    overflow -= keys.length;
+                }
+            }),
         );
     }
 
