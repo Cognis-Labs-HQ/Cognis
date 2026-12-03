@@ -186,6 +186,31 @@ Caller cancellation or provider removal releases a pending image preview without
 
 The public open action rejects with AbortError on cancellation; deliberate Close still completes normally. Replacing a thumbnail under the same live caller signal preserves its original-image snapshot. Without a caller signal, the viewer remains provider-owned; unrelated route changes do not close it. Image URLs stay caller-owned. Existing Library tutorial targets and actions are unchanged; cancellation adds no user step.
 
+### Structured content buttons
+
+Use `renderStructuredContent(groups)` from `src/ui/reuse/structured-content.js` for declarative Settings and Administration contributions. Supply localized text and accessible labels from the owning component.
+
+```js
+renderStructuredContent([
+    {
+        items: [
+            {
+                type: "button",
+                id: "inspect",
+                text: inspectLabel,
+                variant: "neutral",
+            },
+        ],
+    },
+]);
+```
+
+The button descriptor maps `variant: 'confirm'` to `btn-confirm` and `variant: 'danger'` to `btn-cancel`. Omitted, `neutral`, and other variant values use `btn-neutral`; unknown values are not rejected. Each button has exactly one consequence class alongside `structured-content__button` and `btn-animated`. Owners explicitly choose creative or destructive variants; labels and IDs never determine consequences.
+
+Native `type="button"`, escaped text and attributes (`id`, `name`, `ariaLabel`, `disabled`, `checked`), groups and dividers are preserved. The renderer returns markup without invoking actions or submitting forms. Event handling and temporary disabled state remain caller-owned; descriptors do not expose loading or arbitrary class APIs. The host must load the existing shared button and structured-content styles. Canonical classes participate in shared wrapping, inherited-font and coarse-pointer sizing rules.
+
+Settings and Administration guides keep their existing targets and progression: this renderer adds no action or tutorial step. Contribution owners remain responsible for their own actions and guides.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.

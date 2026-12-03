@@ -186,6 +186,31 @@ Pembatalan pemanggil atau penghapusan penyedia menghentikan pratinjau gambar yan
 
 Tindakan open publik ditolak dengan AbortError saat dibatalkan; penutupan yang disengaja tetap selesai secara normal. Mengganti thumbnail dengan sinyal pemanggil yang masih aktif mempertahankan tampilan gambar aslinya. Tanpa sinyal pemanggil, penampil tetap dimiliki penyedia; perubahan rute yang tidak terkait tidak menutupnya. URL gambar tetap dimiliki pemanggil. Target dan tindakan tutorial Library yang ada tidak berubah; pembatalan tidak menambah langkah pengguna.
 
+### Tombol Konten Terstruktur
+
+Gunakan `renderStructuredContent(groups)` dari `src/ui/reuse/structured-content.js` untuk kontribusi deklaratif Pengaturan dan Administrasi. Sediakan teks dan label aksesibilitas yang dilokalkan oleh komponen pemilik.
+
+```js
+renderStructuredContent([
+    {
+        items: [
+            {
+                type: "button",
+                id: "inspect",
+                text: inspectLabel,
+                variant: "neutral",
+            },
+        ],
+    },
+]);
+```
+
+Deskriptor tombol memetakan `variant: 'confirm'` ke `btn-confirm` dan `variant: 'danger'` ke `btn-cancel`. Varian yang dihilangkan, `neutral`, dan nilai lainnya menggunakan `btn-neutral`; nilai yang tidak dikenal tidak ditolak. Setiap tombol memiliki tepat satu kelas konsekuensi selain `structured-content__button` dan `btn-animated`. Pemilik memilih varian pembuatan atau penghapusan secara eksplisit; label dan ID tidak pernah menentukan konsekuensi.
+
+`type="button"` bawaan, teks dan atribut yang di-escape (`id`, `name`, `ariaLabel`, `disabled`, `checked`), grup, serta pemisah tetap dipertahankan. Renderer mengembalikan markup tanpa menjalankan tindakan atau mengirim formulir. Penanganan peristiwa dan status nonaktif sementara tetap menjadi tanggung jawab pemanggil; deskriptor tidak menyediakan API pemuatan atau kelas bebas. Host harus memuat gaya tombol bersama dan konten terstruktur yang sudah tersedia. Kelas baku mengikuti aturan bersama untuk pembungkusan teks, pewarisan fon, dan ukuran bagi perangkat penunjuk kasar.
+
+Panduan Pengaturan dan Administrasi mempertahankan target serta alurnya: renderer ini tidak menambahkan tindakan atau langkah tutorial. Pemilik kontribusi tetap bertanggung jawab atas tindakan dan panduannya sendiri.
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
