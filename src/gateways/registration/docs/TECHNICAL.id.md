@@ -38,6 +38,10 @@ Pendaftaran memvalidasi deskriptor dan penangan penyelesaian sebelum pembuatan a
 
 Halaman memproses satu pengiriman pada satu waktu dan menjalankan callback sesuai urutan penyusunan formulir. Nilai `false` membatalkan penyelesaian. Penyelesaian, pembatalan, atau meninggalkan halaman memicu pencabutan kredensial. Respons yang tiba setelah pengguna meninggalkan halaman dibersihkan tanpa menjalankan callback atau berpindah halaman. Jika akun telah dibuat tetapi kredensial gagal diterbitkan, respons kesalahan berisi `data.accountCreated: true`. Pembuatan akun dan penerbitan kredensial merupakan operasi terpisah.
 
+### Label Formulir Kata Sandi
+
+Registration 1.2.9 memakai kunci milik host `ui.reuse.password_requirements` dan `ui.reuse.passwords_match` bersama Keamanan. Terapkan katalog UI host yang sesuai dan perbarui integrasi yang memakai label ini ke kunci bersama. Nilai bahasa pilihan yang tidak tersedia memakai kunci XML bahasa Inggris yang sama; nilai Inggris yang hilang atau kosong menghasilkan kegagalan eksplisit. Halaman pendaftaran publik tetap berada di luar tutorial pengguna masuk; kontrol panduan undangan dan kebijakan tidak berubah.
+
 ## Keamanan
 
 Keadaan memerlukan akun masuk. Administrasi kebijakan memerlukan akses administratif; penerbitan dan daftar undangan mengikuti kebijakan terkini. Identitas eksternal tertahan tetap dimiliki server.

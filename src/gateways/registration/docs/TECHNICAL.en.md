@@ -38,6 +38,10 @@ Registration validates completion descriptors and handlers before allowing accou
 
 The page accepts one submission at a time and runs completion callbacks in composition order. Returning `false` cancels completion. Completion, cancellation, and page disposal trigger credential revocation. A response received after disposal is cleaned up without running callbacks or navigating. If the account exists but credential issuance fails, the error response includes `data.accountCreated: true`. Account creation and credential issuance are separate operations.
 
+### Password Form Labels
+
+Registration 1.2.9 uses the host-owned `ui.reuse.password_requirements` and `ui.reuse.passwords_match` keys, shared with Security. Deploy the matching host UI catalogs and update integrations consuming these labels to the shared keys. Preferred-language values fall back to the same English XML keys; absent or empty English values fail explicitly. The public registration page remains outside authenticated tutorials; invitation and policy guide controls are unchanged.
+
 ## Security
 
 State requires sign-in. Policy administration requires administrative access; issuing and listing invitations follows the current invitation policy. Held external identities remain server-owned.
