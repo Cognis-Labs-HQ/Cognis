@@ -15,3 +15,4 @@ Formulir sumber modul mempertahankan panduan kredensial dalam bahasa Inggris, Je
 - [018fd06](https://github.com/Cognis-Labs-HQ/Cognis/commit/018fd0697080bf608bb962e4ad39d659afecbc63)
 - [2d5a53e](https://github.com/Cognis-Labs-HQ/Cognis/commit/2d5a53eab3b8ce07b9eb41d78078a4cb0b6fb70a)
 - [35fbcec](https://github.com/Cognis-Labs-HQ/Cognis/commit/35fbcec366050e04893571c865adbd94d9496f0b)
+- [b56ed85](https://github.com/Cognis-Labs-HQ/Cognis/commit/b56ed857fe08d9810b2650239d68bed36b97e6b9)
