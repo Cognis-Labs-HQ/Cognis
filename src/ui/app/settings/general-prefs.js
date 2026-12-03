@@ -39,6 +39,12 @@ function initializeGeneralPreferences(
     let emails = [];
     const emailClient = () => uiCtx.capabilities.get("notify:emailClient");
 
+    function requireEmailClient() {
+        const client = emailClient();
+        if (!client) throw new Error("email_delivery_unavailable");
+        return client;
+    }
+
     function updateEmailAvailability() {
         const available = Boolean(emailClient());
         const section = root
@@ -49,17 +55,17 @@ function initializeGeneralPreferences(
     }
 
     async function loadEmails() {
-        const res = await emailClient().request(
+        const res = await emailClient()?.request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
         );
-        if (!res.ok) return;
+        if (!res?.ok) return;
         const payload = await res.json();
         signal?.throwIfAborted();
         emails = payload.data ?? [];
     }
 
     async function isDomainAllowed(address) {
-        const trustedDomains = await emailClient().trustedDomains();
+        const trustedDomains = await requireEmailClient().trustedDomains();
         if (trustedDomains.length === 0) return true;
         const parts = address.split("@");
         if (parts.length !== 2) return false;
@@ -67,7 +73,7 @@ function initializeGeneralPreferences(
     }
 
     async function addEmail(address) {
-        const res = await emailClient().request(
+        const res = await requireEmailClient().request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
             {
                 method: "POST",
@@ -87,7 +93,7 @@ function initializeGeneralPreferences(
     }
 
     async function removeEmail(address) {
-        const res = await emailClient().request(
+        const res = await requireEmailClient().request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}`,
             { method: "DELETE" },
         );
@@ -100,14 +106,14 @@ function initializeGeneralPreferences(
     }
 
     async function forceRemoveUnverifiedEmail(address) {
-        await emailClient().request(
+        await requireEmailClient().request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}?force=true`,
             { method: "DELETE" },
         );
     }
 
     async function resendVerification(address) {
-        const res = await emailClient().request(
+        const res = await requireEmailClient().request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/resend`,
             { method: "POST" },
         );
@@ -119,7 +125,7 @@ function initializeGeneralPreferences(
     }
 
     async function setPrimaryEmail(address) {
-        const response = await emailClient().request(
+        const response = await requireEmailClient().request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/primary`,
             { method: "PUT" },
         );
@@ -137,7 +143,7 @@ function initializeGeneralPreferences(
     }
 
     async function submitVerificationCode(address, code) {
-        const res = await emailClient().request(
+        const res = await requireEmailClient().request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/verify`,
             {
                 method: "POST",
@@ -242,7 +248,7 @@ function initializeGeneralPreferences(
                         apiFetch,
                         onConsumed() {
                             emailClient()
-                                .request(
+                                ?.request(
                                     `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
                                 )
                                 .then((res) => (res.ok ? res.json() : null))

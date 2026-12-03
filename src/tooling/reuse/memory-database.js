@@ -19,6 +19,8 @@ export class MemoryDatabase {
                         return value === condition.value;
                     case "!=":
                         return value !== condition.value;
+                    case ">":
+                        return value > condition.value;
                     case "<":
                         return value < condition.value;
                     default:

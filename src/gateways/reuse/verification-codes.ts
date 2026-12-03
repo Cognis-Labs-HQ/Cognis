@@ -4,8 +4,6 @@ export const DEFAULT_VERIFICATION_CODE_LENGTH = 6;
 export const MIN_VERIFICATION_CODE_LENGTH = 4;
 export const MAX_VERIFICATION_CODE_LENGTH = 10;
 
-const NUMERIC_DIGITS = "0123456789";
-
 export function clampVerificationCodeLength(input: unknown): number {
     if (typeof input !== "number" && typeof input !== "string") {
         return DEFAULT_VERIFICATION_CODE_LENGTH;
@@ -20,9 +18,20 @@ export function clampVerificationCodeLength(input: unknown): number {
     );
 }
 
-export function generateNumericVerificationCode(codeLength: number): string {
-    return Array.from(
-        { length: clampVerificationCodeLength(codeLength) },
-        () => NUMERIC_DIGITS[randomInt(0, NUMERIC_DIGITS.length)],
-    ).join("");
+/** Generate a uniform numeric code, optionally excluding the current live code. */
+export function generateNumericVerificationCode(
+    codeLength: number,
+    previousCode?: string,
+): string {
+    const length = clampVerificationCodeLength(codeLength);
+    const upperBound = 10 ** length;
+    const excluded =
+        previousCode?.length === length && /^\d+$/.test(previousCode)
+            ? Number(previousCode)
+            : upperBound;
+    const sample = randomInt(upperBound - Number(excluded !== upperBound));
+    return String(sample < excluded ? sample : sample + 1).padStart(
+        length,
+        "0",
+    );
 }

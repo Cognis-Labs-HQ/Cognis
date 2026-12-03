@@ -65,7 +65,9 @@ test("registration gateway owns registration page composition", async () => {
     assert.match(authorization, /renderAccountCreationAuthorization/);
     assert.match(
         source,
-        /componentStringBaseUrls:[\s\S]*gateways\/auth\/languages[\s\S]*gateways\/registration\/languages/,
+        /componentStringBaseUrls:[\s\S]*registrationClient\.stringsBaseUrl[\s\S]*gateways\/registration\/languages/,
     );
+    assert.doesNotMatch(source + form, /\/static\/gateways\/(auth|notify)\//);
+    assert.doesNotMatch(source, /notify:email:/);
     assert.match(page, /static\/gateways\/registration\/register\/index\.js/);
 });
