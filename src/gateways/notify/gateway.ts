@@ -380,17 +380,12 @@ export class CoreNotificationGateway implements NotificationGateway {
             };
             await this.configStore?.saveConfig(senderId, persistConfig);
         } catch (error) {
-            log?.(
-                "error",
-                "Notification provider configuration could not be saved.",
-                {
-                    component: "notify-gateway",
-                    operation: "saveProviderConfig",
-                    senderId,
-                    errorName:
-                        error instanceof Error ? error.name : "UnknownError",
-                },
-            );
+            log?.("error", "notification_provider_config_save_failed", {
+                component: "notify-gateway",
+                operation: "saveProviderConfig",
+                senderId,
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
             throw error;
         }
         try {
@@ -399,17 +394,12 @@ export class CoreNotificationGateway implements NotificationGateway {
         } catch (error) {
             this.disabledSenders.add(senderId);
             this.configurationFailures.add(senderId);
-            log?.(
-                "error",
-                "Notification provider configuration could not be applied.",
-                {
-                    component: "notify-gateway",
-                    operation: "saveProviderConfig",
-                    senderId,
-                    errorName:
-                        error instanceof Error ? error.name : "UnknownError",
-                },
-            );
+            log?.("error", "notification_provider_config_apply_failed", {
+                component: "notify-gateway",
+                operation: "saveProviderConfig",
+                senderId,
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
             try {
                 sender?.setDeliveryEnabled?.(false);
             } finally {
@@ -426,7 +416,7 @@ export class CoreNotificationGateway implements NotificationGateway {
             this.disabledSenders.delete(senderId);
         }
         if (updateSettings) this.configurationFailures.delete(senderId);
-        log?.("info", "Notification provider configuration saved.", {
+        log?.("info", "notification_provider_config_saved", {
             component: "notify-gateway",
             operation: "saveProviderConfig",
             senderId,
