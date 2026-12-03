@@ -6,9 +6,9 @@ This index records shipped component versions and explains tested dependency cei
 
 ### Core contracts
 
-| Component    | Path        | Version |
-| ------------ | ----------- | ------- |
-| Core Package | `src/core/` | `0.6.9` |
+| Component    | Path        | Version  |
+| ------------ | ----------- | -------- |
+| Core Package | `src/core/` | `0.6.10` |
 
 ### API
 

@@ -88,9 +88,9 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 ### Kernverträge
 
-| Komponente   | Pfad        | Version |
-| ------------ | ----------- | ------- |
-| Core Package | `src/core/` | `0.6.9` |
+| Komponente   | Pfad        | Version  |
+| ------------ | ----------- | -------- |
+| Core Package | `src/core/` | `0.6.10` |
 
 ### Werkzeuge
 

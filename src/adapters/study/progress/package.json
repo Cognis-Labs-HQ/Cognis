@@ -7,6 +7,6 @@
     "private": true,
     "dependencies": {
         "@cognis/gateways": "<=0.4.8",
-        "@cognis/core": "<=0.6.9"
+        "@cognis/core": "<=0.6.10"
     }
 }
