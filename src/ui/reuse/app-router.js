@@ -1,3 +1,5 @@
+import { installOfflineNavigationControls } from "./offline-navigation-controls.js";
+import { documentPageLifecycle } from "./document-page-lifecycle.js";
 import { bindCapability } from "./capabilities.js";
 import { registerPageRedraw } from "./page-redraw.js";
 /**
@@ -113,6 +115,7 @@ const routerState = (globalThis[Symbol.for("cognis.appRouterState")] ??= {
     root: null,
     currentBase: null,
     mountController: null,
+    documentRestore: null,
     commitPage: null,
     navigationSequence: 0,
     initialized: false,
@@ -332,7 +335,11 @@ function requestRouteNavigation(path, resume) {
 }
 
 async function navigateToStandaloneRoute(path, bypassGuard = false) {
-    if (!(await allowOfflineRoute(null, path))) {
+    const lifecycle = documentPageLifecycle(window);
+    const generation = lifecycle.generation;
+    const allowed = await allowOfflineRoute(null, path);
+    if (!lifecycle.isCurrent(generation)) return false;
+    if (!allowed) {
         await restoreAfterOfflineFailure(path);
         return false;
     }
@@ -348,11 +355,11 @@ async function navigateToStandaloneRoute(path, bypassGuard = false) {
 }
 
 async function loadRoute(path) {
+    const navigationController =
+        documentPageLifecycle(window).begin(restoreDocumentRoute);
+    if (!navigationController || navigationController.signal.aborted)
+        return false;
     const navigationSequence = ++routerState.navigationSequence;
-    if (routerState.mountController) {
-        routerState.mountController.abort();
-    }
-    const navigationController = new AbortController();
     routerState.mountController = navigationController;
     const { signal } = navigationController;
     const finishPageLoading = beginPageLoading();
@@ -367,6 +374,29 @@ async function loadRoute(path) {
     } finally {
         signal.removeEventListener("abort", finishPageLoading);
         finishPageLoading();
+    }
+}
+
+async function restoreDocumentRoute() {
+    const path = getCurrentRoutePath();
+    const lifecycle = documentPageLifecycle(window);
+    const restoration = { path, generation: lifecycle.generation };
+    const expectedSequence = routerState.navigationSequence + 1;
+    routerState.documentRestore = restoration;
+    try {
+        const mounted = await loadRoute(path);
+        if (
+            !mounted &&
+            expectedSequence === routerState.navigationSequence &&
+            lifecycle.isCurrent(restoration.generation) &&
+            isOffline()
+        )
+            await restoreAfterOfflineFailure(path);
+    } catch (error) {
+        await reportClientError(error);
+    } finally {
+        if (routerState.documentRestore === restoration)
+            routerState.documentRestore = null;
     }
 }
 
@@ -385,7 +415,8 @@ async function loadRouteContent(
     ) {
         return false;
     }
-    if (!(await allowOfflineRoute(route, path, signal))) return false;
+    if (!(await allowOfflineRoute(route, path, signal)) || signal.aborted)
+        return false;
     globalThis.__cognisPublicSpaRoute = route.public === true;
     globalThis.__cognisPublicSpaRoutePageContext = route.componentPage ?? null;
 
@@ -404,7 +435,8 @@ async function loadRouteContent(
                 ),
             );
         }
-        if (!(await allowOfflineRoute(route, path, signal))) return false;
+        if (!(await allowOfflineRoute(route, path, signal)) || signal.aborted)
+            return false;
         moduleExports = await loadWithSpaImportGuard(() => route.load(path));
     } catch (error) {
         if (
@@ -440,7 +472,8 @@ async function loadRouteContent(
     ) {
         return false;
     }
-    if (!(await allowOfflineRoute(route, path, signal))) return false;
+    if (!(await allowOfflineRoute(route, path, signal)) || signal.aborted)
+        return false;
     const session = route.public
         ? null
         : ((authResult?.stageResults?.["resolve-session"] ?? [])[0] ?? null);
@@ -589,8 +622,13 @@ export async function navigateTo(
         recoverOfflineFailure = true,
     } = {},
 ) {
+    const lifecycle = documentPageLifecycle(window);
+    const generation = lifecycle.generation;
     const route = await resolveRoute(path);
-    if (!(await allowOfflineRoute(route, path))) {
+    if (!lifecycle.isCurrent(generation)) return false;
+    const allowed = await allowOfflineRoute(route, path);
+    if (!lifecycle.isCurrent(generation)) return false;
+    if (!allowed) {
         if (recoverOfflineFailure) await restoreAfterOfflineFailure(path);
         return false;
     }
@@ -721,7 +759,7 @@ export function initializeRouter(root) {
         return false;
     });
     installRuntimeErrorHandlers();
-    installOfflineNavigation();
+    installOfflineNavigationControls(loadAllRoutes, recoverActivePage);
 
     routerState.historyIndex = Number.isInteger(history.state?.routerIndex)
         ? history.state.routerIndex
@@ -771,7 +809,10 @@ export function initializeRouter(root) {
         const routePath = internalNavigationPath(link.getAttribute("href"));
         if (routePath === null) return;
         event.preventDefault();
+        const lifecycle = documentPageLifecycle(window);
+        const generation = lifecycle.generation;
         const route = await resolveRoute(routePath);
+        if (!lifecycle.isCurrent(generation)) return;
         if (!route) {
             await navigateToStandaloneRoute(routePath);
             return;
@@ -786,7 +827,11 @@ export function initializeRouter(root) {
         }
         const path = window.location.pathname;
         const pathWithHash = getCurrentRoutePath();
+        if (routerState.documentRestore?.path === pathWithHash) return;
+        const lifecycle = documentPageLifecycle(window);
+        const generation = lifecycle.generation;
         const route = await resolveRoute(path);
+        if (!lifecycle.isCurrent(generation)) return;
         if (!route) {
             await navigateToStandaloneRoute(pathWithHash);
             return;
@@ -841,94 +886,23 @@ export function initializeRouter(root) {
     });
 }
 
-function installOfflineNavigation() {
-    let pending = false;
-    let updateRequested = false;
-    const update = async () => {
-        if (pending) {
-            updateRequested = true;
-            return;
-        }
-        pending = true;
-        try {
-            const routes = await loadAllRoutes();
-            for (const link of document.querySelectorAll(
-                "a[href], button[data-navigation-path], [data-online-only]",
-            )) {
-                const onlineOnly = link.hasAttribute("data-online-only");
-                const path = internalNavigationPath(
-                    link.getAttribute("href") ?? link.dataset.navigationPath,
-                );
-                if (path === null && !onlineOnly) continue;
-                const disabled =
-                    isOffline() &&
-                    (onlineOnly ||
-                        !offlineRouteAvailable(
-                            findMatchingRoute(routes, path),
-                            path,
-                        ));
-                if (disabled && !link.dataset.offlineDisabled) {
-                    link.setAttribute("aria-disabled", "true");
-                    link.dataset.offlineDisabled = "true";
-                    if (link.tagName === "BUTTON") {
-                        link.dataset.offlineWasDisabled = String(link.disabled);
-                        link.disabled = true;
-                    }
-                } else if (!disabled && link.dataset.offlineDisabled) {
-                    link.removeAttribute("aria-disabled");
-                    delete link.dataset.offlineDisabled;
-                    if (link.tagName === "BUTTON") {
-                        link.disabled =
-                            link.dataset.offlineWasDisabled === "true";
-                        delete link.dataset.offlineWasDisabled;
-                    }
-                }
-            }
-        } finally {
-            pending = false;
-            if (updateRequested) {
-                updateRequested = false;
-                void update();
-            }
-        }
-    };
-    const transition = async () => {
-        await update();
-        if (!isOffline()) return;
-        const path = getCurrentRoutePath();
-        const route = await resolveRoute(path);
-        if (!isOffline() || path !== getCurrentRoutePath()) return;
-        if (await allowOfflineRoute(route, path)) return;
-        ++routerState.navigationSequence;
-        routerState.mountController?.abort();
-        window.dispatchEvent(new CustomEvent("cognis:route-will-change"));
-        await restoreAfterOfflineFailure(path, {
-            notify: false,
-            fallback: (isCurrent) =>
-                showOfflineUnavailable(resolveRouterRoot(), isCurrent),
-        });
-    };
-    window.addEventListener("cognis:offline-data-changed", () => void update());
-    window.addEventListener(
-        "cognis:offline-routes-prepared",
-        () => void update(),
-    );
-    for (const type of [
-        "cognis:connectivity-changed",
-        "cognis:offline-policy-changed",
-    ])
-        window.addEventListener(type, () => {
-            void transition().catch(
-                (error) =>
-                    void log("error", "[offline] page transition failed", {
-                        operation: "recoverActivePage",
-                        errorName: error?.name,
-                    }),
-            );
-        });
-    if (typeof MutationObserver !== "undefined")
-        new MutationObserver(() => {
-            if (isOffline()) void update();
-        }).observe(document.body, { childList: true, subtree: true });
-    void update();
+async function recoverActivePage(updateControls) {
+    const lifecycle = documentPageLifecycle(window);
+    const generation = lifecycle.generation;
+    await updateControls();
+    if (!lifecycle.isCurrent(generation) || !isOffline()) return;
+    const path = getCurrentRoutePath();
+    const route = await resolveRoute(path);
+    if (!isOffline() || path !== getCurrentRoutePath()) return;
+    if (await allowOfflineRoute(route, path)) return;
+    if (!lifecycle.isCurrent(generation) || path !== getCurrentRoutePath())
+        return;
+    ++routerState.navigationSequence;
+    routerState.mountController?.abort();
+    window.dispatchEvent(new CustomEvent("cognis:route-will-change"));
+    await restoreAfterOfflineFailure(path, {
+        notify: false,
+        fallback: (isCurrent) =>
+            showOfflineUnavailable(resolveRouterRoot(), isCurrent),
+    });
 }

@@ -108,6 +108,14 @@ SMTP queue entries retain their required subject through delivery and retries. T
 
 `notify:deliverEmail` version 1 accepts a registered purpose, recipient, variables, required `signal: AbortSignal` and an absolute millisecond `expiresAt`. It reuses the existing validate/render/enqueue flow and purpose queue. Admission returns `{ receipt, completion }`; `completion` resolves a terminal `sent` or `failed` receipt. Queued, rate-limited and sending receipts are not proof of delivery. Abort, expiry or purpose disposal cancels queued work and the active transport; a late transport result cannot overwrite failure. Ordinary `notify:sendEmail` keeps its existing deferred behavior. The default greylist policy permits two five-minute waits, but bounded deliveries stop at their earlier owner deadline. Mail already accepted by the remote SMTP server cannot be recalled.
 
+### Account Email and Verification
+
+SMTP owns the `user_emails` schema and address queries. Bootstrap contributes `notify:getPrimaryEmail`, `notify:getAccountIdByEmail`, `notify:isEmailRegistered`, `notify:hasVerifiedEmail`, `notify:upsertVerifiedPrimaryEmail` and `notify:provisionUserEmails` through ctx. Notification dispatch resolves account addresses only in the SMTP sender. Existing email records stay in their original table.
+
+SMTP serves email management and verification under `/api/v1/notify`, the public `/verify-email` page and the browser provider `notify:emailClient`. The authenticated delivery-status response exposes only availability. When SMTP is unconfigured, existing addresses remain accessible and sending is unavailable.
+
+Auth receives the `email` validation mode and the scoped `notify:smtp:email:add` and `notify:smtp:email:verify` onboarding operations. The adapter contributes its browser integration to `constructRegistrationUi`. Codes and links bind the account and address and use separate lifetimes. When SMTP is absent, required email verification remains unavailable, optional email controls are omitted, and non-email delivery and manual invitations continue.
+
 ## Security
 
 SMTP secrets are administrator-managed. TLS mode and certificate validation determine transport protection; verification mail must use its registered, lifetime-scoped purpose and the recipient's validated address.
