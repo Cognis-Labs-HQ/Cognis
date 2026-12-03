@@ -32,3 +32,4 @@ Bedienelemente, ganztägige Termine und Zeitraster werden in eigenen und freigeg
 - [95ab90b](https://github.com/Cognis-Labs-HQ/Cognis/commit/95ab90bd547dccb67245521453976bb74a320628)
 - [7fec891](https://github.com/Cognis-Labs-HQ/Cognis/commit/7fec89118512fe5a2d297c00b0bad1b9a7c3bc9a)
 - [b054a6e](https://github.com/Cognis-Labs-HQ/Cognis/commit/b054a6e88c2878e0d82225fdbc97d84a0857c477)
+- [d99d829](https://github.com/Cognis-Labs-HQ/Cognis/commit/d99d829c597f3e67e499e9047d6d3fe8736b7b20)
