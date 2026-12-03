@@ -24,7 +24,7 @@ Latihan menggambar menyimpan 1.024 tanda terima percobaan terbaru per kartu. Pen
 
 ## Gunakan Dokumentasi dan Templat Standar
 
-Dokumentasi Dasbor tersedia melalui tampilan Info, Penggunaan, dan Teknis. Dialog respons Calendar memuat templat HTML dan mengisi label serta pilihan saat dijalankan. Latihan menggambar hanya menyimpan format tanda terima yang dibatasi.
+Dokumentasi Dasbor tersedia melalui tampilan Info, Penggunaan, dan Teknis. Dialog respons Calendar memuat templat HTML dan mengisi label serta pilihan saat dijalankan. Latihan menggambar hanya menyimpan format tanda terima yang dibatasi. Validasi dokumentasi melaporkan sumber Markdown di luar paket dokumentasi inti dan komponen.
 
 ## Komit
 

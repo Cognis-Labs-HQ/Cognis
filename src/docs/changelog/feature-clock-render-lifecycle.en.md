@@ -24,7 +24,7 @@ Drawing retains 1,024 recent retry receipts per card. Older replays return saved
 
 ## Use Standard Documentation and Templates
 
-Dashboard documentation is available through the Info, Usage and Technical views. Calendar response dialogs load HTML templates and populate labels and choices at runtime. Drawing saves only the bounded receipt format.
+Dashboard documentation is available through the Info, Usage and Technical views. Calendar response dialogs load HTML templates and populate labels and choices at runtime. Drawing saves only the bounded receipt format. Documentation validation flags Markdown sources outside core and component bundles.
 
 ## Commits
 

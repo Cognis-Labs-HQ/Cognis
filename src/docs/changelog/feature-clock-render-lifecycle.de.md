@@ -24,7 +24,7 @@ Zeichenübungen speichern je Karte 1.024 aktuelle Belege für Wiederholungen. Ä
 
 ## Standarddokumentation und Vorlagen nutzen
 
-Die Dashboard-Dokumentation ist über die Ansichten Info, Verwendung und Technik verfügbar. Die Antwortdialoge im Kalender laden HTML-Vorlagen und füllen Beschriftungen und Optionen zur Laufzeit. Zeichenübungen speichern nur das begrenzte Belegformat.
+Die Dashboard-Dokumentation ist über die Ansichten Info, Verwendung und Technik verfügbar. Die Antwortdialoge im Kalender laden HTML-Vorlagen und füllen Beschriftungen und Optionen zur Laufzeit. Zeichenübungen speichern nur das begrenzte Belegformat. Die Dokumentationsprüfung meldet Markdown-Quellen außerhalb von Kern- und Komponentenpaketen.
 
 ## Commits
 
