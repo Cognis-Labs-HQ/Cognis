@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { escapeHtml } from "../../reuse/escape-html.js";
+import { createEmailActions } from "../../app/settings/email-actions.js";
 
 for (const notifyState of ["absent", "failed", "available"]) {
     test(`Settings account actions remain bound with Notify ${notifyState}`, async () => {
@@ -29,6 +30,9 @@ for (const notifyState of ["absent", "failed", "available"]) {
                     ? {
                           closest: () => section,
                           innerHTML: "",
+                          setAttribute() {},
+                          querySelectorAll: () => [],
+                          querySelector: () => null,
                       }
                     : null,
         };
@@ -42,47 +46,46 @@ for (const notifyState of ["absent", "failed", "available"]) {
                           return Response.json({ data: [] });
                       },
                   };
-        const { initializeGeneralPreferences: initializeGeneralPreferences } =
-            loadTestModule(
-                new URL("../../app/settings/general-prefs.js", import.meta.url),
-                {
-                    "../../reuse/capabilities.js": createDiagnosticFixture(),
-                    "../../reuse/escape-html.js": { escapeHtml },
-                    "../../reuse/ui-ctx.js": {
-                        uiCtx: { capabilities: { get: () => emailClient } },
-                    },
-                    "../../reuse/offline-state.js": { isOffline: () => false },
-                    "../../reuse/api-client.js": {
-                        apiFetch: async (path, options) => {
-                            requests.push({
-                                path,
-                                body: JSON.parse(options.body),
-                            });
-                            return Response.json({ data: {} });
-                        },
-                    },
-                    "../../reuse/popup.js": {
-                        openPopup: async (options) => {
-                            popups.push(options);
-                        },
-                    },
-                    "../../reuse/validation-url.js": {
-                        watchToken: () =>
-                            assert.fail("no verification requested"),
-                    },
-                    "../../reuse/toast.js": {
-                        showToast: (...args) => toasts.push(args),
-                    },
-                    "../../reuse/trusted-domains.js": {
-                        matchesTrustedDomain: () => true,
+        const { initializeGeneralPreferences } = loadTestModule(
+            new URL(
+                "../../app/settings/general-preferences.js",
+                import.meta.url,
+            ),
+            {
+                "../../reuse/capabilities.js": createDiagnosticFixture(),
+                "../../reuse/escape-html.js": { escapeHtml },
+                "./email-actions.js": { createEmailActions },
+                "../../reuse/ui-ctx.js": {
+                    uiCtx: { capabilities: { get: () => emailClient } },
+                },
+                "../../reuse/offline-state.js": { isOffline: () => false },
+                "../../reuse/api-client.js": {
+                    apiFetch: async (path, options) => {
+                        requests.push({ path, body: JSON.parse(options.body) });
+                        return Response.json({ data: {} });
                     },
                 },
-                {
-                    HTMLElement: Element,
-                    HTMLInputElement: Input,
-                    window: { location: { replace() {} } },
+                "../../reuse/popup.js": {
+                    openPopup: async (options) => {
+                        popups.push(options);
+                    },
                 },
-            );
+                "../../reuse/validation-url.js": {
+                    watchToken: () => assert.fail("no verification requested"),
+                },
+                "../../reuse/toast.js": {
+                    showToast: (...args) => toasts.push(args),
+                },
+                "../../reuse/trusted-domains.js": {
+                    matchesTrustedDomain: () => true,
+                },
+            },
+            {
+                HTMLElement: Element,
+                HTMLInputElement: Input,
+                window: { location: { replace() {} } },
+            },
+        );
         const preferences = initializeGeneralPreferences(root, {
             i18n: { t: (key) => key },
             username: "learner",
