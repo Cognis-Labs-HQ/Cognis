@@ -58,7 +58,6 @@
   <string name="ui.app.register.closed">Pendaftaran terbuka saat ini dinonaktifkan.</string>
   <string name="ui.app.register.success">Akun berhasil dibuat. Mengalihkan ke login…</string>
   <string name="ui.app.register.reason.session_cleared">Sesi login yang ada telah dihapus sebelum memuat halaman pendaftaran.</string>
-  <string name="ui.app.register.verify_email_prompt">Kode verifikasi telah dikirim ke {email}. Masukkan di bawah untuk mengonfirmasi alamat Anda.</string>
   <string name="ui.app.register.error.generic">Tidak dapat menyelesaikan registrasi.</string>
   <string name="ui.app.register.error.invalid_token">Token undangan ini tidak valid atau sudah kedaluwarsa.</string>
   <string name="ui.app.register.error.username_taken">Nama pengguna ini sudah dipakai.</string>
@@ -66,7 +65,6 @@
   <string name="ui.app.register.error.inviter_not_found">Akun pengundang sudah tidak ada, jadi undangan ini tidak bisa digunakan.</string>
   <string name="ui.app.register.token_expires_in">Kedaluwarsa dalam: {countdown}</string>
   <string name="ui.app.register.token_expired">Undangan ini sudah kedaluwarsa.</string>
-  <string name="ui.app.register.email_verify_notice">Anda harus memverifikasi alamat email dalam 5 menit setelah mendaftar, atau akun Anda akan dihapus secara otomatis.</string>
   <string name="gateway.registration.invite_sent">Undangan terkirim.</string>
   <string name="gateway.registration.invite_failed">Gagal mengirim undangan.</string>
   <string name="gateway.registration.tutorial.invitations.title">Panduan Undangan</string>
