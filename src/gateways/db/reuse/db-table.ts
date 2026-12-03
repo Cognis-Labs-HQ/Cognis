@@ -7,6 +7,8 @@ export type StructuredDatabaseColumnDefault =
 export interface StructuredDatabaseColumnDefinition {
     name: string;
     type: StructuredDatabaseColumnType;
+    /** Optional length for a bounded text column. */
+    textLength?: number;
     renamedFrom?: string;
     notNull?: boolean;
     primaryKey?: boolean;
@@ -28,4 +30,13 @@ export interface StructuredDatabaseTableDefinition {
     uniqueKeys?: string[][];
     /** Additional indexes beyond those implied by uniqueKeys. */
     indexes?: Array<{ columns: string[]; name?: string }>;
+}
+
+export function getBoundedTextType(
+    length: number | undefined,
+): string | undefined {
+    if (length === undefined) return undefined;
+    if (!Number.isSafeInteger(length) || length <= 0)
+        throw new Error("invalid_database_text_length");
+    return `VARCHAR(${length})`;
 }
