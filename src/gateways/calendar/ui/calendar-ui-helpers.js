@@ -574,7 +574,7 @@ function renderDayView(events, day, i18n, currentAccountId = null) {
     return `<div class="calendar-day-view">
   <h4 class="calendar-day-heading">${escapeHtml(dayLabel)}</h4>
   ${allDayRow}
-  <div class="calendar-timeslot-grid calendar-day-timed-grid">
+  <div class="calendar-day-timed-grid">
     <div class="calendar-day-timed-axis">${timedRows
         .map((row) => row.labelMarkup)
         .join("")}</div>
@@ -626,8 +626,8 @@ function renderWeekView(events, weekStart, i18n, currentAccountId = null) {
         labelClassName: "calendar-week-timeslot-label",
         currentLabelClassName: "calendar-week-timeslot-label--current",
     });
-    return `<div class="calendar-week-view" data-calendar-week-view>
-  <div class="calendar-week-header-grid" data-calendar-week-header>
+    return `<div class="calendar-week-view">
+  <div class="calendar-week-header-grid">
     <div class="calendar-week-axis-label calendar-week-axis-label--corner" aria-hidden="true"></div>
     ${dayHeaders}
   </div>
@@ -635,49 +635,47 @@ function renderWeekView(events, weekStart, i18n, currentAccountId = null) {
     <div class="calendar-week-axis-label">${escapeHtml(i18n.t("gateway.calendar.all_day"))}</div>
     ${allDayCells}
   </div>
-  <div class="calendar-week-scroll-grid" data-calendar-week-scroll-grid>
-    <div class="calendar-week-timed-grid">
-      <div class="calendar-week-time-axis">${axisRows
-          .map((row) => row.labelMarkup)
-          .join("")}</div>
-      <div class="calendar-week-day-columns">${days
-          .map((day) => {
-              const dayStart = startOfDay(day);
-              const dayEnd = addDays(dayStart, 1);
-              const isCurrentDay = dayStart.getTime() === todayStart;
-              const timedRows = renderTimeAxisRows(dayStart, {
-                  slotClassName: "calendar-week-slot calendar-timeslot-events",
-                  labelClassName: "calendar-week-timeslot-label",
-                  currentSlotClassName: "calendar-week-slot--current-time",
-                  includeDayData: true,
-              });
-              const dayTimedEvents = listEventsInWindow(
-                  timedEvents,
-                  dayStart,
-                  dayEnd,
-              );
-              const timedSlotMarkup = timedRows
-                  .map((row) => {
-                      const hasEvents =
-                          listEventsInWindow(dayTimedEvents, row.start, row.end)
-                              .length > 0;
-                      return row.slotMarkup.replace(
-                          "calendar-week-slot calendar-timeslot-events",
-                          `calendar-week-slot calendar-timeslot-events${!hasEvents ? " calendar-timeslot-events--click-add" : ""}${isCurrentDay ? " calendar-week-slot--current-day" : ""}`,
-                      );
-                  })
-                  .join("");
-              return `<div class="calendar-week-day-lane${isCurrentDay ? " calendar-week-day-lane--current" : ""}">
-            <div class="calendar-week-day-slots">${timedSlotMarkup}</div>
-            ${renderTimedEventLayer(dayTimedEvents, dayStart, dayEnd, {
-                i18n,
-                renderEventButton,
-                currentAccountId,
-            })}
-          </div>`;
-          })
-          .join("")}</div>
-    </div>
+  <div class="calendar-week-timed-grid">
+    <div class="calendar-week-time-axis">${axisRows
+        .map((row) => row.labelMarkup)
+        .join("")}</div>
+    <div class="calendar-week-day-columns">${days
+        .map((day) => {
+            const dayStart = startOfDay(day);
+            const dayEnd = addDays(dayStart, 1);
+            const isCurrentDay = dayStart.getTime() === todayStart;
+            const timedRows = renderTimeAxisRows(dayStart, {
+                slotClassName: "calendar-week-slot calendar-timeslot-events",
+                labelClassName: "calendar-week-timeslot-label",
+                currentSlotClassName: "calendar-week-slot--current-time",
+                includeDayData: true,
+            });
+            const dayTimedEvents = listEventsInWindow(
+                timedEvents,
+                dayStart,
+                dayEnd,
+            );
+            const timedSlotMarkup = timedRows
+                .map((row) => {
+                    const hasEvents =
+                        listEventsInWindow(dayTimedEvents, row.start, row.end)
+                            .length > 0;
+                    return row.slotMarkup.replace(
+                        "calendar-week-slot calendar-timeslot-events",
+                        `calendar-week-slot calendar-timeslot-events${!hasEvents ? " calendar-timeslot-events--click-add" : ""}${isCurrentDay ? " calendar-week-slot--current-day" : ""}`,
+                    );
+                })
+                .join("");
+            return `<div class="calendar-week-day-lane${isCurrentDay ? " calendar-week-day-lane--current" : ""}">
+          <div class="calendar-week-day-slots">${timedSlotMarkup}</div>
+          ${renderTimedEventLayer(dayTimedEvents, dayStart, dayEnd, {
+              i18n,
+              renderEventButton,
+              currentAccountId,
+          })}
+        </div>`;
+        })
+        .join("")}</div>
   </div>
 </div>`;
 }

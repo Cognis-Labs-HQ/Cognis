@@ -12,7 +12,7 @@ Kalender enthalten Name, Sichtbarkeit und Termine. Erinnerungen und Kontostatus 
 
 ## Verhalten
 
-Der öffentliche Renderer wartet vor dem Aufbau auf die Calendar-eigenen Stylesheets. Titel, Bedienelemente und der scrollbar dargestellte Kalender belegen getrennte Rasterzeilen; der Page Composer bestimmt die Anpassung an den Viewport und die Mindesthöhe des Arbeitsbereichs.
+Der öffentliche Renderer wartet vor dem Aufbau auf die Calendar-eigenen Stylesheets. Titel, Bedienelemente und Termine des freigegebenen Kalenders stehen in einem gemeinsamen scrollbaren Bereich.
 
 ### Zustellung von Freigaben
 
@@ -88,7 +88,7 @@ Vorheriger, nächster und aktueller Zeitraum verwenden auf Konto- und Freigabese
 
 ### Lesbare mobile Inhalte
 
-Der Kalender behält auch auf niedrigen Bildschirmen genügend Platz für Terminlisten und Zeitraster; Ereignisse scrollen intern. Das Symbol zum Hinzufügen neben jedem Datum bietet eine 44px große Touchfläche und eine zugängliche Beschriftung.
+Der Kalenderbereich passt in den verfügbaren Bildschirm. Bedienelemente, Terminlisten, Ganztagszeilen und Zeitraster werden auch bei geringer Bildschirmhöhe gemeinsam gescrollt. Das Symbol zum Hinzufügen neben jedem Datum bietet eine 44px große Touchfläche und eine zugängliche Beschriftung.
 
 Kalenderzeilen in der Seitenleiste bleiben Menüeinträge. Neuer Kalender behält ein 44px-Touchziel und themengerechtes Hover-Feedback.
 

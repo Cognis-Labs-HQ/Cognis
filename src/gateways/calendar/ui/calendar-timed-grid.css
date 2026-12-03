@@ -8,16 +8,12 @@
     --calendar-day-slot-height: 2.8rem;
     display: grid;
     gap: 0.5rem;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    height: 100%;
-    min-width: 0;
 }
 
 .calendar-day-view,
 .calendar-day-timed-grid,
 .calendar-day-timed-lane,
 .calendar-day-timed-slots,
-.calendar-timeslot-grid,
 .calendar-timed-event-layer,
 .calendar-timed-event-card,
 .calendar-view-canvas .calendar-slot-event {
@@ -35,8 +31,9 @@
     grid-template-columns: var(--calendar-day-axis-width) minmax(0, 1fr);
     gap: 0;
     align-items: start;
-    flex: 1 1 auto;
-    max-height: none;
+    border: 1px solid var(--field-border);
+    border-radius: 10px;
+    background: var(--surface, transparent);
 }
 
 .calendar-day-timed-axis {
@@ -64,7 +61,7 @@
     grid-template-columns: var(--calendar-day-axis-width) minmax(0, 1fr);
     border: 1px solid var(--field-border);
     border-radius: 10px;
-    overflow: hidden;
+    overflow: clip;
     background: var(--surface, transparent);
     min-width: 0;
 }
@@ -81,20 +78,6 @@
 .calendar-day-heading {
     margin: 0;
     font-size: 1rem;
-}
-
-.calendar-timeslot-grid {
-    border: 1px solid var(--field-border);
-    border-radius: 10px;
-    overflow: hidden;
-    max-height: 70vh;
-    overflow-y: auto;
-    background: var(--surface, transparent);
-}
-
-.calendar-timeslot-grid.calendar-day-timed-grid {
-    height: 100%;
-    max-height: none;
 }
 
 .calendar-timeslot-label--current,
@@ -256,9 +239,7 @@
 
 .calendar-day-all-day-row .calendar-day-all-day-slot,
 .calendar-week-all-day-grid .calendar-week-all-day-cell {
-    max-height: 30vh;
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow: clip;
 }
 
 .calendar-slot-event-overflow {
@@ -336,16 +317,12 @@
 
 .calendar-week-view {
     --calendar-week-axis-width: 5.5rem;
-    --calendar-week-scrollbar-width: 0px;
     container: calendar-week / inline-size;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
     border: 1px solid var(--field-border);
     border-radius: 12px;
-    overflow: hidden;
+    overflow: clip;
     background: var(--surface, transparent);
-    height: 100%;
-    min-height: 0;
     min-width: 0;
 }
 
@@ -357,8 +334,11 @@
 }
 
 .calendar-week-header-grid {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
     border-bottom: 1px solid var(--field-border);
-    width: calc(100% - var(--calendar-week-scrollbar-width));
+    background: var(--surface, transparent);
 }
 
 .calendar-week-day-header {
@@ -396,10 +376,6 @@
             7,
             minmax(0, 1fr)
         );
-}
-
-.calendar-week-all-day-grid {
-    width: calc(100% - var(--calendar-week-scrollbar-width));
 }
 
 .calendar-week-day-name,
@@ -441,13 +417,6 @@
 .calendar-week-all-day-cell {
     border-left: 1px solid var(--field-border);
     min-height: 4.4rem;
-}
-
-.calendar-week-scroll-grid {
-    height: 100%;
-    min-height: 0;
-    max-height: none;
-    overflow: auto;
 }
 
 .calendar-week-timed-grid {

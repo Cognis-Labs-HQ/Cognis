@@ -179,7 +179,7 @@ test(
             const aligned = cells.every((cell, index) => Math.abs(cell.getBoundingClientRect().left - headers[index].getBoundingClientRect().left) < 1);
             const first = document.querySelector('[data-calendar-event="span"]');
             const title = first.querySelector("strong");
-            const aboveGrid = first.closest(".calendar-week-all-day-grid").getBoundingClientRect().bottom <= document.querySelector(".calendar-week-scroll-grid").getBoundingClientRect().top;
+            const aboveGrid = first.closest(".calendar-week-all-day-grid").getBoundingClientRect().bottom <= document.querySelector(".calendar-week-timed-grid").getBoundingClientRect().top;
             return { aligned, aboveGrid, readable: title.clientWidth > 0 && title.clientHeight > 0 };
         })()`);
         assert.deepEqual(layout, {

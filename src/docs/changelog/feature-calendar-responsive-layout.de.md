@@ -22,6 +22,10 @@ Ganztägige Termine erscheinen in der Tages-, Wochen-, Monats- und Jahresansicht
 
 Beim Zeigen oder Fokussieren eines Datums zeigt ein verankertes Kalenderfenster die Termine an. Wochennummern in der Jahresansicht passen in eine Zeile.
 
+## Bildlauf im Kalender
+
+Bedienelemente, ganztägige Termine und Zeitraster werden in eigenen und freigegebenen Kalendern gemeinsam in einem Bereich gescrollt. Die Seite passt auch auf niedrige Bildschirme.
+
 ## Commits
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)

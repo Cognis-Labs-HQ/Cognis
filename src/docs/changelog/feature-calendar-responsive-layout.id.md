@@ -22,6 +22,10 @@ Acara sepanjang hari muncul pada tanggal yang dimaksud di tampilan Hari, Minggu,
 
 Popup Kalender yang tertambat menampilkan acara ketika tanggal ditunjuk atau mendapat fokus keyboard. Nomor minggu pada tampilan Tahun tampil dalam satu baris.
 
+## Pengguliran panel kalender
+
+Kontrol, acara sepanjang hari, dan kisi waktu bergulir dalam satu panel di kalender akun dan kalender bersama. Halaman menyesuaikan tinggi layar.
+
 ## Komit
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)

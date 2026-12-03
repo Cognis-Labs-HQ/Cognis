@@ -319,31 +319,6 @@ export async function mount(root, { signal, shareContext = null } = {}) {
 
     registerSearchIndex("calendar-events", collectCalendarSearchGroups);
 
-    function syncWeekViewLayout() {
-        const weekLayouts = Array.from(
-            root.querySelectorAll("[data-calendar-week-view]"),
-        )
-            .map((weekView) => {
-                const scrollGrid = weekView.querySelector(
-                    "[data-calendar-week-scroll-grid]",
-                );
-                if (!(scrollGrid instanceof HTMLElement)) return null;
-                const measuredScrollbarWidth =
-                    scrollGrid.offsetWidth - scrollGrid.clientWidth;
-                return {
-                    weekView,
-                    scrollbarWidth: Math.max(0, measuredScrollbarWidth),
-                };
-            })
-            .filter(Boolean);
-        weekLayouts.forEach(({ weekView, scrollbarWidth }) => {
-            weekView.style.setProperty(
-                "--calendar-week-scrollbar-width",
-                `${scrollbarWidth}px`,
-            );
-        });
-    }
-
     const popupManager = createCalendarPopupManager({
         root,
         signal,
@@ -441,7 +416,7 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         tutorials: guides,
         signal,
         allowCustomization: false,
-        fillViewport: true,
+        fillViewport: "pane",
         requireAccountSession: !shareContext,
         elements: [
             {
@@ -450,22 +425,19 @@ export async function mount(root, { signal, shareContext = null } = {}) {
                 pinned: true,
                 gridSize: { default: [12, 9], min: [6, 6], max: "full" },
                 responsive: true,
-                onResize: syncWeekViewLayout,
                 render: ({ layout }) => {
                     const compact = layout !== "regular";
                     return `
-          <section class="calendar-section">
+          <section class="calendar-section calendar-pane" tabindex="0" aria-label="${escapeHtml(i18n.t("gateway.calendar.calendar_view"))}">
             <header class="calendar-view-header" data-composer-header>
               ${renderCalendarNavigation(selectedView, activeDate, i18n)}
               ${renderCalendarViewSwitcher(calendarUi.CALENDAR_VIEWS, selectedView, i18n, activeDate)}
             </header>
-            <div class="calendar-view-canvas" data-composer-viewport-body>${calendarUi.renderCalendarView(allCalendarEvents(), selectedView, activeDate, i18n, currentAccountId, { compact })}</div>
+            <div class="calendar-view-canvas">${calendarUi.renderCalendarView(allCalendarEvents(), selectedView, activeDate, i18n, currentAccountId, { compact })}</div>
           </section>
         `;
                 },
                 onRender: () => {
-                    syncWeekViewLayout();
-
                     root.querySelectorAll("[data-month-create-date]").forEach(
                         (button) => {
                             button.addEventListener(

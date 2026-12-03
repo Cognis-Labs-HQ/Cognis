@@ -12,7 +12,7 @@ Kalender menetapkan nama, visibilitas, dan acara. Pengingat serta status memakai
 
 ## Perilaku
 
-Renderer publik menunggu stylesheet milik Calendar sebelum memasang tampilan. Judul, kontrol, dan kalender yang dapat digulir menempati baris kisi terpisah; page composer menentukan penyesuaian viewport dan tinggi minimum ruang kerja.
+Renderer publik menunggu stylesheet milik Calendar sebelum memasang tampilan. Judul, kontrol, dan acara kalender bersama berada dalam satu panel yang dapat digulir.
 
 ### Pengiriman berbagi
 
@@ -88,7 +88,7 @@ Navigasi periode sebelumnya, berikutnya, dan saat ini memakai renderer serta pen
 
 ### Konten Seluler yang Terbaca
 
-Kalender mempertahankan ruang yang cukup untuk agenda dan kisi waktu pada layar pendek dengan pengguliran acara secara internal. Ikon Tambah Acara di samping setiap tanggal memiliki sasaran sentuh 44px dan label yang aksesibel.
+Panel kalender menyesuaikan ruang layar yang tersedia. Kontrol, agenda, baris acara sepanjang hari, dan kisi waktu memakai satu area gulir, termasuk pada layar pendek. Ikon Tambah Acara di samping setiap tanggal memiliki sasaran sentuh 44px dan label yang aksesibel.
 
 Baris Kalender pada panel samping tetap berupa entri menu. Kontrol Kalender Baru mempertahankan area sentuh 44px dan sorotan sesuai tema.
 

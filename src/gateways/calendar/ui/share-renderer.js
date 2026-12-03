@@ -337,13 +337,13 @@ export async function mount(
             responsive: true,
             render: (context) => {
                 presentation = context;
-                return `<section class="calendar-section shared-calendar" data-shared-calendar-id="${escapeHtml(calendarId)}">
-                <h2 class="shared-calendar-title">${escapeHtml(calendar.name || i18n.t("gateway.calendar.page_title"))}</h2>
+                return `<section class="calendar-section calendar-pane shared-calendar" tabindex="0" aria-labelledby="shared-calendar-title" data-shared-calendar-id="${escapeHtml(calendarId)}">
+                <h2 id="shared-calendar-title" class="shared-calendar-title">${escapeHtml(calendar.name || i18n.t("gateway.calendar.page_title"))}</h2>
                 <header class="calendar-view-header" data-composer-header>
                     ${renderCalendarNavigation(selectedView, activeDate, i18n)}
                     ${renderCalendarViewSwitcher(CALENDAR_VIEWS, selectedView, i18n, activeDate)}
                 </header>
-                <div class="calendar-view-canvas" data-composer-viewport-body>${renderCalendarView(events, selectedView, activeDate, i18n, null, { compact: presentation.layout !== "regular", canCreate: canWrite })}</div>
+                <div class="calendar-view-canvas">${renderCalendarView(events, selectedView, activeDate, i18n, null, { compact: presentation.layout !== "regular", canCreate: canWrite })}</div>
             </section>`;
             },
         };
@@ -388,7 +388,7 @@ export async function mount(
     composer = createPageComposer(root, {
         signal,
         allowCustomization: false,
-        fillViewport: true,
+        fillViewport: "pane",
         enableDomParking: false,
         elements: [buildCalendarElement()],
         preferenceKey: "shared-calendar-layout",

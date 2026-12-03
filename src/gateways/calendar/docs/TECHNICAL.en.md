@@ -12,7 +12,7 @@ Calendar resources define name, visibility and event data. Reminder preferences 
 
 ## Behavior
 
-The public renderer awaits its Calendar-owned stylesheets before mounting. Its title, controls and scrollable calendar occupy separate grid rows; the page composer determines the viewport fit and minimum workspace height.
+The public renderer awaits its Calendar-owned stylesheets before mounting. The shared calendar title, controls, and events appear in one scrollable pane.
 
 ### Share delivery
 
@@ -94,7 +94,7 @@ Previous, next and current-period navigation share the same renderer and delegat
 
 ### Readable Mobile Content
 
-Calendar retains usable space for agendas and time grids on short screens while scrolling its events internally. The Add Event icon beside each date provides a 44px touch target and an accessible label.
+The Calendar pane fits the available viewport. Controls, agendas, all-day rows, and time grids share one scroll area, including on short screens. The Add Event icon beside each date provides a 44px touch target and an accessible label.
 
 Calendar sidebar rows remain menu entries, and the New Calendar control retains a 44px touch target with theme-colored hover feedback.
 

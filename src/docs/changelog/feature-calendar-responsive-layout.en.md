@@ -22,6 +22,10 @@ All-day events stay on their intended dates across Day, Week, Month, Year and th
 
 Dates show their events in an anchored Calendar popup on hover or keyboard focus. Year view week numbers fit on one line.
 
+## Calendar pane scrolling
+
+Calendar controls, all-day events, and timed grids scroll within a single pane in account and shared calendars. The page fits short screens.
+
 ## Commits
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)
