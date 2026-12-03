@@ -61,8 +61,8 @@ export function createProfileImageUploadActions({
 }) {
     const pendingUploads = new Set();
 
-    const log = (message, error) =>
-        console.error(message, {
+    const reportUploadError = (message, error) =>
+        log("error", message, {
             component: "social-profile",
             operation: "updateHeroMedia",
             errorName: error?.name,
@@ -84,11 +84,11 @@ export function createProfileImageUploadActions({
             refreshPage();
             if (kind === "avatar")
                 void updateNavbarAvatar().catch((error) =>
-                    log("[profile] navbar refresh failed", error),
+                    reportUploadError("[profile] navbar refresh failed", error),
                 );
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
-            log("[profile] image deletion failed", error);
+            reportUploadError("[profile] image deletion failed", error);
             if (isCurrent())
                 showToast(i18n.t("ui.app.profile.remove_image_failed"), {
                     variant: "error",
@@ -203,7 +203,7 @@ export function createProfileImageUploadActions({
                         {
                             component: "social-profile",
                             operation: "save-banner-layout",
-                            error,
+                            errorName: error?.name,
                         },
                     );
                 }
@@ -212,7 +212,10 @@ export function createProfileImageUploadActions({
             if (kind === "avatar") {
                 if (isCurrent())
                     void updateNavbarAvatar().catch((error) =>
-                        log("[profile] navbar refresh failed", error),
+                        reportUploadError(
+                            "[profile] navbar refresh failed",
+                            error,
+                        ),
                     );
             }
             return true;

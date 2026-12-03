@@ -624,7 +624,7 @@ async function initializePage(lifetime, media) {
             }),
         onError: (error) => {
             if (error?.code === "missing_translation") throw error;
-            console.error("[profile] image selection failed", {
+            void log("error", "[profile] image selection failed", {
                 component: "social-profile",
                 operation: "selectImage",
                 errorName: error?.name,
@@ -705,7 +705,7 @@ async function initializePage(lifetime, media) {
             }
         } catch (error) {
             if (!lifetime.isCurrent()) return;
-            console.error("[profile] relationship read failed", {
+            void log("error", "[profile] relationship read failed", {
                 component: "social-profile",
                 operation: "readRelationship",
                 errorName: error?.name,
