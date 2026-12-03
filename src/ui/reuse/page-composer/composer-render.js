@@ -93,7 +93,7 @@ export function createComposerRenderer({
         if (state.frameless) return 1;
         section.classList.toggle(
             "composer-view-grid--viewport",
-            state.fillViewport === true,
+            Boolean(state.fillViewport),
         );
         const compact =
             !state.editing &&

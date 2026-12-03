@@ -2,6 +2,7 @@ import {
     assertDeliveryLifetime,
     type DeliveryLifetime,
 } from "./delivery-lifetime.js";
+import { contributeEmailCapability } from "./email-capabilities.js";
 import { EMAIL_DELIVERY_RATE_LIMIT_MS } from "./rate-limit.js";
 import { createEmailTemplates } from "./email-templates.js";
 import {
@@ -29,8 +30,7 @@ export async function registerSmtpActions(
 ) {
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const templates = await createEmailTemplates(root);
-    ctx.capabilities.contribute("notify:emailTemplates", templates);
-    root.contributePublicCapability("notify:emailTemplates", templates);
+    contributeEmailCapability(ctx, "notify:emailTemplates", templates, true);
     const actions = new Map<
         string,
         {
@@ -200,29 +200,20 @@ export async function registerSmtpActions(
         const receipt = result.data.receipt as { notificationId: string };
         return sender.trackEmail(input.purpose, receipt.notificationId);
     };
-    ctx.capabilities.contribute("notify:deliverEmail", deliver);
-    root.contributePublicCapability("notify:deliverEmail", deliver);
-    ctx.capabilities.contribute("notify:registerEmailPurpose", register);
-    ctx.capabilities.contribute("notify:sendEmail", send);
-    let active = true;
-    requireBootstrapScope(root).registerDisposer(
-        Object.assign(
-            () => {
-                active = false;
-            },
-            {
-                reactivate: () => {
-                    active = true;
-                },
-            },
-        ),
+    contributeEmailCapability(ctx, "notify:deliverEmail", deliver, true);
+    contributeEmailCapability(
+        ctx,
+        "notify:registerEmailPurpose",
+        register,
+        true,
     );
+    contributeEmailCapability(ctx, "notify:sendEmail", send, true);
     const deliveryPolicy = () => {
         if (
-            !active ||
-            !ctx.capabilities.require<(id: string) => boolean>(
-                "notify:isSenderEnabled",
-            )(sender.senderId) ||
+            ctx.capabilities.get("notify:emailDeliveryPolicy") !== deliveryPolicy ||
+            !ctx.isGatewayActive() ||
+            ctx.capabilities.get<(id: string) => boolean>("notify:isSenderEnabled")
+                ?.(sender.senderId) !== true ||
             !sender.isConfigured()
         ) {
             throw new Error("email_delivery_unavailable");
@@ -232,19 +223,21 @@ export async function registerSmtpActions(
             minimumIntervalMs: EMAIL_DELIVERY_RATE_LIMIT_MS,
         };
     };
-    ctx.capabilities.contribute("notify:emailDeliveryPolicy", deliveryPolicy);
-    root.contributePublicCapability(
+    contributeEmailCapability(
+        ctx,
         "notify:emailDeliveryPolicy",
         deliveryPolicy,
+        true,
     );
-    ctx.capabilities.contribute(
+    contributeEmailCapability(
+        ctx,
         "notify:emailAvailable",
         () =>
-            ctx.capabilities.require<(id: string) => boolean>(
+            ctx.isGatewayActive() &&
+            ctx.capabilities.get<(id: string) => boolean>(
                 "notify:isSenderEnabled",
-            )(sender.senderId) && sender.isConfigured(),
+            )?.(sender.senderId) === true &&
+            sender.isConfigured(),
     );
-    root.contributePublicCapability("notify:registerEmailPurpose", register);
-    root.contributePublicCapability("notify:sendEmail", send);
     return { register, send, deliver };
 }

@@ -56,7 +56,7 @@ export function createOnboardingRoutes(
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: result }));
         } catch (error) {
-            log?.("error", "Onboarding request failed.", {
+            log?.("error", "onboarding_request_failed", {
                 component: "auth",
                 operation: "onboardingRequest",
                 errorName: error instanceof Error ? error.name : "UnknownError",

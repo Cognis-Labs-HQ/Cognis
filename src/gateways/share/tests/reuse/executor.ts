@@ -76,6 +76,9 @@ export class MemoryExecutor implements DatabaseExecutor {
     ): boolean {
         return conditions.every((condition) => {
             const rowValue = row[condition.column];
+            if (condition.operator === ">") {
+                return String(row[condition.column]) > String(condition.value);
+            }
             if (condition.operator === "<") {
                 return String(rowValue ?? "") < String(condition.value ?? "");
             }
