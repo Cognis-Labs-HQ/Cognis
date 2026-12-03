@@ -212,7 +212,10 @@ export function createProfileImageUploadActions({
             if (kind === "avatar") {
                 if (isCurrent())
                     void updateNavbarAvatar().catch((error) =>
-                        reportUploadError("[profile] navbar refresh failed", error),
+                        reportUploadError(
+                            "[profile] navbar refresh failed",
+                            error,
+                        ),
                     );
             }
             return true;

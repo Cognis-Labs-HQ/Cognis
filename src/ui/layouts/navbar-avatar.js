@@ -116,7 +116,11 @@ export async function updateNavbarAvatar() {
         )
             throw new Error("navbar_avatar_content_invalid");
     } catch (error) {
-        void log("error", "[dashboard-layout]:avatar-content-failed", { component: "dashboard-layout", operation: "updateNavbarAvatar", errorName: error?.name });
+        void log("error", "[dashboard-layout]:avatar-content-failed", {
+            component: "dashboard-layout",
+            operation: "updateNavbarAvatar",
+            errorName: error?.name,
+        });
         content = null;
     }
     if (!isCurrent()) {
