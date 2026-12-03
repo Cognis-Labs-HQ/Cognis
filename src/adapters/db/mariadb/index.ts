@@ -1,3 +1,4 @@
+import { getBoundedTextType } from "../../../gateways/db/reuse/db-table.js";
 import type { DatabaseGateway, QueryResult } from "@cognis/core";
 import type { BootstrapLog } from "@cognis/core";
 import type { RawDatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
@@ -372,7 +373,10 @@ class MariaDbExecutor implements RawDatabaseExecutor {
         ): string => {
             switch (column.type) {
                 case "text":
-                    return isKeyColumn(column) ? "VARCHAR(255)" : "TEXT";
+                    return (
+                        getBoundedTextType(column.textLength) ??
+                        (isKeyColumn(column) ? "VARCHAR(255)" : "TEXT")
+                    );
                 case "integer":
                     return "INT";
                 case "bigint":

@@ -12,7 +12,7 @@ Kalender enthalten Name, Sichtbarkeit und Termine. Erinnerungen und Kontostatus 
 
 ## Verhalten
 
-Der öffentliche Renderer wartet vor dem Aufbau auf die Calendar-eigenen Stylesheets. Titel, Bedienelemente und der scrollbar dargestellte Kalender belegen getrennte Rasterzeilen; der Page Composer bestimmt die Anpassung an den Viewport und die Mindesthöhe des Arbeitsbereichs.
+Der öffentliche Renderer wartet vor dem Aufbau auf die Calendar-eigenen Stylesheets. Titel, Bedienelemente und Termine des freigegebenen Kalenders stehen in einem gemeinsamen scrollbaren Bereich.
 
 ### Zustellung von Freigaben
 
@@ -88,7 +88,7 @@ Vorheriger, nächster und aktueller Zeitraum verwenden auf Konto- und Freigabese
 
 ### Lesbare mobile Inhalte
 
-Der Kalender behält auch auf niedrigen Bildschirmen genügend Platz für Terminlisten und Zeitraster; Ereignisse scrollen intern. Das Symbol zum Hinzufügen neben jedem Datum bietet eine 44px große Touchfläche und eine zugängliche Beschriftung.
+Der Kalenderbereich passt in den verfügbaren Bildschirm. Bedienelemente, Terminlisten, Ganztagszeilen und Zeitraster werden auch bei geringer Bildschirmhöhe gemeinsam gescrollt. Das Symbol zum Hinzufügen neben jedem Datum bietet eine 44px große Touchfläche und eine zugängliche Beschriftung.
 
 Kalenderzeilen in der Seitenleiste bleiben Menüeinträge. Neuer Kalender behält ein 44px-Touchziel und themengerechtes Hover-Feedback.
 
@@ -111,6 +111,10 @@ Neuer Termin und Ereignis bearbeiten nutzen auf Computern einen breiteren Dialog
 Wochenüberschriften brechen innerhalb ihrer Tagesspalten um. Kompakte Beschriftungen richten sich nach der Kalenderbreite, auch neben einer Desktop-Seitenleiste. Ganztags- und Zeitraster im Tagesmodus teilen sich die minimale Zeilenhöhe. Kompakte Termine behalten engere Abstände. Ausstehende Einladungen zeigen diagonale Streifen und reduzierte Deckkraft über dem Hintergrund für Belegt, Frei oder Vorläufig sowie einen gestrichelten Rahmen. Beide Zustände bleiben beim Darüberfahren erhalten.
 
 Die Terminplanung behält ihr Ziel auf einem echten Erstellungsplatz und erklärt das breitere Formular, die kompakte Lesereihenfolge und das Scrollen. Der Terminschritt erklärt gestreifte ausstehende Einladungen. Anleitungs-IDs, sechs Schritte, highlightNext-Werte und Seitenlebensdauer bleiben unverändert. Leere Kalender behalten Datumsnavigation und Erstellungsziele.
+
+Ganztägige Termine verwenden ein exklusives Enddatum und folgen den ausgewählten Kalendertagen über Zeitzonen hinweg. In der Tages- und Wochenansicht stehen sie über dem Stundenraster. Die Vorschauen in der Tages-, Wochen- und Monatsansicht lassen sich für weitere Termine aufklappen. Die Agenda zeigt alle Einträge pro Tag. In der Jahresansicht sind Tage mit ganztägigen Terminen markiert und lassen sich für Details öffnen.
+
+Beim Zeigen auf ein Datum im Raster oder beim Fokussieren öffnet sich eine Kalendervorschau mit den Terminen des Tages. Einzelne Terminkarten zeigen ihren eigenen Eintrag. Ganztägige Termine sind ohne Uhrzeit gekennzeichnet. Escape schließt die Vorschau. Die Wochennummern in der Jahresansicht stehen in einer Zeile.
 
 ## Sicherheit
 
