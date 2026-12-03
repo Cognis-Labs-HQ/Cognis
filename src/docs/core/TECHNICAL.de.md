@@ -24,6 +24,8 @@ Der Host liefert Speicher und Register. Modulmanifeste deklarieren stabile UUIDs
 
 Gateway- und Moduldienste laden Beiträge in Eigentümerbereichen. Aufräumen entfernt Registrierungen; fehlgeschlagener Bootstrap rollt sie zurück. Ein Flow führt seine deklarierten Stufen der Reihe nach aus und sammelt Ergebnisse für folgende Handler. Installation, Aktivierung und Entfernung verwenden den Host-Lebenszyklus statt fremder Implementierungsimporte.
 
+Das Datenbank-Gateway gleicht installierte Schemata mit den Deklarationen der jeweiligen Komponente ab. Anfrage-Handler, Gateways, Adapter, Module und Browsercode verwenden den aktuellen Vertrag.
+
 ## Sicherheit
 
 Lebenszyklus und strukturelle Vertragsauflösung autorisieren keine Ressourcenoperation. Der Eigentümer prüft Konto, Rolle und Ressource vor geschützter Arbeit. Externe Module erhalten begrenzte öffentliche Verträge statt uneingeschränkter Host-Interna.
