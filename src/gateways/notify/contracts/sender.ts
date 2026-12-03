@@ -9,6 +9,17 @@ import type { CapabilityStore } from "@cognis/core";
  */
 export interface NotifyAdapterBootstrapCtx {
     capabilities: CapabilityStore;
+    isGatewayActive(): boolean;
+    registerAdapterStaticDirectory(
+        adapterId: string,
+        absoluteDirectory: string,
+    ): void;
+    registerCapabilityProvider(provider: {
+        scriptUrl: string;
+        providesCapabilities: string[];
+        isEnabled?: () => boolean;
+    }): void;
+    resolveAssetUrl(url: string): string;
     registerRoute(
         handler: (
             req: IncomingMessage,

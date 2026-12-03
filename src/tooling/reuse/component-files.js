@@ -11,14 +11,18 @@ export function sourceFiles(
             "tests",
             "fixtures",
         ],
+        includeSymlinks = false,
     } = {},
 ) {
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        if (excludeDirectories.includes(entry.name) || entry.isSymbolicLink())
+        if (
+            excludeDirectories.includes(entry.name) ||
+            (!includeSymlinks && entry.isSymbolicLink())
+        )
             return [];
         const path = resolve(directory, entry.name);
         return entry.isDirectory()
-            ? sourceFiles(path, { excludeDirectories })
+            ? sourceFiles(path, { excludeDirectories, includeSymlinks })
             : [path];
     });
 }

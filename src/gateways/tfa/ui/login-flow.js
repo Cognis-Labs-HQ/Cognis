@@ -216,7 +216,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
             let deliveryToastShownOnce = false;
             let invalidResendLinkTypeWarned = false;
 
-            const getResendLink = () => {
+            const getResendActionLink = () => {
                 const resendLink = root.querySelector(
                     "#login-tfa-resend-action",
                 );
@@ -235,7 +235,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
             };
 
             const syncDisabledResendState = () => {
-                const resendLink = getResendLink();
+                const resendLink = getResendActionLink();
                 if (!resendLink) {
                     return null;
                 }
@@ -280,7 +280,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 method,
                 { skipDeliveryToast = false } = {},
             ) => {
-                const resendLink = getResendLink();
+                const resendLink = getResendActionLink();
                 if (!resendLink) {
                     return;
                 }
@@ -437,7 +437,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                   <a href="#" id="login-tfa-resend-action" class="auth-text-action auth-text-action--stacked" hidden></a>
                 `;
             }
-            const resendLink = getResendLink();
+            const resendLink = getResendActionLink();
             resendLink?.addEventListener(
                 "click",
                 async (event) => {

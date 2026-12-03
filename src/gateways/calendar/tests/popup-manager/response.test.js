@@ -1,10 +1,28 @@
 import { registerPublicDiagnosticImport } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const releaseDiagnosticImport = registerPublicDiagnosticImport();
 test.after(releaseDiagnosticImport);
 const { createCalendarResponseHandler } =
     await import("../../ui/app/popup-manager-response.js");
+
+const fetchOriginal = globalThis.fetch;
+test.before(() => {
+    globalThis.fetch = async (url) => {
+        const name = String(url).split("/").at(-1);
+        assert.match(name, /^response-(calendar|scope)\.html$/);
+        return new Response(
+            await readFile(
+                new URL(`../../ui/templates/${name}`, import.meta.url),
+                "utf8",
+            ),
+        );
+    };
+});
+test.after(() => {
+    globalThis.fetch = fetchOriginal;
+});
 
 function createHarness({
     calendars = [
@@ -19,10 +37,12 @@ function createHarness({
     const openPopupCalls = [];
     const responded = [];
     const selectedCalendars = [];
+    const selects = [];
     return {
         openPopupCalls,
         responded,
         selectedCalendars,
+        selects,
         handler: createCalendarResponseHandler({
             i18n: { t: (key) => key },
             calendarUi: {
@@ -39,24 +59,43 @@ function createHarness({
             openPopup: async (payload) => {
                 openPopupCalls.push(payload);
                 const actionIds = payload.actions.map((action) => action.id);
-                if (actionIds.includes("single")) {
-                    return scopeAction;
-                }
+                const prompt = {};
+                const select = {
+                    value: "",
+                    options: [],
+                    attributes: {},
+                    ownerDocument: {
+                        createElement(tagName) {
+                            assert.equal(tagName, "option");
+                            return {};
+                        },
+                    },
+                    setAttribute(name, value) {
+                        this.attributes[name] = value;
+                    },
+                    append(option) {
+                        this.options.push(option);
+                    },
+                };
+                const overlay = {
+                    querySelector(selector) {
+                        if (selector === "[data-calendar-response-prompt]")
+                            return prompt;
+                        if (selector === "#calendar-response-target-calendar")
+                            return select;
+                        return null;
+                    },
+                };
+                payload.onOpen(overlay);
+                if (actionIds.includes("single")) return scopeAction;
                 if (actionIds.includes("save")) {
-                    if (typeof payload.onAction === "function") {
-                        await payload.onAction(targetAction, {
-                            querySelector: (selector) =>
-                                selector ===
-                                "#calendar-response-target-calendar"
-                                    ? { value: targetCalendarId }
-                                    : null,
-                        });
-                    }
+                    selects.push({ ...select });
+                    select.value = targetCalendarId;
+                    await payload.onAction(targetAction, overlay);
                     return targetAction;
                 }
                 return null;
             },
-            escapeHtml: (value) => String(value),
             getCalendars: () => calendars,
             getSelectedCalendarId: () => selectedCalendarId,
             setSelectedCalendarId: (value) => selectedCalendars.push(value),
@@ -68,7 +107,7 @@ function createHarness({
 }
 
 test("accepted quick response prompts for target calendar and uses selection", async () => {
-    const { handler, openPopupCalls, responded, selectedCalendars } =
+    const { handler, openPopupCalls, responded, selectedCalendars, selects } =
         createHarness();
     const success = await handler.handleEventResponse(
         {
@@ -84,9 +123,18 @@ test("accepted quick response prompts for target calendar and uses selection", a
         "gateway.calendar.accept_calendar_title",
     );
     assert.match(
-        openPopupCalls[0].body(),
-        /aria-label="gateway\.calendar\.event_calendar"/,
+        openPopupCalls[0].body,
+        /<select id="calendar-response-target-calendar"/,
     );
+    assert.equal(selects[0].value, "target");
+    assert.equal(
+        selects[0].attributes["aria-label"],
+        "gateway.calendar.event_calendar",
+    );
+    assert.deepEqual(selects[0].options, [
+        { value: "default", textContent: "Default" },
+        { value: "target", textContent: "Target" },
+    ]);
     assert.equal(responded.length, 1);
     assert.deepEqual(responded[0], [
         "invite-source",

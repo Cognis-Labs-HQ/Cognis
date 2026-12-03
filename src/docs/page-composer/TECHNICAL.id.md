@@ -128,7 +128,7 @@ Bilah alat desktop memakai kolom bersama yang dibatasi agar konten memperoleh ru
 
 Nilai `layout` bersama adalah `compact` (hingga 640px), `medium` (hingga 900px), dan `regular`, berdasarkan lebar dalam kartu. Tampilan padat seperti Kalender memakai agenda pada kedua presentasi terbatas.
 
-Atribut gaya `data-composer-layout`, `data-composer-drawer`, dan `data-composer-touch` dikelola composer untuk tata letak dan masukan. Komposisi biasa maupun bersarang menerima konteks yang sama. Composer mengamati konten dan kartu, memulihkan nilai formulir, serta melepaskan pengamat dan penangan peristiwa saat halaman berakhir.
+Atribut gaya `data-composer-layout`, `data-composer-drawer`, dan `data-composer-touch` dikelola composer untuk tata letak dan masukan. Komposisi biasa maupun bersarang menerima konteks yang sama. Composer mengamati konten dan kartu, memulihkan nilai formulir, serta melepaskan pengamat dan penangan peristiwa saat halaman berakhir. Host membatalkan pemasangan aktif pada `pagehide`. Peristiwa `pageshow` dari cache memasang ulang titik masuk langsung atau rute SPA saat ini dengan sinyal baru. Penyedia yang terikat pada halaman dilepas bersama pemasangan lama dan diperoleh kembali oleh halaman yang dipulihkan.
 
 Perubahan tata letak memberi notifikasi melalui `onResize`; `onRender` memasang perilaku pada konten yang dihasilkan. Perubahan tata letak saja mempertahankan pengikatan kontrol yang tidak berubah. Penyegaran konten eksplisit memasang elemen yang diminta satu kali.
 
@@ -142,7 +142,7 @@ Gunakan kisi Halaman pada kepala utama untuk berpindah tujuan. Pemilih halaman r
 
 Halaman tetap dengan satu elemen memakai `fillViewport: true`. Tandai area baca utama dengan `data-composer-viewport-body`; Composer menyediakan 20rem untuk area tersebut dan mengukur jarak serta kontrol di sekitarnya secara terpisah. Halaman menyesuaikan ruang layar yang tersisa bila cukup dan dapat digulir jika tinggi minimum tidak muat. Perubahan ukuran kontrol, penggantian konten, dan pembesaran teks menghitung ulang minimum. Pengguliran dokumen tidak menambah tinggi yang telah disesuaikan. Composer menyediakan tombol panel samping; `openToolbar(trigger)` dan `closeToolbar()` tetap tersedia untuk tindakan yang disengaja.
 
-Gunakan `contentScrolling: false` untuk dokumen biasa yang tumbuh mengikuti kontennya. Kalender dan Pesan menyesuaikan area tampilan dengan pengguliran internal pada area baca.
+Gunakan `contentScrolling: false` untuk dokumen biasa yang tumbuh mengikuti kontennya. Untuk tampilan tetap dengan pengguliran sendiri, gunakan `fillViewport: "pane"`. Ruang kerja berada di antara kepala dan kaki halaman, dan elemen menyediakan area gulir. Kalender menerapkannya pada kontrol dan acara.
 
 Dialog bersama menerima `surface: "reader"` untuk konten bacaan. Permukaan ini memakai penanda presentasi Composer, menjaga kepala dan kaki di luar isi bergulir, serta melepas pengamat presentasi saat ditutup.
 

@@ -59,6 +59,7 @@ function fixture({ deferred = false, fallback = loadingFallback } = {}) {
             "./feedback-capabilities.js": {},
             "./floating-window.js": {},
             "./ui-provider-loader.js": {},
+            "./document-page-lifecycle.js": {},
         },
         {
             document: { body, createElement: element },

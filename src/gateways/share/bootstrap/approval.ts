@@ -1,3 +1,4 @@
+import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { GatewayBootstrapContext } from "../../shared.js";
 import type { CoreShareGateway } from "../gateway/index.js";
 import { CTX_CAPABILITY, type Ctx } from "@cognis/core";
@@ -19,13 +20,6 @@ export interface ShareApprovalResult {
     approved: boolean;
     requiresApproval: boolean;
     reason?: string;
-}
-
-function firstStageResult<T>(
-    stageResults: Record<string, unknown[]>,
-    stageId: string,
-): T | null {
-    return (stageResults[stageId]?.[0] as T | undefined) ?? null;
 }
 
 export function registerShareApprovalFlow(input: {
@@ -63,7 +57,7 @@ export function registerShareApprovalFlow(input: {
                 "resolve-share-approval-targets",
                 request,
             );
-            const resolved = firstStageResult<{
+            const resolved = getFirstStageResult<{
                 targetAccountIds?: string[];
                 requesterDisplayName?: string;
             }>(result.stageResults, "resolve-targets");
@@ -89,7 +83,7 @@ export function registerShareApprovalFlow(input: {
         { id: "share-gateway:create-approval-request" },
         async (stageCtx) => {
             const request = stageCtx.input as ShareApprovalInput;
-            const resolved = firstStageResult<{
+            const resolved = getFirstStageResult<{
                 targetAccountIds: string[];
                 requesterDisplayName?: string;
             }>(stageCtx.stageResults, "resolve-targets");
@@ -131,7 +125,7 @@ export function registerShareApprovalFlow(input: {
         "wait-for-responses",
         { id: "share-gateway:wait-for-approval-responses" },
         async (stageCtx) => {
-            const created = firstStageResult<{
+            const created = getFirstStageResult<{
                 requiresApproval: boolean;
                 mintRequestId?: string;
             }>(stageCtx.stageResults, "create-request");
@@ -164,14 +158,14 @@ export function registerShareApprovalFlow(input: {
         "decide",
         { id: "share-gateway:decide-approval" },
         (stageCtx): ShareApprovalResult => {
-            const created = firstStageResult<{ requiresApproval: boolean }>(
+            const created = getFirstStageResult<{ requiresApproval: boolean }>(
                 stageCtx.stageResults,
                 "create-request",
             );
             if (!created?.requiresApproval) {
                 return { approved: true, requiresApproval: false };
             }
-            const summary = firstStageResult<{ anyDeclined?: boolean }>(
+            const summary = getFirstStageResult<{ anyDeclined?: boolean }>(
                 stageCtx.stageResults,
                 "wait-for-responses",
             );
@@ -192,7 +186,7 @@ export async function requestShareApproval(input: {
 }): Promise<ShareApprovalResult> {
     const result = await input.ctx.flow.run(APPROVAL_FLOW_ID, input.request);
     return (
-        firstStageResult<ShareApprovalResult>(
+        getFirstStageResult<ShareApprovalResult>(
             result.stageResults,
             "decide",
         ) ?? {

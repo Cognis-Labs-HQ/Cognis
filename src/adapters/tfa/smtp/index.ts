@@ -6,19 +6,20 @@ import {
 import type {
     RegisterNotificationAction,
     SendEmailAction,
-} from "../../notify/smtp/contracts/action-delivery.js";
+} from "../../../gateways/notify/contracts/action-delivery.js";
 import type { TfaAdapterBootstrapContext } from "../../../gateways/tfa/gateway.js";
 import type { TfaMethodAdapter } from "../../../gateways/tfa/gateway.js";
 
 const CODE_EXPIRY_MS = 15 * 60 * 1000;
-const MAX_CODE_GENERATION_ATTEMPTS = 10;
 
 interface SmtpTfaAdapterContext {
     canSendVerificationEmail?: () => boolean;
-    getEmailDeliveryPolicy?: () => {
-        minimumIntervalMs: number;
-        codeLength: number;
-    };
+    getEmailDeliveryPolicy?: () =>
+        | {
+              minimumIntervalMs: number;
+              codeLength: number;
+          }
+        | undefined;
     sendVerificationEmail?: (
         recipient: string,
         code: string,
@@ -71,14 +72,14 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     private get codeLength() {
         return clampVerificationCodeLength(
-            this.context.getEmailDeliveryPolicy?.().codeLength,
+            this.context.getEmailDeliveryPolicy?.()?.codeLength,
         );
     }
 
     private get deliveryIntervalMs() {
         return Math.max(
             0,
-            this.context.getEmailDeliveryPolicy?.().minimumIntervalMs ?? 0,
+            this.context.getEmailDeliveryPolicy?.()?.minimumIntervalMs ?? 0,
         );
     }
 
@@ -86,9 +87,9 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     async bootstrap(ctx: TfaAdapterBootstrapContext): Promise<void> {
         this.context.getEmailDeliveryPolicy = () =>
-            ctx.capabilities.require<
+            ctx.capabilities.get<
                 () => { minimumIntervalMs: number; codeLength: number }
-            >("notify:emailDeliveryPolicy")();
+            >("notify:emailDeliveryPolicy")?.();
         const register = ctx.capabilities.get<RegisterNotificationAction>(
             "notify:registerEmailPurpose",
         );
@@ -102,12 +103,16 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 code: string,
                 _verifyUrl?: string,
                 _theme?: string,
-            ) =>
-                ctx.capabilities.require<SendEmailAction>("notify:sendEmail")({
+            ) => {
+                const deliver =
+                    ctx.capabilities.get<SendEmailAction>("notify:sendEmail");
+                if (!deliver) throw new Error("email_delivery_unavailable");
+                return deliver({
                     purpose,
                     recipientEmail: recipient,
                     variables: { code },
                 });
+            };
             this.context.canSendVerificationEmail = () =>
                 ctx.capabilities.get<() => boolean>(
                     "notify:emailAvailable",
@@ -117,9 +122,10 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             };
             this.context.queueVerificationEmail = send;
         }
-        this.context.getPrimaryEmail = ctx.capabilities.get<
-            (accountId: string) => Promise<string | null>
-        >("notify:getPrimaryEmail");
+        this.context.getPrimaryEmail = async (accountId) =>
+            (await ctx.capabilities.get<(id: string) => Promise<string | null>>(
+                "notify:getPrimaryEmail",
+            )?.(accountId)) ?? null;
         ctx.registerSyncTarget({ gatewayId: "notify", adapterId: "smtp" });
         const setEnabled = ctx.capabilities.get<
             (id: string, enabled: boolean) => Promise<void>
@@ -164,16 +170,10 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     private issueCode(key: string): string {
         this.cleanupExpiredChallenges();
-        const existingCode = this.getLiveChallenge(key)?.code;
-        let code = generateNumericVerificationCode(this.codeLength);
-        let generationAttempts = 1;
-        while (existingCode && code === existingCode) {
-            if (generationAttempts >= MAX_CODE_GENERATION_ATTEMPTS) {
-                throw new Error("smtp_code_generation_failed");
-            }
-            code = generateNumericVerificationCode(this.codeLength);
-            generationAttempts += 1;
-        }
+        const code = generateNumericVerificationCode(
+            this.codeLength,
+            this.getLiveChallenge(key)?.code,
+        );
         this.challenges.set(key, {
             code,
             expiresAt: Date.now() + CODE_EXPIRY_MS,
@@ -370,68 +370,52 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             return { ready: false, message: "email_delivery_unavailable" };
         }
         try {
-            if (typeof this.context.queueVerificationEmail === "function") {
-                const challengeSentAt = Date.now();
-                const key = challengeKey("login", input.accountId);
-                const previousChallenge = this.getLiveChallenge(key);
-                const code = this.issueCode(key);
-                let queued;
-                try {
-                    queued = await this.context.queueVerificationEmail(
+            const challengeSentAt = Date.now();
+            const key = challengeKey("login", input.accountId);
+            const previousChallenge = this.getLiveChallenge(key);
+            const code = this.issueCode(key);
+            try {
+                if (this.context.queueVerificationEmail) {
+                    const queued = await this.context.queueVerificationEmail(
                         email,
                         code,
                     );
-                } catch (error) {
-                    this.rollbackChallenge(key, previousChallenge);
-                    throw error;
+                    if (
+                        typeof queued?.notificationId !== "string" ||
+                        !queued.notificationId.trim()
+                    )
+                        throw new Error("smtp_notification_id_missing");
+                    if (queued.status === "waiting_rate_limit") {
+                        this.rollbackChallenge(key, previousChallenge);
+                        return {
+                            ready: true,
+                            message: "email_rate_limited",
+                            ...this.extractRetryMetadata(queued.availableAt),
+                        };
+                    }
+                    if (queued.status === "failed") {
+                        this.rollbackChallenge(key, previousChallenge);
+                        this.context.log?.(
+                            "error",
+                            "smtp_tfa_login_code_queue_failed",
+                            {
+                                component: "adapter-tfa-smtp",
+                                operation: "queueLoginCode",
+                                accountId: input.accountId,
+                            },
+                        );
+                        return {
+                            ready: false,
+                            message: "email_delivery_unavailable",
+                        };
+                    }
+                } else {
+                    await this.context.sendVerificationEmail?.(email, code);
                 }
-                if (
-                    queued.status === "waiting_rate_limit" ||
-                    queued.status === "failed"
-                ) {
-                    this.rollbackChallenge(key, previousChallenge);
-                }
-                if (queued.status === "waiting_rate_limit") {
-                    const retryMetadata = this.extractRetryMetadata(
-                        queued.availableAt,
-                    );
-                    return {
-                        ready: true,
-                        message: "email_rate_limited",
-                        retryAfterSeconds: retryMetadata.retryAfterSeconds,
-                        resendAvailableAt: retryMetadata.resendAvailableAt,
-                    };
-                }
-                if (queued.status === "failed") {
-                    this.context.log?.(
-                        "error",
-                        "Failed to queue SMTP TFA challenge code.",
-                        {
-                            component: "adapter-tfa-smtp",
-                            operation: "queue_login_code",
-                            accountId: input.accountId,
-                            error: queued.error ?? "queue_delivery_failed",
-                        },
-                    );
-                    return {
-                        ready: false,
-                        message: "email_delivery_unavailable",
-                    };
-                }
-                this.loginChallengeLastSentAt.set(
-                    input.accountId,
-                    challengeSentAt,
-                );
-                return {
-                    ready: true,
-                    ...this.buildCooldownMetadata(challengeSentAt),
-                };
+            } catch (error) {
+                this.rollbackChallenge(key, previousChallenge);
+                throw error;
             }
-            const challengeSentAt = Date.now();
-            await this.sendCode("login", {
-                accountId: input.accountId,
-                email,
-            });
             this.loginChallengeLastSentAt.set(input.accountId, challengeSentAt);
             return {
                 ready: true,
@@ -455,16 +439,12 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     resendAvailableAt: new Date(now + retryMs).toISOString(),
                 };
             }
-            this.context.log?.(
-                "error",
-                "Failed to send SMTP TFA challenge code.",
-                {
-                    component: "adapter-tfa-smtp",
-                    operation: "send_login_code",
-                    accountId: input.accountId,
-                    error: errorMessage,
-                },
-            );
+            this.context.log?.("error", "smtp_tfa_login_code_send_failed", {
+                component: "adapter-tfa-smtp",
+                operation: "sendLoginCode",
+                accountId: input.accountId,
+                errorName: error instanceof Error ? error.name : undefined,
+            });
             return { ready: false, message: "email_delivery_unavailable" };
         }
     }

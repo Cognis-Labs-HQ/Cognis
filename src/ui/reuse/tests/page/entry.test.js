@@ -411,3 +411,53 @@ test("an already offline direct page cannot mount without current legal access",
     );
     assert.equal(mounts, 1);
 });
+
+test("a persisted direct page restores with a fresh owner and releases the previous resources", async (context) => {
+    const previous = {
+        document: globalThis.document,
+        window: globalThis.window,
+        router: globalThis.__spaRouter,
+    };
+    context.after(() => {
+        globalThis.document = previous.document;
+        globalThis.window = previous.window;
+        globalThis.__spaRouter = previous.router;
+    });
+    const target = new EventTarget();
+    target.location = { pathname: "/direct", search: "", hash: "" };
+    globalThis.window = target;
+    const body = createMockBody();
+    const root = {};
+    globalThis.document = {
+        body,
+        createElement: createMockElement,
+        querySelector: () => root,
+    };
+    globalThis.__spaRouter = false;
+
+    const signals = [];
+    let releases = 0;
+    const dispatch = (type, persisted) =>
+        target.dispatchEvent(Object.assign(new Event(type), { persisted }));
+    await mountWhenDirect(async (mountedRoot, { signal }) => {
+        assert.equal(mountedRoot, root);
+        signals.push(signal);
+        signal.addEventListener("abort", () => releases++, { once: true });
+    });
+    dispatch("pageshow", false);
+    assert.equal(signals.length, 1);
+    dispatch("pagehide", true);
+    assert.equal(signals[0].aborted, true);
+    assert.equal(releases, 1);
+    dispatch("pageshow", true);
+    dispatch("pageshow", true);
+    await new Promise(setImmediate);
+    assert.equal(signals.length, 2);
+    assert.equal(signals[1].aborted, false);
+    assert.equal(body.dataset.pageReady, "true");
+    dispatch("pagehide", false);
+    dispatch("pageshow", true);
+    await new Promise(setImmediate);
+    assert.equal(signals.length, 2);
+    assert.equal(releases, 2);
+});
