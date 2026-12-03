@@ -3,6 +3,7 @@ import vm from "node:vm";
 
 export function workerFixture({
     bootAssets = ["/assets/entry-ABCDEFGH.js"],
+    abortSignal = AbortSignal,
 } = {}) {
     const handlers = new Map();
     const stores = new Map();
@@ -58,7 +59,7 @@ export function workerFixture({
         {
             URL,
             Date: { now: () => clock, parse: Date.parse },
-            AbortSignal,
+            AbortSignal: abortSignal,
             Response,
             Request,
             console,
@@ -189,8 +190,11 @@ export function workerFixture({
             return {
                 response,
                 async finished() {
-                    await response;
-                    for (const task of tasks) await task;
+                    try {
+                        await response;
+                    } finally {
+                        for (const task of tasks) await task;
+                    }
                 },
             };
         },
