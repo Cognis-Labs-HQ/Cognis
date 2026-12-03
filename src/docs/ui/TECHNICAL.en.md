@@ -6,9 +6,18 @@ The browser host owns routing, shared presentation, localization and public-asse
 
 `uiCtx.capabilities` resolves active browser providers; `bindCapability(id)` defers bounded startup calls until registration. `ui:log` sends diagnostics to [Logging](/docs/gateways/logging/technical). Owners mount page content with an AbortSignal and release registrations on disposal. [Page Composer](/docs/page-composer/technical), [Tutorials](/docs/tutorials/technical) and [component windows](/docs/focus-control/technical) specify their own public UI contracts.
 
+### Shared Form Headings
+
+The shared form builder groups each field heading and its required marker in one text container. Labels can wrap in narrow forms. A nonbreaking space keeps the required marker inline with its label. Native control labels, required attributes, rich label links and tooltip buttons retain their roles. `setFieldRequired` updates the same heading for text, select, textarea, checkbox and radio fields.
+The heading prevents a break between its content and marker while the inner label content permits wrapping, including long unbroken words.
+
 ## Configuration
 
 Language, theme and font come from account Settings. Shared labels use flat `ui.reuse.*` keys; component catalogs use their owner namespace. The resolver tries the selected language and then English; an absent English key is an error. Visual surfaces use theme tokens. [Profile](/docs/adapters/social/profile/technical) owns account preference persistence.
+
+### Password Form Labels
+
+Cross-component password forms use `ui.reuse.password_requirements` and `ui.reuse.passwords_match` from the host XML catalogs. Auth and Registration consume the same keys in English, German, Indonesian and Japanese.
 
 ## Behavior
 
@@ -19,6 +28,12 @@ The service worker caches public assets, not private API responses or authentica
 Private offline snapshots and queued writes belong to their authenticated account/session and owner. Public cached code does not grant offline resource access. Shared banners, loading feedback and popups follow the host lifetime; provider failures are logged through the gateway.
 
 Toast feedback loads its shared stylesheet without delaying notification creation or dismissal. Concurrent notifications share a loading cycle with at most two five-second attempts. A failed cycle permits a later notification to retry. Existing external links are preserved; only failed links created by the toast loader are removed. Dismissal during loading remains final. Page tutorial targets and progression are unchanged.
+
+Implicit submissions from attached forms are handled in place and cannot submit a browser document request. Component submit handlers still receive the event. Internal redirects use the SPA router. Navigation to server-rendered pages checks for unsaved changes and rechecks offline availability when resumed.
+
+`openPopup({ signal })` scopes a popup to its owner. Aborting the signal closes the popup and any discard decision and releases listeners, timers, form tracking and scroll locks. Owner disposal does not ask whether to retain content belonging to an expired page or identity. Concurrent cancel paths share one discard decision.
+
+Page overlays mount at the document body to keep viewport positioning independent of workspace backdrop filters and containing blocks. The drawing pad remains bounded to the visible page and retains its dragged position while scrolling.
 
 ### Keyboard Popup Navigation
 
@@ -88,6 +103,15 @@ Navbar selection propagates `navigateTo` returning `false` before route teardown
 
 The workspace tutorial explains selection, waiting and safe retry while preserving its targets, completion IDs, Next, Back and replay. Search is shared UI without an independently versioned package or manifest.
 
+### Contextual Help
+
+Use `renderInfoTooltip(localizedText, localizedLabel, optionalId)` beside the existing label or heading. Resolve help text and the button label through the owning XML catalog; keep descriptions as plain text. The shared owner has no independent component version.
+
+Hover or focus the information button to read its help. Help stays open while its button has focus or the pointer is on the button or panel. Entering another help button selects that explanation; leaving it restores another still-active focused or hovered explanation. Escape dismisses help without moving focus or consuming other Escape handlers. The dismissed interaction must end before that button opens help again. Scroll and resize still dismiss the panel.
+When keyboard focus switches explanations while the pointer remains on the shared panel, that panel interaction belongs to the newly displayed explanation until a pointer departure or dismissal.
+
+The non-focusable panel uses `role="tooltip"`; the active button adds its panel ID to `aria-describedby` without replacing other descriptions. Removing the button releases its help. A document replacement releases old listeners and observations, and leaving the page clears its active help. The fixed, themed panel retains its placement rules and a transparent pointer bridge across the gap, without delayed callbacks.
+
 ### Form Validation
 
 Fields evaluated as invalid expose `aria-invalid="true"`. Their `aria-describedby` includes the existing localized criteria that are currently unmet, alongside any descriptions supplied by the caller. Correcting a field removes only the builder's invalid state and description references. Untouched controls and indeterminate (`null`) criteria do not acquire an invalid ARIA state before evaluation. Existing required, optional and validation-return rules still apply; native constraint validity and tab selection are separate from custom criteria.
@@ -107,6 +131,12 @@ Set as primary uses constructive styling and Remove uses destructive styling. Bo
 Refresh checks the list without repeating a mutation. Accepted and unknown outcomes use the public Notify client's online-only, non-buffered read with `cache: "no-store"`, excluding cached bodies, shared pending reads and outbox projections. A valid list must show the requested removal or primary selection before the action lock clears. Queued outcomes continue to use Notify's normal projected list and are never presented as server-confirmed. Failed, malformed, offline or unchanged recovery reads retain the lock and guidance. If an unknown result remains unresolved, reopen Settings and review the current list before starting a new change. This lock belongs to the current page; reopening does not prove the earlier outcome, and no durable mutation receipt is added.
 
 The existing General tutorial keeps its email-list target, owner and completion ID in populated and empty states, with updated pending, queued and Refresh guidance in all four languages. Verification, resend, Add, password and account-lifecycle action handlers retain their existing behavior. Shared UI assets have no separate package version.
+
+### Administration Control Labels
+
+Security associates the session timeout, validation mode and approval switches with their visible translated headings. The timeout amount keeps the Default Login Session Timeout name; its Unit selector includes that context and its own visible label. Information buttons stay outside the control labels. Security values still follow the existing Save and Discard workflow.
+
+The shared switch styling keeps the native checkbox exposed rather than using `display: none`, with a focus outline on the visible slider. This also applies to Broadcasts, whose existing labels and in-memory drafts remain unchanged. Native checked and disabled states remain authoritative; component-row sizes and protected switches retain their existing rules.
 
 ### Popup Opening Lifetime
 
@@ -191,3 +221,6 @@ Owners validate permissions before data reads and mutations; hidden navigation i
 - [src/ui/reuse/app-router.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/app-router.js)
 - [src/ui/reuse/i18n.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/i18n.js)
 - [src/ui/public/sw.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/public/sw.js)
+- [src/ui/reuse/form-builder.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/form-builder.js)
+- [src/ui/reuse/popup.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/popup.js)
+- [src/ui/reuse/page-overlay.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-overlay.js)

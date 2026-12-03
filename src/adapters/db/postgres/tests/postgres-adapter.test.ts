@@ -223,7 +223,7 @@ test("postgres preserves foreign keys while healing missing columns", async () =
     await executor.ensureTable({
         name: "auth_identities",
         columns: [
-            { name: "id", type: "text", primaryKey: true },
+            { name: "id", type: "text", textLength: 320, primaryKey: true },
             {
                 name: "account_id",
                 type: "text",
@@ -247,6 +247,10 @@ test("postgres preserves foreign keys while healing missing columns", async () =
             sql.includes("ADD COLUMN IF NOT EXISTS account_id"),
         ) ?? "",
         /REFERENCES accounts\(id\) ON DELETE CASCADE/,
+    );
+    assert.match(
+        statements.find((sql) => sql.startsWith("CREATE TABLE")) ?? "",
+        /id VARCHAR\(320\) NOT NULL PRIMARY KEY/,
     );
 });
 

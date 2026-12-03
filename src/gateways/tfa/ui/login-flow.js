@@ -306,7 +306,7 @@ export async function createTfaLoginClient({
                 );
             };
 
-            const getResendLink = () => {
+            const getResendActionLink = () => {
                 const resendLink = root.querySelector(
                     "#login-tfa-resend-action",
                 );
@@ -325,7 +325,7 @@ export async function createTfaLoginClient({
             };
 
             const syncDisabledResendState = () => {
-                const resendLink = getResendLink();
+                const resendLink = getResendActionLink();
                 if (!resendLink) {
                     return null;
                 }
@@ -392,7 +392,7 @@ export async function createTfaLoginClient({
                     root.querySelector("#login-tfa-code"),
                 );
                 stopCountdown();
-                const resendLink = getResendLink();
+                const resendLink = getResendActionLink();
                 if (!resendLink) {
                     return;
                 }
@@ -630,8 +630,8 @@ export async function createTfaLoginClient({
                   <a href="#" id="login-tfa-resend-action" class="auth-text-action auth-text-action--stacked" hidden></a>
                 `;
             }
-            const resendLink = root.querySelector("#login-tfa-resend-action");
-            if (resendLink instanceof HTMLAnchorElement) {
+            const resendLink = getResendActionLink();
+            if (resendLink) {
                 ownedResendLink = resendLink;
                 ownedResendHandler = async (event) => {
                     event.preventDefault();

@@ -13,6 +13,7 @@ export interface UserValidationMode {
     labelKey: string;
     stringsBaseUrl?: string;
     requiredFields?: string[];
+    registrationCleanupDelayMs?: number;
     available?: () => boolean | Promise<boolean>;
     validate(account: {
         accountId: string;
@@ -31,10 +32,12 @@ export interface UserValidationModes {
             available: boolean;
         }>
     >;
+    registrationCleanupDelay(id: string): number | undefined;
     assertSelectable(id: string, previous?: string): Promise<void>;
     evaluate(
         id: string,
         account: { accountId: string; role: string; isFounder?: boolean },
+        options?: { forRegistrationCleanup?: boolean },
     ): Promise<{
         verified: boolean;
         integrations: Array<{ scriptUrl: string }>;
@@ -58,6 +61,7 @@ export function registerUserValidationModes(
             list: "function" as const,
             evaluate: "function" as const,
             assertSelectable: "function" as const,
+            registrationCleanupDelay: "function" as const,
         },
     };
     root.requireCapability<CapabilityContracts>("system:contracts").define(
@@ -90,6 +94,10 @@ export function registerUserValidationModes(
                 typeof input.labelKey !== "string" ||
                 !input.labelKey ||
                 typeof input.validate !== "function" ||
+                (input.registrationCleanupDelayMs !== undefined &&
+                    (!Number.isSafeInteger(input.registrationCleanupDelayMs) ||
+                        input.registrationCleanupDelayMs <= 0 ||
+                        input.registrationCleanupDelayMs > 2_147_483_647)) ||
                 (input.available !== undefined &&
                     typeof input.available !== "function") ||
                 (input.stringsBaseUrl !== undefined &&
@@ -140,17 +148,22 @@ export function registerUserValidationModes(
                 })),
             );
         },
+        registrationCleanupDelay(id) {
+            return modes.get(id)?.registrationCleanupDelayMs;
+        },
         async assertSelectable(id, previous) {
             if (id === previous) return;
             const mode = modes.get(id);
             if (!mode || !(await available(mode)) || modes.get(id) !== mode)
                 throw new Error("user_validation_unavailable");
         },
-        async evaluate(id, account) {
+        async evaluate(id, account, options) {
             return (
                 await root.flow.run("auth:evaluateUserValidation", {
                     id,
                     account,
+                    forRegistrationCleanup:
+                        options?.forRegistrationCleanup === true,
                 })
             ).data.result as Awaited<
                 ReturnType<UserValidationModes["evaluate"]>
@@ -203,7 +216,7 @@ export function registerUserValidationModes(
     validation.extend(
         "verifyResult",
         { id: "auth:verifyUserValidationResult" },
-        ({ data }) => {
+        ({ input, data }) => {
             if (data.result) return;
             const mode = data.mode as UserValidationMode;
             if (
@@ -214,11 +227,17 @@ export function registerUserValidationModes(
                 throw new Error("user_validation_unavailable");
             if (typeof data.verified !== "boolean")
                 throw new Error("invalid_user_validation_result");
-            if (!data.verified && !mode.integration)
+            const forRegistrationCleanup =
+                (input as { forRegistrationCleanup?: boolean })
+                    .forRegistrationCleanup === true;
+            if (!data.verified && !mode.integration && !forRegistrationCleanup)
                 throw new Error("user_validation_failed");
             data.result = {
                 verified: data.verified,
-                integrations: data.verified ? [] : [{ ...mode.integration! }],
+                integrations:
+                    !data.verified && mode.integration
+                        ? [{ ...mode.integration }]
+                        : [],
             };
         },
     );

@@ -28,16 +28,12 @@ function fixture(overrides = {}) {
             return {
                 verifyToken: "synthetic",
                 onboardingOperations: [
-                    "notify:email:add",
-                    "notify:email:verify",
+                    "terms-of-service:consent:record",
+                    "provider:allowed",
                 ],
             };
         },
         createClient: () => client,
-        verifyEmail: async () => {
-            events.push("email");
-            return true;
-        },
         integrations: [],
         signal: controller.signal,
         reportCleanupError: (error) =>
@@ -79,7 +75,6 @@ for (const invite of [false, true]) {
         assert.deepEqual(received.descriptor, integration.descriptor);
         assert.deepEqual(host.events, [
             "create",
-            ...(!invite ? ["email"] : []),
             ["terms-of-service:consent:record", { accepted: true }],
             "revoke",
         ]);
@@ -111,10 +106,13 @@ test("disposal during account creation revokes the late credential and skips com
     assert.equal(host.completion.isCurrent(), false);
 });
 
-test("email cancellation revokes without invoking integrations", async () => {
+test("provider cancellation revokes without invoking later integrations", async () => {
     const host = fixture({
-        verifyEmail: async () => false,
         integrations: [
+            {
+                descriptor: { onboardingOperations: [] },
+                module: { completeRegistration: async () => false },
+            },
             {
                 descriptor: { onboardingOperations: [] },
                 module: {
@@ -148,7 +146,7 @@ test("integration failure revokes and preserves recovery state", async () => {
         host.completion.run(input),
         (error) => error.message === "rejected" && error.accountCreated,
     );
-    assert.deepEqual(host.events, ["create", "email", "revoke"]);
+    assert.deepEqual(host.events, ["create", "revoke"]);
 });
 
 test("only declared integration operations reach the client", async () => {
@@ -168,7 +166,7 @@ test("only declared integration operations reach the client", async () => {
         host.completion.run(input),
         /registration_operation_not_declared/,
     );
-    assert.deepEqual(host.events, ["create", "email", "revoke"]);
+    assert.deepEqual(host.events, ["create", "revoke"]);
 });
 
 test("revocation failure cannot report successful registration", async () => {
@@ -186,7 +184,6 @@ test("revocation failure cannot report successful registration", async () => {
     );
     assert.deepEqual(host.events, [
         "create",
-        "email",
         ["cleanup-error", "revoke_failed"],
     ]);
 });
@@ -222,7 +219,7 @@ test("captured integration callback is closed after completion", async () => {
     });
     await host.completion.run(input);
     await assert.rejects(captured("provider:allowed", {}), /onboarding_closed/);
-    assert.deepEqual(host.events, ["create", "email", "revoke"]);
+    assert.deepEqual(host.events, ["create", "revoke"]);
 });
 
 test("disposal during integration work revokes and prevents later integration effects", async () => {
@@ -271,7 +268,6 @@ test("mutating provider descriptor cannot widen its captured operation executor"
     await host.completion.run(input);
     assert.deepEqual(host.events, [
         "create",
-        "email",
         ["provider:allowed", {}],
         "revoke",
     ]);
@@ -329,7 +325,7 @@ test("a field factory cannot widen the declaration captured by the actual loader
         host.completion.run(input),
         /registration_operation_not_declared/,
     );
-    assert.deepEqual(host.events, ["create", "email", "revoke"]);
+    assert.deepEqual(host.events, ["create", "revoke"]);
 });
 
 test("one completion cannot widen another integration's captured scope", async () => {
@@ -360,5 +356,5 @@ test("one completion cannot widen another integration's captured scope", async (
         host.completion.run(input),
         /registration_operation_not_declared/,
     );
-    assert.deepEqual(host.events, ["create", "email", "revoke"]);
+    assert.deepEqual(host.events, ["create", "revoke"]);
 });
