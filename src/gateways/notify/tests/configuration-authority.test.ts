@@ -28,7 +28,6 @@ function fixture() {
                 persisted = { ...config };
             },
         },
-        undefined,
         (...args) => {
             logs.push(args);
         },

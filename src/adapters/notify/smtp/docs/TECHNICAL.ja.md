@@ -108,6 +108,14 @@ SMTPキューの項目は配信と再試行を通じて必須の件名を保持�
 
 `notify:deliverEmail` バージョン1は登録済み用途、宛先、変数に加え、必須の `signal: AbortSignal` と絶対ミリ秒時刻 `expiresAt` を受け取ります。既存の validate/render/enqueue フローと用途別キューを再利用します。受付時に `{ receipt, completion }` を返し、`completion` は最終的な `sent` または `failed` の結果を返します。待機中、制限中、送信処理中は配送完了を意味しません。中止、期限切れ、用途の破棄でキューと通信を中止し、遅い成功結果が失敗を上書きすることはありません。通常の `notify:sendEmail` の遅延配送は変更しません。既定のグレイリスト再試行は5分待機を2回ですが、所有者の期限が先ならそこで停止します。宛先SMTPサーバーが受領済みのメールは取り消せません。
 
+### メールアドレスと確認
+
+SMTP は `user_emails` スキーマとアドレスの照会を所有します。起動時に `notify:getPrimaryEmail`、`notify:getAccountIdByEmail`、`notify:isEmailRegistered`、`notify:hasVerifiedEmail`、`notify:upsertVerifiedPrimaryEmail`、`notify:provisionUserEmails` を ctx に登録します。アカウントのアドレスは SMTP 送信時に解決され、既存のアドレスは同じテーブルに保持されます。
+
+SMTP は `/api/v1/notify` のアドレス管理と確認、公開ページ `/verify-email`、ブラウザープロバイダー `notify:emailClient` を提供します。認証済みのステータス応答には配信の可否のみが含まれます。SMTP が未設定の場合は、保存済みのアドレスを参照できますが、メールは送信できません。
+
+Auth には `email` 検証モードと、範囲を限定した `notify:smtp:email:add` と `notify:smtp:email:verify` が登録されます。アダプターは `constructRegistrationUi` に連携を追加します。コードとリンクはアカウントとアドレスに紐付き、それぞれの有効期限を持ちます。SMTP がない場合、必須のメール確認は利用不可となり、任意のメール操作は表示されません。他の通知経路と手動招待は引き続き利用できます。
+
 ## セキュリティ
 
 SMTP の秘密情報は管理者が管理します。TLS と証明書検証で通信を保護し、確認メールには有効期間内の登録目的と検証済みの宛先を使います。
