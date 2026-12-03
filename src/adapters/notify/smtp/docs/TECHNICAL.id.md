@@ -92,6 +92,14 @@ Pembentukan koneksi SMTP dan negosiasi TLS masing-masing memiliki batas tiga pul
 
 Entri antrean SMTP mempertahankan subjek wajibnya selama pengiriman dan percobaan ulang. Opsi koneksi TLS membawa sinyal pembatalan untuk TLS langsung dan STARTTLS; kebijakan sertifikat, batas waktu, dan pembersihan koneksi tidak berubah.
 
+### Alamat Email dan Verifikasi
+
+SMTP memiliki skema `user_emails` dan kueri alamat. Saat bootstrap, adapter mendaftarkan `notify:getPrimaryEmail`, `notify:getAccountIdByEmail`, `notify:isEmailRegistered`, `notify:hasVerifiedEmail`, `notify:upsertVerifiedPrimaryEmail`, dan `notify:provisionUserEmails` melalui ctx. Pengirim SMTP mencari alamat akun saat mengirim notifikasi. Alamat lama tetap ada di tabel asal.
+
+SMTP menyediakan pengelolaan dan verifikasi alamat di `/api/v1/notify`, halaman publik `/verify-email`, serta penyedia browser `notify:emailClient`. Respons status yang memerlukan autentikasi hanya mengungkapkan ketersediaan pengiriman. Jika SMTP belum dikonfigurasi, alamat yang tersimpan tetap dapat dibaca dan pengiriman tidak tersedia.
+
+Auth menerima mode validasi `email` dan operasi onboarding terbatas `notify:smtp:email:add` serta `notify:smtp:email:verify`. Adapter menambahkan integrasi ke `constructRegistrationUi`. Kode dan tautan terkait dengan akun dan alamat, dengan masa berlaku terpisah. Jika SMTP tidak ada, verifikasi wajib tetap diblokir, kontrol email opsional disembunyikan, dan pengiriman non-email serta undangan manual tetap berfungsi.
+
 ## Keamanan
 
 Rahasia SMTP dikelola administrator. Mode TLS dan validasi sertifikat menentukan perlindungan; email verifikasi memakai tujuan terdaftar dan alamat penerima tervalidasi.

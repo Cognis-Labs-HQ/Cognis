@@ -603,7 +603,8 @@ export function createShareRoutes(input: {
                         variables: Record<string, string>;
                     }) => Promise<unknown>
                 >("notify:sendEmail");
-            if (!sendEmail) {
+            const { emailPurpose } = input;
+            if (!sendEmail || !emailPurpose) {
                 sendError(
                     res,
                     503,
@@ -644,7 +645,7 @@ export function createShareRoutes(input: {
             await Promise.all(
                 recipients.map(async (recipient) => {
                     await sendEmail({
-                        purpose: input.emailPurpose!,
+                        purpose: emailPurpose,
                         recipientEmail: recipient,
                         variables: {
                             url: shareUrl,
