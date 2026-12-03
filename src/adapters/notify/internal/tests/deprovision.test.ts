@@ -29,6 +29,10 @@ test("notification cleanup requires a committed outcome bound to its flow invoca
     const logs: Array<Record<string, unknown> | undefined> = [];
     await bootstrapNotifyAdapter({
         capabilities,
+        isGatewayActive: () => true,
+        registerAdapterStaticDirectory() {},
+        registerCapabilityProvider() {},
+        resolveAssetUrl: (url) => url,
         registerRoute() {},
         registerNavbarPlugin() {},
         registerStaticDirectory() {},
