@@ -1,3 +1,4 @@
+import { escapeHtml } from "/static/reuse/escape-html.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { mount as mountSharedCalendar } from "/static/gateways/calendar/ui/share-renderer.js";
 import { beginPageLoading } from "/static/reuse/page-entry.js";
@@ -63,7 +64,7 @@ if (new URLSearchParams(location.search).has("shared")) {
         i18n,
         signal: lifetime.signal,
         allowCustomization: false,
-        fillViewport: true,
+        fillViewport: "pane",
         requireAccountSession: false,
         enableAccountEnhancements: false,
         toolbarScrollable: true,
@@ -88,12 +89,12 @@ if (new URLSearchParams(location.search).has("shared")) {
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
                 responsive: true,
                 render: (presentation) => `
-      <section class="calendar-section">
+      <section class="calendar-section calendar-pane" tabindex="0" aria-label="${escapeHtml(i18n.t("gateway.calendar.calendar_view"))}">
         <header class="calendar-view-header" data-composer-header>
           ${renderCalendarNavigation(view, activeDate, i18n)}
           ${renderCalendarViewSwitcher(CALENDAR_VIEWS, view, i18n, activeDate)}
         </header>
-        <div class="calendar-view-canvas" data-composer-viewport-body>
+        <div class="calendar-view-canvas">
           ${renderCalendarView(data.events, view, activeDate, i18n, "fixture", { compact: presentation.layout !== "regular" })}
         </div>
       </section>`,

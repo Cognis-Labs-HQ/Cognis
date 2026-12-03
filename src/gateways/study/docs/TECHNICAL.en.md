@@ -62,6 +62,8 @@ Floating drawing pads open in a large frame independent of the current word or p
 
 Drawing completion and the number of strokes to hide are stored per account and card through the preference store. Each attempt, reset, and retry samples fresh distinct positions from that count. A successful completion with at most one mistake increases the count by one, capped to the current stroke count. Completed patterns keep next-stroke guidance, while uncompleted patterns preview the whole pattern before input. Authenticated GET and POST requests to `/api/v1/study/drawing/:cardId` run through the `study:drawing:readProgress` and `study:drawing:complete` flows; the browser never supplies an account identity.
 
+Each card retains 1,024 recent drawing attempt receipts. Once the limit is reached, attempts at or before the retired receipt boundary return the saved guide progress.
+
 The final accepted stroke immediately saves completion and the next difficulty. Closing the pad or leaving Explore does not cancel that save. Reopening the same card and retrying wait for the saved progress before selecting hidden strokes.
 
 ### Conceal writing answers
