@@ -18,29 +18,25 @@ Antarmuka publik dan aturan operasional Pendaftaran.
 
 `POST /api/v1/registration/tokens`
 
+`POST /api/v1/registration/redeem` menerima `token`, `username`, `password`, serta `email` dan `displayName` yang opsional. Respons berhasil berisi `createdAccountId`, `inviterAccountId`, kredensial onboarding `verifyToken`, dan ID operasi Auth di `onboardingOperations`.
+
+Pendaftaran publik memeriksa ketersediaan melalui `registration:public:isEnabled` dan membuat akun melalui `registration:public:register`. Eksekusi memeriksa keadaan gateway dan penyedia, lalu mengembalikan `gateway_disabled` atau `public_disabled` jika layanan terkait tidak tersedia.
+
+Pendaftaran memperluas `gateAccountCreation` untuk otorisasi pembuatan akun dan `constructRegistrationUi` untuk menyusun formulir. Penyedia penyelesaian menyumbangkan deskriptor berisi `onboardingOperations` dan mengekspor `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` mengembalikan hasil operasi. Auth menyediakan klien browser melalui ctx.
+
 ## Konfigurasi
 
 Kebijakan undangan dan penyedia aktif menentukan siapa yang boleh membuat akun serta undangan. Token dan keadaan pendaftaran disimpan melalui gerbang basis data.
 
 ## Perilaku
 
-Kontribusi CLI `invite:create`, `invite:list`, dan `invite:state` memanggil operasi HTTP yang dideklarasikan. Penukaran undangan memvalidasi token dan kebijakan sebelum pembuatan akun.
+Penyedia undangan memvalidasi token, membuat akun, dan mencatat penukaran. Perintah CLI `invite:create`, `invite:list`, dan `invite:state` memanggil operasi HTTP gateway.
 
-Penukaran undangan menggunakan POST /api/v1/registration/redeem dengan objek JSON berisi token, username, password, serta email dan displayName opsional. Gateway meneruskan seluruh masukan ke penyedia undangan. Penyedia tersebut menangani validasi token, pembuatan akun, dan penyimpanan penukaran; kegagalannya diteruskan ke penanganan kesalahan rute. Registrasi publik menggunakan registration:public:isEnabled untuk ketersediaan dan registration:public:register untuk eksekusi. Gateway yang dinonaktifkan menolak eksekusi dengan gateway_disabled; penyedia publik yang tidak tersedia menolaknya dengan public_disabled. Ketersediaan diperiksa saat eksekusi. Bootstrap mendaftarkan kapabilitas tersebut dan memperluas alur gateAccountCreation serta constructRegistrationUi yang ada melalui ctx. Pemanggil menggunakan antarmuka ini alih-alih mengimpor adapter konkret.
+### Penyelesaian pendaftaran
 
-### Penyelesaian Terbatas
+Pendaftaran memvalidasi deskriptor dan penangan penyelesaian sebelum pembuatan akun. Deklarasi operasi disalin sebelum integrasi dimuat. Penangan wajib yang tidak tersedia atau ekspor penyelesaian tanpa deklarasi operasi memblokir pendaftaran. Integrasi opsional yang hanya menyediakan bidang dimuat secara independen. Jika Auth gagal menyusun konfigurasi, `GET /api/v1/auth/registration-config` mengembalikan HTTP 503 dengan `registration_configuration_unavailable`.
 
-verifyToken hanya berisi otoritas onboarding; onboardingOperations mencantumkan ID terdaftar. Peramban menyimpan kredensial dalam alur pendaftaran dan mencabutnya sebelum kembali ke login. Pengiriman berulang memakai percobaan aktif yang sama. Respons setelah halaman ditinggalkan dibersihkan tanpa menjalankan ekstensi atau navigasi. Kegagalan pencabutan tidak ditampilkan sebagai keberhasilan. Jika akun telah dibuat tetapi penerbitan kredensial gagal, accountCreated memungkinkan pemulihan melalui login; penukaran undangan dan penyimpanan token tidak atomik.
-
-Ekstensi mendeklarasikan onboardingOperations dan menerapkan completeRegistration({values, i18n, descriptor, executeOnboarding}). executeOnboarding(operation, input) mengembalikan data hasil dan menolak operasi yang tidak dideklarasikan. Setiap operasi juga memerlukan penangan server aktif melalui auth:onboarding. apiFetch terautentikasi tanpa batas tidak disediakan. Pilihan pengguna, validasi, dan pemeriksaan versi tetap wajib; pendaftaran bukan persetujuan.
-
-Ini perubahan kontrak yang tidak kompatibel. Terms of Service 1.6.13 memakai operasi persetujuan terbatas dan constructRegistrationUi. Rilis Cognis dan modul yang sesuai harus diterapkan bersama; nonaktifkan pendaftaran selama versi masih bercampur. Penyedia penyelesaian lain juga harus dimigrasikan. Tidak ada jalur cadangan token berizin luas.
-
-Halaman pendaftaran tetap di luar tutorial pengguna yang sudah masuk. Panduan undangan dan kebijakan mempertahankan kontrol serta targetnya. Verifikasi email dan persetujuan mendahului login; pendaftaran tidak menyelesaikan penyiapan TFA.
-
-Semua deklarasi operasi disalin dan dibekukan sebelum impor atau pemanggilan ekstensi apa pun. Penyedia yang mendeklarasikan operasi orientasi harus memuat penangan penyelesaian yang dapat dipanggil sebelum pembuatan akun diizinkan. Pembuat bidang dan ekstensi lain tidak dapat memperluas izin yang telah dicatat.
-
-Kegagalan penyusunan konfigurasi pendaftaran menghasilkan registration_configuration_unavailable, bukan daftar integrasi kosong. Ekspor penyelesaian yang belum dimigrasikan dan tidak memiliki deklarasi operasi juga memblokir pendaftaran. Plugin opsional yang hanya menyediakan bidang tetap dimuat secara independen.
+Halaman memproses satu pengiriman pada satu waktu dan menjalankan callback sesuai urutan penyusunan formulir. Nilai `false` membatalkan penyelesaian. Penyelesaian, pembatalan, atau meninggalkan halaman memicu pencabutan kredensial. Respons yang tiba setelah pengguna meninggalkan halaman dibersihkan tanpa menjalankan callback atau berpindah halaman. Jika akun telah dibuat tetapi kredensial gagal diterbitkan, respons kesalahan berisi `data.accountCreated: true`. Pembuatan akun dan penerbitan kredensial merupakan operasi terpisah.
 
 ### Label Formulir Kata Sandi
 
@@ -50,6 +46,8 @@ Registration 1.2.9 memakai kunci milik host `ui.reuse.password_requirements` dan
 
 Keadaan memerlukan akun masuk. Administrasi kebijakan memerlukan akses administratif; penerbitan dan daftar undangan mengikuti kebijakan terkini. Identitas eksternal tertahan tetap dimiliki server.
 
+Kredensial dari Auth hanya memberikan akses ke operasi onboarding yang dideklarasikan untuk akun yang dibuat. Operasi harus tercantum dalam deklarasi penyedia dan daftar Auth serta memiliki penangan server aktif yang terdaftar melalui `auth:onboarding`. Browser menyimpan kredensial di dalam alur pendaftaran. Penyedia persetujuan wajib meminta pilihan eksplisit dan memvalidasi versi dokumen. Login biasa menerapkan persyaratan TFA tersendiri.
+
 ## Referensi
 
 ### Spesifikasi Teknis
@@ -58,5 +56,3 @@ Keadaan memerlukan akun masuk. Administrasi kebijakan memerlukan akses administr
 | ----------------------------------- | --------------------- | -------------- |
 | `/invite`                           | Panduan Undangan      | Pengguna masuk |
 | `/administration` · `#registration` | Kebijakan Pendaftaran | Administrator  |
-
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).
