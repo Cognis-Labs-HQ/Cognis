@@ -62,7 +62,7 @@ export function registerStudyEntry(ctx) {
                     if (revision === expectedRevision) throw error;
                     log?.(
                         "error",
-                        "Study provider changed during entry resolution.",
+                        "study_entry_provider_changed",
                         {
                             component: "study",
                             operation: "resolveEntry",
