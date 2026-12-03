@@ -1,4 +1,8 @@
-import { formatDateTime } from "/static/reuse/timestamp.js";
+import {
+    formatDate,
+    formatDateTime,
+    getBrowserDetectedTimezone,
+} from "/static/reuse/timestamp.js";
 import { resolveAllDayRange } from "../calendar-event-dates.js";
 
 export function renderReadOnlyEventPopupBody({
@@ -56,12 +60,14 @@ export function renderReadOnlyEventPopupBody({
     const { startAt, endAt } = eventData.event;
     const allDayRange = resolveAllDayRange(startAt, endAt);
     if (allDayRange) allDayRange.end.setDate(allDayRange.end.getDate() - 1);
-    const dateOptions = { dateStyle: "long" };
+    const dateOptions = allDayRange
+        ? { timeZone: getBrowserDetectedTimezone() }
+        : undefined;
     const startLabel = allDayRange
-        ? allDayRange.start.toLocaleDateString(undefined, dateOptions)
+        ? formatDate(allDayRange.start, "", dateOptions)
         : formatDateTime(startAt);
     const endLabel = allDayRange
-        ? allDayRange.end.toLocaleDateString(undefined, dateOptions)
+        ? formatDate(allDayRange.end, "", dateOptions)
         : formatDateTime(endAt);
     const eventDateRows = `<dt>${escapeHtml(i18n.t("gateway.calendar.event_start"))}</dt>
               <dd>${escapeHtml(startLabel)}</dd>

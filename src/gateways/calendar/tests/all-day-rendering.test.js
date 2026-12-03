@@ -85,10 +85,18 @@ test(
                 { id: "timed", title: "Timed appointment", startAt: "2026-11-01T18:00:00Z", endAt: "2026-11-01T19:00:00Z" },
             ].map(event => ({ ...event, calendarId: "fixture", status: "busy" }));
             const { bindViewInteractions } = await import("/static/gateways/calendar/ui/app/bind-view-interactions.js");
+            const { mountCalendarEventPreviews } = await import("/static/gateways/calendar/ui/calendar-event-preview.js");
+            localStorage.setItem("cognis_timezone", "Pacific/Honolulu");
             window.fixture.lifetime.abort();
             const host = document.createElement("main");
             host.className = "calendar-view-canvas";
             document.body.replaceChildren(host);
+            window.previewLifetime = new AbortController();
+            mountCalendarEventPreviews(host, {
+                getEvents: () => events,
+                i18n: window.fixture.i18n,
+                signal: window.previewLifetime.signal,
+            });
             bindViewInteractions({
                 root: host,
                 handlePendingResponseClick: () => false,
@@ -100,6 +108,30 @@ test(
                 host.innerHTML = renderCalendarView(events, view, new Date(parts[0],parts[1]-1,parts[2]), window.fixture.i18n, null, { compact });
             };
         })()`);
+
+        assert.deepEqual(
+            await browser.evaluate(`(async () => {
+                const { renderReadOnlyEventPopupBody } = await import("/static/gateways/calendar/ui/app/popup-manager-read-only-render.js");
+                const calendarUi = await import("/static/gateways/calendar/ui/calendar-ui-helpers.js");
+                const { escapeHtml } = await import("/static/reuse/escape-html.js");
+                const body = document.createElement("template");
+                body.innerHTML = renderReadOnlyEventPopupBody({
+                    eventData: {
+                        event: { startAt: "${startAt}", endAt: "${endAt}", status: "busy" },
+                        calendar: { name: "Test Calendar" },
+                    },
+                    i18n: window.fixture.i18n,
+                    escapeHtml,
+                    calendarUi,
+                });
+                const dates = [...body.content.querySelectorAll("dd")].slice(1, 3);
+                const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "long" });
+                return dates.map((date, index) => date.textContent === formatter.format(
+                    index === 0 ? new Date(2026, 9, 31) : new Date(2026, 10, 2)
+                ));
+            })()`),
+            [true, true],
+        );
 
         const render = (view, day, compact = false) =>
             browser.evaluate(
@@ -228,7 +260,72 @@ test(
             3,
         );
 
+        const yearWeekNumbersFit = () =>
+            browser.evaluate(`(() => {
+                const december = document.querySelectorAll(".calendar-year-month")[11];
+                const labels = [...december.querySelectorAll(".calendar-year-mini-week-jump")];
+                return labels.length >= 4 && labels.every(button => {
+                    const range = document.createRange();
+                    range.selectNodeContents(button);
+                    return range.getClientRects().length === 1 &&
+                        button.scrollWidth <= button.clientWidth + 1;
+                });
+            })()`);
+        assert.equal(await yearWeekNumbersFit(), true);
+
+        const datePosition = await browser.evaluate(`(() => {
+            const date = new Date(2026, 10, 1).toISOString();
+            const trigger = [...document.querySelectorAll("[data-day-dot-date]")].find(button => button.dataset.dayDotDate === date);
+            trigger.scrollIntoView({ block: "center" });
+            const bounds = trigger.getBoundingClientRect();
+            return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+        })()`);
+        await browser.command("Input.dispatchMouseEvent", {
+            type: "mouseMoved",
+            ...datePosition,
+        });
+        await browser.waitFor(
+            'Boolean(document.querySelector(".calendar-event-preview:not([hidden])"))',
+        );
+        assert.equal(await count(".calendar-event-preview li"), 5);
+        assert.equal(
+            await browser.evaluate(`document.querySelector(".calendar-event-preview strong").textContent ===
+                new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(2026, 10, 1))`),
+            true,
+        );
+        assert.equal(
+            await browser.evaluate(
+                `document.querySelector(".calendar-event-preview").innerText.includes("Open this title from overflow")`,
+            ),
+            true,
+        );
+        assert.equal(await count(".calendar-year-day-dot--all-day[title]"), 0);
+        await browser.evaluate(
+            `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`,
+        );
+        assert.equal(await count(".calendar-event-preview:not([hidden])"), 0);
+
         await browser.resize(390, 844);
+        await render("year", "2026-11-01");
+        assert.equal(await yearWeekNumbersFit(), true);
+        await browser.evaluate(`(() => {
+            const date = new Date(2026, 10, 1).toISOString();
+            const trigger = [...document.querySelectorAll("[data-day-dot-date]")].find(button => button.dataset.dayDotDate === date);
+            trigger.focus();
+        })()`);
+        assert.equal(
+            await count(".calendar-event-preview:not([hidden]) li"),
+            5,
+        );
+        assert.equal(
+            await browser.evaluate(`(() => {
+            const bounds = document.querySelector(".calendar-event-preview").getBoundingClientRect();
+            return bounds.left >= 0 && bounds.right <= innerWidth;
+        })()`),
+            true,
+        );
+        await browser.evaluate("window.previewLifetime.abort()");
+        assert.equal(await count(".calendar-event-preview"), 0);
         for (const view of ["day", "week", "month"]) {
             await render(view, "2026-11-01", true);
             assert.equal(

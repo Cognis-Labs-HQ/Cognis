@@ -114,6 +114,8 @@ Die Terminplanung behält ihr Ziel auf einem echten Erstellungsplatz und erklär
 
 Ganztägige Termine verwenden ein exklusives Enddatum und folgen den ausgewählten Kalendertagen über Zeitzonen hinweg. In der Tages- und Wochenansicht stehen sie über dem Stundenraster. Die Vorschauen in der Tages-, Wochen- und Monatsansicht lassen sich für weitere Termine aufklappen. Die Agenda zeigt alle Einträge pro Tag. In der Jahresansicht sind Tage mit ganztägigen Terminen markiert und lassen sich für Details öffnen.
 
+Beim Zeigen auf ein Datum im Raster oder beim Fokussieren öffnet sich eine Kalendervorschau mit den Terminen des Tages. Einzelne Terminkarten zeigen ihren eigenen Eintrag. Ganztägige Termine sind ohne Uhrzeit gekennzeichnet. Escape schließt die Vorschau. Die Wochennummern in der Jahresansicht stehen in einer Zeile.
+
 ## Sicherheit
 
 Kalenderänderungen brauchen Eigentum oder übertragenes Bearbeitungsrecht. Freigaben prüfen Bereich, Ablauf und Schutz; Erinnerungen nutzen die beim Start registrierte Kategorie.

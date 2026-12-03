@@ -18,6 +18,10 @@ Kompakte Beschriftungen richten sich nach der Kalenderbreite, auch neben einer D
 
 Ganztägige Termine erscheinen in der Tages-, Wochen-, Monats- und Jahresansicht sowie in der kompakten Agenda an den vorgesehenen Tagen. In der Tages- und Wochenansicht stehen sie über dem Stundenraster. Bei knappen Platzverhältnissen lassen sich weitere Termine aufklappen.
 
+## Kalendervorschau im Raster
+
+Beim Zeigen oder Fokussieren eines Datums zeigt ein verankertes Kalenderfenster die Termine an. Wochennummern in der Jahresansicht passen in eine Zeile.
+
 ## Commits
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)

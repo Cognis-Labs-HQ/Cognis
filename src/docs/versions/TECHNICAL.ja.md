@@ -98,7 +98,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | Logging               | `src/gateways/logging/`       | `1.5.26`   |
 | Observability         | `src/gateways/observability/` | `1.0.10`   |
 | Study                 | `src/gateways/study/`         | `2.6.20`   |
-| Calendar              | `src/gateways/calendar/`      | `1.7.35`   |
+| Calendar              | `src/gateways/calendar/`      | `1.7.36`   |
 
 ### ツール
 

@@ -114,6 +114,8 @@ Perencanaan acara mempertahankan target slot pembuatan dan menjelaskan formulir 
 
 Acara sepanjang hari memakai tanggal akhir eksklusif dan mengikuti tanggal kalender yang dipilih di berbagai zona waktu. Tampilan Hari dan Minggu menumpuk acara sepanjang hari di atas kisi waktu. Pratinjau Hari, Minggu, dan Bulan dapat diperluas untuk menampilkan acara lain. Agenda memuat semua entri pada setiap tanggal. Tampilan Tahun menandai tanggal dengan acara sepanjang hari dan membuka tanggal pilihan untuk melihat detail.
 
+Saat penunjuk berada di atas tanggal dalam kisi atau tanggal mendapat fokus, pratinjau Kalender menampilkan acara pada tanggal itu. Kartu acara menampilkan pratinjau acaranya sendiri. Acara sepanjang hari diberi label tanpa jam. Tekan Escape untuk menutup pratinjau. Nomor minggu pada kisi Tahun tampil dalam satu baris.
+
 ## Keamanan
 
 Mutasi kalender memerlukan kepemilikan atau izin edit terdelegasi. Berbagi memeriksa cakupan, kedaluwarsa, dan perlindungan; pengingat memakai kategori notifikasi terdaftar saat bootstrap.

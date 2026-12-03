@@ -18,6 +18,10 @@ Baris sepanjang hari dan kisi waktu dalam tampilan hari berbagi tinggi slot mini
 
 Acara sepanjang hari muncul pada tanggal yang dimaksud di tampilan Hari, Minggu, Bulan, Tahun, dan agenda ringkas. Tampilan Hari dan Minggu menampilkannya di atas kisi waktu. Pratinjau yang penuh dapat diperluas untuk melihat acara lain.
 
+## Pratinjau kisi Kalender
+
+Popup Kalender yang tertambat menampilkan acara ketika tanggal ditunjuk atau mendapat fokus keyboard. Nomor minggu pada tampilan Tahun tampil dalam satu baris.
+
 ## Komit
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)

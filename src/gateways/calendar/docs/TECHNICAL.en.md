@@ -120,6 +120,8 @@ Event planning retains its creation-slot target and explains the wider form, com
 
 All-day dates use an exclusive end and follow the selected calendar dates across time zones. Day and Week stack all-day events above the timed grid. Day, Week and Month previews can expand to show additional events. The agenda lists all entries for each date. Year marks dates with all-day events and opens the selected day for details.
 
+Hovering or focusing a date in a grid opens a Calendar preview with the date’s events. Individual event cards preview their own entry. All-day entries have a date-only label. Escape dismisses the preview. Week numbers in the Year grid stay on one line.
+
 ## Security
 
 Calendar mutations require owned or delegated edit access. Share resolution checks current scope, expiry and protection; reminder delivery uses its bootstrap-registered notification category rather than registering during requests.

@@ -1,3 +1,4 @@
+import { mountCalendarEventPreviews } from "../calendar-event-preview.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import {
     renderCalendarViewSwitcher,
@@ -415,6 +416,11 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         { signal },
     );
 
+    mountCalendarEventPreviews(root, {
+        getEvents: allCalendarEvents,
+        i18n,
+        signal,
+    });
     mountCalendarViewControls(root, {
         views: calendarUi.CALENDAR_VIEWS,
         getActiveDate: () => activeDate,

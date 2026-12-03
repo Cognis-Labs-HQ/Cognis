@@ -1,3 +1,4 @@
+import { mountCalendarEventPreviews } from "./calendar-event-preview.js";
 import { resolveAllDayRange } from "./calendar-event-dates.js";
 import { buildAllDayDateRangeValues } from "./app/popup-manager-all-day.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
@@ -257,6 +258,7 @@ export async function mount(
     };
 
     let presentation;
+    mountCalendarEventPreviews(root, { getEvents: () => events, i18n, signal });
     mountCalendarViewControls(root, {
         views: CALENDAR_VIEWS,
         getActiveDate: () => activeDate,
