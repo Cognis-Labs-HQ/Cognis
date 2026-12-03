@@ -8,6 +8,8 @@ Jede Komponente deklariert `documentation.readme`, `documentation.usage` und `do
 
 Dokumentbasenamen sind großgeschrieben und unterscheiden Groß- und Kleinschreibung. Klein- oder gemischtgeschriebene Varianten von INFO, README, USAGE und TECHNICAL werden auch dann abgelehnt, wenn eine korrekt benannte Datei vorhanden ist.
 
+Markdown-Dokumentation unter `src/` gehört nach `src/docs/` oder in das `docs/`-Verzeichnis eines Komponentenmanifests. Die veröffentlichten Lizenzdateien sind statische Ressourcen der Lizenzseite.
+
 ### Verbindliche Gliederung
 
 Verwenden Sie genau die folgenden H2-Überschriften in dieser Reihenfolge für die jeweilige Dokumentsprache. Info verwendet die README-Gliederung, auch bei INFO-Dateien im Kern. Bezeichner bleiben unverändert; alternative Überschriften sind nicht zulässig.
