@@ -154,6 +154,16 @@ Pass the owner's `AbortSignal` to `mountHorizontalCarousels`. `onActivate` may r
 
 Existing creation tutorials retain their editor content, section and footer targets, completion identifiers and Next, Back and replay progression. Carousel selection adds no separate guide or action. Shared carousel assets have no independent component package version.
 
+### Action Menu Lifetime and Keys
+
+`openHamburgerMenu(button, { items, signal })` returns `Promise<string|null>`. The optional `signal` binds preparation and the open menu to its current page or component. Capture that mount's signal before awaiting the result. A selected enabled item returns its existing action ID; dismissal, cancellation, invoker removal or replacement by a newer opening returns `null`. Empty lists and lists with no enabled actions return `null`. Cancellation also applies while the stylesheet or menu queue is pending. Moving focus away from the opening button or menu cancels the opening, including while stylesheets or queue access are pending. Retained old controls cannot select an action or close a newer menu.
+
+Action menus use `ui:floatingMenus` at priority 50 and wait for higher-priority tutorial reservations to yield. A higher-priority reservation taking over an already open menu dismisses that menu without restoring focus. Pending and open surfaces share lifecycle ownership through `ui:transientSurfaces`; bundled and directly served callers use the same ownership. Users and Modules retain their existing tutorial targets and action handling. This shared UI contract has no independent package version.
+
+Opening focuses the first enabled item. Arrow Down and Arrow Up move through enabled items; Home and End reach the first and last. Escape dismisses and restores focus only to the still-current, connected opening button. Tab dismisses while preserving normal focus traversal. Outside pointer dismissal does not move focus back to the opening button. Disabled actions cannot select. Existing localized labels, escaped HTML values, danger styling and responsive positioning remain supported.
+
+Menus opened by controls inside a popup use the existing `ui:popupFocus` delegated ownership. Menu navigation and Escape operate on the menu without closing its parent popup. Moving focus to another control inside that popup dismisses the menu and preserves the new focus. Opening a nested popup or closing the parent revokes the menu’s ownership. Popup contracts remain unchanged.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.
