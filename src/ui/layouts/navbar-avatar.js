@@ -50,7 +50,12 @@ export async function updateNavbarAvatar() {
         const removed = () => {
             stopWatching?.();
             if (!avatarButton.isConnected) return;
-            renderAvatarFallback(avatarButton, "?", null, availabilityIndicator);
+            renderAvatarFallback(
+                avatarButton,
+                "?",
+                null,
+                availabilityIndicator,
+            );
             profileLink?.closest("li")?.toggleAttribute("hidden", true);
             displayedAvatars.delete(avatarButton);
         };
