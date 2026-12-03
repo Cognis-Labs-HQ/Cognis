@@ -8,6 +8,8 @@ Setiap komponen menyatakan `documentation.readme`, `documentation.usage`, dan `d
 
 Nama dasar dokumen peka huruf besar-kecil dan harus ditulis dengan huruf besar. Varian INFO, README, USAGE, dan TECHNICAL dengan huruf kecil atau campuran ditolak, meskipun berkas dengan nama yang benar juga tersedia.
 
+Letakkan dokumentasi Markdown di bawah `src/` dalam `src/docs/` atau direktori `docs/` milik manifes komponen. Berkas lisensi yang diterbitkan merupakan aset statis halaman lisensi.
+
 ### Susunan wajib
 
 Gunakan tepat judul H2 berikut dalam urutan ini sesuai bahasa dokumen. Info memakai susunan README, termasuk berkas INFO inti. Jangan menerjemahkan pengenal atau memakai nama judul alternatif.
