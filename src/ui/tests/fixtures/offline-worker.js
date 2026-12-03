@@ -190,8 +190,11 @@ export function workerFixture({
             return {
                 response,
                 async finished() {
-                    await response;
-                    for (const task of tasks) await task;
+                    try {
+                        await response;
+                    } finally {
+                        for (const task of tasks) await task;
+                    }
                 },
             };
         },
