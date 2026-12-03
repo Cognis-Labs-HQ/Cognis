@@ -739,13 +739,17 @@ export class CoreTfaGateway {
                 lifetime,
             );
         } catch (error) {
-            this.options.log?.("error", "Failed to prepare TFA login challenge.", {
-                component: "tfa-gateway",
-                operation: "prepare_login_challenge",
-                accountId,
-                methodId,
-                errorName: error instanceof Error ? error.name : undefined,
-            });
+            this.options.log?.(
+                "error",
+                "Failed to prepare TFA login challenge.",
+                {
+                    component: "tfa-gateway",
+                    operation: "prepare_login_challenge",
+                    accountId,
+                    methodId,
+                    errorName: error instanceof Error ? error.name : undefined,
+                },
+            );
             return { ready: false, message: "tfa_method_unavailable" };
         }
     }
