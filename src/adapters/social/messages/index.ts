@@ -651,7 +651,11 @@ export async function bootstrapSocialAdapter(
     ctx.registerAdapterStaticDirectory?.("social", "messages", uiDirectory);
     ctx.registerSpaRoute?.({
         id: "social-messages-page",
-        requiredCapabilities: ["social:messagesRequest"],
+        requiredCapabilities: [
+            "social:messagesRequest",
+            "social:messageReceipts",
+            "ui:profileAvatarRenderer",
+        ],
         pattern: "^/messages(?:/[^/]+)?$",
         base: "/messages",
         scriptUrl: "/static/adapters/social/messages/app.js",
@@ -670,6 +674,11 @@ export async function bootstrapSocialAdapter(
     ctx.registerCapabilityProvider?.({
         scriptUrl: "/static/adapters/social/messages/presentation-provider.js",
         providesCapabilities: ["social:messagePresentation"],
+        isEnabled: () => ctx.isGatewayEnabled() && ctx.isAdapterEnabled(),
+    });
+    ctx.registerCapabilityProvider?.({
+        scriptUrl: "/static/adapters/social/messages/read-receipts.js",
+        providesCapabilities: ["social:messageReceipts"],
         isEnabled: () => ctx.isGatewayEnabled() && ctx.isAdapterEnabled(),
     });
     ctx.registerCapabilityProvider?.({
