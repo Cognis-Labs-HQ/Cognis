@@ -21,7 +21,8 @@
         )
         .content-panel
         > .content-section {
-        padding: var(--composer-grid-inset) !important;
+        padding: var(--composer-grid-block-inset, var(--composer-grid-inset))
+            var(--composer-grid-inset) !important;
     }
 
     @media (max-width: 640px) {

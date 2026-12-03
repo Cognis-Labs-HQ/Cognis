@@ -1,3 +1,4 @@
+import { getFirstStageResult } from "../../../../api/reuse/flow-helpers.js";
 import type { AccountProfile, ProfileStore } from "../store-contract.js";
 import type { SocialAdapterBootstrapCtx } from "../../../../gateways/social/gateway.js";
 import type { ProfileFileClient } from "./profile-file-client.js";
@@ -14,7 +15,6 @@ export type ProfileMediaMutationResult = {
 
 type SocialAdapterLog = NonNullable<SocialAdapterBootstrapCtx["log"]>;
 type SocialAdapterFlowApi = SocialAdapterBootstrapCtx["flow"];
-type FlowRunSnapshot = Awaited<ReturnType<SocialAdapterFlowApi["run"]>>;
 
 export async function replaceProfileMedia(
     profileStore: ProfileStore,
@@ -50,17 +50,6 @@ export async function replaceProfileMedia(
         }
     }
     return { updated, storedKey: stored.key };
-}
-
-export function getFirstStageResult<T>(
-    flowResult: FlowRunSnapshot,
-    stageId: string,
-): T | undefined {
-    const stageResults = flowResult.stageResults[stageId];
-    if (!Array.isArray(stageResults) || stageResults.length === 0) {
-        return undefined;
-    }
-    return stageResults[0] as T;
 }
 
 export function registerProfileMediaFlowHooks(input: {
@@ -155,11 +144,7 @@ export function registerProfileMediaFlowHooks(input: {
             async (stageCtx) => {
                 const persistResult =
                     getFirstStageResult<ProfileMediaMutationResult>(
-                        {
-                            flowId: stageCtx.flowId,
-                            data: stageCtx.data,
-                            stageResults: stageCtx.stageResults,
-                        },
+                        stageCtx.stageResults,
                         "persist-media",
                     );
                 if (!persistResult?.persisted || !persistResult.updated) {
@@ -234,11 +219,7 @@ export function registerProfileMediaFlowHooks(input: {
             async (stageCtx) => {
                 const persistResult =
                     getFirstStageResult<ProfileMediaMutationResult>(
-                        {
-                            flowId: stageCtx.flowId,
-                            data: stageCtx.data,
-                            stageResults: stageCtx.stageResults,
-                        },
+                        stageCtx.stageResults,
                         "persist-removal",
                     );
                 if (!persistResult?.persisted || !persistResult.updated) {
