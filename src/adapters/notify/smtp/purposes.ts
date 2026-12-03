@@ -183,10 +183,12 @@ export async function registerSmtpActions(
     contributeEmailCapability(ctx, "notify:sendEmail", send, true);
     const deliveryPolicy = () => {
         if (
-            ctx.capabilities.get("notify:emailDeliveryPolicy") !== deliveryPolicy ||
+            ctx.capabilities.get("notify:emailDeliveryPolicy") !==
+                deliveryPolicy ||
             !ctx.isGatewayActive() ||
-            ctx.capabilities.get<(id: string) => boolean>("notify:isSenderEnabled")
-                ?.(sender.senderId) !== true ||
+            ctx.capabilities.get<(id: string) => boolean>(
+                "notify:isSenderEnabled",
+            )?.(sender.senderId) !== true ||
             !sender.isConfigured()
         ) {
             throw new Error("email_delivery_unavailable");
