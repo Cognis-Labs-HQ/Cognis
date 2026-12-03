@@ -17,6 +17,9 @@ export async function loadCalendarMount({ hold, signal }) {
             renderCalendarNavigation: unexpected,
             mountCalendarViewControls: unexpected,
         },
+        "../calendar-event-preview.js": {
+            mountCalendarEventPreviews: unexpected,
+        },
         "../offline-client.js": { calendarFetch: unexpected },
         "/static/reuse/offline-state.js": { isOffline: () => false },
         "/static/reuse/i18n.js": {
