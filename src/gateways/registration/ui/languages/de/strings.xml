@@ -58,7 +58,6 @@
   <string name="ui.app.register.closed">Die offene Registrierung ist derzeit deaktiviert.</string>
   <string name="ui.app.register.success">Konto erstellt. Weiterleitung zur Anmeldung…</string>
   <string name="ui.app.register.reason.session_cleared">Eine bestehende Anmeldesitzung wurde vor dem Laden der Registrierung gelöscht.</string>
-  <string name="ui.app.register.verify_email_prompt">Ein Bestätigungscode wurde an {email} gesendet. Gib ihn unten ein, um deine Adresse zu bestätigen.</string>
   <string name="ui.app.register.error.generic">Registrierung konnte nicht abgeschlossen werden.</string>
   <string name="ui.app.register.error.invalid_token">Dieses Einladungs-Token ist ungültig oder abgelaufen.</string>
   <string name="ui.app.register.error.username_taken">Dieser Benutzername ist bereits vergeben.</string>
@@ -66,7 +65,6 @@
   <string name="ui.app.register.error.inviter_not_found">Das einladende Konto existiert nicht mehr, daher kann diese Einladung nicht eingelöst werden.</string>
   <string name="ui.app.register.token_expires_in">Läuft ab in: {countdown}</string>
   <string name="ui.app.register.token_expired">Diese Einladung ist abgelaufen.</string>
-  <string name="ui.app.register.email_verify_notice">Sie müssen Ihre E-Mail-Adresse innerhalb von 5 Minuten nach der Registrierung bestätigen, sonst wird Ihr Konto automatisch gelöscht.</string>
   <string name="gateway.registration.invite_sent">Einladung gesendet.</string>
   <string name="gateway.registration.invite_failed">Einladung konnte nicht gesendet werden.</string>
   <string name="gateway.registration.tutorial.invitations.title">Einladungsanleitung</string>

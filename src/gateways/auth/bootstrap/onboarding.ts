@@ -45,6 +45,30 @@ export async function registerAuthBootstrapHook({
                 throw new OnboardingError(401, "onboarding_unauthorized");
         },
     );
+    const dispatchWork = new WeakMap<object, () => Promise<void>>();
+    const dispatchFlow = registerBootstrapFlow(root, {
+        id: "auth:dispatchOnboarding",
+        stages: ["authorizeOperation", "executeOperation"],
+    });
+    dispatchFlow.extend(
+        "authorizeOperation",
+        { id: "auth:authorizeOnboardingDispatch" },
+        ({ stageResults }) => {
+            if (!dispatchWork.has(stageResults))
+                throw new OnboardingError(401, "onboarding_unauthorized");
+        },
+    );
+    dispatchFlow.extend(
+        "executeOperation",
+        { id: "auth:executeOnboardingOperation" },
+        async ({ stageResults }) => {
+            const execute = dispatchWork.get(stageResults);
+            if (!execute)
+                throw new OnboardingError(401, "onboarding_unauthorized");
+            dispatchWork.delete(stageResults);
+            await execute();
+        },
+    );
     root.requireCapability<CapabilityContracts>("system:contracts").define(
         "auth:onboarding",
         {
@@ -70,8 +94,8 @@ export async function registerAuthBootstrapHook({
         if (!lifetime.isCurrent(revision))
             throw new OnboardingError(503, "onboarding_unavailable");
     };
-    const prepare = async (action: string, operation?: string) => {
-        const envelope = Object.freeze({ action, operation });
+    const prepare = async (action: string) => {
+        const envelope = Object.freeze({ action });
         permitted.add(envelope);
         try {
             await root.flow.run("auth:prepareOnboarding", envelope);
@@ -159,6 +183,7 @@ export async function registerAuthBootstrapHook({
                 );
             const operationRevision = registration.revision;
             let active = true;
+            let stageIdentity: object | undefined;
             const assertCurrent = async () => {
                 assertLifetime(revision);
                 if (
@@ -209,19 +234,41 @@ export async function registerAuthBootstrapHook({
                     );
             };
             try {
-                await assertCurrent();
-                await prepare("dispatch", operationId);
-                await assertCurrent();
                 let result: unknown;
-                try {
-                    const { execute: executeOperation } = operation;
-                    result = await executeOperation(
-                        Object.freeze({ accountId: claims.sub, assertCurrent }),
-                        input,
-                    );
-                } catch (error) {
-                    throw publicOperationError(error) ?? error;
-                }
+                let executed = false;
+                const executeDispatch = async () => {
+                    await assertCurrent();
+                    try {
+                        const { execute } = operation;
+                        result = await execute(
+                            Object.freeze({
+                                accountId: claims.sub,
+                                assertCurrent,
+                            }),
+                            input,
+                        );
+                    } catch (error) {
+                        throw publicOperationError(error) ?? error;
+                    }
+                    executed = true;
+                };
+                await root.flow.run(
+                    "auth:dispatchOnboarding",
+                    Object.freeze({ operation: operationId }),
+                    {
+                        handlers: {
+                            // The flow owns this invocation's stage-results identity.
+                            // Extensions receive only the operation ID.
+                            authorizeOperation: async ({ stageResults }) => {
+                                await assertCurrent();
+                                stageIdentity = stageResults;
+                                dispatchWork.set(stageResults, executeDispatch);
+                            },
+                        },
+                    },
+                );
+                if (!executed)
+                    throw new OnboardingError(503, "onboarding_unavailable");
                 await assertCurrent();
                 ctx.log?.("info", "Completed onboarding operation.", {
                     component: "auth",
@@ -230,7 +277,7 @@ export async function registerAuthBootstrapHook({
                 });
                 return result;
             } catch (error) {
-                ctx.log?.("error", "Onboarding operation failed.", {
+                ctx.log?.("error", "onboarding_operation_failed", {
                     component: "auth",
                     operation: operationId,
                     errorName:
@@ -240,6 +287,7 @@ export async function registerAuthBootstrapHook({
                 throw new OnboardingError(503, "onboarding_operation_failed");
             } finally {
                 active = false;
+                if (stageIdentity) dispatchWork.delete(stageIdentity);
             }
         },
         async complete(request) {

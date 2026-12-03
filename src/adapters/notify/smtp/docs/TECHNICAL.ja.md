@@ -104,6 +104,14 @@ SMTP 接続の確立と TLS ネゴシエーションには、それぞれ 30 秒
 
 SMTPキューの項目は配信と再試行を通じて必須の件名を保持します。TLS接続オプションは直接TLSとSTARTTLSの中止シグナルを受け取ります。証明書ポリシー、タイムアウト処理、接続の後始末は変更しません。
 
+### メールアドレスと確認
+
+SMTP は `user_emails` スキーマとアドレスの照会を所有します。起動時に `notify:getPrimaryEmail`、`notify:getAccountIdByEmail`、`notify:isEmailRegistered`、`notify:hasVerifiedEmail`、`notify:upsertVerifiedPrimaryEmail`、`notify:provisionUserEmails` を ctx に登録します。アカウントのアドレスは SMTP 送信時に解決され、既存のアドレスは同じテーブルに保持されます。
+
+SMTP は `/api/v1/notify` のアドレス管理と確認、公開ページ `/verify-email`、ブラウザープロバイダー `notify:emailClient` を提供します。認証済みのステータス応答には配信の可否のみが含まれます。SMTP が未設定の場合は、保存済みのアドレスを参照できますが、メールは送信できません。
+
+Auth には `email` 検証モードと、範囲を限定した `notify:smtp:email:add` と `notify:smtp:email:verify` が登録されます。アダプターは `constructRegistrationUi` に連携を追加します。コードとリンクはアカウントとアドレスに紐付き、それぞれの有効期限を持ちます。SMTP がない場合、必須のメール確認は利用不可となり、任意のメール操作は表示されません。他の通知経路と手動招待は引き続き利用できます。
+
 ## セキュリティ
 
 SMTP の秘密情報は管理者が管理します。TLS と証明書検証で通信を保護し、確認メールには有効期間内の登録目的と検証済みの宛先を使います。

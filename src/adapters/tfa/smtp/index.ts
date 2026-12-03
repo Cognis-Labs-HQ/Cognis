@@ -5,18 +5,23 @@ import {
 } from "../../../gateways/reuse/verification-codes.js";
 
 import { requireBootstrapScope } from "@cognis/core";
+import type {
+    RegisterNotificationAction,
+    SendEmailAction,
+} from "../../../gateways/notify/contracts/action-delivery.js";
 import type { TfaAdapterBootstrapContext } from "../../../gateways/tfa/gateway.js";
 import type { TfaMethodAdapter } from "../../../gateways/tfa/gateway.js";
 
 const CODE_EXPIRY_MS = 15 * 60 * 1000;
-const MAX_CODE_GENERATION_ATTEMPTS = 10;
 
 interface SmtpTfaAdapterContext {
     canSendVerificationEmail?: () => boolean;
-    getEmailDeliveryPolicy?: () => {
-        minimumIntervalMs: number;
-        codeLength: number;
-    };
+    getEmailDeliveryPolicy?: () =>
+        | {
+              minimumIntervalMs: number;
+              codeLength: number;
+          }
+        | undefined;
     sendVerificationEmail?: (
         recipient: string,
         code: string,
@@ -91,9 +96,9 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     async bootstrap(ctx: TfaAdapterBootstrapContext): Promise<void> {
         this.context.getEmailDeliveryPolicy = () =>
-            ctx.capabilities.require<
+            ctx.capabilities.get<
                 () => { minimumIntervalMs: number; codeLength: number }
-            >("notify:emailDeliveryPolicy")();
+            >("notify:emailDeliveryPolicy")?.();
         this.active = ctx.isEnabled();
         const clearChallenges = () => {
             this.active = false;
@@ -111,15 +116,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             if (!enabled) clearChallenges();
             else this.active = true;
         });
-        const register = ctx.capabilities.get<
-            (
-                id: string,
-                action: (variables: Record<string, string>) => {
-                    subject: string;
-                    body: string;
-                },
-            ) => Promise<string>
-        >("notify:registerEmailPurpose");
+        const register = ctx.capabilities.get<RegisterNotificationAction>("notify:registerEmailPurpose");
         if (register) {
             const purpose = await register("loginCode", (variables) => ({
                 subject: "Your Cognis verification code",
@@ -130,22 +127,16 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 code: string,
                 _verifyUrl?: string,
                 _theme?: string,
-            ) =>
-                ctx.capabilities.require<
-                    (input: {
-                        purpose: string;
-                        recipientEmail: string;
-                        variables: Record<string, string>;
-                    }) => ReturnType<
-                        NonNullable<
-                            SmtpTfaAdapterContext["queueVerificationEmail"]
-                        >
-                    >
-                >("notify:sendEmail")({
+            ) => {
+                const deliver =
+                    ctx.capabilities.get<SendEmailAction>("notify:sendEmail");
+                if (!deliver) throw new Error("email_delivery_unavailable");
+                return deliver({
                     purpose,
                     recipientEmail: recipient,
                     variables: { code },
                 });
+            };
             this.context.canSendVerificationEmail = () =>
                 ctx.capabilities.get<() => boolean>(
                     "notify:emailAvailable",
@@ -155,9 +146,10 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             };
             this.context.queueVerificationEmail = send;
         }
-        this.context.getPrimaryEmail = ctx.capabilities.get<
-            (accountId: string) => Promise<string | null>
-        >("notify:getPrimaryEmail");
+        this.context.getPrimaryEmail = async (accountId) =>
+            (await ctx.capabilities.get<(id: string) => Promise<string | null>>(
+                "notify:getPrimaryEmail",
+            )?.(accountId)) ?? null;
         ctx.registerSyncTarget({ gatewayId: "notify", adapterId: "smtp" });
         const setEnabled = ctx.capabilities.get<
             (id: string, enabled: boolean) => Promise<void>
@@ -205,17 +197,10 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
 
     private issueCode(key: string): string {
         this.cleanupExpiredChallenges();
-        const existingCode = this.getLiveChallenge(key)?.code;
-        const codeLength = this.readDeliveryPolicy().codeLength;
-        let code = generateNumericVerificationCode(codeLength);
-        let generationAttempts = 1;
-        while (existingCode && code === existingCode) {
-            if (generationAttempts >= MAX_CODE_GENERATION_ATTEMPTS) {
-                throw new Error("smtp_code_generation_failed");
-            }
-            code = generateNumericVerificationCode(codeLength);
-            generationAttempts += 1;
-        }
+        const code = generateNumericVerificationCode(
+            this.readDeliveryPolicy().codeLength,
+            this.getLiveChallenge(key)?.code,
+        );
         this.challenges.set(key, {
             code,
             expiresAt: Date.now() + CODE_EXPIRY_MS,
@@ -282,7 +267,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         }
         const resendTimestamp = Date.parse(resendAvailableAt);
         if (!Number.isFinite(resendTimestamp)) {
-            log?.("warn", "Ignored invalid SMTP retry timestamp metadata.", {
+            log?.("warn", "smtp_tfa_retry_timestamp_invalid", {
                 component: "adapter-tfa-smtp",
                 operation: "parse_retry_metadata",
                 availableAt: resendAvailableAt,
@@ -439,6 +424,9 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                         email,
                         code,
                     );
+                    if (typeof queued?.notificationId !== "string" ||
+                        !queued.notificationId.trim())
+                        throw new Error("smtp_notification_id_missing");
                 } catch (error) {
                     if (this.getLiveChallenge(key)?.code === code) {
                         this.rollbackChallenge(key, previousChallenge);
@@ -467,7 +455,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     };
                 }
                 if (queued.status === "failed") {
-                    log?.("error", "Failed to queue SMTP TFA challenge code.", {
+                    log?.("error", "smtp_tfa_login_code_queue_failed", {
                         component: "adapter-tfa-smtp",
                         operation: "queue_login_code",
                         accountId: input.accountId,
@@ -526,11 +514,11 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     resendAvailableAt: new Date(now + retryMs).toISOString(),
                 };
             }
-            log?.("error", "Failed to send SMTP TFA challenge code.", {
+            this.context.log?.("error", "smtp_tfa_login_code_send_failed", {
                 component: "adapter-tfa-smtp",
-                operation: "send_login_code",
+                operation: "sendLoginCode",
                 accountId: input.accountId,
-                error: errorMessage,
+                errorName: error instanceof Error ? error.name : undefined,
             });
             return { ready: false, message: "email_delivery_unavailable" };
         }

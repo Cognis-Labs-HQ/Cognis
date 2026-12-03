@@ -1,4 +1,4 @@
-import { sourceFiles } from "../component-files.js";
+import { componentManifestFiles, sourceFiles } from "../component-files.js";
 import { readFileSync, lstatSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import structure from "./structure.json" with { type: "json" };
@@ -94,6 +94,50 @@ export function validateMarkdown(markdown, kind, language) {
     return issues;
 }
 
+export function validateDocumentationBundles(root) {
+    const coreManifest = resolve(root, "package.json");
+    const coreDirectory = resolve(root, "src/docs");
+    const manifests = componentManifestFiles(root);
+    const documentationDirectories = [
+        coreDirectory,
+        ...manifests
+            .filter((manifest) => manifest !== coreManifest)
+            .map((manifest) => resolve(dirname(manifest), "docs")),
+    ];
+    const licenseAssets = new Set(
+        languages.map((language) =>
+            resolve(root, `src/ui/public/assets/reuse/license.${language}.md`),
+        ),
+    );
+    const issues = manifests.flatMap((manifest) =>
+        validateComponent(
+            manifest,
+            manifest === coreManifest ? "src/docs" : "docs",
+        ).map((issue) => `${relative(root, manifest)}: ${issue}`),
+    );
+    for (const path of sourceFiles(resolve(root, "src"), {
+        includeSymlinks: true,
+    })) {
+        if (!/\.md$/i.test(path) || licenseAssets.has(path)) continue;
+        if (!lstatSync(path).isFile()) {
+            issues.push(
+                `Documentation must be a regular file: ${relative(root, path)}`,
+            );
+            continue;
+        }
+        if (
+            !documentationDirectories.some((directory) =>
+                path.startsWith(directory + sep),
+            )
+        ) {
+            issues.push(
+                `Place documentation in src/docs or a component manifest's docs directory: ${relative(root, path)}`,
+            );
+        }
+    }
+    return issues;
+}
+
 export function validateComponent(manifestPath, documentsDirectory = "docs") {
     const root = dirname(manifestPath);
     const core = documentsDirectory === "src/docs";
@@ -152,14 +196,9 @@ export function validateComponent(manifestPath, documentsDirectory = "docs") {
         ),
     );
     try {
-        for (const path of sourceFiles(resolve(root, documentsDirectory), {
-            excludeDirectories: [],
-        })) {
-            if (
-                /\.md$/i.test(path) &&
-                !path.includes(`${sep}changelog${sep}`) &&
-                !allowed.has(relative(resolve(root, documentsDirectory), path))
-            )
+        const directory = resolve(root, documentsDirectory);
+        for (const path of documentationFiles(directory)) {
+            if (!allowed.has(relative(directory, path)))
                 issues.push(
                     `Unregistered component document: ${relative(root, path)}`,
                 );
@@ -170,12 +209,17 @@ export function validateComponent(manifestPath, documentsDirectory = "docs") {
     return issues;
 }
 
+function documentationFiles(directory) {
+    return sourceFiles(directory, { excludeDirectories: [] }).filter(
+        (path) =>
+            /\.md$/i.test(path) &&
+            !path.startsWith(resolve(directory, "changelog") + sep),
+    );
+}
+
 export function validateCoreDocumentation(directory) {
     const issues = [];
-    const paths = sourceFiles(directory, { excludeDirectories: [] }).filter(
-        (path) =>
-            /\.md$/i.test(path) && !path.includes(`${sep}changelog${sep}`),
-    );
+    const paths = documentationFiles(directory);
     const folders = new Set(paths.map(dirname));
     const names = coreDocuments;
     const allowed = new Set(

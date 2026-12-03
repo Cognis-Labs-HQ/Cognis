@@ -18,33 +18,31 @@
 
 `POST /api/v1/registration/tokens`
 
+`POST /api/v1/registration/redeem` akzeptiert `token`, `username`, `password` sowie optional `email` und `displayName`. Eine erfolgreiche Antwort enthält `createdAccountId`, `inviterAccountId`, den Onboarding-Nachweis `verifyToken` und die Auth-Operations-IDs in `onboardingOperations`.
+
+Die öffentliche Registrierung fragt die Verfügbarkeit über `registration:public:isEnabled` ab und erstellt das Konto über `registration:public:register`. Die Ausführung prüft den Zustand von Gateway und Anbieter und meldet bei fehlender Verfügbarkeit `gateway_disabled` beziehungsweise `public_disabled`.
+
+Die Registrierung erweitert `gateAccountCreation` für die Autorisierung der Kontoerstellung und `constructRegistrationUi` für den Aufbau des Formulars. Ein Abschlussanbieter liefert einen Deskriptor mit `onboardingOperations` und exportiert `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` gibt das Ergebnis der Operation zurück. Auth stellt den Browser-Client über ctx bereit.
+
 ## Konfiguration
 
 Einladungsregeln und aktivierte Anbieter bestimmen die Erstellung von Konten und Einladungen. Token und Registrierungszustand werden über den Datenbankdienst gespeichert.
 
 ## Verhalten
 
-Die CLI-Beiträge `invite:create`, `invite:list` und `invite:state` rufen die angegebenen HTTP-Vorgänge auf. Die Einlösung prüft Token und Regeln vor der Kontoerstellung.
+Der Einladungsanbieter prüft das Token, erstellt das Konto und speichert die Einlösung. Die CLI-Befehle `invite:create`, `invite:list` und `invite:state` rufen die HTTP-Operationen des Gateways auf.
 
-Einladungen werden über POST /api/v1/registration/redeem mit einem JSON-Objekt eingelöst, das token, username, password und optional email und displayName enthält. Das Gateway reicht die vollständigen Eingaben an den Einladungsprovider weiter. Dieser ist für Token-Validierung, Kontoerstellung und Speicherung der Einlösung verantwortlich; Fehler werden an die Fehlerbehandlung der Route weitergegeben. Die öffentliche Registrierung verwendet registration:public:isEnabled für die Verfügbarkeit und registration:public:register für die Ausführung. Deaktivierte Gateways weisen die Ausführung mit gateway_disabled zurück; ein nicht verfügbarer öffentlicher Provider mit public_disabled. Die Verfügbarkeit wird bei der Ausführung geprüft. Bootstrap registriert diese Fähigkeiten und erweitert vorhandene Abläufe gateAccountCreation und constructRegistrationUi über ctx. Aufrufer nutzen diese Schnittstellen, statt konkrete Adapter zu importieren.
+### Registrierungsabschluss
 
-### Begrenzter Abschluss
+Die Registrierung prüft Deskriptoren und Abschlussfunktionen vor der Kontoerstellung. Sie hält die deklarierten Operationen fest, bevor sie Integrationen lädt. Eine fehlende erforderliche Abschlussfunktion oder ein Abschlussexport ohne Operationsdeklaration blockiert die Registrierung. Optionale Integrationen, die nur Felder bereitstellen, werden unabhängig geladen. Kann Auth die Registrierungskonfiguration nicht zusammenstellen, antwortet `GET /api/v1/auth/registration-config` mit HTTP 503 und `registration_configuration_unavailable`.
 
-verifyToken enthält ausschließlich Onboarding-Berechtigung; onboardingOperations listet registrierte IDs. Der Browser hält den Nachweis im Registrierungsablauf und widerruft ihn vor der Rückkehr zur Anmeldung. Doppelte Übermittlungen teilen den laufenden Versuch. Nach dem Verlassen eintreffende Antworten werden ohne Erweiterungen oder Navigation bereinigt. Fehlgeschlagener Widerruf wird nicht als Erfolg dargestellt. Bei erstelltem Konto und fehlgeschlagener Nachweisausstellung ermöglicht accountCreated die Wiederherstellung über die Anmeldung; Einlösung und Speicherung sind nicht atomar.
-
-Erweiterungen deklarieren onboardingOperations und implementieren completeRegistration({values, i18n, descriptor, executeOnboarding}). executeOnboarding(operation, input) liefert gelesene Ergebnisdaten und lehnt nicht deklarierte Operationen ab. Jede Operation benötigt zusätzlich einen aktuellen Serverhandler über auth:onboarding. Beliebiges authentifiziertes apiFetch wird nicht bereitgestellt. Tatsächliche Benutzerauswahl, Validierung und Versionsprüfung bleiben erforderlich; Registrierung ist keine Zustimmung.
-
-Dies ist eine inkompatible Vertragsänderung. Terms of Service 1.6.13 verwendet begrenzte Zustimmungsoperationen und constructRegistrationUi. Passende Cognis- und Modulversionen gemeinsam bereitstellen; Registrierung während gemischter Versionen gesperrt lassen. Weitere Abschlussanbieter müssen ebenfalls umgestellt werden. Es gibt keinen Rückfall auf umfassende Tokens.
-
-Die Registrierungsseite bleibt außerhalb der angemeldeten Tutorials. Einladungs- und Richtlinienführungen behalten ihre Steuerelemente und Ziele. E-Mail-Prüfung und Zustimmung erfolgen vor der Anmeldung; Registrierung beendet keine TFA-Einrichtung.
-
-Alle Operationsdeklarationen werden vor dem Import oder Aufruf einer Erweiterung kopiert und eingefroren. Ein Anbieter mit deklarierten Onboarding-Operationen muss einen aufrufbaren Abschlusshandler laden, bevor ein Konto erstellt werden darf. Feldfabriken und andere Erweiterungen können die erfassten Berechtigungen nicht erweitern.
-
-Schlägt die Zusammenstellung der Registrierungskonfiguration fehl, wird registration_configuration_unavailable statt einer leeren Integrationsliste zurückgegeben. Nicht migrierte Abschlussexporte ohne deklarierte Operationen blockieren ebenfalls die Registrierung. Optionale Erweiterungen, die nur Felder bereitstellen, werden weiterhin unabhängig geladen.
+Die Seite verarbeitet jeweils eine Übermittlung und ruft die Abschlussfunktionen in der Reihenfolge der Formularkomposition auf. Der Rückgabewert `false` bricht den Abschluss ab. Abschluss, Abbruch und Verlassen der Seite lösen den Widerruf des Nachweises aus. Eine nach dem Verlassen eintreffende Antwort wird ohne Funktionsaufrufe oder Navigation bereinigt. Schlägt die Nachweisausstellung bei bereits erstelltem Konto fehl, enthält die Fehlerantwort `data.accountCreated: true`. Kontoerstellung und Nachweisausstellung sind getrennte Vorgänge.
 
 ## Sicherheit
 
 Die Zustandsabfrage verlangt eine Anmeldung. Richtlinienverwaltung verlangt Verwaltungsrechte; Erstellen und Auflisten von Einladungen folgen der geltenden Regel. Zurückgehaltene externe Identitäten bleiben serverseitig.
+
+Der von Auth ausgestellte Nachweis berechtigt ausschließlich zu den deklarierten Onboarding-Operationen für das erstellte Konto. Eine Operation muss in der Anbieterdeklaration und in der Auth-Liste stehen und über einen aktiven, mit `auth:onboarding` registrierten Serverhandler verfügen. Der Browser hält den Nachweis innerhalb der Registrierung. Einwilligungsanbieter müssen eine ausdrückliche Entscheidung erfassen und die Dokumentversion prüfen. Die reguläre Anmeldung wendet ihre eigenen TFA-Anforderungen an.
 
 ## Referenz
 
@@ -54,5 +52,3 @@ Die Zustandsabfrage verlangt eine Anmeldung. Richtlinienverwaltung verlangt Verw
 | ----------------------------------- | -------------------- | ------------------- |
 | `/invite`                           | Einladungsanleitung  | Angemeldeter Nutzer |
 | `/administration` · `#registration` | Registrierungsregeln | Administrator       |
-
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).
