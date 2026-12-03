@@ -88,7 +88,7 @@ export async function mount(root, { signal: externalSignal } = {}) {
         } catch (error) {
             if (signal.aborted) return;
             const log = uiCtx.capabilities.get("ui:log");
-            log?.("error", "Study entry failed.", {
+            log?.("error", "study_entry_failed", {
                 component: "study",
                 operation: "enter",
                 errorName: error?.name,
