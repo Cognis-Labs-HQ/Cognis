@@ -1,3 +1,4 @@
+import type { RegisterNotificationAction } from "../../../gateways/notify/contracts/action-delivery.js";
 import {
     MIN_VERIFICATION_CODE_LENGTH,
     MAX_VERIFICATION_CODE_LENGTH,
@@ -98,7 +99,9 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             if (!enabled) clearChallenges();
             else this.active = true;
         });
-        const register = ctx.capabilities.get<RegisterNotificationAction>("notify:registerEmailPurpose");
+        const register = ctx.capabilities.get<RegisterNotificationAction>(
+            "notify:registerEmailPurpose",
+        );
         if (register) {
             const purpose = await register("loginCode", (variables) => ({
                 subject: "Your Cognis verification code",
@@ -259,7 +262,8 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                         !this.active ||
                         controller.signal.aborted ||
                         Date.now() >= expiresAt ||
-                        (delivery.receipt.status === "failed" || !delivery.receipt.notificationId?.trim())
+                        delivery.receipt.status === "failed" ||
+                        !delivery.receipt.notificationId?.trim()
                     )
                         throw new Error("email_delivery_unavailable");
                     const challenge = {
