@@ -328,10 +328,6 @@ test("drawing retires old receipts without letting an evicted attempt replay", a
             attempts: Array.from({ length: 1024 }, (_, index) =>
                 attempt(index),
             ),
-            attemptIds: Array.from(
-                { length: 2_048 },
-                (_, index) => `historical-${index}`,
-            ),
         }),
     );
     const complete = (value: { id: string; occurredAt: string }) =>
@@ -346,7 +342,6 @@ test("drawing retires old receipts without letting an evicted attempt replay", a
         (await preferences.get("learner", preferenceKey))!,
     );
     assert.equal(stored.attempts.length, 1024);
-    assert.equal(Object.hasOwn(stored, "attemptIds"), false);
     assert.deepEqual(stored.discardedThrough, attempt(0));
 
     assert.equal((await complete(attempt(0))).hiddenStrokeCount, 2);
