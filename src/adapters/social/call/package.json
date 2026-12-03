@@ -6,7 +6,7 @@
     "main": "index.ts",
     "private": true,
     "dependencies": {
-        "@cognis/adapter-social-messages": "<=2.7.62",
+        "@cognis/adapter-social-messages": "<=2.7.63",
         "@cognis/core": "<=0.6.10",
         "@cognis/gateways": "<=0.4.8"
     }
