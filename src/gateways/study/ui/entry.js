@@ -60,15 +60,11 @@ export function registerStudyEntry(ctx) {
                 } catch (error) {
                     if (!active()) return;
                     if (revision === expectedRevision) throw error;
-                    log?.(
-                        "error",
-                        "study_entry_provider_changed",
-                        {
-                            component: "study",
-                            operation: "resolveEntry",
-                            errorName: error?.name,
-                        },
-                    );
+                    log?.("error", "study_entry_provider_changed", {
+                        component: "study",
+                        operation: "resolveEntry",
+                        errorName: error?.name,
+                    });
                     continue;
                 }
                 if (!active()) return;
