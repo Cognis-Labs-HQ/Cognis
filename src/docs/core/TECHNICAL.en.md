@@ -24,6 +24,8 @@ The host supplies stores and registries. Module manifests declare stable UUIDs, 
 
 Gateway and module services load enabled contributions within owner scopes. Disposal removes owned registrations; failed bootstrap rolls them back. A flow executes its declared stages in order, collecting stage results for subsequent handlers. Module installation, enablement and removal follow the host’s module lifecycle rather than importing sibling implementations.
 
+The database gateway reconciles installed schemas with the declarations owned by each component. Request handlers, gateways, adapters, modules and browser code consume the current contract.
+
 ## Security
 
 Core lifecycle and structural contract resolution do not authorize a resource operation. The owner must validate the current account, role and resource before executing protected work. External modules receive scoped public contracts rather than unrestricted host internals.

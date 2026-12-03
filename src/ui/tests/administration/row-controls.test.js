@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { renderComponentsContent } from "../../app/administration/render-components.js";
+import { createCapabilityRegistry } from "../../reuse/capabilities.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { installI18nEnvironment } from "../../../tooling/reuse/i18n-environment.js";
 import { adapterCompositeKey } from "../../app/administration/adapter-controls.js";
@@ -168,7 +169,11 @@ test("pending power confirmation leaves disclosure available and cancellation re
             "../../app/administration/bind-module-controls.js",
             import.meta.url,
         ),
-        { "../../reuse/capabilities.js": { bindCapability: () => () => {} } },
+        {
+            "../../reuse/capabilities.js": {
+                bindCapability: createCapabilityRegistry().bind,
+            },
+        },
         { HTMLInputElement: Control },
     );
     const root = { querySelectorAll: () => [row.input] };

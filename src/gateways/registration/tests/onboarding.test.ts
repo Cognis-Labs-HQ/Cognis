@@ -11,12 +11,20 @@ import {
     createRouteContext,
 } from "./reuse/http.js";
 
-function fixture(issue?: (accountId: string) => Promise<string>) {
+function fixture(
+    issue?: (accountId: string) => Promise<string>,
+    assertValidationAvailable?: () => Promise<void>,
+) {
     const capabilities = new CapabilityStore();
+    if (assertValidationAvailable)
+        capabilities.contribute(
+            "auth:assertRegistrationValidationAvailable",
+            assertValidationAvailable,
+        );
     if (issue)
         capabilities.contribute("auth:onboarding", {
             issue,
-            listOperations: () => ["notify:email:add", "notify:email:verify"],
+            listOperations: () => ["example:add", "example:verify"],
         });
     const gateway = new CoreRegistrationGateway(createEmptyExecutor());
     gateway.isInviteEnabled = () => true;
@@ -71,8 +79,8 @@ test("invite redemption issues only the Auth-owned onboarding credential for the
     assert.deepEqual(issued, ["u_created"]);
     assert.equal(result.body.data.verifyToken, "synthetic-onboarding");
     assert.deepEqual(result.body.data.onboardingOperations, [
-        "notify:email:add",
-        "notify:email:verify",
+        "example:add",
+        "example:verify",
     ]);
     assert.equal(host.redeemed.length, 1);
 });
@@ -94,4 +102,20 @@ test("onboarding persistence failure truthfully reports the already-created invi
     assert.equal(result.body.error.code, "onboarding_unavailable");
     assert.deepEqual(result.body.data, { accountCreated: true });
     assert.equal(host.redeemed.length, 1);
+});
+
+test("invite redemption leaves the token unused if the required validation provider is absent", async () => {
+    const host = fixture(
+        async () => "synthetic-onboarding",
+        async () => {
+            throw new Error("user_validation_unavailable");
+        },
+    );
+    const result = await host.redeem();
+    assert.equal(result.status, 503);
+    assert.equal(
+        result.body.error.code,
+        "registration_configuration_unavailable",
+    );
+    assert.equal(host.redeemed.length, 0);
 });
