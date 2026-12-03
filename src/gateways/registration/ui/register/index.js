@@ -16,17 +16,13 @@ import {
     selectSupportedLanguage,
     setPreferredLanguages,
 } from "/static/reuse/i18n.js";
-import {
-    createOnboardingClient,
-    registerPublicAccount,
-} from "/static/gateways/auth/onboarding-client.js";
+import { uiCtx } from "/static/reuse/ui-ctx.js";
+import { ensureUiProvidersLoaded } from "/static/reuse/ui-provider-loader.js";
 import { redeemRegistrationInvite } from "../client.js";
 import { createRegistrationCompletion } from "./completion.js";
-import { verifyRegistrationEmail } from "./email-verification.js";
 import { loadRegistrationIntegrations } from "./integrations.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { showToast } from "/static/reuse/toast.js";
-import { openPopup } from "/static/reuse/popup.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import {
     loadAuthTypingSamples,
@@ -36,23 +32,13 @@ import {
     renderAuthBrandline,
     renderAuthLayout,
 } from "/static/reuse/auth-layout.js";
-import { formatCountdownClock } from "/static/gateways/auth/countdown.js";
 import { createFormBuilder } from "/static/reuse/form-builder.js";
-import {
-    DEFAULT_PASSWORD_POLICY,
-    normalizePasswordPolicy,
-} from "/static/gateways/auth/password-policy.js";
-import { bindConfirmPasswordRevalidation } from "/static/gateways/auth/reuse/bind-confirm-password-revalidation.js";
 import {
     bindAccountCreationAuthorization,
     readAccountCreationAuthorization,
     REGISTRATION_ERROR_CODES,
     renderAccountCreationAuthorization,
 } from "./authorization.js";
-import {
-    getPendingAccountCreation,
-    loadRegistrationConfig,
-} from "/static/gateways/auth/login-client.js";
 import { buildPasswordCriteria, resetAuthSessionForRegister } from "./form.js";
 
 const log = bindCapability("ui:log");
@@ -69,10 +55,13 @@ const REGISTER_DISPLAY_NAME_MAX_CHARACTERS = 80;
  */
 export async function mount(root, { signal } = {}) {
     const hadStoredSession = await resetAuthSessionForRegister();
-
+    const registrationClient = await ensureUiProvidersLoaded()
+        .then(() => uiCtx.capabilities.get("auth:registrationClient"))
+        .catch(() => undefined);
+    if (signal?.aborted) return;
     const i18n = await createI18n({
         componentStringBaseUrls: [
-            "/static/gateways/auth/languages",
+            ...(registrationClient ? [registrationClient.stringsBaseUrl] : []),
             "/static/gateways/registration/languages",
         ],
     });
@@ -93,7 +82,7 @@ export async function mount(root, { signal } = {}) {
     const token = String(tokenParameter ?? "").trim();
     const hasTokenParameter = tokenParameter !== null;
     const accountCreationAuthorization = readAccountCreationAuthorization(
-        await getPendingAccountCreation().catch(() => null),
+        await registrationClient?.getPendingAccountCreation().catch(() => null),
     );
     const prefilledEmail = String(params.get("email") ?? "")
         .trim()
@@ -108,7 +97,7 @@ export async function mount(root, { signal } = {}) {
     let invalidTokenToastToken = null;
     let availableLanguages = [];
     let selectedLanguage = DEFAULT_LOCALE;
-    let passwordPolicy = { ...DEFAULT_PASSWORD_POLICY };
+    const passwordPolicy = await registrationClient?.loadPasswordPolicy();
 
     if (token) {
         try {
@@ -136,7 +125,10 @@ export async function mount(root, { signal } = {}) {
     }
 
     try {
-        const registrationConfig = await loadRegistrationConfig();
+        if (!registrationClient)
+            throw new Error("registration_client_unavailable");
+        const registrationConfig =
+            await registrationClient.loadRegistrationConfig();
         if (!token && !hasTokenParameter) {
             openRegistrationsEnabled = registrationConfig.registrationsEnabled;
         }
@@ -146,19 +138,12 @@ export async function mount(root, { signal } = {}) {
             loadModule: (scriptUrl) => import(scriptUrl),
             loadI18n: (stringsBaseUrl) => extendI18n(i18n, stringsBaseUrl),
             onError: (error, descriptor) => {
-                void log(
-                    "error",
-                    JSON.stringify({
-                        level: "error",
-                        component: "register-page",
-                        operation: "load-registration-integration",
-                        integrationId: String(descriptor.id),
-                        error:
-                            error instanceof Error
-                                ? error.message
-                                : String(error),
-                    }),
-                );
+                void log("error", "registration_integration_load_failed", {
+                    component: "register-page",
+                    integrationId: String(descriptor?.id ?? ""),
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
                 showToast(i18n.t("ui.app.register.error.generic"), {
                     variant: "error",
                 });
@@ -167,32 +152,14 @@ export async function mount(root, { signal } = {}) {
         registrationIntegrations.push(...loaded.integrations);
         registrationIntegrationsReady = loaded.ready;
     } catch (error) {
-        void log(
-            "error",
-            JSON.stringify({
-                level: "error",
-                component: "register-page",
-                operation: "load-registration-configuration",
-                error: error instanceof Error ? error.message : String(error),
-            }),
-        );
+        void log("error", "registration_configuration_load_failed", {
+            component: "register-page",
+            errorName: error instanceof Error ? error.name : "UnknownError",
+        });
         showToast(i18n.t("ui.app.register.error.generic"), {
             variant: "error",
         });
         if (!token && !hasTokenParameter) openRegistrationsEnabled = false;
-    }
-
-    try {
-        const policyResponse = await fetch("/api/v1/auth/password-policy");
-        if (policyResponse.ok) {
-            const policyPayload = await policyResponse.json();
-            passwordPolicy = normalizePasswordPolicy(
-                policyPayload?.data,
-                passwordPolicy,
-            );
-        }
-    } catch {
-        // Use defaults when policy endpoint is unreachable.
     }
 
     try {
@@ -217,12 +184,11 @@ export async function mount(root, { signal } = {}) {
     })();
     const typingSamples = await loadAuthTypingSamples(i18n);
 
-    function createRegisterFormBuilder({
-        emailValue,
-        emailLocked,
-        emailRequired,
-    }) {
-        const passwordCriteria = buildPasswordCriteria(passwordPolicy);
+    function createRegisterFormBuilder({ emailValue, emailLocked }) {
+        const passwordCriteria = buildPasswordCriteria(
+            passwordPolicy,
+            registrationClient.countPatternMatches,
+        );
         const registerFormFields = [
             {
                 name: "email",
@@ -230,7 +196,6 @@ export async function mount(root, { signal } = {}) {
                 type: "email",
                 value: emailValue,
                 disabled: emailLocked,
-                required: emailRequired,
                 maxCharacters: REGISTER_EMAIL_MAX_CHARACTERS,
                 className: emailLocked ? "auth-input--locked" : "",
             },
@@ -339,21 +304,21 @@ export async function mount(root, { signal } = {}) {
                         variant: "error",
                     });
                 }
-                void log(
-                    "error",
-                    JSON.stringify({
-                        level: "error",
-                        component: "register-page",
-                        operation: "create-registration-field",
-                        integrationId: String(integration.descriptor.id),
-                        error:
-                            error instanceof Error
-                                ? error.message
-                                : String(error),
-                    }),
-                );
+                void log("error", "registration_field_creation_failed", {
+                    component: "register-page",
+                    integrationId: String(integration.descriptor.id),
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
             }
         }
+        if (
+            requiredFields.some(
+                (name) =>
+                    !registerFormFields.some((field) => field.name === name),
+            )
+        )
+            registrationIntegrationsReady = false;
         return createFormBuilder(
             { i18n, escapeHtml },
             {
@@ -361,7 +326,11 @@ export async function mount(root, { signal } = {}) {
                 submitButtonClassName:
                     "btn-confirm btn-animated auth-form-action",
                 submitLabelKey: "ui.app.register.submit",
-                fields: registerFormFields,
+                fields: registerFormFields.map((field) =>
+                    requiredFields.includes(field.name)
+                        ? { ...field, required: true }
+                        : field,
+                ),
             },
         );
     }
@@ -412,19 +381,26 @@ export async function mount(root, { signal } = {}) {
             const registerFormBuilder = createRegisterFormBuilder({
                 emailValue,
                 emailLocked,
-                emailRequired: requiredFields.includes("email"),
             });
-            const emailVerifyNoticeHtml =
-                !isInviteFlow && requiredFields.includes("email")
-                    ? renderInPageCallout({
-                          variant: "info",
-                          body: i18n.t("ui.app.register.email_verify_notice"),
-                      })
-                    : "";
+            const integrationNotices = registrationIntegrations
+                .map(({ module, descriptor, i18n: ownerI18n }) =>
+                    typeof module.createRegistrationNotice === "function"
+                        ? module.createRegistrationNotice({
+                              i18n: ownerI18n,
+                              invite: isInviteFlow,
+                              descriptor,
+                          })
+                        : null,
+                )
+                .filter((notice) => typeof notice === "string" && notice)
+                .map((notice) =>
+                    renderInPageCallout({ variant: "info", body: notice }),
+                )
+                .join("");
             formHtml = `
       ${invitedText ? `<p class="auth-intro">${escapeHtml(invitedText)}</p>` : ""}
       ${countdownHtml}
-      ${emailVerifyNoticeHtml}
+      ${integrationNotices}
       <div class="auth-form-shell">
         ${registerFormBuilder.render()}
       </div>
@@ -465,71 +441,20 @@ export async function mount(root, { signal } = {}) {
         });
     }
 
-    async function promptVerificationCodeForRegister(emailAddress) {
-        let inputElement = null;
-        const action = await openPopup({
-            signal,
-            title: i18n.t("ui.app.settings.emails_verify_title"),
-            body: () => `
-      <p>${escapeHtml(i18n.t("ui.app.register.verify_email_prompt").replace("{email}", emailAddress))}</p>
-      <label class="stack">
-        <span>${escapeHtml(i18n.t("ui.app.settings.emails_verify_submit"))}</span>
-        <input id="reg-verify-code-input" type="text" inputmode="numeric" maxlength="6" />
-      </label>
-    `,
-            actions: [
-                {
-                    id: "confirm",
-                    label: i18n.t("ui.app.settings.emails_verify_submit"),
-                    variant: "confirm",
-                },
-            ],
-            onOpen: (overlay) => {
-                inputElement = overlay.querySelector("#reg-verify-code-input");
-            },
-        });
-        if (
-            action !== "confirm" ||
-            !(inputElement instanceof HTMLInputElement)
-        ) {
-            return null;
-        }
-        return inputElement.value.trim();
-    }
-
     const completion = createRegistrationCompletion({
         createAccount: (account) =>
             token
                 ? redeemRegistrationInvite({ ...account, token })
-                : registerPublicAccount(account),
+                : registrationClient.registerPublicAccount(account),
         createClient: (credential) =>
-            createOnboardingClient(credential, { signal }),
-        verifyEmail: (executeOnboarding, email, operations) =>
-            verifyRegistrationEmail({
-                executeOnboarding,
-                email,
-                operations,
-                required: requiredFields.includes("email"),
-                prompt: promptVerificationCodeForRegister,
-                onInvalid: () =>
-                    showToast(i18n.t("ui.app.settings.emails_verify_invalid"), {
-                        variant: "error",
-                    }),
-                signal,
-            }),
+            registrationClient.createOnboardingClient(credential, { signal }),
         integrations: registrationIntegrations,
         signal,
         reportCleanupError: (error) =>
-            void log(
-                "error",
-                JSON.stringify({
-                    level: "error",
-                    component: "register-page",
-                    operation: "revoke-onboarding",
-                    error:
-                        error instanceof Error ? error.message : String(error),
-                }),
-            ),
+            void log("error", "registration_onboarding_revoke_failed", {
+                component: "register-page",
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            }),
     });
     window.addEventListener("pagehide", completion.dispose, {
         once: true,
@@ -602,7 +527,9 @@ export async function mount(root, { signal } = {}) {
                                 .t("ui.app.register.token_expires_in")
                                 .replace(
                                     "{countdown}",
-                                    formatCountdownClock(remaining),
+                                    registrationClient.formatCountdownClock(
+                                        remaining,
+                                    ),
                                 );
                         }
                         updateCountdown();
@@ -616,7 +543,8 @@ export async function mount(root, { signal } = {}) {
                             root,
                             showToast,
                             signal,
-                            formatCountdownClock,
+                            formatCountdownClock:
+                                registrationClient?.formatCountdownClock,
                         })
                     ) {
                         return;
@@ -630,12 +558,11 @@ export async function mount(root, { signal } = {}) {
                     const registerFormBuilder = createRegisterFormBuilder({
                         emailValue: lockedEmail || "",
                         emailLocked: Boolean(lockedEmail),
-                        emailRequired: requiredFields.includes("email"),
                     });
                     const formController = registerFormBuilder.attach(form, {
                         signal: signal ?? undefined,
                     });
-                    bindConfirmPasswordRevalidation({
+                    registrationClient.bindConfirmPasswordRevalidation({
                         form,
                         formController,
                         passwordFieldName: "password",
@@ -708,17 +635,17 @@ export async function mount(root, { signal } = {}) {
                                     );
                                     void log(
                                         "error",
-                                        JSON.stringify({
-                                            level: "error",
-                                            component: "auth",
-                                            operation:
-                                                "validateRegistrationIntegration",
-                                            integrationId: integration.id,
-                                            error:
+                                        "registration_integration_validation_failed",
+                                        {
+                                            component: "register-page",
+                                            integrationId: String(
+                                                integration.descriptor.id,
+                                            ),
+                                            errorName:
                                                 error instanceof Error
-                                                    ? error.message
-                                                    : String(error),
-                                        }),
+                                                    ? error.name
+                                                    : "UnknownError",
+                                        },
                                     );
                                     return;
                                 }
@@ -738,6 +665,7 @@ export async function mount(root, { signal } = {}) {
                                 );
                                 return;
                             }
+                            registrationValues.email = email;
                             try {
                                 const result = await completion.run({
                                     account: {
@@ -774,15 +702,14 @@ export async function mount(root, { signal } = {}) {
                                 if (!completion.isCurrent()) return;
                                 void log(
                                     "error",
-                                    JSON.stringify({
-                                        level: "error",
+                                    "registration_completion_failed",
+                                    {
                                         component: "register-page",
-                                        operation: "complete-registration",
-                                        error:
+                                        errorName:
                                             error instanceof Error
-                                                ? error.message
-                                                : String(error),
-                                    }),
+                                                ? error.name
+                                                : "UnknownError",
+                                    },
                                 );
                                 showToast(
                                     error.code === "registrations_disabled"

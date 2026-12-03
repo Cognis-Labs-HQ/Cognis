@@ -407,3 +407,37 @@ test("rate-limited resend keeps the pending code input length after a policy cha
         true,
     );
 });
+
+test("smtp adapter rejects a missing queue identifier and keeps the prior login code", async () => {
+    const sentCodes: string[] = [];
+    const adapter = createAdapter({
+        canSendVerificationEmail: () => true,
+        getEmailDeliveryPolicy: () => ({ minimumIntervalMs: 0, codeLength: 4 }),
+        queueVerificationEmail: async (_recipient, code) => {
+            sentCodes.push(code);
+            return {
+                notificationId: sentCodes.length === 1 ? "first-send" : " ",
+                status: "queued",
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+            };
+        },
+    });
+    const login = { accountId: "alice", state: { email: "alice@example.com" } };
+    assert.equal((await adapter.beginLoginChallenge?.(login))?.ready, true);
+    assert.deepEqual(await adapter.beginLoginChallenge?.(login), {
+        ready: false,
+        message: "email_delivery_unavailable",
+    });
+    assert.match(sentCodes[0], /^\d{4}$/);
+    assert.notEqual(sentCodes[0], sentCodes[1]);
+    assert.equal(
+        (
+            await adapter.verifyLogin({
+                ...login,
+                payload: { code: sentCodes[0] },
+            })
+        ).verified,
+        true,
+    );
+});
