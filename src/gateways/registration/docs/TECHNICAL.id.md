@@ -32,6 +32,8 @@ Kebijakan undangan dan penyedia aktif menentukan siapa yang boleh membuat akun s
 
 Penyedia undangan memvalidasi token, membuat akun, dan mencatat penukaran. Perintah CLI `invite:create`, `invite:list`, dan `invite:state` memanggil operasi HTTP gateway.
 
+Panduan opsi undangan menjelaskan cara memperbaiki penerima. Kirim Email Undangan menggunakan kolom email wajib dengan umpan balik terjemahan dan mengembalikan fokus ke kolom yang perlu diperbaiki. Buat undangan dan Enter memakai validasi yang sama. Menutup dialog membuang alamat yang belum selesai; membuka kembali menampilkan kolom kosong. Token pendaftaran dan riwayat undangan tetap memiliki kontrol yang sama.
+
 ### Penyelesaian pendaftaran
 
 Pendaftaran memvalidasi deskriptor dan penangan penyelesaian sebelum pembuatan akun. Deklarasi operasi disalin sebelum integrasi dimuat. Penangan wajib yang tidak tersedia atau ekspor penyelesaian tanpa deklarasi operasi memblokir pendaftaran. Integrasi opsional yang hanya menyediakan bidang dimuat secara independen. Jika Auth gagal menyusun konfigurasi, `GET /api/v1/auth/registration-config` mengembalikan HTTP 503 dengan `registration_configuration_unavailable`.
@@ -40,7 +42,13 @@ Halaman memproses satu pengiriman pada satu waktu dan menjalankan callback sesua
 
 ### Label Formulir Kata Sandi
 
-Registration 1.2.9 memakai kunci milik host `ui.reuse.password_requirements` dan `ui.reuse.passwords_match` bersama Keamanan. Terapkan katalog UI host yang sesuai dan perbarui integrasi yang memakai label ini ke kunci bersama. Nilai bahasa pilihan yang tidak tersedia memakai kunci XML bahasa Inggris yang sama; nilai Inggris yang hilang atau kosong menghasilkan kegagalan eksplisit. Halaman pendaftaran publik tetap berada di luar tutorial pengguna masuk; kontrol panduan undangan dan kebijakan tidak berubah.
+Registration 1.2.10 memakai kunci milik host `ui.reuse.password_requirements` dan `ui.reuse.passwords_match` bersama Keamanan. Terapkan katalog UI host yang sesuai dan perbarui integrasi yang memakai label ini ke kunci bersama. Nilai bahasa pilihan yang tidak tersedia memakai kunci XML bahasa Inggris yang sama; nilai Inggris yang hilang atau kosong menghasilkan kegagalan eksplisit. Halaman pendaftaran publik tetap berada di luar tutorial pengguna masuk; kontrol panduan undangan dan kebijakan tidak berubah.
+
+### Validasi Email Undangan
+
+Kirim Email Undangan mengumpulkan penerima melalui pembuat formulir bersama dan validitas email bawaan. Input kosong atau salah tetap berada dalam dialog, memperoleh toast terjemahan dan kesalahan yang dikaitkan dengan kolom, serta tidak dapat memanggil pembuatan undangan. Memperbaiki input menghapus kaitan kesalahannya. Spasi di awal dan akhir alamat yang valid dihapus sebelum permintaan klien yang ada; validasi server, domain yang diizinkan, respons undangan duplikat, dan otorisasi tetap menjadi penentu. Tindakan berulang berbagi satu percobaan yang sedang berjalan. Meninggalkan halaman menutup formulir email dan mencegah pemanggilan pembuatan, umpan balik, serta pembaruan riwayat yang terlambat; permintaan yang sudah dikirim tidak dibatalkan.
+
+Teks validasi yang tidak tersedia dalam bahasa pilihan menggunakan nilai bahasa Inggris untuk kunci yang sama. Jika nilai itu juga tidak tersedia, halaman meneruskan kesalahan terjemahan yang eksplisit, bukan melaporkan kegagalan pengiriman undangan. Setiap pembukaan memiliki identitas formulir dan kolom yang unik agar label dan deskripsi kesalahan tetap terkait dengan formulir aktif saat dialog sebelumnya sedang ditutup.
 
 ## Keamanan
 
