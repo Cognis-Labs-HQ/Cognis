@@ -11,7 +11,7 @@ async function loadClockDashboard(options = {}) {
     }
     const page = await loadDashboard({
         clockModule: runtime,
-        initializeComposer: (composer) => {
+        onComposerInitialized: (composer) => {
             for (const element of composer.options.elements)
                 element.onRender?.();
         },
@@ -64,7 +64,7 @@ test("navigation during composer initialization releases clocks and ignores late
     const fixture = await loadClockDashboard({
         events: events.promise,
         extensions: extensions.promise,
-        initializeComposer: async (composer) => {
+        onComposerInitialized: async (composer) => {
             for (const element of composer.options.elements)
                 element.onRender?.();
             await ready.promise;

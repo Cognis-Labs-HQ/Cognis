@@ -8,7 +8,7 @@ export async function loadDashboard({
     extensions = [],
     clockModule,
     i18nReady,
-    initializeComposer,
+    onComposerInitialized,
 } = {}) {
     const composers = [];
     const clocks = [];
@@ -48,7 +48,7 @@ export async function loadDashboard({
                     return {
                         init: async () => {
                             record.initialized = true;
-                            await initializeComposer?.(record);
+                            await onComposerInitialized?.(record);
                         },
                         refresh: (elements) => {
                             record.options.elements = elements;

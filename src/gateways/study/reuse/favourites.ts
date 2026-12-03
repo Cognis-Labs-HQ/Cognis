@@ -1,5 +1,5 @@
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
-import { SerialOperations } from "./serial-operations.js";
+import { SerialOperations } from "../../../api/reuse/serial-operations.js";
 
 export type StudyFavouriteKind = "library" | "deck" | "flashcard";
 
