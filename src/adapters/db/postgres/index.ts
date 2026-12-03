@@ -1,3 +1,4 @@
+import { getBoundedTextType } from "../../../gateways/db/reuse/db-table.js";
 import { createHash } from "node:crypto";
 import type { DatabaseGateway, QueryResult } from "@cognis/core";
 import type { BootstrapLog } from "@cognis/core";
@@ -303,7 +304,7 @@ class PostgresExecutor implements RawDatabaseExecutor {
         ): string => {
             switch (column.type) {
                 case "text":
-                    return "TEXT";
+                    return getBoundedTextType(column.textLength) ?? "TEXT";
                 case "integer":
                     return "INTEGER";
                 case "bigint":

@@ -663,11 +663,9 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         stageCtx.data.shareAbortController = abortController;
     }
 
-    if (typeof window !== "undefined") {
-        window.addEventListener("beforeunload", restoreGuestToken, {
-            signal: abortController?.signal,
-        });
-    }
+    window.addEventListener("beforeunload", restoreGuestToken, {
+        signal: abortController?.signal,
+    });
 
     const guestSession = {
         authenticated: true,

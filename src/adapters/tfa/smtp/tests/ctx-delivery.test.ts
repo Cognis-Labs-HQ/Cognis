@@ -1,10 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CapabilityStore, createCtx, runBootstrapScope } from "@cognis/core";
-type NotificationAction = (variables: Record<string, string>) => {
-    subject: string;
-    body: string;
-};
+import type { NotificationAction } from "../../../../gateways/notify/contracts/action-delivery.js";
 import { createAdapter } from "../index.js";
 
 for (const enabled of [false, true])
