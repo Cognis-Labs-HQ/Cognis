@@ -25,3 +25,4 @@
 ## コミット
 
 - [d317c4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/d317c4c675eb9e021a0cbf235052985a56b45eee)
+- [fba120a](https://github.com/Cognis-Labs-HQ/Cognis/commit/fba120a0dfe29a191b9838922d241e9a54180cc2)
