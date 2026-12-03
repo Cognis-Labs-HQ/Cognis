@@ -146,7 +146,7 @@ Desktop-Werkzeugleisten verwenden eine begrenzte gemeinsame Spalte, damit für I
 
 Die gemeinsamen `layout`-Werte sind `compact` (bis 640px), `medium` (bis 900px) und `regular`, gemessen innerhalb der Karte. Dichte Flächen wie der Kalender nutzen in beiden eingeschränkten Darstellungen die Terminliste.
 
-Die vom Composer verwalteten Attribute `data-composer-layout`, `data-composer-drawer` und `data-composer-touch` steuern Layout und Eingabe. Normale und verschachtelte Komposition erhalten denselben Kontext. Der Composer überwacht Inhalt und Karten, stellt Formularwerte wieder her und entfernt Beobachter und Ereignisbehandlung beim Verlassen der Seite.
+Die vom Composer verwalteten Attribute `data-composer-layout`, `data-composer-drawer` und `data-composer-touch` steuern Layout und Eingabe. Normale und verschachtelte Komposition erhalten denselben Kontext. Der Composer überwacht Inhalt und Karten, stellt Formularwerte wieder her und entfernt Beobachter und Ereignisbehandlung beim Verlassen der Seite. Der Seitenhost bricht die aktive Einbindung bei `pagehide` ab. Bei einem aus dem Cache wiederhergestellten `pageshow` bindet er den direkten Seiteneinstieg oder die aktuelle SPA-Route mit einem neuen Signal ein. Seitengebundene Anbieter werden mit der alten Seite freigegeben und von der wiederhergestellten Seite neu gebunden.
 
 Layoutänderungen melden sich über `onResize`; `onRender` bindet das Verhalten gerenderter Inhalte. Reine Layoutänderungen behalten die Ereignisbindung unveränderter Bedienelemente. Eine ausdrückliche Inhaltsaktualisierung initialisiert die gewählten Elemente einmal.
 
@@ -160,7 +160,7 @@ Für Bildschirmtests mit einer isolierten laufenden Instanz setzt du `COGNIS_BRO
 
 Feste Seiten mit einem Element verwenden `fillViewport: true`. Ihr primärer Lesebereich erhält `data-composer-viewport-body`; Composer reserviert dafür 20rem und misst umliegende Abstände und Bedienelemente gesondert. Wenn möglich passt die Seite in den verbleibenden Bildschirm, andernfalls scrollt das Dokument bei erhaltener Mindesthöhe. Größenänderungen der Bedienelemente, ausgetauschte Inhalte und größere Schrift berechnen das Minimum neu. Dokumentbildlauf vergrößert die angepasste Höhe nicht. Composer stellt die Seitenleistenschaltfläche bereit; `openToolbar(trigger)` und `closeToolbar()` bleiben für gezielte Aktionen verfügbar.
 
-Gewöhnliche Dokumente, die mit ihrem Inhalt wachsen, verwenden `contentScrolling: false`. Kalender und Nachrichten passen sich dem Bildschirm an und scrollen ihren Lesebereich intern.
+Gewöhnliche Dokumente, die mit ihrem Inhalt wachsen, verwenden `contentScrolling: false`. Eine feste Oberfläche mit eigenem Bildlauf verwendet `fillViewport: "pane"`. Der Arbeitsbereich passt zwischen Kopf- und Fußzeile, und das Element stellt den scrollbaren Bereich bereit. Im Kalender umfasst er die Bedienelemente und Termine.
 
 Gemeinsame Dialoge akzeptieren `surface: "reader"` für Leseinhalte. Die Fläche nutzt Composer-Darstellungshaken, hält Kopf- und Fußzeile außerhalb des scrollbaren Inhalts und beendet ihre Größenbeobachtung beim Schließen.
 

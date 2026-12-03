@@ -17,6 +17,10 @@ test("notification UI resources resolve through the adapter's registered public 
     );
     await bootstrapNotifyAdapter({
         capabilities,
+        isGatewayActive: () => true,
+        registerAdapterStaticDirectory() {},
+        registerCapabilityProvider() {},
+        resolveAssetUrl: (url) => url,
         registerStaticDirectory(prefix, directory) {
             directories.set(`/static/gateways/${prefix}/`, directory);
         },

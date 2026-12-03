@@ -19,6 +19,7 @@
  *   await mountWhenDirect(mount);
  */
 
+import { documentPageLifecycle } from "./document-page-lifecycle.js";
 import { bindCapability } from "./capabilities.js";
 import loadingFallback from "../languages/en/loading.json" with { type: "json" };
 import { createI18n, readPreferredLanguages } from "./i18n.js";
@@ -336,23 +337,31 @@ export async function mountWhenDirect(
     { rootSelector = "#app", public: publicPage = false } = {},
 ) {
     if (globalThis.__spaRouter) return;
+    await mountDirectPage(mount, { rootSelector, publicPage });
+}
+
+async function mountDirectPage(mount, { rootSelector, publicPage }) {
     if (publicPage) globalThis.__cognisPublicSpaRoute = true;
     registerPageUnloadListeners();
     if (typeof window !== "undefined") {
         installRuntimeErrorHandlers();
     }
+    const host = globalThis.window;
+    const controller = host
+        ? documentPageLifecycle(host).begin(() =>
+              mountDirectPage(mount, { rootSelector, publicPage }),
+          )
+        : new AbortController();
+    if (!controller || controller.signal.aborted) return;
     const finishPageLoading = beginPageLoading();
-    const controller = new AbortController();
     controller.signal.addEventListener("abort", finishPageLoading, {
         once: true,
     });
-    if (typeof window !== "undefined") {
-        for (const event of ["cognis:route-will-change", "pagehide"]) {
-            window.addEventListener(event, () => controller.abort(), {
-                signal: controller.signal,
-            });
-        }
-    }
+    host?.addEventListener(
+        "cognis:route-will-change",
+        () => controller.abort(),
+        { signal: controller.signal },
+    );
     let mountError = null;
     try {
         const root = document.querySelector(rootSelector);

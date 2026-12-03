@@ -6,9 +6,18 @@ Host browser memiliki perutean, tampilan bersama, pelokalan, dan pemulihan aset 
 
 `uiCtx.capabilities` meresolusikan penyedia browser aktif; `bindCapability(id)` menunda panggilan awal secara terbatas hingga registrasi tersedia. `ui:log` mengirim diagnostik ke [Logging](/docs/gateways/logging/technical). Halaman menerima AbortSignal dan melepaskan registrasinya saat selesai. [Page Composer](/docs/page-composer/technical), [Tutorial](/docs/tutorials/technical), dan [jendela komponen](/docs/focus-control/technical) mendefinisikan kontrak UI publiknya.
 
+### Judul Formulir Bersama
+
+Pembuat formulir bersama mengelompokkan setiap judul kolom dan penanda wajibnya dalam satu wadah teks. Label dapat membungkus pada formulir sempit; penanda menggunakan spasi tanpa pemisah baris dan tetap sejajar, bukan menjadi bagian kisi tersendiri. Label kontrol asli, atribut wajib, tautan pada label, dan tombol keterangan tetap berfungsi. `setFieldRequired` memperbarui judul yang sama untuk kolom teks, pilihan, area teks, kotak centang, dan tombol radio.
+Judul mencegah pemisahan antara isi dan penandanya, sementara teks label di dalamnya tetap dapat membungkus, termasuk kata panjang tanpa spasi.
+
 ## Konfigurasi
 
 Bahasa, tema, dan fon berasal dari Pengaturan akun. Label bersama memakai kunci datar `ui.reuse.*`; katalog komponen memakai namespace pemilik. Resolusi mencoba bahasa terpilih lalu Inggris; kunci Inggris yang hilang merupakan galat. Permukaan memakai token tema. [Profile](/docs/adapters/social/profile/technical) memiliki penyimpanan preferensi akun.
+
+### Label Formulir Kata Sandi
+
+Formulir kata sandi lintas komponen memakai `ui.reuse.password_requirements` dan `ui.reuse.passwords_match` dari katalog XML host. Auth dan Registration menggunakan kunci yang sama dalam bahasa Inggris, Jerman, Indonesia, dan Jepang.
 
 ## Perilaku
 
@@ -19,6 +28,12 @@ Service worker menyimpan aset publik, bukan respons API pribadi atau dokumen ter
 Salinan offline pribadi dan antrean perubahan terikat pada akun/sesi serta pemiliknya. Kode publik dalam cache tidak memberikan akses data. Banner, indikator pemuatan, dan popup mengikuti siklus hidup host; kegagalan penyedia dicatat melalui gateway.
 
 Toast memuat lembar gaya bersama tanpa menunda pembuatan atau penutupan pemberitahuan. Pemberitahuan serentak berbagi siklus dengan maksimal dua percobaan selama lima detik masing-masing. Setelah siklus gagal, pemberitahuan berikutnya dapat mencoba lagi. Tautan eksternal tetap dipertahankan; hanya tautan gagal yang dibuat pemuat toast yang dihapus. Penutupan saat pemuatan tetap berlaku. Target dan alur tutorial halaman tidak berubah.
+
+Pengiriman implisit formulir yang terikat ditangani di tempat tanpa meminta dokumen browser. Penangan pengiriman komponen tetap menerima kejadian tersebut. Pengalihan internal menggunakan router SPA; tujuan yang dirender server tetap menghormati keputusan perubahan belum tersimpan dan memeriksa kembali ketersediaan offline saat dilanjutkan.
+
+`openPopup({ signal })` mengikat popup pada pemiliknya. Pembatalan sinyal menutup popup beserta konfirmasi pembuangan dan membersihkan pendengar, pewaktu, pelacakan formulir serta kunci gulir. Pembuangan pemilik tidak meminta untuk mempertahankan isi dari halaman atau identitas yang sudah tidak berlaku. Upaya pembatalan bersamaan berbagi satu keputusan.
+
+Overlay halaman dipasang pada badan dokumen agar posisi viewport tidak dipengaruhi filter latar dan blok pembatas ruang kerja. Papan gambar tetap dibatasi area halaman yang terlihat dan mempertahankan posisi hasil seretan saat menggulir.
 
 ### Masa Aktif dan Tombol Menu
 
@@ -106,6 +121,15 @@ Pemilihan pada bilah navigasi meneruskan hasil `false` dari `navigateTo` sebelum
 
 Tutorial ruang kerja menjelaskan pemilihan, penantian, dan percobaan ulang yang aman, dengan tetap mempertahankan target, ID penyelesaian, Berikutnya, Kembali, dan pemutaran ulang. Pencarian merupakan UI bersama tanpa paket atau manifes berversi tersendiri.
 
+### Bantuan Kontekstual
+
+Gunakan `renderInfoTooltip(localizedText, localizedLabel, optionalId)` di samping label atau judul yang ada. Ambil teks bantuan dan label tombol dari katalog XML pemiliknya; gunakan teks biasa untuk deskripsi. Komponen bantuan bersama ini tidak memiliki versi komponen tersendiri.
+
+Arahkan penunjuk ke tombol informasi atau fokuskan tombol untuk membaca bantuan. Bantuan tetap terbuka selama tombol memiliki fokus atau penunjuk berada di tombol maupun panel. Memasuki tombol bantuan lain memilih penjelasan tersebut; saat meninggalkannya, penjelasan lain yang masih difokuskan atau ditunjuk akan muncul kembali. Escape menutup bantuan tanpa memindahkan fokus atau menghentikan penangan Escape lainnya. Interaksi yang ditutup harus berakhir sebelum tombol tersebut dapat membuka bantuan lagi. Menggulir dan mengubah ukuran tetap menutup panel.
+Saat fokus papan ketik mengganti penjelasan sementara penunjuk tetap di panel bersama, interaksi penunjuk tersebut menjadi milik penjelasan yang baru ditampilkan sampai penunjuk meninggalkan panel atau bantuan ditutup.
+
+Panel yang tidak dapat menerima fokus menggunakan `role="tooltip"`; tombol aktif menambahkan ID panel ke `aria-describedby` tanpa mengganti deskripsi lain. Menghapus tombol menutup bantuannya. Penggantian dokumen melepaskan pendengar dan pengamat lama, dan meninggalkan halaman membersihkan bantuan aktif. Panel tetap bertema mempertahankan aturan penempatannya serta menjembatani celah dengan area penunjuk transparan, tanpa pemanggilan balik tertunda.
+
 ### Validasi Formulir
 
 Kolom yang telah diperiksa dan dinyatakan tidak valid memiliki `aria-invalid="true"`. Atribut `aria-describedby` menghubungkan kriteria terjemahan yang belum terpenuhi, bersama deskripsi yang diberikan pemanggil. Setelah kolom diperbaiki, pembuat formulir hanya menghapus status tidak valid dan rujukan deskripsinya sendiri. Kontrol yang belum disentuh dan kriteria yang belum dapat ditentukan (`null`) tidak mendapat status ARIA tidak valid sebelum diperiksa. Aturan kolom wajib, opsional, dan nilai hasil validasi tetap berlaku; validitas bawaan peramban dan pemilihan tab tetap terpisah dari kriteria khusus.
@@ -125,6 +149,12 @@ Jadikan utama memakai gaya tindakan konstruktif dan Hapus memakai gaya destrukti
 Segarkan memeriksa daftar tanpa mengulangi perubahan. Hasil yang diakui atau belum diketahui memakai pembacaan khusus daring tanpa penyanggaan melalui klien publik Notify dengan `cache: "no-store"`. Pembacaan ini tidak memakai respons tersimpan, pembacaan tertunda bersama, atau proyeksi antrean keluar. Daftar yang valid harus menunjukkan penghapusan atau pilihan utama yang diminta sebelum penguncian dilepas. Hasil dalam antrean tetap memakai daftar proyeksi biasa Notify dan tidak dinyatakan sudah dikonfirmasi server. Pembacaan pemulihan yang gagal, tidak valid, luring, atau belum berubah mempertahankan penguncian dan petunjuk. Jika hasil belum dapat dipastikan, buka kembali Pengaturan dan periksa daftar sebelum memulai perubahan baru. Penguncian ini hanya berlaku pada halaman saat ini; membuka ulang tidak membuktikan hasil sebelumnya, dan tidak ada bukti perubahan permanen yang ditambahkan.
 
 Tutorial Umum mempertahankan target daftar email, pemilik, dan ID penyelesaiannya untuk daftar berisi maupun kosong. Petunjuk tindakan tertunda, antrean, dan Segarkan diperbarui dalam keempat bahasa. Penanganan verifikasi, pengiriman ulang, Tambah, kata sandi, dan tindakan siklus akun tetap sama. Aset UI bersama tidak memiliki versi paket terpisah.
+
+### Label Kontrol Administrasi
+
+Bagian Keamanan menghubungkan batas waktu sesi, mode validasi, dan sakelar persetujuan dengan judul terjemahan yang terlihat. Nilai angka tetap memakai nama batas waktu sesi masuk bawaan; pemilih Satuan menyertakan konteks tersebut beserta labelnya sendiri. Tombol informasi berada di luar label kontrol. Nilai keamanan tetap mengikuti alur Simpan dan Buang yang sudah ada.
+
+Gaya sakelar bersama tetap mengekspos kotak centang asli alih-alih memakai `display: none`, dengan garis fokus pada penggeser yang terlihat. Ini juga berlaku untuk Siaran, yang label dan draf dalam memorinya tidak berubah. Status tercentang dan nonaktif asli tetap menjadi acuan; ukuran baris komponen dan aturan perlindungan sakelar tetap dipertahankan.
 
 ### Masa Aktif Pilihan Karusel
 
@@ -162,3 +192,6 @@ Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hany
 - [src/ui/reuse/app-router.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/app-router.js)
 - [src/ui/reuse/i18n.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/i18n.js)
 - [src/ui/public/sw.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/public/sw.js)
+- [src/ui/reuse/form-builder.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/form-builder.js)
+- [src/ui/reuse/popup.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/popup.js)
+- [src/ui/reuse/page-overlay.js](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-overlay.js)

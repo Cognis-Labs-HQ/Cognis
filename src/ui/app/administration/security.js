@@ -94,23 +94,11 @@ export function initializeSecuritySection(
         return payload.data;
     }
 
-    async function persistSettings(
-        trustedDomains,
-        userValidationMode,
-        requireTeacherManualApproval,
-        enforceTfaForAllUsers,
-        loginSessionTimeoutMinutes,
-    ) {
+    async function persistSettings(payload) {
         const response = await apiFetch("/api/v1/system/security", {
             method: "PUT",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-                trustedDomains,
-                userValidationMode,
-                requireTeacherManualApproval,
-                enforceTfaForAllUsers,
-                loginSessionTimeoutMinutes,
-            }),
+            body: JSON.stringify(payload),
         });
         if (!response.ok) throw new Error("save_failed");
     }
@@ -401,13 +389,15 @@ export function initializeSecuritySection(
             const passwordPolicy = { ...draftPasswordPolicy };
             try {
                 if (changed(settings, originalSettings)) {
-                    await persistSettings(
-                        settings.trustedDomains,
-                        settings.userValidationMode,
-                        settings.requireTeacherManualApproval,
-                        settings.enforceTfaForAllUsers,
-                        settings.loginSessionTimeoutMinutes,
-                    );
+                    const { enforceTfaForAllUsers, ...generalSettings } =
+                        settings;
+                    await persistSettings({
+                        ...generalSettings,
+                        ...(enforceTfaForAllUsers !==
+                        originalSettings.enforceTfaForAllUsers
+                            ? { enforceTfaForAllUsers }
+                            : {}),
+                    });
                     originalSettings = settings;
                     clearTrustedDomainsCache();
                     log("info", "security_settings_saved", {
