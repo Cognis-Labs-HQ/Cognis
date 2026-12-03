@@ -24,6 +24,9 @@ function clientFixture({
         setAttribute(name, value) {
             this.attributes.set(name, value);
         }
+        removeAttribute(name) {
+            this.attributes.delete(name);
+        }
         focus() {}
         replaceChildren() {
             this.children = [];

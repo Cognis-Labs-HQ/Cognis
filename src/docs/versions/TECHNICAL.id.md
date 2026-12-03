@@ -6,8 +6,8 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 ### Kontrak inti
 
-| Komponen     | Jalur       | Versi   |
-| ------------ | ----------- | ------- |
+| Komponen     | Jalur       | Versi    |
+| ------------ | ----------- | -------- |
 | Core Package | `src/core/` | `0.6.11` |
 
 ### API
@@ -61,7 +61,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
-| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.11`  |
+| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.11` |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.32` |
 | PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.32` |
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
