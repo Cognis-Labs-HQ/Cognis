@@ -1,13 +1,13 @@
 {
     "name": "@cognis/adapter-social-messages",
-    "version": "2.7.63",
+    "version": "2.7.64",
     "description": "Private messaging and chatrooms.",
     "type": "module",
     "main": "index.ts",
     "private": true,
     "dependencies": {
-        "@cognis/adapter-social-profile": "<=3.0.27",
+        "@cognis/adapter-social-profile": "<=3.0.28",
         "@cognis/gateways": "<=0.4.8",
-        "@cognis/adapter-auth-keyring": "<=2.1.10"
+        "@cognis/adapter-auth-keyring": "<=2.1.11"
     }
 }
