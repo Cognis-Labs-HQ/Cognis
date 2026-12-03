@@ -595,7 +595,10 @@ export async function openPopup({
                 fitPopupTitleRow();
             }
             if (bodyElement) {
-                bodyElement.innerHTML = resolvePageValue(currentPage.body, body);
+                bodyElement.innerHTML = resolvePageValue(
+                    currentPage.body,
+                    body,
+                );
                 bindActionButtons(bodyElement);
             }
             if (closeProtection) {
@@ -609,7 +612,9 @@ export async function openPopup({
                 if (!footerElement) {
                     footerElement = document.createElement("div");
                     footerElement.className = "popup-footer";
-                    overlay.querySelector(".popup-dialog").append(footerElement);
+                    overlay
+                        .querySelector(".popup-dialog")
+                        .append(footerElement);
                 }
                 footerElement.innerHTML = renderPopupActions(pageActions);
                 bindActionButtons(footerElement);
@@ -818,12 +823,17 @@ export async function openPopup({
             }
             if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
                 timeoutHandle = setTimeout(() => {
-                    dismiss(timeoutActionId).catch((error) =>
-                        void log("error", "[popup] timeout dismiss failed", {
-                            component: "ui.popup",
-                            operation: "timeoutDismiss",
-                            errorName: error?.name,
-                        }),
+                    dismiss(timeoutActionId).catch(
+                        (error) =>
+                            void log(
+                                "error",
+                                "[popup] timeout dismiss failed",
+                                {
+                                    component: "ui.popup",
+                                    operation: "timeoutDismiss",
+                                    errorName: error?.name,
+                                },
+                            ),
                     );
                 }, timeoutMs);
 

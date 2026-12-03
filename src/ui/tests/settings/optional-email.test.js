@@ -47,7 +47,10 @@ for (const notifyState of ["absent", "failed", "available"]) {
                       },
                   };
         const { initializeGeneralPreferences } = loadTestModule(
-            new URL("../../app/settings/general-preferences.js", import.meta.url),
+            new URL(
+                "../../app/settings/general-preferences.js",
+                import.meta.url,
+            ),
             {
                 "../../reuse/capabilities.js": createDiagnosticFixture(),
                 "../../reuse/escape-html.js": { escapeHtml },
@@ -88,7 +91,10 @@ for (const notifyState of ["absent", "failed", "available"]) {
             username: "learner",
         });
         if (notifyState === "failed")
-            await assert.rejects(preferences.init(), /email_transport_unavailable/);
+            await assert.rejects(
+                preferences.init(),
+                /email_transport_unavailable/,
+            );
         else await preferences.init();
         assert.equal(section.hidden, notifyState === "absent");
         for (const action of ["archive", "deactivate", "delete"]) {
