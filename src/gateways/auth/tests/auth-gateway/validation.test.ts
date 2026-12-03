@@ -34,7 +34,7 @@ async function bootstrapAuthGateway(input: {
     });
 }
 
-test("login refuses a configured validation policy without its provider", async () => {
+test("public registration and login refuse a configured validation policy without its provider", async () => {
     const gatewayRegistry = new GatewayRegistry();
     const routeRegistry = new RouteRegistry();
     const capabilities = new CapabilityStore();
@@ -100,7 +100,21 @@ test("login refuses a configured validation policy without its provider", async 
         "/api/v1/auth/register",
     );
     assert.ok(registerResult.handled);
-    assert.equal(registerResult.res.status, 201);
+    assert.equal(registerResult.res.status, 503);
+    assert.equal(
+        JSON.parse(registerResult.res.payload).error.code,
+        "registration_configuration_unavailable",
+    );
+    const accountStore = capabilities.require<{
+        has(username: string): Promise<boolean>;
+        register(
+            username: string,
+            password: string,
+            role: "user",
+        ): Promise<unknown>;
+    }>("auth:accountStore");
+    assert.equal(await accountStore.has("alice"), false);
+    await accountStore.register("alice", "pass123", "user");
 
     const denied = await dispatchRoute(
         routeRegistry,

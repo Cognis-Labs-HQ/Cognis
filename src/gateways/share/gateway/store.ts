@@ -616,7 +616,7 @@ export class ShareTokenStore {
             option: "SELECT",
             table: "share_tokens",
             where: [
-                { column: "expires_at", operator: "!=", value: "" },
+                { column: "expires_at", operator: ">", value: "" },
                 { column: "expires_at", operator: "<", value: now },
             ],
         });
@@ -656,7 +656,7 @@ export class ShareTokenStore {
         // timestamp comparison. Tokens that expired within the retention
         // window are kept so their owner can still see them as "Expired".
         const where: StructuredDatabaseWhereClause[] = [
-            { column: "expires_at", operator: "!=", value: "" as const },
+            { column: "expires_at", operator: ">", value: "" as const },
             { column: "expires_at", operator: "<", value: retentionCutoffIso },
         ];
         if (filter?.ownerAccountId) {
