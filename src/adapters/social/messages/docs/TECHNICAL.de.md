@@ -124,7 +124,7 @@ Die Nachrichtenseite löst Raumschlüssel über den Schlüsselbundbereich `Socia
 
 ### Typisierte Speicherung und Routen
 
-Nach der Autorisierung des Raumzugriffs kann Messages eine gespeicherte Absender-ID an `share:getGuestProfileForSubject` übergeben, um Anzeigename und Avatarschlüssel eines Gasts zu laden. Die optionale Abfrage liefert nur Anzeigedaten. Der Raumverlauf bleibt bei fehlendem Profil lesbar.
+Raumrouten erfordern ein angemeldetes Konto und eine Mitgliedschaft im Raum. Das gilt für den Nachrichtenverlauf, das Senden von Nachrichten und die Zustellung von Raumschlüsseln.
 
 ### Geltungsbereich der Anmeldung
 
@@ -132,9 +132,7 @@ Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
 
 ### Zeilenumbruch im Chat
 
-Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an die verfügbare Gesprächsbreite angepasst. Kurze Nachrichten bleiben einzeilig, wenn sie hineinpassen. Ausdrückliche Zeilenumbrüche, Markdown-Formatierung und wörtlicher HTML-ähnlicher Text behalten ihre Darstellung; lange Zeichenfolgen ohne Leerzeichen können innerhalb der Nachricht umbrechen. Dies gilt für eingehende und ausgehende Nachrichten, ohne Avatare, Reaktionen oder Zustellinformationen zu verändern.
-
-Der Schritt zum Nachrichtenverlauf zeigt im Standard-, Sprechblasen- und IRC-Stil denselben Gesprächsbereich. Nachrichten werden darin umgebrochen; gesetzte Zeilenumbrüche und Markdown bleiben erhalten. Ziele, Reihenfolge und Abschlusskennung des Rundgangs bleiben unverändert.
+Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an der verfügbaren Gesprächsbreite umgebrochen. Kurze Nachrichten passen bei ausreichendem Platz in eine Zeile. Die Darstellung übernimmt ausdrückliche Zeilenumbrüche und Markdown-Formatierung, zeigt HTML-ähnliche Eingaben als Text an und bricht lange Zeichenfolgen ohne Leerzeichen um.
 
 ### Asynchrone Gesprächsaktualisierung
 

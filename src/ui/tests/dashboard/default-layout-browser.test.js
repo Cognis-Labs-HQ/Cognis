@@ -60,7 +60,13 @@ for (const saved of [false, true]) {
                     null,
                 );
                 await browser.waitFor(
-                    "document.querySelectorAll('[data-composer-element]').length === 7",
+                    `document.querySelectorAll('[data-composer-element]').length === ${saved ? 7 : 6}`,
+                );
+                assert.equal(
+                    await browser.evaluate(
+                        `Boolean(document.querySelector('[data-composer-element="analogue-clock"]'))`,
+                    ),
+                    saved,
                 );
                 assert.equal(
                     await browser.evaluate(
