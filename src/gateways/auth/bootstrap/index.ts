@@ -418,6 +418,13 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
 
     const validationModes = registerUserValidationModes(ctx);
     ctx.capabilities.contribute(
+        "auth:assertRegistrationValidationAvailable",
+        async () => {
+            const { userValidationMode } = await readSecuritySettings();
+            await validationModes.assertSelectable(userValidationMode);
+        },
+    );
+    ctx.capabilities.contribute(
         "auth:getSetupIntegrations",
         async (accountId: string, role: string) => {
             const settings = await readSecuritySettings();
@@ -468,6 +475,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     });
 
     ctx.routeRegistry.registerPrefix("/api/v1/auth", "auth");
+    ctx.uiRegistry?.registerCapabilityProvider({
+        scriptUrl: "/static/gateways/auth/onboarding-client.js",
+        providesCapabilities: ["auth:registrationClient"],
+        public: true,
+    });
     ctx.uiRegistry?.registerCapabilityProvider({
         scriptUrl: "/static/gateways/auth/tutorials.js",
         providesCapabilities: ["auth:pageTutorials"],

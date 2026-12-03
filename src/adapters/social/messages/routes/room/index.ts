@@ -1,4 +1,3 @@
-import { rejectUnavailableRoomAccess } from "./access.js";
 import { jsonError } from "../../../../../api/reuse/json-responses.js";
 import { readMessageInput, readReceiptTime } from "./input.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -28,14 +27,9 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
         );
         if (!roomMatch) return false;
 
-        const guestClaims = await ctx.getCapability<
-            (
-                req: IncomingMessage,
-            ) => Promise<{ sub: string; role: "user"; purpose: "share" } | null>
-        >("share:getGuestClaims")?.(req);
-        const claims = guestClaims ?? ctx.requireAuth(req, res, "user");
+        const claims = ctx.requireAuth(req, res, "user");
         if (!claims) return true;
-        if (claims.purpose !== "session" && claims.purpose !== "share") {
+        if (claims.purpose !== "session") {
             res.writeHead(403, { "content-type": "application/json" });
             res.end(JSON.stringify({ error: { code: "forbidden" } }));
             return true;
@@ -46,27 +40,6 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
         const operationPath = roomMatch[2];
         const resourceId = roomMatch[3];
         const resourceAction = roomMatch[4];
-        const resolveShareGuestId = ctx.getCapability<
-            (claims: { sub?: string }) => string
-        >("share:resolveGuestId");
-        const resolveShareGuestSessionId = ctx.getCapability<
-            (claims: { sub?: string }) => string
-        >("share:resolveGuestSessionId");
-        const shareGuestId = resolveShareGuestId?.(claims) ?? "";
-        const authorizeExternalRoomAccess = ctx.getCapability<
-            (input: {
-                claims: { sub: string; role: string };
-                roomId: string;
-                requiredCapability: "chat:read" | "chat:write";
-            }) => Promise<{ external: boolean; authorized: boolean }>
-        >("social:messages:authorizeExternalRoomAccess");
-        const getGuestProfile = ctx.getCapability<
-            (guestId: string) => Promise<{
-                displayName: string;
-                avatarKey: string | null;
-            } | null>
-        >("share:getGuestProfile");
-
         const room = await messagesStore.getRoom(roomId);
         if (!room) {
             res.writeHead(404, { "content-type": "application/json" });
@@ -78,67 +51,29 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
             return true;
         }
         const member = await messagesStore.getMember(roomId, accountId);
-        const [externalReadAccess, externalWriteAccess] =
-            typeof authorizeExternalRoomAccess === "function"
-                ? await Promise.all([
-                      authorizeExternalRoomAccess({
-                          claims,
-                          roomId,
-                          requiredCapability: "chat:read",
-                      }),
-                      authorizeExternalRoomAccess({
-                          claims,
-                          roomId,
-                          requiredCapability: "chat:write",
-                      }),
-                  ])
-                : [null, null];
-        const isShareGuest = claims.purpose === "share";
-        const isAllowedShareGuest =
-            isShareGuest && externalReadAccess?.authorized === true;
-        const hasMeetingChatAccess = (
-            capability: "chat:read" | "chat:write",
-        ) =>
-            capability === "chat:write"
-                ? externalWriteAccess?.authorized === true
-                : externalReadAccess?.authorized === true;
-        if (
-            rejectUnavailableRoomAccess(res, {
-                isShareGuest,
-                isAllowedShareGuest,
-                isMember: Boolean(member),
-                operationPath,
-                resourceId,
-                method: req.method,
-                canReadChat: hasMeetingChatAccess("chat:read"),
-            })
-        )
+        if (!member) {
+            jsonError(res, 403, "not_member", "Not a member of this room.");
             return true;
-        const pendingIncomingRoomRequest = isAllowedShareGuest
+        }
+        const pendingIncomingRoomRequest = hasBypass
             ? null
-            : hasBypass
-              ? null
-              : await messagesStore.getPendingIncomingRoomMessageRequest(
-                    roomId,
-                    accountId,
-                );
-        const pendingRoomRequest = isAllowedShareGuest
-            ? null
-            : pendingIncomingRoomRequest
-              ? pendingIncomingRoomRequest
-              : await messagesStore.getPendingRoomMessageRequest(roomId);
+            : await messagesStore.getPendingIncomingRoomMessageRequest(
+                  roomId,
+                  accountId,
+              );
+        const pendingRoomRequest =
+            pendingIncomingRoomRequest ??
+            (await messagesStore.getPendingRoomMessageRequest(roomId));
         const incomingPendingRoomRequest =
             pendingIncomingRoomRequest ||
             (pendingRoomRequest?.toAccountId === accountId
                 ? pendingRoomRequest
                 : null);
-        const pendingRequestSummary = isAllowedShareGuest
-            ? null
-            : await summarizeRoomRequest(
-                  pendingRoomRequest,
-                  profileStore,
-                  accountId,
-              );
+        const pendingRequestSummary = await summarizeRoomRequest(
+            pendingRoomRequest,
+            profileStore,
+            accountId,
+        );
 
         if (
             operationPath === "key-contribution" &&
@@ -154,13 +89,10 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 );
                 return true;
             }
-            const roomKey = isAllowedShareGuest
-                ? ((await messagesStore.getUnwrappedRoomKey(roomId)) ??
-                  (await messagesStore.generateAndStoreRoomKey(roomId)))
-                : await messagesStore.claimRoomKeyContribution(
-                      roomId,
-                      accountId,
-                  );
+            const roomKey = await messagesStore.claimRoomKeyContribution(
+                roomId,
+                accountId,
+            );
             if (!roomKey) {
                 res.writeHead(409, { "content-type": "application/json" });
                 res.end(
@@ -190,12 +122,10 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
             resourceId === "acknowledge" &&
             req.method === "POST"
         ) {
-            if (!isAllowedShareGuest) {
-                await messagesStore.acknowledgeRoomKeyContribution(
-                    roomId,
-                    accountId,
-                );
-            }
+            await messagesStore.acknowledgeRoomKeyContribution(
+                roomId,
+                accountId,
+            );
             res.writeHead(204);
             res.end();
             return true;
@@ -213,9 +143,9 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                     data: {
                         ...room,
                         members: enrichedMembers,
-                        isArchived: member?.archived ?? false,
+                        isArchived: member.archived,
                         canSend:
-                            (isAllowedShareGuest || !member?.archived) &&
+                            !member.archived &&
                             !(room.kind === "dm" && members.length < 2),
                         pendingRequest: pendingRequestSummary,
                     },
@@ -267,21 +197,6 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
 
         if (operationPath === "messages" && !resourceId) {
             if (req.method === "GET") {
-                if (isAllowedShareGuest && !hasMeetingChatAccess("chat:read")) {
-                    res.writeHead(403, {
-                        "content-type": "application/json",
-                    });
-                    res.end(
-                        JSON.stringify({
-                            error: {
-                                code: "forbidden",
-                                message:
-                                    "Share guest access cannot read room messages.",
-                            },
-                        }),
-                    );
-                    return true;
-                }
                 if (incomingPendingRoomRequest) {
                     res.writeHead(200, {
                         "content-type": "application/json",
@@ -320,66 +235,6 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                         ),
                     ),
                 );
-                // Share guests are not room members, so their sender profile
-                // (a temporary guest display name/avatar) is not resolved by
-                // the loop above. Enrich message senders that are share
-                // guests separately, sourcing identity from the Share
-                // gateway's temporary guest profile.
-                if (getGuestProfile) {
-                    const uniqueSenderIds = new Set(
-                        messages
-                            .map((message) => message.senderId)
-                            .filter(
-                                (senderId) =>
-                                    !profilesByAccountId.has(senderId),
-                            ),
-                    );
-                    const guestSessionIdsBySender = new Map(
-                        Array.from(uniqueSenderIds)
-                            .map((senderId) => {
-                                if (!resolveShareGuestSessionId) {
-                                    throw new Error(
-                                        "Share guest session resolver is unavailable.",
-                                    );
-                                }
-                                return [
-                                    senderId,
-                                    resolveShareGuestSessionId({
-                                        sub: senderId,
-                                    }),
-                                ] as const;
-                            })
-                            .filter(([, guestSessionId]) => guestSessionId),
-                    );
-                    await Promise.all(
-                        Array.from(guestSessionIdsBySender.entries()).map(
-                            async ([senderId, guestSessionId]) => {
-                                const guestProfile = await getGuestProfile(
-                                    guestSessionId,
-                                ).catch(() => null);
-                                if (!guestProfile) return;
-                                const senderProfile = {
-                                    accountId: senderId,
-                                    handle: "",
-                                    displayName: guestProfile.displayName,
-                                    role: "user",
-                                    bio: null,
-                                    location: null,
-                                    website: null,
-                                    avatarKey: guestProfile.avatarKey,
-                                    bannerKey: null,
-                                    visibility: "community" as const,
-                                    createdAt: "",
-                                    updatedAt: "",
-                                };
-                                profilesByAccountId.set(
-                                    senderId,
-                                    senderProfile,
-                                );
-                            },
-                        ),
-                    );
-                }
                 const reactionsByMessage = new Map<
                     string,
                     Map<
@@ -486,24 +341,6 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 return true;
             }
             if (req.method === "POST") {
-                if (
-                    isAllowedShareGuest &&
-                    !hasMeetingChatAccess("chat:write")
-                ) {
-                    res.writeHead(403, {
-                        "content-type": "application/json",
-                    });
-                    res.end(
-                        JSON.stringify({
-                            error: {
-                                code: "forbidden",
-                                message:
-                                    "Share guest access cannot post room messages.",
-                            },
-                        }),
-                    );
-                    return true;
-                }
                 if (incomingPendingRoomRequest) {
                     res.writeHead(403, {
                         "content-type": "application/json",
@@ -522,7 +359,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 const activeMembers = await messagesStore.listMembers(roomId);
                 const directMessageIsArchivedForSender =
                     room.kind === "dm" &&
-                    ((member?.archived ?? false) || activeMembers.length < 2);
+                    (member.archived || activeMembers.length < 2);
                 if (directMessageIsArchivedForSender) {
                     res.writeHead(409, {
                         "content-type": "application/json",
@@ -700,7 +537,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
             !resourceId &&
             req.method === "POST"
         ) {
-            if (member?.role !== "owner" && member?.role !== "admin") {
+            if (member.role !== "owner" && member.role !== "admin") {
                 res.writeHead(403, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -783,7 +620,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 return true;
             }
             const isSelfLeave = target.accountId === accountId;
-            const isOwnerKick = member?.role === "owner";
+            const isOwnerKick = member.role === "owner";
             if (!isSelfLeave && !isOwnerKick) {
                 res.writeHead(403, { "content-type": "application/json" });
                 res.end(
