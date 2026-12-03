@@ -108,6 +108,14 @@ SMTP-Warteschlangeneinträge behalten ihren erforderlichen Betreff bei Zustellun
 
 `notify:deliverEmail` Version 1 erwartet einen registrierten Zweck, Empfänger, Variablen sowie verpflichtend `signal: AbortSignal` und den absoluten Millisekundenwert `expiresAt`. Die vorhandenen Schritte validate/render/enqueue und die Zweck-Warteschlange werden wiederverwendet. Die Annahme liefert `{ receipt, completion }`; `completion` liefert den Endstatus `sent` oder `failed`. Wartende oder laufende Zustellung ist kein Versandnachweis. Abbruch, Ablauf oder Entfernung des Zwecks beendet Warteschlange und Transport; verspäteter Erfolg überschreibt keinen Fehler. Das bisherige Verhalten von `notify:sendEmail` bleibt erhalten. Die standardmäßigen zwei Greylist-Wartezeiten von je fünf Minuten enden bei begrenzten Zustellungen spätestens an der Frist des Besitzers. Bereits vom entfernten SMTP-Server angenommene Nachrichten lassen sich nicht zurückrufen.
 
+### E-Mail-Adressen und Bestätigung
+
+SMTP besitzt das Schema `user_emails` und die Adressabfragen. Beim Start registriert der Adapter `notify:getPrimaryEmail`, `notify:getAccountIdByEmail`, `notify:isEmailRegistered`, `notify:hasVerifiedEmail`, `notify:upsertVerifiedPrimaryEmail` und `notify:provisionUserEmails` über ctx. Erst der SMTP-Sender löst Kontoadressen für die Zustellung auf. Vorhandene Adressen bleiben in ihrer ursprünglichen Tabelle.
+
+SMTP stellt die Adressverwaltung und Bestätigung unter `/api/v1/notify`, die öffentliche Seite `/verify-email` und den Browser-Anbieter `notify:emailClient` bereit. Die authentifizierte Statusabfrage meldet nur die Zustellverfügbarkeit. Ohne SMTP-Konfiguration bleiben vorhandene Adressen abrufbar und der Versand ist nicht verfügbar.
+
+Auth erhält den Prüfmodus `email` und die begrenzten Onboarding-Operationen `notify:smtp:email:add` und `notify:smtp:email:verify`. Der Adapter ergänzt `constructRegistrationUi`. Codes und Links sind an Konto und Adresse gebunden und haben getrennte Laufzeiten. Fehlt SMTP, bleibt die vorgeschriebene Prüfung gesperrt. Optionale E-Mail-Steuerelemente entfallen, andere Zustellwege und manuelle Einladungen funktionieren weiterhin.
+
 ## Sicherheit
 
 SMTP-Geheimnisse verwalten Administratoren. TLS und Zertifikatsprüfung bestimmen den Transportschutz; Bestätigungsmails nutzen registrierte Zwecke und geprüfte Empfängeradressen.

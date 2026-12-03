@@ -256,7 +256,7 @@ async function activateGuestToken(
     try {
         identity = await verifyIdentity?.(normalized);
     } catch (error) {
-        void log("error", "[share] guest identity unavailable", {
+        void log("error", "share_guest_identity_unavailable", {
             operation: "verifyGuestIdentity",
             errorName: error?.name,
         });
@@ -410,13 +410,26 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        const verifyIdentity = uiCtx.capabilities.get("session:verifyIdentity");
+        if (!verifyIdentity) return null;
+        const token = localStorage.getItem(ACCESS_TOKEN_KEY);
+        const startingIdentity = sessionIdentity();
+        let identity;
         try {
-            await uiCtx.capabilities.get("session:verifyIdentity")?.();
+            identity = await verifyIdentity(token);
         } catch (error) {
-            void log("error", "[share] session identity unavailable", {
+            void log("error", "share_session_identity_unavailable", {
                 operation: "verifySessionIdentity",
                 errorName: error?.name,
             });
+            return null;
+        }
+        if (startingIdentity !== sessionIdentity()) return null;
+        if (!identity && token && token === activatedGuestToken) {
+            stageCtx.data.shareGuestRejected =
+                shareToken === activeShareSession?.shareToken ||
+                isActiveShareContentRoute(activeShareSession);
+            restoreGuestToken();
             return null;
         }
         const hasAccountSession = hasStoredAccountSession();
@@ -447,6 +460,8 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        if (stageCtx.data.shareGuestRejected)
+            return { authenticated: false, reason: "share_access_denied" };
         if (
             activeShareSession?.session?.isGuestSession &&
             !isViewingAsGuest()
@@ -648,11 +663,9 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         stageCtx.data.shareAbortController = abortController;
     }
 
-    if (typeof window !== "undefined") {
-        window.addEventListener("beforeunload", restoreGuestToken, {
-            signal: abortController?.signal,
-        });
-    }
+    window.addEventListener("beforeunload", restoreGuestToken, {
+        signal: abortController?.signal,
+    });
 
     const guestSession = {
         authenticated: true,
