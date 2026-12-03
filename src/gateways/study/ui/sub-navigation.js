@@ -30,10 +30,6 @@ async function loadLearningLanguages(signal) {
         : [];
 }
 
-const SUBJECT_NAVIGATION_CACHE = {
-    learningLanguages: null,
-};
-
 export function readSelectedStudyLanguageCode() {
     const selectedButton = document.querySelector(
         ".study-subnav-language-options [data-language-code].active",
@@ -155,7 +151,6 @@ export { bindStudyNestedNavigation };
  * @returns {void}
  */
 function clearStudyNestedNavigationCache() {
-    SUBJECT_NAVIGATION_CACHE.learningLanguages = null;
     uiCtx.capabilities.get("ui:subPages")?.invalidate("study");
     globalThis.window?.dispatchEvent?.(
         new CustomEvent("cognis:study-enrollment-changed"),
@@ -217,12 +212,11 @@ async function loadStudyNestedNavigationModel({
     signal,
 } = {}) {
     const requestedLanguageCode = parseLanguageCode(fallbackLanguageCode);
-    const subPages = uiCtx.capabilities.get("study:subPages");
-    if (!subPages) throw new Error("Study sub-page provider unavailable.");
+    const nestedPages = uiCtx.capabilities.get("study:subPages");
+    if (!nestedPages) throw new Error("study_nested_page_provider_unavailable");
     const learningLanguagesRaw = await loadLearningLanguages(signal);
-    SUB_NAV_CACHE.learningLanguages = Promise.resolve(learningLanguagesRaw);
 
-    const catalogModel = await subPages.load("study", { groupIds: [] });
+    const catalogModel = await nestedPages.load("study", { groupIds: [] });
     const registeredLanguagesRaw = catalogModel.groups;
 
     const languageCatalogByCode = new Map();
@@ -257,7 +251,7 @@ async function loadStudyNestedNavigationModel({
         ? requestedLanguageCode
         : activeLanguageCodes[0];
 
-    const requestedModel = await subPages.load("study", {
+    const requestedModel = await nestedPages.load("study", {
         selectedGroupId: selectedLanguageCode,
         groupIds: activeLanguageCodes,
     });
