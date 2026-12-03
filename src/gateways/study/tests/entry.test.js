@@ -142,14 +142,40 @@ test("missing language, no selection, and unavailable Explore have explicit dest
     assert.equal(fixture.state.mounts.at(-1).path, "/error?code=503");
 });
 
-test("offline missing metadata uses the existing empty Study page", async (context) => {
+test(
+    "direct Study entry mounts welcome through the same evaluated module",
+    { timeout: 5000 },
+    async (context) => {
+        const fixture = await createEntryFixture(context, { direct: true });
+        await fixture.directMount;
+        assert.equal(fixture.window.location.pathname, "/study/welcome");
+        assert.deepEqual(fixture.state.mounts, [{ path: "/study/welcome" }]);
+        assert.equal(
+            fixture.state.composers[0].elements[0].id,
+            "study-welcome",
+        );
+    },
+);
+
+test("an offline schema cache miss mounts the existing empty Study page", async (context) => {
     const fixture = await createEntryFixture(context);
     fixture.disconnect();
-    fixture.state.languages = [];
-    fixture.state.schemas = [];
+    fixture.state.schemaError = new Error("offline_read_unavailable");
     await fixture.mount();
     assert.equal(fixture.state.mounts.length, 0);
     assert.equal(fixture.state.composers[0].offline, true);
+    assert.equal(fixture.state.toasts.length, 0);
+});
+
+test("entry propagates offline authorization errors and online schema errors", async (context) => {
+    const fixture = await createEntryFixture(context);
+    fixture.state.schemaError = new Error("offline_read_unavailable");
+    await assert.rejects(fixture.mount(), /offline_read_unavailable/);
+    fixture.disconnect();
+    fixture.state.schemaError = new Error("forbidden");
+    await assert.rejects(fixture.mount(), /forbidden/);
+    assert.equal(fixture.state.mounts.length, 0);
+    assert.equal(fixture.state.composers.length, 0);
 });
 
 test("denied reads and missing navigation fail visibly; a router veto is not retried", async (context) => {

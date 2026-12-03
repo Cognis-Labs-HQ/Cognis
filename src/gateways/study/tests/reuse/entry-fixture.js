@@ -10,13 +10,13 @@ import { replaceMountScope } from "../../../../ui/reuse/mount-scope.js";
 import { escapeHtml } from "../../../../ui/reuse/escape-html.js";
 import * as explore from "../../ui/reuse/explore.js";
 
-export async function createEntryFixture(context) {
+export async function createEntryFixture(context, { direct = false } = {}) {
     const window = new EventTarget();
     window.location = { pathname: "/study" };
-    const history = { state: { studyLanguageCode: "cy" } };
+    const history = { state: direct ? {} : { studyLanguageCode: "cy" } };
     const state = {
         languages: [{ code: "cy" }, { code: "fi" }],
-        enrolled: ["cy", "fi"],
+        enrolled: direct ? [] : ["cy", "fi"],
         schemas: [
             {
                 language: "cy",
@@ -52,6 +52,7 @@ export async function createEntryFixture(context) {
         stages: [],
         selected: undefined,
         schemaGate: null,
+        schemaError: null,
         denial: false,
         navigationAllowed: true,
     };
@@ -130,6 +131,7 @@ export async function createEntryFixture(context) {
             const snapshot = structuredClone(state.schemas);
             await state.schemaGate;
             if (state.denial) throw new Error("forbidden");
+            if (state.schemaError) throw state.schemaError;
             return snapshot;
         },
         fetchSearchableDictionaryProviders: async () => [],
@@ -163,6 +165,7 @@ export async function createEntryFixture(context) {
             ),
             "./sub-navigation-search.js": dictionarySearch,
             "./navigation-client.js": navigation,
+            "./offline-content.js": offline,
             "./reuse/explore.js": explore,
             "/static/reuse/offline-state.js":
                 host.imports["/static/reuse/offline-state.js"],
@@ -183,6 +186,8 @@ export async function createEntryFixture(context) {
     host.ctx.capabilities.contribute("ui:log", (...args) =>
         state.logs.push(args),
     );
+    const studyModuleReady = deferred();
+    const root = { querySelectorAll: () => [], addEventListener: () => {} };
     const navigate = async (path, options) => {
         state.navigation = { path, options };
         if (!state.navigationAllowed) return false;
@@ -204,7 +209,13 @@ export async function createEntryFixture(context) {
                     i18n,
                 }),
             });
-        } else state.mounts.push({ path });
+        } else {
+            if (direct && path === "/study/welcome") {
+                const study = await studyModuleReady.promise;
+                await study.mount(root);
+            }
+            state.mounts.push({ path });
+        }
         return true;
     };
     host.ctx.capabilities.contribute("ui:navigate", navigate);
@@ -245,7 +256,14 @@ export async function createEntryFixture(context) {
             init: async () => state.composers.push(options),
         }),
     };
-    const pageEntry = { mountWhenDirect: async () => {} };
+    let directMount;
+    const pageEntry = {
+        mountWhenDirect: async (mount) => {
+            if (!direct) return;
+            directMount = mount(root);
+            await directMount;
+        },
+    };
     const mount = await importTestModule(
         new URL("../../ui/study.js", import.meta.url),
         {
@@ -281,7 +299,7 @@ export async function createEntryFixture(context) {
         },
         globals,
     );
-    const root = { querySelectorAll: () => [], addEventListener: () => {} };
+    studyModuleReady.resolve(mount);
     return {
         ...host,
         state,
@@ -290,6 +308,7 @@ export async function createEntryFixture(context) {
         subnav,
         entry,
         root,
+        directMount,
         mount: (signal) => mount.mount(root, { signal }),
         enter: (signal = new AbortController().signal) =>
             host.ctx.runFlow("study:navigation:enter", { signal }),

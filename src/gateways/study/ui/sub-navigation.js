@@ -1,5 +1,6 @@
 import { mountLanguageLabels } from "./language-labels.js";
 import { isOffline } from "/static/reuse/offline-state.js";
+import { readStudySnapshot } from "./offline-content.js";
 import { fetchStudyPreferences } from "./navigation-client.js";
 import { languageExploreUrl, languageFlashcardsUrl } from "./reuse/explore.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
@@ -263,9 +264,11 @@ async function loadStudyNestedNavigationModel({
     const hasExplore = spaRoutes.some(
         (route) => route.base === "/study/explore",
     );
-    const schemas = hasExplore ? await fetchLibrarySchemas() : [];
+    const schemas = hasExplore
+        ? await readStudySnapshot(fetchLibrarySchemas, [])
+        : [];
     signal?.throwIfAborted();
-    if (spaRoutes.some((route) => route.base === "/study/explore"))
+    if (hasExplore)
         modules.push({
             id: "explore",
             labelKey: "gateway.study.explore",
