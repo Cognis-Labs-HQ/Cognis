@@ -6,8 +6,8 @@ This index records shipped component versions and explains tested dependency cei
 
 ### Core contracts
 
-| Component    | Path        | Version |
-| ------------ | ----------- | ------- |
+| Component    | Path        | Version  |
+| ------------ | ----------- | -------- |
 | Core Package | `src/core/` | `0.6.11` |
 
 ### API
@@ -53,7 +53,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
-| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.11`  |
+| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.11` |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.32` |
 | PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.32` |
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
@@ -61,8 +61,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.0` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.9.0` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.0`  |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.9.0`  |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
@@ -94,8 +94,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 
 ### Tooling
 
-| Component  | Path               | Version |
-| ---------- | ------------------ | ------- |
+| Component  | Path               | Version  |
+| ---------- | ------------------ | -------- |
 | Cognis CLI | `src/tooling/cli/` | `0.4.14` |
 
 [c]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/package.json
