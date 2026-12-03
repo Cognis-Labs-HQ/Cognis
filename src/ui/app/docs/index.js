@@ -28,7 +28,12 @@ function documentTitle(item) {
     );
 }
 
-function createDocumentsSearchProvider(i18n, docs, activeDocumentContent, groupLabels) {
+function createDocumentsSearchProvider(
+    i18n,
+    docs,
+    activeDocumentContent,
+    groupLabels,
+) {
     return async () => {
         const documentsItems = [];
         const changelogItems = [];
@@ -276,7 +281,12 @@ export async function mount(root, { signal } = {}) {
     });
     registerSearchIndex(
         "docs",
-        createDocumentsSearchProvider(i18n, docs, documentsSearchContent, groupLabels),
+        createDocumentsSearchProvider(
+            i18n,
+            docs,
+            documentsSearchContent,
+            groupLabels,
+        ),
     );
 
     const elements = [
