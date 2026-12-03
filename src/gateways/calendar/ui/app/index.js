@@ -400,7 +400,11 @@ export async function mount(root, { signal, shareContext = null } = {}) {
             }
             const timeslotCell = event.target.closest("[data-timeslot-events]");
             if (!(timeslotCell instanceof HTMLElement)) return;
-            if (event.target.closest("[data-calendar-event]")) return;
+            if (
+                event.target.closest("[data-calendar-event]") ||
+                event.target.closest("[data-calendar-event-overflow]")
+            )
+                return;
             void openEventComposerPopup({
                 startAt: String(
                     timeslotCell.getAttribute("data-slot-start") ?? "",

@@ -112,6 +112,8 @@ Judul minggu membungkus di dalam kolom harinya dan menggunakan label bertumpuk b
 
 Perencanaan acara mempertahankan target slot pembuatan dan menjelaskan formulir yang lebih lebar, urutan baca ringkas, serta pengguliran. Langkah acara menjelaskan undangan tertunda yang bergaris. ID panduan, enam langkah, nilai highlightNext, dan masa aktif halaman tidak berubah. Kalender kosong tetap memiliki target navigasi tanggal dan pembuatan acara.
 
+Acara sepanjang hari memakai tanggal akhir eksklusif dan mengikuti tanggal kalender yang dipilih di berbagai zona waktu. Tampilan Hari dan Minggu menumpuk acara sepanjang hari di atas kisi waktu. Pratinjau Hari, Minggu, dan Bulan dapat diperluas untuk menampilkan acara lain. Agenda memuat semua entri pada setiap tanggal. Tampilan Tahun menandai tanggal dengan acara sepanjang hari dan membuka tanggal pilihan untuk melihat detail.
+
 ## Keamanan
 
 Mutasi kalender memerlukan kepemilikan atau izin edit terdelegasi. Berbagi memeriksa cakupan, kedaluwarsa, dan perlindungan; pengingat memakai kategori notifikasi terdaftar saat bootstrap.

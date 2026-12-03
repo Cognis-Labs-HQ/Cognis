@@ -118,6 +118,8 @@ Week headings wrap within their day columns and use compact stacked labels based
 
 Event planning retains its creation-slot target and explains the wider form, compact reading order and scrolling. The events step explains the striped pending invitation state. The existing guide IDs, six steps, highlightNext values and page lifetime are unchanged; empty calendars keep the date-navigation and creation targets.
 
+All-day dates use an exclusive end and follow the selected calendar dates across time zones. Day and Week stack all-day events above the timed grid. Day, Week and Month previews can expand to show additional events. The agenda lists all entries for each date. Year marks dates with all-day events and opens the selected day for details.
+
 ## Security
 
 Calendar mutations require owned or delegated edit access. Share resolution checks current scope, expiry and protection; reminder delivery uses its bootstrap-registered notification category rather than registering during requests.

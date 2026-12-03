@@ -14,6 +14,10 @@ Wochenüberschriften brechen innerhalb ihrer Tagesspalten um.
 
 Kompakte Beschriftungen richten sich nach der Kalenderbreite, auch neben einer Desktop-Seitenleiste. Ganztags- und Zeitraster im Tagesmodus teilen sich die minimale Zeilenhöhe. Kompakte Termine behalten engere Abstände. Ausstehende Einladungen zeigen diagonale Streifen und reduzierte Deckkraft über dem Hintergrund für Belegt, Frei oder Vorläufig sowie einen gestrichelten Rahmen. Beide Zustände bleiben beim Darüberfahren erhalten.
 
+## Ganztägige Termine
+
+Ganztägige Termine erscheinen in der Tages-, Wochen-, Monats- und Jahresansicht sowie in der kompakten Agenda an den vorgesehenen Tagen. In der Tages- und Wochenansicht stehen sie über dem Stundenraster. Bei knappen Platzverhältnissen lassen sich weitere Termine aufklappen.
+
 ## Commits
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)

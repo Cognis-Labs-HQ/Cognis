@@ -14,6 +14,10 @@ Judul minggu membungkus di dalam kolom harinya dan menggunakan label bertumpuk b
 
 Baris sepanjang hari dan kisi waktu dalam tampilan hari berbagi tinggi slot minimum. Acara ringkas mempertahankan jarak yang lebih rapat. Undangan tertunda menambahkan garis diagonal dan opasitas rendah di atas latar Sibuk, Kosong, atau Tentatif, dengan batas putus-putus. Kedua status tetap terlihat saat penunjuk berada di atasnya.
 
+## Tanggal acara sepanjang hari
+
+Acara sepanjang hari muncul pada tanggal yang dimaksud di tampilan Hari, Minggu, Bulan, Tahun, dan agenda ringkas. Tampilan Hari dan Minggu menampilkannya di atas kisi waktu. Pratinjau yang penuh dapat diperluas untuk melihat acara lain.
+
 ## Komit
 
 - [d5003ac](https://github.com/Cognis-Labs-HQ/Cognis/commit/d5003ac877bae38fb0442ab26f42dbf06a37d58a)

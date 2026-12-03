@@ -1,3 +1,5 @@
+import { resolveAllDayRange } from "./calendar-event-dates.js";
+import { buildAllDayDateRangeValues } from "./app/popup-manager-all-day.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import {
@@ -27,7 +29,9 @@ const reportFailure = (operation, error) =>
         errorName: error instanceof Error ? error.name : "UnknownError",
     });
 
-function buildEventFormMarkup(i18n, event = {}, slot = {}) {
+function buildEventFormMarkup(i18n, event = {}, slot = {}, allDayRange) {
+    const dateInputType = allDayRange ? "date" : "datetime-local";
+    const inputLength = allDayRange ? 10 : 16;
     return createFormBuilder(
         { i18n, escapeHtml },
         {
@@ -49,22 +53,26 @@ function buildEventFormMarkup(i18n, event = {}, slot = {}) {
                 {
                     name: "startAt",
                     labelKey: "gateway.calendar.event_start",
-                    type: "datetime-local",
+                    type: dateInputType,
                     required: true,
                     value: toDateTimeLocalValue(
-                        event.startAt ?? slot.startAt ?? new Date(),
-                    ),
+                        allDayRange?.start ??
+                            event.startAt ??
+                            slot.startAt ??
+                            new Date(),
+                    ).slice(0, inputLength),
                 },
                 {
                     name: "endAt",
                     labelKey: "gateway.calendar.event_end",
-                    type: "datetime-local",
+                    type: dateInputType,
                     required: true,
                     value: toDateTimeLocalValue(
-                        event.endAt ??
+                        allDayRange?.end ??
+                            event.endAt ??
                             slot.endAt ??
                             new Date(Date.now() + 60 * 60 * 1000),
-                    ),
+                    ).slice(0, inputLength),
                 },
             ],
         },
@@ -84,6 +92,8 @@ async function openEventEditor({
 }) {
     let form = null;
     const isEditing = Boolean(event?.id);
+    const allDayRange = resolveAllDayRange(event?.startAt, event?.endAt);
+    if (allDayRange) allDayRange.end.setDate(allDayRange.end.getDate() - 1);
     const action = await openPopup({
         signal,
         title: i18n.t(
@@ -91,7 +101,7 @@ async function openEventEditor({
                 ? "gateway.calendar.edit_event"
                 : "gateway.calendar.create_event",
         ),
-        body: buildEventFormMarkup(i18n, event, slot),
+        body: buildEventFormMarkup(i18n, event, slot, allDayRange),
         actions: canWrite
             ? [
                   {
@@ -141,6 +151,12 @@ async function openEventEditor({
     if (signal?.aborted || (action !== "save" && action !== "delete")) return;
     if (!(form instanceof HTMLFormElement)) return;
     const formData = Object.fromEntries(new FormData(form));
+    if (allDayRange && action === "save") {
+        Object.assign(
+            formData,
+            buildAllDayDateRangeValues(formData.startAt, formData.endAt),
+        );
+    }
     let response;
     try {
         const actionMethod =

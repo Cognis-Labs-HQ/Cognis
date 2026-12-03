@@ -112,6 +112,8 @@ Wochenüberschriften brechen innerhalb ihrer Tagesspalten um. Kompakte Beschrift
 
 Die Terminplanung behält ihr Ziel auf einem echten Erstellungsplatz und erklärt das breitere Formular, die kompakte Lesereihenfolge und das Scrollen. Der Terminschritt erklärt gestreifte ausstehende Einladungen. Anleitungs-IDs, sechs Schritte, highlightNext-Werte und Seitenlebensdauer bleiben unverändert. Leere Kalender behalten Datumsnavigation und Erstellungsziele.
 
+Ganztägige Termine verwenden ein exklusives Enddatum und folgen den ausgewählten Kalendertagen über Zeitzonen hinweg. In der Tages- und Wochenansicht stehen sie über dem Stundenraster. Die Vorschauen in der Tages-, Wochen- und Monatsansicht lassen sich für weitere Termine aufklappen. Die Agenda zeigt alle Einträge pro Tag. In der Jahresansicht sind Tage mit ganztägigen Terminen markiert und lassen sich für Details öffnen.
+
 ## Sicherheit
 
 Kalenderänderungen brauchen Eigentum oder übertragenes Bearbeitungsrecht. Freigaben prüfen Bereich, Ablauf und Schutz; Erinnerungen nutzen die beim Start registrierte Kategorie.

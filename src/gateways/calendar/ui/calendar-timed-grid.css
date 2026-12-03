@@ -203,10 +203,6 @@
     gap: 0.2rem;
 }
 
-.calendar-slot-event-card {
-    display: contents;
-}
-
 .calendar-view-canvas .calendar-slot-event {
     width: 100%;
     background: color-mix(
@@ -240,6 +236,37 @@
     width: 100%;
     max-width: 100%;
     justify-items: stretch;
+}
+
+.calendar-view-canvas .calendar-slot-event--all-day {
+    grid-template-rows: auto;
+    align-content: start;
+}
+
+.calendar-slot-event--all-day .calendar-slot-event-title {
+    display: block;
+    position: static;
+    margin: 0;
+}
+
+.calendar-day-all-day-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.calendar-day-all-day-row .calendar-day-all-day-slot,
+.calendar-week-all-day-grid .calendar-week-all-day-cell {
+    max-height: 30vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.calendar-slot-event-overflow {
+    min-width: 0;
+}
+
+.calendar-slot-event-overflow[open] > summary {
+    margin-bottom: 0.3rem;
 }
 
 .calendar-slot-event-time {
@@ -293,6 +320,7 @@
 }
 
 .calendar-slot-event-overflow-badge {
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
