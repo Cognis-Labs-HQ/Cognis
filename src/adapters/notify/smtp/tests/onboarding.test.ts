@@ -55,6 +55,7 @@ async function fixture() {
         variables: Record<string, string>;
     }> = [];
     let deliver = true;
+    let policy: (() => number | undefined) | undefined = () => 6;
     let sendError: Error | undefined;
     let current = true;
     let checks = 0;
@@ -80,7 +81,7 @@ async function fixture() {
             },
         },
         undefined,
-        () => 6,
+        () => policy?.(),
     );
     await runBootstrapScope(system, "adapter:notify:smtp", async () =>
         registerEmailOnboarding(
@@ -112,6 +113,9 @@ async function fixture() {
         context,
         system,
         operations,
+        setPolicy: (read: typeof policy) => {
+            policy = read;
+        },
         unavailable: () => {
             deliver = false;
         },
@@ -323,4 +327,44 @@ test("registration UI contributions follow SMTP bootstrap and delivery availabil
         validationMode: "none",
     });
     assert.deepEqual(unloaded.stageResults["compose-form"].filter(Boolean), []);
+});
+
+test("SMTP onboarding reads current owner policy and preserves issued verification codes", async () => {
+    const host = await fixture();
+    for (const length of [6, 4, 10, 8]) {
+        host.setPolicy(() => length);
+        const email = `verify-${length}@example.test`;
+        await host.call("notify:smtp:email:add", { email });
+        const code = host.sent.at(-1)!.variables.code;
+        assert.match(code, new RegExp(`^\\d{${length}}$`));
+        host.setPolicy(() => 4);
+        await host.call("notify:smtp:email:add", { email });
+        assert.equal(host.sent.at(-1)!.variables.code, code);
+        assert.deepEqual(
+            await host.call("notify:smtp:email:verify", { email, code }),
+            { verified: true },
+        );
+    }
+});
+
+test("SMTP onboarding rejects missing, invalid or unavailable owner policies", async () => {
+    const host = await fixture();
+    for (const read of [
+        undefined,
+        () => 0,
+        () => {
+            throw new Error("email_delivery_unavailable");
+        },
+    ]) {
+        host.setPolicy(read);
+        await assert.rejects(
+            host.call("notify:smtp:email:add", {
+                email: "pending@example.test",
+            }),
+            {
+                code: "email_delivery_unavailable",
+            },
+        );
+    }
+    assert.equal(host.sent.length, 0);
 });
