@@ -1,4 +1,4 @@
-html:has(.app-shell:not(.app-shell--frameless)) {
+html:has(.app-shell:not(.app-shell--frameless, .app-shell--viewport-pane)) {
     scrollbar-gutter: stable;
 }
 

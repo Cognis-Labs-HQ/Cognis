@@ -20,6 +20,7 @@ test(
                     new URL("../", import.meta.url),
                 ),
             },
+            paneSelector: ".calendar-pane",
             screenshotPrefix: "workspace-calendar",
             verifyViewport: async (browser, width) => {
                 const availableWidth = await browser.evaluate(
@@ -135,6 +136,7 @@ test(
                     [844, 390],
                     [1440, 900],
                     [1819, 463],
+                    [1819, 320],
                 ]) {
                     await browser.resize(width, height);
                     for (const view of ["day", "week", "month", "year"]) {
@@ -143,49 +145,76 @@ test(
                             [view],
                         );
                         const geometry = await browser.evaluate(`(() => {
-                            const canvas=document.querySelector('.calendar-view-canvas');
-                            const card=document.querySelector('[data-composer-element]');
-                            const timed=document.querySelector('[data-calendar-week-scroll-grid], .calendar-day-timed-grid');
-                            return {canvas:canvas.getBoundingClientRect().toJSON(),card:card.getBoundingClientRect().toJSON(),content:canvas.scrollHeight,height:canvas.clientHeight,timed:timed ? {height:timed.clientHeight,content:timed.scrollHeight}:null,page:document.scrollingElement.scrollHeight};
+                            const pane = document.querySelector(".calendar-pane");
+                            const card = document.querySelector("[data-composer-element]");
+                            const scrollable = [...pane.querySelectorAll("*")].filter(element =>
+                                ["auto", "scroll"].includes(getComputedStyle(element).overflowY) &&
+                                element.scrollHeight > element.clientHeight + 1
+                            );
+                            return {
+                                pane: pane.getBoundingClientRect().toJSON(),
+                                card: card.getBoundingClientRect().toJSON(),
+                                pageOverflow: document.scrollingElement.scrollHeight - innerHeight,
+                                scrollable: scrollable.map(element => element.className),
+                                timed: Boolean(pane.querySelector(".calendar-week-timed-grid, .calendar-day-timed-grid")),
+                            };
                         })()`);
                         assert.ok(
-                            geometry.height >= 319,
+                            geometry.pane.height > 0,
                             JSON.stringify(geometry),
                         );
                         assert.ok(
-                            geometry.canvas.bottom <= geometry.card.bottom + 1,
+                            geometry.pane.bottom <= geometry.card.bottom + 1,
+                        );
+                        assert.ok(
+                            geometry.pageOverflow <= 1,
                             JSON.stringify(geometry),
                         );
+                        assert.deepEqual(geometry.scrollable, []);
                         if (geometry.timed) {
-                            assert.ok(
-                                geometry.timed.height >= 120,
-                                JSON.stringify(geometry),
-                            );
-                            assert.ok(
-                                geometry.timed.content > geometry.timed.height,
-                                "The complete timed view scrolls within its viewport",
-                            );
-                            const reachable = await browser.evaluate(`(() => {
-                                const grid=document.querySelector('[data-calendar-week-scroll-grid], .calendar-day-timed-grid');
-                                grid.scrollTop=grid.scrollHeight;
-                                return grid.scrollTop > 0 && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 1;
+                            const reachedLastSlot =
+                                await browser.evaluate(`(() => {
+                                const pane = document.querySelector(".calendar-pane");
+                                const lastSlot = [...pane.querySelectorAll(".calendar-day-timed-slot, .calendar-week-slot")].at(-1);
+                                pane.scrollTop = pane.scrollHeight;
+                                const slotBounds = lastSlot.getBoundingClientRect();
+                                const paneBounds = pane.getBoundingClientRect();
+                                return pane.scrollTop > 0 &&
+                                    slotBounds.top < paneBounds.bottom &&
+                                    slotBounds.bottom <= paneBounds.bottom + 1 &&
+                                    scrollY === 0;
                             })()`);
-                            assert.equal(
-                                reachable,
-                                true,
-                                "The final timeslot is reachable without expanding the calendar",
-                            );
+                            assert.equal(reachedLastSlot, true);
                         }
                         await browser.evaluate(
-                            "document.querySelector('.calendar-view-canvas').scrollTop=0",
+                            "document.querySelector('.calendar-pane').scrollTop = 0",
                         );
                         await captureScreenshot(
                             browser,
                             `calendar-fitted-${view}-${width}-${height}`,
                         );
-                        await browser.evaluate("scrollTo(0,0)");
                     }
                 }
+                await browser.resize(1819, 463);
+                const wheelPosition = await browser.evaluate(`(() => {
+                    const pane = document.querySelector(".calendar-pane");
+                    const select = pane.querySelector("[data-calendar-view-select]");
+                    select.value = "week";
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                    const bounds = document.querySelector(".calendar-pane").getBoundingClientRect();
+                    return { x: bounds.left + bounds.width / 2, y: bounds.bottom - 10 };
+                })()`);
+                await browser.command("Input.dispatchMouseEvent", {
+                    type: "mouseWheel",
+                    ...wheelPosition,
+                    deltaX: 0,
+                    deltaY: 260,
+                });
+                await browser.waitFor(
+                    'document.querySelector(".calendar-pane").scrollTop > 0',
+                );
+                assert.equal(await browser.evaluate("scrollY"), 0);
+
                 const readonly = await browser.evaluate(
                     `(async()=>{const{renderCalendarView}=await import('/static/gateways/calendar/ui/calendar-ui-helpers.js');const{data,i18n}=window.fixture;const host=document.createElement('div');host.innerHTML=renderCalendarView(data.events,'month',new Date(data.date),i18n,null,{compact:true,canCreate:false});return{events:new Set([...host.querySelectorAll('[data-calendar-event]')].map(button=>button.dataset.calendarEvent)).size,create:host.querySelectorAll('[data-timeslot-add]').length};})()`,
                 );

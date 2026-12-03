@@ -7,6 +7,7 @@ import {
 } from "@cognis/core";
 import type { NotifyAdapterBootstrapCtx } from "../../../gateways/notify/contracts/sender.js";
 import type { SmtpNotificationSender } from "./notification-sender.js";
+import { bootstrapEmailIdentity } from "./email/bootstrap.js";
 import { registerSmtpActions } from "./purposes.js";
 
 export async function bootstrapNotifyAdapter(
@@ -33,19 +34,16 @@ export async function bootstrapNotifyAdapter(
                 ? "dark"
                 : "light";
         } catch (error) {
-            ctx.log?.(
-                "warn",
-                "Recipient email theme unavailable; using light mode.",
-                {
-                    component: "notify-smtp",
-                    operation: "resolveRecipientTheme",
-                    errorName: error instanceof Error ? error.name : undefined,
-                },
-            );
+            ctx.log?.("warn", "smtp_recipient_theme_unavailable", {
+                component: "notify-smtp",
+                operation: "resolveRecipientTheme",
+                errorName: error instanceof Error ? error.name : undefined,
+            });
             return "light";
         }
     });
     await registerSmtpActions(ctx, sender);
+    await bootstrapEmailIdentity(ctx, sender);
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const scope = requireBootstrapScope(root);
     const purpose = `${scope.owner}:test`;
@@ -106,7 +104,7 @@ export async function bootstrapNotifyAdapter(
                 config,
             );
         } catch (error) {
-            ctx.log?.("error", "SMTP test email failed.", {
+            ctx.log?.("error", "smtp_test_failed", {
                 component: "notify-smtp",
                 operation: "sendTestEmail",
                 errorName: error instanceof Error ? error.name : "UnknownError",

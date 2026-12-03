@@ -12,7 +12,7 @@ Kalender menetapkan nama, visibilitas, dan acara. Pengingat serta status memakai
 
 ## Perilaku
 
-Renderer publik menunggu stylesheet milik Calendar sebelum memasang tampilan. Judul, kontrol, dan kalender yang dapat digulir menempati baris kisi terpisah; page composer menentukan penyesuaian viewport dan tinggi minimum ruang kerja.
+Renderer publik menunggu stylesheet milik Calendar sebelum memasang tampilan. Judul, kontrol, dan acara kalender bersama berada dalam satu panel yang dapat digulir.
 
 ### Pengiriman berbagi
 
@@ -88,7 +88,7 @@ Navigasi periode sebelumnya, berikutnya, dan saat ini memakai renderer serta pen
 
 ### Konten Seluler yang Terbaca
 
-Kalender mempertahankan ruang yang cukup untuk agenda dan kisi waktu pada layar pendek dengan pengguliran acara secara internal. Ikon Tambah Acara di samping setiap tanggal memiliki sasaran sentuh 44px dan label yang aksesibel.
+Panel kalender menyesuaikan ruang layar yang tersedia. Kontrol, agenda, baris acara sepanjang hari, dan kisi waktu memakai satu area gulir, termasuk pada layar pendek. Ikon Tambah Acara di samping setiap tanggal memiliki sasaran sentuh 44px dan label yang aksesibel.
 
 Baris Kalender pada panel samping tetap berupa entri menu. Kontrol Kalender Baru mempertahankan area sentuh 44px dan sorotan sesuai tema.
 
@@ -111,6 +111,10 @@ Acara Baru dan Edit Acara menggunakan dialog yang lebih lebar di komputer. Mulai
 Judul minggu membungkus di dalam kolom harinya dan menggunakan label bertumpuk berdasarkan lebar panel kalender, termasuk di samping bilah sisi desktop. Baris sepanjang hari dan kisi waktu dalam tampilan hari berbagi tinggi slot minimum. Acara ringkas mempertahankan jarak yang lebih rapat. Undangan tertunda menambahkan garis diagonal dan opasitas rendah di atas latar Sibuk, Kosong, atau Tentatif, dengan batas putus-putus. Kedua status tetap terlihat saat penunjuk berada di atasnya.
 
 Perencanaan acara mempertahankan target slot pembuatan dan menjelaskan formulir yang lebih lebar, urutan baca ringkas, serta pengguliran. Langkah acara menjelaskan undangan tertunda yang bergaris. ID panduan, enam langkah, nilai highlightNext, dan masa aktif halaman tidak berubah. Kalender kosong tetap memiliki target navigasi tanggal dan pembuatan acara.
+
+Acara sepanjang hari memakai tanggal akhir eksklusif dan mengikuti tanggal kalender yang dipilih di berbagai zona waktu. Tampilan Hari dan Minggu menumpuk acara sepanjang hari di atas kisi waktu. Pratinjau Hari, Minggu, dan Bulan dapat diperluas untuk menampilkan acara lain. Agenda memuat semua entri pada setiap tanggal. Tampilan Tahun menandai tanggal dengan acara sepanjang hari dan membuka tanggal pilihan untuk melihat detail.
+
+Saat penunjuk berada di atas tanggal dalam kisi atau tanggal mendapat fokus, pratinjau Kalender menampilkan acara pada tanggal itu. Kartu acara menampilkan pratinjau acaranya sendiri. Acara sepanjang hari diberi label tanpa jam. Tekan Escape untuk menutup pratinjau. Nomor minggu pada kisi Tahun tampil dalam satu baris.
 
 ## Keamanan
 

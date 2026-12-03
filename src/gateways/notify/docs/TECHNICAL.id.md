@@ -17,7 +17,7 @@ Kontrak penyedia diekspor dari `@cognis/core`. Bootstrap adapter menerima kapabi
 
 #### Kontrak Milik Penyedia
 
-Notify memiliki tipe pengirim dan bukti pengiriman yang netral terhadap transportasi dalam `contracts/`. Deklarasi runtime khusus penyedia dan tipe aksi opsional dimiliki adapter penyumbang. Penyedia menyediakan skema konfigurasi, terjemahan, bidang bersyarat, metadata rahasia tersimpan, dan bidang pengujian; gateway meneruskannya tanpa mengasumsikan transportasi. Notify menyumbangkan kebijakan validasi surel ke Auth. Kemampuan pengiriman dan pabrik templat surel hanya tersedia jika disediakan adapter.
+Notify memiliki tipe pengirim dan bukti pengiriman yang netral terhadap transportasi dalam `contracts/`. Deklarasi runtime khusus penyedia dan tipe aksi opsional dimiliki adapter penyumbang. Penyedia menyediakan skema konfigurasi, terjemahan, bidang bersyarat, metadata rahasia tersimpan, dan bidang pengujian; gateway meneruskannya tanpa mengasumsikan transportasi. Kemampuan pengiriman dan pabrik templat surel hanya tersedia jika disediakan adapter.
 
 Bidang konfigurasi dapat menyediakan `infoKey` terlokalisasi yang opsional; editor bersama menampilkan bantuan tersebut dalam tooltip informasi di samping label. Bidang numerik kosong tidak disertakan dalam pembaruan konfigurasi, alih-alih dikonversi menjadi nol.
 
