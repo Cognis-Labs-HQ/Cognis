@@ -33,3 +33,4 @@ Die Dashboard-Dokumentation ist über die Ansichten Info, Verwendung und Technik
 - [38f4b8a](https://github.com/Cognis-Labs-HQ/Cognis/commit/38f4b8a6260cc7ebd1579a1e51e4d3943441ccd6)
 - [4aa2d7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/4aa2d7a076118a278b7b475a88c488fe6c7d91e4)
 - [f832f28](https://github.com/Cognis-Labs-HQ/Cognis/commit/f832f28cd7c71c624b20c197950b21d5473950e2)
+- [8102f4c](https://github.com/Cognis-Labs-HQ/Cognis/commit/8102f4c478c368e3a5c195b5ddb225dd56815e58)
