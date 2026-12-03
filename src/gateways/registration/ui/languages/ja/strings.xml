@@ -58,7 +58,6 @@
   <string name="ui.app.register.closed">現在、一般登録は無効です。</string>
   <string name="ui.app.register.success">アカウントを作成しました。ログイン画面へ移動します…</string>
   <string name="ui.app.register.reason.session_cleared">登録ページの読み込み前に既存のログインセッションを削除しました。</string>
-  <string name="ui.app.register.verify_email_prompt">{email} に確認コードを送信しました。アドレスを確認するために下に入力してください。</string>
   <string name="ui.app.register.error.generic">登録を完了できませんでした。</string>
   <string name="ui.app.register.error.invalid_token">この招待トークンは無効か期限切れです。</string>
   <string name="ui.app.register.error.username_taken">このユーザー名はすでに使用されています。</string>
@@ -66,7 +65,6 @@
   <string name="ui.app.register.error.inviter_not_found">招待元アカウントが存在しないため、この招待は利用できません。</string>
   <string name="ui.app.register.token_expires_in">有効期限: {countdown}</string>
   <string name="ui.app.register.token_expired">この招待は期限切れです。</string>
-  <string name="ui.app.register.email_verify_notice">登録から5分以内にメールアドレスを確認しないと、アカウントが自動的に削除されます。</string>
   <string name="gateway.registration.invite_sent">招待を送信しました。</string>
   <string name="gateway.registration.invite_failed">招待の送信に失敗しました。</string>
   <string name="gateway.registration.tutorial.invitations.title">招待の使い方</string>

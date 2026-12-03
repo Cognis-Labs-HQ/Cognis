@@ -199,11 +199,6 @@
 }
 
 :is([data-composer-layout="compact"], [data-composer-layout="medium"])
-    .calendar-view-canvas {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-}
-:is([data-composer-layout="compact"], [data-composer-layout="medium"])
     .calendar-month-table {
     border-spacing: 0.18rem;
     min-width: 32rem;

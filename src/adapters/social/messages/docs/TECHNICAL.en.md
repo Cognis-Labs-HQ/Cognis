@@ -200,7 +200,7 @@ The Messages page resolves room keys through the `Social Messages` keyring scope
 
 ### Typed Storage and Routes
 
-Social profile roles and visibility declarations now match stored records. Messages and profile routes retain their authorization checks while their callbacks, notification envelopes and database commands use explicit contracts. Missing guest-session resolution still fails before a guest profile is read.
+Room routes require a signed-in account and room membership. The same boundary applies to message history, posting, and room-key delivery.
 
 ### Credential Scope
 
@@ -208,9 +208,7 @@ Shared behavior: [Auth](/docs/gateways/auth/technical).
 
 ### Message Text Wrapping
 
-Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages stay on one line when they fit. Explicit line breaks, Markdown formatting and literal HTML-like text retain their existing presentation; long unbroken text can wrap inside the message. The same behavior applies to incoming and outgoing messages without changing avatars, reactions or delivery metadata.
-
-The room-history step covers the same conversation region in the default, speech-bubble and IRC styles. Messages wrap within that region while preserving authored line breaks and Markdown. The guide keeps its existing targets, sequence and completion identity.
+Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages fit on one line when space permits. The renderer preserves explicit line breaks and Markdown formatting, displays HTML-like input as literal text, and wraps long strings without spaces.
 
 ### Async Conversation Updates
 
