@@ -1,5 +1,4 @@
 import { writeTerminalReport } from "../reuse/terminal-output.ts";
-import { componentManifestFiles } from "../reuse/component-files.js";
 import {
     changelogFiles,
     changelogLinkIssues,
@@ -8,9 +7,8 @@ import {
 } from "../reuse/documentation/content.js";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { resolve } from "node:path";
 import {
-    validateComponent,
+    validateDocumentationBundles,
     validateChangelogChanges,
 } from "../reuse/documentation/validate.js";
 
@@ -24,12 +22,7 @@ const targets = documentationTargets(root);
 const argumentsList = process.argv.slice(2);
 const baseIndex = argumentsList.indexOf("--base");
 const base = baseIndex >= 0 ? argumentsList[baseIndex + 1] : undefined;
-const failures = componentManifestFiles(root).flatMap((manifest) =>
-    validateComponent(
-        manifest,
-        manifest === resolve(root, "package.json") ? "src/docs" : "docs",
-    ).map((issue) => `${manifest}: ${issue}`),
-);
+const failures = validateDocumentationBundles(root);
 
 for (const path of documentationBundleFiles(root)) {
     failures.push(
