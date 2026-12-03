@@ -1,4 +1,5 @@
 import { escapeHtml } from "/static/reuse/escape-html.js";
+import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { showToast } from "/static/reuse/toast.js";
 
@@ -69,10 +70,11 @@ function initializeNotificationPreferences(
     }
 
     async function loadUserEmails() {
-        const res = await apiFetch(
+        const client = uiCtx.capabilities.get("notify:emailClient");
+        const res = await client?.request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
         );
-        if (!res.ok) return;
+        if (!res?.ok) return;
         const payload = await res.json();
         userEmails = payload.data ?? [];
     }
@@ -215,8 +217,9 @@ function initializeNotificationPreferences(
                 loadProviders(),
                 loadCategories(),
                 loadPreferences(),
-                loadUserEmails(),
             ]);
+            if (providers.some((provider) => provider.requiresVerifiedEmail))
+                await loadUserEmails();
             renderMatrix();
             bindMatrixToggles();
         },
