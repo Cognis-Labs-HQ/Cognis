@@ -1,14 +1,16 @@
 import { buildScrollTargetId } from "../../../app/administration/render-components.js";
+import { installAuthenticationFlow } from "./flows.js";
+import { createToggleBindings } from "../../../app/administration/reuse/toggle-bindings.js";
+import { createComponentToggleBindings } from "../../../app/administration/toggle-controls.js";
+import { createSubPageGuard } from "../../../app/administration/subpage-guard.js";
+import { captureAccountGuard } from "../../../reuse/offline-identity.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
     importTestModule,
     loadTestModule,
 } from "../../../../tooling/reuse/test-module.ts";
-import {
-    createAdministrationSave,
-    confirmAdministrationSectionSwitch,
-} from "../../../app/administration/save.js";
+import { createAdministrationSave } from "../../../app/administration/save.js";
 import * as duration from "../../../reuse/duration-input.js";
 import { createAdministrationReloaders } from "../../../app/administration/reloaders.js";
 
@@ -133,10 +135,11 @@ export async function environment({ createContribution } = {}) {
         capabilities: {
             get: (name) =>
                 name === "ui:log"
-                    ? (...args) => events.push({ kind: "log", args: args })
+                    ? (...args) => events.push({ kind: "log", args })
                     : undefined,
         },
     };
+    installAuthenticationFlow(uiCtx);
     const globals = {
         HTMLInputElement: Input,
         HTMLSelectElement: Select,
@@ -193,6 +196,14 @@ export async function environment({ createContribution } = {}) {
             { "./render-components.js": { buildScrollTargetId } },
             globals,
         ).bindDependencyLinks,
+        createToggleBindings,
+        createComponentToggleBindings,
+        createSubPageGuard,
+        createAdministrationLifetime: loadTestModule(
+            new URL("../../../app/administration/lifetime.js", import.meta.url),
+            { "../../reuse/offline-identity.js": { captureAccountGuard } },
+            globals,
+        ).createAdministrationLifetime,
         uiCtx,
         guides: [],
         apiFetch,
@@ -200,7 +211,6 @@ export async function environment({ createContribution } = {}) {
         escapeHtml: String,
         createAdministrationReloaders,
         createAdministrationSave,
-        confirmAdministrationSectionSwitch,
         initializeSecuritySection: (...args) =>
             (section = security.initializeSecuritySection(...args)),
         createUnsavedChangesBar: unsaved.createUnsavedChangesBar,
