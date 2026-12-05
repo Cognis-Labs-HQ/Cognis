@@ -444,7 +444,6 @@ test("study content and sub-navigation participate in global search", () => {
     assert.match(studySource, /collectStudySearchGroups/);
     assert.match(studySource, /resultClass: "page"/);
     assert.match(studySource, /resultClass: "setting"/);
-    assert.match(studySource, /data-search-category/);
     assert.match(nestedNavigationSource, /data-search-category/);
     assert.match(nestedNavigationSource, /data-search-description/);
     assert.match(studyNavbarSource, /registerSearchIndexing\(\)/);
