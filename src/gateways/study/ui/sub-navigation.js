@@ -31,13 +31,26 @@ async function loadLearningLanguages(signal) {
         : [];
 }
 
+const STUDY_LANGUAGE_COOKIE = "cognis_study_language";
+const ACTIVE_STUDY_LANGUAGE =
+    ".study-subnav-language-options [data-language-code].active";
+
+export function readStoredStudyLanguageCode() {
+    const cookie = document.cookie?.match(
+        new RegExp(`(?:^|;\\s*)${STUDY_LANGUAGE_COOKIE}=([^;]*)`),
+    )?.[1];
+    if (!cookie) return undefined;
+    try {
+        return parseLanguageCode(decodeURIComponent(cookie));
+    } catch {
+        return undefined;
+    }
+}
+
 export function readSelectedStudyLanguageCode() {
-    const selectedButton = document.querySelector(
-        ".study-subnav-language-options [data-language-code].active",
-    );
-    return parseLanguageCode(
-        history.state?.studyLanguageCode ??
-            selectedButton?.dataset.languageCode,
+    return (
+        parseLanguageCode(history.state?.studyLanguageCode) ??
+        readStoredStudyLanguageCode()
     );
 }
 
@@ -141,6 +154,13 @@ function bindStudyNestedNavigation(
         },
         { signal },
     );
+    const loadedLanguage = parseLanguageCode(
+        root.querySelector(ACTIVE_STUDY_LANGUAGE)?.dataset.languageCode,
+    );
+    if (loadedLanguage && !signal.aborted) {
+        const secure = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${STUDY_LANGUAGE_COOKIE}=${encodeURIComponent(loadedLanguage)}; Path=/study; Max-Age=31536000; SameSite=Lax${secure}`;
+    }
 }
 export { bindStudyNestedNavigation };
 

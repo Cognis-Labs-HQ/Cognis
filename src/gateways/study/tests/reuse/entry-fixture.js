@@ -50,7 +50,8 @@ export async function createEntryFixture(context, { direct = false } = {}) {
         toasts: [],
         logs: [],
         stages: [],
-        selected: undefined,
+        cookie: "",
+        cookieWrites: [],
         schemaGate: null,
         schemaError: null,
         denial: false,
@@ -78,10 +79,13 @@ export async function createEntryFixture(context, { direct = false } = {}) {
     context.after(() => host.controller.abort());
     const document = {
         documentElement: { lang: "en" },
-        querySelector: () =>
-            state.selected
-                ? { dataset: { languageCode: state.selected } }
-                : null,
+        get cookie() {
+            return state.cookie;
+        },
+        set cookie(value) {
+            state.cookieWrites.push(value);
+            state.cookie = value.split(";", 1)[0];
+        },
     };
     const globals = {
         ...host.globals,
@@ -187,11 +191,23 @@ export async function createEntryFixture(context, { direct = false } = {}) {
         state.logs.push(args),
     );
     const studyModuleReady = deferred();
-    const root = { querySelectorAll: () => [], addEventListener: () => {} };
-    const navigate = async (path, options) => {
+    const root = {
+        querySelector(selector) {
+            if (!selector.endsWith("[data-language-code].active")) return null;
+            const languageCode = state.mounts
+                .at(-1)
+                ?.html?.match(
+                    /btn-no-animation active[^>]+data-language-code="([^"]+)"/,
+                )?.[1];
+            return languageCode ? { dataset: { languageCode } } : null;
+        },
+        querySelectorAll: () => [],
+        addEventListener: () => {},
+    };
+    const navigate = async (path, options = {}) => {
         state.navigation = { path, options };
         if (!state.navigationAllowed) return false;
-        history.state = options.state;
+        history.state = options.state ?? {};
         window.location.pathname = path;
         window.dispatchEvent(new Event("cognis:route-will-change"));
         if (path.startsWith("/study/explore/")) {
@@ -199,7 +215,6 @@ export async function createEntryFixture(context, { direct = false } = {}) {
             const model = await subnav.loadStudyNestedNavigationModel({
                 fallbackLanguageCode: languageCode,
             });
-            state.selected = model.selectedLanguageCode;
             state.mounts.push({
                 path,
                 language: model.selectedLanguageCode,
@@ -208,6 +223,10 @@ export async function createEntryFixture(context, { direct = false } = {}) {
                     currentPath: path,
                     i18n,
                 }),
+            });
+            subnav.bindStudyNestedNavigation(root, {
+                signal: host.controller.signal,
+                i18n,
             });
         } else {
             if (direct && path === "/study/welcome") {
@@ -309,6 +328,7 @@ export async function createEntryFixture(context, { direct = false } = {}) {
         entry,
         root,
         directMount,
+        navigate,
         mount: (signal) => mount.mount(root, { signal }),
         enter: (signal = new AbortController().signal) =>
             host.ctx.runFlow("study:navigation:enter", { signal }),

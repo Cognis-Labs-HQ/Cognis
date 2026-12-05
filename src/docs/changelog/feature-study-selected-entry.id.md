@@ -4,7 +4,7 @@
 
 ## Langsung Ke Explore
 
-Membuka `/study` atau `/study/` langsung menampilkan Explore untuk bahasa tersedia yang dipilih. Pilihan mengikuti navigasi Study: bahasa terdaftar yang sengaja dipilih dipertahankan meskipun belum diikuti; jika tidak ada, bahasa pertama yang tersedia dan diikuti digunakan. Tanpa pilihan atau pendaftaran yang valid, pengguna daring diarahkan ke pengaturan bahasa. Katalog atau penyedia Explore yang tidak tersedia membuka halaman tidak tersedia yang sudah ada. Metadata luring yang belum tersimpan menampilkan halaman Study kosong melalui Page Composer.
+Membuka `/study` atau `/study/` langsung menampilkan Explore untuk bahasa tersedia yang dipilih. Tombol bahasa aktif menunjukkan bahasa yang dimuat di halaman. Study menyimpan bahasa itu dalam kuki peramban `cognis_study_language` di jalur `/study`. Kedua URL masuk memakai bahasa tersimpan jika penyedianya tersedia, termasuk bahasa yang belum diikuti. Jika kuki hilang, tidak valid, atau merujuk pada penyedia yang tidak tersedia, Study membuka bahasa pertama yang tersedia dan diikuti. Tanpa pilihan atau pendaftaran yang valid, pengguna daring diarahkan ke pengaturan bahasa. Katalog atau penyedia Explore yang tidak tersedia membuka halaman tidak tersedia yang sudah ada. Metadata luring yang belum tersimpan menampilkan halaman Study kosong melalui Page Composer.
 
 ## Navigasi Dan Panduan
 

@@ -23,40 +23,65 @@ test("Study entry executes registered stages and mounts selected Explore content
     assert.equal(fixture.history.state.studyLanguageCode, "cy");
 });
 
-test("refresh, repeated SPA returns and history selections resolve the same language and active content", async (context) => {
+test("Study remembers a newly opened language across entry and reload", async (context) => {
     const fixture = await createEntryFixture(context);
-    for (const selected of ["cy", "fi", "cy", "fi", "fi"]) {
-        fixture.window.location.pathname = "/study";
-        fixture.history.state = {
-            studyLanguageCode: selected,
-            previousRouterPage: "/study/leaderboard",
-        };
-        await fixture.mount();
-        assert.equal(fixture.state.mounts.at(-1).language, selected);
-        assert.equal(fixture.history.state.studyLanguageCode, selected);
-    }
-    fixture.window.location.pathname = "/study";
-    fixture.history.state = {};
-    fixture.state.selected = "fi";
+    fixture.state.enrolled = ["cy"];
     await fixture.mount();
-    assert.equal(
-        fixture.state.mounts.at(-1).language,
-        "fi",
-        "the visible selection survives an ordinary link without history state",
+    assert.equal(fixture.state.cookie, "cognis_study_language=cy");
+
+    fixture.state.enrolled = ["cy", "fi"];
+    fixture.invalidate("cognis:study-enrollment-changed");
+    await fixture.navigate("/study/explore/fi/letters");
+    assert.equal(fixture.state.cookie, "cognis_study_language=fi");
+    assert.match(
+        fixture.state.cookieWrites.at(-1),
+        /; Path=\/study; .*SameSite=Lax/,
     );
+
+    for (const [path, state] of [
+        ["/study", { studyLanguageCode: "cy" }],
+        ["/study/", {}],
+    ]) {
+        fixture.window.location.pathname = path;
+        fixture.history.state = state;
+        await fixture.mount();
+        const mounted = fixture.state.mounts.at(-1);
+        assert.equal(mounted.path, "/study/explore/fi/letters");
+        assert.match(
+            mounted.html,
+            /btn-no-animation active[^>]+data-language-code="fi"/,
+        );
+        assert.doesNotMatch(
+            mounted.html,
+            /btn-no-animation active[^>]+data-language-code="cy"/,
+        );
+    }
 });
 
-test("valid intentional unenrolled selection is preserved and new preferences govern an unselected entry", async (context) => {
+test("Study falls back to the first available enrolled language for invalid cookies", async (context) => {
+    const fixture = await createEntryFixture(context);
+    fixture.state.enrolled = ["missing", "fi", "cy"];
+    for (const cookie of [
+        "",
+        "cognis_study_language=zz",
+        "cognis_study_language=%E0%A4%A",
+        "cognis_study_language=ja!",
+    ]) {
+        fixture.state.cookie = cookie;
+        fixture.window.location.pathname = "/study";
+        fixture.history.state = { studyLanguageCode: "cy" };
+        await fixture.mount();
+        assert.equal(fixture.state.mounts.at(-1).language, "fi");
+        assert.equal(fixture.state.cookie, "cognis_study_language=fi");
+    }
+});
+
+test("a remembered registered language can still be opened without enrollment", async (context) => {
     const fixture = await createEntryFixture(context);
     fixture.state.enrolled = ["fi"];
+    fixture.state.cookie = "cognis_study_language=cy";
     await fixture.mount();
     assert.equal(fixture.state.mounts.at(-1).language, "cy");
-    fixture.window.location.pathname = "/study";
-    fixture.history.state = {};
-    fixture.state.selected = undefined;
-    fixture.invalidate("cognis:study-enrollment-changed");
-    await fixture.mount();
-    assert.equal(fixture.state.mounts.at(-1).language, "fi");
 });
 
 test("delayed provider data waits, then follows a newer selected language", async (context) => {
@@ -67,7 +92,7 @@ test("delayed provider data waits, then follows a newer selected language", asyn
     await tick();
     assert.equal(fixture.state.mounts.length, 0);
     assert.equal(fixture.state.composers.length, 0);
-    fixture.history.state.studyLanguageCode = "fi";
+    fixture.state.cookie = "cognis_study_language=fi";
     gate.resolve();
     await pending;
     assert.equal(fixture.state.mounts.length, 1);
@@ -107,7 +132,7 @@ for (const cancel of ["signal", "navigation", "replacement", "provider"]) {
         if (cancel === "provider") fixture.controller.abort();
         if (cancel === "replacement") {
             fixture.state.schemaGate = null;
-            fixture.history.state.studyLanguageCode = "fi";
+            fixture.state.cookie = "cognis_study_language=fi";
             await fixture.mount();
         }
         gate.resolve();
@@ -183,6 +208,7 @@ test("denied reads and missing navigation fail visibly; a router veto is not ret
     fixture.state.navigationAllowed = false;
     const result = await fixture.enter();
     assert.equal(result.data.result, "blocked");
+    assert.equal(fixture.state.cookieWrites.length, 0);
     assert.equal(fixture.state.mounts.length, 0);
     fixture.removeNavigate();
     await assert.rejects(fixture.mount(), /study_navigation_unavailable/);
@@ -220,7 +246,7 @@ test("a selection change between registered stages resolves again before committ
         () => {
             if (changed) return;
             changed = true;
-            fixture.history.state.studyLanguageCode = "fi";
+            fixture.state.cookie = "cognis_study_language=fi";
         },
     );
     await fixture.mount();

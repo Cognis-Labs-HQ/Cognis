@@ -4,7 +4,7 @@
 
 ## Direkter Explore-Einstieg
 
-Beim Öffnen von `/study` oder `/study/` erscheint direkt Explore für die ausgewählte verfügbare Sprache. Die Auswahl folgt der Study-Navigation: Eine bewusst ausgewählte registrierte Sprache bleibt auch ohne Lernanmeldung erhalten; andernfalls wird die erste verfügbare angemeldete Sprache verwendet. Ohne gültige Auswahl oder Anmeldung öffnet sich online die Sprachauswahl. Ein fehlender Katalog oder Explore-Anbieter führt zur bestehenden Nicht-verfügbar-Seite. Fehlende Offline-Metadaten zeigen die leere Study-Seite im Page Composer.
+Beim Öffnen von `/study` oder `/study/` erscheint direkt Explore für die ausgewählte verfügbare Sprache. Die aktive Sprachschaltfläche zeigt die auf der Seite geladene Sprache an. Study speichert sie im Browser-Cookie `cognis_study_language` unter `/study`. Beide Einstiegs-URLs verwenden die gespeicherte Sprache, wenn ihr Anbieter verfügbar ist, auch ohne Lernanmeldung. Bei einem fehlenden oder ungültigen Cookie oder einem nicht verfügbaren Anbieter wird die erste verfügbare angemeldete Sprache geöffnet. Ohne gültige Auswahl oder Anmeldung öffnet sich online die Sprachauswahl. Ein fehlender Katalog oder Explore-Anbieter führt zur bestehenden Nicht-verfügbar-Seite. Fehlende Offline-Metadaten zeigen die leere Study-Seite im Page Composer.
 
 ## Navigation Und Leitfäden
 
