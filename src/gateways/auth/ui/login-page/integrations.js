@@ -24,7 +24,11 @@ export function createLoginIntegrationLoader() {
                     };
                 })
                 .catch((error) => {
-                    void log("error", error);
+                    void log("error", "auth_login_integration_config_failed", {
+                        component: "auth",
+                        operation: "loadLoginIntegrationConfig",
+                        errorName: error?.name,
+                    });
                     return { methods: [], integrations: [] };
                 });
         }
@@ -43,7 +47,11 @@ export function createLoginIntegrationLoader() {
         try {
             return createClient(await import(integration.scriptUrl));
         } catch (error) {
-            void log("error", error);
+            void log("error", "auth_login_integration_load_failed", {
+                component: "auth",
+                operation: "loadLoginIntegration",
+                errorName: error?.name,
+            });
             return null;
         }
     }

@@ -68,7 +68,7 @@ test(
         await browser.evaluate(next);
         await browser.waitFor('!document.querySelector(".tutorial-actions")');
 
-        await browser.evaluate(`for (const id of ["login-continuation-retry", "login-tfa-cancel"]) {
+        await browser.evaluate(`for (const id of ["login-continuation-retry", "login-continuation-cancel"]) {
             document.getElementById(id).hidden = false;
         }`);
         await browser.evaluate(open);

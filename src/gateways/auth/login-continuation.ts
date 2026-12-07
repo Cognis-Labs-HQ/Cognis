@@ -9,23 +9,17 @@ export interface LoginContinuationData extends Omit<
     PendingTfaLoginAttempt,
     "id" | "expiresAt"
 > {
-    tfaRequired: true;
+    loginIntegrationId: string;
     loginUrl: "/login";
     loginAttemptId: string;
     methods: unknown[];
 }
 
-export interface LoginChallengePresentation {
-    message?: string;
-    retryAfterSeconds?: number;
-    resendAvailableAt?: string;
-}
-
 export interface LoginContinuation {
-    recordChallenge(
+    updatePresentation(
         attemptId: string,
-        methodId: string,
-        challenge: LoginChallengePresentation,
+        integrationId: string,
+        update: (methods: unknown[]) => unknown[],
     ): void;
     bind(
         req: IncomingMessage,
@@ -37,6 +31,10 @@ export interface LoginContinuation {
     dispose(): void;
 }
 
+export function isLoginAttemptId(value: unknown): value is string {
+    return typeof value === "string" && /^[A-Za-z0-9_-]{16,128}$/.test(value);
+}
+
 function readAttemptId(req: IncomingMessage): string | null {
     const values = String(req.headers.cookie ?? "")
         .split(";")
@@ -46,7 +44,7 @@ function readAttemptId(req: IncomingMessage): string | null {
     );
     if (matches.length !== 1) return null;
     const value = matches[0].slice(COOKIE_NAME.length + 1);
-    return /^tfa_login_[A-Za-z0-9_-]{24}$/.test(value) ? value : null;
+    return isLoginAttemptId(value) ? value : null;
 }
 
 export function createLoginContinuation(
@@ -78,12 +76,19 @@ export function createLoginContinuation(
                 attempt.accountId !== result.accountId ||
                 attempt.providerId !== result.providerId ||
                 result.token ||
+                typeof result.loginIntegrationId !== "string" ||
+                !result.loginIntegrationId ||
                 !Array.isArray(result.methods) ||
                 !result.methods.length
             ) {
                 throw new Error("login_attempt_unavailable");
             }
+            const marker = result.loginContinuationMarker;
             const data: LoginContinuationData = {
+                ...(typeof marker === "string" &&
+                /^[A-Za-z][A-Za-z0-9]{0,59}Required$/.test(marker)
+                    ? { [marker]: true }
+                    : {}),
                 accountId: attempt.accountId,
                 displayName: attempt.displayName,
                 role: attempt.role,
@@ -93,7 +98,7 @@ export function createLoginContinuation(
                 userValidationMode: attempt.userValidationMode,
                 requiredUserValidation: attempt.requiredUserValidation,
                 ttlSeconds: attempt.ttlSeconds,
-                tfaRequired: true,
+                loginIntegrationId: result.loginIntegrationId,
                 loginUrl: "/login",
                 loginAttemptId: attempt.id,
                 methods: structuredClone(result.methods),
@@ -111,37 +116,13 @@ export function createLoginContinuation(
                 data: structuredClone(data),
             };
         },
-        recordChallenge(attemptId, methodId, challenge) {
+        updatePresentation(attemptId, integrationId, update) {
             prune();
-            const method = presentations.get(attemptId)?.methods.find(
-                (
-                    entry,
-                ): entry is {
-                    id: string;
-                    challenge?: LoginChallengePresentation;
-                } =>
-                    entry !== null &&
-                    typeof entry === "object" &&
-                    "id" in entry &&
-                    entry.id === methodId,
+            const presentation = presentations.get(attemptId);
+            if (presentation?.loginIntegrationId !== integrationId) return;
+            presentation.methods = structuredClone(
+                update(structuredClone(presentation.methods)),
             );
-            if (method) {
-                const { message, retryAfterSeconds, resendAvailableAt } =
-                    challenge;
-                const retryDeadline = new Date(
-                    Date.now() + (retryAfterSeconds ?? 0) * 1000,
-                );
-                method.challenge = {
-                    message,
-                    retryAfterSeconds,
-                    resendAvailableAt:
-                        resendAvailableAt ??
-                        (retryAfterSeconds &&
-                        Number.isFinite(retryDeadline.getTime())
-                            ? retryDeadline.toISOString()
-                            : undefined),
-                };
-            }
         },
         resume(req) {
             prune();

@@ -216,18 +216,18 @@ POST /api/v1/auth/onboarding/completeは完了またはキャンセル時に資�
 
 ### 保留中のログインの継続
 
-`tfaRequired: true` を含む SSO 応答は認証が未完了であることを示します。Auth は有効な試行を対応するアカウントとプロバイダーに結び付けた場合にだけ `loginUrl: "/login"` を返します。SSO 連携はこの明示的な値を使って `/login` に進みます。Auth は要素の検証後にセッションを発行し、プロフィールを再有効化します。
+`loginIntegrationId` と `loginUrl: "/login"` を含む応答は、未完了のログインを担当する確認プロバイダーを示します。Auth は有効な試行を対応するアカウントとプロバイダーに結び付けた場合にだけ `loginUrl: "/login"` を返します。SSO 連携はこの明示的な値を使って `/login` に進みます。Auth は要素の検証後にセッションを発行し、プロフィールを再有効化します。
 
 | エンドポイント                      | 契約                                                                                                                                              |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/auth/login-attempt`    | `200` とともに `{data: null}`、または `tfaRequired`、`loginAttemptId`、方式の記述子、`loginUrl` を含む確認画面のデータを返します。                |
+| `GET /api/v1/auth/login-attempt`    | `200` とともに `{data: null}`、または `loginIntegrationId`、`loginAttemptId`、方式の記述子、`loginUrl` を含む確認画面のデータを返します。         |
 | `DELETE /api/v1/auth/login-attempt` | JSON の `{loginAttemptId}` のみを受け付けます。Cookie と一致する試行だけを取り消し、`204` を返します。本文の形式が不正な場合は `400` を返します。 |
 
-両方のルートは `Cache-Control: no-store` を設定し、Auth の `auth:loginContinuation` フローの `validateRequest` と `applyContinuation` を実行します。試行の有効期間は 5 分で、サーバーのメモリーに保持します。`cognis_login_attempt` Cookie は HttpOnly、SameSite=Lax で、適用範囲は `/api/v1/auth` です。Secure 属性には Auth のポリシーを適用します。取得処理は有効期限や送信状態を変えません。TFA は送信成功時の情報を `auth:recordLoginChallenge` で渡します。再読み込みでは確認画面と再送可能時刻が復元されます。
+両方のルートは `Cache-Control: no-store` を設定し、Auth の `auth:loginContinuation` フローの `validateRequest` と `applyContinuation` を実行します。試行の有効期間は 5 分で、サーバーのメモリーに保持します。`cognis_login_attempt` Cookie は HttpOnly、SameSite=Lax で、適用範囲は `/api/v1/auth` です。Secure 属性には Auth のポリシーを適用します。取得処理は有効期限や送信状態を変えません。確認プロバイダーは `auth:updateLoginPresentation` で表示データを更新します。再読み込みでは確認画面と再送可能時刻が復元されます。
 
 保留中のログインは要求の Cookie が指す試行を置き換えます。該当する Cookie を持たない独立した要求は別々の試行を作成します。ブラウザーが保持する Cookie が再開対象を決めます。GET と DELETE は Cookie を変更しません。有効期限切れ、アトミックな消費、一致する試行の取り消し、ログアウト、第1要素のみでのログイン成功、Auth のクリーンアップによって対象の試行が無効になります。
 
-ログインページは表示中に `auth:loginContinuation:resume`（`retrieve`、`apply`）と `auth:loginContinuation:cancel`（`cancel`、`navigate`）を登録します。パスワード復旧を開くと保留中の確認処理が無効になり、ページの破棄や初期化失敗時にはフローの登録が解除されます。ブラウザーは試行 ID をメモリーと要求本文で扱います。連携に渡す照会専用のルートは現在のフォームと試行に限定します。ゲスト向けのログインのヘルプは、表示中の［再試行］と［キャンセル］を案内します。
+ログインページは表示中に `auth:loginContinuation:resume`（`retrieve`、`apply`）と `auth:loginContinuation:cancel`（`cancel`、`navigate`）を登録します。パスワード復旧を開くと保留中の確認処理が無効になり、ページの破棄や初期化失敗時にはフローの登録が解除されます。ブラウザーは試行 ID をメモリーと要求本文で扱います。連携に渡す照会専用のルートは現在のフォームと試行に限定します。ゲスト向けのログインのヘルプは、表示中の［再試行］と［キャンセル］を案内します。 ログインページは CTX が構成するログイン UI カタログで連携 ID を解決し、登録モジュールの `createLoginAssuranceClient` を呼び出します。確認用コントロールを表示し、入力値を送信するのは連携モジュールです。
 
 ## セキュリティ
 

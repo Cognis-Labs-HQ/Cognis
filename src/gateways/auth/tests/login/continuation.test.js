@@ -10,7 +10,7 @@ import {
 } from "../../ui/login-page/continuation.js";
 
 const pending = {
-    tfaRequired: true,
+    loginIntegrationId: "synthetic-assurance",
     loginUrl: "/login",
     loginAttemptId: "tfa_login_aaaaaaaaaaaaaaaaaaaaaaaa",
     methods: [{ id: "synthetic-email", challenge: { maxLength: 8 } }],
@@ -205,9 +205,9 @@ test("expired or consumed continuation returns to ordinary login without an erro
     assert.equal(host.errors.length, 0);
 });
 
-test("scoped TFA client cannot mutate a superseded attempt after its asynchronous preparation", async () => {
+test("scoped assurance client cannot mutate a superseded attempt after its asynchronous preparation", async () => {
     const preparation = deferred();
-    const elements = new Map([["#login-tfa-fields", { rendered: null }]]);
+    const elements = new Map([["#login-assurance-fields", { rendered: null }]]);
     const form = {
         querySelector: (selector) => elements.get(selector) ?? null,
     };
@@ -219,24 +219,26 @@ test("scoped TFA client cannot mutate a superseded attempt after its asynchronou
         isAttemptCurrent: (id) => id === attemptId,
         loadClient: async (_id, create) =>
             create({
-                createTfaLoginClient: async ({ root }) => ({
-                    async switchToTfaPrompt(data) {
+                createLoginAssuranceClient: async ({ root }) => ({
+                    async showChallenge(data) {
                         await preparation.promise;
-                        const fields = root.querySelector("#login-tfa-fields");
+                        const fields = root.querySelector(
+                            "#login-assurance-fields",
+                        );
                         if (fields) fields.rendered = data.loginAttemptId;
                     },
                 }),
             }),
     });
-    const first = await loaders.loadTfaLoginClient();
-    const oldRender = first.switchToTfaPrompt({ loginAttemptId: "first" });
+    const first = await loaders.loadAssuranceClient("synthetic-assurance");
+    const oldRender = first.showChallenge({ loginAttemptId: "first" });
     attemptId = "second";
-    const second = await loaders.loadTfaLoginClient();
+    const second = await loaders.loadAssuranceClient("synthetic-assurance");
     preparation.resolve();
     await oldRender;
-    assert.equal(elements.get("#login-tfa-fields").rendered, null);
-    await second.switchToTfaPrompt({ loginAttemptId: "second" });
-    assert.equal(elements.get("#login-tfa-fields").rendered, "second");
+    assert.equal(elements.get("#login-assurance-fields").rendered, null);
+    await second.showChallenge({ loginAttemptId: "second" });
+    assert.equal(elements.get("#login-assurance-fields").rendered, "second");
 });
 
 test("failed integration loading is evicted and repeated page renders receive their own query scope", async () => {
@@ -247,14 +249,16 @@ test("failed integration loading is evicted and repeated page renders receive th
         i18n: {},
         loadClient: async (_id, create) => {
             if (++calls === 1) throw new Error("synthetic-import-failure");
-            return create({ createTfaLoginClient: ({ root }) => root });
+            return create({ createLoginAssuranceClient: ({ root }) => root });
         },
     });
-    await assert.rejects(loaders.loadTfaLoginClient());
-    const oldClient = await loaders.loadTfaLoginClient();
+    await assert.rejects(loaders.loadAssuranceClient("synthetic-assurance"));
+    const oldClient = await loaders.loadAssuranceClient("synthetic-assurance");
     assert.equal(oldClient.querySelector("#control"), "old-form");
     form = { querySelector: () => "new-form" };
-    const currentClient = await loaders.loadTfaLoginClient();
+    const currentClient = await loaders.loadAssuranceClient(
+        "synthetic-assurance",
+    );
     assert.equal(oldClient.querySelector("#control"), null);
     assert.equal(currentClient.querySelector("#control"), "new-form");
 });

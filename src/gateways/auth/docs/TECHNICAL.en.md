@@ -220,18 +220,18 @@ Revocation is immediately effective in this process, but a failed token-file wri
 
 ### Pending Login Continuation
 
-An SSO response with `tfaRequired: true` represents incomplete authentication. Auth supplies `loginUrl: "/login"` only after binding a live attempt to the matching account and provider. An SSO integration requires that explicit marker to continue at `/login`. Auth issues the session and reactivates the profile only after factor verification.
+A response with `loginIntegrationId` and `loginUrl: "/login"` identifies the registered assurance provider for an incomplete sign-in. Auth supplies `loginUrl: "/login"` only after binding a live attempt to the matching account and provider. An SSO integration requires that explicit marker to continue at `/login`. Auth issues the session and reactivates the profile only after factor verification.
 
 | Endpoint                            | Contract                                                                                                                                 |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/auth/login-attempt`    | Returns `200` with `{data: null}` or a prompt containing `tfaRequired`, `loginAttemptId`, method descriptors and `loginUrl`.             |
+| `GET /api/v1/auth/login-attempt`    | Returns `200` with `{data: null}` or a prompt containing `loginIntegrationId`, `loginAttemptId`, method descriptors and `loginUrl`.      |
 | `DELETE /api/v1/auth/login-attempt` | Accepts only JSON `{loginAttemptId}`. Cancels the exact attempt identified by the cookie and returns `204`. Invalid bodies return `400`. |
 
-Both routes set `Cache-Control: no-store` and run the Auth-owned `auth:loginContinuation` flow through `validateRequest` and `applyContinuation`. The five-minute attempt lives in server memory. The `cognis_login_attempt` cookie is HttpOnly, SameSite=Lax and scoped to `/api/v1/auth`. Auth applies its Secure-cookie policy. Reads leave the expiry and delivery state intact. TFA supplies successful challenge metadata through `auth:recordLoginChallenge`, so a reload restores the issued prompt and its resend deadline.
+Both routes set `Cache-Control: no-store` and run the Auth-owned `auth:loginContinuation` flow through `validateRequest` and `applyContinuation`. The five-minute attempt lives in server memory. The `cognis_login_attempt` cookie is HttpOnly, SameSite=Lax and scoped to `/api/v1/auth`. Auth applies its Secure-cookie policy. Reads leave the expiry and delivery state intact. The assurance provider supplies presentation updates through `auth:updateLoginPresentation`, so a reload restores the issued prompt and its resend deadline.
 
 A pending sign-in supersedes the attempt identified by its incoming cookie. Independent requests without such a cookie create separate attempts. The cookie retained by the browser selects the continuation. GET and DELETE leave the cookie untouched. Expiry, atomic consumption, matching cancellation, logout, a successful primary-only login, and Auth cleanup invalidate the applicable attempt.
 
-The mounted Login page owns `auth:loginContinuation:resume` (`retrieve`, `apply`) and `auth:loginContinuation:cancel` (`cancel`, `navigate`). Password recovery invalidates in-flight prompt work. Unmount and failed initialization release the flow registrations. Browser code passes attempt IDs through memory and request bodies, and scopes the login integration's query-only root to the active form and attempt. The guest Sign-in help guide includes Retry and Cancel when their controls are visible.
+The mounted Login page owns `auth:loginContinuation:resume` (`retrieve`, `apply`) and `auth:loginContinuation:cancel` (`cancel`, `navigate`). Password recovery invalidates in-flight prompt work. Unmount and failed initialization release the flow registrations. Browser code passes attempt IDs through memory and request bodies, and scopes the login integration's query-only root to the active form and attempt. The guest Sign-in help guide includes Retry and Cancel when their controls are visible. The page resolves the integration ID through the CTX-built login UI catalog and calls the registered module’s `createLoginAssuranceClient` factory. The integration owns the challenge controls and submits their values.
 
 ## Security
 

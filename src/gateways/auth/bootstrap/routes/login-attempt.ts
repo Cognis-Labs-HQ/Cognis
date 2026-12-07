@@ -4,6 +4,7 @@ import {
     type CapabilityStore,
     type GatewayBootstrapContext,
 } from "../../../shared.js";
+import { isLoginAttemptId } from "../../login-continuation.js";
 import type { AuthGatewayRouteHandler } from "./shared.js";
 
 export function createLoginAttemptRoutes(
@@ -36,10 +37,7 @@ export function createLoginAttemptRoutes(
                     return true;
                 }
                 if (
-                    typeof body.loginAttemptId !== "string" ||
-                    !/^tfa_login_[A-Za-z0-9_-]{24}$/.test(
-                        body.loginAttemptId,
-                    ) ||
+                    !isLoginAttemptId(body.loginAttemptId) ||
                     Object.keys(body).length !== 1
                 ) {
                     res.writeHead(400, headers);

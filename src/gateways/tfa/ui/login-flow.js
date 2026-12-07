@@ -98,7 +98,7 @@ export function switchToTfaPrompt(
     onMethodActivated,
 ) {
     const credentialFields = root.querySelector("#login-credential-fields");
-    const tfaFields = root.querySelector("#login-tfa-fields");
+    const tfaFields = root.querySelector("#login-assurance-fields");
     const usernameInput = root.querySelector("#login-username");
     const passwordInput = root.querySelector("#login-password");
     const tfaCodeInput = root.querySelector("#login-tfa-code");
@@ -194,7 +194,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
             ]);
             if (generation !== promptGeneration) return null;
             i18n = promptI18n;
-            const fields = root.querySelector("#login-tfa-fields");
+            const fields = root.querySelector("#login-assurance-fields");
             const isCurrentPrompt = () =>
                 generation === promptGeneration &&
                 fields?.isConnected !== false;
@@ -506,6 +506,26 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
         },
         resolveErrorMessage(message) {
             return resolveTranslatedTfaErrorMessage(i18n, message);
+        },
+    };
+}
+
+export async function createLoginAssuranceClient({ baseI18n, root }) {
+    const client = await createTfaLoginClient({ baseI18n, root });
+    return {
+        showChallenge: (data) => client.switchToTfaPrompt(data),
+        handleSetupRequired: (finish, data) =>
+            client.handleSetupRequired(finish, data),
+        resolveErrorMessage: (message) => client.resolveErrorMessage(message),
+        verifyPrompt(loginAttemptId) {
+            const method = root.querySelector("#login-tfa-method");
+            const code = root.querySelector("#login-tfa-code");
+            return client.verifyCode({
+                loginAttemptId,
+                methodId:
+                    method instanceof HTMLInputElement ? method.value : "",
+                code: code instanceof HTMLInputElement ? code.value.trim() : "",
+            });
         },
     };
 }

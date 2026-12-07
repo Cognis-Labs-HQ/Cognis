@@ -44,6 +44,8 @@ async function fixture(presentedMethods: Array<{ id: string }> = methods) {
             return {
                 ...candidate,
                 outcome: "tfa_required",
+                loginIntegrationId: "synthetic-assurance",
+                loginContinuationMarker: "challengeRequired",
                 loginAttemptId: attempt.id,
                 methods: presentedMethods,
             };
@@ -64,7 +66,8 @@ test("registered TFA login retains its issued metadata while no-TFA login commit
     const pending = await host.request();
     assert.equal(pending.status, 200);
     const data = JSON.parse(pending.payload).data;
-    assert.equal(data.tfaRequired, true);
+    assert.equal(data.challengeRequired, true);
+    assert.equal(data.loginIntegrationId, "synthetic-assurance");
     assert.equal(data.loginUrl, "/login");
     assert.deepEqual(data.methods, methods);
     assert.equal(data.token, undefined);
@@ -100,14 +103,24 @@ test("resuming after client-triggered delivery retains the live method challenge
     const initial = JSON.parse(pending.payload).data;
     assert.equal(initial.methods[0].challenge, undefined);
     const expiry = host.attempts[0].expiresAt;
-    const recordChallenge = host.capabilities.require<
+    const updatePresentation = host.capabilities.require<
         (
             id: string,
-            method: string,
-            challenge: { retryAfterSeconds: number },
+            integration: string,
+            update: (methods: unknown[]) => unknown[],
         ) => void
-    >("auth:recordLoginChallenge");
-    recordChallenge(initial.loginAttemptId, "smtp", { retryAfterSeconds: 60 });
+    >("auth:updateLoginPresentation");
+    const challenge = {
+        retryAfterSeconds: 60,
+        resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    updatePresentation(initial.loginAttemptId, "different-assurance", () => {
+        assert.fail("Foreign integrations cannot change the presentation");
+    });
+    updatePresentation(initial.loginAttemptId, "synthetic-assurance", () => [
+        { id: "smtp", challenge },
+        { id: "recovery-code" },
+    ]);
     const resume = () =>
         host.request(
             {},

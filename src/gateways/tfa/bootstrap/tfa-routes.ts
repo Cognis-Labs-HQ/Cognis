@@ -125,25 +125,37 @@ export function createTfaRoutes(
                 );
                 return true;
             }
+            const { message, retryAfterSeconds, resendAvailableAt } = challenge;
+            const deadline = new Date(
+                Date.now() + (retryAfterSeconds ?? 0) * 1000,
+            );
             const presentation = {
-                ...(challenge.message ? { message: challenge.message } : {}),
-                ...(challenge.retryAfterSeconds != null
-                    ? { retryAfterSeconds: challenge.retryAfterSeconds }
-                    : {}),
-                ...(challenge.resendAvailableAt
-                    ? { resendAvailableAt: challenge.resendAvailableAt }
-                    : {}),
+                ...(message ? { message } : {}),
+                ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
+                ...(resendAvailableAt
+                    ? { resendAvailableAt }
+                    : retryAfterSeconds && Number.isFinite(deadline.getTime())
+                      ? { resendAvailableAt: deadline.toISOString() }
+                      : {}),
             };
             capabilities.get<
                 (
                     attemptId: string,
-                    method: string,
-                    challenge: typeof presentation,
+                    integrationId: string,
+                    update: (methods: unknown[]) => unknown[],
                 ) => void
-            >("auth:recordLoginChallenge")?.(
+            >("auth:updateLoginPresentation")?.(
                 loginAttemptId,
-                methodId,
-                presentation,
+                "tfa",
+                (methods) =>
+                    methods.map((method) =>
+                        method !== null &&
+                        typeof method === "object" &&
+                        "id" in method &&
+                        method.id === methodId
+                            ? { ...method, challenge: presentation }
+                            : method,
+                    ),
             );
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: { challenge: presentation } }));

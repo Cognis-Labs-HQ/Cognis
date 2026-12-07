@@ -172,8 +172,8 @@ export function createLoginContinuation({
 export function hideLoginContinuationControls(root) {
     for (const selector of [
         "#login-continuation-retry",
-        "#login-tfa-cancel",
-        "#login-tfa-fields",
+        "#login-continuation-cancel",
+        "#login-assurance-fields",
     ]) {
         const control = root.querySelector(selector);
         if (control) control.hidden = true;
@@ -182,10 +182,11 @@ export function hideLoginContinuationControls(root) {
 
 export function bindLoginContinuationControls(
     root,
-    { continuation, canResume, tutorials, guide, onTutorialError },
+    { continuation, canResume, tutorials, guide, log, i18n, showToast },
 ) {
-    root.querySelector("#login-tfa-cancel")?.addEventListener("click", () =>
-        continuation.cancel(),
+    root.querySelector("#login-continuation-cancel")?.addEventListener(
+        "click",
+        () => continuation.cancel(),
     );
     const retry = root.querySelector("#login-continuation-retry");
     retry?.addEventListener("click", () => {
@@ -197,6 +198,19 @@ export function bindLoginContinuationControls(
         () =>
             tutorials
                 ?.start(`${guide.owner}:${guide.definitions[0].id}`)
-                .catch(onTutorialError),
+                .catch((error) => {
+                    void log(
+                        "error",
+                        "auth_login_continuation_tutorial_failed",
+                        {
+                            component: "auth",
+                            operation: "startContinuationTutorial",
+                            errorName: error?.name,
+                        },
+                    );
+                    showToast(i18n.t("ui.tutorial.error"), {
+                        variant: "error",
+                    });
+                }),
     );
 }

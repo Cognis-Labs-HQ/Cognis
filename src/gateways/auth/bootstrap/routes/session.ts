@@ -321,11 +321,11 @@ export function createSessionRoutes({
                 });
                 const continuation = result.data.result as {
                     cookie: string;
-                    data: unknown;
+                    data: Record<string, unknown>;
                 };
                 if (!continuation?.cookie || !continuation.data)
                     throw new Error("login_attempt_unavailable");
-                log?.("info", "Login entered TFA challenge flow.", {
+                log?.("info", "auth_login_continuation_bound", {
                     ...logMetadata,
                     accountId: sessionResult.accountId,
                     provider: sessionResult.provider,
@@ -355,10 +355,8 @@ export function createSessionRoutes({
             }
             return true;
         }
-        if (outcome === "success" || outcome === "tfa_setup_required") {
-            authRouteBootstrapRuntime.loginContinuation.clear(req);
-        }
         if (outcome === "tfa_setup_required") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const token = sessionResult.token ?? "";
             const ttlSeconds =
                 sessionResult.ttlSeconds === undefined
@@ -399,6 +397,7 @@ export function createSessionRoutes({
                         requiredUserValidation:
                             sessionResult.requiredUserValidation,
                         tfaSetupRequired: true,
+                        loginIntegrationId: sessionResult.loginIntegrationId,
                     },
                 }),
             );
@@ -426,6 +425,7 @@ export function createSessionRoutes({
             return true;
         }
         if (outcome === "success") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const token = sessionResult.token ?? "";
             const ttlSeconds =
                 sessionResult.ttlSeconds === undefined

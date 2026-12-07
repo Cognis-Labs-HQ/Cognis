@@ -12,7 +12,7 @@ async function exerciseMountedLogin(passwordRecovery) {
     let newestState;
     let composerOptions;
     const data = {
-        tfaRequired: true,
+        loginIntegrationId: "synthetic-assurance",
         loginUrl: "/login",
         loginAttemptId: "tfa_login_aaaaaaaaaaaaaaaaaaaaaaaa",
         methods: [{ id: "email" }],
@@ -36,7 +36,7 @@ async function exerciseMountedLogin(passwordRecovery) {
     class Input extends Element {}
     let form = new Element();
     const controls = new Map([
-        ["#login-tfa-cancel", new Element()],
+        ["#login-continuation-cancel", new Element()],
         ["#login-continuation-retry", new Element()],
         ["#sso-buttons", new Element()],
         ["#login-form-submit", new Element()],
@@ -108,15 +108,15 @@ async function exerciseMountedLogin(passwordRecovery) {
                 loadConfig: async () => ({ methods: [] }),
                 loadClient: async (_id, create) =>
                     create({
-                        createTfaLoginClient: async ({ root }) => ({
-                            async switchToTfaPrompt(payload) {
+                        createLoginAssuranceClient: async ({ root }) => ({
+                            async showChallenge(payload) {
                                 let release;
                                 const waiting = new Promise((done) => {
                                     release = done;
                                 });
                                 gates.push(release);
                                 await waiting;
-                                root.querySelector("#login-tfa-fields");
+                                root.querySelector("#login-assurance-fields");
                                 return payload.loginAttemptId;
                             },
                         }),
@@ -201,16 +201,16 @@ async function exerciseMountedLogin(passwordRecovery) {
             return;
         }
         assert.equal(gates.length, 1);
-        assert.equal(newestState().applyingTfa, true);
+        assert.equal(newestState().applyingAssurance, true);
         form = new Element();
         composerOptions.elements[0].onRender();
         await new Promise((done) => setImmediate(done));
         assert.equal(gates.length, 2);
-        assert.equal(newestState().applyingTfa, true);
+        assert.equal(newestState().applyingAssurance, true);
         gates[0]();
         await new Promise((done) => setImmediate(done));
         assert.equal(
-            newestState().applyingTfa,
+            newestState().applyingAssurance,
             true,
             "older completion must not release newer form busy state",
         );

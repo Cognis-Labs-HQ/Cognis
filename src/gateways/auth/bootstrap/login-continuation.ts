@@ -8,6 +8,10 @@ export async function registerAuthRouteBootstrapHook({
     runtime,
 }: AuthRouteBootstrapHookContext): Promise<void> {
     const root = capabilities.require<Ctx>("system:ctx");
+    capabilities.contribute(
+        "auth:updateLoginPresentation",
+        runtime.loginContinuation.updatePresentation,
+    );
     const flow = registerBootstrapFlow(root, {
         id: "auth:loginContinuation",
         stages: ["validateRequest", "applyContinuation"],

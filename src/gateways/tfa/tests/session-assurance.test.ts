@@ -464,9 +464,19 @@ test("successful client-triggered delivery publishes its challenge presentation 
     });
     const login = await fixture.assess();
     assert.equal(login.outcome, "tfa_required");
+    assert.equal(login.loginContinuationMarker, "tfaRequired");
     fixture.capabilities.contribute(
-        "auth:recordLoginChallenge",
-        (...input: unknown[]) => delivered.push(input),
+        "auth:updateLoginPresentation",
+        (
+            id: string,
+            integration: string,
+            update: (methods: unknown[]) => unknown[],
+        ) =>
+            delivered.push([
+                id,
+                integration,
+                update([{ id: fixture.adapter.id }]),
+            ]),
     );
     const response = await fixture.request("/api/v1/tfa/login/resend", {
         loginAttemptId: login.loginAttemptId,
@@ -475,6 +485,10 @@ test("successful client-triggered delivery publishes its challenge presentation 
     assert.equal(response.status, 200);
     assert.deepEqual(response.body.data?.challenge, challenge);
     assert.deepEqual(delivered, [
-        [login.loginAttemptId, fixture.adapter.id, challenge],
+        [
+            login.loginAttemptId,
+            login.loginIntegrationId,
+            [{ id: fixture.adapter.id, challenge }],
+        ],
     ]);
 });

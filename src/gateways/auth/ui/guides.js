@@ -60,7 +60,7 @@ export const loginContinuationGuide = {
                 },
                 {
                     id: "cancel",
-                    selector: "#login-tfa-cancel",
+                    selector: "#login-continuation-cancel",
                     when: ({ targetAvailable }) => targetAvailable,
                     highlightNext: true,
                     titleKey: "ui.reuse.cancel",
