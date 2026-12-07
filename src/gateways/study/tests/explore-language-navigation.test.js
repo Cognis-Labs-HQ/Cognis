@@ -117,17 +117,28 @@ function navigationContext({
         },
     });
     const search = loadDictionarySearch(context);
+    const connection = { isOffline: () => context.offline === true };
+    const offline = loadTestModule(
+        new URL("../ui/offline-content.js", import.meta.url),
+        {
+            "/static/reuse/capabilities.js": { bindCapability: () => () => {} },
+            "/static/reuse/offline-state.js": connection,
+            "/static/reuse/ui-ctx.js": context,
+            "/static/reuse/popup.js": {},
+            "/static/reuse/escape-html.js": context,
+        },
+        context,
+    );
     Object.assign(
         context,
         loadTestModule(
             new URL("../ui/sub-navigation.js", import.meta.url),
             {
                 "./navigation-client.js": context,
+                "./offline-content.js": offline,
                 "./sub-navigation-search.js": search,
                 "./language-labels.js": { mountLanguageLabels },
-                "/static/reuse/offline-state.js": {
-                    isOffline: () => context.offline === true,
-                },
+                "/static/reuse/offline-state.js": connection,
                 "./reuse/explore.js": context,
                 "/static/reuse/mount-scope.js": context,
                 "/static/reuse/toast.js": context,
@@ -350,15 +361,20 @@ test("disabled Study language links cannot bypass the router through their state
     scope.abort();
 });
 
-test("language introduction discovery stays on the Study overview", () => {
-    for (const language of ["en", "ja"]) {
-        assert.equal(languageStudyPage({ pathname: "/study", language }), true);
+test("language introductions are discoverable from Explore without changing the active layer", () => {
+    for (const language of ["cy", "fi"]) {
         for (const pathname of [
-            "/study/explore/ja/kana",
-            "/study/explore/ja/kanji",
-            "/study/en/flashcards",
+            `/study/explore/${language}/symbols`,
+            `/study/explore/${language}/letters/card`,
+        ]) {
+            assert.equal(languageStudyPage({ pathname, language }), true);
+        }
+        for (const pathname of [
+            "/study/fi/flashcards",
             "/settings",
-        ])
+            `/study/explore/${language === "cy" ? "fi" : "cy"}/symbols`,
+        ]) {
             assert.equal(languageStudyPage({ pathname, language }), false);
+        }
     }
 });

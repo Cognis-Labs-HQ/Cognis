@@ -1,5 +1,6 @@
 import { mountLanguageLabels } from "./language-labels.js";
 import { isOffline } from "/static/reuse/offline-state.js";
+import { readStudySnapshot } from "./offline-content.js";
 import { fetchStudyPreferences } from "./navigation-client.js";
 import { languageExploreUrl, languageFlashcardsUrl } from "./reuse/explore.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
@@ -23,24 +24,33 @@ import {
 
 const SETTINGS_GEAR_ICON = `<span class="study-settings-icon" aria-hidden="true"></span>`;
 
-async function loadLearningLanguages() {
-    const preferences = await fetchStudyPreferences();
+async function loadLearningLanguages(signal) {
+    const preferences = await fetchStudyPreferences({ signal });
     return Array.isArray(preferences?.learningLanguages)
         ? [...new Set(preferences.learningLanguages)]
         : [];
 }
 
-const SUBJECT_NAVIGATION_CACHE = {
-    learningLanguages: null,
-};
+const STUDY_LANGUAGE_COOKIE = "cognis_study_language";
+const ACTIVE_STUDY_LANGUAGE =
+    ".study-subnav-language-options [data-language-code].active";
+
+export function readStoredStudyLanguageCode() {
+    const cookie = document.cookie?.match(
+        new RegExp(`(?:^|;\\s*)${STUDY_LANGUAGE_COOKIE}=([^;]*)`),
+    )?.[1];
+    if (!cookie) return undefined;
+    try {
+        return parseLanguageCode(decodeURIComponent(cookie));
+    } catch {
+        return undefined;
+    }
+}
 
 export function readSelectedStudyLanguageCode() {
-    const selectedButton = document.querySelector(
-        ".study-subnav-language-options [data-language-code].active",
-    );
-    return parseLanguageCode(
-        history.state?.studyLanguageCode ??
-            selectedButton?.dataset.languageCode,
+    return (
+        parseLanguageCode(history.state?.studyLanguageCode) ??
+        readStoredStudyLanguageCode()
     );
 }
 
@@ -144,6 +154,13 @@ function bindStudyNestedNavigation(
         },
         { signal },
     );
+    const loadedLanguage = parseLanguageCode(
+        root.querySelector(ACTIVE_STUDY_LANGUAGE)?.dataset.languageCode,
+    );
+    if (loadedLanguage && !signal.aborted) {
+        const secure = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${STUDY_LANGUAGE_COOKIE}=${encodeURIComponent(loadedLanguage)}; Path=/study; Max-Age=31536000; SameSite=Lax${secure}`;
+    }
 }
 export { bindStudyNestedNavigation };
 
@@ -155,7 +172,6 @@ export { bindStudyNestedNavigation };
  * @returns {void}
  */
 function clearStudyNestedNavigationCache() {
-    SUBJECT_NAVIGATION_CACHE.learningLanguages = null;
     uiCtx.capabilities.get("ui:subPages")?.invalidate("study");
     globalThis.window?.dispatchEvent?.(
         new CustomEvent("cognis:study-enrollment-changed"),
@@ -212,19 +228,17 @@ function resolveRememberedStudyPageUrl(currentPath) {
  *   languagePageUrlsByCode: Map<string, string>
  * }>} Model data for shared Study child-page sub-navigation rendering.
  */
-async function loadStudyNestedNavigationModel({ fallbackLanguageCode } = {}) {
+async function loadStudyNestedNavigationModel({
+    fallbackLanguageCode,
+    signal,
+} = {}) {
     const requestedLanguageCode = parseLanguageCode(fallbackLanguageCode);
     const nestedPages = uiCtx.capabilities.get("study:subPages");
-    if (!nestedPages) throw new Error("Study sub-page provider unavailable.");
-    const learningLanguagesRaw = await loadLearningLanguages();
-    SUBJECT_NAVIGATION_CACHE.learningLanguages =
-        Promise.resolve(learningLanguagesRaw);
+    if (!nestedPages) throw new Error("study_nested_page_provider_unavailable");
+    const learningLanguagesRaw = await loadLearningLanguages(signal);
 
-    const requestedModel = await nestedPages.load("study", {
-        selectedGroupId: requestedLanguageCode,
-        groupIds: learningLanguagesRaw,
-    });
-    const registeredLanguagesRaw = requestedModel.groups;
+    const catalogModel = await nestedPages.load("study", { groupIds: [] });
+    const registeredLanguagesRaw = catalogModel.groups;
 
     const languageCatalogByCode = new Map();
     for (const registeredLanguage of registeredLanguagesRaw) {
@@ -258,13 +272,23 @@ async function loadStudyNestedNavigationModel({ fallbackLanguageCode } = {}) {
         ? requestedLanguageCode
         : activeLanguageCodes[0];
 
+    const requestedModel = await nestedPages.load("study", {
+        selectedGroupId: selectedLanguageCode,
+        groupIds: activeLanguageCodes,
+    });
     const modulesByLanguage = requestedModel.pagesByGroup;
 
     const modules = [...(modulesByLanguage.get(selectedLanguageCode) ?? [])];
-    const schemas = await fetchLibrarySchemas().catch(() => []);
     const activeLocale = document.documentElement.lang;
     const spaRoutes = await loadSpaRoutes();
-    if (spaRoutes.some((route) => route.base === "/study/explore"))
+    const hasExplore = spaRoutes.some(
+        (route) => route.base === "/study/explore",
+    );
+    const schemas = hasExplore
+        ? await readStudySnapshot(fetchLibrarySchemas, [])
+        : [];
+    signal?.throwIfAborted();
+    if (hasExplore)
         modules.push({
             id: "explore",
             labelKey: "gateway.study.explore",
@@ -358,6 +382,10 @@ async function loadStudyNestedNavigationModel({ fallbackLanguageCode } = {}) {
 
     return {
         selectedLanguageCode,
+        explorePageUrl:
+            hasExplore && selectedLanguageCode
+                ? languageExploreUrl(schemas, selectedLanguageCode)
+                : null,
         dictionaryProviders:
             selectedLanguageCode &&
             schemas.some((schema) => schema.language === selectedLanguageCode)
