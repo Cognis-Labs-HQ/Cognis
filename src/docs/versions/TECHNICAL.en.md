@@ -24,17 +24,7 @@ Manifests and package.json carry component versions. Cognis dependencies use tes
 
 ### Overview
 
-This document tracks the current version of every gateway, adapter, and module in the Cognis codebase. It serves as a changelog index and a quick reference for determining whether a component has been updated since a previous release.
-
-Components declare a `version` in `manifest.json`, `package.json`, or both; when both exist, keep them synchronized. Increment the owning component version when its implementation, database schema, public API or configuration format changes, following Semantic Versioning. Update this index at the same time. Release notes belong to the single localized branch changelog set under `src/docs/changelog/`.
-
-### Responsibilities
-
-- Record the current version of every versioned component in the codebase.
-- Serve as the changelog index: link to per-component docs and `src/docs/changelog/` for history.
-- Make it straightforward to detect version drift between deployed components and the current codebase.
-
-Not responsible for: enforcing version bumps (that is a code review concern) or tracking dependency versions of external packages.
+This index lists current component versions for comparison with deployed instances. A component declares its version in `manifest.json`, `package.json`, or both. Paired declarations use the same version. Release notes are published in `src/docs/changelog/`. Component implementation, database schema, public API and configuration changes use [Semantic Versioning](https://semver.org/).
 
 ### Dependency rule
 

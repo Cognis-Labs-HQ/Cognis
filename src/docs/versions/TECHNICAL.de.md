@@ -18,17 +18,7 @@ Manifeste und package.json enthalten Versionen. Cognis-Abhängigkeiten nutzen ge
 
 ### Überblick
 
-Dieses Dokument erfasst die aktuelle Version jedes Gateways, Adapters und Moduls in der Cognis-Codebasis. Es dient als Changelog-Index und als schnelle Referenz, um zu erkennen, ob eine Komponente seit einer früheren Veröffentlichung aktualisiert wurde.
-
-Komponenten deklarieren eine `version` in `manifest.json`, `package.json` oder beiden Dateien; sind beide vorhanden, müssen sie übereinstimmen. Bei Änderungen an Implementierung, Datenbankschema, öffentlicher API oder Konfigurationsformat wird die Version der zuständigen Komponente nach Semantic Versioning erhöht. Dieser Index wird gleichzeitig aktualisiert. Veröffentlichungshinweise gehören in den einzigen lokalisierten Branch-Changelog-Satz unter `src/docs/changelog/`.
-
-### Verantwortlichkeiten
-
-- Die aktuelle Version jeder versionierten Komponente in der Codebasis festhalten.
-- Als Changelog-Index dienen: Verweise auf komponentenspezifische Dokumentation und `src/docs/changelog/` für die Historie.
-- Versionsdrift zwischen bereitgestellten Komponenten und der aktuellen Codebasis leicht erkennbar machen.
-
-Nicht verantwortlich für: das Erzwingen von Versionserhöhungen (das ist Aufgabe des Code-Reviews) oder das Nachverfolgen externer Paketversionen.
+Dieses Verzeichnis listet die aktuellen Komponentenversionen zum Vergleich mit bereitgestellten Instanzen. Eine Komponente deklariert ihre Version in `manifest.json`, `package.json` oder beiden Dateien. Die Versionsangaben stimmen überein, wenn beide Dateien vorhanden sind. Änderungen an Implementierung, Datenbankschema, öffentlicher API und Konfigurationsformat folgen [Semantic Versioning](https://semver.org/). Veröffentlichungshinweise stehen in `src/docs/changelog/`.
 
 ### Abhängigkeitsregel
 

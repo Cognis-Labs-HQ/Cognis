@@ -24,17 +24,7 @@ Manifes dan package.json membawa versi. Dependensi Cognis memakai batas teruji s
 
 ### Gambaran umum
 
-Dokumen ini melacak versi terkini dari setiap gateway, adapter, dan modul dalam codebase Cognis. Dokumen ini berfungsi sebagai indeks changelog dan referensi cepat untuk menentukan apakah sebuah komponen telah diperbarui sejak rilis sebelumnya.
-
-Komponen mendeklarasikan `version` dalam `manifest.json`, `package.json`, atau keduanya; jika keduanya ada, versinya harus selaras. Naikkan versi komponen pemilik saat implementasi, skema basis data, API publik, atau format konfigurasi berubah sesuai Semantic Versioning. Perbarui indeks ini pada saat yang sama. Catatan rilis ditempatkan dalam satu set changelog cabang yang dilokalkan di bawah `src/docs/changelog/`.
-
-### Tanggung jawab
-
-- Mencatat versi terkini dari setiap komponen berversi dalam codebase.
-- Menjadi indeks changelog: menautkan dokumentasi per-komponen dan `src/docs/changelog/` untuk riwayat.
-- Memudahkan deteksi drift versi antara komponen yang terpasang dan codebase saat ini.
-
-Tidak bertanggung jawab untuk: menegakkan kenaikan versi (itu tanggung jawab code review) atau melacak versi paket eksternal.
+Indeks ini mencantumkan versi komponen terkini untuk dibandingkan dengan versi pada instans yang diterapkan. Komponen mendeklarasikan versinya di `manifest.json`, `package.json`, atau keduanya. Jika kedua berkas tersedia, versinya harus sama. Catatan rilis diterbitkan di `src/docs/changelog/`.
 
 ### Aturan versi
 
