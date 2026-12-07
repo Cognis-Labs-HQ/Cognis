@@ -10,6 +10,10 @@ Akun SSO dengan TFA kembali ke formulir login biasa untuk memverifikasi tantanga
 
 Kedaluwarsa, verifikasi atomik, pembatalan, penggantian dan logout menonaktifkan percobaan server yang sesuai. Tab lama tidak dapat membatalkan percobaan baru atau menimpa cookie-nya. Pekerjaan browser tertunda dibatasi pada formulir aktif.
 
+## Pertahankan Penyiapan Modul
+
+Konfigurasikan Adaptor membuka Administrasi tanpa melaporkan pembatalan pemuatan ulang Marketplace sebagai kesalahan. Modul rapat dapat memverifikasi penghapusan akun melalui Auth sebelum menghapus data rapat. Label menu samping sejajar pada tepi awal yang sama di semua lebar, termasuk saat label terbagi menjadi beberapa baris.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

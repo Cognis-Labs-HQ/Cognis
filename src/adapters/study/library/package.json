@@ -7,7 +7,7 @@
     "private": true,
     "dependencies": {
         "@audio/decode": "<=3.11.1",
-        "@cognis/core": "<=0.6.9",
+        "@cognis/core": "<=0.6.10",
         "@cognis/gateways": "<=0.4.8"
     }
 }

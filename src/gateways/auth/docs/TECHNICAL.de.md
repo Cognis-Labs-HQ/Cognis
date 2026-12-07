@@ -146,6 +146,8 @@ Authentifizierte Seiten erlauben Medien aus gleichursprünglichen Routen und bro
 
 `auth:registerKeyringDataOwner(ownerId, purge)` ist eine öffentliche Serverfähigkeit. Doppelte Eigentümer-IDs werden abgelehnt; zurückgegeben wird ein identitätsgeprüfter Disposer. Module verwenden `module:<id>` und registrieren die Bereinigung mit `ctx.registerDisposer`; purge erhält die normalisierte Konto-ID. Nur Keyring-abhängigen Zustand bereinigen, Kontenidentität und fremde gemeinsame Ressourcen erhalten.
 
+Version 1 von `auth:deprovisionOutcome` stellt Servermodulen `read(input, stageResults)` und `deletedAccount(input, stageResults)` bereit. Ein Bereinigungshook übergibt die ursprüngliche Eingabe und die Stufenergebnisse des Ablaufs. Er erhält eine Konto-ID erst, nachdem Auth die Löschung gespeichert hat. Eine Ablehnung, eine andere Aktion oder Ergebnisse einer anderen Komponente autorisieren keine Löschbereinigung.
+
 ### Sitzungseinrichtung
 
 Jede authentifizierte Sitzung prüft `/api/v1/auth/setup-status`, auch nach SSO. Auth besitzt `auth:getSetupIntegrations(accountId, role)` und wertet den registrierten Prüfmodus aus. Der Anbieter liefert Skripte desselben Ursprungs mit `enforceSetup({ accountId })`. Einrichtung endet vor Navigation oder Offline-Nutzung; fehlende Verfügbarkeit hebt die Richtlinie nicht auf. Die Wiederherstellung durch den Gründeradministrator bleibt ausgenommen.

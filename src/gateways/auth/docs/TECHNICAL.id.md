@@ -146,6 +146,8 @@ Halaman terautentikasi mengizinkan media dari rute dengan asal yang sama dan URL
 
 `auth:registerKeyringDataOwner(ownerId, purge)` adalah kapabilitas server publik. ID pemilik duplikat ditolak dan disposer memeriksa identitas registrasinya. Modul memakai `module:<id>` dan memasang disposer dengan `ctx.registerDisposer`; purge menerima ID akun ternormalisasi. Bersihkan hanya keadaan yang bergantung pada keyring sambil mempertahankan identitas akun serta sumber daya bersama lainnya.
 
+Versi 1 `auth:deprovisionOutcome` menyediakan `read(input, stageResults)` dan `deletedAccount(input, stageResults)` bagi modul server. Hook pembersihan meneruskan masukan dan hasil tahapan asli dari alur. Hook hanya menerima ID akun setelah Auth menyimpan penghapusan tersebut. Penolakan, tindakan lain, atau hasil dari komponen lain tidak mengizinkan pembersihan penghapusan.
+
 ### Penyiapan Sesi
 
 Setiap sesi terautentikasi memeriksa `/api/v1/auth/setup-status`, termasuk sesi SSO yang dipulihkan. Auth memiliki `auth:getSetupIntegrations(accountId, role)` dan mengevaluasi mode validasi terdaftar. Penyedia menyediakan skrip asal sama yang mengekspor `enforceSetup({ accountId })`. Penyiapan wajib selesai sebelum navigasi atau penggunaan offline; penyedia tidak tersedia tidak membatalkan kebijakan. Pemulihan administrator pendiri tetap dikecualikan.

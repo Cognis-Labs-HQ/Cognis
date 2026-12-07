@@ -146,6 +146,8 @@ Authenticated pages permit media from same-origin routes and browser-generated `
 
 `auth:registerKeyringDataOwner(ownerId, purge)` is a public server capability. It rejects duplicate owner IDs and returns an identity-checked disposer. A module uses its stable `module:<id>` owner and registers the disposer with `ctx.registerDisposer`; purge receives the normalized account ID. Purge only keyring-dependent state, preserving account identity and unrelated shared resources.
 
+`auth:deprovisionOutcome` version 1 exposes `read(input, stageResults)` and `deletedAccount(input, stageResults)` to server modules. A cleanup hook passes the original flow input and stage results. It receives a deletion account ID only after Auth persists that deletion. A denial, another operation, or results contributed by another component cannot authorize deletion cleanup.
+
 ### Session Setup
 
 Every authenticated session checks `/api/v1/auth/setup-status`, including restored SSO sessions. Auth owns `auth:getSetupIntegrations(accountId, role)` and evaluates the selected registered validation mode. Its provider supplies same-origin scripts exporting `enforceSetup({ accountId })`. Required setup completes before navigation or offline use; provider unavailability does not waive the policy. Founder administrator recovery remains exempt.

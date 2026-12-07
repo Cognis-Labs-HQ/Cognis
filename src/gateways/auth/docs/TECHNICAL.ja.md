@@ -146,6 +146,8 @@ SSO モジュールは CTX を介して `auth:registerExternalProfileProvider` �
 
 `auth:registerKeyringDataOwner(ownerId, purge)` は公開サーバー機能です。所有者 ID の重複を拒否し、登録の同一性を検証する解除関数を返します。モジュールは `module:<id>` を使い、`ctx.registerDisposer` に解除関数を登録します。purge は正規化したアカウント ID を受け取り、Keyring 依存状態のみを消去し、アカウント識別情報と無関係な共有資源を保持します。
 
+`auth:deprovisionOutcome` のバージョン 1 は、サーバーモジュールに `read(input, stageResults)` と `deletedAccount(input, stageResults)` を提供します。クリーンアップフックには、フローの元の入力とステージ結果を渡します。Auth が削除を保存したときだけ、削除されたアカウントの ID を返します。拒否された操作、別の操作、他のコンポーネントが返した結果では、削除後のクリーンアップは許可されません。
+
 ### ログインの進行表示
 
 資格情報、TFA コード、SSO 認可の要求中は共通の読み込み表示を出し、対話的な設定の前に閉じます。処理中の資格情報の重複送信は無視します。公開オフラインキャッシュの整理と更新はログイン後にバックグラウンドで行います。ローカル認証アダプターが無効でも SSO の最終ログイン日時を記録します。

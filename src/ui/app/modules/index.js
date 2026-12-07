@@ -342,7 +342,7 @@ async function ensureModuleDependenciesReady(module) {
 async function runLifecycleAction(
     module,
     action,
-    { dependenciesReady = false } = {},
+    { dependenciesReady = false, signal = pageMountController?.signal } = {},
 ) {
     if (module.restartRequired) return false;
     if (
@@ -446,9 +446,11 @@ async function runLifecycleAction(
         module.installed = false;
         delete module.status;
     }
-    selectedModule =
-        selectedModule?.uuid === module.uuid ? module : selectedModule;
-    refreshMarketplace();
+    if (!signal?.aborted) {
+        selectedModule =
+            selectedModule?.uuid === module.uuid ? module : selectedModule;
+        refreshMarketplace();
+    }
     dispatchLifecycleRefresh(module, action);
     showToast(i18n.t(`ui.app.modules.${action}_complete`), { type: "success" });
     if (module.restartRequired) {
@@ -456,9 +458,9 @@ async function runLifecycleAction(
             type: "warning",
         });
     }
-    void loadKnownModules().catch((error) => {
-        showToast(error.message, { type: "error" });
-    });
+    void loadKnownModules(false, signal).catch((error) =>
+        reportMarketplaceLoadFailure(error, signal),
+    );
     return true;
 }
 
@@ -536,6 +538,7 @@ async function loadKnownModules(
     restoreDetailRoute = false,
     signal = pageMountController?.signal,
 ) {
+    if (signal?.aborted) return;
     const sequence = ++discoverySequence;
     const selectedModuleUuid =
         selectedModule?.uuid ??
@@ -562,6 +565,21 @@ async function loadKnownModules(
         : null;
     refreshMarketplace();
     return { sourceRevision };
+}
+
+function reportMarketplaceLoadFailure(error, signal) {
+    if (
+        signal?.aborted &&
+        (error === signal.reason || error?.name === "AbortError")
+    )
+        return;
+    void log("error", "module_marketplace_load_failed", {
+        component: "module-marketplace",
+        operation: "loadMarketplace",
+        error,
+    });
+    if (!signal?.aborted)
+        showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
 }
 
 async function discoverConfiguredSources(
@@ -797,6 +815,7 @@ function bindInteractions(root, signal) {
                     const completed = await queueModuleLifecycleAction(() =>
                         runLifecycleAction(module, action, {
                             dependenciesReady,
+                            signal,
                         }),
                     );
                     if (completed === false && action === "install") {
@@ -832,7 +851,7 @@ function bindInteractions(root, signal) {
                 } finally {
                     pendingModuleActions.delete(module.uuid);
                     finishLoading?.();
-                    refreshDetailActions();
+                    if (!signal.aborted) refreshDetailActions();
                 }
                 return;
             }
@@ -910,9 +929,9 @@ export async function mount(root, { signal } = {}) {
             mountSignal,
             screenshotIndexes,
         );
-        void loadKnownModules(true, mountSignal).catch((error) => {
-            showToast(error.message, { type: "error" });
-        });
+        void loadKnownModules(true, mountSignal).catch((error) =>
+            reportMarketplaceLoadFailure(error, mountSignal),
+        );
         startMarketplacePolling(mountSignal);
     } finally {
         finishPageLoading();

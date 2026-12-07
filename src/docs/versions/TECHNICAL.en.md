@@ -6,9 +6,9 @@ This index records shipped component versions and explains tested dependency cei
 
 ### Core contracts
 
-| Component    | Path        | Version |
-| ------------ | ----------- | ------- |
-| Core Package | `src/core/` | `0.6.9` |
+| Component    | Path        | Version  |
+| ------------ | ----------- | -------- |
+| Core Package | `src/core/` | `0.6.10` |
 
 ### API
 
@@ -70,7 +70,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.26` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.27` |
 | Share                 | `src/gateways/share/`         | `1.9.22` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.19` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.19` |
