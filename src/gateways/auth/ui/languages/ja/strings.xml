@@ -96,7 +96,10 @@
   <string name="ui.app.login.reason.sso_callback_failed">シングルサインオンを完了できませんでした。もう一度お試しください。</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">現在、サインインプロバイダーを利用できません。</string>
   <string name="gateway.auth.tutorial.login.continuation.title">ログインのヘルプ</string>
-  <string name="gateway.auth.tutorial.login.continuation.overview">ログインに第2要素が必要な場合は、このページで確認を続けられます。</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">選択したログイン方法のユーザー名とパスワードを入力し、［ログイン］を選択します。</string>
+  <string name="gateway.auth.tutorial.login.continuation.recovery">パスワード復旧リンクをリクエストして、新しいパスワードを設定します。</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.title">確認コード</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.body">選択した確認方法のコードを入力し、［ログイン］を選択します。再送信が表示されている場合は、新しいコードをリクエストできます。</string>
   <string name="gateway.auth.tutorial.login.continuation.retry">Cognisがログインの試行を再開できなかった場合は、［再試行］を選択してください。</string>
   <string name="gateway.auth.tutorial.login.continuation.cancel">［キャンセル］を選択すると、この確認を中止してログイン画面に戻ります。</string>
   <string name="gateway.auth.tutorial.security.title">アカウントの安全設定</string>

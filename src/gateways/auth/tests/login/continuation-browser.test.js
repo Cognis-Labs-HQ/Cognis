@@ -46,11 +46,41 @@ function serveLoginFixture({ apiResponses = {}, apiHandler } = {}) {
     );
 }
 
+const openGuide = 'document.querySelector("#login-continuation-help").click()';
+const nextStep =
+    "document.querySelector('.tutorial-actions [data-action=next]').click()";
+
+async function assertGuideStep(browser, target, message) {
+    await browser.waitFor(`(() => {
+        const spotlight = document.querySelector(".tutorial-spotlight:not([hidden])")?.getBoundingClientRect();
+        const target = document.querySelector(${JSON.stringify(target)})?.getBoundingClientRect();
+        return document.querySelector(".tutorial-body")?.textContent.includes(${JSON.stringify(message)}) &&
+            spotlight?.width > 0 && target?.width > 0 &&
+            Math.abs(spotlight.x + spotlight.width / 2 - target.x - target.width / 2) < 10 &&
+            Math.abs(spotlight.y + spotlight.height / 2 - target.y - target.height / 2) < 10;
+    })()`);
+}
+
 test(
     "frameless Login scrolls only when needed and guests can replay its conditional guide",
     { skip: !executable, timeout: 60000 },
     async (context) => {
-        const server = await serveLoginFixture();
+        const server = await serveLoginFixture({
+            apiResponses: {
+                "/api/v1/auth/login-ui": {
+                    data: {
+                        methods: [
+                            {
+                                id: "local",
+                                name: "Local",
+                                credential: true,
+                                forgotPassword: true,
+                            },
+                        ],
+                    },
+                },
+            },
+        });
         context.after(() => server.close());
         const browser = await launchChromium(executable);
         context.after(() => browser.close());
@@ -91,41 +121,22 @@ test(
         }
         await browser.resize(1440, 900);
 
-        const open =
-            'document.querySelector("#login-continuation-help").click()';
-        const next =
-            "document.querySelector('.tutorial-actions [data-action=\"next\"]').click()";
-        const bodyIncludes = (content) =>
-            `document.querySelector(".tutorial-body")?.textContent.includes(${JSON.stringify(content)})`;
-        await browser.evaluate(open);
         await browser.waitFor(
-            bodyIncludes("continue verification on this page"),
+            'Boolean(document.querySelector("#login-request-link"))',
         );
-        await browser.evaluate(next);
-        await browser.waitFor('!document.querySelector(".tutorial-actions")');
-
-        await browser.evaluate(`for (const id of ["login-continuation-retry", "login-continuation-cancel"]) {
-            document.getElementById(id).hidden = false;
-        }`);
-        assert.deepEqual(
-            await browser.evaluate(`["retry", "cancel"].map((action) => {
-                const button = document.getElementById("login-continuation-" + action);
-                return [button.checkVisibility(), getComputedStyle(button).backgroundImage];
-            })`),
-            [
-                [true, "none"],
-                [true, "none"],
-            ],
+        await browser.evaluate(openGuide);
+        await assertGuideStep(
+            browser,
+            "#login-username",
+            "Enter the username and password",
         );
-        await browser.evaluate(open);
-        await browser.waitFor(
-            bodyIncludes("continue verification on this page"),
+        await browser.evaluate(nextStep);
+        await assertGuideStep(
+            browser,
+            "#login-request-link",
+            "Request a password recovery link",
         );
-        await browser.evaluate(next);
-        await browser.waitFor(bodyIncludes("Use Retry"));
-        await browser.evaluate(next);
-        await browser.waitFor(bodyIncludes("Use Cancel"));
-        await browser.evaluate(next);
+        await browser.evaluate(nextStep);
         await browser.waitFor('!document.querySelector(".tutorial-actions")');
         assert.ok(
             server.requests.every(
@@ -240,6 +251,20 @@ test(
             await browser.evaluate("document.body.textContent"),
             /Sign-in verification couldn’t load/,
         );
+        await browser.evaluate(openGuide);
+        await assertGuideStep(
+            browser,
+            "#login-continuation-retry",
+            "Use Retry",
+        );
+        await browser.evaluate(nextStep);
+        await assertGuideStep(
+            browser,
+            "#login-continuation-cancel",
+            "Use Cancel",
+        );
+        await browser.evaluate(nextStep);
+        await browser.waitFor('!document.querySelector(".tutorial-actions")');
         await browser.evaluate(
             'document.querySelector("#login-continuation-retry").click()',
         );
@@ -258,6 +283,42 @@ test(
             ),
             false,
         );
+        const actionBounds = () =>
+            browser.evaluate(`(() => {
+            const actions = document.querySelector(".auth-continuation-actions");
+            const help = actions.querySelector("#login-continuation-help").getBoundingClientRect();
+            const cancel = actions.querySelector("#login-continuation-cancel").getBoundingClientRect();
+            return { width: actions.clientWidth, help: help.toJSON(), cancel: cancel.toJSON() };
+        })()`);
+        await browser.resize(463, 720);
+        const row = await actionBounds();
+        assert.equal(row.help.top, row.cancel.top);
+        assert.ok(Math.abs(row.help.width - row.cancel.width) <= 1);
+        assert.ok(
+            Math.abs(row.help.width + row.cancel.width + 8 - row.width) <= 1,
+        );
+
+        await browser.resize(245, 720);
+        const wrapped = await actionBounds();
+        assert.ok(wrapped.cancel.top >= wrapped.help.bottom + 7);
+        assert.ok(Math.abs(wrapped.help.width - wrapped.width) <= 1);
+        assert.ok(Math.abs(wrapped.cancel.width - wrapped.width) <= 1);
+
+        await browser.resize(463, 720);
+        await browser.evaluate(openGuide);
+        await assertGuideStep(
+            browser,
+            "#login-assurance-fields",
+            "Enter the code from the selected verification method",
+        );
+        await browser.evaluate(nextStep);
+        await assertGuideStep(
+            browser,
+            "#login-continuation-cancel",
+            "Use Cancel",
+        );
+        await browser.evaluate(nextStep);
+        await browser.waitFor('!document.querySelector(".tutorial-actions")');
         assert.equal(catalogReads, 2);
         assert.equal(
             server.requests.filter(

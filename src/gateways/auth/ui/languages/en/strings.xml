@@ -96,7 +96,10 @@
   <string name="ui.app.login.reason.sso_callback_failed">Single sign-on could not be completed. Please try again.</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">The sign-in provider is currently unavailable.</string>
   <string name="gateway.auth.tutorial.login.continuation.title">Sign-in help</string>
-  <string name="gateway.auth.tutorial.login.continuation.overview">If your sign-in needs a second factor, you can continue verification on this page.</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">Enter the username and password for your sign-in method, then choose Login.</string>
+  <string name="gateway.auth.tutorial.login.continuation.recovery">Request a password recovery link to set a new password.</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.title">Verification code</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.body">Enter the code from the selected verification method, then choose Login. If Resend is available, use it to request another code.</string>
   <string name="gateway.auth.tutorial.login.continuation.retry">Use Retry if Cognis could not restore your sign-in attempt.</string>
   <string name="gateway.auth.tutorial.login.continuation.cancel">Use Cancel to end this verification attempt and return to sign-in.</string>
   <string name="gateway.auth.tutorial.security.title">Account Security</string>

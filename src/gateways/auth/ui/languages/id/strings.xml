@@ -96,7 +96,10 @@
   <string name="ui.app.login.reason.sso_callback_failed">Single sign-on tidak dapat diselesaikan. Silakan coba lagi.</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">Penyedia login saat ini tidak tersedia.</string>
   <string name="gateway.auth.tutorial.login.continuation.title">Bantuan masuk</string>
-  <string name="gateway.auth.tutorial.login.continuation.overview">Jika proses masuk memerlukan faktor kedua, Anda dapat melanjutkan verifikasi di halaman ini.</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">Masukkan nama pengguna dan kata sandi untuk metode masuk yang dipilih, lalu pilih Masuk.</string>
+  <string name="gateway.auth.tutorial.login.continuation.recovery">Minta tautan pemulihan untuk membuat kata sandi baru.</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.title">Kode verifikasi</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.body">Masukkan kode dari metode verifikasi yang dipilih, lalu pilih Masuk. Jika opsi Kirim ulang tersedia, gunakan untuk meminta kode lain.</string>
   <string name="gateway.auth.tutorial.login.continuation.retry">Pilih Coba lagi jika Cognis tidak dapat memulihkan percobaan masuk Anda.</string>
   <string name="gateway.auth.tutorial.login.continuation.cancel">Pilih Batal untuk mengakhiri percobaan verifikasi ini dan kembali ke halaman masuk.</string>
   <string name="gateway.auth.tutorial.security.title">Keamanan Akun</string>

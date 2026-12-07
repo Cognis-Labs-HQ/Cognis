@@ -32,6 +32,8 @@ export const guides = [
     },
 ];
 
+const credentialForm = "#login-form:has(#login-form-submit:not([hidden]))";
+
 export const loginContinuationGuide = {
     owner: "auth.login.tutorials",
     allowGuest: true,
@@ -44,11 +46,31 @@ export const loginContinuationGuide = {
             steps: [
                 {
                     id: "overview",
-                    selector: "#login-continuation-help",
+                    selector: `${credentialForm} #login-username`,
+                    when: ({ targetAvailable }) => targetAvailable,
                     highlightNext: true,
-                    titleKey: "gateway.auth.tutorial.login.continuation.title",
+                    titleKey: "ui.app.login.form.username",
                     bodyKey:
                         "gateway.auth.tutorial.login.continuation.overview",
+                },
+                {
+                    id: "password.recovery",
+                    selector: `${credentialForm} #login-request-link`,
+                    when: ({ targetAvailable }) => targetAvailable,
+                    highlightNext: true,
+                    titleKey: "ui.app.login.login_link.action",
+                    bodyKey:
+                        "gateway.auth.tutorial.login.continuation.recovery",
+                },
+                {
+                    id: "verification",
+                    selector: "#login-assurance-fields",
+                    when: ({ targetAvailable }) => targetAvailable,
+                    highlightNext: true,
+                    titleKey:
+                        "gateway.auth.tutorial.login.continuation.verification.title",
+                    bodyKey:
+                        "gateway.auth.tutorial.login.continuation.verification.body",
                 },
                 {
                     id: "retry",

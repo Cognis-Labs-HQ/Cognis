@@ -333,6 +333,11 @@ p.auth-intro {
     margin-top: 8px;
 }
 
+.auth-continuation-actions:has(> button:not([hidden]) ~ button:not([hidden]))
+    > button:not([hidden]) {
+    flex: 1 1 8rem;
+}
+
 .auth-continuation-actions > button[hidden] {
     display: none;
 }
