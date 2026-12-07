@@ -226,7 +226,7 @@ Auth 2.2.25は `GET /api/v1/auth/login-attempt` と `DELETE /api/v1/auth/login-a
 
 SSO連携は `tfaRequired: true` を認証未完了として扱い、成功応答に明示された `loginUrl: "/login"` のみに従います。この印はAuthが有効な試行を一致するアカウントとプロバイダーに結び付けた後にだけ返します。Auth 2.2.26とX SSO 1.0.63を一緒に導入してください。古いホストがこの契約を提供できない場合、モジュールは継続を拒否します。ローカルログインとTFAなしのSSOは既存の完了経路を維持します。試行IDはメモリーまたは要求本文だけで扱い、URLやブラウザーストレージに保存しません。ログイン連携には現在の試行とフォームに限定された照会専用のルートが渡され、遅れて完了した処理が置換済みの画面を変更することを防ぎます。
 
-`/login` のログインのヘルプでは確認の再開方法を説明し、表示中の［再試行］と［キャンセル］を案内します。認証前でも利用できます。操作は Auth のブラウザーフロー `auth:login-continuation:resume`（retrieve、apply）と `auth:login-continuation:cancel`（cancel、navigate）を通ります。パスワード復旧を開くと保留中の処理は無効になります。TFA は送信情報を `auth:recordLoginChallenge` で通知するため、再読み込みしても発行済みのコードと再送可能時刻が維持されます。
+`/login` のログインのヘルプでは確認の再開方法を説明し、表示中の［再試行］と［キャンセル］を案内します。認証前でも利用できます。操作は Auth のブラウザーフロー `auth:loginContinuation:resume`（retrieve、apply）と `auth:loginContinuation:cancel`（cancel、navigate）を通ります。パスワード復旧を開くと保留中の処理は無効になります。TFA は送信情報を `auth:recordLoginChallenge` で通知するため、再読み込みしても発行済みのコードと再送可能時刻が維持されます。
 
 ## セキュリティ
 

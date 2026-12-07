@@ -144,6 +144,7 @@ async function exerciseMountedLogin(passwordRecovery) {
         "/static/reuse/flow-registry.js": {},
         "/static/adapters/auth/keyring/keyring.js": {},
     };
+    const lifecycle = new AbortController();
     const oldFetch = globalThis.fetch;
     let finishResume;
     let finishRecoveryStatus;
@@ -179,7 +180,7 @@ async function exerciseMountedLogin(passwordRecovery) {
                 localStorage: { getItem: () => null },
             },
         );
-        await mount(root, { signal: new AbortController().signal });
+        await mount(root, { signal: lifecycle.signal });
         await new Promise((done) => setImmediate(done));
         if (passwordRecovery) {
             assert.equal(typeof finishResume, "function");
@@ -215,6 +216,7 @@ async function exerciseMountedLogin(passwordRecovery) {
         );
         gates[1]();
     } finally {
+        lifecycle.abort();
         globalThis.fetch = oldFetch;
     }
 }

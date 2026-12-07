@@ -3,6 +3,7 @@ import {
     bindLoginContinuationControls,
     createLoginContinuation,
     hideLoginContinuationControls,
+    scopeLoginMount,
 } from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createLoginSubmitHandler } from "./submit.js";
@@ -48,7 +49,6 @@ import "/static/reuse/flow-registry.js";
 import "/static/adapters/auth/keyring/keyring.js";
 
 const log = bindCapability("ui:log");
-
 const AUTH_SOURCE_PREFERENCE_KEY = "cognis_login_auth_source";
 
 /**
@@ -57,7 +57,7 @@ const AUTH_SOURCE_PREFERENCE_KEY = "cognis_login_auth_source";
  * @param {HTMLElement} root - Target app container.
  * @returns {Promise<void>} Resolves when the page has finished initialising.
  */
-export async function mount(root, { signal } = {}) {
+async function mountLoginPage(root, { signal }) {
     const i18n = await createI18n({
         componentStringBaseUrls: ["/static/gateways/auth/languages"],
     });
@@ -943,8 +943,7 @@ export async function mount(root, { signal } = {}) {
             },
         ],
     });
-
     await composer.init();
 }
-
+export const mount = scopeLoginMount(mountLoginPage);
 await mountWhenDirect(mount);

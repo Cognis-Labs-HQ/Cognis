@@ -3,16 +3,22 @@ import {
     cancelPendingLoginAttempt,
 } from "../login-client.js";
 
-const resumeFlow = "auth:login-continuation:resume";
-const cancelFlow = "auth:login-continuation:cancel";
+const resumeFlow = "auth:loginContinuation:resume";
+const cancelFlow = "auth:loginContinuation:cancel";
+
+const activeFlowScopes = new WeakMap();
 
 function registerContinuationFlows(ctx) {
-    if (!ctx.flowExists(resumeFlow)) {
-        ctx.registerFlow(resumeFlow, ["retrieve", "apply"]);
+    const removers = [];
+    const dispose = () => {
+        for (const remove of removers.splice(0).reverse()) remove();
+    };
+    try {
+        removers.push(ctx.registerFlow(resumeFlow, ["retrieve", "apply"]));
         ctx.extendFlow(
             resumeFlow,
             "retrieve",
-            { id: "auth:retrieve-continuation" },
+            { id: "auth:retrieveContinuation" },
             async ({ input, data }) => {
                 if (input.isCurrent()) data.pending = await input.retrieve();
             },
@@ -20,19 +26,17 @@ function registerContinuationFlows(ctx) {
         ctx.extendFlow(
             resumeFlow,
             "apply",
-            { id: "auth:apply-continuation" },
+            { id: "auth:applyContinuation" },
             async ({ input, data }) => {
                 if (input.isCurrent() && data.pending)
                     await input.apply(data.pending, input.isCurrent);
             },
         );
-    }
-    if (!ctx.flowExists(cancelFlow)) {
-        ctx.registerFlow(cancelFlow, ["cancel", "navigate"]);
+        removers.push(ctx.registerFlow(cancelFlow, ["cancel", "navigate"]));
         ctx.extendFlow(
             cancelFlow,
             "cancel",
-            { id: "auth:cancel-continuation" },
+            { id: "auth:cancelContinuation" },
             async ({ input, data }) => {
                 if (!input.isCurrent()) return;
                 await input.cancel();
@@ -42,12 +46,56 @@ function registerContinuationFlows(ctx) {
         ctx.extendFlow(
             cancelFlow,
             "navigate",
-            { id: "auth:navigate-after-cancellation" },
+            { id: "auth:navigateAfterCancellation" },
             ({ input, data }) => {
                 if (data.cancelled && input.isCurrent()) input.onCancelled();
             },
         );
+        return dispose;
+    } catch (error) {
+        dispose();
+        throw error;
     }
+}
+
+function retainContinuationFlows(ctx, signal) {
+    if (signal.aborted) return;
+    let scope = activeFlowScopes.get(ctx);
+    if (!scope) {
+        scope = { count: 0, dispose: registerContinuationFlows(ctx) };
+        activeFlowScopes.set(ctx, scope);
+    }
+    scope.count++;
+    signal.addEventListener(
+        "abort",
+        () => {
+            if (--scope.count !== 0) return;
+            scope.dispose();
+            activeFlowScopes.delete(ctx);
+        },
+        { once: true },
+    );
+}
+
+export function scopeLoginMount(mountPage) {
+    return async (root, { signal } = {}) => {
+        const lifetime = new AbortController();
+        const scopedSignal = signal
+            ? AbortSignal.any([signal, lifetime.signal])
+            : lifetime.signal;
+        if (scopedSignal.aborted) return;
+        root.ownerDocument?.defaultView?.addEventListener(
+            "cognis:route-will-change",
+            () => lifetime.abort(),
+            { once: true, signal: scopedSignal },
+        );
+        try {
+            await mountPage(root, { signal: scopedSignal });
+        } catch (error) {
+            lifetime.abort();
+            throw error;
+        }
+    };
 }
 
 export function createLoginContinuation({
@@ -56,8 +104,10 @@ export function createLoginContinuation({
     apply,
     onError,
     onCancelled,
+    retrieveAttempt = getPendingLoginAttempt,
+    cancelAttempt = cancelPendingLoginAttempt,
 }) {
-    registerContinuationFlows(ctx);
+    retainContinuationFlows(ctx, signal);
     let revision = 0;
     let currentAttemptId = null;
     let cancelling = false;
@@ -84,7 +134,7 @@ export function createLoginContinuation({
             try {
                 await ctx.runFlow(resumeFlow, {
                     isCurrent,
-                    retrieve: () => getPendingLoginAttempt({ signal }),
+                    retrieve: () => retrieveAttempt({ signal }),
                     apply(data, current) {
                         currentAttemptId = data.loginAttemptId;
                         return apply(data, current);
@@ -104,8 +154,7 @@ export function createLoginContinuation({
             try {
                 await ctx.runFlow(cancelFlow, {
                     isCurrent,
-                    cancel: () =>
-                        cancelPendingLoginAttempt(expected, { signal }),
+                    cancel: () => cancelAttempt(expected, { signal }),
                     onCancelled() {
                         currentAttemptId = null;
                         onCancelled();

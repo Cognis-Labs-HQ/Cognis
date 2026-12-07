@@ -4,6 +4,10 @@ import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { createLoginClientLoaders } from "../../ui/login-page/client-loaders.js";
 
 import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
+import {
+    createLoginContinuation,
+    scopeLoginMount,
+} from "../../ui/login-page/continuation.js";
 
 const pending = {
     tfaRequired: true,
@@ -24,11 +28,6 @@ function fixture(fetch) {
         {},
         { fetch, console },
     );
-    const { createLoginContinuation } = loadTestModule(
-        new URL("../../ui/login-page/continuation.js", import.meta.url),
-        { "../login-client.js": client },
-        { console },
-    );
     const applied = [];
     const errors = [];
     const controller = new AbortController();
@@ -36,6 +35,8 @@ function fixture(fetch) {
     const continuation = createLoginContinuation({
         ctx: uiCtx,
         signal: controller.signal,
+        retrieveAttempt: client.getPendingLoginAttempt,
+        cancelAttempt: client.cancelPendingLoginAttempt,
         apply: async (data) => applied.push(data),
         onError: (error) => errors.push(error),
         onCancelled: () => cancelled++,
@@ -52,6 +53,40 @@ function fixture(fetch) {
 function reply(data = pending) {
     return { ok: true, json: async () => ({ data }) };
 }
+
+test("Login flow registrations are released when the owner unmounts or fails to initialize", async () => {
+    const flows = [
+        "auth:loginContinuation:resume",
+        "auth:loginContinuation:cancel",
+    ];
+    const assertRegistered = (registered) => {
+        for (const flow of flows)
+            assert.equal(uiCtx.flowExists(flow), registered, flow);
+    };
+    assertRegistered(false);
+    const older = fixture(async () => reply());
+    const newer = fixture(async () => reply());
+    assertRegistered(true);
+    older.controller.abort();
+    assertRegistered(true);
+    newer.controller.abort();
+    assertRegistered(false);
+
+    const error = new Error("synthetic_mount_failure");
+    const mount = scopeLoginMount(async (_root, { signal }) => {
+        createLoginContinuation({ ctx: uiCtx, signal });
+        assertRegistered(true);
+        throw error;
+    });
+    await assert.rejects(mount({}), error);
+    assertRegistered(false);
+
+    const remounted = fixture(async () => reply());
+    await remounted.continuation.resume();
+    assert.equal(remounted.applied.length, 1);
+    remounted.controller.abort();
+    assertRegistered(false);
+});
 
 test("login continuation retrieves once without delivery, storage or URL state and can cancel", async () => {
     const requests = [];

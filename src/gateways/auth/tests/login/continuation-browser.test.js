@@ -86,5 +86,18 @@ test(
                 ({ pathname }) => pathname !== "/api/v1/tutorials/completions",
             ),
         );
+        assert.deepEqual(
+            await browser.evaluate(`(async () => {
+            const { uiCtx } = await import("/static/reuse/ui-ctx.js");
+            const registered = () => ["resume", "cancel"].map(action => uiCtx.flowExists("auth:loginContinuation:" + action));
+            const before = registered();
+            window.dispatchEvent(new Event("cognis:route-will-change"));
+            return [before, registered()];
+        })()`),
+            [
+                [true, true],
+                [false, false],
+            ],
+        );
     },
 );
