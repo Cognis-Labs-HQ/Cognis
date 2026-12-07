@@ -83,7 +83,7 @@ export async function mount(root, { signal } = {}) {
         signal,
         apply: (data, isCurrent) => handleAuthResult(data, "", isCurrent),
         onError: (error) => {
-            void log("error", "[auth] login continuation failed", {
+            void log("error", "auth_login_continuation_resume_failed", {
                 component: "auth",
                 operation: "resumeLogin",
                 errorName: error?.name,
@@ -822,9 +822,15 @@ export async function mount(root, { signal } = {}) {
                             pendingKeyringPassword,
                             isCurrent,
                         ).catch((error) => {
-                            void log("error", "[auth] login prompt failed", {
-                                errorName: error?.name,
-                            });
+                            void log(
+                                "error",
+                                "auth_login_prompt_restore_failed",
+                                {
+                                    component: "auth",
+                                    operation: "restoreLoginPrompt",
+                                    errorName: error?.name,
+                                },
+                            );
                             if (isCurrent())
                                 showToast(
                                     i18n.t("ui.app.login.error.generic"),

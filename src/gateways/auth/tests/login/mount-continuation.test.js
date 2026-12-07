@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { importTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { createLoginClientLoaders } from "../../ui/login-page/client-loaders.js";
 import { createLoginContinuation } from "../../ui/login-page/continuation.js";
@@ -38,23 +39,24 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
             name === "#login-form" ? form : (controls.get(name) ?? null),
     };
     const i18n = { t: (key) => key };
-    const noop = () => {};
+    const ignoreFixtureCallback = () => {};
     const imports = {
+        "/static/reuse/capabilities.js": createDiagnosticFixture(),
         "./continuation.js": { createLoginContinuation },
         "./submit.js": {
             createLoginSubmitHandler: (options) => {
                 newestState = options.getState;
-                return noop;
+                return ignoreFixtureCallback;
             },
         },
         "/static/reuse/in-page-callout.js": { renderInPageCallout: () => "" },
         "/static/reuse/auth-footer.js": {
             loadAuthFooterPlugins: async () => {},
-            mountAuthFooter: noop,
+            mountAuthFooter: ignoreFixtureCallback,
             renderAuthFooter: () => "",
         },
         "/static/reuse/i18n.js": {
-            applyDocumentTitle: noop,
+            applyDocumentTitle: ignoreFixtureCallback,
             createI18n: async () => i18n,
         },
         "/static/reuse/page-composer/index.js": {
@@ -64,18 +66,18 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
             },
         },
         "/static/reuse/page-entry.js": {
-            beginPageLoading: () => noop,
+            beginPageLoading: () => ignoreFixtureCallback,
             mountWhenDirect: async () => {},
         },
         "/static/reuse/escape-html.js": { escapeHtml: String },
         "/static/reuse/form-builder.js": {
             createFormBuilder: () => ({ render: () => "" }),
         },
-        "/static/reuse/toast.js": { showToast: noop },
+        "/static/reuse/toast.js": { showToast: ignoreFixtureCallback },
         "/static/reuse/popup.js": { openPopup: async () => {} },
         "/static/reuse/auth-typing.js": {
             loadAuthTypingSamples: async () => [],
-            runTypingShowcase: noop,
+            runTypingShowcase: ignoreFixtureCallback,
         },
         "/static/reuse/auth-layout.js": {
             renderAuthBrandline: () => "",
@@ -83,7 +85,10 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
         },
         "./navigation.js": { navigateAfterLogin: async () => {} },
         "/static/reuse/ui-ctx.js": {
-            uiCtx: { capabilities: { get: noop }, runFlow: async () => {} },
+            uiCtx: {
+                capabilities: { get: ignoreFixtureCallback },
+                runFlow: async () => {},
+            },
         },
         "./integrations.js": {
             createLoginIntegrationLoader: () => ({
@@ -105,18 +110,22 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
                     }),
             }),
         },
-        "/static/reuse/error-reporting.js": { reportClientError: noop },
+        "/static/reuse/error-reporting.js": {
+            reportClientError: ignoreFixtureCallback,
+        },
         "./sso-buttons.js": {
             beginSsoLogin: async () => {},
-            createSsoLoginButton: noop,
+            createSsoLoginButton: ignoreFixtureCallback,
             isStyledSsoMethod: () => false,
         },
-        "/static/gateways/auth/login-client.js": { persistLoginSession: noop },
-        "./session.js": { clearLoginSession: noop },
+        "/static/gateways/auth/login-client.js": {
+            persistLoginSession: ignoreFixtureCallback,
+        },
+        "./session.js": { clearLoginSession: ignoreFixtureCallback },
         "./client-loaders.js": {
             createLoginClientLoaders,
-            createLoginReasonNotifier: () => noop,
-            createRouteScopedToast: () => noop,
+            createLoginReasonNotifier: () => ignoreFixtureCallback,
+            createRouteScopedToast: () => ignoreFixtureCallback,
             isPublicRegistrationEnabled: async () => false,
         },
         "/static/reuse/flow-registry.js": {},

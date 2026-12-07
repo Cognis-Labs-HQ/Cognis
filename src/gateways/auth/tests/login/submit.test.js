@@ -148,6 +148,7 @@ for (const outcome of ["cancel", "retry"]) {
         const { createLoginSubmitHandler } = loadTestModule(
             new URL("../../ui/login-page/submit.js", import.meta.url),
             {
+                "/static/reuse/capabilities.js": createDiagnosticFixture(),
                 "/static/reuse/page-entry.js": {
                     beginPageLoading: () => () => {},
                 },

@@ -70,7 +70,7 @@ export function createLoginAttemptRoutes(
                 res.end(JSON.stringify({ data: result.data.result ?? null }));
             }
         } catch (error) {
-            log?.("error", "Pending login continuation failed.", {
+            log?.("error", "auth_login_continuation_request_failed", {
                 component: "auth",
                 operation: "loginContinuation",
                 errorName: error instanceof Error ? error.name : "UnknownError",

@@ -337,7 +337,7 @@ export function createSessionRoutes({
                 });
                 res.end(JSON.stringify({ data: continuation.data }));
             } catch (error) {
-                log?.("error", "Could not retain pending login continuation.", {
+                log?.("error", "auth_login_continuation_bind_failed", {
                     ...logMetadata,
                     operation: "bindLoginAttempt",
                     errorName:
