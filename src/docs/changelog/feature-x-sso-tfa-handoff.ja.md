@@ -20,3 +20,4 @@ TFAを使うSSOアカウントは通常のログイン画面に戻り、発行�
 - [f2bd043](https://github.com/Cognis-Labs-HQ/Cognis/commit/f2bd0437d74923d773d408a4b12e31f7fb180eee)
 - [556d53f](https://github.com/Cognis-Labs-HQ/Cognis/commit/556d53fb9bdf0fd1132c0b5b4d8e2261fa32a054)
 - [256fb40](https://github.com/Cognis-Labs-HQ/Cognis/commit/256fb409621c15bf1a27603f7ff9aea84f49f442)
+- [cdf759a](https://github.com/Cognis-Labs-HQ/Cognis/commit/cdf759a00ac22fc2461e818018a08cd20be855ef)
