@@ -787,9 +787,6 @@ async function mountLoginPage(root, { signal }) {
         <div id="login-credential-fields">${renderCredentialFields()}</div>
         <div id="login-assurance-fields" hidden></div>
         ${signupCalloutHtml}
-        <button type="button" id="login-continuation-help" class="btn-neutral">${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}</button>
-        <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
-        <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
         <button type="submit" id="login-form-submit">${escapeHtml(i18n.t("ui.app.login.form.submit"))}</button>
       `,
             },
@@ -799,6 +796,11 @@ async function mountLoginPage(root, { signal }) {
       <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.login.title"))}</h2>
       <div id="auth-provider-toggle" class="auth-provider-toggle" hidden></div>
       ${loginFormBuilder.render()}
+      <div class="auth-continuation-actions">
+        <button type="button" id="login-continuation-help" class="btn-neutral">${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}</button>
+        <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
+        <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
+      </div>
       <div id="sso-buttons" class="sso-buttons"></div>
       ${renderAuthFooter()}
     `;

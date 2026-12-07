@@ -55,6 +55,30 @@ test(
         assert.notEqual(light.color, dark.color);
         await browser.resize(1440, 900);
 
+        await browser.resize(463, 720);
+        for (const theme of ["dark", "light"]) {
+            const buttons = await browser.callFunction(
+                `function(theme) {
+                    document.body.dataset.theme = theme;
+                    return Object.fromEntries(["form-submit", "continuation-help", "continuation-retry", "continuation-cancel"].map((name) => {
+                        const button = document.querySelector("#login-" + name);
+                        const style = getComputedStyle(button);
+                        return [name, { display: style.display, background: style.backgroundImage, width: button.getBoundingClientRect().width }];
+                    }));
+                }`,
+                [theme],
+            );
+            assert.match(buttons["form-submit"].background, /linear-gradient/);
+            assert.equal(buttons["continuation-help"].background, "none");
+            assert.ok(
+                buttons["continuation-help"].width <
+                    buttons["form-submit"].width,
+            );
+            assert.equal(buttons["continuation-retry"].display, "none");
+            assert.equal(buttons["continuation-cancel"].display, "none");
+        }
+        await browser.resize(1440, 900);
+
         const open =
             'document.querySelector("#login-continuation-help").click()';
         const next =
@@ -71,6 +95,16 @@ test(
         await browser.evaluate(`for (const id of ["login-continuation-retry", "login-continuation-cancel"]) {
             document.getElementById(id).hidden = false;
         }`);
+        assert.deepEqual(
+            await browser.evaluate(`["retry", "cancel"].map((action) => {
+                const button = document.getElementById("login-continuation-" + action);
+                return [button.checkVisibility(), getComputedStyle(button).backgroundImage];
+            })`),
+            [
+                [true, "none"],
+                [true, "none"],
+            ],
+        );
         await browser.evaluate(open);
         await browser.waitFor(
             bodyIncludes("continue verification on this page"),

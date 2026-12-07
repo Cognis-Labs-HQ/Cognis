@@ -326,6 +326,17 @@ p.auth-intro {
     width: 24px;
 }
 
+.auth-continuation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.auth-continuation-actions > button[hidden] {
+    display: none;
+}
+
 .auth-reset-actions {
     display: flex;
     gap: 8px;

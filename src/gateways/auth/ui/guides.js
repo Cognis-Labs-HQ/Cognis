@@ -39,7 +39,7 @@ export const loginContinuationGuide = {
         {
             id: "continuation",
             page: "/login",
-            scope: "#login-form",
+            scope: ".auth-panel",
             titleKey: "gateway.auth.tutorial.login.continuation.title",
             steps: [
                 {
