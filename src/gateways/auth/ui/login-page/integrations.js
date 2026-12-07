@@ -5,9 +5,11 @@ const log = bindCapability("ui:log");
 export function createLoginIntegrationLoader() {
     let configLoadPromise = null;
 
-    async function loadConfig() {
+    function loadConfig() {
         if (!configLoadPromise) {
-            configLoadPromise = fetch("/api/v1/auth/login-ui")
+            configLoadPromise = fetch("/api/v1/auth/login-ui", {
+                cache: "no-store",
+            })
                 .then(async (response) => {
                     if (!response.ok) {
                         throw new Error("login_ui_unavailable");
@@ -36,17 +38,19 @@ export function createLoginIntegrationLoader() {
     }
 
     async function loadClient(integrationId, createClient) {
-        const config = await loadConfig();
+        const pendingConfig = loadConfig();
+        const config = await pendingConfig;
         const integration = config.integrations.find(
             (candidate) =>
                 candidate?.id === integrationId &&
                 typeof candidate.scriptUrl === "string" &&
                 candidate.scriptUrl.trim().length > 0,
         );
-        if (!integration) return null;
         try {
-            return createClient(await import(integration.scriptUrl));
+            if (!integration) throw new Error("login_integration_unavailable");
+            return await createClient(await import(integration.scriptUrl));
         } catch (error) {
+            if (configLoadPromise === pendingConfig) configLoadPromise = null;
             void log("error", "auth_login_integration_load_failed", {
                 component: "auth",
                 operation: "loadLoginIntegration",

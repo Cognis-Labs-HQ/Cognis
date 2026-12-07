@@ -2,7 +2,10 @@ import { loginContinuationGuide } from "../guides.js";
 import {
     bindLoginContinuationControls,
     createLoginContinuation,
+    finishLoginContinuationPresentation,
     hideLoginContinuationControls,
+    renderLoginContinuationActions,
+    reportLoginContinuationFailure,
     scopeLoginMount,
 } from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
@@ -47,16 +50,9 @@ import {
 } from "./client-loaders.js";
 import "/static/reuse/flow-registry.js";
 import "/static/adapters/auth/keyring/keyring.js";
-
 const log = bindCapability("ui:log");
 const AUTH_SOURCE_PREFERENCE_KEY = "cognis_login_auth_source";
 
-/**
- * Mounts the login page into the provided root element.
- *
- * @param {HTMLElement} root - Target app container.
- * @returns {Promise<void>} Resolves when the page has finished initialising.
- */
 async function mountLoginPage(root, { signal }) {
     const i18n = await createI18n({
         componentStringBaseUrls: ["/static/gateways/auth/languages"],
@@ -84,25 +80,29 @@ async function mountLoginPage(root, { signal }) {
         isAttemptCurrent: (id) => continuation.isAttemptCurrent(id),
     });
 
+    const reportContinuationFailure = (error) =>
+        reportLoginContinuationFailure(
+            {
+                root,
+                log,
+                i18n,
+                showToast,
+                hasAttempt: () => Boolean(currentLoginAttemptId),
+            },
+            error,
+        );
     const continuation = createLoginContinuation({
         ctx: uiCtx,
         signal,
         apply: (data, isCurrent) => {
             const canApply = () => isCurrent() && !isPasswordResetMode;
-            if (canApply()) return handleAuthResult(data, "", canApply);
+            const password =
+                data.loginAttemptId === currentLoginAttemptId
+                    ? pendingKeyringPassword
+                    : "";
+            if (canApply()) return handleAuthResult(data, password, canApply);
         },
-        onError: (error) => {
-            void log("error", "auth_login_continuation_resume_failed", {
-                component: "auth",
-                operation: "resumeLogin",
-                errorName: error?.name,
-            });
-            const retry = root.querySelector("#login-continuation-retry");
-            if (retry) retry.hidden = false;
-            showToast(i18n.t("ui.app.login.error.generic"), {
-                variant: "error",
-            });
-        },
+        onError: reportContinuationFailure,
         onCancelled: () => window.location.replace("/login"),
     });
 
@@ -410,6 +410,7 @@ async function mountLoginPage(root, { signal }) {
                     if (attemptId !== data.loginAttemptId)
                         throw new Error("login_assurance_unavailable");
                     currentLoginAttemptId = attemptId;
+                    finishLoginContinuationPresentation(root);
                 } else {
                     persistSession(data);
                     await uiCtx.runFlow("complete-login", {
@@ -421,6 +422,9 @@ async function mountLoginPage(root, { signal }) {
                             data,
                         );
                 }
+            } catch (error) {
+                if (data.loginUrl !== "/login") throw error;
+                if (isCurrent()) reportContinuationFailure(error);
             } finally {
                 if (applyingAssurance === preparation) applyingAssurance = null;
             }
@@ -796,11 +800,7 @@ async function mountLoginPage(root, { signal }) {
       <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.login.title"))}</h2>
       <div id="auth-provider-toggle" class="auth-provider-toggle" hidden></div>
       ${loginFormBuilder.render()}
-      <div class="auth-continuation-actions">
-        <button type="button" id="login-continuation-help" class="btn-neutral">${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}</button>
-        <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
-        <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
-      </div>
+      ${renderLoginContinuationActions(i18n, escapeHtml)}
       <div id="sso-buttons" class="sso-buttons"></div>
       ${renderAuthFooter()}
     `;

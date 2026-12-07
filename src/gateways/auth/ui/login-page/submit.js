@@ -73,6 +73,7 @@ export function createLoginSubmitHandler({
                 );
                 return;
             }
+            if (currentLoginAttemptId) return;
             const usernameElement = form.querySelector("#login-username");
             const passwordElement = form.querySelector("#login-password");
             const providerElement = form.querySelector("#login-provider");
@@ -95,7 +96,10 @@ export function createLoginSubmitHandler({
             }
             const errorKeyByCode = {
                 session_unavailable: "ui.app.login.error.generic",
-                tfa_unavailable: "ui.app.login.error.generic",
+                tfa_unavailable:
+                    "ui.app.login.error.verification_start_unavailable",
+                login_attempt_unavailable:
+                    "ui.app.login.error.verification_start_unavailable",
                 account_disabled: "ui.app.login.reason.account_disabled",
                 account_archived: "ui.app.login.reason.account_archived",
                 account_deactivated: "ui.app.login.reason.account_deactivated",

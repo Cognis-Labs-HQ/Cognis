@@ -490,6 +490,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             securitySubsections,
             ctx.log,
             readSecuritySettings,
+            (url) => ctx.uiRegistry?.resolveAssetUrl(url) ?? url,
         ),
         "auth",
     );

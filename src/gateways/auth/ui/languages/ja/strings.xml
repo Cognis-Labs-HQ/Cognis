@@ -81,6 +81,8 @@
   <string name="ui.app.login.provider.toggle.aria">認証プロバイダーを選択</string>
   <string name="ui.app.login.sso.login_with">{provider} でログイン</string>
   <string name="ui.app.login.error.generic">ログインに失敗しました。もう一度お試しください。</string>
+  <string name="ui.app.login.error.verification_prompt_unavailable">ログイン確認を読み込めませんでした。［再試行］を選択してください。</string>
+  <string name="ui.app.login.error.verification_start_unavailable">ログイン確認を開始できませんでした。もう一度ログインしてください。</string>
   <string name="ui.app.login.reason.session_expired">セッションの有効期限が切れました。再度ログインしてください。</string>
   <string name="ui.app.login.reason.account_disabled">あなたのアカウントは無効化されました。</string>
   <string name="ui.app.login.reason.account_deleted">あなたのアカウントは削除されました。</string>

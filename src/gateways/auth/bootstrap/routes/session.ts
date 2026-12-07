@@ -36,14 +36,15 @@ interface SessionRouteDependencies {
     authRouteBootstrapRuntime: AuthRouteBootstrapRuntime;
     readSecuritySettings: () => Promise<SecuritySettings>;
     log?: GatewayBootstrapContext["log"];
+    resolveAssetUrl?: (url: string) => string;
 }
-
 export function createSessionRoutes({
     authGateway,
     accountStore,
     capabilities,
     authRouteBootstrapRuntime,
     readSecuritySettings: _readSecuritySettings,
+    resolveAssetUrl = (url) => url,
     log,
 }: SessionRouteDependencies): AuthGatewayRouteHandler {
     async function resolveLoginUiConfig(systemCtx: Ctx): Promise<{
@@ -152,7 +153,11 @@ export function createSessionRoutes({
                         stringsBaseUrl?: string | string[];
                     }
                 ).stringsBaseUrl;
-                integrationById.set(id, { id, scriptUrl, stringsBaseUrl });
+                integrationById.set(id, {
+                    id,
+                    scriptUrl: resolveAssetUrl(scriptUrl),
+                    stringsBaseUrl,
+                });
             }
         }
         return {
@@ -160,7 +165,7 @@ export function createSessionRoutes({
                 methodById.size > 0
                     ? Array.from(methodById.values())
                     : fallbackMethods,
-            integrations: Array.from(integrationById.values()),
+            integrations: [...integrationById.values()],
         };
     }
 
@@ -508,7 +513,6 @@ export function createSessionRoutes({
             res.end(JSON.stringify({ data: methods }));
             return true;
         }
-
         if (url.pathname === "/api/v1/auth/login-ui" && req.method === "GET") {
             const systemCtx = capabilities.get<Ctx>(CTX_CAPABILITY);
             const data = systemCtx
@@ -530,12 +534,10 @@ export function createSessionRoutes({
                           ),
                       integrations: [],
                   };
-            log?.("debug", "Resolved login UI flow configuration.", {
-                ...logMetadata,
-                methodCount: data.methods.length,
-                integrationCount: data.integrations.length,
+            res.writeHead(200, {
+                "content-type": "application/json",
+                "cache-control": "no-store",
             });
-            res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data }));
             return true;
         }

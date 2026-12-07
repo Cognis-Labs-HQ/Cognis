@@ -214,3 +214,45 @@ export function bindLoginContinuationControls(
                 }),
     );
 }
+
+export function reportLoginContinuationFailure(
+    { root, log, i18n, showToast, hasAttempt },
+    error,
+) {
+    void log("error", "auth_login_continuation_presentation_failed", {
+        component: "auth",
+        operation: "presentLoginContinuation",
+        errorName: error?.name,
+    });
+    const retry = root.querySelector("#login-continuation-retry");
+    if (retry) retry.hidden = false;
+    if (hasAttempt()) {
+        for (const selector of [
+            "#login-form-submit",
+            "#login-assurance-fields",
+        ]) {
+            const control = root.querySelector(selector);
+            if (control) control.hidden = true;
+        }
+    }
+    showToast(i18n.t("ui.app.login.error.verification_prompt_unavailable"), {
+        variant: "error",
+    });
+}
+
+export function finishLoginContinuationPresentation(root) {
+    const retry = root.querySelector("#login-continuation-retry");
+    if (retry) retry.hidden = true;
+    const submit = root.querySelector("#login-form-submit");
+    if (submit) submit.hidden = false;
+}
+
+export function renderLoginContinuationActions(i18n, escapeHtml) {
+    return `
+      <div class="auth-continuation-actions">
+        <button type="button" id="login-continuation-help" class="btn-neutral">${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}</button>
+        <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
+        <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
+      </div>
+    `;
+}

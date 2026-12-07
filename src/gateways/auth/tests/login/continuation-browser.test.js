@@ -11,34 +11,46 @@ import { assertDocumentScrollbar } from "../../../../ui/tests/integration/reuse/
 
 const executable = process.env.COGNIS_BROWSER_TESTS === "1" && findChromium();
 
+function serveLoginFixture({ apiResponses = {}, apiHandler } = {}) {
+    return serveBrowserFixture(
+        fileURLToPath(
+            new URL("../fixtures/login-continuation", import.meta.url),
+        ),
+        {
+            staticRoots: {
+                "/static/gateways/auth/": fileURLToPath(
+                    new URL("../../ui/", import.meta.url),
+                ),
+                "/static/gateways/tfa/": fileURLToPath(
+                    new URL("../../../tfa/ui/", import.meta.url),
+                ),
+                "/static/adapters/auth/keyring/": fileURLToPath(
+                    new URL(
+                        "../../../../adapters/auth/keyring/ui/",
+                        import.meta.url,
+                    ),
+                ),
+                "/static/adapters/tfa/smtp/": fileURLToPath(
+                    new URL("../../../../adapters/tfa/smtp/", import.meta.url),
+                ),
+            },
+            apiHandler,
+            apiResponses: {
+                "/api/v1/ui/auth-footer-plugins": { data: [] },
+                "/api/v1/ui/auth-typing-messages": { data: [] },
+                "/api/v1/auth/login-ui": { data: { methods: [] } },
+                "/api/v1/auth/login-attempt": { data: null },
+                ...apiResponses,
+            },
+        },
+    );
+}
+
 test(
     "frameless Login scrolls only when needed and guests can replay its conditional guide",
     { skip: !executable, timeout: 60000 },
     async (context) => {
-        const server = await serveBrowserFixture(
-            fileURLToPath(
-                new URL("../fixtures/login-continuation", import.meta.url),
-            ),
-            {
-                staticRoots: {
-                    "/static/gateways/auth/": fileURLToPath(
-                        new URL("../../ui/", import.meta.url),
-                    ),
-                    "/static/adapters/auth/keyring/": fileURLToPath(
-                        new URL(
-                            "../../../../adapters/auth/keyring/ui/",
-                            import.meta.url,
-                        ),
-                    ),
-                },
-                apiResponses: {
-                    "/api/v1/ui/auth-footer-plugins": { data: [] },
-                    "/api/v1/ui/auth-typing-messages": { data: [] },
-                    "/api/v1/auth/login-ui": { data: { methods: [] } },
-                    "/api/v1/auth/login-attempt": { data: null },
-                },
-            },
-        );
+        const server = await serveLoginFixture();
         context.after(() => server.close());
         const browser = await launchChromium(executable);
         context.after(() => browser.close());
@@ -132,6 +144,132 @@ test(
                 [true, true],
                 [false, false],
             ],
+        );
+    },
+);
+
+test(
+    "local sign-in recovers a pending email verification after an incompatible provider load",
+    { skip: !executable, timeout: 60000 },
+    async (context) => {
+        let submitted = false;
+        let catalogReads = 0;
+        const pending = {
+            loginIntegrationId: "tfa",
+            loginUrl: "/login",
+            loginAttemptId: "login_attempt_aaaaaaaaaaaaaaaaaaaaaaaa",
+            methods: [
+                {
+                    id: "smtp",
+                    name: "Email",
+                    stringsBaseUrl: "/static/adapters/tfa/smtp/languages",
+                    loginUi: {
+                        placeholderKey:
+                            "ui.app.login.tfa.code_placeholder_smtp",
+                        supportsResend: true,
+                        challengeOnSelect: true,
+                    },
+                    challenge: {
+                        resendAvailableAt: new Date(
+                            Date.now() + 60_000,
+                        ).toISOString(),
+                    },
+                },
+            ],
+        };
+        const server = await serveLoginFixture({
+            apiHandler(request, response, { pathname }) {
+                if (pathname === "/api/v1/auth/login-ui") {
+                    const scriptUrl =
+                        ++catalogReads === 1
+                            ? "/static/reuse/escape-html.js"
+                            : "/static/gateways/tfa/login-flow.js";
+                    response.end(
+                        JSON.stringify({
+                            data: {
+                                methods: [
+                                    {
+                                        id: "local",
+                                        name: "Local",
+                                        credential: true,
+                                    },
+                                ],
+                                integrations: [{ id: "tfa", scriptUrl }],
+                            },
+                        }),
+                    );
+                    return true;
+                }
+                if (
+                    pathname === "/api/v1/auth/login" &&
+                    request.method === "POST"
+                ) {
+                    submitted = true;
+                    response.end(JSON.stringify({ data: pending }));
+                    return true;
+                }
+                if (pathname === "/api/v1/auth/login-attempt") {
+                    response.end(
+                        JSON.stringify({ data: submitted ? pending : null }),
+                    );
+                    return true;
+                }
+                return false;
+            },
+        });
+        context.after(() => server.close());
+        const browser = await launchChromium(executable);
+        context.after(() => browser.close());
+        await browser.command("Page.navigate", { url: server.url });
+        await browser.waitFor("window.fixtureReady === true");
+        await browser.evaluate(`(() => {
+            document.querySelector("#login-username").value = "fixture-account";
+            document.querySelector("#login-password").value = "fixture-password";
+            document.querySelector("#login-form").requestSubmit();
+        })()`);
+        await browser.waitFor(
+            '!document.querySelector("#login-continuation-retry").hidden',
+        );
+        assert.equal(
+            await browser.evaluate(
+                'document.querySelector("#login-form-submit").checkVisibility()',
+            ),
+            false,
+        );
+        assert.match(
+            await browser.evaluate("document.body.textContent"),
+            /Sign-in verification couldn’t load/,
+        );
+        await browser.evaluate(
+            'document.querySelector("#login-continuation-retry").click()',
+        );
+        await browser.waitFor(
+            'Boolean(document.querySelector("#login-tfa-code")?.checkVisibility())',
+        );
+        assert.equal(
+            await browser.evaluate(
+                'document.querySelector("#login-form-submit").checkVisibility()',
+            ),
+            true,
+        );
+        assert.equal(
+            await browser.evaluate(
+                'document.querySelector("#login-continuation-retry").checkVisibility()',
+            ),
+            false,
+        );
+        assert.equal(catalogReads, 2);
+        assert.equal(
+            server.requests.filter(
+                ({ method, pathname }) =>
+                    method === "POST" && pathname === "/api/v1/auth/login",
+            ).length,
+            1,
+        );
+        assert.ok(
+            server.requests.every(
+                ({ pathname }) => pathname !== "/api/v1/tfa/login/resend",
+            ),
         );
     },
 );

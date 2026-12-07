@@ -68,7 +68,11 @@ test("login submission shows loading during a delayed request, prevents duplicat
 
 for (const [code, key] of [
     ["session_unavailable", "ui.app.login.error.generic"],
-    ["tfa_unavailable", "ui.app.login.error.generic"],
+    ["tfa_unavailable", "ui.app.login.error.verification_start_unavailable"],
+    [
+        "login_attempt_unavailable",
+        "ui.app.login.error.verification_start_unavailable",
+    ],
     ["account_disabled", "ui.app.login.reason.account_disabled"],
 ]) {
     test(`login translates ${code} without exposing server failure text`, async () => {
