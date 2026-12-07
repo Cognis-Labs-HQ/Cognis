@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { CapabilityContracts } from "@cognis/core";
 import { createLoginFixture } from "./fixture.js";
 import type { PendingTfaLoginAttempt } from "../../bootstrap/index.js";
 import {
@@ -103,13 +104,19 @@ test("resuming after client-triggered delivery retains the live method challenge
     const initial = JSON.parse(pending.payload).data;
     assert.equal(initial.methods[0].challenge, undefined);
     const expiry = host.attempts[0].expiresAt;
-    const updatePresentation = host.capabilities.require<
+    const contracts =
+        host.root.requireCapability<CapabilityContracts>("system:contracts");
+    assert.equal(
+        contracts.describe("auth:updateLoginPresentation")?.owner,
+        "gateway:auth",
+    );
+    const updatePresentation = contracts.resolve<
         (
             id: string,
             integration: string,
             update: (methods: unknown[]) => unknown[],
         ) => void
-    >("auth:updateLoginPresentation");
+    >("auth:updateLoginPresentation", 1);
     const challenge = {
         retryAfterSeconds: 60,
         resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),

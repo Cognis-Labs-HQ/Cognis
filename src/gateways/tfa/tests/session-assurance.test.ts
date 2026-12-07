@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { runBootstrapScope, type CapabilityContracts } from "@cognis/core";
 import { createSessionFixture, candidate } from "./reuse/session-fixture.js";
 
 for (const failure of ["status-read", "provider-outage", "challenge-error"]) {
@@ -465,19 +466,29 @@ test("successful client-triggered delivery publishes its challenge presentation 
     const login = await fixture.assess();
     assert.equal(login.outcome, "tfa_required");
     assert.equal(login.loginContinuationMarker, "tfaRequired");
-    fixture.capabilities.contribute(
-        "auth:updateLoginPresentation",
-        (
-            id: string,
-            integration: string,
-            update: (methods: unknown[]) => unknown[],
-        ) =>
-            delivered.push([
-                id,
-                integration,
-                update([{ id: fixture.adapter.id }]),
-            ]),
-    );
+    await runBootstrapScope(fixture.root, "gateway:auth", async () => {
+        const id = "auth:updateLoginPresentation";
+        fixture.root
+            .requireCapability<CapabilityContracts>("system:contracts")
+            .define(id, {
+                version: 1,
+                kind: "function",
+                description: "Synthetic assurance presentation sink.",
+            });
+        fixture.root.contributePublicCapability(
+            id,
+            (
+                attemptId: string,
+                integration: string,
+                update: (methods: unknown[]) => unknown[],
+            ) =>
+                delivered.push([
+                    attemptId,
+                    integration,
+                    update([{ id: fixture.adapter.id }]),
+                ]),
+        );
+    });
     const response = await fixture.request("/api/v1/tfa/login/resend", {
         loginAttemptId: login.loginAttemptId,
         methodId: fixture.adapter.id,

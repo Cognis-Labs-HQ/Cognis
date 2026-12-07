@@ -5,7 +5,7 @@ import {
     rejectExpiredAssurance,
     type CompleteSession,
 } from "./session-completion.js";
-import type { AccessRole } from "@cognis/core";
+import type { AccessRole, CapabilityContracts, Ctx } from "@cognis/core";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
     readJson,
@@ -138,16 +138,19 @@ export function createTfaRoutes(
                       ? { resendAvailableAt: deadline.toISOString() }
                       : {}),
             };
-            capabilities.get<
-                (
-                    attemptId: string,
-                    integrationId: string,
-                    update: (methods: unknown[]) => unknown[],
-                ) => void
-            >("auth:updateLoginPresentation")?.(
-                loginAttemptId,
-                "tfa",
-                (methods) =>
+            const contracts = capabilities
+                .get<Ctx>("system:ctx")
+                ?.getCapability<CapabilityContracts>("system:contracts");
+            const presentationCapability = "auth:updateLoginPresentation";
+            if (contracts?.describe(presentationCapability)?.version === 1) {
+                const publish = contracts.resolve<
+                    (
+                        attemptId: string,
+                        integrationId: string,
+                        update: (methods: unknown[]) => unknown[],
+                    ) => void
+                >(presentationCapability, 1);
+                publish(loginAttemptId, "tfa", (methods) =>
                     methods.map((method) =>
                         method !== null &&
                         typeof method === "object" &&
@@ -156,7 +159,8 @@ export function createTfaRoutes(
                             ? { ...method, challenge: presentation }
                             : method,
                     ),
-            );
+                );
+            }
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: { challenge: presentation } }));
             return true;
