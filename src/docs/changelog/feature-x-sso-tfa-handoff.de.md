@@ -19,3 +19,4 @@ Study nutzt die verfügbare Höhe neben den schwebenden Aktionen. Die Dokument-B
 - [6c07f0e](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c07f0e711d0e2123a32602e13e6e4e35b935aa0)
 - [ac1b45e](https://github.com/Cognis-Labs-HQ/Cognis/commit/ac1b45e4d85ad423630b2c848ca2788f5c2f40bf)
 - [091f65b](https://github.com/Cognis-Labs-HQ/Cognis/commit/091f65b1e729d3fda6f2828fb97beb6b4132b55e)
+- [f2bd043](https://github.com/Cognis-Labs-HQ/Cognis/commit/f2bd0437d74923d773d408a4b12e31f7fb180eee)
