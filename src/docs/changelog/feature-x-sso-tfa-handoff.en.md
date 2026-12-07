@@ -16,3 +16,4 @@ Study uses the available pane height beside the action dock, and the document sc
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)
 - [179b66a](https://github.com/Cognis-Labs-HQ/Cognis/commit/179b66ae334ffbda6a40877b39c5fa08b7005391)
+- [6c07f0e](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c07f0e711d0e2123a32602e13e6e4e35b935aa0)
