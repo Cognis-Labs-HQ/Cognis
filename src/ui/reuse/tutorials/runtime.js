@@ -426,8 +426,10 @@ export function registerTutorials(
         mountPageTutorials(capability, {
             ...options,
             authorized: () =>
-                ctx.capabilities.get("session:isAuthenticated")?.() === true &&
-                (!options.minRole || hasMinAccessRole(role(), options.minRole)),
+                (options.allowGuest === true && !options.minRole) ||
+                (ctx.capabilities.get("session:isAuthenticated")?.() === true &&
+                    (!options.minRole ||
+                        hasMinAccessRole(role(), options.minRole))),
         }),
     );
     operations.page = action("page", () => page?.());

@@ -15,7 +15,18 @@ export interface LoginContinuationData extends Omit<
     methods: unknown[];
 }
 
+export interface LoginChallengePresentation {
+    message?: string;
+    retryAfterSeconds?: number;
+    resendAvailableAt?: string;
+}
+
 export interface LoginContinuation {
+    recordChallenge(
+        attemptId: string,
+        methodId: string,
+        challenge: LoginChallengePresentation,
+    ): void;
     bind(
         req: IncomingMessage,
         result: LoginFlowSessionResult,
@@ -99,6 +110,38 @@ export function createLoginContinuation(
                 cookie: `${COOKIE_NAME}=${attempt.id}; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure}`,
                 data: structuredClone(data),
             };
+        },
+        recordChallenge(attemptId, methodId, challenge) {
+            prune();
+            const method = presentations.get(attemptId)?.methods.find(
+                (
+                    entry,
+                ): entry is {
+                    id: string;
+                    challenge?: LoginChallengePresentation;
+                } =>
+                    entry !== null &&
+                    typeof entry === "object" &&
+                    "id" in entry &&
+                    entry.id === methodId,
+            );
+            if (method) {
+                const { message, retryAfterSeconds, resendAvailableAt } =
+                    challenge;
+                const retryDeadline = new Date(
+                    Date.now() + (retryAfterSeconds ?? 0) * 1000,
+                );
+                method.challenge = {
+                    message,
+                    retryAfterSeconds,
+                    resendAvailableAt:
+                        resendAvailableAt ??
+                        (retryAfterSeconds &&
+                        Number.isFinite(retryDeadline.getTime())
+                            ? retryDeadline.toISOString()
+                            : undefined),
+                };
+            }
         },
         resume(req) {
             prune();

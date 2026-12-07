@@ -74,9 +74,9 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.25` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.26` |
 | Share                 | `src/gateways/share/`         | `1.9.22` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.18` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.19` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.19` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |

@@ -1,3 +1,4 @@
+import { assertDocumentScrollbar } from "../integration/reuse/document-scrollbar.js";
 import { captureScreenshot } from "../integration/artifacts.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,6 +9,33 @@ import {
     assertHorizontallyContained,
     assertNoDocumentOverflow,
 } from "./reuse/browser.js";
+
+for (const mode of ["framed", "frameless"]) {
+    test(
+        `the ${mode} shell only shows a document scrollbar for overflowing content`,
+        { skip, timeout: 30000 },
+        async (context) => {
+            const { browser } = await startFixture(
+                context,
+                mode === "frameless" ? "?frameless" : "",
+                [1440, 1200],
+            );
+            await assertDocumentScrollbar(browser, { fits: true });
+            await browser.evaluate(
+                'document.documentElement.style.scrollbarGutter = "stable"',
+            );
+            await assert.rejects(
+                assertDocumentScrollbar(browser, { fits: true }),
+            );
+            await browser.evaluate(`document.documentElement.style.removeProperty("scrollbar-gutter");
+                document.documentElement.style.minHeight = "calc(100dvh + 2px)";`);
+            await assert.rejects(assertDocumentScrollbar(browser));
+            await browser.evaluate(`document.documentElement.style.removeProperty("min-height");
+                document.querySelector(".workspace").style.minHeight = "120vh";`);
+            await assertDocumentScrollbar(browser, { fits: false });
+        },
+    );
+}
 
 test(
     "mobile shell keeps branding and title on one row and scrolled toolbar controls below the header",

@@ -4,7 +4,7 @@
 
 ## Lanjutkan Tantangan Yang Ada
 
-Akun SSO dengan TFA kembali ke formulir login biasa untuk memverifikasi tantangan yang sudah diterbitkan. Coba Lagi dan Batal menangani login terputus tanpa membuat sesi atau mengirim email ulang. Auth 2.2.25 menyediakan kelanjutan HttpOnly singkat; X SSO 1.0.63 memakai penanda halaman login yang eksplisit.
+Akun SSO dengan TFA kembali ke formulir login biasa untuk memverifikasi tantangan yang sudah diterbitkan. Coba Lagi dan Batal menangani login terputus tanpa membuat sesi atau mengirim email ulang. Auth 2.2.26 menyediakan kelanjutan HttpOnly singkat; X SSO 1.0.63 memakai penanda halaman login yang eksplisit.
 
 ## Lindungi Percobaan Tertunda
 

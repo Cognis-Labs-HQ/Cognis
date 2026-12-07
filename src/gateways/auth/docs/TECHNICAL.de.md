@@ -232,7 +232,9 @@ Das Cookie `cognis_login_attempt` ist HttpOnly, nutzt SameSite=Lax, gilt für `/
 
 Ein neuer ausstehender Versuch ersetzt den durch das eingehende Cookie bezeichneten Versuch. Tabs teilen das Browser-Cookie; beim Abbruch wird die angezeigte Versuchs-ID mitgesendet, damit ein älterer Tab keinen neueren Versuch beendet. GET und DELETE überschreiben das Cookie nie, auch nicht nach Ablauf. Gleichzeitige erste Anfragen ohne gemeinsames Cookie erzeugen unabhängige Versuche; das vom Browser zuletzt übernommene Antwort-Cookie wählt die nächste Fortsetzung. Keine Anfrage erteilt dem anderen Konto eine Sitzung. Ein Abbruch macht eine bereits abgeschlossene Anmeldung nicht rückgängig. Versuche sind prozesslokal und gehen beim Neustart verloren.
 
-SSO-Integrationen müssen `tfaRequired: true` als unvollständige Anmeldung behandeln und nur der ausdrücklichen Markierung `loginUrl: "/login"` einer erfolgreichen Antwort folgen. Die Markierung erscheint erst nach der Bindung eines gültigen Versuchs für das passende Konto und den passenden Anbieter. Auth 2.2.25 und X SSO 1.0.63 gemeinsam ausrollen; das Modul verweigert die Fortsetzung, wenn ein älterer Host den Vertrag nicht unterstützt. Lokale Anmeldung und SSO ohne TFA bleiben unverändert. Versuchs-IDs gehören nur in den Arbeitsspeicher oder Anfragekörper, niemals in URLs oder Browserspeicher. Die Anmeldeintegration erhält einen nur abfragbaren Wurzelbereich für den aktuellen Versuch und das eingebundene Formular; verspätete Arbeit kann keine ersetzte Ansicht ändern.
+SSO-Integrationen müssen `tfaRequired: true` als unvollständige Anmeldung behandeln und nur der ausdrücklichen Markierung `loginUrl: "/login"` einer erfolgreichen Antwort folgen. Die Markierung erscheint erst nach der Bindung eines gültigen Versuchs für das passende Konto und den passenden Anbieter. Auth 2.2.26 und X SSO 1.0.63 gemeinsam ausrollen; das Modul verweigert die Fortsetzung, wenn ein älterer Host den Vertrag nicht unterstützt. Lokale Anmeldung und SSO ohne TFA bleiben unverändert. Versuchs-IDs gehören nur in den Arbeitsspeicher oder Anfragekörper, niemals in URLs oder Browserspeicher. Die Anmeldeintegration erhält einen nur abfragbaren Wurzelbereich für den aktuellen Versuch und das eingebundene Formular; verspätete Arbeit kann keine ersetzte Ansicht ändern.
+
+Die Anmeldehilfe auf `/login` erklärt die Fortsetzung der Überprüfung und hebt „Erneut versuchen“ und „Abbrechen“ hervor, sobald sie verfügbar sind. Sie ist vor der Anmeldung verfügbar. Die Aktionen verwenden die Auth-Browserabläufe `auth:login-continuation:resume` (retrieve, apply) und `auth:login-continuation:cancel` (cancel, navigate). Die Passwortwiederherstellung verwirft ausstehende Browserarbeit. TFA meldet die erfolgreiche Zustellung über `auth:recordLoginChallenge`, sodass beim Neuladen der vorhandene Code mit der ursprünglichen Wartefrist erhalten bleibt.
 
 ## Sicherheit
 
@@ -247,5 +249,6 @@ SSO-Konten erhalten zufällige undurchsichtige IDs. Anbieter-IDs werden separat 
 | Seite / Bereich                            | Anleitung       | Zugriff             |
 | ------------------------------------------ | --------------- | ------------------- |
 | `/settings` · `#auth-security-reset-panel` | Kontosicherheit | Angemeldeter Nutzer |
+| `/login` · `#login-continuation-help`      | Anmeldehilfe    | Alle                |
 
 Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).

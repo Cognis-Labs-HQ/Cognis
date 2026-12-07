@@ -54,3 +54,13 @@ jobs:
 
             - name: Full test suite
               run: npm test
+
+            - name: Browser layout regressions
+              env:
+                  COGNIS_BROWSER_TESTS: "1"
+              run: |
+                  command -v google-chrome || command -v chromium || command -v chromium-browser
+                  node --test \
+                    src/ui/tests/page-composer/shell-browser.test.js \
+                    src/gateways/auth/tests/login/continuation-browser.test.js \
+                    src/adapters/study/library/tests/layer-workspace-browser.test.js

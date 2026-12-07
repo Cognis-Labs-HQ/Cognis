@@ -3,6 +3,8 @@ import test from "node:test";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { createLoginClientLoaders } from "../../ui/login-page/client-loaders.js";
 
+import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
+
 const pending = {
     tfaRequired: true,
     loginUrl: "/login",
@@ -32,6 +34,7 @@ function fixture(fetch) {
     const controller = new AbortController();
     let cancelled = 0;
     const continuation = createLoginContinuation({
+        ctx: uiCtx,
         signal: controller.signal,
         apply: async (data) => applied.push(data),
         onError: (error) => errors.push(error),

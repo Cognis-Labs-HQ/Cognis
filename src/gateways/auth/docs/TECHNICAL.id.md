@@ -228,7 +228,9 @@ Cookie `cognis_login_attempt` bersifat HttpOnly, memakai SameSite=Lax, dibatasi 
 
 Login tertunda baru menggantikan percobaan dalam cookie permintaan. Tab berbagi cookie browser; pembatalan menyertakan ID percobaan yang ditampilkan sehingga tab lama tidak membatalkan percobaan baru. GET dan DELETE tidak pernah menimpa cookie, termasuk setelah kedaluwarsa. Permintaan awal bersamaan tanpa cookie bersama membuat percobaan terpisah; cookie respons yang dipertahankan browser menentukan kelanjutan berikutnya. Tidak ada permintaan yang memberikan sesi kepada akun lain. Pembatalan tidak dapat membatalkan login yang sudah selesai. Percobaan bersifat lokal pada proses dan hilang saat mulai ulang.
 
-Integrasi SSO harus memperlakukan `tfaRequired: true` sebagai autentikasi belum selesai dan hanya mengikuti penanda eksplisit `loginUrl: "/login"` pada respons berhasil. Penanda hanya diterbitkan setelah Auth mengikat percobaan aktif dengan akun dan penyedia yang sesuai. Terapkan Auth 2.2.25 bersama X SSO 1.0.63; modul menolak kelanjutan jika host lama tidak mendukung kontrak ini. Login lokal dan SSO tanpa TFA tetap memakai alur penyelesaian semula. ID percobaan hanya disimpan dalam memori atau badan permintaan, bukan URL atau penyimpanan browser. Integrasi login menerima akar hanya-kueri yang dibatasi pada percobaan dan formulir aktif; pekerjaan terlambat tidak dapat mengubah tampilan yang sudah diganti.
+Integrasi SSO harus memperlakukan `tfaRequired: true` sebagai autentikasi belum selesai dan hanya mengikuti penanda eksplisit `loginUrl: "/login"` pada respons berhasil. Penanda hanya diterbitkan setelah Auth mengikat percobaan aktif dengan akun dan penyedia yang sesuai. Terapkan Auth 2.2.26 bersama X SSO 1.0.63; modul menolak kelanjutan jika host lama tidak mendukung kontrak ini. Login lokal dan SSO tanpa TFA tetap memakai alur penyelesaian semula. ID percobaan hanya disimpan dalam memori atau badan permintaan, bukan URL atau penyimpanan browser. Integrasi login menerima akar hanya-kueri yang dibatasi pada percobaan dan formulir aktif; pekerjaan terlambat tidak dapat mengubah tampilan yang sudah diganti.
+
+Bantuan masuk di `/login` menjelaskan cara melanjutkan verifikasi dan menyorot Coba lagi dan Batal saat tersedia. Panduan dapat dibuka sebelum autentikasi. Tindakan memakai alur browser Auth `auth:login-continuation:resume` (retrieve, apply) dan `auth:login-continuation:cancel` (cancel, navigate). Pemulihan kata sandi membatalkan pekerjaan browser yang tertunda. TFA menerbitkan metadata pengiriman melalui `auth:recordLoginChallenge` sehingga pemuatan ulang mempertahankan tantangan dan tenggat pengiriman ulang.
 
 ## Keamanan
 
@@ -243,5 +245,6 @@ Akun SSO menggunakan ID acak yang tidak mengungkap identitas penyedia. ID penyed
 | Halaman / bagian                           | Panduan       | Akses          |
 | ------------------------------------------ | ------------- | -------------- |
 | `/settings` · `#auth-security-reset-panel` | Keamanan Akun | Pengguna masuk |
+| `/login` · `#login-continuation-help`      | Bantuan masuk | Semua pengguna |
 
 Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).

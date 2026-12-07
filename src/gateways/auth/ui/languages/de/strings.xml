@@ -93,6 +93,10 @@
   <string name="ui.app.login.sso_callback_failed">Single Sign-on konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.</string>
   <string name="ui.app.login.reason.sso_callback_failed">Single Sign-on konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">Der Anmeldeanbieter ist derzeit nicht verfügbar.</string>
+  <string name="gateway.auth.tutorial.login.continuation.title">Anmeldehilfe</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">Wenn Ihre Anmeldung einen zweiten Faktor erfordert, können Sie die Überprüfung auf dieser Seite fortsetzen.</string>
+  <string name="gateway.auth.tutorial.login.continuation.retry">Wählen Sie „Erneut versuchen“, wenn Cognis Ihren Anmeldeversuch nicht wiederherstellen konnte.</string>
+  <string name="gateway.auth.tutorial.login.continuation.cancel">Wählen Sie „Abbrechen“, um die Überprüfung zu beenden und zur Anmeldung zurückzukehren.</string>
   <string name="gateway.auth.tutorial.security.title">Kontosicherheit</string>
   <string name="gateway.auth.tutorial.security.password.changes.title">Passwortänderungen</string>
   <string name="gateway.auth.tutorial.security.password.changes.body">Verwenden Sie die Passwortfunktion Ihres Anbieters; eine Änderung kann eine Identitätsbestätigung erfordern.</string>

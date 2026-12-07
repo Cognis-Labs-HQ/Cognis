@@ -3,8 +3,11 @@ import test from "node:test";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { importTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { createLoginClientLoaders } from "../../ui/login-page/client-loaders.js";
-import { createLoginContinuation } from "../../ui/login-page/continuation.js";
-test("mounted login keeps newer prompt busy when an older render finishes", async () => {
+import * as continuationControls from "../../ui/login-page/continuation.js";
+import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
+import { loginContinuationGuide } from "../../ui/guides.js";
+
+async function exerciseMountedLogin(passwordRecovery) {
     const gates = [];
     let newestState;
     let composerOptions;
@@ -26,6 +29,9 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
             return null;
         }
         replaceChildren() {}
+        closest(selector) {
+            return selector === "#login-request-link" ? this : null;
+        }
     }
     class Input extends Element {}
     let form = new Element();
@@ -33,6 +39,8 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
         ["#login-tfa-cancel", new Element()],
         ["#login-continuation-retry", new Element()],
         ["#sso-buttons", new Element()],
+        ["#login-form-submit", new Element()],
+        ["#login-credential-fields", new Element()],
     ]);
     const root = {
         querySelector: (name) =>
@@ -42,14 +50,17 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
     const ignoreFixtureCallback = () => {};
     const imports = {
         "/static/reuse/capabilities.js": createDiagnosticFixture(),
-        "./continuation.js": { createLoginContinuation },
+        "./continuation.js": continuationControls,
+        "../guides.js": { loginContinuationGuide },
         "./submit.js": {
             createLoginSubmitHandler: (options) => {
                 newestState = options.getState;
                 return ignoreFixtureCallback;
             },
         },
-        "/static/reuse/in-page-callout.js": { renderInPageCallout: () => "" },
+        "/static/reuse/in-page-callout.js": {
+            renderInPageCallout: () => "",
+        },
         "/static/reuse/auth-footer.js": {
             loadAuthFooterPlugins: async () => {},
             mountAuthFooter: ignoreFixtureCallback,
@@ -62,7 +73,9 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
         "/static/reuse/page-composer/index.js": {
             createPageComposer: (_root, options) => {
                 composerOptions = options;
-                return { init: async () => options.elements[0].onRender() };
+                return {
+                    init: async () => options.elements[0].onRender(),
+                };
             },
         },
         "/static/reuse/page-entry.js": {
@@ -86,8 +99,8 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
         "./navigation.js": { navigateAfterLogin: async () => {} },
         "/static/reuse/ui-ctx.js": {
             uiCtx: {
+                ...uiCtx,
                 capabilities: { get: ignoreFixtureCallback },
-                runFlow: async () => {},
             },
         },
         "./integrations.js": {
@@ -132,13 +145,26 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
         "/static/adapters/auth/keyring/keyring.js": {},
     };
     const oldFetch = globalThis.fetch;
-    globalThis.fetch = async () => ({ ok: true, json: async () => ({ data }) });
+    let finishResume;
+    let finishRecoveryStatus;
+    globalThis.fetch = async (url) => {
+        if (passwordRecovery && url === "/api/v1/auth/login-link-status")
+            return new Promise((resolve) => {
+                finishRecoveryStatus = resolve;
+            });
+        if (passwordRecovery && url === "/api/v1/auth/login-attempt")
+            return new Promise((resolve) => {
+                finishResume = resolve;
+            });
+        return { ok: true, json: async () => ({ data }) };
+    };
     try {
         const { mount } = await importTestModule(
             new URL("../../ui/login-page/index.js", import.meta.url),
             imports,
             {
                 URL,
+                fetch: globalThis.fetch,
                 console,
                 Element,
                 HTMLElement: Element,
@@ -147,12 +173,32 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
                     querySelector: root.querySelector,
                     querySelectorAll: () => [],
                 },
-                window: { location: { href: "https://cognis.test/login" } },
+                window: {
+                    location: { href: "https://cognis.test/login" },
+                },
                 localStorage: { getItem: () => null },
             },
         );
         await mount(root, { signal: new AbortController().signal });
         await new Promise((done) => setImmediate(done));
+        if (passwordRecovery) {
+            assert.equal(typeof finishResume, "function");
+            form.handlers.get("click")({
+                target: new Element(),
+                preventDefault() {},
+            });
+            assert.equal(typeof finishRecoveryStatus, "function");
+            finishResume({ ok: true, json: async () => ({ data }) });
+            await new Promise((done) => setImmediate(done));
+            assert.equal(gates.length, 0);
+            finishRecoveryStatus({
+                json: async () => ({ data: { available: false } }),
+            });
+            await new Promise((done) => setImmediate(done));
+            assert.equal(newestState().isPasswordResetMode, true);
+            assert.equal(controls.get("#login-form-submit").hidden, true);
+            return;
+        }
         assert.equal(gates.length, 1);
         assert.equal(newestState().applyingTfa, true);
         form = new Element();
@@ -171,4 +217,8 @@ test("mounted login keeps newer prompt busy when an older render finishes", asyn
     } finally {
         globalThis.fetch = oldFetch;
     }
-});
+}
+test("mounted login keeps newer prompt busy when an older render finishes", () =>
+    exerciseMountedLogin(false));
+test("entering password recovery ignores a delayed browser continuation response", () =>
+    exerciseMountedLogin(true));

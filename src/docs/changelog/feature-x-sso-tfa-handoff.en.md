@@ -4,11 +4,13 @@
 
 ## Continue The Issued Challenge
 
-SSO accounts with TFA return to the normal login form to verify their existing challenge. Retry and Cancel handle interrupted sign-in without creating a session or resending email. Auth 2.2.25 supplies a short-lived HttpOnly continuation; X SSO 1.0.63 consumes its explicit login-page marker.
+SSO accounts with TFA return to the normal login form to verify their existing challenge. Retry and Cancel handle interrupted sign-in without creating a session or resending email. Auth 2.2.26 supplies a short-lived HttpOnly continuation; X SSO 1.0.63 consumes its explicit login-page marker.
 
 ## Protect Pending Attempts
 
 Expiry, atomic verification, cancellation, supersession and logout invalidate the appropriate server-owned attempt. Older tabs cannot cancel newer attempts or overwrite their cookie. Delayed browser work is scoped to its current form.
+
+Study uses the available pane height beside the action dock, and the document scrollbar follows the active theme and appears only when content overflows.
 
 ## Commits
 

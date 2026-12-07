@@ -228,7 +228,9 @@ The `cognis_login_attempt` cookie is HttpOnly, SameSite=Lax, scoped to `/api/v1/
 
 A new pending login supersedes the attempt named by its incoming cookie. Tabs share the browser cookie; cancellation includes the displayed attempt ID so an older tab cannot cancel a newer one. GET and DELETE never overwrite the cookie, including after expiry, preventing delayed responses from clearing a newer attempt. First-time concurrent requests without a shared pending cookie create independent attempts; whichever response cookie the browser retains selects its next continuation. Neither request grants the other's account a session. Cancellation cannot undo an already completed login. Attempts remain process-local and are lost on restart.
 
-SSO integrations must treat `tfaRequired: true` as incomplete authentication and follow only the explicit `loginUrl: "/login"` marker on a successful response. The marker is emitted only after Auth binds a live, matching account/provider attempt. Deploy Auth 2.2.25 with X SSO 1.0.63; the module fails closed when an older host cannot supply this continuation contract. Local login and SSO without TFA retain their existing completion paths. Browser clients keep attempt IDs only in memory or request bodies, never URLs or browser storage. The login integration receives a query-only root scoped to its current attempt and mounted form; delayed work cannot modify a superseded view.
+SSO integrations must treat `tfaRequired: true` as incomplete authentication and follow only the explicit `loginUrl: "/login"` marker on a successful response. The marker is emitted only after Auth binds a live, matching account/provider attempt. Deploy Auth 2.2.26 with X SSO 1.0.63; the module fails closed when an older host cannot supply this continuation contract. Local login and SSO without TFA retain their existing completion paths. Browser clients keep attempt IDs only in memory or request bodies, never URLs or browser storage. The login integration receives a query-only root scoped to its current attempt and mounted form; delayed work cannot modify a superseded view.
+
+On `/login`, Sign-in help explains resuming verification and conditionally highlights Retry and Cancel. The guide is available before authentication. Retry and Cancel use the Auth-owned browser flows `auth:login-continuation:resume` (retrieve, apply) and `auth:login-continuation:cancel` (cancel, navigate). Opening password recovery invalidates pending browser work. TFA publishes successful delivery metadata through `auth:recordLoginChallenge`, so reloading restores the issued challenge and its original resend deadline.
 
 ## Security
 
@@ -243,5 +245,6 @@ SSO accounts use opaque random IDs. Provider IDs are stored separately and expos
 | Page / surface                             | Guide            | Access         |
 | ------------------------------------------ | ---------------- | -------------- |
 | `/settings` · `#auth-security-reset-panel` | Account Security | Signed-in user |
+| `/login` · `#login-continuation-help`      | Sign-in help     | Everyone       |
 
 See the [shared contract](/docs/adapters/social/messages/technical) for this behavior.

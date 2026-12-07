@@ -444,3 +444,37 @@ for (const challenge of ["enrolled factor", "required setup"]) {
         }
     });
 }
+
+test("successful client-triggered delivery publishes its challenge presentation to Auth", async () => {
+    const fixture = await createSessionFixture();
+    const delivered: unknown[][] = [];
+    const resendAvailableAt = new Date(Date.now() + 60_000).toISOString();
+    const challenge = { retryAfterSeconds: 60, resendAvailableAt };
+    fixture.adapter.beginLoginChallenge = async () => ({
+        ready: true,
+        ...challenge,
+    });
+    await fixture.enroll();
+    fixture.store.recoveryCodes.push({
+        accountId: candidate.accountId,
+        codeHash: "local-recovery-proof",
+        sortOrder: 0,
+        createdAt: new Date().toISOString(),
+        usedAt: null,
+    });
+    const login = await fixture.assess();
+    assert.equal(login.outcome, "tfa_required");
+    fixture.capabilities.contribute(
+        "auth:recordLoginChallenge",
+        (...input: unknown[]) => delivered.push(input),
+    );
+    const response = await fixture.request("/api/v1/tfa/login/resend", {
+        loginAttemptId: login.loginAttemptId,
+        methodId: fixture.adapter.id,
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body.data?.challenge, challenge);
+    assert.deepEqual(delivered, [
+        [login.loginAttemptId, fixture.adapter.id, challenge],
+    ]);
+});

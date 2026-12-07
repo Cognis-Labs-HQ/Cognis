@@ -31,3 +31,42 @@ export const guides = [
         ],
     },
 ];
+
+export const loginContinuationGuide = {
+    owner: "auth.login.tutorials",
+    allowGuest: true,
+    definitions: [
+        {
+            id: "continuation",
+            page: "/login",
+            scope: "#login-form",
+            titleKey: "gateway.auth.tutorial.login.continuation.title",
+            steps: [
+                {
+                    id: "overview",
+                    selector: "#login-continuation-help",
+                    highlightNext: true,
+                    titleKey: "gateway.auth.tutorial.login.continuation.title",
+                    bodyKey:
+                        "gateway.auth.tutorial.login.continuation.overview",
+                },
+                {
+                    id: "retry",
+                    selector: "#login-continuation-retry",
+                    when: ({ targetAvailable }) => targetAvailable,
+                    highlightNext: true,
+                    titleKey: "ui.reuse.retry",
+                    bodyKey: "gateway.auth.tutorial.login.continuation.retry",
+                },
+                {
+                    id: "cancel",
+                    selector: "#login-tfa-cancel",
+                    when: ({ targetAvailable }) => targetAvailable,
+                    highlightNext: true,
+                    titleKey: "ui.reuse.cancel",
+                    bodyKey: "gateway.auth.tutorial.login.continuation.cancel",
+                },
+            ],
+        },
+    ],
+};

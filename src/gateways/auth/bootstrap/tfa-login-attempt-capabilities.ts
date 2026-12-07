@@ -46,6 +46,10 @@ export async function registerAuthRouteBootstrapHook({
         runtime.getPendingTfaLoginAttempt,
     );
     capabilities.contribute(
+        "auth:recordLoginChallenge",
+        runtime.loginContinuation.recordChallenge,
+    );
+    capabilities.contribute(
         "tfa:clearPendingLoginAttempt",
         runtime.clearPendingTfaLoginAttempt,
     );

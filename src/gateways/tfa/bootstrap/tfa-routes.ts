@@ -125,30 +125,28 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            res.writeHead(200, { "content-type": "application/json" });
-            res.end(
-                JSON.stringify({
-                    data: {
-                        challenge: {
-                            ...(challenge.message
-                                ? { message: challenge.message }
-                                : {}),
-                            ...(challenge.retryAfterSeconds != null
-                                ? {
-                                      retryAfterSeconds:
-                                          challenge.retryAfterSeconds,
-                                  }
-                                : {}),
-                            ...(challenge.resendAvailableAt
-                                ? {
-                                      resendAvailableAt:
-                                          challenge.resendAvailableAt,
-                                  }
-                                : {}),
-                        },
-                    },
-                }),
+            const presentation = {
+                ...(challenge.message ? { message: challenge.message } : {}),
+                ...(challenge.retryAfterSeconds != null
+                    ? { retryAfterSeconds: challenge.retryAfterSeconds }
+                    : {}),
+                ...(challenge.resendAvailableAt
+                    ? { resendAvailableAt: challenge.resendAvailableAt }
+                    : {}),
+            };
+            capabilities.get<
+                (
+                    attemptId: string,
+                    method: string,
+                    challenge: typeof presentation,
+                ) => void
+            >("auth:recordLoginChallenge")?.(
+                loginAttemptId,
+                methodId,
+                presentation,
             );
+            res.writeHead(200, { "content-type": "application/json" });
+            res.end(JSON.stringify({ data: { challenge: presentation } }));
             return true;
         }
 

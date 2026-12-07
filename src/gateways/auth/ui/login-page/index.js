@@ -1,4 +1,9 @@
-import { createLoginContinuation } from "./continuation.js";
+import { loginContinuationGuide } from "../guides.js";
+import {
+    bindLoginContinuationControls,
+    createLoginContinuation,
+    hideLoginContinuationControls,
+} from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createLoginSubmitHandler } from "./submit.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
@@ -80,8 +85,12 @@ export async function mount(root, { signal } = {}) {
     });
 
     const continuation = createLoginContinuation({
+        ctx: uiCtx,
         signal,
-        apply: (data, isCurrent) => handleAuthResult(data, "", isCurrent),
+        apply: (data, isCurrent) => {
+            const canApply = () => isCurrent() && !isPasswordResetMode;
+            if (canApply()) return handleAuthResult(data, "", canApply);
+        },
         onError: (error) => {
             void log("error", "auth_login_continuation_resume_failed", {
                 component: "auth",
@@ -525,6 +534,11 @@ export async function mount(root, { signal } = {}) {
 
     function enterPasswordResetMode() {
         isPasswordResetMode = true;
+        continuation.invalidate();
+        currentTfaLoginAttemptId = null;
+        lastTfaPayload = null;
+        pendingKeyringPassword = "";
+        hideLoginContinuationControls(root);
         const heading = document.querySelector(".auth-heading");
         if (heading)
             heading.textContent = i18n.t("ui.app.login.login_link.title");
@@ -540,8 +554,10 @@ export async function mount(root, { signal } = {}) {
     }
 
     async function handleRequestLinkClick() {
-        const res = await fetch("/api/v1/auth/login-link-status");
+        const isCurrent = continuation.begin();
+        const res = await fetch("/api/v1/auth/login-link-status", { signal });
         const body = await res.json().catch(() => null);
+        if (!isCurrent()) return;
         if (body?.data?.available === true) {
             switchToLoginLinkEmailForm();
         } else {
@@ -764,6 +780,7 @@ export async function mount(root, { signal } = {}) {
         <div id="login-credential-fields">${renderCredentialFields()}</div>
         <div id="login-tfa-fields" hidden></div>
         ${signupCalloutHtml}
+        <button type="button" id="login-continuation-help" class="btn-neutral">${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}</button>
         <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
         <button type="button" id="login-tfa-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
         <button type="submit" id="login-form-submit">${escapeHtml(i18n.t("ui.app.login.form.submit"))}</button>
@@ -801,6 +818,7 @@ export async function mount(root, { signal } = {}) {
         frameless: true,
         persistLayoutPreferences: false,
         toolbar: [],
+        tutorials: [loginContinuationGuide],
         elements: [
             {
                 id: "login-shell",
@@ -841,18 +859,25 @@ export async function mount(root, { signal } = {}) {
                         loadLoginMethods();
                         runTypingShowcase(typingSamples);
                     }
-                    root.querySelector("#login-tfa-cancel")?.addEventListener(
-                        "click",
-                        () => continuation.cancel(),
-                    );
-                    root.querySelector(
-                        "#login-continuation-retry",
-                    )?.addEventListener("click", () => {
-                        const retry = root.querySelector(
-                            "#login-continuation-retry",
-                        );
-                        if (retry) retry.hidden = true;
-                        void continuation.resume();
+                    bindLoginContinuationControls(root, {
+                        continuation,
+                        canResume: () => !isPasswordResetMode,
+                        tutorials: uiCtx.capabilities.get("ui:tutorials"),
+                        guide: loginContinuationGuide,
+                        onTutorialError(error) {
+                            void log(
+                                "error",
+                                "auth_login_continuation_tutorial_failed",
+                                {
+                                    component: "auth",
+                                    operation: "startContinuationTutorial",
+                                    errorName: error?.name,
+                                },
+                            );
+                            showToast(i18n.t("ui.tutorial.error"), {
+                                variant: "error",
+                            });
+                        },
                     });
                     renderLoginReasonToast();
                     document

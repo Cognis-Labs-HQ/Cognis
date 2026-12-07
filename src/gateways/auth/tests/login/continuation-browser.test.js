@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+    findChromium,
+    launchChromium,
+} from "../../../../ui/tests/integration/chromium.js";
+import { serveBrowserFixture } from "../../../../ui/tests/integration/fixture-server.js";
+
+import { assertDocumentScrollbar } from "../../../../ui/tests/integration/reuse/document-scrollbar.js";
+
+const executable = process.env.COGNIS_BROWSER_TESTS === "1" && findChromium();
+
+test(
+    "frameless Login scrolls only when needed and guests can replay its conditional guide",
+    { skip: !executable, timeout: 60000 },
+    async (context) => {
+        const server = await serveBrowserFixture(
+            fileURLToPath(
+                new URL("../fixtures/login-continuation", import.meta.url),
+            ),
+            {
+                staticRoots: {
+                    "/static/gateways/auth/": fileURLToPath(
+                        new URL("../../ui/", import.meta.url),
+                    ),
+                    "/static/adapters/auth/keyring/": fileURLToPath(
+                        new URL(
+                            "../../../../adapters/auth/keyring/ui/",
+                            import.meta.url,
+                        ),
+                    ),
+                },
+                apiResponses: {
+                    "/api/v1/ui/auth-footer-plugins": { data: [] },
+                    "/api/v1/ui/auth-typing-messages": { data: [] },
+                    "/api/v1/auth/login-ui": { data: { methods: [] } },
+                    "/api/v1/auth/login-attempt": { data: null },
+                },
+            },
+        );
+        context.after(() => server.close());
+        const browser = await launchChromium(executable);
+        context.after(() => browser.close());
+        await browser.resize(1440, 900);
+        await browser.command("Page.navigate", { url: server.url });
+        await browser.waitFor(
+            "window.fixtureReady === true && Boolean(document.querySelector('#login-continuation-help'))",
+        );
+        await assertDocumentScrollbar(browser, { fits: true });
+        await browser.resize(360, 240);
+        const dark = await assertDocumentScrollbar(browser, { fits: false });
+        await browser.evaluate('document.body.dataset.theme = "light"');
+        const light = await assertDocumentScrollbar(browser, { fits: false });
+        assert.notEqual(light.color, dark.color);
+        await browser.resize(1440, 900);
+
+        const open =
+            'document.querySelector("#login-continuation-help").click()';
+        const next =
+            "document.querySelector('.tutorial-actions [data-action=\"next\"]').click()";
+        const bodyIncludes = (content) =>
+            `document.querySelector(".tutorial-body")?.textContent.includes(${JSON.stringify(content)})`;
+        await browser.evaluate(open);
+        await browser.waitFor(
+            bodyIncludes("continue verification on this page"),
+        );
+        await browser.evaluate(next);
+        await browser.waitFor('!document.querySelector(".tutorial-actions")');
+
+        await browser.evaluate(`for (const id of ["login-continuation-retry", "login-tfa-cancel"]) {
+            document.getElementById(id).hidden = false;
+        }`);
+        await browser.evaluate(open);
+        await browser.waitFor(
+            bodyIncludes("continue verification on this page"),
+        );
+        await browser.evaluate(next);
+        await browser.waitFor(bodyIncludes("Use Retry"));
+        await browser.evaluate(next);
+        await browser.waitFor(bodyIncludes("Use Cancel"));
+        await browser.evaluate(next);
+        await browser.waitFor('!document.querySelector(".tutorial-actions")');
+        assert.ok(
+            server.requests.every(
+                ({ pathname }) => pathname !== "/api/v1/tutorials/completions",
+            ),
+        );
+    },
+);

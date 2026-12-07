@@ -3,12 +3,61 @@ import {
     cancelPendingLoginAttempt,
 } from "../login-client.js";
 
+const resumeFlow = "auth:login-continuation:resume";
+const cancelFlow = "auth:login-continuation:cancel";
+
+function registerContinuationFlows(ctx) {
+    if (!ctx.flowExists(resumeFlow)) {
+        ctx.registerFlow(resumeFlow, ["retrieve", "apply"]);
+        ctx.extendFlow(
+            resumeFlow,
+            "retrieve",
+            { id: "auth:retrieve-continuation" },
+            async ({ input, data }) => {
+                if (input.isCurrent()) data.pending = await input.retrieve();
+            },
+        );
+        ctx.extendFlow(
+            resumeFlow,
+            "apply",
+            { id: "auth:apply-continuation" },
+            async ({ input, data }) => {
+                if (input.isCurrent() && data.pending)
+                    await input.apply(data.pending, input.isCurrent);
+            },
+        );
+    }
+    if (!ctx.flowExists(cancelFlow)) {
+        ctx.registerFlow(cancelFlow, ["cancel", "navigate"]);
+        ctx.extendFlow(
+            cancelFlow,
+            "cancel",
+            { id: "auth:cancel-continuation" },
+            async ({ input, data }) => {
+                if (!input.isCurrent()) return;
+                await input.cancel();
+                data.cancelled = true;
+            },
+        );
+        ctx.extendFlow(
+            cancelFlow,
+            "navigate",
+            { id: "auth:navigate-after-cancellation" },
+            ({ input, data }) => {
+                if (data.cancelled && input.isCurrent()) input.onCancelled();
+            },
+        );
+    }
+}
+
 export function createLoginContinuation({
+    ctx,
     signal,
     apply,
     onError,
     onCancelled,
 }) {
+    registerContinuationFlows(ctx);
     let revision = 0;
     let currentAttemptId = null;
     let cancelling = false;
@@ -19,6 +68,10 @@ export function createLoginContinuation({
     return {
         begin,
         isCancelling: () => cancelling,
+        invalidate() {
+            begin();
+            currentAttemptId = null;
+        },
         isAttemptCurrent(id) {
             return !signal?.aborted && !cancelling && currentAttemptId === id;
         },
@@ -29,10 +82,14 @@ export function createLoginContinuation({
             if (cancelling || signal?.aborted) return;
             const isCurrent = begin();
             try {
-                const data = await getPendingLoginAttempt({ signal });
-                if (!isCurrent() || !data) return;
-                currentAttemptId = data.loginAttemptId;
-                await apply(data, isCurrent);
+                await ctx.runFlow(resumeFlow, {
+                    isCurrent,
+                    retrieve: () => getPendingLoginAttempt({ signal }),
+                    apply(data, current) {
+                        currentAttemptId = data.loginAttemptId;
+                        return apply(data, current);
+                    },
+                });
             } catch (error) {
                 if (isCurrent()) onError(error);
             }
@@ -40,15 +97,20 @@ export function createLoginContinuation({
         async cancel() {
             if (cancelling || !currentAttemptId || signal?.aborted) return;
             cancelling = true;
-            begin();
+            const isRevisionCurrent = begin();
             const expected = currentAttemptId;
             const isCurrent = () =>
-                !signal?.aborted && currentAttemptId === expected;
+                isRevisionCurrent() && currentAttemptId === expected;
             try {
-                await cancelPendingLoginAttempt(expected, { signal });
-                if (!isCurrent()) return;
-                currentAttemptId = null;
-                onCancelled();
+                await ctx.runFlow(cancelFlow, {
+                    isCurrent,
+                    cancel: () =>
+                        cancelPendingLoginAttempt(expected, { signal }),
+                    onCancelled() {
+                        currentAttemptId = null;
+                        onCancelled();
+                    },
+                });
             } catch (error) {
                 if (isCurrent()) onError(error);
             } finally {
@@ -56,4 +118,36 @@ export function createLoginContinuation({
             }
         },
     };
+}
+
+export function hideLoginContinuationControls(root) {
+    for (const selector of [
+        "#login-continuation-retry",
+        "#login-tfa-cancel",
+        "#login-tfa-fields",
+    ]) {
+        const control = root.querySelector(selector);
+        if (control) control.hidden = true;
+    }
+}
+
+export function bindLoginContinuationControls(
+    root,
+    { continuation, canResume, tutorials, guide, onTutorialError },
+) {
+    root.querySelector("#login-tfa-cancel")?.addEventListener("click", () =>
+        continuation.cancel(),
+    );
+    const retry = root.querySelector("#login-continuation-retry");
+    retry?.addEventListener("click", () => {
+        retry.hidden = true;
+        if (canResume()) void continuation.resume();
+    });
+    root.querySelector("#login-continuation-help")?.addEventListener(
+        "click",
+        () =>
+            tutorials
+                ?.start(`${guide.owner}:${guide.definitions[0].id}`)
+                .catch(onTutorialError),
+    );
 }

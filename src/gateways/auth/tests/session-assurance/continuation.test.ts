@@ -23,7 +23,7 @@ const methods = [
 ];
 const path = "/api/v1/auth/login-attempt";
 
-async function fixture() {
+async function fixture(presentedMethods: Array<{ id: string }> = methods) {
     const host = await createLoginFixture();
     const attempts: PendingTfaLoginAttempt[] = [];
     let deliveries = 0;
@@ -45,7 +45,7 @@ async function fixture() {
                 ...candidate,
                 outcome: "tfa_required",
                 loginAttemptId: attempt.id,
-                methods,
+                methods: presentedMethods,
             };
         },
     );
@@ -92,6 +92,38 @@ test("registered TFA login retains its issued metadata while no-TFA login commit
         null,
     );
     revokeAccessTokensForSubject("assurance-user");
+});
+
+test("resuming after client-triggered delivery retains the live method challenge", async () => {
+    const host = await fixture([{ id: "smtp" }, { id: "recovery-code" }]);
+    const pending = await host.request();
+    const initial = JSON.parse(pending.payload).data;
+    assert.equal(initial.methods[0].challenge, undefined);
+    const expiry = host.attempts[0].expiresAt;
+    const recordChallenge = host.capabilities.require<
+        (
+            id: string,
+            method: string,
+            challenge: { retryAfterSeconds: number },
+        ) => void
+    >("auth:recordLoginChallenge");
+    recordChallenge(initial.loginAttemptId, "smtp", { retryAfterSeconds: 60 });
+    const resume = () =>
+        host.request(
+            {},
+            { path, method: "GET", headers: { cookie: cookie(pending) } },
+        );
+    const first = await resume();
+    const descriptor = JSON.parse(first.payload).data.methods[0].challenge;
+    assert.equal(descriptor.retryAfterSeconds, 60);
+    assert.ok(Date.parse(descriptor.resendAvailableAt) > Date.now());
+    assert.deepEqual(JSON.parse(first.payload).data.methods, [
+        { id: "smtp", challenge: descriptor },
+        { id: "recovery-code" },
+    ]);
+    assert.equal((await resume()).payload, first.payload);
+    assert.equal(host.deliveries(), 1);
+    assert.equal(host.attempts[0].expiresAt, expiry);
 });
 
 test("continuation requires the HttpOnly owner cookie and rejects malformed duplicate cookies", async () => {
