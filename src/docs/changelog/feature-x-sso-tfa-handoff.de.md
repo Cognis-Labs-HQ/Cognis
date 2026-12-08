@@ -42,3 +42,4 @@ Gäste sehen offene Anforderungen vor der Abfrage des Linkpassworts. Nach der Fr
 - [51c0483](https://github.com/Cognis-Labs-HQ/Cognis/commit/51c0483e9b192428b8a8ea45258fb83ecb615278)
 - [d9b6df2](https://github.com/Cognis-Labs-HQ/Cognis/commit/d9b6df2ea120e211ee1b298af3b8f1dd0042d4a8)
 - [eef8e0a](https://github.com/Cognis-Labs-HQ/Cognis/commit/eef8e0aae227e5054ddf0bef1a231868fe80db4a)
+- [d59a914](https://github.com/Cognis-Labs-HQ/Cognis/commit/d59a9148b54f373e1762168b58c6abc532c73e7f)
