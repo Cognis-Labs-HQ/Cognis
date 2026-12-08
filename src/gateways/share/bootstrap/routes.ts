@@ -1,4 +1,5 @@
 import type { ContentRequirement } from "./load-content.js";
+import { isGuestSessionClosed } from "./guest-session-status.js";
 import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
@@ -222,6 +223,22 @@ export function createShareRoutes(input: {
                 );
             if (!authorized) {
                 sendError(res, 403, "forbidden", "Share access was revoked.");
+                return true;
+            }
+            if (
+                guestShareId === shareId &&
+                (await isGuestSessionClosed(
+                    input.flow,
+                    record.resourceType,
+                    record.resourceId,
+                ))
+            ) {
+                sendError(
+                    res,
+                    410,
+                    "share_live_session_closed",
+                    "Shared session closed.",
+                );
                 return true;
             }
             sendJson(res, 200, { data: { active: true } });

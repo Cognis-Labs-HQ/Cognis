@@ -55,28 +55,20 @@ let popupOpen = false;
 export async function openGuestBlockedPopup({
     currentRoutePath = "",
     allowBackNavigation = true,
+    title,
+    message,
+    signal,
 } = {}) {
-    if (popupOpen) return;
+    if (popupOpen || signal?.aborted) return;
     popupOpen = true;
     try {
-        const i18n = await createI18n().catch(() => ({
-            t(key) {
-                const fallbackLabels = {
-                    "ui.reuse.guest_blocked_title": "Access Restricted",
-                    "ui.reuse.guest_blocked_message":
-                        "Guests cannot view this page.",
-                    "ui.reuse.dismiss": "Dismiss",
-                    "ui.reuse.login": "Sign In",
-                    "ui.reuse.register": "Register",
-                };
-                return fallbackLabels[key] ?? key;
-            },
-        }));
+        const i18n = await createI18n();
         const actionId = await openPopup({
-            title: i18n.t("ui.reuse.guest_blocked_title"),
+            title: title ?? i18n.t("ui.reuse.guest_blocked_title"),
             variant: "warning",
+            signal,
             body: () =>
-                `<p>${escapeHtml(i18n.t("ui.reuse.guest_blocked_message"))}</p>`,
+                `<p>${escapeHtml(message ?? i18n.t("ui.reuse.guest_blocked_message"))}</p>`,
             actions: [
                 {
                     id: "close",
@@ -95,6 +87,7 @@ export async function openGuestBlockedPopup({
                 },
             ],
         });
+        if (signal?.aborted) return;
         if (actionId === "login") {
             window.location.href = "/login";
             return;
@@ -169,13 +162,11 @@ export function installGuestNavigationGuard({ root = document, signal } = {}) {
             )
                 return;
             event.preventDefault();
-            openGuestBlockedPopup({ allowBackNavigation: false }).catch(
+            openGuestBlockedPopup({ allowBackNavigation: false, signal }).catch(
                 (error) => {
-                    void log(
-                        "error",
-                        "[guest-blocked-popup] Failed to open popup:",
-                        error,
-                    );
+                    void log("error", "ui_guest_blocked_popup_failed", {
+                        errorName: error?.name,
+                    });
                 },
             );
         },

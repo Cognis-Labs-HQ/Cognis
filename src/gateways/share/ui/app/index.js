@@ -10,13 +10,16 @@ import { mountWhenDirect } from "/static/reuse/page-entry.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
-import { installGuestNavigationGuard } from "/static/reuse/guest-blocked-popup.js";
+import {
+    installGuestNavigationGuard,
+    openGuestBlockedPopup,
+} from "/static/reuse/guest-blocked-popup.js";
 import { navigateTo } from "/static/reuse/app-router.js";
 
 const log = bindCapability("ui:log");
 
 const reportFailure = (operation, error) =>
-    void log("error", "Share page operation failed.", {
+    void log("error", "share_page_operation_failed", {
         component: "share",
         operation,
         errorName: error instanceof Error ? error.name : "UnknownError",
@@ -65,7 +68,7 @@ async function navigateToShareError(i18n, reason, showFallback) {
  */
 function buildShareElement(state) {
     return {
-        id: "share-page",
+        id: state.loading ? "share-page" : "share-status",
         label: state.i18n.t("share.page_title"),
         pinned: true,
         gridSize: {
@@ -138,11 +141,11 @@ export async function mount(
     await composer.init();
     if (signal?.aborted) return;
 
-    const showShareFallback = (messageKey) => {
+    const showShareFallback = (messageKey, subtitleKey = messageKey) => {
         if (signal?.aborted) return;
         state.loading = false;
         state.errorKey = messageKey;
-        updatePageDescriptor(root, state.i18n, messageKey);
+        updatePageDescriptor(root, state.i18n, subtitleKey);
         composer.refresh([buildShareElement(state)]);
     };
     installGuestNavigationGuard({ root, signal });
@@ -168,6 +171,23 @@ export async function mount(
     }
     if (session?.failureReason === "share_requirements_unavailable") {
         showShareFallback("share.requirements.unavailable");
+        return;
+    }
+    if (session?.failureReason === "share_live_session_closed") {
+        if (session.authenticated) {
+            showShareFallback("share.session.closed.title");
+            return;
+        }
+        showShareFallback(
+            "share.session.closed.message",
+            "share.session.closed.title",
+        );
+        void openGuestBlockedPopup({
+            title: state.i18n.t("share.session.closed.title"),
+            message: state.i18n.t("share.session.closed.message"),
+            allowBackNavigation: false,
+            signal,
+        }).catch((error) => reportFailure("openLiveSessionExit", error));
         return;
     }
 

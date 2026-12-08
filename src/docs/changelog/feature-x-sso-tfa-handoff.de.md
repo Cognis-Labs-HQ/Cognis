@@ -44,6 +44,10 @@ Wenn ein Bestätigungsversuch abgelaufen ist, stellt „Erneut versuchen“ die 
 
 Share verwaltet den Ablauf zum Laden von Inhalten. Eine fehlgeschlagene Initialisierung entfernt ihn. Beim erneuten Aktivieren des Gateways stehen der Ablauf und seine aktiven Anforderungs-Hooks wieder zur Verfügung.
 
+## Live-Sitzungen für Gäste
+
+Deine freigegebene Sitzung ist beendet. Melde dich an oder registriere dich, um Cognis weiter zu nutzen.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

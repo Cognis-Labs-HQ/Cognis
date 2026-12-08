@@ -114,6 +114,10 @@ Synthetische Tests prüfen gespeicherte Token-Ergebnisse, abgewiesene Änderunge
 
 Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
 
+### Live-Sitzungen für Gäste
+
+Ein Anbieter für Live-Inhalte setzt `page.liveSession` im Freigabe-Renderer und erweitert die Phase `resolve` von `share:guestSessionStatus`. Share führt die Phase für eine verifizierte Gastberechtigung mit `{ resourceType, resourceId }` aus. Der Anbieter meldet `{ closed: true }`, wenn die Sitzung beendet ist oder nur noch Gäste anwesend sind. Share beendet die temporäre Gastsitzung und bietet Anmeldung und Registrierung an. Anbieter statischer Inhalte verwenden diese Schnittstelle nicht.
+
 ## Sicherheit
 
 ### Sicherheitsgrenze

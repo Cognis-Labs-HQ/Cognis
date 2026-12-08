@@ -64,6 +64,7 @@ const ACCESS_DENIED_TOKEN_KEY = "cognis_share_access_denied_token";
 let activeGuestSession = null;
 let activeShareSession = null;
 let accessDeniedNavigationPending = false;
+let closedLiveShareToken = "";
 let activeGuestKeyring = null;
 let activatedGuestToken = null;
 let pendingShareResolution = null;
@@ -151,11 +152,45 @@ function startShareStatusMonitor(shareId) {
     stopShareStatusMonitor();
     if (!shareId) return;
     watchShareStatus(shareId, (response) => {
+        if (
+            [401, 404, 410].includes(response.status) &&
+            isLiveGuestShare(activeShareSession)
+        ) {
+            return navigateToClosedLiveShare();
+        }
         if (response.status === 404) {
             return navigateToMissingShare();
         }
         publishShareRevoked(shareId);
     });
+}
+
+function isLiveGuestShare(activeSession) {
+    return (
+        activeSession?.session?.isGuestSession === true &&
+        activeSession.session.shareContext?.page?.liveSession === true &&
+        isViewingAsGuest()
+    );
+}
+
+async function navigateToClosedLiveShare() {
+    const shareToken = activeShareSession?.shareToken;
+    if (!shareToken || accessDeniedNavigationPending) return;
+    closedLiveShareToken = shareToken;
+    accessDeniedNavigationPending = true;
+    restoreGuestToken();
+    try {
+        await uiCtx.capabilities.get("ui:navigate")?.(
+            `/share/${encodeURIComponent(shareToken)}`,
+            { replace: true, bypassGuard: true },
+        );
+    } catch (error) {
+        void log("error", "share_live_session_exit_failed", {
+            errorName: error?.name,
+        });
+    } finally {
+        accessDeniedNavigationPending = false;
+    }
 }
 
 window.addEventListener("cognis:api-access-denied", (event) => {
@@ -466,6 +501,13 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        if (shareToken && shareToken === closedLiveShareToken) {
+            closedLiveShareToken = "";
+            return {
+                authenticated: false,
+                reason: "share_live_session_closed",
+            };
+        }
         if (stageCtx.data.shareGuestRejected)
             return { authenticated: false, reason: "share_access_denied" };
         if (

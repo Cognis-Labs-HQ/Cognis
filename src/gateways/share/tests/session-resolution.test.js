@@ -17,6 +17,7 @@ function fixture(
     testContext,
     {
         signedIn = false,
+        liveSession = false,
         pausePrompt = false,
         pauseActivation = false,
         requireResponse = false,
@@ -73,6 +74,7 @@ function fixture(
     });
     let unlocked = false;
     let revoke;
+    let unavailable;
     capabilities.contribute("keyring:activateTemporary", async () => {
         calls.activations++;
         if (pauseActivation) await activationGate.promise;
@@ -136,7 +138,7 @@ function fixture(
                           accountId: "share:fixture",
                           passphrase: "fixture-secret",
                       },
-                      page: {},
+                      page: { liveSession },
                   },
               })
             : Response.json(
@@ -241,7 +243,9 @@ function fixture(
             },
             "./status-monitor.js": {
                 stopShareStatusWatch() {},
-                watchShareStatus() {},
+                watchShareStatus(_shareId, onUnavailable) {
+                    unavailable = onUnavailable;
+                },
             },
         },
         globals,
@@ -260,11 +264,31 @@ function fixture(
             activationResult = value;
         },
         revoke: () => revoke("share-fixture"),
+        reportUnavailable: (status) =>
+            unavailable(new Response(null, { status })),
         run: async (path = "/share/shr_fixture") =>
             (await host.runFlow("authenticate-session", { routePath: path }))
                 .stageResults["apply-alternate-auth"][0],
     };
 }
+
+test("closed live shares end the temporary guest session and route to the account prompt", async (context) => {
+    const host = fixture(context, { liveSession: true });
+    assert.equal((await host.run()).isGuestSession, true);
+    await host.reportUnavailable(410);
+    assert.deepEqual(host.calls.navigations, ["/share/shr_fixture"]);
+    assert.equal(host.calls.ends, 1);
+    const result = await host.run();
+    assert.equal(result.authenticated, false);
+    assert.equal(result.reason, "share_live_session_closed");
+});
+
+test("an unavailable stateless share keeps its missing-link behavior", async (context) => {
+    const host = fixture(context);
+    assert.equal((await host.run()).isGuestSession, true);
+    await host.reportUnavailable(404);
+    assert.deepEqual(host.calls.navigations, ["/error?code=404"]);
+});
 
 test("repeated protected share authentication preserves one guest session and the original account", async (testContext) => {
     const shareSession = fixture(testContext, { signedIn: true });
