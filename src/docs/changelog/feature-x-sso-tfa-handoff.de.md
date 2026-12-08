@@ -56,3 +56,4 @@ Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur
 - [eef8e0a](https://github.com/Cognis-Labs-HQ/Cognis/commit/eef8e0aae227e5054ddf0bef1a231868fe80db4a)
 - [d59a914](https://github.com/Cognis-Labs-HQ/Cognis/commit/d59a9148b54f373e1762168b58c6abc532c73e7f)
 - [3b3c8b7](https://github.com/Cognis-Labs-HQ/Cognis/commit/3b3c8b7d6004f8d0297896687601a5e4f399ab7b)
+- [119d48d](https://github.com/Cognis-Labs-HQ/Cognis/commit/119d48d1b99f1710893cfbb15cf3bc8319cf3d77)
