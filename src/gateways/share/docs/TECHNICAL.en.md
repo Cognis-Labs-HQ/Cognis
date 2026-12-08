@@ -18,6 +18,10 @@ Shareable manifests declare renderer and guest API scopes. Each share records pe
 
 ## Behavior
 
+For public links, Share validates the link, password and resource access before offering guest consent. A guest resolve request receives HTTP 409 with the current revision and links to published terms. An explicit POST accepting that revision is required before Share creates a guest profile, issues a scoped credential or returns the resource payload. The revision binds the Share notice and the document versions to the specific share. A changed revision requires a new confirmation. Viewers with direct account access use account consent.
+
+Content providers contribute public legal documents through the `collect` stage of `share:loadGuestConsentDocuments`. Return an array of `{ path, version, titleKey, stringsBaseUrl }` descriptors. Share owns the dialog and access decision even if there are no published documents. A failed provider read blocks guest credential issuance.
+
 Authentication reuses the resolved session for the same share and account identity. Concurrent requests share one resolution and password prompt; an unlocked guest keyring is reused. Leaving the share, switching accounts or revoking access invalidates pending or cached resolution. Cancellation and failed activation allow a later retry.
 
 ### Share browser client

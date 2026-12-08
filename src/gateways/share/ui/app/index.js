@@ -151,12 +151,29 @@ export async function mount(
         ? null
         : await uiCtx.runFlow("authenticate-session", {
               routePath: `${window.location.pathname}${window.location.search}`,
+              signal,
           });
     if (signal?.aborted) return;
     const session = routedShareContext
         ? { authenticated: true, shareContext: routedShareContext }
         : ((flowResult?.stageResults?.["resolve-session"] ?? [])[0] ?? null);
     const shareContext = routedShareContext ?? session?.shareContext ?? null;
+
+    const alternateSession = flowResult?.stageResults?.[
+        "apply-alternate-auth"
+    ]?.find((result) =>
+        ["guest_consent_required", "guest_consent_unavailable"].includes(
+            result?.reason,
+        ),
+    );
+    if (alternateSession?.reason === "guest_consent_required") {
+        showShareFallback("share.consent.required");
+        return;
+    }
+    if (alternateSession?.reason === "guest_consent_unavailable") {
+        showShareFallback("share.consent.unavailable");
+        return;
+    }
 
     if (session?.shareAttempted && !session?.authenticated) {
         if (session.failureReason !== "share_access_denied") {

@@ -14,6 +14,10 @@ Kedaluwarsa, verifikasi atomik, pembatalan, penggantian dan logout menonaktifkan
 
 Konfigurasikan Adaptor membuka Administrasi tanpa melaporkan pembatalan pemuatan ulang Marketplace sebagai kesalahan. Modul rapat dapat memverifikasi penghapusan akun melalui Auth sebelum menghapus data rapat. Label menu samping sejajar pada tepi awal yang sama di semua lebar, termasuk saat label terbagi menjadi beberapa baris.
 
+## Wajibkan Persetujuan Tamu
+
+Cognis Share meminta tamu menyetujui ketentuan sebelum membuka sumber daya bersama, termasuk rapat. Dialog Share menampilkan tautan ke dokumen hukum yang sudah diterbitkan.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

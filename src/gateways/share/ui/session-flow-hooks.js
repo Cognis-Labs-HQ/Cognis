@@ -74,6 +74,7 @@ const sessionIdentity = () =>
     ]);
 const isCurrentResolution = (resolution) =>
     pendingShareResolution === resolution &&
+    !resolution.signal.aborted &&
     resolution.identity === sessionIdentity();
 
 uiCtx.extendFlow(
@@ -111,8 +112,13 @@ function hasStoredAccountSession() {
     );
 }
 
-function discardStaleGuestMarkers() {
+function cancelPendingShareResolution() {
+    pendingShareResolution?.controller.abort();
     pendingShareResolution = null;
+}
+
+function discardStaleGuestMarkers() {
+    cancelPendingShareResolution();
     stopShareStatusMonitor();
     sessionStorage.removeItem(PREVIOUS_ACCESS_TOKEN_KEY);
     sessionStorage.removeItem(PREVIOUS_ACCOUNT_KEY);
@@ -330,7 +336,7 @@ async function activateGuestToken(
 }
 
 function restoreGuestToken() {
-    pendingShareResolution = null;
+    cancelPendingShareResolution();
     stopShareStatusMonitor();
     if (
         activatedGuestToken &&
@@ -473,7 +479,7 @@ uiCtx.extendFlow(
             if (isActiveShareContentRoute(activeShareSession)) {
                 return resolveActiveShareContentSession(activeShareSession);
             }
-            pendingShareResolution = null;
+            cancelPendingShareResolution();
             if (isViewingAsGuest()) restoreGuestToken();
             return null;
         }
@@ -490,6 +496,7 @@ uiCtx.extendFlow(
         }
         if (
             pendingShareResolution?.shareToken === shareToken &&
+            !pendingShareResolution.signal.aborted &&
             pendingShareResolution.identity === sessionIdentity()
         ) {
             return pendingShareResolution.promise;
@@ -499,7 +506,14 @@ uiCtx.extendFlow(
             sessionStorage.getItem(PREVIOUS_ACCESS_TOKEN_KEY)
         )
             restoreGuestToken();
+        cancelPendingShareResolution();
+        const controller = new AbortController();
+        const pageSignal = stageCtx.input?.signal;
         const resolution = {
+            controller,
+            signal: pageSignal
+                ? AbortSignal.any([controller.signal, pageSignal])
+                : controller.signal,
             shareToken,
             identity: sessionIdentity(),
             promise: null,
@@ -538,8 +552,14 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
     try {
         response = await resolveReceivedShare(shareToken, {
             useAccountKeyring: hasValidatedAccountSession,
+            signal: resolution.signal,
         });
     } catch (error) {
+        if (!isCurrentResolution(resolution))
+            return {
+                authenticated: false,
+                reason: "share_resolution_cancelled",
+            };
         log("error", "share_session_resolution_failed", {
             component: "share",
             operation: "resolveSession",
@@ -571,6 +591,11 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
             .json()
             .catch(() => null);
         const errorCode = String(errorPayload?.error?.code ?? "");
+        if (
+            errorCode === "guest_consent_required" ||
+            errorCode === "guest_consent_unavailable"
+        )
+            return { authenticated: false, reason: errorCode };
         return {
             authenticated: false,
             reason: wasDeniedWhileOpen

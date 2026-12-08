@@ -16,6 +16,11 @@
   <string name="share.approval.default_action">einen Freigabelink zu erstellen</string>
   <string name="share.approval.approve">Genehmigen</string>
   <string name="share.approval.decline">Ablehnen</string>
+  <string name="share.consent.title">Einwilligung für Gäste</string>
+  <string name="share.consent.message">Um dieses Element als Gast zu öffnen, stimmen Sie zu, die erteilten Berechtigungen und die gegebenenfalls unten verlinkten Bedingungen einzuhalten.</string>
+  <string name="share.consent.accept">Zustimmen und fortfahren</string>
+  <string name="share.consent.required">Stimmen Sie den Bedingungen für Gäste zu, bevor Sie dieses Element öffnen.</string>
+  <string name="share.consent.unavailable">Die Bedingungen für Gäste sind derzeit nicht verfügbar. Versuchen Sie es später erneut.</string>
   <string name="share.unlock.title">Freigegebenes Element entsperren</string>
   <string name="share.unlock.message">Gib das Freigabepasswort ein, um fortzufahren.</string>
   <string name="share.unlock.action">Entsperren</string>

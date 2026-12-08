@@ -16,6 +16,10 @@ Study nutzt die verfügbare Höhe neben den schwebenden Aktionen. Die Dokument-B
 
 „Adapter konfigurieren“ öffnet die Verwaltung, ohne die abgebrochene Marktplatzaktualisierung als Fehler zu melden. Meeting-Module können eine abgeschlossene Kontolöschung über Auth prüfen, bevor sie Meeting-Daten entfernen. Die Beschriftungen im Seitenmenü beginnen bei jeder Breite an derselben Kante, auch bei einem Zeilenumbruch.
 
+## Einwilligung für Freigabegäste
+
+Cognis Share verlangt die Zustimmung von Gästen, bevor sie freigegebene Ressourcen wie Besprechungen öffnen. Veröffentlichte Rechtsdokumente werden im Share-Dialog verlinkt.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

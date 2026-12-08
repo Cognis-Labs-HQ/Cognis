@@ -1,3 +1,4 @@
+import { confirmGuestConsent } from "./guest-consent.js";
 /**
  * Resolves a received share while keeping password prompting and encrypted
  * keyring persistence in one reusable browser flow.
@@ -12,7 +13,7 @@
  *   const result = await resolveReceivedShare(token);
  *
  * @param {string} token Share token from a notification or share URL.
- * @param {{ useAccountKeyring?: boolean }} [options] Account-keyring options.
+ * @param {{ useAccountKeyring?: boolean, signal?: AbortSignal }} [options] Share resolution options.
  * @returns {Promise<Response|null>} Final response, or null when cancelled.
  */
 
@@ -117,7 +118,7 @@ export async function fetchProtectedShareResource({
 
 export async function resolveReceivedShare(
     token,
-    { useAccountKeyring = false } = {},
+    { useAccountKeyring = false, signal } = {},
 ) {
     const normalizedToken = String(token ?? "").trim();
     if (!normalizedToken) return null;
@@ -125,18 +126,39 @@ export async function resolveReceivedShare(
     const keyring = uiCtx.capabilities.get("keyring:forComponent")?.(
         "Share Gateway",
     );
-    const request = (password) => {
-        const requestHeaders = new Headers();
-        if (password) requestHeaders.set("x-cognis-share-password", password);
-        return apiFetch(
-            `/api/v1/share/resolve/${encodeURIComponent(normalizedToken)}`,
-            {
-                headers: requestHeaders,
-                // A 401 is the expected password challenge for protected
-                // shares, not evidence that the signed-in account expired.
-                suppressAccessDeniedEvent: true,
-            },
-        );
+    const request = async (password) => {
+        const headers = new Headers();
+        if (password) headers.set("x-cognis-share-password", password);
+        const requestOptions = {
+            headers,
+            signal,
+            suppressAccessDeniedEvent: true,
+        };
+        const path = `/api/v1/share/resolve/${encodeURIComponent(normalizedToken)}`;
+        let response = await apiFetch(path, requestOptions);
+        let submittedRevision;
+        while (response.status === 409 && !signal?.aborted) {
+            const challenge = (await response.clone().json())?.data?.consent;
+            if (
+                typeof challenge?.revision !== "string" ||
+                challenge.revision === submittedRevision
+            )
+                return response;
+            if (!(await confirmGuestConsent(challenge, signal)))
+                return response;
+            submittedRevision = challenge.revision;
+            const consentHeaders = new Headers(headers);
+            consentHeaders.set("content-type", "application/json");
+            response = await apiFetch(path, {
+                ...requestOptions,
+                headers: consentHeaders,
+                method: "POST",
+                body: JSON.stringify({
+                    acceptedConsentRevision: submittedRevision,
+                }),
+            });
+        }
+        return response;
     };
     let response = await request(null);
     if (response.status !== 401) return response;

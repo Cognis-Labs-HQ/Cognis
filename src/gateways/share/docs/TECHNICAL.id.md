@@ -18,6 +18,10 @@ Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimp
 
 ## Perilaku
 
+Untuk tautan publik, Share memvalidasi tautan, sandi, dan akses sumber daya sebelum meminta persetujuan tamu. Permintaan tamu mendapat HTTP 409 dengan revisi terkini dan tautan ke ketentuan terbit. Share hanya membuat profil tamu, menerbitkan kredensial terbatas, atau mengembalikan data sumber daya setelah POST menerima revisi tersebut secara eksplisit. Revisi mengikat pemberitahuan Share dan versi dokumen pada tautan itu. Jika revisi berubah, persetujuan perlu diulang. Akses langsung sebagai akun mengikuti persetujuan akun.
+
+Penyedia mengirim dokumen hukum publik melalui tahap `collect` pada `share:loadGuestConsentDocuments` sebagai daftar `{ path, version, titleKey, stringsBaseUrl }`. Share menangani dialog dan keputusan akses, termasuk saat belum ada dokumen terbit. Kegagalan membaca dokumen menghentikan penerbitan kredensial tamu.
+
 Autentikasi menggunakan kembali sesi yang sudah diresolusikan untuk tautan berbagi dan identitas akun yang sama. Permintaan bersamaan memakai satu resolusi dan satu dialog kata sandi; keyring tamu yang terbuka digunakan kembali. Meninggalkan tautan, berganti akun, atau pencabutan akses membatalkan resolusi tertunda atau tersimpan. Pembatalan dan kegagalan aktivasi memungkinkan percobaan berikutnya.
 
 ### Klien browser Berbagi

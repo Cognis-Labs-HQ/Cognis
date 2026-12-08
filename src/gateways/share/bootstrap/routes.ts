@@ -1,3 +1,4 @@
+import type { GuestConsentChallenge } from "./guest-consent.js";
 import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
@@ -667,8 +668,12 @@ export function createShareRoutes(input: {
             const token = decodeURIComponent(resolveMatch[1]);
             const body =
                 req.method === "POST"
-                    ? ((await readJson(req)) as { password?: unknown })
+                    ? ((await readJson(req)) as {
+                          password?: unknown;
+                          acceptedConsentRevision?: unknown;
+                      })
                     : {};
+            res.setHeader("cache-control", "no-store");
             const transportPassword = readSharePassword(req, url);
             const requesterClaims = routeContext.getAuthClaims(req);
             // Share guests resolving another share link (e.g. following a
@@ -686,9 +691,11 @@ export function createShareRoutes(input: {
                         ? body.password
                         : transportPassword,
                 requesterClaims: directAccessClaims,
+                acceptedConsentRevision: body.acceptedConsentRevision,
             });
             const resolved = getFirstStageResult<{
                 resolved?: boolean;
+                consent?: GuestConsentChallenge;
                 shareId?: string;
                 reason?: string;
                 resourceType?: string;
@@ -708,6 +715,17 @@ export function createShareRoutes(input: {
             }>(flowResult.stageResults, "build-payload");
             if (!resolved?.resolved) {
                 const reason = String(resolved?.reason ?? "invalid_token");
+                if (reason === "guest_consent_required" && resolved?.consent) {
+                    sendJson(res, 409, {
+                        error: { code: reason },
+                        data: { consent: resolved.consent },
+                    });
+                    return true;
+                }
+                if (reason === "guest_consent_unavailable") {
+                    sendJson(res, 503, { error: { code: reason } });
+                    return true;
+                }
                 sendError(
                     res,
                     reason === "invalid_token"

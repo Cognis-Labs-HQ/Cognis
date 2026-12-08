@@ -16,6 +16,11 @@
   <string name="share.approval.default_action">共有リンクを作成すること</string>
   <string name="share.approval.approve">承認</string>
   <string name="share.approval.decline">拒否</string>
+  <string name="share.consent.title">ゲストの同意</string>
+  <string name="share.consent.message">ゲストとしてこの項目を開くには、共有した人が許可した範囲で利用し、下にリンクされている規約があれば従うことに同意してください。</string>
+  <string name="share.consent.accept">同意して続行</string>
+  <string name="share.consent.required">この項目を開く前に、ゲスト向けの規約に同意してください。</string>
+  <string name="share.consent.unavailable">ゲスト向けの規約を表示できません。後でもう一度お試しください。</string>
   <string name="share.unlock.title">共有アイテムのロックを解除</string>
   <string name="share.unlock.message">続行するには共有パスワードを入力してください。</string>
   <string name="share.unlock.action">ロック解除</string>

@@ -16,6 +16,11 @@
   <string name="share.approval.default_action">create a share link</string>
   <string name="share.approval.approve">Approve</string>
   <string name="share.approval.decline">Decline</string>
+  <string name="share.consent.title">Guest Consent</string>
+  <string name="share.consent.message">To open this item as a guest, agree to use it within the permissions granted by the person who shared it and to follow any terms linked below.</string>
+  <string name="share.consent.accept">Agree And Continue</string>
+  <string name="share.consent.required">You must agree to the guest terms before opening this item.</string>
+  <string name="share.consent.unavailable">Guest terms are unavailable. Please try again later.</string>
   <string name="share.unlock.title">Unlock Shared Item</string>
   <string name="share.unlock.message">Enter the share password to continue.</string>
   <string name="share.unlock.action">Unlock</string>
