@@ -32,3 +32,4 @@ Cognis Share は、会議などの共有リソースを開く前に、ゲスト�
 - [d3c5221](https://github.com/Cognis-Labs-HQ/Cognis/commit/d3c5221109dc4b199ec003562704f237b2101d35)
 - [10f3cae](https://github.com/Cognis-Labs-HQ/Cognis/commit/10f3cae0e7f8902bcc7b506089421dd098e86500)
 - [2925f78](https://github.com/Cognis-Labs-HQ/Cognis/commit/2925f78f32d23a988fbbd2b529a508026c3e60fc)
+- [f96cff5](https://github.com/Cognis-Labs-HQ/Cognis/commit/f96cff5eb73d61462dbccd7efd61edd82de2d9e4)
