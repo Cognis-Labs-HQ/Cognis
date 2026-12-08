@@ -9,6 +9,7 @@ import type {
 } from "../../../gateways/social/gateway.js";
 import { DatabaseMessagesStore } from "./store.js";
 import { createMessagesRoutes } from "./routes/index.js";
+import { externalRoomAccessFlow } from "./routes/room/external-access.js";
 import {
     resolveRouteContext,
     type RouteContext,
@@ -403,6 +404,11 @@ export async function bootstrapSocialAdapter(
     );
     if (!systemCtx)
         throw new Error("Messages group resolution requires the host context.");
+    if (!systemCtx.hasFlow(externalRoomAccessFlow))
+        systemCtx.registerFlow({
+            id: externalRoomAccessFlow,
+            stages: ["authorize"],
+        });
     if (!systemCtx.hasFlow("social:messages:resolveGroupChat"))
         systemCtx.registerFlow({
             id: "social:messages:resolveGroupChat",

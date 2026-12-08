@@ -18,7 +18,7 @@
 
 ## 動作
 
-Share はリンク、パスワード、アクセス権を確認してから `share:loadContent` を実行します。`checkRequirements` は `{ shareId, viewer, responses }` を受け取り、フックは `{ status: "allowed" }` または `{ status: "required", requirement: { id, challenge } }` を返します。未完了の要件がある場合は、リソースデータを渡さず `data.requirements` と HTTP 409 を返します。検証が成功した場合のみ `load` でアクセスが許可されます。フックがなければ処理を続行します。
+Share はリンクとリソースへのアクセス権を確認してから `share:loadContent` を実行します。未完了の要件はリンクのパスワード入力より先に表示します。すべての要件とパスワードの確認に成功した場合のみ、ゲスト認証情報とコンテンツを返します。`checkRequirements` は `{ shareId, viewer, responses }` を受け取り、フックは `{ status: "allowed" }` または `{ status: "required", requirement: { id, challenge } }` を返します。未完了の要件がある場合は、リソースデータを渡さず `data.requirements` と HTTP 409 を返します。検証が成功した場合のみ `load` でアクセスが許可されます。フックがなければ処理を続行します。
 
 ブラウザーは未完了の要件ごとに `share:respondToContentRequirement` を実行します。対応する `respond` フックは `{ status: "ready", response }` または `{ status: "cancelled" }` を返します。Share は要件 ID をキーとする `requirementResponses` を POST し、サーバーはアクセスを許可する前に再度検証します。表示と応答の検証は提供元が担当します。
 

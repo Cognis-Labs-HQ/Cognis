@@ -20,6 +20,10 @@ Configure Adapters opens Administration without reporting the cancelled Marketpl
 
 Share checks component-provided requirements before granting access to shared content. Each provider owns its prompts and validates the responses.
 
+## Open Shared Meetings
+
+Guests see any required checks before a link-password prompt. Once admitted, the meeting password and chat key are loaded automatically for the authorized room.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

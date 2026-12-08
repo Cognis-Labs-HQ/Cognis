@@ -18,6 +18,10 @@ Konfigurasikan Adaptor membuka Administrasi tanpa melaporkan pembatalan pemuatan
 
 Share memeriksa persyaratan penyedia sebelum membuka konten bersama. Setiap penyedia mengelola tampilannya dan memvalidasi tanggapan.
 
+## Membuka Rapat yang Dibagikan
+
+Tamu melihat persyaratan yang perlu dipenuhi sebelum diminta memasukkan sandi tautan. Setelah diizinkan masuk, sandi rapat dan kunci chat dimuat otomatis untuk ruang yang diotorisasi.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

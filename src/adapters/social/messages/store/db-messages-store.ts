@@ -81,6 +81,25 @@ class DatabaseMessagesStore {
         await changeChatroomSource(this.db, input);
     }
 
+    async getRoomSource(roomId: string) {
+        const result = await this.db.executeCommand({
+            option: "SELECT",
+            table: "chatrooms",
+            columns: ["source_type", "source_id"],
+            where: [
+                { column: "id", value: roomId },
+                { column: "kind", value: "group" },
+            ],
+        });
+        const row = result.rows?.[0];
+        return typeof row?.source_type === "string" &&
+            row.source_type &&
+            typeof row.source_id === "string" &&
+            row.source_id
+            ? { sourceType: row.source_type, sourceId: row.source_id }
+            : null;
+    }
+
     async releaseSource(
         input: ChatroomSourceInput,
         administrator = false,

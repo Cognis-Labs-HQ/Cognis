@@ -52,7 +52,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.61` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.62` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
@@ -71,7 +71,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.28` |
-| Share                 | `src/gateways/share/`         | `1.9.24` |
+| Share                 | `src/gateways/share/`         | `1.9.25` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.19` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.19` |
 | Social                | `src/gateways/social/`        | `1.4.10` |

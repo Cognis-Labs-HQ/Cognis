@@ -36,6 +36,7 @@ export function registerShareGuestGrant(input: {
                 "validate-token",
             ) as {
                 valid?: boolean;
+                passwordRequired?: boolean;
                 tokenRecord?: {
                     id?: string;
                     expiresAt?: string;
@@ -80,6 +81,8 @@ export function registerShareGuestGrant(input: {
                     responses: requirementResponses ?? Object.freeze({}),
                 },
                 async () => {
+                    if (tokenResult.passwordRequired)
+                        return { issued: false, reason: "password_required" };
                     if (viewer === "account")
                         return { issued: false, reason: "direct_access" };
                     if (!issueAccessToken)

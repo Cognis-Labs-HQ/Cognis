@@ -24,13 +24,18 @@ import { escapeHtml } from "/static/reuse/escape-html.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { showToast } from "/static/reuse/toast.js";
 
-async function promptForPassword({ allowSave = true, showBrand = true } = {}) {
+async function promptForPassword({
+    allowSave = true,
+    showBrand = true,
+    signal,
+} = {}) {
     const i18n = await createI18n({
         componentStringBaseUrls: ["/static/gateways/share/languages"],
     });
     let passwordInput = null;
     let saveInput = null;
     const action = await openPopup({
+        signal,
         title: i18n.t("share.unlock.title"),
         body: `<div class="stack share-unlock-content">${showBrand ? '<div class="brandline share-unlock-brand"><img src="/static/assets/icons/cognis-icon.png" alt="" class="topbar-icon" /><strong>Cognis</strong></div>' : ""}<label class="stack"><span>${escapeHtml(i18n.t("share.unlock.message"))}</span><input id="share-unlock-password" type="password" autocomplete="current-password" required /></label>${allowSave ? `<label><input id="share-unlock-save" type="checkbox" checked /> ${escapeHtml(i18n.t("share.unlock.save_to_keyring"))}</label>` : ""}</div>`,
         actions: [
@@ -123,9 +128,10 @@ export async function resolveReceivedShare(
     const normalizedToken = String(token ?? "").trim();
     if (!normalizedToken) return null;
     const keyringId = `share:${normalizedToken}`;
-    const keyring = uiCtx.capabilities.get("keyring:forComponent")?.(
-        "Share Gateway",
-    );
+    const keyring = useAccountKeyring
+        ? uiCtx.capabilities.get("keyring:forComponent")?.("Share Gateway")
+        : null;
+    let requirementResponses = {};
     const request = async (password) => {
         const headers = new Headers();
         if (password) headers.set("x-cognis-share-password", password);
@@ -135,9 +141,20 @@ export async function resolveReceivedShare(
             suppressAccessDeniedEvent: true,
         };
         const path = `/api/v1/share/resolve/${encodeURIComponent(normalizedToken)}`;
-        let response = await apiFetch(path, requestOptions);
+        const submitRequirements = () => {
+            const submissionHeaders = new Headers(headers);
+            submissionHeaders.set("content-type", "application/json");
+            return apiFetch(path, {
+                ...requestOptions,
+                headers: submissionHeaders,
+                method: "POST",
+                body: JSON.stringify({ requirementResponses }),
+            });
+        };
+        let response = Object.keys(requirementResponses).length
+            ? await submitRequirements()
+            : await apiFetch(path, requestOptions);
         const seenRequirements = new Set();
-        let requirementResponses = {};
         while (response.status === 409 && !signal?.aborted) {
             const payload = await response.clone().json();
             const requirements = payload?.data?.requirements;
@@ -156,14 +173,7 @@ export async function resolveReceivedShare(
             );
             if (!responses || signal?.aborted) return response;
             requirementResponses = { ...requirementResponses, ...responses };
-            const submissionHeaders = new Headers(headers);
-            submissionHeaders.set("content-type", "application/json");
-            response = await apiFetch(path, {
-                ...requestOptions,
-                headers: submissionHeaders,
-                method: "POST",
-                body: JSON.stringify({ requirementResponses }),
-            });
+            response = await submitRequirements();
         }
         return response;
     };
@@ -188,8 +198,10 @@ export async function resolveReceivedShare(
     }
     let entered = null;
     while (response.status === 401) {
+        if (signal?.aborted) return null;
         entered = await promptForPassword({
             allowSave: useAccountKeyring && keyringUnlocked,
+            signal,
         });
         if (!entered?.password) return null;
         response = await request(entered.password);

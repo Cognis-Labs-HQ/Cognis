@@ -101,6 +101,7 @@ uiCtx.extendFlow(
     "resolve-keyring",
     { id: "social-messages:resolve-keyring" },
     async (stageContext) => {
+        if (stageContext.input.accessToken) return;
         const roomKey = await roomKeys.getRoomKey(stageContext.input.roomId);
         if (stageContext.input.keyringGeneration !== keyringGeneration) {
             roomKeys.clearRoomKeys();
@@ -117,6 +118,7 @@ uiCtx.extendFlow(
     async (stageContext) => {
         if (
             stageContext.data.roomKey ||
+            stageContext.input.accessToken ||
             stageContext.input.keyringGeneration !== keyringGeneration ||
             stageContext.input.recoverMissing !== true ||
             !uiCtx.capabilities.get("keyring:isUnlocked")?.()
@@ -140,7 +142,8 @@ uiCtx.extendFlow(
             stageContext.data.roomKey ||
             stageContext.input.keyringGeneration !== keyringGeneration ||
             stageContext.input.recoverMissing !== true ||
-            !uiCtx.capabilities.get("keyring:isUnlocked")?.()
+            (!stageContext.input.accessToken &&
+                !uiCtx.capabilities.get("keyring:isUnlocked")?.())
         ) {
             return;
         }
@@ -170,6 +173,13 @@ uiCtx.extendFlow(
         ) {
             return;
         }
+        if (stageContext.input.accessToken) {
+            const { roomId } = stageContext.input;
+            const { id, value } = stageContext.data.keyContribution;
+            if (id === `chatroom:${roomId}:key` && typeof value === "string")
+                stageContext.data.roomKey = await importRoomKey(value);
+            return;
+        }
         const contributed = await roomKeys.contributeRoomKey(
             stageContext.input.roomId,
             stageContext.data.keyContribution,
@@ -197,7 +207,7 @@ export async function loadChatRoomKey(
 ) {
     if (!roomId) return null;
     const loadId = `${String(roomId)}:${recoverMissing ? "recover" : "local"}`;
-    const existingLoad = pendingRoomKeyLoads.get(loadId);
+    const existingLoad = !accessToken && pendingRoomKeyLoads.get(loadId);
     if (existingLoad) {
         return existingLoad;
     }
@@ -220,7 +230,7 @@ export async function loadChatRoomKey(
                 pendingRoomKeyLoads.delete(loadId);
             }
         });
-    pendingRoomKeyLoads.set(loadId, pendingLoad);
+    if (!accessToken) pendingRoomKeyLoads.set(loadId, pendingLoad);
     return pendingLoad;
 }
 

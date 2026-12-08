@@ -1,5 +1,6 @@
 import { jsonError } from "../../../../../api/reuse/json-responses.js";
 import { readMessageInput, readReceiptTime } from "./input.js";
+import { resolveExternalRoomAccess } from "./external-access.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolveRouteContext } from "../../../../../api/reuse/route-context.js";
 import { readJson } from "../../../../../api/reuse/read-json.js";
@@ -27,19 +28,30 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
         );
         if (!roomMatch) return false;
 
-        const claims = ctx.requireAuth(req, res, "user");
-        if (!claims) return true;
-        if (claims.purpose !== "session") {
-            res.writeHead(403, { "content-type": "application/json" });
-            res.end(JSON.stringify({ error: { code: "forbidden" } }));
-            return true;
-        }
-        const accountId = claims.sub;
-        const hasBypass = hasAdminBypass(claims.role);
         const roomId = roomMatch[1];
         const operationPath = roomMatch[2];
         const resourceId = roomMatch[3];
         const resourceAction = roomMatch[4];
+        const external =
+            req.headers?.authorization && !ctx.getAuthClaims?.(req)
+                ? await resolveExternalRoomAccess({
+                      flow,
+                      req,
+                      roomId,
+                      operationPath,
+                      resourceId,
+                      store: messagesStore,
+                  })
+                : null;
+        const claims = external ? null : ctx.requireAuth(req, res, "user");
+        if (!claims && !external) return true;
+        if (claims && claims.purpose !== "session") {
+            res.writeHead(403, { "content-type": "application/json" });
+            res.end(JSON.stringify({ error: { code: "forbidden" } }));
+            return true;
+        }
+        const accountId = external?.subject ?? claims!.sub;
+        const hasBypass = claims ? hasAdminBypass(claims.role) : false;
         const room = await messagesStore.getRoom(roomId);
         if (!room) {
             res.writeHead(404, { "content-type": "application/json" });
@@ -50,20 +62,24 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
             );
             return true;
         }
-        const member = await messagesStore.getMember(roomId, accountId);
-        if (!member) {
+        const member = external
+            ? null
+            : await messagesStore.getMember(roomId, accountId);
+        if (!member && !external) {
             jsonError(res, 403, "not_member", "Not a member of this room.");
             return true;
         }
-        const pendingIncomingRoomRequest = hasBypass
+        const pendingIncomingRoomRequest =
+            external || hasBypass
+                ? null
+                : await messagesStore.getPendingIncomingRoomMessageRequest(
+                      roomId,
+                      accountId,
+                  );
+        const pendingRoomRequest = external
             ? null
-            : await messagesStore.getPendingIncomingRoomMessageRequest(
-                  roomId,
-                  accountId,
-              );
-        const pendingRoomRequest =
-            pendingIncomingRoomRequest ??
-            (await messagesStore.getPendingRoomMessageRequest(roomId));
+            : (pendingIncomingRoomRequest ??
+              (await messagesStore.getPendingRoomMessageRequest(roomId)));
         const incomingPendingRoomRequest =
             pendingIncomingRoomRequest ||
             (pendingRoomRequest?.toAccountId === accountId
@@ -89,15 +105,22 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 );
                 return true;
             }
-            const roomKey = await messagesStore.claimRoomKeyContribution(
-                roomId,
-                accountId,
-            );
+            const roomKey = external
+                ? await messagesStore.getUnwrappedRoomKey(roomId)
+                : await messagesStore.claimRoomKeyContribution(
+                      roomId,
+                      accountId,
+                  );
+            if (external) res.setHeader("cache-control", "no-store");
             if (!roomKey) {
                 res.writeHead(409, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
-                        error: { code: "room_key_already_delivered" },
+                        error: {
+                            code: external
+                                ? "room_key_unavailable"
+                                : "room_key_already_delivered",
+                        },
                     }),
                 );
                 return true;
@@ -143,9 +166,9 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                     data: {
                         ...room,
                         members: enrichedMembers,
-                        isArchived: member.archived,
+                        isArchived: member?.archived,
                         canSend:
-                            !member.archived &&
+                            !member?.archived &&
                             !(room.kind === "dm" && members.length < 2),
                         pendingRequest: pendingRequestSummary,
                     },
@@ -169,7 +192,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 );
                 return true;
             }
-            if (claims.role !== "teacher" && claims.role !== "admin") {
+            if (claims?.role !== "teacher" && claims?.role !== "admin") {
                 res.writeHead(403, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -359,7 +382,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 const activeMembers = await messagesStore.listMembers(roomId);
                 const directMessageIsArchivedForSender =
                     room.kind === "dm" &&
-                    (member.archived || activeMembers.length < 2);
+                    (member?.archived || activeMembers.length < 2);
                 if (directMessageIsArchivedForSender) {
                     res.writeHead(409, {
                         "content-type": "application/json",
@@ -537,7 +560,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
             !resourceId &&
             req.method === "POST"
         ) {
-            if (member.role !== "owner" && member.role !== "admin") {
+            if (member?.role !== "owner" && member?.role !== "admin") {
                 res.writeHead(403, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -620,7 +643,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                 return true;
             }
             const isSelfLeave = target.accountId === accountId;
-            const isOwnerKick = member.role === "owner";
+            const isOwnerKick = member?.role === "owner";
             if (!isSelfLeave && !isOwnerKick) {
                 res.writeHead(403, { "content-type": "application/json" });
                 res.end(

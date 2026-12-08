@@ -20,6 +20,10 @@ Study nutzt die verfügbare Höhe neben den schwebenden Aktionen. Die Dokument-B
 
 Share prüft die Anforderungen der Anbieter vor dem Zugriff auf freigegebene Inhalte. Jeder Anbieter verwaltet seine Dialoge und prüft die Antworten.
 
+## Freigegebene Meetings öffnen
+
+Gäste sehen offene Anforderungen vor der Abfrage des Linkpassworts. Nach der Freigabe werden das Raumpasswort und der Chatschlüssel für den autorisierten Raum automatisch geladen.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

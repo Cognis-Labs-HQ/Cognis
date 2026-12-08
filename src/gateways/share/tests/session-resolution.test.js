@@ -105,7 +105,6 @@ function fixture(
             "x-cognis-share-password",
         );
         if (
-            password === "fixture-password" &&
             requireResponse &&
             JSON.parse(options.body ?? "{}").requirementResponses?.[
                 "fixture:requestCheck"
@@ -403,7 +402,7 @@ for (const completeRequirement of [true, false]) {
         });
         const result = await shareSession.run();
         assert.equal(result.authenticated, completeRequirement);
-        assert.equal(shareSession.calls.prompts, 1);
+        assert.equal(shareSession.calls.prompts, completeRequirement ? 1 : 0);
         assert.equal(shareSession.calls.requirements.length, 1);
         assert.equal(
             shareSession.calls.requirements[0].challenge.attempt,
@@ -411,9 +410,17 @@ for (const completeRequirement of [true, false]) {
         );
         assert.equal(
             shareSession.calls.requests.length,
-            completeRequirement ? 3 : 2,
+            completeRequirement ? 3 : 1,
         );
         if (completeRequirement) {
+            const beforePassword = shareSession.calls.requests[1].options;
+            assert.equal(beforePassword.method, "POST");
+            assert.equal(
+                new Headers(beforePassword.headers).get(
+                    "x-cognis-share-password",
+                ),
+                null,
+            );
             const { options } = shareSession.calls.requests.at(-1);
             assert.equal(options.method, "POST");
             assert.deepEqual(JSON.parse(options.body), {

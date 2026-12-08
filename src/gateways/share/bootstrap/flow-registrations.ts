@@ -411,16 +411,17 @@ export async function registerShareBootstrapHooks(input: {
                 requesterAccountId &&
                 requesterAccountId === inspectedRecord.ownerAccountId,
             );
-            const tokenRecord = requesterOwnsShare
+            const unlockedRecord = requesterOwnsShare
                 ? inspectedRecord
                 : await input.gateway.resolveToken(
                       token,
                       inputPayload.password,
                   );
+            const passwordRequired =
+                !unlockedRecord && Boolean(inspectedRecord?.passwordHash);
+            const tokenRecord =
+                unlockedRecord ?? (passwordRequired ? inspectedRecord : null);
             if (!tokenRecord) {
-                if (inspectedRecord?.passwordHash) {
-                    return { valid: false, reason: "password_required" };
-                }
                 return { valid: false, reason: "invalid_token" };
             }
             if (
@@ -438,7 +439,7 @@ export async function registerShareBootstrapHooks(input: {
                 return { valid: false, reason: "recipient_restricted" };
             }
             stageCtx.data.shareTokenRecord = tokenRecord;
-            return { valid: true, tokenRecord };
+            return { valid: true, tokenRecord, passwordRequired };
         },
     );
 

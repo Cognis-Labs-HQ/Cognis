@@ -159,6 +159,8 @@ Teks pesan mengikuti lebar percakapan yang tersedia dalam gaya bawaan, gelembung
 
 ## Keamanan
 
+Alur `social:messages:authorizeExternalRoom` memungkinkan pemilik sumber mengautentikasi permintaan eksternal untuk ruang grup yang terikat pada sumber tersebut. Satu otorisasi yang cocok mengizinkan pembacaan pesan dan pengambilan kunci sementara, atau penulisan pesan dengan izin tersendiri. Respons kunci tidak disimpan dalam cache dan klien mengimpor kunci ke memori. Keanggotaan dan pengelolaan ruang tetap memerlukan akun.
+
 Kelayakan ruang, keanggotaan, dan pembacaan pesan diperiksa terpisah. Ruang terenkripsi bergantung pada kunci klien; model ancaman membedakan konten dan metadata perutean.
 
 ## Referensi

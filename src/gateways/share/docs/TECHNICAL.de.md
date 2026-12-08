@@ -18,7 +18,7 @@ Teilbare Manifeste deklarieren Renderer und Gastbereiche. Freigaben speichern Re
 
 ## Verhalten
 
-Nach der Prüfung von Link, Passwort und Ressourcenzugriff führt Share `share:loadContent` aus. `checkRequirements` erhält `{ shareId, viewer, responses }`; Hooks geben `{ status: "allowed" }` oder `{ status: "required", requirement: { id, challenge } }` zurück. Offene Anforderungen ergeben HTTP 409 mit `data.requirements`, ohne Ressourcendaten. Erst nach erfolgreicher Prüfung gibt `load` den Zugriff frei. Ohne Hooks wird der Ablauf fortgesetzt.
+Nach der Prüfung von Link und Ressourcenzugriff führt Share `share:loadContent` aus. Ausstehende Anforderungen erscheinen vor der Abfrage des Linkpassworts. Gastzugangsdaten und Inhalte werden erst nach erfolgreicher Prüfung aller Anforderungen und des Passworts ausgegeben. `checkRequirements` erhält `{ shareId, viewer, responses }`; Hooks geben `{ status: "allowed" }` oder `{ status: "required", requirement: { id, challenge } }` zurück. Offene Anforderungen ergeben HTTP 409 mit `data.requirements`, ohne Ressourcendaten. Erst nach erfolgreicher Prüfung gibt `load` den Zugriff frei. Ohne Hooks wird der Ablauf fortgesetzt.
 
 Der Browser ruft für jede offene Anforderung `share:respondToContentRequirement` auf. Der passende Hook liefert in `respond` entweder `{ status: "ready", response }` oder `{ status: "cancelled" }`. Share übermittelt die Antworten per POST als `requirementResponses` mit der jeweiligen Anforderungs-ID. Der Server prüft die Anforderungen erneut. Der jeweilige Anbieter verantwortet Darstellung und Prüfung.
 

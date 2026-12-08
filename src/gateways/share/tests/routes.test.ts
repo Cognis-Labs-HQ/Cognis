@@ -630,9 +630,28 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         missingPasswordResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
-    assert.equal(missingPasswordResponse.statusCode, 401);
+    assert.equal(missingPasswordResponse.statusCode, 409);
     assert.equal(
         JSON.parse(missingPasswordResponse.payload).error.code,
+        "share_requirements_pending",
+    );
+    const protectedRequirement = JSON.parse(missingPasswordResponse.payload)
+        .data.requirements[0];
+    const protectedBody = JSON.stringify({
+        requirementResponses: {
+            [protectedRequirement.id]: protectedRequirement.challenge.attempt,
+        },
+    });
+    const consentOnlyResponse = new ResponseRecorder();
+    await dispatchRoute(
+        routeRegistry,
+        new RequestRecorder({ method: "POST", body: protectedBody }),
+        consentOnlyResponse,
+        new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
+    );
+    assert.equal(consentOnlyResponse.statusCode, 401);
+    assert.equal(
+        JSON.parse(consentOnlyResponse.payload).error.code,
         "password_required",
     );
     const basicPassword = Buffer.from(
@@ -650,20 +669,13 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
     assert.equal(basicResolveResponse.statusCode, 409);
-    const protectedRequirement = JSON.parse(basicResolveResponse.payload).data
-        .requirements[0];
     const protectedRequirementResponse = new ResponseRecorder();
     await dispatchRoute(
         routeRegistry,
         new RequestRecorder({
             method: "POST",
             headers: { authorization: `Basic ${basicPassword}` },
-            body: JSON.stringify({
-                requirementResponses: {
-                    [protectedRequirement.id]:
-                        protectedRequirement.challenge.attempt,
-                },
-            }),
+            body: protectedBody,
         }),
         protectedRequirementResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
