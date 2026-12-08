@@ -10,7 +10,7 @@ import { createHost } from "./reuse/grant-host.js";
 test("Share pauses content loading while disabled and restores the active requirements", async (context) => {
     const { root, gatewayRegistry } = await createHost(context);
     const requirement = { id: "fixture:check", challenge: { revision: 1 } };
-    root.addFlowStageHook(
+    root.flow.extend(
         "share:loadContent",
         "checkRequirements",
         { id: requirement.id },
