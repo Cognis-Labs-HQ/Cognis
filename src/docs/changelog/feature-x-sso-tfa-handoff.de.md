@@ -83,3 +83,4 @@ Share lädt den Anbieterkatalog neu, wenn eine Freigabe eine Anforderung meldet.
 - [9d565da](https://github.com/Cognis-Labs-HQ/Cognis/commit/9d565da5e2d202e5f004cd403cf0bb875521ccf4)
 - [11f3371](https://github.com/Cognis-Labs-HQ/Cognis/commit/11f33718f3fff4e4099d3be7d4b9fc34a98fb9c6)
 - [ff23640](https://github.com/Cognis-Labs-HQ/Cognis/commit/ff23640e4d405cd78a5f71e568cb22797817c15b)
+- [e0f7f7e](https://github.com/Cognis-Labs-HQ/Cognis/commit/e0f7f7e6a2055e0be1f8fecda3723d5be74e2ed2)
