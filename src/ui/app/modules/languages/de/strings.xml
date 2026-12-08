@@ -48,6 +48,7 @@
   <string name="ui.app.modules.source_saved">Modulquelle gespeichert.</string>
   <string name="ui.app.modules.recommended_url">URL der empfohlenen Module</string>
   <string name="ui.app.modules.settings_saved">Moduleinstellungen gespeichert.</string>
+  <string name="ui.app.modules.module_source_refresh_failed">{{source}} konnte nicht aktualisiert werden. Gespeicherte Modulinformationen bleiben erhalten.</string>
   <string name="ui.app.modules.refresh_complete">Modulquellen aktualisiert.</string>
   <string name="ui.app.modules.update_complete">Modul aktualisiert.</string>
   <string name="ui.app.modules.disable_before_update">Deaktivieren Sie das Modul vor der Aktualisierung.</string>

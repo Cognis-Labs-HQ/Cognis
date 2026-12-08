@@ -22,6 +22,10 @@ Share memeriksa persyaratan penyedia sebelum membuka konten bersama. Setiap peny
 
 Tamu melihat persyaratan yang perlu dipenuhi sebelum diminta memasukkan sandi tautan. Setelah diizinkan masuk, sandi rapat dan kunci chat dimuat otomatis untuk ruang yang diotorisasi.
 
+## Menyegarkan Kanal Rilis yang Dipilih
+
+Penyegaran sumber memeriksa kanal rilis yang dipilih atau kanal terpasang jika belum ada pilihan. Katalog membaca metadata kanal selain kanal bawaan dari commit yang ditemukan. Jika penemuan gagal, entri yang ada dipertahankan dan peringatan ditampilkan.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

@@ -24,6 +24,10 @@ Share checks component-provided requirements before granting access to shared co
 
 Guests see any required checks before a link-password prompt. Once admitted, the meeting password and chat key are loaded automatically for the authorized room.
 
+## Refresh the Selected Release Channel
+
+A source refresh checks the selected release channel, or the installed channel when no channel has been selected. The catalog reads non-default channel metadata at the discovered commit. It retains existing entries and displays a warning when discovery fails.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

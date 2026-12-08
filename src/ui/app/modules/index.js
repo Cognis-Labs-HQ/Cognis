@@ -616,6 +616,7 @@ async function refreshMarketplaceData(signal) {
     reportSourceFailures(sourceFailures);
     marketplaceEtag = undefined;
     await loadKnownModules(false, signal);
+    return sourceFailures.length === 0;
 }
 
 function bindInteractions(root, signal) {
@@ -695,12 +696,13 @@ function bindInteractions(root, signal) {
                 marketplaceRefreshPending = true;
                 refreshMarketplace();
                 try {
-                    await refreshMarketplaceData(signal);
-                    showToast(i18n.t("ui.app.modules.refresh_complete"), {
-                        type: "success",
-                    });
+                    const refreshed = await refreshMarketplaceData(signal);
+                    if (refreshed && !signal.aborted)
+                        showToast(i18n.t("ui.app.modules.refresh_complete"), {
+                            type: "success",
+                        });
                 } catch (error) {
-                    showToast(error.message, { type: "error" });
+                    reportMarketplaceLoadFailure(error, signal);
                 } finally {
                     marketplaceRefreshPending = false;
                     refreshMarketplace();
