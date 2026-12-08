@@ -206,8 +206,12 @@ export async function loadChatRoomKey(
     { recoverMissing = false, accessToken = "" } = {},
 ) {
     if (!roomId) return null;
-    const loadId = `${String(roomId)}:${recoverMissing ? "recover" : "local"}`;
-    const existingLoad = !accessToken && pendingRoomKeyLoads.get(loadId);
+    const loadId = JSON.stringify([
+        String(roomId),
+        recoverMissing ? "recover" : "local",
+        accessToken,
+    ]);
+    const existingLoad = pendingRoomKeyLoads.get(loadId);
     if (existingLoad) {
         return existingLoad;
     }
@@ -230,7 +234,7 @@ export async function loadChatRoomKey(
                 pendingRoomKeyLoads.delete(loadId);
             }
         });
-    if (!accessToken) pendingRoomKeyLoads.set(loadId, pendingLoad);
+    pendingRoomKeyLoads.set(loadId, pendingLoad);
     return pendingLoad;
 }
 
