@@ -567,7 +567,10 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         });
         return {
             authenticated: false,
-            reason: "share_resolve_failed",
+            reason:
+                error?.message === "share_requirements_unavailable"
+                    ? "share_requirements_unavailable"
+                    : "share_resolve_failed",
         };
     }
 
@@ -592,8 +595,8 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
             .catch(() => null);
         const errorCode = String(errorPayload?.error?.code ?? "");
         if (
-            errorCode === "guest_consent_required" ||
-            errorCode === "guest_consent_unavailable"
+            errorCode === "share_requirements_pending" ||
+            errorCode === "share_requirements_unavailable"
         )
             return { authenticated: false, reason: errorCode };
         return {

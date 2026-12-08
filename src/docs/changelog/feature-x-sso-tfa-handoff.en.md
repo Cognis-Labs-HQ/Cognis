@@ -16,9 +16,9 @@ Study uses the available pane height beside the action dock, and the document sc
 
 Configure Adapters opens Administration without reporting the cancelled Marketplace refresh as an error. Meeting modules can verify a completed account deletion through Auth before removing meeting data. Sidebar menu labels share the same starting edge at every width, including wrapped labels.
 
-## Require Consent For Share Guests
+## Check Shared Content Requirements
 
-Cognis Share requires guests to agree before opening a shared resource, including a meeting. Published legal documents appear in the Share dialog when available.
+Share checks component-provided requirements before granting access to shared content. Each provider owns its prompts and validates the responses.
 
 ## Commits
 

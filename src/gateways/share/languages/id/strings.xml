@@ -16,11 +16,8 @@
   <string name="share.approval.default_action">membuat tautan berbagi</string>
   <string name="share.approval.approve">Setujui</string>
   <string name="share.approval.decline">Tolak</string>
-  <string name="share.consent.title">Persetujuan Tamu</string>
-  <string name="share.consent.message">Untuk membuka item ini sebagai tamu, setujui penggunaan sesuai izin yang diberikan oleh orang yang membagikannya dan patuhi ketentuan yang ditautkan di bawah, jika ada.</string>
-  <string name="share.consent.accept">Setujui dan Lanjutkan</string>
-  <string name="share.consent.required">Anda harus menyetujui ketentuan tamu sebelum membuka item ini.</string>
-  <string name="share.consent.unavailable">Ketentuan tamu tidak tersedia. Silakan coba lagi nanti.</string>
+  <string name="share.requirements.pending">Selesaikan langkah yang diperlukan untuk membuka item bersama ini.</string>
+  <string name="share.requirements.unavailable">Langkah yang diperlukan untuk membuka item ini tidak tersedia. Coba lagi nanti.</string>
   <string name="share.unlock.title">Buka Item Bersama</string>
   <string name="share.unlock.message">Masukkan kata sandi berbagi untuk melanjutkan.</string>
   <string name="share.unlock.action">Buka</string>

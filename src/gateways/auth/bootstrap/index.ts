@@ -527,7 +527,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             if (!account) return { cleaned: false };
             await accountInstanceStore.delete(account);
             const accountId = account.trim().toLowerCase();
-            ctx.log?.("info", "Deleted transient account instance.", {
+            ctx.log?.("info", "auth_account_instance_deleted", {
                 component: "auth-gateway",
                 operation: "delete_account_instance",
                 accountId,

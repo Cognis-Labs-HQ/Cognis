@@ -19,8 +19,8 @@ function fixture(
         signedIn = false,
         pausePrompt = false,
         pauseActivation = false,
-        requireConsent = false,
-        acceptConsent = true,
+        requireResponse = false,
+        completeRequirement = true,
         answers = ["fixture-password"],
     } = {},
 ) {
@@ -47,7 +47,7 @@ function fixture(
     };
     const calls = {
         prompts: 0,
-        consentPrompts: [],
+        requirements: [],
         requests: [],
         activations: 0,
         ends: 0,
@@ -106,26 +106,21 @@ function fixture(
         );
         if (
             password === "fixture-password" &&
-            requireConsent &&
-            JSON.parse(options.body ?? "{}").acceptedConsentRevision !==
-                "current"
+            requireResponse &&
+            JSON.parse(options.body ?? "{}").requirementResponses?.[
+                "fixture:requestCheck"
+            ] !== "current"
         )
             return Response.json(
                 {
-                    error: { code: "guest_consent_required" },
+                    error: { code: "share_requirements_pending" },
                     data: {
-                        consent: {
-                            revision: "current",
-                            documents: [
-                                {
-                                    path: "/terms-of-service",
-                                    version: "published",
-                                    titleKey: "fixture.terms.title",
-                                    stringsBaseUrl:
-                                        "/static/modules/fixture/languages",
-                                },
-                            ],
-                        },
+                        requirements: [
+                            {
+                                id: "fixture:requestCheck",
+                                challenge: { attempt: "current" },
+                            },
+                        ],
                     },
                 },
                 { status: 409 },
@@ -150,28 +145,28 @@ function fixture(
                   { status: 401 },
               );
     };
-    const guestConsent = loadTestModule(
-        new URL("../ui/guest-consent.js", import.meta.url),
-        {
-            "/static/reuse/i18n.js": {
-                createI18n: async () => ({ t: (key) => key }),
-                extendI18n: async (i18n) => i18n,
-            },
-            "/static/reuse/popup.js": {
-                openPopup: async (options) => {
-                    calls.consentPrompts.push(options);
-                    assert.equal(calls.activations, 0);
-                    return acceptConsent ? "accept" : "cancel";
-                },
-            },
-            "/static/reuse/escape-html.js": { escapeHtml },
+    ctx.extendFlow(
+        "share:respondToContentRequirement",
+        "respond",
+        { id: "fixture:requestCheck" },
+        ({ input: { requirement } }) => {
+            if (requirement.id !== "fixture:requestCheck") return null;
+            calls.requirements.push(requirement);
+            assert.equal(calls.activations, 0);
+            return completeRequirement
+                ? { status: "ready", response: requirement.challenge.attempt }
+                : { status: "cancelled" };
         },
+    );
+    const requirements = loadTestModule(
+        new URL("../ui/requirements.js", import.meta.url),
+        { "/static/reuse/ui-ctx.js": { uiCtx: ctx } },
         globals,
     );
     const received = loadTestModule(
         new URL("../ui/received-share.js", import.meta.url),
         {
-            "./guest-consent.js": guestConsent,
+            "./requirements.js": requirements,
             "/static/reuse/i18n.js": {
                 createI18n: async () => ({ t: (key) => key }),
             },
@@ -400,26 +395,29 @@ test("an incorrect password still permits a deliberate retry", async (testContex
     assert.equal(shareSession.calls.toasts.length, 1);
 });
 
-for (const acceptConsent of [true, false]) {
-    test(`protected share requires explicit guest consent before activation (${acceptConsent})`, async (testContext) => {
+for (const completeRequirement of [true, false]) {
+    test(`protected share requires a successful loading step before activation (${completeRequirement})`, async (testContext) => {
         const shareSession = fixture(testContext, {
-            requireConsent: true,
-            acceptConsent,
+            requireResponse: true,
+            completeRequirement,
         });
         const result = await shareSession.run();
-        assert.equal(result.authenticated, acceptConsent);
+        assert.equal(result.authenticated, completeRequirement);
         assert.equal(shareSession.calls.prompts, 1);
-        assert.equal(shareSession.calls.consentPrompts.length, 1);
-        assert.match(
-            shareSession.calls.consentPrompts[0].body,
-            /href="\/terms-of-service"/,
+        assert.equal(shareSession.calls.requirements.length, 1);
+        assert.equal(
+            shareSession.calls.requirements[0].challenge.attempt,
+            "current",
         );
-        assert.equal(shareSession.calls.requests.length, acceptConsent ? 3 : 2);
-        if (acceptConsent) {
+        assert.equal(
+            shareSession.calls.requests.length,
+            completeRequirement ? 3 : 2,
+        );
+        if (completeRequirement) {
             const { options } = shareSession.calls.requests.at(-1);
             assert.equal(options.method, "POST");
             assert.deepEqual(JSON.parse(options.body), {
-                acceptedConsentRevision: "current",
+                requirementResponses: { "fixture:requestCheck": "current" },
             });
             assert.equal(
                 new Headers(options.headers).get("x-cognis-share-password"),
@@ -427,7 +425,7 @@ for (const acceptConsent of [true, false]) {
             );
             assert.equal(shareSession.calls.activations, 1);
         } else {
-            assert.equal(result.reason, "guest_consent_required");
+            assert.equal(result.reason, "share_requirements_pending");
             assert.equal(shareSession.calls.activations, 0);
             assert.equal(shareSession.local.has("cognis_access_token"), false);
         }

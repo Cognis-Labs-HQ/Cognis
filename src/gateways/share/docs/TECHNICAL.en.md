@@ -18,9 +18,9 @@ Shareable manifests declare renderer and guest API scopes. Each share records pe
 
 ## Behavior
 
-For public links, Share validates the link, password and resource access before offering guest consent. A guest resolve request receives HTTP 409 with the current revision and links to published terms. An explicit POST accepting that revision is required before Share creates a guest profile, issues a scoped credential or returns the resource payload. The revision binds the Share notice and the document versions to the specific share. A changed revision requires a new confirmation. Viewers with direct account access use account consent.
+Share runs `share:loadContent` after validating the link, password and resource access, before issuing guest credentials or returning content. The `checkRequirements` stage receives `{ shareId, viewer, responses }`. Each hook returns `{ status: "allowed" }` or `{ status: "required", requirement: { id, challenge } }`. A failed check blocks the owner’s `load` stage. With no hooks the flow proceeds. An outstanding requirement returns HTTP 409 with `data.requirements` and no resource payload.
 
-Content providers contribute public legal documents through the `collect` stage of `share:loadGuestConsentDocuments`. Return an array of `{ path, version, titleKey, stringsBaseUrl }` descriptors. Share owns the dialog and access decision even if there are no published documents. A failed provider read blocks guest credential issuance.
+The browser runs `share:respondToContentRequirement` for each pending requirement. A matching `respond` hook returns `{ status: "ready", response }` or `{ status: "cancelled" }`. Share sends `requirementResponses` by POST as an object keyed by requirement ID. The server checks the current requirements again before granting access. The module that requires the response owns its presentation and validation.
 
 Authentication reuses the resolved session for the same share and account identity. Concurrent requests share one resolution and password prompt; an unlocked guest keyring is reused. Leaving the share, switching accounts or revoking access invalidates pending or cached resolution. Cancellation and failed activation allow a later retry.
 

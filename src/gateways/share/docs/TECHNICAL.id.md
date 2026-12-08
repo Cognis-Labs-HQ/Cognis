@@ -18,9 +18,9 @@ Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimp
 
 ## Perilaku
 
-Untuk tautan publik, Share memvalidasi tautan, sandi, dan akses sumber daya sebelum meminta persetujuan tamu. Permintaan tamu mendapat HTTP 409 dengan revisi terkini dan tautan ke ketentuan terbit. Share hanya membuat profil tamu, menerbitkan kredensial terbatas, atau mengembalikan data sumber daya setelah POST menerima revisi tersebut secara eksplisit. Revisi mengikat pemberitahuan Share dan versi dokumen pada tautan itu. Jika revisi berubah, persetujuan perlu diulang. Akses langsung sebagai akun mengikuti persetujuan akun.
+Share menjalankan `share:loadContent` setelah memvalidasi tautan, sandi, dan akses. Tahap `checkRequirements` menerima `{ shareId, viewer, responses }`. Hook mengembalikan `{ status: "allowed" }` atau `{ status: "required", requirement: { id, challenge } }`. Persyaratan tertunda menghasilkan HTTP 409 dengan `data.requirements` tanpa data sumber daya. Tahap `load` hanya memberikan akses jika pemeriksaan berhasil. Tanpa hook, alur tetap berjalan.
 
-Penyedia mengirim dokumen hukum publik melalui tahap `collect` pada `share:loadGuestConsentDocuments` sebagai daftar `{ path, version, titleKey, stringsBaseUrl }`. Share menangani dialog dan keputusan akses, termasuk saat belum ada dokumen terbit. Kegagalan membaca dokumen menghentikan penerbitan kredensial tamu.
+Browser menjalankan `share:respondToContentRequirement` untuk setiap persyaratan tertunda. Hook tahap `respond` yang sesuai mengembalikan `{ status: "ready", response }` atau `{ status: "cancelled" }`. Share mengirim `requirementResponses` melalui POST dengan ID persyaratan sebagai kunci. Server memeriksa ulang sebelum memberikan akses. Penyedia mengelola tampilan dan validasi tanggapannya.
 
 Autentikasi menggunakan kembali sesi yang sudah diresolusikan untuk tautan berbagi dan identitas akun yang sama. Permintaan bersamaan memakai satu resolusi dan satu dialog kata sandi; keyring tamu yang terbuka digunakan kembali. Meninggalkan tautan, berganti akun, atau pencabutan akses membatalkan resolusi tertunda atau tersimpan. Pembatalan dan kegagalan aktivasi memungkinkan percobaan berikutnya.
 

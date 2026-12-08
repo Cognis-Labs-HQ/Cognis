@@ -162,16 +162,17 @@ export async function mount(
     const alternateSession = flowResult?.stageResults?.[
         "apply-alternate-auth"
     ]?.find((result) =>
-        ["guest_consent_required", "guest_consent_unavailable"].includes(
-            result?.reason,
-        ),
+        [
+            "share_requirements_pending",
+            "share_requirements_unavailable",
+        ].includes(result?.reason),
     );
-    if (alternateSession?.reason === "guest_consent_required") {
-        showShareFallback("share.consent.required");
+    if (alternateSession?.reason === "share_requirements_pending") {
+        showShareFallback("share.requirements.pending");
         return;
     }
-    if (alternateSession?.reason === "guest_consent_unavailable") {
-        showShareFallback("share.consent.unavailable");
+    if (alternateSession?.reason === "share_requirements_unavailable") {
+        showShareFallback("share.requirements.unavailable");
         return;
     }
 

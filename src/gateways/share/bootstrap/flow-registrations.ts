@@ -1,4 +1,4 @@
-import type { GuestConsentChallenge } from "./guest-consent.js";
+import type { ContentRequirement } from "./load-content.js";
 import { registerShareGuestGrant } from "./guest-grant.js";
 import type { GatewayBootstrapContext } from "../../shared.js";
 import {
@@ -486,21 +486,22 @@ export async function registerShareBootstrapHooks(input: {
                     reason: accessResult.reason ?? "forbidden",
                 };
             }
-            if (accessResult?.directAccess !== true) {
-                const grant = getFirstStageResult<{
-                    issued?: boolean;
-                    reason?: string;
-                    consent?: GuestConsentChallenge;
-                }>(stageCtx.stageResults, "issue-guest-token");
-                if (!grant?.issued || !stageCtx.data.guestAccessToken)
-                    return {
-                        resolved: false,
-                        reason: grant?.consent
-                            ? "guest_consent_required"
-                            : (grant?.reason ?? "guest_access_unavailable"),
-                        consent: grant?.consent,
-                    };
-            }
+            const grant = getFirstStageResult<{
+                issued?: boolean;
+                reason?: string;
+                requirements?: ContentRequirement[];
+            }>(stageCtx.stageResults, "issue-guest-token");
+            const ready =
+                accessResult?.directAccess === true
+                    ? grant?.reason === "direct_access"
+                    : grant?.issued && stageCtx.data.guestAccessToken;
+            if (!ready)
+                return {
+                    resolved: false,
+                    reason: grant?.reason ?? "guest_access_unavailable",
+                    requirements: grant?.requirements,
+                };
+
             const pageResult = stageCtx.ctx.flow.exists("construct-share-page")
                 ? await stageCtx.ctx.flow.run("construct-share-page", {
                       resourceType: resourceResult.resourceType,

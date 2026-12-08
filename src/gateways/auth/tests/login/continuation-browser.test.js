@@ -159,178 +159,208 @@ test(
     },
 );
 
-test(
-    "local sign-in recovers a pending email verification after an incompatible provider load",
-    { skip: !executable, timeout: 60000 },
-    async (context) => {
-        let submitted = false;
-        let catalogReads = 0;
-        const pending = {
-            loginIntegrationId: "tfa",
-            loginUrl: "/login",
-            loginAttemptId: "login_attempt_aaaaaaaaaaaaaaaaaaaaaaaa",
-            methods: [
-                {
-                    id: "smtp",
-                    name: "Email",
-                    stringsBaseUrl: "/static/adapters/tfa/smtp/languages",
-                    loginUi: {
-                        placeholderKey:
-                            "ui.app.login.tfa.code_placeholder_smtp",
-                        supportsResend: true,
-                        challengeOnSelect: true,
+for (const expires of [false, true])
+    test(
+        expires
+            ? "retrying an expired email verification restores the credential form"
+            : "local sign-in recovers a pending email verification after an incompatible provider load",
+        { skip: !executable, timeout: 60000 },
+        async (context) => {
+            let submitted = false;
+            let expired = false;
+            let catalogReads = 0;
+            const pending = {
+                loginIntegrationId: "tfa",
+                loginUrl: "/login",
+                loginAttemptId: "login_attempt_aaaaaaaaaaaaaaaaaaaaaaaa",
+                methods: [
+                    {
+                        id: "smtp",
+                        name: "Email",
+                        stringsBaseUrl: "/static/adapters/tfa/smtp/languages",
+                        loginUi: {
+                            placeholderKey:
+                                "ui.app.login.tfa.code_placeholder_smtp",
+                            supportsResend: true,
+                            challengeOnSelect: true,
+                        },
+                        challenge: {
+                            resendAvailableAt: new Date(
+                                Date.now() + 60_000,
+                            ).toISOString(),
+                        },
                     },
-                    challenge: {
-                        resendAvailableAt: new Date(
-                            Date.now() + 60_000,
-                        ).toISOString(),
-                    },
+                ],
+            };
+            const server = await serveLoginFixture({
+                apiHandler(request, response, { pathname }) {
+                    if (pathname === "/api/v1/auth/login-ui") {
+                        const scriptUrl =
+                            ++catalogReads === 1
+                                ? "/static/reuse/escape-html.js"
+                                : "/static/gateways/tfa/login-flow.js";
+                        response.end(
+                            JSON.stringify({
+                                data: {
+                                    methods: [
+                                        {
+                                            id: "local",
+                                            name: "Local",
+                                            credential: true,
+                                        },
+                                    ],
+                                    integrations: [{ id: "tfa", scriptUrl }],
+                                },
+                            }),
+                        );
+                        return true;
+                    }
+                    if (
+                        pathname === "/api/v1/auth/login" &&
+                        request.method === "POST"
+                    ) {
+                        submitted = true;
+                        response.end(JSON.stringify({ data: pending }));
+                        return true;
+                    }
+                    if (pathname === "/api/v1/auth/login-attempt") {
+                        response.end(
+                            JSON.stringify({
+                                data: submitted && !expired ? pending : null,
+                            }),
+                        );
+                        return true;
+                    }
+                    return false;
                 },
-            ],
-        };
-        const server = await serveLoginFixture({
-            apiHandler(request, response, { pathname }) {
-                if (pathname === "/api/v1/auth/login-ui") {
-                    const scriptUrl =
-                        ++catalogReads === 1
-                            ? "/static/reuse/escape-html.js"
-                            : "/static/gateways/tfa/login-flow.js";
-                    response.end(
-                        JSON.stringify({
-                            data: {
-                                methods: [
-                                    {
-                                        id: "local",
-                                        name: "Local",
-                                        credential: true,
-                                    },
-                                ],
-                                integrations: [{ id: "tfa", scriptUrl }],
-                            },
-                        }),
-                    );
-                    return true;
-                }
-                if (
-                    pathname === "/api/v1/auth/login" &&
-                    request.method === "POST"
-                ) {
-                    submitted = true;
-                    response.end(JSON.stringify({ data: pending }));
-                    return true;
-                }
-                if (pathname === "/api/v1/auth/login-attempt") {
-                    response.end(
-                        JSON.stringify({ data: submitted ? pending : null }),
-                    );
-                    return true;
-                }
-                return false;
-            },
-        });
-        context.after(() => server.close());
-        const browser = await launchChromium(executable);
-        context.after(() => browser.close());
-        await browser.command("Page.navigate", { url: server.url });
-        await browser.waitFor("window.fixtureReady === true");
-        await browser.evaluate(`(() => {
+            });
+            context.after(() => server.close());
+            const browser = await launchChromium(executable);
+            context.after(() => browser.close());
+            await browser.command("Page.navigate", { url: server.url });
+            await browser.waitFor("window.fixtureReady === true");
+            await browser.evaluate(`(() => {
             document.querySelector("#login-username").value = "fixture-account";
             document.querySelector("#login-password").value = "fixture-password";
             document.querySelector("#login-form").requestSubmit();
         })()`);
-        await browser.waitFor(
-            '!document.querySelector("#login-continuation-retry").hidden',
-        );
-        assert.equal(
+            await browser.waitFor(
+                '!document.querySelector("#login-continuation-retry").hidden',
+            );
+            assert.equal(
+                await browser.evaluate(
+                    'document.querySelector("#login-form-submit").checkVisibility()',
+                ),
+                false,
+            );
+            assert.match(
+                await browser.evaluate("document.body.textContent"),
+                /Sign-in verification couldn’t load/,
+            );
+            await browser.evaluate(openGuide);
+            await assertGuideStep(
+                browser,
+                "#login-continuation-retry",
+                "Use Retry",
+            );
+            await browser.evaluate(nextStep);
+            await assertGuideStep(
+                browser,
+                "#login-continuation-cancel",
+                "Use Cancel",
+            );
+            await browser.evaluate(nextStep);
+            await browser.waitFor(
+                '!document.querySelector(".tutorial-actions")',
+            );
+            expired = expires;
             await browser.evaluate(
-                'document.querySelector("#login-form-submit").checkVisibility()',
-            ),
-            false,
-        );
-        assert.match(
-            await browser.evaluate("document.body.textContent"),
-            /Sign-in verification couldn’t load/,
-        );
-        await browser.evaluate(openGuide);
-        await assertGuideStep(
-            browser,
-            "#login-continuation-retry",
-            "Use Retry",
-        );
-        await browser.evaluate(nextStep);
-        await assertGuideStep(
-            browser,
-            "#login-continuation-cancel",
-            "Use Cancel",
-        );
-        await browser.evaluate(nextStep);
-        await browser.waitFor('!document.querySelector(".tutorial-actions")');
-        await browser.evaluate(
-            'document.querySelector("#login-continuation-retry").click()',
-        );
-        await browser.waitFor(
-            'Boolean(document.querySelector("#login-tfa-code")?.checkVisibility())',
-        );
-        assert.equal(
-            await browser.evaluate(
-                'document.querySelector("#login-form-submit").checkVisibility()',
-            ),
-            true,
-        );
-        assert.equal(
-            await browser.evaluate(
-                'document.querySelector("#login-continuation-retry").checkVisibility()',
-            ),
-            false,
-        );
-        const actionBounds = () =>
-            browser.evaluate(`(() => {
+                'document.querySelector("#login-continuation-retry").click()',
+            );
+            if (expires) {
+                await browser.waitFor(
+                    'document.querySelector("#login-form-submit").checkVisibility() && document.querySelector("#login-username").checkVisibility() && document.querySelector("#login-password").checkVisibility()',
+                );
+                assert.equal(
+                    await browser.evaluate(
+                        'document.querySelector("#login-continuation-cancel").hidden',
+                    ),
+                    true,
+                );
+                assert.equal(
+                    await browser.evaluate(
+                        'document.querySelector("#login-assurance-fields").hidden',
+                    ),
+                    true,
+                );
+                return;
+            }
+            await browser.waitFor(
+                'Boolean(document.querySelector("#login-tfa-code")?.checkVisibility())',
+            );
+            assert.equal(
+                await browser.evaluate(
+                    'document.querySelector("#login-form-submit").checkVisibility()',
+                ),
+                true,
+            );
+            assert.equal(
+                await browser.evaluate(
+                    'document.querySelector("#login-continuation-retry").checkVisibility()',
+                ),
+                false,
+            );
+            const actionBounds = () =>
+                browser.evaluate(`(() => {
             const actions = document.querySelector(".auth-continuation-actions");
             const help = actions.querySelector("#login-continuation-help").getBoundingClientRect();
             const cancel = actions.querySelector("#login-continuation-cancel").getBoundingClientRect();
             return { width: actions.clientWidth, help: help.toJSON(), cancel: cancel.toJSON() };
         })()`);
-        await browser.resize(463, 720);
-        const row = await actionBounds();
-        assert.equal(row.help.top, row.cancel.top);
-        assert.ok(Math.abs(row.help.width - row.cancel.width) <= 1);
-        assert.ok(
-            Math.abs(row.help.width + row.cancel.width + 8 - row.width) <= 1,
-        );
+            await browser.resize(463, 720);
+            const row = await actionBounds();
+            assert.equal(row.help.top, row.cancel.top);
+            assert.ok(Math.abs(row.help.width - row.cancel.width) <= 1);
+            assert.ok(
+                Math.abs(row.help.width + row.cancel.width + 8 - row.width) <=
+                    1,
+            );
 
-        await browser.resize(245, 720);
-        const wrapped = await actionBounds();
-        assert.ok(wrapped.cancel.top >= wrapped.help.bottom + 7);
-        assert.ok(Math.abs(wrapped.help.width - wrapped.width) <= 1);
-        assert.ok(Math.abs(wrapped.cancel.width - wrapped.width) <= 1);
+            await browser.resize(245, 720);
+            const wrapped = await actionBounds();
+            assert.ok(wrapped.cancel.top >= wrapped.help.bottom + 7);
+            assert.ok(Math.abs(wrapped.help.width - wrapped.width) <= 1);
+            assert.ok(Math.abs(wrapped.cancel.width - wrapped.width) <= 1);
 
-        await browser.resize(463, 720);
-        await browser.evaluate(openGuide);
-        await assertGuideStep(
-            browser,
-            "#login-assurance-fields",
-            "Enter the code from the selected verification method",
-        );
-        await browser.evaluate(nextStep);
-        await assertGuideStep(
-            browser,
-            "#login-continuation-cancel",
-            "Use Cancel",
-        );
-        await browser.evaluate(nextStep);
-        await browser.waitFor('!document.querySelector(".tutorial-actions")');
-        assert.equal(catalogReads, 2);
-        assert.equal(
-            server.requests.filter(
-                ({ method, pathname }) =>
-                    method === "POST" && pathname === "/api/v1/auth/login",
-            ).length,
-            1,
-        );
-        assert.ok(
-            server.requests.every(
-                ({ pathname }) => pathname !== "/api/v1/tfa/login/resend",
-            ),
-        );
-    },
-);
+            await browser.resize(463, 720);
+            await browser.evaluate(openGuide);
+            await assertGuideStep(
+                browser,
+                "#login-assurance-fields",
+                "Enter the code from the selected verification method",
+            );
+            await browser.evaluate(nextStep);
+            await assertGuideStep(
+                browser,
+                "#login-continuation-cancel",
+                "Use Cancel",
+            );
+            await browser.evaluate(nextStep);
+            await browser.waitFor(
+                '!document.querySelector(".tutorial-actions")',
+            );
+            assert.equal(catalogReads, 2);
+            assert.equal(
+                server.requests.filter(
+                    ({ method, pathname }) =>
+                        method === "POST" && pathname === "/api/v1/auth/login",
+                ).length,
+                1,
+            );
+            assert.ok(
+                server.requests.every(
+                    ({ pathname }) => pathname !== "/api/v1/tfa/login/resend",
+                ),
+            );
+        },
+    );

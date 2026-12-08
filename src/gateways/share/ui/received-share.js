@@ -1,4 +1,4 @@
-import { confirmGuestConsent } from "./guest-consent.js";
+import { completeShareRequirements } from "./requirements.js";
 /**
  * Resolves a received share while keeping password prompting and encrypted
  * keyring persistence in one reusable browser flow.
@@ -136,26 +136,33 @@ export async function resolveReceivedShare(
         };
         const path = `/api/v1/share/resolve/${encodeURIComponent(normalizedToken)}`;
         let response = await apiFetch(path, requestOptions);
-        let submittedRevision;
+        const seenRequirements = new Set();
+        let requirementResponses = {};
         while (response.status === 409 && !signal?.aborted) {
-            const challenge = (await response.clone().json())?.data?.consent;
+            const payload = await response.clone().json();
+            const requirements = payload?.data?.requirements;
             if (
-                typeof challenge?.revision !== "string" ||
-                challenge.revision === submittedRevision
+                payload?.error?.code !== "share_requirements_pending" ||
+                !Array.isArray(requirements) ||
+                !requirements.length
             )
                 return response;
-            if (!(await confirmGuestConsent(challenge, signal)))
-                return response;
-            submittedRevision = challenge.revision;
-            const consentHeaders = new Headers(headers);
-            consentHeaders.set("content-type", "application/json");
+            const signature = JSON.stringify(requirements);
+            if (seenRequirements.has(signature)) return response;
+            seenRequirements.add(signature);
+            const responses = await completeShareRequirements(
+                requirements,
+                signal,
+            );
+            if (!responses || signal?.aborted) return response;
+            requirementResponses = { ...requirementResponses, ...responses };
+            const submissionHeaders = new Headers(headers);
+            submissionHeaders.set("content-type", "application/json");
             response = await apiFetch(path, {
                 ...requestOptions,
-                headers: consentHeaders,
+                headers: submissionHeaders,
                 method: "POST",
-                body: JSON.stringify({
-                    acceptedConsentRevision: submittedRevision,
-                }),
+                body: JSON.stringify({ requirementResponses }),
             });
         }
         return response;

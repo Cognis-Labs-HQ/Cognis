@@ -18,9 +18,9 @@ Teilbare Manifeste deklarieren Renderer und Gastbereiche. Freigaben speichern Re
 
 ## Verhalten
 
-Bei öffentlichen Links prüft Share Link, Passwort und Ressourcenzugriff vor der Einwilligung für Gäste. Eine Gastanfrage erhält HTTP 409 mit der aktuellen Revision und Links zu veröffentlichten Bedingungen. Erst nach ausdrücklicher Zustimmung zu dieser Revision über POST erstellt Share ein Gastprofil, stellt einen beschränkten Berechtigungsnachweis aus oder liefert Ressourcendaten. Die Revision bindet den Share-Hinweis und die Dokumentversionen an die konkrete Freigabe. Bei Änderungen ist eine erneute Zustimmung nötig. Der direkte Kontozugriff verwendet die Kontoeinwilligung.
+Nach der Prüfung von Link, Passwort und Ressourcenzugriff führt Share `share:loadContent` aus. `checkRequirements` erhält `{ shareId, viewer, responses }`; Hooks geben `{ status: "allowed" }` oder `{ status: "required", requirement: { id, challenge } }` zurück. Offene Anforderungen ergeben HTTP 409 mit `data.requirements`, ohne Ressourcendaten. Erst nach erfolgreicher Prüfung gibt `load` den Zugriff frei. Ohne Hooks wird der Ablauf fortgesetzt.
 
-Anbieter liefern öffentliche Rechtsdokumente über die Stufe `collect` des Ablaufs `share:loadGuestConsentDocuments` als Liste mit `{ path, version, titleKey, stringsBaseUrl }`. Share verantwortet den Dialog und die Zugriffsentscheidung auch ohne veröffentlichte Dokumente. Ein Lesefehler verhindert die Ausstellung eines Gastberechtigungsnachweises.
+Der Browser ruft für jede offene Anforderung `share:respondToContentRequirement` auf. Der passende Hook liefert in `respond` entweder `{ status: "ready", response }` oder `{ status: "cancelled" }`. Share übermittelt die Antworten per POST als `requirementResponses` mit der jeweiligen Anforderungs-ID. Der Server prüft die Anforderungen erneut. Der jeweilige Anbieter verantwortet Darstellung und Prüfung.
 
 Die Authentifizierung verwendet die aufgelöste Sitzung für dieselbe Freigabe und Kontoidentität erneut. Gleichzeitige Anfragen teilen sich eine Auflösung und Passwortabfrage; ein entsperrter Gastschlüsselbund wird wiederverwendet. Das Verlassen der Freigabe, ein Kontowechsel oder ein Zugriffsentzug macht ausstehende oder zwischengespeicherte Auflösungen ungültig. Nach Abbruch oder fehlgeschlagener Aktivierung ist ein neuer Versuch möglich.
 

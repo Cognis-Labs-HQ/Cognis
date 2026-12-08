@@ -1,4 +1,4 @@
-import type { GuestConsentChallenge } from "./guest-consent.js";
+import type { ContentRequirement } from "./load-content.js";
 import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
@@ -668,12 +668,20 @@ export function createShareRoutes(input: {
             const token = decodeURIComponent(resolveMatch[1]);
             const body =
                 req.method === "POST"
-                    ? ((await readJson(req)) as {
+                    ? ((await readJson(req, { maxBytes: 16_384 })) as {
                           password?: unknown;
-                          acceptedConsentRevision?: unknown;
+                          requirementResponses?: unknown;
                       })
                     : {};
             res.setHeader("cache-control", "no-store");
+            const requirementResponses = body.requirementResponses ?? {};
+            if (
+                typeof requirementResponses !== "object" ||
+                Array.isArray(requirementResponses)
+            ) {
+                sendJson(res, 400, { error: { code: "invalid_request_body" } });
+                return true;
+            }
             const transportPassword = readSharePassword(req, url);
             const requesterClaims = routeContext.getAuthClaims(req);
             // Share guests resolving another share link (e.g. following a
@@ -691,11 +699,11 @@ export function createShareRoutes(input: {
                         ? body.password
                         : transportPassword,
                 requesterClaims: directAccessClaims,
-                acceptedConsentRevision: body.acceptedConsentRevision,
+                requirementResponses: Object.freeze(requirementResponses),
             });
             const resolved = getFirstStageResult<{
                 resolved?: boolean;
-                consent?: GuestConsentChallenge;
+                requirements?: ContentRequirement[];
                 shareId?: string;
                 reason?: string;
                 resourceType?: string;
@@ -715,14 +723,17 @@ export function createShareRoutes(input: {
             }>(flowResult.stageResults, "build-payload");
             if (!resolved?.resolved) {
                 const reason = String(resolved?.reason ?? "invalid_token");
-                if (reason === "guest_consent_required" && resolved?.consent) {
+                if (
+                    reason === "share_requirements_pending" &&
+                    resolved?.requirements
+                ) {
                     sendJson(res, 409, {
                         error: { code: reason },
-                        data: { consent: resolved.consent },
+                        data: { requirements: resolved.requirements },
                     });
                     return true;
                 }
-                if (reason === "guest_consent_unavailable") {
+                if (reason === "share_requirements_unavailable") {
                     sendJson(res, 503, { error: { code: reason } });
                     return true;
                 }

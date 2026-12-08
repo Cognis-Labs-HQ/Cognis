@@ -16,9 +16,9 @@ Study nutzt die verfügbare Höhe neben den schwebenden Aktionen. Die Dokument-B
 
 „Adapter konfigurieren“ öffnet die Verwaltung, ohne die abgebrochene Marktplatzaktualisierung als Fehler zu melden. Meeting-Module können eine abgeschlossene Kontolöschung über Auth prüfen, bevor sie Meeting-Daten entfernen. Die Beschriftungen im Seitenmenü beginnen bei jeder Breite an derselben Kante, auch bei einem Zeilenumbruch.
 
-## Einwilligung für Freigabegäste
+## Voraussetzungen für Freigaben prüfen
 
-Cognis Share verlangt die Zustimmung von Gästen, bevor sie freigegebene Ressourcen wie Besprechungen öffnen. Veröffentlichte Rechtsdokumente werden im Share-Dialog verlinkt.
+Share prüft die Anforderungen der Anbieter vor dem Zugriff auf freigegebene Inhalte. Jeder Anbieter verwaltet seine Dialoge und prüft die Antworten.
 
 ## Commits
 

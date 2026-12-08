@@ -28,8 +28,10 @@ function registerContinuationFlows(ctx) {
             "apply",
             { id: "auth:applyContinuation" },
             async ({ input, data }) => {
-                if (input.isCurrent() && data.pending)
+                if (!input.isCurrent()) return;
+                if (data.pending)
                     await input.apply(data.pending, input.isCurrent);
+                else input.onUnavailable();
             },
         );
         removers.push(ctx.registerFlow(cancelFlow, ["cancel", "navigate"]));
@@ -104,6 +106,7 @@ export function createLoginContinuation({
     apply,
     onError,
     onCancelled,
+    onExpired,
     retrieveAttempt = getPendingLoginAttempt,
     cancelAttempt = cancelPendingLoginAttempt,
 }) {
@@ -135,6 +138,11 @@ export function createLoginContinuation({
                 await ctx.runFlow(resumeFlow, {
                     isCurrent,
                     retrieve: () => retrieveAttempt({ signal }),
+                    onUnavailable() {
+                        if (currentAttemptId === null) return;
+                        currentAttemptId = null;
+                        onExpired?.();
+                    },
                     apply(data, current) {
                         currentAttemptId = data.loginAttemptId;
                         return apply(data, current);
@@ -245,6 +253,16 @@ export function finishLoginContinuationPresentation(root) {
     if (retry) retry.hidden = true;
     const submit = root.querySelector("#login-form-submit");
     if (submit) submit.hidden = false;
+}
+
+export function resetLoginContinuationPresentation(root, i18n) {
+    hideLoginContinuationControls(root);
+    const heading = root.querySelector(".auth-heading");
+    if (heading) heading.textContent = i18n.t("ui.app.login.title");
+    const submit = root.querySelector("#login-form-submit");
+    if (submit) submit.hidden = false;
+    const signup = root.querySelector("#login-signup-callout");
+    if (signup) signup.hidden = false;
 }
 
 export function renderLoginContinuationActions(i18n, escapeHtml) {

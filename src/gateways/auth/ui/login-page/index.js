@@ -3,6 +3,7 @@ import {
     bindLoginContinuationControls,
     createLoginContinuation,
     finishLoginContinuationPresentation,
+    resetLoginContinuationPresentation,
     hideLoginContinuationControls,
     renderLoginContinuationActions,
     reportLoginContinuationFailure,
@@ -103,6 +104,7 @@ async function mountLoginPage(root, { signal }) {
             if (canApply()) return handleAuthResult(data, password, canApply);
         },
         onError: reportContinuationFailure,
+        onExpired: restoreLoginForm,
         onCancelled: () => window.location.replace("/login"),
     });
 
@@ -468,18 +470,12 @@ async function mountLoginPage(root, { signal }) {
     function restoreLoginForm() {
         replaceCredentialFieldsContent(renderCredentialFields());
         resetPasswordResetMode();
+        continuation.invalidate();
+        currentLoginAttemptId = null;
+        applyingAssurance = null;
         lastAssurancePayload = null;
-        const heading = document.querySelector(".auth-heading");
-        if (heading) heading.textContent = i18n.t("ui.app.login.title");
-        const loginSubmit = document.querySelector("#login-form-submit");
-        if (loginSubmit) loginSubmit.hidden = false;
-        const signupCallout = document.querySelector("#login-signup-callout");
-        if (signupCallout) signupCallout.hidden = false;
-        const assuranceFields = document.querySelector(
-            "#login-assurance-fields",
-        );
-        if (assuranceFields instanceof HTMLElement)
-            assuranceFields.hidden = true;
+        pendingKeyringPassword = "";
+        resetLoginContinuationPresentation(root, i18n);
         loadLoginMethods();
         document.querySelector("#login-username")?.focus();
     }

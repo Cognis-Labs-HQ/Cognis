@@ -1,4 +1,4 @@
-import { exerciseGuestConsent } from "./reuse/guest-consent.js";
+import { exerciseContentRequirements } from "./reuse/content-requirements.js";
 import type { NotificationAction } from "../../notify/contracts/action-delivery.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -566,7 +566,7 @@ test("share bootstrap registers gateway routes and serves share html", async () 
     assert.equal(listResponse.body.data[0].quickShareActions[0].id, "smtp");
 
     const publicToken = createResponse.body.data.shareUrl.split("/share/")[1];
-    const resolveResponse = await exerciseGuestConsent(
+    const resolveResponse = await exerciseContentRequirements(
         routeRegistry,
         flowCtx,
         publicToken,
@@ -650,22 +650,25 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
     assert.equal(basicResolveResponse.statusCode, 409);
-    const protectedConsent = JSON.parse(basicResolveResponse.payload).data
-        .consent;
-    const protectedConsentResponse = new ResponseRecorder();
+    const protectedRequirement = JSON.parse(basicResolveResponse.payload).data
+        .requirements[0];
+    const protectedRequirementResponse = new ResponseRecorder();
     await dispatchRoute(
         routeRegistry,
         new RequestRecorder({
             method: "POST",
             headers: { authorization: `Basic ${basicPassword}` },
             body: JSON.stringify({
-                acceptedConsentRevision: protectedConsent.revision,
+                requirementResponses: {
+                    [protectedRequirement.id]:
+                        protectedRequirement.challenge.attempt,
+                },
             }),
         }),
-        protectedConsentResponse,
+        protectedRequirementResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
-    assert.equal(protectedConsentResponse.statusCode, 200);
+    assert.equal(protectedRequirementResponse.statusCode, 200);
 
     const externalContentUrlResponse = await dispatchJson(
         "POST",

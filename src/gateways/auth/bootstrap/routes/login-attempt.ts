@@ -57,7 +57,7 @@ export function createLoginAttemptRoutes(
                 loginAttemptId,
             });
             if (req.method === "DELETE") {
-                log?.("info", "Cancelled pending login continuation.", {
+                log?.("info", "auth_login_continuation_cancelled", {
                     component: "auth",
                     operation: "cancelLoginAttempt",
                 });

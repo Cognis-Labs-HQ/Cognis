@@ -32,6 +32,7 @@ function fixture(fetch) {
     const errors = [];
     const controller = new AbortController();
     let cancelled = 0;
+    let expired = 0;
     const continuation = createLoginContinuation({
         ctx: uiCtx,
         signal: controller.signal,
@@ -40,6 +41,7 @@ function fixture(fetch) {
         apply: async (data) => applied.push(data),
         onError: (error) => errors.push(error),
         onCancelled: () => cancelled++,
+        onExpired: () => expired++,
     });
     return {
         client,
@@ -48,6 +50,7 @@ function fixture(fetch) {
         applied,
         errors,
         cancelled: () => cancelled,
+        expired: () => expired,
     };
 }
 function reply(data = pending) {
@@ -202,6 +205,15 @@ test("expired or consumed continuation returns to ordinary login without an erro
     const host = fixture(async () => reply(null));
     await host.continuation.resume();
     assert.equal(host.applied.length, 0);
+    assert.equal(host.errors.length, 0);
+    assert.equal(host.expired(), 0);
+    host.continuation.setAttempt(pending.loginAttemptId);
+    await host.continuation.resume();
+    assert.equal(host.expired(), 1);
+    assert.equal(
+        host.continuation.isAttemptCurrent(pending.loginAttemptId),
+        false,
+    );
     assert.equal(host.errors.length, 0);
 });
 
