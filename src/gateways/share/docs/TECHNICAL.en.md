@@ -114,6 +114,8 @@ Shared behavior: [Auth](/docs/gateways/auth/technical).
 
 A live resource provider sets `page.liveSession` on its share renderer and extends the `resolve` stage of `share:guestSessionStatus`. Share runs the stage for a verified guest grant with `{ resourceType, resourceId }`. A provider returns `{ closed: true }` when its live session has ended or only guests remain. Share ends the temporary guest session and offers sign-in or registration. Providers of static content omit the live-session contract.
 
+Share refreshes the provider catalog when a link asks for a requirement. The optional `onSubmitted` callback runs after the server accepts the responses, including when link-password entry is the next step. A guest opening a different link starts with fresh credentials. An ended live share offers Sign In and Register.
+
 ## Security
 
 ### Security Boundary

@@ -7,7 +7,10 @@ import type { DatabaseExecutor } from "../../../../../gateways/db/reuse/db-execu
 import type { RouteContext } from "../../../../../api/reuse/route-context.js";
 import type { SocialMessagesProfileStore } from "../../profile-store-contract.js";
 import { createMessagesRoutes } from "../../routes/index.js";
-import { externalRoomAccessFlow } from "../../routes/room/external-access.js";
+import {
+    externalRoomAccessFlow,
+    externalRoomAuthorsFlow,
+} from "../../routes/room/external-access.js";
 import { DatabaseMessagesStore } from "../../store.js";
 
 function unexpectedCall(): never {
@@ -18,11 +21,34 @@ function fixture({
     isMember = false,
     isSession = true,
     external = false,
+    externalAuthor = false,
+    externalSenderName = "",
 } = {}) {
     let messageReads = 0;
     let keyReads = 0;
     const host = createCtx();
     host.registerFlow({ id: externalRoomAccessFlow, stages: ["authorize"] });
+    if (externalAuthor) {
+        host.registerFlow({ id: externalRoomAuthorsFlow, stages: ["resolve"] });
+        host.flow.extend(
+            externalRoomAuthorsFlow,
+            "resolve",
+            { id: "fixture:authors" },
+            ({ input }) => {
+                assert.deepEqual(input, {
+                    roomId: "room",
+                    source: {
+                        sourceType: "fixture",
+                        sourceId: "bound-resource",
+                    },
+                    subjects: ["former-member"],
+                });
+                return [
+                    { subject: "former-member", displayName: "Guest #123456" },
+                ];
+            },
+        );
+    }
     host.flow.extend(
         externalRoomAccessFlow,
         "authorize",
@@ -90,6 +116,7 @@ function fixture({
                             id: "message",
                             chatroom_id: "room",
                             sender_id: "former-member",
+                            external_sender_name: externalSenderName,
                             ciphertext: "ciphertext",
                             iv: "iv",
                             auth_tag: "tag",
@@ -238,4 +265,18 @@ test("members can read room history when an old sender has no profile", async ()
     assert.equal(harness.messageReads(), 1);
     assert.equal(response.data[0].senderId, "former-member");
     assert.equal(response.data[0].senderDisplayName, null);
+});
+
+test("room history identifies external senders from the room owner or the stored name", async () => {
+    for (const options of [
+        { externalAuthor: true },
+        { externalSenderName: "Guest #123456" },
+    ]) {
+        const response = await fixture({ isMember: true, ...options }).invoke(
+            "GET",
+            "messages",
+        );
+        assert.equal(response.data[0].senderDisplayName, "Guest #123456");
+        assert.equal(response.data[0].senderHandle, null);
+    }
 });

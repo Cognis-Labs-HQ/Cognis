@@ -52,6 +52,10 @@ Your shared session has ended. Sign in or register to keep using Cognis.
 
 Retry restores credential sign-in when an expired verification attempt still has a required code field in the form. Auth withdraws its presentation capability whenever the gateway becomes inactive.
 
+## Finish Guest Share Sessions
+
+Share refreshes the provider catalog when a link asks for a requirement. The optional `onSubmitted` callback runs after the server accepts the responses, including when link-password entry is the next step. A guest opening a different link starts with fresh credentials. An ended live share offers Sign In and Register. Meeting chat and notifications show the generated guest name.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

@@ -49,6 +49,8 @@ function fixture(
     const calls = {
         prompts: 0,
         requirements: [],
+        submittedRequirements: 0,
+        providerLoads: [],
         requests: [],
         activations: 0,
         ends: 0,
@@ -59,6 +61,7 @@ function fixture(
     const activationGate = deferred();
     let activationResult = true;
     let cancelNext = false;
+    let needsResponse = requireResponse;
     const capabilities = createCapabilityRegistry();
     const hooks = [];
     const ctx = {
@@ -75,6 +78,9 @@ function fixture(
     let unlocked = false;
     let revoke;
     let unavailable;
+    capabilities.contribute("ui:ensureProvidersLoaded", async (options) => {
+        calls.providerLoads.push(options);
+    });
     capabilities.contribute("keyring:activateTemporary", async () => {
         calls.activations++;
         if (pauseActivation) await activationGate.promise;
@@ -102,12 +108,16 @@ function fixture(
         Promise,
     };
     const request = async (path, options = {}) => {
-        calls.requests.push({ path, options });
+        calls.requests.push({
+            path,
+            options,
+            token: local.get("cognis_access_token"),
+        });
         const password = new Headers(options.headers).get(
             "x-cognis-share-password",
         );
         if (
-            requireResponse &&
+            needsResponse &&
             JSON.parse(options.body ?? "{}").requirementResponses?.[
                 "fixture:requestCheck"
             ] !== "current"
@@ -153,9 +163,12 @@ function fixture(
         ({ input: { requirement } }) => {
             if (requirement.id !== "fixture:requestCheck") return null;
             calls.requirements.push(requirement);
-            assert.equal(calls.activations, 0);
             return completeRequirement
-                ? { status: "ready", response: requirement.challenge.attempt }
+                ? {
+                      status: "ready",
+                      response: requirement.challenge.attempt,
+                      onSubmitted: () => calls.submittedRequirements++,
+                  }
                 : { status: "cancelled" };
         },
     );
@@ -168,6 +181,7 @@ function fixture(
         new URL("../ui/received-share.js", import.meta.url),
         {
             "./requirements.js": requirements,
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "/static/reuse/i18n.js": {
                 createI18n: async () => ({ t: (key) => key }),
             },
@@ -257,6 +271,9 @@ function fixture(
         gate,
         activationGate,
         ctx,
+        requireResponse: () => {
+            needsResponse = true;
+        },
         cancelNext: () => {
             cancelNext = true;
         },
@@ -425,6 +442,11 @@ for (const completeRequirement of [true, false]) {
             completeRequirement,
         });
         const result = await shareSession.run();
+        assert.equal(
+            shareSession.calls.submittedRequirements,
+            completeRequirement ? 1 : 0,
+        );
+        assert.equal(shareSession.calls.providerLoads[0].force, true);
         assert.equal(result.authenticated, completeRequirement);
         assert.equal(shareSession.calls.prompts, completeRequirement ? 1 : 0);
         assert.equal(shareSession.calls.requirements.length, 1);
@@ -462,3 +484,20 @@ for (const completeRequirement of [true, false]) {
         }
     });
 }
+
+test("a second link rechecks consent with fresh providers and no credential from the first guest", async (context) => {
+    const share = fixture(context);
+    assert.equal((await share.run()).isGuestSession, true);
+    assert.equal(share.calls.submittedRequirements, 0);
+    share.requireResponse();
+    const result = await share.run("/share/shr_second");
+    assert.equal(result.isGuestSession, true);
+    const nextRequests = share.calls.requests.filter(({ path }) =>
+        path.endsWith("shr_second"),
+    );
+    assert.equal(nextRequests.length, 3);
+    assert.ok(nextRequests.every(({ token }) => token === undefined));
+    assert.equal(share.calls.ends, 1);
+    assert.equal(share.calls.submittedRequirements, 1);
+    assert.equal(share.calls.providerLoads.length, 1);
+});

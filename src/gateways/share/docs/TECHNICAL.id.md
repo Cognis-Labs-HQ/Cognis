@@ -120,6 +120,8 @@ Perilaku bersama: [Auth](/docs/gateways/auth/technical).
 
 Penyedia konten langsung menetapkan `page.liveSession` pada perender berbagi dan menambahkan tahap `resolve` pada `share:guestSessionStatus`. Share menjalankan tahap tersebut untuk izin tamu yang terverifikasi dengan `{ resourceType, resourceId }`. Penyedia mengembalikan `{ closed: true }` jika sesi berakhir atau hanya tamu yang tersisa. Share mengakhiri sesi tamu sementara dan menawarkan pilihan masuk atau mendaftar. Penyedia konten statis tidak menggunakan kontrak ini.
 
+Share memuat ulang katalog penyedia ketika tautan memerlukan tanggapan. Panggilan balik opsional `onSubmitted` dijalankan setelah server menerima tanggapan, termasuk saat kata sandi tautan diperlukan berikutnya. Tautan lain memulai kredensial tamu baru. Sesi langsung yang berakhir menawarkan pilihan masuk dan daftar.
+
 ## Keamanan
 
 ### Batas Keamanan

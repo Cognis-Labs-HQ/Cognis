@@ -52,6 +52,10 @@ Deine freigegebene Sitzung ist beendet. Melde dich an oder registriere dich, um 
 
 Nach Ablauf eines Prüfversuchs stellt „Erneut versuchen“ die Anmeldung mit Zugangsdaten wieder her, auch wenn das Pflichtfeld für den Code noch im Formular steht. Auth zieht die Funktion zur Darstellung bei Deaktivierung zurück.
 
+## Gastsitzungen beenden
+
+Share lädt den Anbieterkatalog neu, wenn eine Freigabe eine Anforderung meldet. Der optionale Rückruf `onSubmitted` läuft nach Bestätigung durch den Server, auch wenn als Nächstes ein Linkpasswort abgefragt wird. Eine neue Freigabe beginnt mit neuen Gastdaten. Nach Ende einer Live-Freigabe stehen Anmeldung und Registrierung zur Auswahl. Chat und Benachrichtigungen zeigen den generierten Gastnamen.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

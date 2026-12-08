@@ -1,6 +1,9 @@
 import { jsonError } from "../../../../../api/reuse/json-responses.js";
 import { readMessageInput, readReceiptTime } from "./input.js";
-import { resolveExternalRoomAccess } from "./external-access.js";
+import {
+    resolveExternalRoomAccess,
+    resolveExternalRoomAuthors,
+} from "./external-access.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolveRouteContext } from "../../../../../api/reuse/route-context.js";
 import { readJson } from "../../../../../api/reuse/read-json.js";
@@ -313,8 +316,23 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                         reactedAt: reactionRow.createdAt,
                     });
                 }
+                const externalAuthors = await resolveExternalRoomAuthors(
+                    flow,
+                    messagesStore,
+                    roomId,
+                    messages
+                        .filter(
+                            (message) =>
+                                !message.externalSenderName &&
+                                !profilesByAccountId.get(message.senderId),
+                        )
+                        .map((message) => message.senderId),
+                );
                 const enrichedMessages = messages.map((message) => {
                     const senderProfile = profilesByAccountId.get(
+                        message.senderId,
+                    );
+                    const externalAuthor = externalAuthors.get(
                         message.senderId,
                     );
                     const messageCreatedDate = new Date(message.createdAt);
@@ -345,8 +363,15 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                     return {
                         ...message,
                         senderHandle: senderProfile?.handle ?? null,
-                        senderDisplayName: senderProfile?.displayName ?? null,
-                        senderAvatarKey: senderProfile?.avatarKey ?? null,
+                        senderDisplayName:
+                            senderProfile?.displayName ??
+                            message.externalSenderName ??
+                            externalAuthor?.displayName ??
+                            null,
+                        senderAvatarKey:
+                            senderProfile?.avatarKey ??
+                            externalAuthor?.avatarKey ??
+                            null,
                         deliveredToCount,
                         readBy,
                         reactions: Array.from(
@@ -429,6 +454,7 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                         ...messageInput,
                         roomId,
                         senderId: accountId,
+                        externalSenderName: external?.displayName,
                     })
                     .catch((error: unknown) => {
                         if (

@@ -23,6 +23,9 @@ import { openPopup } from "/static/reuse/popup.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { showToast } from "/static/reuse/toast.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
+
+const log = bindCapability("ui:log");
 
 async function promptForPassword({
     allowSave = true,
@@ -131,7 +134,7 @@ export async function resolveReceivedShare(
     const keyring = useAccountKeyring
         ? uiCtx.capabilities.get("keyring:forComponent")?.("Share Gateway")
         : null;
-    let requirementResponses = {};
+    const requirementResponses = Object.create(null);
     const request = async (password) => {
         const headers = new Headers();
         if (password) headers.set("x-cognis-share-password", password);
@@ -155,6 +158,7 @@ export async function resolveReceivedShare(
             ? await submitRequirements()
             : await apiFetch(path, requestOptions);
         const seenRequirements = new Set();
+        const submissions = new Map();
         while (response.status === 409 && !signal?.aborted) {
             const payload = await response.clone().json();
             const requirements = payload?.data?.requirements;
@@ -167,13 +171,36 @@ export async function resolveReceivedShare(
             const signature = JSON.stringify(requirements);
             if (seenRequirements.has(signature)) return response;
             seenRequirements.add(signature);
-            const responses = await completeShareRequirements(
+            const decisions = await completeShareRequirements(
                 requirements,
                 signal,
             );
-            if (!responses || signal?.aborted) return response;
-            requirementResponses = { ...requirementResponses, ...responses };
+            if (!decisions || signal?.aborted) return response;
+            for (const [id, decision] of decisions) {
+                requirementResponses[id] = decision.response;
+                submissions.set(id, decision.onSubmitted);
+            }
             response = await submitRequirements();
+            const passwordRequired =
+                response.status === 401 &&
+                (
+                    await response
+                        .clone()
+                        .json()
+                        .catch(() => null)
+                )?.error?.code === "password_required";
+            if ((response.ok || passwordRequired) && !signal?.aborted) {
+                for (const onSubmitted of submissions.values()) {
+                    try {
+                        await onSubmitted?.();
+                    } catch (error) {
+                        void log("error", "share_requirement_feedback_failed", {
+                            component: "share",
+                            errorName: error?.name,
+                        });
+                    }
+                }
+            }
         }
         return response;
     };

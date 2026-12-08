@@ -71,6 +71,7 @@ for (const [reason, key, prompt] of [
         if (prompt) {
             assert.equal(prompts[0].message, key);
             assert.equal(prompts[0].allowBackNavigation, false);
+            assert.equal(prompts[0].mandatory, true);
         }
     });
 }

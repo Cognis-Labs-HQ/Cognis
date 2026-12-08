@@ -3,11 +3,13 @@ import type { IncomingMessage } from "node:http";
 import type { DatabaseMessagesStore } from "../../store.js";
 
 export const externalRoomAccessFlow = "social:messages:authorizeExternalRoom";
+export const externalRoomAuthorsFlow = "social:messages:resolveExternalAuthors";
 
 interface ExternalRoomGrant {
     subject: string;
     sourceType: string;
     sourceId: string;
+    displayName?: string;
 }
 
 export async function resolveExternalRoomAccess({
@@ -56,4 +58,44 @@ export async function resolveExternalRoomAccess({
         },
     );
     return grants.length === 1 ? grants[0] : null;
+}
+
+export async function resolveExternalRoomAuthors(
+    flow: FlowApi | undefined,
+    store: DatabaseMessagesStore,
+    roomId: string,
+    subjects: string[],
+): Promise<Map<string, { displayName: string; avatarKey?: string | null }>> {
+    const authors = new Map<
+        string,
+        { displayName: string; avatarKey?: string | null }
+    >();
+    if (!subjects.length || !flow?.exists(externalRoomAuthorsFlow))
+        return authors;
+    const source = await store.getRoomSource(roomId);
+    if (!source) return authors;
+    const { stageResults } = await flow.run(externalRoomAuthorsFlow, {
+        roomId,
+        source,
+        subjects: [...new Set(subjects)],
+    });
+    const requested = new Set(subjects);
+    for (const result of stageResults.resolve) {
+        if (!Array.isArray(result)) continue;
+        for (const author of result) {
+            if (
+                requested.has(author?.subject) &&
+                typeof author.displayName === "string" &&
+                author.displayName.trim()
+            )
+                authors.set(author.subject, {
+                    displayName: author.displayName,
+                    avatarKey:
+                        typeof author.avatarKey === "string"
+                            ? author.avatarKey
+                            : null,
+                });
+        }
+    }
+    return authors;
 }

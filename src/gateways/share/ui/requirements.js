@@ -1,8 +1,8 @@
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 
 export async function completeShareRequirements(requirements, signal) {
-    await uiCtx.capabilities.get("ui:ensureProvidersLoaded")?.();
-    const responses = new Map();
+    await uiCtx.capabilities.get("ui:ensureProvidersLoaded")?.({ force: true });
+    const decisionsById = new Map();
     for (const requirement of requirements) {
         if (signal?.aborted) return null;
         const { stageResults } = await uiCtx.runFlow(
@@ -17,7 +17,7 @@ export async function completeShareRequirements(requirements, signal) {
         if (decision.status === "cancelled") return null;
         if (decision.status !== "ready" || decision.response === undefined)
             throw new Error("share_requirements_unavailable");
-        responses.set(requirement.id, decision.response);
+        decisionsById.set(requirement.id, decision);
     }
-    return Object.fromEntries(responses);
+    return decisionsById;
 }

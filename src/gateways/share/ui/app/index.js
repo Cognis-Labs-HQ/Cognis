@@ -186,6 +186,7 @@ export async function mount(
             title: state.i18n.t("share.session.closed.title"),
             message: state.i18n.t("share.session.closed.message"),
             allowBackNavigation: false,
+            mandatory: true,
             signal,
         }).catch((error) => reportFailure("openLiveSessionExit", error));
         return;

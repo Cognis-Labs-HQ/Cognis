@@ -55,26 +55,32 @@ let popupOpen = false;
 export async function openGuestBlockedPopup({
     currentRoutePath = "",
     allowBackNavigation = true,
+    mandatory = false,
     title,
     message,
     signal,
 } = {}) {
-    if (popupOpen || signal?.aborted) return;
-    popupOpen = true;
+    if ((!mandatory && popupOpen) || signal?.aborted) return;
+    if (!mandatory) popupOpen = true;
     try {
         const i18n = await createI18n();
         const actionId = await openPopup({
             title: title ?? i18n.t("ui.reuse.guest_blocked_title"),
             variant: "warning",
+            mandatory,
             signal,
             body: () =>
                 `<p>${escapeHtml(message ?? i18n.t("ui.reuse.guest_blocked_message"))}</p>`,
             actions: [
-                {
-                    id: "close",
-                    label: i18n.t("ui.reuse.dismiss"),
-                    variant: "neutral",
-                },
+                ...(!mandatory
+                    ? [
+                          {
+                              id: "close",
+                              label: i18n.t("ui.reuse.dismiss"),
+                              variant: "neutral",
+                          },
+                      ]
+                    : []),
                 {
                     id: "login",
                     label: i18n.t("ui.reuse.login"),
@@ -100,7 +106,7 @@ export async function openGuestBlockedPopup({
             navigateBackFrom(currentRoutePath);
         }
     } finally {
-        popupOpen = false;
+        if (!mandatory) popupOpen = false;
     }
 }
 

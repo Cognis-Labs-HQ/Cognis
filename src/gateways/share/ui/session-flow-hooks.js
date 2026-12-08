@@ -543,11 +543,7 @@ uiCtx.extendFlow(
         ) {
             return pendingShareResolution.promise;
         }
-        if (
-            isViewingAsGuest() &&
-            sessionStorage.getItem(PREVIOUS_ACCESS_TOKEN_KEY)
-        )
-            restoreGuestToken();
+        if (isViewingAsGuest()) restoreGuestToken();
         cancelPendingShareResolution();
         const controller = new AbortController();
         const pageSignal = stageCtx.input?.signal;

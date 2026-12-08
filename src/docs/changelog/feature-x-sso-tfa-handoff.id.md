@@ -50,6 +50,10 @@ Sesi bersama Anda telah berakhir. Masuk atau daftar untuk terus menggunakan Cogn
 
 Coba Lagi memulihkan formulir masuk saat upaya verifikasi kedaluwarsa dan kolom kode wajib masih ada. Auth menarik kapabilitas tampilan saat gateway dinonaktifkan.
 
+## Akhiri Sesi Tamu
+
+Share memuat ulang katalog penyedia ketika tautan memerlukan tanggapan. Panggilan balik opsional `onSubmitted` dijalankan setelah server menerima tanggapan, termasuk saat kata sandi tautan diperlukan berikutnya. Tautan lain memulai kredensial tamu baru. Sesi langsung yang berakhir menawarkan pilihan masuk dan daftar. Obrolan dan notifikasi rapat menampilkan nama tamu yang dihasilkan.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)
