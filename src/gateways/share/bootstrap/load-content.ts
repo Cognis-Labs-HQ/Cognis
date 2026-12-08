@@ -1,4 +1,9 @@
-import type { BootstrapLog, Ctx, FlowApi } from "@cognis/core";
+import {
+    registerBootstrapFlow,
+    type BootstrapLog,
+    type Ctx,
+    type FlowApi,
+} from "@cognis/core";
 
 const flowId = "share:loadContent";
 
@@ -19,8 +24,7 @@ interface ContentRequest {
 }
 
 export function registerShareContentFlow(root: Ctx): void {
-    if (root.hasFlow(flowId)) return;
-    root.registerFlow({
+    registerBootstrapFlow(root, {
         id: flowId,
         stages: ["checkRequirements", "load"],
     });

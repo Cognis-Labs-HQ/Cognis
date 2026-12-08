@@ -36,6 +36,14 @@ Wer beim Navigieren eine Freigabeanforderung abbricht, bleibt auf der Freigabese
 
 Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur Verfügung. Beim Aktivieren werden die weiterhin registrierten Anbieter-Hooks wieder wirksam.
 
+## Anmeldung nach Ablauf wiederherstellen
+
+Wenn ein Bestätigungsversuch abgelaufen ist, stellt „Erneut versuchen“ die Eingabefelder und die eingerichteten SSO-Schaltflächen wieder her.
+
+## Share-Ablauf an das Gateway binden
+
+Share verwaltet den Ablauf zum Laden von Inhalten. Eine fehlgeschlagene Initialisierung entfernt ihn. Beim erneuten Aktivieren des Gateways stehen der Ablauf und seine aktiven Anforderungs-Hooks wieder zur Verfügung.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

@@ -20,6 +20,8 @@
 
 Share はリンクとリソースへのアクセス権を確認してから `share:loadContent` を実行します。未完了の要件はリンクのパスワード入力より先に表示します。すべての要件とパスワードの確認に成功した場合のみ、ゲスト認証情報とコンテンツを返します。`checkRequirements` は `{ shareId, viewer, responses }` を受け取り、フックは `{ status: "allowed" }` または `{ status: "required", requirement: { id, challenge } }` を返します。未完了の要件がある場合は、リソースデータを渡さず `data.requirements` と HTTP 409 を返します。検証が成功した場合のみ `load` でアクセスが許可されます。フックがなければ処理を続行します。
 
+コンテンツの読み込みフローは Share が管理します。初期化に失敗すると登録を解除し、ゲートウェイを再度有効にすると有効な要件フックとともにフローを復元します。
+
 アプリ内の移動中に共有の要件を取り消すと、共有ページは要件が未完了の状態に留まります。ゲストセッションではアカウントのスナップショット、プロフィール設定、アカウント用ナビゲーションプラグイン、ブラウザー診断のサーバー送信を行いません。
 
 ブラウザーは未完了の要件ごとに `share:respondToContentRequirement` を実行します。対応する `respond` フックは `{ status: "ready", response }` または `{ status: "cancelled" }` を返します。Share は要件 ID をキーとする `requirementResponses` を POST し、サーバーはアクセスを許可する前に再度検証します。表示と応答の検証は提供元が担当します。

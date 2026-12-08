@@ -20,6 +20,8 @@ Teilbare Manifeste deklarieren Renderer und Gastbereiche. Freigaben speichern Re
 
 Nach der Prüfung von Link und Ressourcenzugriff führt Share `share:loadContent` aus. Ausstehende Anforderungen erscheinen vor der Abfrage des Linkpassworts. Gastzugangsdaten und Inhalte werden erst nach erfolgreicher Prüfung aller Anforderungen und des Passworts ausgegeben. `checkRequirements` erhält `{ shareId, viewer, responses }`; Hooks geben `{ status: "allowed" }` oder `{ status: "required", requirement: { id, challenge } }` zurück. Offene Anforderungen ergeben HTTP 409 mit `data.requirements`, ohne Ressourcendaten. Erst nach erfolgreicher Prüfung gibt `load` den Zugriff frei. Ohne Hooks wird der Ablauf fortgesetzt.
 
+Share verwaltet den Ablauf zum Laden von Inhalten. Eine fehlgeschlagene Initialisierung entfernt ihn. Beim erneuten Aktivieren des Gateways stehen der Ablauf und seine aktiven Anforderungs-Hooks wieder zur Verfügung.
+
 Wer beim Navigieren eine Freigabeanforderung abbricht, bleibt auf der Freigabeseite mit offenem Status. Gastsitzungen überspringen Konto-Snapshots, Profileinstellungen, Navigationsplugins für Konten und die Übermittlung von Browserdiagnosen an den Server.
 
 Der Browser ruft für jede offene Anforderung `share:respondToContentRequirement` auf. Der passende Hook liefert in `respond` entweder `{ status: "ready", response }` oder `{ status: "cancelled" }`. Share übermittelt die Antworten per POST als `requirementResponses` mit der jeweiligen Anforderungs-ID. Der Server prüft die Anforderungen erneut. Der jeweilige Anbieter verantwortet Darstellung und Prüfung.

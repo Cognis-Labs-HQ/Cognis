@@ -20,6 +20,8 @@ Shareable manifests declare renderer and guest API scopes. Each share records pe
 
 Share runs `share:loadContent` after verifying the link and checking resource access. It returns outstanding requirements before asking for a link password. It issues guest credentials and returns content only after all requirements and password checks succeed. The `checkRequirements` stage receives `{ shareId, viewer, responses }`. Each hook returns `{ status: "allowed" }` or `{ status: "required", requirement: { id, challenge } }`. A failed check blocks the owner’s `load` stage. With no hooks the flow proceeds. An outstanding requirement returns HTTP 409 with `data.requirements` and no resource payload.
 
+Share owns the content-loading flow. A failed bootstrap removes it, and re-enabling the gateway restores the flow with its active requirement hooks.
+
 Cancelling a share requirement during in-app navigation leaves the share page in its pending state. Guest sessions skip account snapshots, profile preferences, account navbar plugins, and server delivery of browser diagnostics.
 
 The browser runs `share:respondToContentRequirement` for each pending requirement. A matching `respond` hook returns `{ status: "ready", response }` or `{ status: "cancelled" }`. Share sends `requirementResponses` by POST as an object keyed by requirement ID. The server checks the current requirements again before granting access. The module that requires the response owns its presentation and validation.

@@ -162,7 +162,7 @@ test(
 for (const expires of [false, true])
     test(
         expires
-            ? "retrying an expired email verification restores the credential form"
+            ? "retrying an expired verification restores credentials and SSO after partial presentation"
             : "local sign-in recovers a pending email verification after an incompatible provider load",
         { skip: !executable, timeout: 60000 },
         async (context) => {
@@ -197,7 +197,9 @@ for (const expires of [false, true])
                     if (pathname === "/api/v1/auth/login-ui") {
                         const scriptUrl =
                             ++catalogReads === 1
-                                ? "/static/reuse/escape-html.js"
+                                ? expires
+                                    ? "/partial-prompt.js"
+                                    : "/static/reuse/escape-html.js"
                                 : "/static/gateways/tfa/login-flow.js";
                         response.end(
                             JSON.stringify({
@@ -208,6 +210,19 @@ for (const expires of [false, true])
                                             name: "Local",
                                             credential: true,
                                         },
+                                        ...(expires
+                                            ? [
+                                                  {
+                                                      id: "fixture-sso",
+                                                      name: "Fixture SSO",
+                                                      loginButton: {
+                                                          label: "Fixture SSO",
+                                                          iconUrl:
+                                                              "/static/assets/reuse/check.svg",
+                                                      },
+                                                  },
+                                              ]
+                                            : []),
                                     ],
                                     integrations: [{ id: "tfa", scriptUrl }],
                                 },
@@ -247,6 +262,14 @@ for (const expires of [false, true])
             await browser.waitFor(
                 '!document.querySelector("#login-continuation-retry").hidden',
             );
+            if (expires) {
+                assert.equal(
+                    await browser.evaluate(
+                        'document.querySelector("#login-credential-fields").hidden && document.querySelector("#sso-buttons").hidden',
+                    ),
+                    true,
+                );
+            }
             assert.equal(
                 await browser.evaluate(
                     'document.querySelector("#login-form-submit").checkVisibility()',
@@ -257,29 +280,31 @@ for (const expires of [false, true])
                 await browser.evaluate("document.body.textContent"),
                 /Sign-in verification couldn’t load/,
             );
-            await browser.evaluate(openGuide);
-            await assertGuideStep(
-                browser,
-                "#login-continuation-retry",
-                "Use Retry",
-            );
-            await browser.evaluate(nextStep);
-            await assertGuideStep(
-                browser,
-                "#login-continuation-cancel",
-                "Use Cancel",
-            );
-            await browser.evaluate(nextStep);
-            await browser.waitFor(
-                '!document.querySelector(".tutorial-actions")',
-            );
+            if (!expires) {
+                await browser.evaluate(openGuide);
+                await assertGuideStep(
+                    browser,
+                    "#login-continuation-retry",
+                    "Use Retry",
+                );
+                await browser.evaluate(nextStep);
+                await assertGuideStep(
+                    browser,
+                    "#login-continuation-cancel",
+                    "Use Cancel",
+                );
+                await browser.evaluate(nextStep);
+                await browser.waitFor(
+                    '!document.querySelector(".tutorial-actions")',
+                );
+            }
             expired = expires;
             await browser.evaluate(
                 'document.querySelector("#login-continuation-retry").click()',
             );
             if (expires) {
                 await browser.waitFor(
-                    'document.querySelector("#login-form-submit").checkVisibility() && document.querySelector("#login-username").checkVisibility() && document.querySelector("#login-password").checkVisibility()',
+                    'document.querySelector("#login-form-submit").checkVisibility() && document.querySelector("#login-username").checkVisibility() && document.querySelector("#login-password").checkVisibility() && document.querySelector("#sso-buttons button")?.checkVisibility()',
                 );
                 assert.equal(
                     await browser.evaluate(

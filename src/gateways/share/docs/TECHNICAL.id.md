@@ -20,6 +20,8 @@ Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimp
 
 Share menjalankan `share:loadContent` setelah memeriksa tautan dan akses sumber daya. Persyaratan yang belum terpenuhi ditampilkan sebelum permintaan sandi tautan. Kredensial tamu dan konten hanya diberikan setelah semua persyaratan dan pemeriksaan sandi berhasil. Tahap `checkRequirements` menerima `{ shareId, viewer, responses }`. Hook mengembalikan `{ status: "allowed" }` atau `{ status: "required", requirement: { id, challenge } }`. Persyaratan tertunda menghasilkan HTTP 409 dengan `data.requirements` tanpa data sumber daya. Tahap `load` hanya memberikan akses jika pemeriksaan berhasil. Tanpa hook, alur tetap berjalan.
 
+Share memiliki alur pemuatan konten. Jika bootstrap gagal, alur dihapus. Pengaktifan kembali gateway memulihkan alur beserta hook persyaratan yang aktif.
+
 Membatalkan persyaratan saat bernavigasi di aplikasi membuat halaman berbagi tetap menunggu. Sesi tamu melewati snapshot akun, preferensi profil, plugin navigasi akun, dan pengiriman diagnostik browser ke server.
 
 Browser menjalankan `share:respondToContentRequirement` untuk setiap persyaratan tertunda. Hook tahap `respond` yang sesuai mengembalikan `{ status: "ready", response }` atau `{ status: "cancelled" }`. Share mengirim `requirementResponses` melalui POST dengan ID persyaratan sebagai kunci. Server memeriksa ulang sebelum memberikan akses. Penyedia mengelola tampilan dan validasi tanggapannya.

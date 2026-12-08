@@ -36,6 +36,14 @@ Cancelling a share requirement during in-app navigation leaves the share page in
 
 The external-room authorization flow is unavailable while Messages is disabled. Re-enabling the adapter restores the hooks that providers still own.
 
+## Restore sign-in controls after expiry
+
+When a verification attempt expires, Retry restores the credential fields and configured single sign-on buttons.
+
+## Keep the Share flow tied to the gateway
+
+Share owns the content-loading flow. A failed bootstrap removes it, and re-enabling the gateway restores the flow with its active requirement hooks.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

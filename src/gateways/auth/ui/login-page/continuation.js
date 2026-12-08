@@ -259,6 +259,10 @@ export function resetLoginContinuationPresentation(root, i18n) {
     hideLoginContinuationControls(root);
     const heading = root.querySelector(".auth-heading");
     if (heading) heading.textContent = i18n.t("ui.app.login.title");
+    const credentials = root.querySelector("#login-credential-fields");
+    if (credentials) credentials.hidden = false;
+    const sso = root.querySelector("#sso-buttons");
+    if (sso) sso.hidden = false;
     const submit = root.querySelector("#login-form-submit");
     if (submit) submit.hidden = false;
     const signup = root.querySelector("#login-signup-callout");
