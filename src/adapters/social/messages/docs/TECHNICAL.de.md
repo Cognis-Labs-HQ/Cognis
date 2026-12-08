@@ -138,6 +138,8 @@ Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an der verfügbare
 
 Mit dem Ablauf `social:messages:authorizeExternalRoom` kann ein Quellanbieter eine externe Anfrage für den genau an diese Quelle gebundenen Gruppenraum authentifizieren. Eine einzelne passende Autorisierung erlaubt das Lesen von Nachrichten und den temporären Schlüsselabruf oder, mit eigener Schreibberechtigung, das Senden von Nachrichten. Die Schlüsselantwort wird nicht zwischengespeichert. Der Client lädt den Schlüssel in den Arbeitsspeicher. Mitgliedschaft und Raumverwaltung erfordern weiterhin ein Konto.
 
+Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur Verfügung. Beim Aktivieren werden die weiterhin registrierten Anbieter-Hooks wieder wirksam.
+
 Raumzugang, Mitgliedschaft und Nachrichtenlesen werden getrennt geprüft. Verschlüsselte Räume benötigen Clientschlüssel; das Bedrohungsmodell unterscheidet Inhalte von sichtbaren Routingdaten.
 
 ## Referenz

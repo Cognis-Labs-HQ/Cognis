@@ -28,6 +28,14 @@ Guests see any required checks before a link-password prompt. Once admitted, the
 
 A source refresh checks the selected release channel, or the installed channel when no channel has been selected. The catalog reads non-default channel metadata at the discovered commit. It retains existing entries and displays a warning when discovery fails.
 
+## Keep Guest Pages Within Their Session Scope
+
+Cancelling a share requirement during in-app navigation leaves the share page in its pending state. Guest sessions skip account snapshots, profile preferences, account navbar plugins, and server delivery of browser diagnostics.
+
+## Keep Room Authorization Bound to Messages
+
+The external-room authorization flow is unavailable while Messages is disabled. Re-enabling the adapter restores the hooks that providers still own.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

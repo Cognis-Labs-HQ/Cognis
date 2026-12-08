@@ -27,7 +27,7 @@ export async function runFlow(
     options?: FlowRunOptions,
 ): Promise<FlowRunResult> {
     const flowEntry = state.flows.get(flowId);
-    if (!flowEntry) {
+    if (!flowEntry?.active) {
         throw new Error(`Flow "${flowId}" is not registered.`);
     }
 

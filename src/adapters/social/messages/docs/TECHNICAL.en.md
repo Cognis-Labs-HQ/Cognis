@@ -214,6 +214,8 @@ Message text wraps to the available conversation width in the default, speech-bu
 
 The `social:messages:authorizeExternalRoom` flow lets a source owner authenticate an external request for a group room bound to that exact source. A single matching authorization permits message reads and temporary key delivery, or message writes if separately authorized. The key response disables caching and the client imports it into memory. Membership and room-management operations still require an account.
 
+The external-room authorization flow is unavailable while Messages is disabled. Re-enabling the adapter restores the hooks that providers still own.
+
 Room eligibility, membership changes and message reads are authorized independently. Encrypted rooms depend on client-held keys; the threat model below distinguishes protected content from visible routing metadata.
 
 ## Reference

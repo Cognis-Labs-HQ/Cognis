@@ -97,7 +97,7 @@ function buildShareElement(state) {
 
 export async function mount(
     root,
-    { signal, shareContext: routedShareContext } = {},
+    { signal, shareContext: routedShareContext, sessionResolution } = {},
 ) {
     if (signal?.aborted) return;
     const state = {
@@ -147,31 +147,26 @@ export async function mount(
     };
     installGuestNavigationGuard({ root, signal });
 
-    const flowResult = routedShareContext
-        ? null
-        : await uiCtx.runFlow("authenticate-session", {
-              routePath: `${window.location.pathname}${window.location.search}`,
-              signal,
-          });
+    const flowResult =
+        routedShareContext || sessionResolution
+            ? null
+            : await uiCtx.runFlow("authenticate-session", {
+                  routePath: `${window.location.pathname}${window.location.search}`,
+                  signal,
+              });
     if (signal?.aborted) return;
     const session = routedShareContext
         ? { authenticated: true, shareContext: routedShareContext }
-        : ((flowResult?.stageResults?.["resolve-session"] ?? [])[0] ?? null);
+        : (sessionResolution ??
+          flowResult?.stageResults?.["resolve-session"]?.[0] ??
+          null);
     const shareContext = routedShareContext ?? session?.shareContext ?? null;
 
-    const alternateSession = flowResult?.stageResults?.[
-        "apply-alternate-auth"
-    ]?.find((result) =>
-        [
-            "share_requirements_pending",
-            "share_requirements_unavailable",
-        ].includes(result?.reason),
-    );
-    if (alternateSession?.reason === "share_requirements_pending") {
+    if (session?.failureReason === "share_requirements_pending") {
         showShareFallback("share.requirements.pending");
         return;
     }
-    if (alternateSession?.reason === "share_requirements_unavailable") {
+    if (session?.failureReason === "share_requirements_unavailable") {
         showShareFallback("share.requirements.unavailable");
         return;
     }

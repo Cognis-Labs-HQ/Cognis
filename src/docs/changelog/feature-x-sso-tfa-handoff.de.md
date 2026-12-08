@@ -28,6 +28,14 @@ Gäste sehen offene Anforderungen vor der Abfrage des Linkpassworts. Nach der Fr
 
 Eine Quellenaktualisierung prüft den ausgewählten Release-Kanal oder, wenn keiner gewählt ist, den installierten Kanal. Der Katalog liest die Metadaten anderer Kanäle aus dem ermittelten Commit. Bei Fehlern bleiben bestehende Einträge sichtbar und ein Warnhinweis erscheint.
 
+## Gastseiten auf ihren Sitzungsumfang begrenzen
+
+Wer beim Navigieren eine Freigabeanforderung abbricht, bleibt auf der Freigabeseite mit offenem Status. Gastsitzungen überspringen Konto-Snapshots, Profileinstellungen, Navigationsplugins für Konten und die Übermittlung von Browserdiagnosen an den Server.
+
+## Raumautorisierung an Messages binden
+
+Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur Verfügung. Beim Aktivieren werden die weiterhin registrierten Anbieter-Hooks wieder wirksam.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

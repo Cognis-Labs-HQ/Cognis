@@ -3,6 +3,62 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { importTestModule } from "../../../tooling/reuse/test-module.ts";
 
+test("a rejected SPA share requirement renders its pending state without another authentication", async () => {
+    let state;
+    const page = await importTestModule(
+        new URL("../ui/app/index.js", import.meta.url),
+        {
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
+            "../session-flow-hooks.js": {},
+            "/static/reuse/i18n.js": {
+                createI18n: async () => ({ t: (key) => key }),
+                extendI18n: () => assert.fail(),
+                applyDocumentTitle() {},
+            },
+            "/static/reuse/page-composer/index.js": {
+                createPageComposer: () => ({
+                    async init() {},
+                    refresh([element]) {
+                        state = element.render();
+                    },
+                }),
+            },
+            "/static/reuse/page-entry.js": {
+                mountWhenDirect: async () => false,
+            },
+            "/static/reuse/escape-html.js": { escapeHtml: String },
+            "/static/reuse/ui-ctx.js": {
+                uiCtx: {
+                    runFlow: () =>
+                        assert.fail("Authentication already completed"),
+                },
+            },
+            "/static/reuse/page-styles.js": {
+                ensurePageStylesheet: () => assert.fail(),
+            },
+            "/static/reuse/guest-blocked-popup.js": {
+                installGuestNavigationGuard() {},
+            },
+            "/static/reuse/app-router.js": {
+                navigateTo: () =>
+                    assert.fail("Cancellation should stay on the share page"),
+            },
+        },
+        { HTMLElement: class {} },
+    );
+    await page.mount(
+        { querySelector: () => null },
+        {
+            sessionResolution: {
+                authenticated: false,
+                shareAttempted: true,
+                failureReason: "share_requirements_pending",
+            },
+        },
+    );
+    assert.match(state, /share\.requirements\.pending/);
+});
+
 for (const blocked of ["i18n", "composer", "providers", "strings", "styles"]) {
     test(`a cancelled share page stops after pending ${blocked} work`, async () => {
         const entered = Promise.withResolvers();

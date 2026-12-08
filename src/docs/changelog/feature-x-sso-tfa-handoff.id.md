@@ -26,6 +26,14 @@ Tamu melihat persyaratan yang perlu dipenuhi sebelum diminta memasukkan sandi ta
 
 Penyegaran sumber memeriksa kanal rilis yang dipilih atau kanal terpasang jika belum ada pilihan. Katalog membaca metadata kanal selain kanal bawaan dari commit yang ditemukan. Jika penemuan gagal, entri yang ada dipertahankan dan peringatan ditampilkan.
 
+## Batasi Halaman Tamu pada Cakupan Sesinya
+
+Membatalkan persyaratan saat bernavigasi di aplikasi membuat halaman berbagi tetap menunggu. Sesi tamu melewati snapshot akun, preferensi profil, plugin navigasi akun, dan pengiriman diagnostik browser ke server.
+
+## Ikat Otorisasi Ruang pada Messages
+
+Alur otorisasi ruang eksternal tidak tersedia ketika Messages dinonaktifkan. Mengaktifkan kembali adaptor memulihkan hook penyedia yang masih terdaftar.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

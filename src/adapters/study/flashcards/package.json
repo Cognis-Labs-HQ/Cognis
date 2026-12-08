@@ -6,7 +6,7 @@
     "description": "Shareable Study flashcard decks, learner schedules and Anki TSV exchange.",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.11",
+        "@cognis/core": "<=0.6.12",
         "@cognis/gateways": "<=0.4.8"
     }
 }

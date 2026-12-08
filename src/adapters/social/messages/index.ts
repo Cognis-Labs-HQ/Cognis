@@ -18,6 +18,7 @@ import type { SocialMessagesProfileStore } from "./profile-store-contract.js";
 import {
     CTX_CAPABILITY,
     MESSAGING_FLOW_CATALOG,
+    registerBootstrapFlow,
     registerCanonicalFlow,
 } from "@cognis/core";
 import type { DatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
@@ -404,11 +405,10 @@ export async function bootstrapSocialAdapter(
     );
     if (!systemCtx)
         throw new Error("Messages group resolution requires the host context.");
-    if (!systemCtx.hasFlow(externalRoomAccessFlow))
-        systemCtx.registerFlow({
-            id: externalRoomAccessFlow,
-            stages: ["authorize"],
-        });
+    registerBootstrapFlow(systemCtx, {
+        id: externalRoomAccessFlow,
+        stages: ["authorize"],
+    });
     if (!systemCtx.hasFlow("social:messages:resolveGroupChat"))
         systemCtx.registerFlow({
             id: "social:messages:resolveGroupChat",

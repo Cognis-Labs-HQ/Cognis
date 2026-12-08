@@ -487,7 +487,10 @@ uiCtx.extendFlow(
             shareContext: alternateResult?.shareContext ?? null,
             isGuestSession: alternateResult?.isGuestSession === true,
             shareAttempted: alternateResult !== null,
-            failureReason: null,
+            failureReason:
+                alternateResult?.authenticated === false
+                    ? (alternateResult.reason ?? null)
+                    : null,
         };
     },
 );
