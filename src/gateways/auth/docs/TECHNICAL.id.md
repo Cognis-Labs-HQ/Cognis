@@ -235,6 +235,8 @@ Proses masuk yang tertunda menggantikan percobaan dalam cookie permintaan. Permi
 
 Halaman masuk yang aktif memiliki alur `auth:loginContinuation:resume` (`retrieve`, `apply`) dan `auth:loginContinuation:cancel` (`cancel`, `navigate`). Pemulihan kata sandi membatalkan pemrosesan verifikasi yang masih berlangsung. Pelepasan halaman atau kegagalan inisialisasi menghapus pendaftaran alur. Browser menggunakan ID percobaan di memori dan badan permintaan. Integrasi hanya dapat menelusuri akar formulir dan percobaan aktif. Bantuan masuk untuk tamu menyorot kontrol kredensial, pemulihan kata sandi, verifikasi, Coba lagi, dan Batal saat tersedia. Halaman masuk mencari ID integrasi melalui katalog antarmuka login yang dibangun lewat CTX, lalu memanggil `createLoginAssuranceClient` dari modul yang terdaftar. Integrasi menyediakan kontrol verifikasi dan mengirimkan nilainya. Jika percobaan verifikasi kedaluwarsa, Coba Lagi memulihkan kolom kredensial dan tombol single sign-on yang dikonfigurasi.
 
+Auth menerbitkan `auth:updateLoginPresentation` saat inisialisasi, menariknya saat inisialisasi dibatalkan atau Auth dinonaktifkan, lalu menerbitkannya kembali saat Auth diaktifkan. Kembali ke halaman masuk biasa akan menghapus kolom verifikasi sebelumnya agar kredensial dapat dikirim.
+
 ## Keamanan
 
 Autentikasi memvalidasi kredensial sebelum sesi dan TFA wajib. Otorisasi akun, peran, dan sumber daya tetap terpisah; penolakan keyring tidak mengubah identitas.

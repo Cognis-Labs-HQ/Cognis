@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { CapabilityContracts } from "@cognis/core";
+import {
+    CapabilityStore,
+    createCtx,
+    GatewayRegistry,
+    runBootstrapScope,
+    type CapabilityContracts,
+} from "@cognis/core";
+import { registerAuthRouteBootstrapHook } from "../../bootstrap/login-continuation.js";
+import { createAuthRouteBootstrapRuntime } from "../../bootstrap/route-runtime.js";
 import { createLoginFixture } from "./fixture.js";
 import type { PendingTfaLoginAttempt } from "../../bootstrap/index.js";
 import {
@@ -144,6 +152,54 @@ test("resuming after client-triggered delivery retains the live method challenge
     assert.equal((await resume()).payload, first.payload);
     assert.equal(host.deliveries(), 1);
     assert.equal(host.attempts[0].expiresAt, expiry);
+});
+
+test("Auth owns the login presentation contract through rollback and reactivation", async () => {
+    const root = createCtx();
+    const capabilities = new CapabilityStore();
+    capabilities.contribute("system:ctx", root);
+    const runtime = createAuthRouteBootstrapRuntime();
+    const registry = new GatewayRegistry();
+    registry.register({ id: "auth", name: "Auth", version: "1" });
+    const contracts =
+        root.requireCapability<CapabilityContracts>("system:contracts");
+    const id = "auth:updateLoginPresentation";
+    const resolve = () =>
+        contracts.resolve<typeof runtime.loginContinuation.updatePresentation>(
+            id,
+            1,
+        );
+    const assertUnpublished = () => {
+        assert.equal(root.hasCapability(id), false);
+        assert.equal(contracts.describe(id), undefined);
+        assert.throws(resolve, /capability_contract_unavailable/);
+    };
+
+    await assert.rejects(
+        runBootstrapScope(root, "gateway:auth", async () => {
+            await registerAuthRouteBootstrapHook({ capabilities, runtime });
+            assert.equal(typeof resolve(), "function");
+            throw new Error("synthetic_auth_bootstrap_failure");
+        }),
+        /synthetic_auth_bootstrap_failure/,
+    );
+    assertUnpublished();
+    await runBootstrapScope(
+        root,
+        "gateway:auth",
+        () => registerAuthRouteBootstrapHook({ capabilities, runtime }),
+        (dispose) => registry.retainBootstrapDisposer("auth", dispose),
+    );
+    const original = resolve();
+    await registry.disable("auth");
+    assertUnpublished();
+    await registry.enable("auth");
+    assert.equal(contracts.describe(id)?.owner, "gateway:auth");
+    assert.doesNotThrow(() => resolve()("missing-attempt", "test", () => []));
+    assert.throws(
+        () => original("missing-attempt", "test", () => []),
+        /capability_contract_unavailable/,
+    );
 });
 
 test("continuation requires the HttpOnly owner cookie and rejects malformed duplicate cookies", async () => {

@@ -178,6 +178,7 @@ export function createLoginContinuation({
 }
 
 export function hideLoginContinuationControls(root) {
+    root.querySelector("#login-assurance-fields")?.replaceChildren();
     for (const selector of [
         "#login-continuation-retry",
         "#login-continuation-cancel",

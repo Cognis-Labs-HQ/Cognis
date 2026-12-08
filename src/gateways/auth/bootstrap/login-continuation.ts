@@ -1,5 +1,6 @@
 import {
     registerBootstrapFlow,
+    requireBootstrapScope,
     type CapabilityContracts,
     type Ctx,
 } from "@cognis/core";
@@ -12,6 +13,7 @@ export async function registerAuthRouteBootstrapHook({
     runtime,
 }: AuthRouteBootstrapHookContext): Promise<void> {
     const root = capabilities.require<Ctx>("system:ctx");
+    const scope = requireBootstrapScope(root);
     const presentationCapability = "auth:updateLoginPresentation";
     root.requireCapability<CapabilityContracts>("system:contracts").define(
         presentationCapability,
@@ -22,10 +24,22 @@ export async function registerAuthRouteBootstrapHook({
                 "Update the presentation for an active login attempt owned by the publishing integration.",
         },
     );
-    root.contributePublicCapability(
-        presentationCapability,
-        runtime.loginContinuation.updatePresentation,
-    );
+    const updatePresentation = runtime.loginContinuation.updatePresentation;
+    const publish = () => {
+        if (root.hasCapability(presentationCapability))
+            throw new Error("login_presentation_capability_conflict");
+        root.contributePublicCapability(
+            presentationCapability,
+            updatePresentation,
+        );
+    };
+    publish();
+    const unpublish = () => {
+        if (root.getCapability(presentationCapability) === updatePresentation)
+            root.removeCapability(presentationCapability);
+    };
+    unpublish.reactivate = publish;
+    scope.registerDisposer(unpublish);
     const flow = registerBootstrapFlow(root, {
         id: "auth:loginContinuation",
         stages: ["validateRequest", "applyContinuation"],

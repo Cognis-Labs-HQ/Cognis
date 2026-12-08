@@ -239,6 +239,8 @@ Eine ausstehende Anmeldung ersetzt den Versuch aus dem eingehenden Cookie. Unabh
 
 Die eingebundene Anmeldeseite verwaltet `auth:loginContinuation:resume` (`retrieve`, `apply`) und `auth:loginContinuation:cancel` (`cancel`, `navigate`). Die Passwortwiederherstellung verwirft laufende Arbeit am Dialog. Beim Entfernen der Ansicht oder bei fehlgeschlagener Initialisierung werden die Abläufe freigegeben. Browsercode verwendet Versuchs-IDs nur im Arbeitsspeicher und in Anfragekörpern. Der abfragbare Wurzelbereich der Integration ist auf das aktive Formular und den aktuellen Versuch beschränkt. Die Anmeldehilfe für Gäste erläutert die sichtbaren Bedienelemente für Zugangsdaten, Passwortwiederherstellung und Prüfung sowie „Erneut versuchen“ und „Abbrechen“. Die Anmeldeseite löst die Integrations-ID über den CTX-Katalog der Anmeldeoberfläche auf und ruft `createLoginAssuranceClient` des registrierten Moduls auf. Die Integration stellt die Prüfelemente bereit und übermittelt deren Werte. Wenn ein Bestätigungsversuch abgelaufen ist, stellt „Erneut versuchen“ die Eingabefelder und die eingerichteten SSO-Schaltflächen wieder her.
 
+Auth veröffentlicht `auth:updateLoginPresentation` beim Start, zieht die Funktion bei einem fehlgeschlagenen Start oder bei Deaktivierung zurück und veröffentlicht sie bei Reaktivierung erneut. Bei der Rückkehr zur normalen Anmeldung werden die vorherigen Prüffelder entfernt, damit die Anmeldedaten gesendet werden können.
+
 ## Sicherheit
 
 Authentifizierung prüft Zugangsdaten vor Sitzung und nötiger TFA. Konto-, Rollen- und Inhaltsrechte bleiben getrennt; verweigerte Schlüsselbundfreigabe ändert keine Identität.

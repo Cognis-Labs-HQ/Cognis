@@ -46,6 +46,10 @@ Share memiliki alur pemuatan konten. Jika bootstrap gagal, alur dihapus. Pengakt
 
 Sesi bersama Anda telah berakhir. Masuk atau daftar untuk terus menggunakan Cognis.
 
+## Lanjutkan Masuk Setelah Kedaluwarsa
+
+Coba Lagi memulihkan formulir masuk saat upaya verifikasi kedaluwarsa dan kolom kode wajib masih ada. Auth menarik kapabilitas tampilan saat gateway dinonaktifkan.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

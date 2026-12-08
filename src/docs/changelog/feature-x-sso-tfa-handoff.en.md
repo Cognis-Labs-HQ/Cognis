@@ -48,6 +48,10 @@ Share owns the content-loading flow. A failed bootstrap removes it, and re-enabl
 
 Your shared session has ended. Sign in or register to keep using Cognis.
 
+## Keep sign-in recovery usable
+
+Retry restores credential sign-in when an expired verification attempt still has a required code field in the form. Auth withdraws its presentation capability whenever the gateway becomes inactive.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

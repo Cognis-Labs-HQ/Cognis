@@ -235,6 +235,8 @@ A pending sign-in supersedes the attempt identified by its incoming cookie. Inde
 
 The mounted Login page owns `auth:loginContinuation:resume` (`retrieve`, `apply`) and `auth:loginContinuation:cancel` (`cancel`, `navigate`). Password recovery invalidates in-flight prompt work. Unmount and failed initialization release the flow registrations. Browser code passes attempt IDs through memory and request bodies, and scopes the login integration's query-only root to the active form and attempt. The guest Sign-in help guide highlights credentials, password recovery, verification, Retry and Cancel when their controls are visible. The page resolves the integration ID through the CTX-built login UI catalog and calls the registered module’s `createLoginAssuranceClient` factory. The integration owns the challenge controls and submits their values. When a verification attempt expires, Retry restores the credential fields and configured single sign-on buttons.
 
+Auth publishes `auth:updateLoginPresentation` during bootstrap, withdraws it when bootstrap rolls back or Auth is disabled, and republishes it on reactivation. Returning to ordinary sign-in clears the previous verification inputs so credential submission can proceed.
+
 ## Security
 
 Authentication validates primary credentials before session issuance and any required TFA challenge. Account, role and resource authorization remain separate; keyring unlock refusal must not create or switch account identity.

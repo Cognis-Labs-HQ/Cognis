@@ -239,6 +239,11 @@ for (const expires of [false, true])
                         return true;
                     }
                     if (pathname === "/api/v1/auth/login-attempt") {
+                        if (request.method === "DELETE") {
+                            response.statusCode = 503;
+                            response.end();
+                            return true;
+                        }
                         response.end(
                             JSON.stringify({
                                 data: submitted && !expired ? pending : null,
@@ -386,6 +391,44 @@ for (const expires of [false, true])
                 server.requests.every(
                     ({ pathname }) => pathname !== "/api/v1/tfa/login/resend",
                 ),
+            );
+            assert.equal(
+                await browser.evaluate(
+                    'document.querySelector("#login-tfa-code").required',
+                ),
+                true,
+            );
+            await browser.evaluate(
+                'document.querySelector("#login-continuation-cancel").click()',
+            );
+            await browser.waitFor(
+                'document.querySelector("#login-continuation-retry").checkVisibility()',
+            );
+            expired = true;
+            await browser.evaluate(
+                'document.querySelector("#login-continuation-retry").click()',
+            );
+            await browser.waitFor(
+                'document.querySelector("#login-username").checkVisibility()',
+            );
+            const valid = await browser.evaluate(`(() => {
+                document.querySelector("#login-username").value = "fixture-account";
+                document.querySelector("#login-password").value = "fixture-password";
+                const form = document.querySelector("#login-form");
+                const valid = form.checkValidity();
+                form.requestSubmit();
+                return valid;
+            })()`);
+            assert.equal(valid, true);
+            await browser.waitFor(
+                'document.querySelector("#login-tfa-code")?.checkVisibility()',
+            );
+            assert.equal(
+                server.requests.filter(
+                    ({ method, pathname }) =>
+                        method === "POST" && pathname === "/api/v1/auth/login",
+                ).length,
+                2,
             );
         },
     );
