@@ -65,3 +65,4 @@ Messages が無効な間は外部ルーム認可フローを利用できませ�
 - [119d48d](https://github.com/Cognis-Labs-HQ/Cognis/commit/119d48d1b99f1710893cfbb15cf3bc8319cf3d77)
 - [401a1a9](https://github.com/Cognis-Labs-HQ/Cognis/commit/401a1a98100a5dbef83d194a836a721cf1fb39ff)
 - [8b9ca6e](https://github.com/Cognis-Labs-HQ/Cognis/commit/8b9ca6ee9d4aebf9d75dfd0ff7bcba5131653e96)
+- [a749e50](https://github.com/Cognis-Labs-HQ/Cognis/commit/a749e50708d865d7cb88f132235c6987c9320c14)
