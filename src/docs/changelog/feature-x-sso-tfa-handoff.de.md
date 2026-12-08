@@ -77,3 +77,4 @@ Nach Ablauf eines Prüfversuchs stellt „Erneut versuchen“ die Anmeldung mit 
 - [8b9ca6e](https://github.com/Cognis-Labs-HQ/Cognis/commit/8b9ca6ee9d4aebf9d75dfd0ff7bcba5131653e96)
 - [a749e50](https://github.com/Cognis-Labs-HQ/Cognis/commit/a749e50708d865d7cb88f132235c6987c9320c14)
 - [9d565da](https://github.com/Cognis-Labs-HQ/Cognis/commit/9d565da5e2d202e5f004cd403cf0bb875521ccf4)
+- [11f3371](https://github.com/Cognis-Labs-HQ/Cognis/commit/11f33718f3fff4e4099d3be7d4b9fc34a98fb9c6)
