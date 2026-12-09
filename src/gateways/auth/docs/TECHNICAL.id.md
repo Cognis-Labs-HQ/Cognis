@@ -237,6 +237,8 @@ Halaman masuk yang aktif memiliki alur `auth:loginContinuation:resume` (`retriev
 
 Auth menerbitkan `auth:updateLoginPresentation` saat inisialisasi, menariknya saat inisialisasi dibatalkan atau Auth dinonaktifkan, lalu menerbitkannya kembali saat Auth diaktifkan. Kembali ke halaman masuk biasa akan menghapus kolom verifikasi sebelumnya agar kredensial dapat dikirim.
 
+Tautan yang dibuka langsung menggunakan hasil autentikasi halaman, sehingga persetujuan diperiksa sekali dan konten diteruskan ke halaman.
+
 ## Keamanan
 
 Autentikasi memvalidasi kredensial sebelum sesi dan TFA wajib. Otorisasi akun, peran, dan sumber daya tetap terpisah; penolakan keyring tidak mengubah identitas.

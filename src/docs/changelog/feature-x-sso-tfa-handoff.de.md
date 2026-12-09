@@ -56,6 +56,10 @@ Nach Ablauf eines Prüfversuchs stellt „Erneut versuchen“ die Anmeldung mit 
 
 Share lädt den Anbieterkatalog neu, wenn eine Freigabe eine Anforderung meldet. Der optionale Rückruf `onSubmitted` läuft nach Bestätigung durch den Server, auch wenn als Nächstes ein Linkpasswort abgefragt wird. Eine neue Freigabe beginnt mit neuen Gastdaten. Nach Ende einer Live-Freigabe stehen Anmeldung und Registrierung zur Auswahl. Chat und Benachrichtigungen zeigen den generierten Gastnamen.
 
+## Einwilligung für Gäste laden
+
+Der Browserkatalog enthält aktive eigenständige Anbieter, die Ablauf-Hooks ohne Capability-IDs registrieren. Eine direkt geöffnete Freigabe übernimmt das Sitzungsergebnis der Seitenauthentifizierung. Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die Seite.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

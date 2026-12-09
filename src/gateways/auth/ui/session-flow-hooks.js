@@ -547,7 +547,11 @@ uiCtx.extendFlow(
             stageCtx.data.session = null;
             return { authenticated: false };
         }
-        const flowResult = await uiCtx.runFlow("authenticate-session", {});
+        const signal = stageCtx.input?.signal;
+        const flowResult = await uiCtx.runFlow("authenticate-session", {
+            signal,
+        });
+        if (signal?.aborted) return { authenticated: false };
         const session =
             (flowResult?.stageResults?.["resolve-session"] ?? [])[0] ?? null;
         if (session?.requiresRedirect && session.redirectTo) {
@@ -566,11 +570,12 @@ uiCtx.extendFlow(
     "mount-page",
     { id: "auth-gateway:load-page-mount" },
     async (stageCtx) => {
-        if (stageCtx.data.redirected) return { mounted: false };
+        if (stageCtx.data.redirected || stageCtx.input?.signal?.aborted)
+            return { mounted: false };
         const mountCallback = stageCtx.data.mountFn ?? stageCtx.input?.mount;
         if (typeof mountCallback !== "function") return { mounted: false };
         const root = stageCtx.input?.root ?? null;
-        await mountCallback(root);
+        await mountCallback(root, stageCtx.data.session);
         return { mounted: true };
     },
 );

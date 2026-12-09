@@ -54,6 +54,10 @@ Coba Lagi memulihkan formulir masuk saat upaya verifikasi kedaluwarsa dan kolom 
 
 Share memuat ulang katalog penyedia ketika tautan memerlukan tanggapan. Panggilan balik opsional `onSubmitted` dijalankan setelah server menerima tanggapan, termasuk saat kata sandi tautan diperlukan berikutnya. Tautan lain memulai kredensial tamu baru. Sesi langsung yang berakhir menawarkan pilihan masuk dan daftar. Obrolan dan notifikasi rapat menampilkan nama tamu yang dihasilkan.
 
+## Muat Persetujuan Tamu
+
+Katalog browser memuat penyedia mandiri aktif yang mendaftarkan hook alur tanpa ID kapabilitas. Tautan yang dibuka langsung menggunakan hasil autentikasi halaman, sehingga persetujuan diperiksa sekali dan konten diteruskan ke halaman.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

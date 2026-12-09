@@ -241,6 +241,8 @@ Die eingebundene Anmeldeseite verwaltet `auth:loginContinuation:resume` (`retrie
 
 Auth veröffentlicht `auth:updateLoginPresentation` beim Start, zieht die Funktion bei einem fehlgeschlagenen Start oder bei Deaktivierung zurück und veröffentlicht sie bei Reaktivierung erneut. Bei der Rückkehr zur normalen Anmeldung werden die vorherigen Prüffelder entfernt, damit die Anmeldedaten gesendet werden können.
 
+Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die Seite.
+
 ## Sicherheit
 
 Authentifizierung prüft Zugangsdaten vor Sitzung und nötiger TFA. Konto-, Rollen- und Inhaltsrechte bleiben getrennt; verweigerte Schlüsselbundfreigabe ändert keine Identität.

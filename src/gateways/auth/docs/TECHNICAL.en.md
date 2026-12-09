@@ -237,6 +237,8 @@ The mounted Login page owns `auth:loginContinuation:resume` (`retrieve`, `apply`
 
 Auth publishes `auth:updateLoginPresentation` during bootstrap, withdraws it when bootstrap rolls back or Auth is disabled, and republishes it on reactivation. Returning to ordinary sign-in clears the previous verification inputs so credential submission can proceed.
 
+A directly opened share uses the session result from page authentication, so it checks consent once and passes the resolved content to the page.
+
 ## Security
 
 Authentication validates primary credentials before session issuance and any required TFA challenge. Account, role and resource authorization remain separate; keyring unlock refusal must not create or switch account identity.
