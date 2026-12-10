@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { GatewayRegistry, createCtx } from "@cognis/core";
+import { GatewayRegistry, createCtx, type Ctx } from "@cognis/core";
 import { RouteRegistry } from "../../../api/reuse/route-registry.js";
 import { bootstrap } from "../bootstrap.js";
 import { createCapabilities, createEmptyExecutor } from "./reuse/bootstrap.js";
@@ -58,7 +58,7 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
         ensureTable: async () => {},
         transaction: async (callback) => callback(databaseExecutor),
     };
-    const map = createCapabilities(databaseExecutor);
+    const map = createCapabilities(databaseExecutor, systemCtx);
 
     class AssetRegistry extends UIRegistry {
         override resolveAssetUrl(assetUrl: string): string {
@@ -68,14 +68,32 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
         }
     }
     const uiRegistry = new AssetRegistry();
+    const routeRegistry = new RouteRegistry();
     await bootstrap({
         capabilities: map,
-        routeRegistry: new RouteRegistry(),
+        routeRegistry,
         uiRegistry,
         gatewayRegistry: new GatewayRegistry(),
         adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
         flow: systemCtx.flow,
     });
+
+    assert.equal(systemCtx.flow.exists("registration:checkAccount"), true);
+    const preflightResponse = createResponse();
+    assert.equal(
+        await dispatchRoute(
+            routeRegistry,
+            { method: "POST", body: JSON.stringify({ username: "candidate" }) },
+            preflightResponse,
+            new URL("http://localhost/api/v1/registration/check"),
+        ),
+        true,
+    );
+    assert.equal(preflightResponse.statusCode, 403);
+    assert.equal(
+        JSON.parse(preflightResponse.payload).error.code,
+        "registrations_disabled",
+    );
 
     assert.equal(
         uiRegistry
@@ -172,7 +190,7 @@ test("registration:public:isEnabled capability returns false when gateway is dis
         uiRegistry: new UIRegistry(),
         gatewayRegistry: registry,
         adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
-        flow: createCtx().flow,
+        flow: map.require<Ctx>("system:ctx").flow,
     });
 
     const isEnabled = map.require<() => boolean>(
@@ -203,7 +221,7 @@ test("registration:public:register capability throws when gateway is disabled", 
         uiRegistry: new UIRegistry(),
         gatewayRegistry: registry,
         adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
-        flow: createCtx().flow,
+        flow: map.require<Ctx>("system:ctx").flow,
     });
 
     await registry.disable("registration");
@@ -254,7 +272,7 @@ test("registration adapter routes announce controls and accept empty config save
         uiRegistry: new UIRegistry(),
         gatewayRegistry: new GatewayRegistry(),
         adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
-        flow: createCtx().flow,
+        flow: capabilityStore.require<Ctx>("system:ctx").flow,
     });
 
     const deniedResponse = createResponse();

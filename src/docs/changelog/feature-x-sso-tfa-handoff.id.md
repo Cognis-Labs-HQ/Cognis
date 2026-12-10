@@ -80,7 +80,7 @@ Tombol Buat akun membuka dialog persetujuan untuk setiap dokumen. Jika dibatalka
 
 ## Periksa nama pengguna sebelum persetujuan
 
-Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai.
+Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai. Gateway Pendaftaran memeriksa kebijakan dan ketersediaan nama pengguna melalui alur bertahap.
 
 ## Perluas panduan masuk
 

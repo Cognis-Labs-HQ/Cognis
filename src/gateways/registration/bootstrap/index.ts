@@ -15,6 +15,10 @@ import {
 import type { RouteContext } from "../../../api/reuse/route-context.js";
 import { CoreRegistrationGateway } from "../gateway.js";
 import { createRegistrationRoutes } from "./registration-routes.js";
+import {
+    registerRegistrationPreflight,
+    REGISTRATION_PREFLIGHT_FLOW,
+} from "./preflight.js";
 import { createGatewayAdapterRoutes } from "./adapter-admin-routes.js";
 import { authorizeAccountCreation } from "./account-creation-gate.js";
 import { createRegistrationPageRoutes } from "./page-routes.js";
@@ -149,6 +153,15 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         return ctx.gatewayRegistry.get("registration")?.status !== "disabled";
     }
 
+    ctx.routeRegistry.register(
+        registerRegistrationPreflight({
+            ctx,
+            gateway,
+            accountStore,
+            isGatewayEnabled,
+        }),
+        "registration",
+    );
     ctx.routeRegistry.register(
         createRegistrationRoutes(
             gateway,
@@ -315,7 +328,10 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             "bootstrap-platform",
             "register-flows",
             { id: "registration-gateway:bootstrap-registration" },
-            () => ({ gatewayId: "registration", registeredFlowIds: [] }),
+            () => ({
+                gatewayId: "registration",
+                registeredFlowIds: [REGISTRATION_PREFLIGHT_FLOW],
+            }),
         );
     }
 }

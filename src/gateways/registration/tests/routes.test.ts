@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { createDefaultRouteContext } from "../../../api/reuse/route-context.js";
+import { createCtx, CapabilityStore } from "@cognis/core";
+import {
+    registerRegistrationPreflight,
+    REGISTRATION_PREFLIGHT_FLOW,
+} from "../bootstrap/preflight.js";
 import { issueAccessToken } from "../../auth/access-tokens.js";
 import {
     createRegistrationRoutes,
@@ -371,27 +375,58 @@ test("GET /register serves the registration page to unauthenticated visitors", a
 test("signup username checks respect public and invite policy and do not redeem invitations", async () => {
     let publicEnabled = false;
     const checks: string[] = [];
-    const context = createDefaultRouteContext();
-    context.getCapability = <T>(id: string) =>
-        id === "auth:checkRegistrationUsername"
-            ? ((async (username: string) => {
-                  checks.push(username);
-                  return username === "taken" ? "username_taken" : null;
-              }) as T)
-            : undefined;
-    const route = createRegistrationRoutes(
-        {
+    const systemCtx = createCtx();
+    const capabilities = new CapabilityStore();
+    capabilities.contribute("system:ctx", systemCtx);
+    capabilities.contribute(
+        "auth:checkRegistrationUsername",
+        async (username: string) => {
+            checks.push(username);
+            return username === "taken" ? "username_taken" : null;
+        },
+    );
+    const route = registerRegistrationPreflight({
+        ctx: { capabilities, flow: systemCtx.flow },
+        gateway: {
             isPublicEnabled: () => publicEnabled,
             isInviteEnabled: () => true,
             resolveInvite: async (token: string) =>
-                token === "valid" ? { inviterAccountId: "founder-user" } : null,
-            redeemInvite: () => assert.fail(),
-        } as any,
+                token === "valid"
+                    ? {
+                          id: "fixture",
+                          inviterAccountId: "founder-user",
+                          inviterDisplayName: "Fixture Founder",
+                          inviteeEmail: "",
+                          expiresAt: "2099-01-01T00:00:00.000Z",
+                      }
+                    : null,
+        },
         accountStore,
-        undefined,
-        undefined,
-        undefined,
-        context,
+        isGatewayEnabled: () => true,
+    });
+    assert.equal(
+        systemCtx.flow.extend(
+            REGISTRATION_PREFLIGHT_FLOW,
+            "authorizeRegistration",
+            { id: "fixture:authorizeRegistration" },
+            ({ input }) =>
+                (input as { username: string }).username === "denied"
+                    ? "registrations_disabled"
+                    : null,
+        ),
+        true,
+    );
+    assert.equal(
+        systemCtx.flow.extend(
+            REGISTRATION_PREFLIGHT_FLOW,
+            "validateUsername",
+            { id: "fixture:validateUsername" },
+            ({ input }) =>
+                (input as { username: string }).username === "reserved"
+                    ? "username_invalid"
+                    : null,
+        ),
+        true,
     );
     async function check(body: object) {
         const request = Object.assign(
@@ -423,5 +458,17 @@ test("signup username checks respect public and invite policy and do not redeem 
     assert.equal(JSON.parse(invited.payload).error.code, "username_taken");
     publicEnabled = true;
     assert.equal((await check({ username: "available" })).status, 204);
-    assert.deepEqual(checks, ["taken", "available"]);
+    assert.equal((await check({ username: "denied" })).status, 403);
+    const reserved = await check({ username: "reserved" });
+    assert.equal(reserved.status, 400);
+    assert.equal(JSON.parse(reserved.payload).error.code, "username_invalid");
+    assert.deepEqual(checks, ["taken", "available", "reserved"]);
+
+    capabilities.remove("auth:checkRegistrationUsername");
+    const unavailable = await check({ username: "available" });
+    assert.equal(unavailable.status, 503);
+    assert.equal(
+        JSON.parse(unavailable.payload).error.code,
+        "username_check_unavailable",
+    );
 });

@@ -82,7 +82,7 @@ Die Anmeldeseite öffnet ihre Anleitung über dieselbe Fragezeichen-Schaltfläch
 
 ## Benutzernamen vor der Einwilligung prüfen
 
-Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist.
+Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist. Das Registrierungs-Gateway prüft Richtlinie und Benutzernamen in einem mehrstufigen Ablauf.
 
 ## Anmeldeanleitung erweitern
 

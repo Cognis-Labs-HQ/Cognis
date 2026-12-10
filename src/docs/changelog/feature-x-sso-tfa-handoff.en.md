@@ -82,7 +82,7 @@ Registration opens the document-by-document consent dialog from Create Account. 
 
 ## Check usernames before consent
 
-Registration validates the proposed username before opening consent and tells the user when they need to choose a different one.
+Registration validates the proposed username before opening consent and tells the user when they need to choose a different one. The Registration gateway checks signup policy and username availability through its staged preflight flow.
 
 ## Expand the sign-in guide
 
