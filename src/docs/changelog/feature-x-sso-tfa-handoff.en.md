@@ -88,6 +88,10 @@ Registration validates the proposed username before opening consent and tells th
 
 Open Sign-in Help from the top-right of the Login panel. The guide includes registration and single sign-on when the respective controls are available.
 
+## Scroll error pages only when needed
+
+The error view sizes to its content. Long messages scroll with the document.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

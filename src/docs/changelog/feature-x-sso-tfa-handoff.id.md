@@ -86,6 +86,10 @@ Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan memin
 
 Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftaran dan masuk tunggal jika kontrolnya tersedia.
 
+## Gulir halaman kesalahan hanya saat diperlukan
+
+Tampilan kesalahan menyesuaikan tinggi dengan isinya. Pesan panjang dapat digulir bersama dokumen.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

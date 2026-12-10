@@ -78,8 +78,8 @@ function buildErrorElement(i18n, errorCode, errorMessage, isAuthenticated) {
         label: errorCode || "error",
         pinned: true,
         gridSize: {
-            default: [12, 8],
-            min: [1, 6],
+            default: [12, 1],
+            min: [1, 1],
             max: ["fill", "fill"],
         },
         render: () =>
@@ -127,6 +127,7 @@ export async function mount(root, { signal } = {}) {
 
     const sharedComposerOptions = {
         allowCustomization: false,
+        contentScrolling: false,
         i18n,
         preferenceKey: "error-layout",
         pageContext: {

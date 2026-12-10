@@ -88,6 +88,10 @@ Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdia
 
 Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung berücksichtigt Registrierung und Einmalanmeldung, wenn die jeweiligen Bedienelemente verfügbar sind.
 
+## Fehlerseiten nur bei Bedarf scrollen
+
+Die Fehleransicht passt sich ihrem Inhalt an. Lange Meldungen werden mit dem Dokument gescrollt.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

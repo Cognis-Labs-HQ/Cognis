@@ -2,6 +2,9 @@ import { assertDocumentScrollbar } from "../integration/reuse/document-scrollbar
 import { captureScreenshot } from "../integration/artifacts.js";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { findChromium, launchChromium } from "../integration/chromium.js";
+import { serveBrowserFixture } from "../integration/fixture-server.js";
 import {
     skip,
     startFixture,
@@ -36,6 +39,76 @@ for (const mode of ["framed", "frameless"]) {
         },
     );
 }
+
+test(
+    "short error pages fit and long errors scroll only through the document",
+    { skip, timeout: 30000 },
+    async (context) => {
+        const server = await serveBrowserFixture(
+            fileURLToPath(new URL("../../public/pages/", import.meta.url)),
+        );
+        context.after(() => server.close());
+        const browser = await launchChromium(findChromium());
+        context.after(() => browser.close());
+        await browser.command("Page.addScriptToEvaluateOnNewDocument", {
+            source: "globalThis.__spaRouter = true;",
+        });
+
+        const assertNoPaneOverflow = async () => {
+            const scrollablePanes = await browser.evaluate(`Array.from(
+                document.querySelectorAll(".content-panel, .content-panel .widget-card"),
+                (pane) => {
+                    const style = getComputedStyle(pane);
+                    const borders = parseFloat(style.borderInlineStartWidth) + parseFloat(style.borderInlineEndWidth);
+                    const gutter = pane.offsetWidth - pane.clientWidth - borders;
+                    const active = style.overflowY === "scroll" || (style.overflowY === "auto" &&
+                        (pane.scrollHeight > pane.clientHeight || gutter > 1));
+                    return active ? pane.className : null;
+                },
+            ).filter(Boolean)`);
+            assert.deepEqual(scrollablePanes, []);
+        };
+
+        for (const authenticated of [false, true]) {
+            await browser.resize(1174, authenticated ? 900 : 530);
+            await browser.command("Page.navigate", {
+                url:
+                    server.url +
+                    "/error.html?code=404&message=This%20share%20link%20is%20invalid%20or%20has%20expired.",
+            });
+            await browser.waitFor('Boolean(document.querySelector("#app"))');
+            await browser.callFunction(
+                `async function(authenticated) {
+                    const { mount } = await import("/static/app/error/index.js");
+                    const { uiCtx } = await import("/static/reuse/ui-ctx.js");
+                    uiCtx.extendFlow("authenticate-session", "resolve-session",
+                        { id: "fixture:errorSession", order: -10 },
+                        () => ({ authenticated, accountId: authenticated ? "fixture" : "" }));
+                    await mount(document.querySelector("#app"), {});
+                    await document.fonts.ready;
+                }`,
+                [authenticated],
+            );
+            assert.equal(
+                await browser.evaluate(
+                    'Boolean(document.querySelector(".error-brand"))',
+                ),
+                !authenticated,
+            );
+            await assertDocumentScrollbar(browser, { fits: true });
+            await assertNoPaneOverflow();
+
+            await browser.resize(390, 740);
+            await assertDocumentScrollbar(browser, { fits: true });
+            await assertNoPaneOverflow();
+
+            await browser.evaluate(`document.querySelector(".error-description").textContent =
+                document.querySelector(".error-description").textContent.repeat(70)`);
+            await assertDocumentScrollbar(browser, { fits: false });
+            await assertNoPaneOverflow();
+        }
+    },
+);
 
 test(
     "mobile shell keeps branding and title on one row and scrolled toolbar controls below the header",
