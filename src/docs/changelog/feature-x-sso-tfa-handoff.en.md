@@ -64,6 +64,10 @@ The browser provider catalog includes enabled standalone providers that register
 
 Share returns HTTP 202 with pending requirements. A consent prompt is an expected step in opening a share.
 
+## Restore the account on cancellation
+
+If navigation cancels a pending guest keyring activation, Share ends the temporary keyring and restores the previous credentials while the cancelled attempt still owns them. A newer session retains its credentials.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

@@ -62,6 +62,10 @@ Katalog browser memuat penyedia mandiri aktif yang mendaftarkan hook alur tanpa 
 
 Share mengembalikan HTTP 202 jika ada persyaratan tertunda. Dialog persetujuan merupakan bagian dari pembukaan tautan bersama.
 
+## Pulihkan akun setelah pembatalan
+
+Jika navigasi membatalkan aktivasi keyring tamu, Share menutup keyring sementara dan memulihkan kredensial sebelumnya selama upaya yang dibatalkan masih memilikinya. Sesi baru mempertahankan kredensialnya.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

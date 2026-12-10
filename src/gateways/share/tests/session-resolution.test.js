@@ -30,6 +30,7 @@ function fixture(
             ? [
                   ["cognis_account", "account-owner"],
                   ["cognis_access_token", "account-token"],
+                  ["cognis_display_name", "Account Owner"],
               ]
             : [],
     );
@@ -81,9 +82,11 @@ function fixture(
     capabilities.contribute("ui:ensureProvidersLoaded", async (options) => {
         calls.providerLoads.push(options);
     });
-    capabilities.contribute("keyring:activateTemporary", async () => {
+    capabilities.contribute("keyring:activateTemporary", async (accountId) => {
         calls.activations++;
         if (pauseActivation) await activationGate.promise;
+        if (local.get("cognis_account") !== accountId)
+            throw new DOMException("keyring_identity_changed", "AbortError");
         unlocked = activationResult;
         return activationResult;
     });
@@ -104,6 +107,7 @@ function fixture(
         Headers,
         Response,
         AbortController,
+        AbortSignal,
         URL,
         Promise,
     };
@@ -282,9 +286,13 @@ function fixture(
         revoke: () => revoke("share-fixture"),
         reportUnavailable: (status) =>
             unavailable(new Response(null, { status })),
-        run: async (path = "/share/shr_fixture") =>
-            (await host.runFlow("authenticate-session", { routePath: path }))
-                .stageResults["apply-alternate-auth"][0],
+        run: async (path = "/share/shr_fixture", signal) =>
+            (
+                await host.runFlow("authenticate-session", {
+                    routePath: path,
+                    signal,
+                })
+            ).stageResults["apply-alternate-auth"][0],
     };
 }
 
@@ -376,6 +384,41 @@ test("navigation away invalidates pending share authentication before guest cred
     assert.equal((await pending).authenticated, false);
     assert.equal(shareSession.local.get("cognis_account"), "account-owner");
     assert.equal(shareSession.calls.activations, 0);
+});
+
+test("aborting a pending guest keyring activation immediately restores the previous account", async (context) => {
+    const share = fixture(context, { signedIn: true, pauseActivation: true });
+    const controller = new AbortController();
+    const pending = share.run(undefined, controller.signal);
+    await new Promise(setImmediate);
+    assert.equal(share.calls.activations, 1);
+    assert.equal(share.local.get("cognis_access_token"), "guest-token");
+    controller.abort();
+    assert.equal(share.local.get("cognis_access_token"), "account-token");
+    assert.equal(share.local.get("cognis_account"), "account-owner");
+    assert.equal(share.local.get("cognis_display_name"), "Account Owner");
+    assert.equal(share.session.has("cognis_share_guest_token_active"), false);
+    assert.equal(share.calls.ends, 1);
+    share.activationGate.resolve();
+    assert.equal((await pending).reason, "share_resolution_cancelled");
+    assert.equal(share.calls.ends, 1);
+    assert.equal((await share.run()).isGuestSession, true);
+});
+
+test("aborting guest activation cannot restore credentials over a newer account", async (context) => {
+    const share = fixture(context, { signedIn: true, pauseActivation: true });
+    const controller = new AbortController();
+    const pending = share.run(undefined, controller.signal);
+    await new Promise(setImmediate);
+    assert.equal(share.calls.activations, 1);
+    share.local.set("cognis_account", "new-account");
+    share.local.set("cognis_access_token", "new-token");
+    controller.abort();
+    share.activationGate.resolve();
+    assert.equal((await pending).reason, "share_resolution_cancelled");
+    assert.equal(share.local.get("cognis_account"), "new-account");
+    assert.equal(share.local.get("cognis_access_token"), "new-token");
+    assert.equal(share.calls.ends, 0);
 });
 
 test("pending Share authentication does not reuse a previous account identity", async (testContext) => {

@@ -348,10 +348,30 @@ async function activateGuestToken(
             "keyring:activateTemporary",
         );
         resolution.identity = sessionIdentity();
-        const activated = await activateTemporaryKeyring?.(
-            guestKeyringAccountId,
-            guestKeyringPassphrase,
-        );
+        const rollback = () => {
+            if (
+                pendingShareResolution === resolution &&
+                activatedGuestToken === normalized &&
+                resolution.identity === sessionIdentity()
+            )
+                restoreGuestCredentials();
+        };
+        resolution.finishGuestActivation = (committed = false) => {
+            resolution.signal.removeEventListener("abort", rollback);
+            resolution.finishGuestActivation = null;
+            if (!committed) rollback();
+        };
+        resolution.signal.addEventListener("abort", rollback, { once: true });
+        let activated;
+        try {
+            activated = await activateTemporaryKeyring?.(
+                guestKeyringAccountId,
+                guestKeyringPassphrase,
+            );
+        } catch (error) {
+            if (!isCurrentResolution(resolution)) return null;
+            throw error;
+        }
         if (!isCurrentResolution(resolution)) return null;
         if (!activated) {
             log("error", "share_keyring_activation_failed", {
@@ -373,6 +393,10 @@ async function activateGuestToken(
 function restoreGuestToken() {
     cancelPendingShareResolution();
     stopShareStatusMonitor();
+    restoreGuestCredentials();
+}
+
+function restoreGuestCredentials() {
     if (
         activatedGuestToken &&
         localStorage.getItem(ACCESS_TOKEN_KEY) !== activatedGuestToken
@@ -565,6 +589,7 @@ uiCtx.extendFlow(
         try {
             return await resolution.promise;
         } finally {
+            resolution.finishGuestActivation?.();
             if (pendingShareResolution === resolution)
                 pendingShareResolution = null;
         }
@@ -746,6 +771,7 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         identity: sessionIdentity(),
     };
     activeShareSession = activeGuestSession;
+    resolution.finishGuestActivation?.(true);
     startShareStatusMonitor(shareContext.shareId);
     return guestSession;
 }
