@@ -68,6 +68,10 @@ Share antwortet bei offenen Anforderungen mit HTTP 202. Die Einwilligungsabfrage
 
 Bricht eine Navigation die Aktivierung des Gastschlüsselbunds ab, beendet Share den temporären Schlüsselbund und stellt die vorherigen Zugangsdaten wieder her, solange sie dem abgebrochenen Versuch zugeordnet sind. Eine neuere Sitzung behält ihre Zugangsdaten.
 
+## Gäste zum Dashboard weiterleiten
+
+„Zurück zum Dashboard“ ruft die Dashboard-Seite auf, damit die bestehende serverseitige Weiterleitung für Gäste die Anmeldung öffnet.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

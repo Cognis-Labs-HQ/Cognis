@@ -68,6 +68,10 @@ Share returns HTTP 202 with pending requirements. A consent prompt is an expecte
 
 If navigation cancels a pending guest keyring activation, Share ends the temporary keyring and restores the previous credentials while the cancelled attempt still owns them. A newer session retains its credentials.
 
+## Return guests to Dashboard
+
+Return to Dashboard requests the Dashboard page so its existing server-side redirect can open Sign In for guests.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

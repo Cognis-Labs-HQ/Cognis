@@ -66,6 +66,10 @@ Share mengembalikan HTTP 202 jika ada persyaratan tertunda. Dialog persetujuan m
 
 Jika navigasi membatalkan aktivasi keyring tamu, Share menutup keyring sementara dan memulihkan kredensial sebelumnya selama upaya yang dibatalkan masih memilikinya. Sesi baru mempertahankan kredensialnya.
 
+## Arahkan tamu kembali ke Dasbor
+
+Tombol Kembali ke Dasbor meminta halaman Dasbor agar pengalihan di server dapat membuka halaman masuk bagi tamu.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

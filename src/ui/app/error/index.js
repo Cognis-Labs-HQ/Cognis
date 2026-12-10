@@ -1,7 +1,8 @@
 import { isOffline } from "../../reuse/offline-state.js";
 import { applyDocumentTitle, createI18n } from "../../reuse/i18n.js";
 import { createPageComposer } from "../../reuse/page-composer/index.js";
-import { mountWhenDirect } from "../../reuse/page-entry.js";
+import { mountWhenDirect, navigateToDocument } from "../../reuse/page-entry.js";
+import { uiCtx } from "../../reuse/ui-ctx.js";
 import { checkIsAuthenticated } from "../../reuse/auth-session.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { applyTheme, getStoredTheme } from "../../reuse/theme-toggle.js";
@@ -62,7 +63,7 @@ function buildErrorContent(i18n, errorCode, errorMessage, isAuthenticated) {
                 ${brandMarkup}
                 <div class="error-code" role="img" aria-label="${ariaLabel}">${escapeHtml(displayCode)}</div>
                 <p class="error-description">${escapeHtml(description)}</p>
-                <a href="/dashboard" class="error-dashboard-btn">
+                <a href="/dashboard" class="error-dashboard-btn" data-error-dashboard>
                     ${escapeHtml(i18n.t("ui.reuse.return_to_dashboard"))}
                 </a>
                 ${offlineNavigation}
@@ -98,6 +99,31 @@ export async function mount(root, { signal } = {}) {
 
     const errorCode = resolveErrorCode(window.location.search);
     const errorMessage = resolveErrorMessage(window.location.search);
+
+    root.addEventListener(
+        "click",
+        (event) => {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                isOffline() ||
+                !event.target?.closest?.("a[data-error-dashboard]")
+            )
+                return;
+            if (
+                isAuthenticated &&
+                uiCtx.capabilities.get("session:isGuest")?.() !== true
+            )
+                return;
+            event.preventDefault();
+            navigateToDocument("/dashboard", { signal });
+        },
+        { signal },
+    );
 
     const sharedComposerOptions = {
         allowCustomization: false,
