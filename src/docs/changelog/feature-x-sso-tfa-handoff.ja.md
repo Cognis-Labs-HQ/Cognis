@@ -101,3 +101,4 @@ Share は未完了の要件を HTTP 202 で返します。同意の確認は共�
 - [902bbd1](https://github.com/Cognis-Labs-HQ/Cognis/commit/902bbd1215e7ffb54dbb6ee6f80ce00d780c1d30)
 - [7c0402e](https://github.com/Cognis-Labs-HQ/Cognis/commit/7c0402e1af0f61f11bca93ef57c7657f42510a8c)
 - [dcf6c3d](https://github.com/Cognis-Labs-HQ/Cognis/commit/dcf6c3d59378ddadc2a80381aec90351cc06a8a6)
+- [2585f95](https://github.com/Cognis-Labs-HQ/Cognis/commit/2585f95175404a374fb8203f23d8e4e321196a40)
