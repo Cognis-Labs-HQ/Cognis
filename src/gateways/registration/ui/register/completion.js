@@ -10,6 +10,7 @@ function cancelled() {
 }
 
 export function createRegistrationCompletion({
+    checkAccount,
     createAccount,
     createClient,
     integrations,
@@ -60,6 +61,10 @@ export function createRegistrationCompletion({
             if (configurationError) throw configurationError;
             running = true;
             try {
+                if (checkAccount) {
+                    await checkAccount(account, interactionLifetime.signal);
+                    assertCurrent();
+                }
                 const preparedIntegrations = [];
                 for (const integration of completionIntegrations) {
                     const prepared = await integration.prepare?.({

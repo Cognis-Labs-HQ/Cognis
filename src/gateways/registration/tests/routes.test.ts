@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
+import { createDefaultRouteContext } from "../../../api/reuse/route-context.js";
 import { issueAccessToken } from "../../auth/access-tokens.js";
 import {
     createRegistrationRoutes,
@@ -365,4 +366,62 @@ test("GET /register serves the registration page to unauthenticated visitors", a
         302,
         "unauthenticated user should not be redirected",
     );
+});
+
+test("signup username checks respect public and invite policy and do not redeem invitations", async () => {
+    let publicEnabled = false;
+    const checks: string[] = [];
+    const context = createDefaultRouteContext();
+    context.getCapability = <T>(id: string) =>
+        id === "auth:checkRegistrationUsername"
+            ? ((async (username: string) => {
+                  checks.push(username);
+                  return username === "taken" ? "username_taken" : null;
+              }) as T)
+            : undefined;
+    const route = createRegistrationRoutes(
+        {
+            isPublicEnabled: () => publicEnabled,
+            isInviteEnabled: () => true,
+            resolveInvite: async (token: string) =>
+                token === "valid" ? { inviterAccountId: "founder-user" } : null,
+            redeemInvite: () => assert.fail(),
+        } as any,
+        accountStore,
+        undefined,
+        undefined,
+        undefined,
+        context,
+    );
+    async function check(body: object) {
+        const request = Object.assign(
+            Readable.from([Buffer.from(JSON.stringify(body))]),
+            {
+                headers: {},
+                method: "POST",
+            },
+        );
+        const response = makeResponse();
+        assert.equal(
+            await route(
+                request as any,
+                response,
+                new URL("http://localhost/api/v1/registration/check"),
+            ),
+            true,
+        );
+        return response;
+    }
+    assert.equal((await check({ username: "taken" })).status, 403);
+    assert.equal(
+        (await check({ username: "taken", token: "invalid" })).status,
+        400,
+    );
+    assert.deepEqual(checks, []);
+    const invited = await check({ username: "taken", token: "valid" });
+    assert.equal(invited.status, 409);
+    assert.equal(JSON.parse(invited.payload).error.code, "username_taken");
+    publicEnabled = true;
+    assert.equal((await check({ username: "available" })).status, 204);
+    assert.deepEqual(checks, ["taken", "available"]);
 });

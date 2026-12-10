@@ -254,4 +254,6 @@ Akun SSO menggunakan ID acak yang tidak mengungkap identitas penyedia. ID penyed
 | `/settings` · `#auth-security-reset-panel` | Keamanan Akun | Pengguna masuk |
 | `/login` · `#login-continuation-help`      | Bantuan masuk | Semua pengguna |
 
+Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftaran dan masuk tunggal jika kontrolnya tersedia.
+
 Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).

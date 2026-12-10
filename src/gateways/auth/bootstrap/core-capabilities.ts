@@ -1,3 +1,4 @@
+import { validateUsername } from "../reuse/account-store.js";
 import { readCredentialClaims } from "../guard.js";
 import { type CapabilityContracts, type Ctx } from "@cognis/core";
 import { registerPageScriptOrigins } from "../../shared.js";
@@ -22,20 +23,35 @@ export async function registerAuthBootstrapHook({
     routeContext,
 }: AuthBootstrapHookContext): Promise<void> {
     const externalProfiles = createExternalProfileRegistry();
-    ctx.capabilities
+    const contracts = ctx.capabilities
         .require<Ctx>("system:ctx")
-        .requireCapability<CapabilityContracts>("system:contracts")
-        .define("auth:readCredentialClaims", {
-            version: 1,
-            kind: "function",
-            description:
-                "Verify a credential for an explicitly selected purpose.",
-        });
+        .requireCapability<CapabilityContracts>("system:contracts");
+    contracts.define("auth:readCredentialClaims", {
+        version: 1,
+        kind: "function",
+        description: "Verify a credential for an explicitly selected purpose.",
+    });
     ctx.capabilities.contribute(
         "auth:readCredentialClaims",
         readCredentialClaims,
     );
     ctx.capabilities.contribute("auth:accountStore", accountStore);
+    contracts.define("auth:checkRegistrationUsername", {
+        version: 1,
+        kind: "function",
+        description: "Check a proposed local registration username.",
+    });
+    ctx.capabilities.contribute(
+        "auth:checkRegistrationUsername",
+        async (username: string) => {
+            const invalid = validateUsername(username);
+            if (invalid) return invalid;
+            return (await accountStore.has(username)) ||
+                (await accountStore.getInfo(username))
+                ? "username_taken"
+                : null;
+        },
+    );
     ctx.capabilities.contribute(
         "auth:registerExternalProfileProvider",
         (providerId: string, resolver: ExternalProfileResolver) =>

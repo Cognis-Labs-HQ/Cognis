@@ -88,6 +88,24 @@ export const loginContinuationGuide = {
                     titleKey: "ui.reuse.cancel",
                     bodyKey: "gateway.auth.tutorial.login.continuation.cancel",
                 },
+                {
+                    id: "registration",
+                    selector:
+                        "#login-signup-callout:not([hidden]):has(a[href])",
+                    when: ({ targetAvailable }) => targetAvailable,
+                    highlightNext: true,
+                    titleKey: "gateway.auth.tutorial.login.registration.title",
+                    bodyKey: "gateway.auth.tutorial.login.registration.body",
+                },
+                {
+                    id: "sso",
+                    selector:
+                        "#sso-buttons:not([hidden]):has(> button:not([hidden]))",
+                    when: ({ targetAvailable }) => targetAvailable,
+                    highlightNext: true,
+                    titleKey: "gateway.auth.tutorial.login.sso.title",
+                    bodyKey: "gateway.auth.tutorial.login.sso.body",
+                },
             ],
         },
     ],

@@ -18,7 +18,10 @@ import {
 } from "/static/reuse/i18n.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { ensureUiProvidersLoaded } from "/static/reuse/ui-provider-loader.js";
-import { redeemRegistrationInvite } from "../client.js";
+import {
+    checkRegistrationAccount,
+    redeemRegistrationInvite,
+} from "../client.js";
 import { createRegistrationCompletion } from "./completion.js";
 import { loadRegistrationIntegrations } from "./integrations.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
@@ -144,7 +147,7 @@ export async function mount(root, { signal } = {}) {
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",
                 });
-                showToast(i18n.t("ui.app.register.error.generic"), {
+                showToast(i18n.t("ui.app.register.error.form_unavailable"), {
                     variant: "error",
                 });
             },
@@ -156,7 +159,7 @@ export async function mount(root, { signal } = {}) {
             component: "register-page",
             errorName: error instanceof Error ? error.name : "UnknownError",
         });
-        showToast(i18n.t("ui.app.register.error.generic"), {
+        showToast(i18n.t("ui.app.register.error.form_unavailable"), {
             variant: "error",
         });
         if (!token && !hasTokenParameter) openRegistrationsEnabled = false;
@@ -300,9 +303,12 @@ export async function mount(root, { signal } = {}) {
                     )
                 ) {
                     registrationIntegrationsReady = false;
-                    showToast(i18n.t("ui.app.register.error.generic"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.t("ui.app.register.error.form_unavailable"),
+                        {
+                            variant: "error",
+                        },
+                    );
                 }
                 void log("error", "registration_field_creation_failed", {
                     component: "register-page",
@@ -440,6 +446,12 @@ export async function mount(root, { signal } = {}) {
     }
 
     const completion = createRegistrationCompletion({
+        checkAccount: ({ username }, signal) =>
+            checkRegistrationAccount({
+                username,
+                token: token || undefined,
+                signal,
+            }),
         createAccount: (account) =>
             token
                 ? redeemRegistrationInvite({ ...account, token })
@@ -584,7 +596,9 @@ export async function mount(root, { signal } = {}) {
                             event.preventDefault();
                             if (!registrationIntegrationsReady) {
                                 showToast(
-                                    i18n.t("ui.app.register.error.generic"),
+                                    i18n.t(
+                                        "ui.app.register.error.form_unavailable",
+                                    ),
                                     { variant: "error" },
                                 );
                                 return;
@@ -628,7 +642,9 @@ export async function mount(root, { signal } = {}) {
                                         );
                                 } catch (error) {
                                     showToast(
-                                        i18n.t("ui.app.register.error.generic"),
+                                        i18n.t(
+                                            "ui.app.register.error.form_unavailable",
+                                        ),
                                         { variant: "error" },
                                     );
                                     void log(
@@ -709,11 +725,13 @@ export async function mount(root, { signal } = {}) {
                                                 : "UnknownError",
                                     },
                                 );
+                                const code = error.code ?? error.message;
                                 showToast(
-                                    error.code === "registrations_disabled"
+                                    code === "registrations_disabled" ||
+                                        code === "public_disabled"
                                         ? i18n.t("ui.app.register.closed")
                                         : i18n.t(
-                                              `ui.app.register.error.${knownErrorCodes.has(error.code) ? error.code : "generic"}`,
+                                              `ui.app.register.error.${knownErrorCodes.has(code) ? code : error.accountCreated ? "account_created_sign_in" : "submission_unavailable"}`,
                                           ),
                                     { variant: "error" },
                                 );

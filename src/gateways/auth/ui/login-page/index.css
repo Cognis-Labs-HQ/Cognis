@@ -104,10 +104,16 @@ p.auth-intro {
 .auth-heading {
     font-size: 2.5rem;
 }
+.auth-panel:has(> .auth-heading-row) {
+    position: relative;
+}
+.auth-heading-row > .tutorial-help {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+}
 .auth-heading-row {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    padding-inline-end: 2rem;
 }
 .auth-heading-row > .auth-heading {
     min-width: 0;
@@ -415,6 +421,10 @@ p.auth-intro {
         gap: 10px;
         padding: 10px;
         margin-bottom: 12px;
+    }
+
+    .auth-panel:has(> .auth-heading-row) .auth-brandline--panel-mobile {
+        padding-inline-end: 40px;
     }
 
     .auth-brandline--panel-mobile .auth-icon {

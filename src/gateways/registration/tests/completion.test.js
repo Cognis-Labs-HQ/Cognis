@@ -111,6 +111,22 @@ test("preparation gates account creation and passes only its own result to compl
     assert.deepEqual(host.events, ["create", "revoke"]);
 });
 
+test("account validation rejects before any preparation runs", async () => {
+    const host = fixture({
+        checkAccount: async () => {
+            throw new Error("username_taken");
+        },
+        integrations: [
+            {
+                descriptor: {},
+                module: { prepareRegistration: () => assert.fail() },
+            },
+        ],
+    });
+    await assert.rejects(host.completion.run(input), /username_taken/);
+    assert.deepEqual(host.events, []);
+});
+
 test("duplicate submissions do not create another account", async () => {
     const pending = deferred();
     const host = fixture({ createAccount: () => pending.promise });

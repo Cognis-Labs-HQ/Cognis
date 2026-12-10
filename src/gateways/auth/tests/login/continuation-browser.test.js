@@ -67,6 +67,9 @@ test(
     async (context) => {
         const server = await serveLoginFixture({
             apiResponses: {
+                "/api/v1/auth/registration-config": {
+                    data: { registrationsEnabled: true },
+                },
                 "/api/v1/auth/login-ui": {
                     data: {
                         methods: [
@@ -75,6 +78,15 @@ test(
                                 name: "Local",
                                 credential: true,
                                 forgotPassword: true,
+                            },
+                            {
+                                id: "example-sso",
+                                name: "Example SSO",
+                                loginButton: {
+                                    iconUrl:
+                                        "/static/assets/icons/cognis-icon.png",
+                                    label: "Sign in with Example",
+                                },
                             },
                         ],
                     },
@@ -136,6 +148,14 @@ test(
             "#login-request-link",
             "Request a password recovery link",
         );
+        await browser.evaluate(nextStep);
+        await assertGuideStep(
+            browser,
+            "#login-signup-callout",
+            "create a Cognis account",
+        );
+        await browser.evaluate(nextStep);
+        await assertGuideStep(browser, "#sso-buttons", "sign-in provider");
         await browser.evaluate(nextStep);
         await browser.waitFor('!document.querySelector(".tutorial-actions")');
         assert.ok(
@@ -343,7 +363,7 @@ for (const expires of [false, true])
             for (const width of [1440, 463, 245]) {
                 await browser.resize(width, 720);
                 const placement = await browser.evaluate(`(() => {
-                    const heading = document.querySelector(".auth-heading");
+                    const panel = document.querySelector(".auth-panel").getBoundingClientRect();
                     const help = document.querySelector("#login-continuation-help");
                     const cancel = document.querySelector("#login-continuation-cancel");
                     const icon = help.querySelector(".tutorial-help-icon");
@@ -351,8 +371,8 @@ for (const expires of [false, true])
                     const expectedSize = matchMedia("(max-width: 640px), (any-pointer: coarse)").matches ? 44 : rem * 1.5;
                     const bounds = help.getBoundingClientRect();
                     return {
-                        nextToHeading: heading.nextElementSibling === help &&
-                            bounds.left >= heading.getBoundingClientRect().right,
+                        topRight: Math.abs(bounds.top - panel.top - rem / 2) <= 1 &&
+                            Math.abs(panel.right - bounds.right - rem / 2) <= 1,
                         size: [bounds.width, bounds.height],
                         expectedSize,
                         icon: getComputedStyle(icon).maskImage,
@@ -362,7 +382,7 @@ for (const expires of [false, true])
                     };
                 })()`);
                 assert.equal(
-                    placement.nextToHeading,
+                    placement.topRight,
                     true,
                     JSON.stringify(placement),
                 );

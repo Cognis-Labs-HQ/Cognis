@@ -4,6 +4,10 @@ The public interfaces and operational rules of Registration.
 
 ## Interfaces
 
+`POST /api/v1/registration/check`
+
+Registration validates the proposed username before opening consent and tells the user when they need to choose a different one.
+
 `GET /api/v1/registration/state`
 
 `GET /api/v1/registration/policy`

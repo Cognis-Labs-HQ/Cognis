@@ -107,4 +107,8 @@
   <string name="gateway.auth.tutorial.security.password.changes.body">Gunakan kontrol kata sandi penyedia autentikasi Anda; perubahan mungkin memerlukan konfirmasi identitas.</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">Durasi Sesi</string>
   <string name="gateway.auth.tutorial.security.session.duration.body">Pilih durasi sesi yang diizinkan atau pulihkan bawaan global, lalu simpan perubahan.</string>
+  <string name="gateway.auth.tutorial.login.registration.title">Buat akun</string>
+  <string name="gateway.auth.tutorial.login.registration.body">Buat akun Cognis di bagian ini jika Anda belum memilikinya.</string>
+  <string name="gateway.auth.tutorial.login.sso.title">Masuk tunggal</string>
+  <string name="gateway.auth.tutorial.login.sso.body">Pilih penyedia masuk organisasi Anda untuk melanjutkan dengan akun tersebut.</string>
 </resources>

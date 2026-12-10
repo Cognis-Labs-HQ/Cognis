@@ -107,4 +107,8 @@
   <string name="gateway.auth.tutorial.security.password.changes.body">Use the password control available for your authentication provider; changing a password may require confirming your identity.</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">Session Duration</string>
   <string name="gateway.auth.tutorial.security.session.duration.body">Choose a permitted session duration or restore the global default, then save your changes.</string>
+  <string name="gateway.auth.tutorial.login.registration.title">Create an account</string>
+  <string name="gateway.auth.tutorial.login.registration.body">Use this section to create a Cognis account if you do not already have one.</string>
+  <string name="gateway.auth.tutorial.login.sso.title">Single sign-on</string>
+  <string name="gateway.auth.tutorial.login.sso.body">Choose your organization’s sign-in provider to continue with that account.</string>
 </resources>

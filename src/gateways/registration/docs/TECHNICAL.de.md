@@ -4,6 +4,10 @@
 
 ## Schnittstellen
 
+`POST /api/v1/registration/check`
+
+Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist.
+
 `GET /api/v1/registration/state`
 
 `GET /api/v1/registration/policy`

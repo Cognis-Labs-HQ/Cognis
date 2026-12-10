@@ -258,4 +258,6 @@ SSO-Konten erhalten zufällige undurchsichtige IDs. Anbieter-IDs werden separat 
 | `/settings` · `#auth-security-reset-panel` | Kontosicherheit | Angemeldeter Nutzer |
 | `/login` · `#login-continuation-help`      | Anmeldehilfe    | Alle                |
 
+Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung berücksichtigt Registrierung und Einmalanmeldung, wenn die jeweiligen Bedienelemente verfügbar sind.
+
 Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).

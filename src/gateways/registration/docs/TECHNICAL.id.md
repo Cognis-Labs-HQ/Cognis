@@ -4,6 +4,10 @@ Antarmuka publik dan aturan operasional Pendaftaran.
 
 ## Antarmuka
 
+`POST /api/v1/registration/check`
+
+Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai.
+
 `GET /api/v1/registration/state`
 
 `GET /api/v1/registration/policy`

@@ -4,6 +4,10 @@
 
 ## インターフェース
 
+`POST /api/v1/registration/check`
+
+登録時は、同意ダイアログを開く前にユーザー名を確認し、すでに使用されている場合は別の名前を選ぶよう案内します。
+
 `GET /api/v1/registration/state`
 
 `GET /api/v1/registration/policy`

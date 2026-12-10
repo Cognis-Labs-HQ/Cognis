@@ -78,6 +78,14 @@ Halaman masuk membuka panduannya melalui tombol tanda tanya yang sama dengan yan
 
 Tombol Buat akun membuka dialog persetujuan untuk setiap dokumen. Jika dibatalkan, formulir tetap tersedia dan akun tidak dibuat.
 
+## Periksa nama pengguna sebelum persetujuan
+
+Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai.
+
+## Perluas panduan masuk
+
+Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftaran dan masuk tunggal jika kontrolnya tersedia.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

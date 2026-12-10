@@ -254,4 +254,6 @@ SSO accounts use opaque random IDs. Provider IDs are stored separately and expos
 | `/settings` · `#auth-security-reset-panel` | Account Security | Signed-in user |
 | `/login` · `#login-continuation-help`      | Sign-in help     | Everyone       |
 
+Open Sign-in Help from the top-right of the Login panel. The guide includes registration and single sign-on when the respective controls are available.
+
 See the [shared contract](/docs/adapters/social/messages/technical) for this behavior.

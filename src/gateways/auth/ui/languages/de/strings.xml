@@ -107,4 +107,8 @@
   <string name="gateway.auth.tutorial.security.password.changes.body">Verwenden Sie die Passwortfunktion Ihres Anbieters; eine Änderung kann eine Identitätsbestätigung erfordern.</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">Sitzungsdauer</string>
   <string name="gateway.auth.tutorial.security.session.duration.body">Wählen Sie eine erlaubte Sitzungsdauer oder den globalen Standard und speichern Sie Änderungen.</string>
+  <string name="gateway.auth.tutorial.login.registration.title">Konto erstellen</string>
+  <string name="gateway.auth.tutorial.login.registration.body">Erstellen Sie hier ein Cognis-Konto, wenn Sie noch keines haben.</string>
+  <string name="gateway.auth.tutorial.login.sso.title">Einmalanmeldung</string>
+  <string name="gateway.auth.tutorial.login.sso.body">Wählen Sie den Anmeldeanbieter Ihrer Organisation und melden Sie sich mit diesem Konto an.</string>
 </resources>

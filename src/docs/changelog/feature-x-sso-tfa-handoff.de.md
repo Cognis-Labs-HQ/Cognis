@@ -80,6 +80,14 @@ Die Anmeldeseite öffnet ihre Anleitung über dieselbe Fragezeichen-Schaltfläch
 
 „Konto erstellen“ öffnet bei der Registrierung den Einwilligungsdialog für die einzelnen Dokumente. Beim Abbrechen bleibt das Formular verfügbar und es wird kein Konto erstellt.
 
+## Benutzernamen vor der Einwilligung prüfen
+
+Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist.
+
+## Anmeldeanleitung erweitern
+
+Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung berücksichtigt Registrierung und Einmalanmeldung, wenn die jeweiligen Bedienelemente verfügbar sind.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

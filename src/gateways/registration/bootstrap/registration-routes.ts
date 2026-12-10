@@ -185,6 +185,69 @@ export function createRegistrationRoutes(
         }
 
         if (
+            url.pathname === "/api/v1/registration/check" &&
+            req.method === "POST"
+        ) {
+            const { username, token } = await readJson(req, { maxBytes: 2048 });
+            let errorCode: string | null;
+            let status: number;
+            if (!isGatewayEnabled()) {
+                status = 403;
+                errorCode = "registrations_disabled";
+            } else if (token !== undefined) {
+                const invite =
+                    gateway.isInviteEnabled() && typeof token === "string"
+                        ? await gateway.resolveInvite(token)
+                        : null;
+                errorCode = !invite
+                    ? "invalid_token"
+                    : !(await accountStore.exists(invite.inviterAccountId))
+                      ? "inviter_not_found"
+                      : null;
+                status = errorCode === "inviter_not_found" ? 409 : 400;
+            } else {
+                errorCode = gateway.isPublicEnabled()
+                    ? null
+                    : "registrations_disabled";
+                status = 403;
+            }
+            if (!errorCode) {
+                try {
+                    const checkUsername = ctx.getCapability<
+                        (value: string) => Promise<string | null>
+                    >("auth:checkRegistrationUsername");
+                    if (!checkUsername)
+                        throw new Error(
+                            "registration_username_check_unavailable",
+                        );
+                    errorCode = await checkUsername(
+                        typeof username === "string" ? username.trim() : "",
+                    );
+                    status = errorCode === "username_taken" ? 409 : 400;
+                } catch (error) {
+                    log?.("error", "registration_username_check_failed", {
+                        ...logMetadata,
+                        operation: "checkRegistrationUsername",
+                        errorName:
+                            error instanceof Error ? error.name : "Error",
+                    });
+                    errorCode = "username_check_unavailable";
+                    status = 503;
+                }
+            }
+            res.writeHead(errorCode ? status : 204, {
+                "cache-control": "no-store",
+                ...(errorCode ? { "content-type": "application/json" } : {}),
+            });
+            res.end(
+                errorCode
+                    ? JSON.stringify({ error: { code: errorCode } })
+                    : undefined,
+            );
+            return true;
+        }
+
+        if (
             url.pathname === "/api/v1/registration/redeem" &&
             req.method === "POST"
         ) {
@@ -270,7 +333,9 @@ export function createRegistrationRoutes(
                 const code = accountCreated
                     ? "onboarding_unavailable"
                     : error instanceof Error
-                      ? error.message
+                      ? error.message === "provider_username_taken"
+                          ? "username_taken"
+                          : error.message
                       : "redeem_failed";
                 log?.("warn", "Invite redemption failed.", {
                     ...logMetadata,

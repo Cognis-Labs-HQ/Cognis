@@ -80,6 +80,14 @@ The Sign-in page opens its guide from the same question-mark button used in the 
 
 Registration opens the document-by-document consent dialog from Create Account. Cancelling leaves the form available without creating an account.
 
+## Check usernames before consent
+
+Registration validates the proposed username before opening consent and tells the user when they need to choose a different one.
+
+## Expand the sign-in guide
+
+Open Sign-in Help from the top-right of the Login panel. The guide includes registration and single sign-on when the respective controls are available.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)
