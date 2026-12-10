@@ -621,6 +621,9 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         };
     }
 
+    if (response.status === 202)
+        return { authenticated: false, reason: "share_requirements_pending" };
+
     if (!response.ok) {
         const wasDeniedWhileOpen =
             sessionStorage.getItem(ACCESS_DENIED_TOKEN_KEY) === shareToken;
@@ -632,10 +635,7 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
             .json()
             .catch(() => null);
         const errorCode = String(errorPayload?.error?.code ?? "");
-        if (
-            errorCode === "share_requirements_pending" ||
-            errorCode === "share_requirements_unavailable"
-        )
+        if (errorCode === "share_requirements_unavailable")
             return { authenticated: false, reason: errorCode };
         return {
             authenticated: false,

@@ -630,11 +630,7 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         missingPasswordResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
-    assert.equal(missingPasswordResponse.statusCode, 409);
-    assert.equal(
-        JSON.parse(missingPasswordResponse.payload).error.code,
-        "share_requirements_pending",
-    );
+    assert.equal(missingPasswordResponse.statusCode, 202);
     const protectedRequirement = JSON.parse(missingPasswordResponse.payload)
         .data.requirements[0];
     const protectedBody = JSON.stringify({
@@ -668,7 +664,7 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         basicResolveResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
-    assert.equal(basicResolveResponse.statusCode, 409);
+    assert.equal(basicResolveResponse.statusCode, 202);
     const protectedRequirementResponse = new ResponseRecorder();
     await dispatchRoute(
         routeRegistry,

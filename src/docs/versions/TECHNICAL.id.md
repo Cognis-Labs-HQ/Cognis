@@ -79,7 +79,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.32` |
-| Share                 | `src/gateways/share/`         | `1.9.29` |
+| Share                 | `src/gateways/share/`         | `1.9.30` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.19` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.19` |
 | Social                | `src/gateways/social/`        | `1.4.10` |

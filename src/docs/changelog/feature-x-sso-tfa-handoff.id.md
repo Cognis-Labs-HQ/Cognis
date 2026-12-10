@@ -58,6 +58,10 @@ Share memuat ulang katalog penyedia ketika tautan memerlukan tanggapan. Panggila
 
 Katalog browser memuat penyedia mandiri aktif yang mendaftarkan hook alur tanpa ID kapabilitas. Tautan yang dibuka langsung menggunakan hasil autentikasi halaman, sehingga persetujuan diperiksa sekali dan konten diteruskan ke halaman.
 
+## Persetujuan pada Tautan Bersama
+
+Share mengembalikan HTTP 202 jika ada persyaratan tertunda. Dialog persetujuan merupakan bagian dari pembukaan tautan bersama.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

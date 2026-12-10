@@ -744,8 +744,7 @@ export function createShareRoutes(input: {
                     reason === "share_requirements_pending" &&
                     resolved?.requirements
                 ) {
-                    sendJson(res, 409, {
-                        error: { code: reason },
+                    sendJson(res, 202, {
                         data: { requirements: resolved.requirements },
                     });
                     return true;

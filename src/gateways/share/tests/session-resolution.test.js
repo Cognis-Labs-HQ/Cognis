@@ -124,7 +124,6 @@ function fixture(
         )
             return Response.json(
                 {
-                    error: { code: "share_requirements_pending" },
                     data: {
                         requirements: [
                             {
@@ -134,7 +133,7 @@ function fixture(
                         ],
                     },
                 },
-                { status: 409 },
+                { status: 202 },
             );
         return password === "fixture-password"
             ? Response.json({

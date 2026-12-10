@@ -60,6 +60,10 @@ Share lädt den Anbieterkatalog neu, wenn eine Freigabe eine Anforderung meldet.
 
 Der Browserkatalog enthält aktive eigenständige Anbieter, die Ablauf-Hooks ohne Capability-IDs registrieren. Eine direkt geöffnete Freigabe übernimmt das Sitzungsergebnis der Seitenauthentifizierung. Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die Seite.
 
+## Einwilligung bei Freigaben
+
+Share antwortet bei offenen Anforderungen mit HTTP 202. Die Einwilligungsabfrage gehört zum Öffnen einer Freigabe.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

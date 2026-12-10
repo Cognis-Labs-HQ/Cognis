@@ -18,7 +18,7 @@
 
 ## 動作
 
-Share はリンクとリソースへのアクセス権を確認してから `share:loadContent` を実行します。未完了の要件はリンクのパスワード入力より先に表示します。すべての要件とパスワードの確認に成功した場合のみ、ゲスト認証情報とコンテンツを返します。`checkRequirements` は `{ shareId, viewer, responses }` を受け取り、フックは `{ status: "allowed" }` または `{ status: "required", requirement: { id, challenge } }` を返します。未完了の要件がある場合は、リソースデータを渡さず `data.requirements` と HTTP 409 を返します。検証が成功した場合のみ `load` でアクセスが許可されます。フックがなければ処理を続行します。
+Share はリンクとリソースへのアクセス権を確認してから `share:loadContent` を実行します。未完了の要件はリンクのパスワード入力より先に表示します。すべての要件とパスワードの確認に成功した場合のみ、ゲスト認証情報とコンテンツを返します。`checkRequirements` は `{ shareId, viewer, responses }` を受け取り、フックは `{ status: "allowed" }` または `{ status: "required", requirement: { id, challenge } }` を返します。未完了の要件がある場合は、リソースデータを渡さず `data.requirements` と HTTP 202 を返します。検証が成功した場合のみ `load` でアクセスが許可されます。フックがなければ処理を続行します。
 
 コンテンツの読み込みフローは Share が管理します。初期化に失敗すると登録を解除し、ゲートウェイを再度有効にすると有効な要件フックとともにフローを復元します。
 

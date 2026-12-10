@@ -159,14 +159,10 @@ export async function resolveReceivedShare(
             : await apiFetch(path, requestOptions);
         const seenRequirements = new Set();
         const submissions = new Map();
-        while (response.status === 409 && !signal?.aborted) {
+        while (response.status === 202 && !signal?.aborted) {
             const payload = await response.clone().json();
             const requirements = payload?.data?.requirements;
-            if (
-                payload?.error?.code !== "share_requirements_pending" ||
-                !Array.isArray(requirements) ||
-                !requirements.length
-            )
+            if (!Array.isArray(requirements) || !requirements.length)
                 return response;
             const signature = JSON.stringify(requirements);
             if (seenRequirements.has(signature)) return response;
@@ -189,7 +185,11 @@ export async function resolveReceivedShare(
                         .json()
                         .catch(() => null)
                 )?.error?.code === "password_required";
-            if ((response.ok || passwordRequired) && !signal?.aborted) {
+            if (
+                ((response.ok && response.status !== 202) ||
+                    passwordRequired) &&
+                !signal?.aborted
+            ) {
                 for (const onSubmitted of submissions.values()) {
                     try {
                         await onSubmitted?.();

@@ -60,15 +60,14 @@ export async function exerciseContentRequirements(
     );
 
     const pending = await resolveGuest();
-    assert.equal(pending.statusCode, 409);
+    assert.equal(pending.statusCode, 202);
     assert.equal(pending.headers["cache-control"], "no-store");
     assert.deepEqual(JSON.parse(pending.payload), {
-        error: { code: "share_requirements_pending" },
         data: { requirements: [{ id, challenge: { attempt: "current" } }] },
     });
     answer = "changed";
     const stale = await resolveGuest({ [id]: "current" });
-    assert.equal(stale.statusCode, 409);
+    assert.equal(stale.statusCode, 202);
     assert.equal(
         JSON.parse(stale.payload).data.requirements[0].challenge.attempt,
         answer,

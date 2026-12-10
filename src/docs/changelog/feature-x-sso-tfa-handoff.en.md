@@ -60,6 +60,10 @@ Share refreshes the provider catalog when a link asks for a requirement. The opt
 
 The browser provider catalog includes enabled standalone providers that register flow hooks without publishing capability IDs. A directly opened share uses the session result from page authentication, so it checks consent once and passes the resolved content to the page.
 
+## Keep consent in the share flow
+
+Share returns HTTP 202 with pending requirements. A consent prompt is an expected step in opening a share.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)
