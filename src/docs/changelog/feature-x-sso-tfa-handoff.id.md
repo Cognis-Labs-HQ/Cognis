@@ -120,3 +120,4 @@ Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftar
 - [2585f95](https://github.com/Cognis-Labs-HQ/Cognis/commit/2585f95175404a374fb8203f23d8e4e321196a40)
 - [ebf008b](https://github.com/Cognis-Labs-HQ/Cognis/commit/ebf008b9c75e85cb807aff4be048c4c33f89a9ce)
 - [8d03185](https://github.com/Cognis-Labs-HQ/Cognis/commit/8d03185be01b96351ccb6cabc28c7bd292b13d2d)
+- [31e142d](https://github.com/Cognis-Labs-HQ/Cognis/commit/31e142da81b443df1e5b8c258eccd9b4956f2ac6)
