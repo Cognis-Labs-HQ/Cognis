@@ -25,6 +25,7 @@ export function createRegistrationCompletion({
             );
             completionIntegrations.push({
                 descriptor,
+                prepare: integration.module.prepareRegistration,
                 complete: registrationCompletionCallback(
                     descriptor,
                     integration.module,
@@ -59,16 +60,30 @@ export function createRegistrationCompletion({
             if (configurationError) throw configurationError;
             running = true;
             try {
+                const preparedIntegrations = [];
+                for (const integration of completionIntegrations) {
+                    const prepared = await integration.prepare?.({
+                        values,
+                        invite,
+                        signal: interactionLifetime.signal,
+                        i18n: integration.i18n,
+                        descriptor: integration.descriptor,
+                    });
+                    assertCurrent();
+                    if (prepared === false) return { outcome: "cancelled" };
+                    preparedIntegrations.push({ ...integration, prepared });
+                }
                 const registration = await createAccount(account);
                 accountCreated = true;
                 client = createClient(registration.verifyToken);
                 assertCurrent();
                 acceptingOperations = true;
-                for (const integration of completionIntegrations) {
+                for (const integration of preparedIntegrations) {
                     if (!integration.complete) continue;
                     const allowedOperations =
                         integration.descriptor.onboardingOperations;
                     const outcome = await integration.complete({
+                        prepared: integration.prepared,
                         values,
                         invite,
                         signal: interactionLifetime.signal,

@@ -270,10 +270,20 @@ export function resetLoginContinuationPresentation(root, i18n) {
     if (signup) signup.hidden = false;
 }
 
+export function renderLoginHeading(i18n, escapeHtml) {
+    return `
+      <div class="auth-heading-row">
+        <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.login.title"))}</h2>
+        <button type="button" id="login-continuation-help" class="tutorial-help btn-neutral" aria-label="${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}">
+          <span class="tutorial-help-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    `;
+}
+
 export function renderLoginContinuationActions(i18n, escapeHtml) {
     return `
       <div class="auth-continuation-actions">
-        <button type="button" id="login-continuation-help" class="btn-neutral">${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}</button>
         <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
         <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
       </div>

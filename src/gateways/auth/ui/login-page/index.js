@@ -5,6 +5,7 @@ import {
     finishLoginContinuationPresentation,
     resetLoginContinuationPresentation,
     hideLoginContinuationControls,
+    renderLoginHeading,
     renderLoginContinuationActions,
     reportLoginContinuationFailure,
     scopeLoginMount,
@@ -793,7 +794,7 @@ async function mountLoginPage(root, { signal }) {
         );
         const formPanelHtml = `
       ${mobileBrandlineHtml}
-      <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.login.title"))}</h2>
+      ${renderLoginHeading(i18n, escapeHtml)}
       <div id="auth-provider-toggle" class="auth-provider-toggle" hidden></div>
       ${loginFormBuilder.render()}
       ${renderLoginContinuationActions(i18n, escapeHtml)}

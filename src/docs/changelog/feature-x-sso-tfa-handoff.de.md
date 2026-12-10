@@ -72,6 +72,14 @@ Bricht eine Navigation die Aktivierung des Gastschlüsselbunds ab, beendet Share
 
 „Zurück zum Dashboard“ ruft die Dashboard-Seite auf, damit die bestehende serverseitige Weiterleitung für Gäste die Anmeldung öffnet.
 
+## Anmeldehilfe neben die Überschrift verschieben
+
+Die Anmeldeseite öffnet ihre Anleitung über dieselbe Fragezeichen-Schaltfläche wie der Seitenrahmen.
+
+## Einwilligung vor der Kontoerstellung prüfen
+
+„Konto erstellen“ öffnet bei der Registrierung den Einwilligungsdialog für die einzelnen Dokumente. Beim Abbrechen bleibt das Formular verfügbar und es wird kein Konto erstellt.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

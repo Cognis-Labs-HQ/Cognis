@@ -70,6 +70,14 @@ Jika navigasi membatalkan aktivasi keyring tamu, Share menutup keyring sementara
 
 Tombol Kembali ke Dasbor meminta halaman Dasbor agar pengalihan di server dapat membuka halaman masuk bagi tamu.
 
+## Pindahkan bantuan masuk ke samping judul
+
+Halaman masuk membuka panduannya melalui tombol tanda tanya yang sama dengan yang digunakan pada kerangka halaman.
+
+## Tinjau persetujuan sebelum membuat akun
+
+Tombol Buat akun membuka dialog persetujuan untuk setiap dokumen. Jika dibatalkan, formulir tetap tersedia dan akun tidak dibuat.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

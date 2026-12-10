@@ -22,7 +22,7 @@ The public interfaces and operational rules of Registration.
 
 Public signup uses `registration:public:isEnabled` to discover availability and `registration:public:register` to create the account. Execution checks the gateway and provider state and returns `gateway_disabled` or `public_disabled` when the corresponding service is unavailable.
 
-Registration extends `gateAccountCreation` for account-creation authorization and `constructRegistrationUi` for form composition. A completion provider contributes a descriptor with `onboardingOperations` and exports `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` returns the operation result. Auth supplies the browser client through ctx.
+Registration extends `gateAccountCreation` for account-creation authorization and `constructRegistrationUi` for form composition. A completion provider contributes a descriptor with `onboardingOperations` and exports `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` returns the operation result. Auth supplies the browser client through ctx. A provider can export `prepareRegistration({ values, invite, signal, i18n, descriptor })` to collect a decision before account creation. Returning `false` cancels the attempt. Its result is passed as `prepared` only to that provider’s completion handler.
 
 ## Configuration
 

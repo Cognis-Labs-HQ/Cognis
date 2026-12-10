@@ -324,7 +324,7 @@ export async function mount(root, { signal } = {}) {
             {
                 formId: "register-form",
                 submitButtonClassName:
-                    "btn-confirm btn-animated auth-form-action",
+                    "btn-confirm btn-animated register-account-action",
                 submitLabelKey: "ui.app.register.submit",
                 fields: registerFormFields.map((field) =>
                     requiredFields.includes(field.name)
@@ -428,9 +428,7 @@ export async function mount(root, { signal } = {}) {
       <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.register.form_title"))}</h2>
       ${messageHtml}
       ${formHtml}
-      <div class="auth-form">
-        <a id="register-signin-instead" href="/login" class="btn-neutral btn-animated auth-form-action">${escapeHtml(i18n.t("ui.reuse.sign_in_instead"))}</a>
-      </div>
+      <a id="register-signin-instead" href="/login" class="btn-neutral btn-animated register-account-action">${escapeHtml(i18n.t("ui.reuse.sign_in_instead"))}</a>
       ${renderAuthFooter()}
     `;
         return renderAuthLayout({

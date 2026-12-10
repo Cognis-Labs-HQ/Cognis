@@ -22,7 +22,7 @@
 
 公開登録は `registration:public:isEnabled` で利用可否を確認し、`registration:public:register` でアカウントを作成します。実行時にゲートウェイとプロバイダーの状態を確認し、利用できない場合はそれぞれ `gateway_disabled` または `public_disabled` を返します。
 
-登録はアカウント作成の認可に `gateAccountCreation` を、フォームの構成に `constructRegistrationUi` を拡張します。完了処理プロバイダーは `onboardingOperations` を含む記述子を提供し、`completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })` を公開します。`executeOnboarding(operation, input)` は操作の結果を返します。Auth は ctx 経由でブラウザークライアントを提供します。
+登録はアカウント作成の認可に `gateAccountCreation` を、フォームの構成に `constructRegistrationUi` を拡張します。完了処理プロバイダーは `onboardingOperations` を含む記述子を提供し、`completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })` を公開します。`executeOnboarding(operation, input)` は操作の結果を返します。Auth は ctx 経由でブラウザークライアントを提供します。 プロバイダーは `prepareRegistration({ values, invite, signal, i18n, descriptor })` を公開して、アカウント作成前に利用者の判断を求められます。`false` を返すと作成を中止します。結果はそのプロバイダーの完了ハンドラーだけに `prepared` として渡します。
 
 ## 設定
 

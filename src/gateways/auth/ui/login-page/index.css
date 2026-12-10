@@ -98,9 +98,21 @@ p.auth-intro {
         sans-serif;
 }
 
-.auth-heading {
+:is(.auth-heading, .auth-heading-row) {
     margin: 0 0 20px;
+}
+.auth-heading {
     font-size: 2.5rem;
+}
+.auth-heading-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.auth-heading-row > .auth-heading {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
 }
 .auth-form {
     gap: 14px;
@@ -338,6 +350,7 @@ p.auth-intro {
     flex: 1 1 8rem;
 }
 
+.auth-continuation-actions:not(:has(> button:not([hidden]))),
 .auth-continuation-actions > button[hidden] {
     display: none;
 }
@@ -418,8 +431,11 @@ p.auth-intro {
         font-size: 1rem;
     }
 
+    :is(.auth-heading, .auth-heading-row) {
+        margin-bottom: 12px;
+    }
+
     .auth-heading {
-        margin: 0 0 12px;
         font-size: 1.7rem;
     }
 

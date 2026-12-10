@@ -340,27 +340,40 @@ for (const expires of [false, true])
                 ),
                 false,
             );
-            const actionBounds = () =>
-                browser.evaluate(`(() => {
-            const actions = document.querySelector(".auth-continuation-actions");
-            const help = actions.querySelector("#login-continuation-help").getBoundingClientRect();
-            const cancel = actions.querySelector("#login-continuation-cancel").getBoundingClientRect();
-            return { width: actions.clientWidth, help: help.toJSON(), cancel: cancel.toJSON() };
-        })()`);
-            await browser.resize(463, 720);
-            const row = await actionBounds();
-            assert.equal(row.help.top, row.cancel.top);
-            assert.ok(Math.abs(row.help.width - row.cancel.width) <= 1);
-            assert.ok(
-                Math.abs(row.help.width + row.cancel.width + 8 - row.width) <=
-                    1,
-            );
-
-            await browser.resize(245, 720);
-            const wrapped = await actionBounds();
-            assert.ok(wrapped.cancel.top >= wrapped.help.bottom + 7);
-            assert.ok(Math.abs(wrapped.help.width - wrapped.width) <= 1);
-            assert.ok(Math.abs(wrapped.cancel.width - wrapped.width) <= 1);
+            for (const width of [1440, 463, 245]) {
+                await browser.resize(width, 720);
+                const placement = await browser.evaluate(`(() => {
+                    const heading = document.querySelector(".auth-heading");
+                    const help = document.querySelector("#login-continuation-help");
+                    const cancel = document.querySelector("#login-continuation-cancel");
+                    const icon = help.querySelector(".tutorial-help-icon");
+                    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+                    const expectedSize = matchMedia("(max-width: 640px), (any-pointer: coarse)").matches ? 44 : rem * 1.5;
+                    const bounds = help.getBoundingClientRect();
+                    return {
+                        nextToHeading: heading.nextElementSibling === help &&
+                            bounds.left >= heading.getBoundingClientRect().right,
+                        size: [bounds.width, bounds.height],
+                        expectedSize,
+                        icon: getComputedStyle(icon).maskImage,
+                        label: help.getAttribute("aria-label"),
+                        cancelVisible: cancel.parentElement.classList.contains("auth-continuation-actions") &&
+                            cancel.checkVisibility(),
+                    };
+                })()`);
+                assert.equal(
+                    placement.nextToHeading,
+                    true,
+                    JSON.stringify(placement),
+                );
+                assert.deepEqual(placement.size, [
+                    placement.expectedSize,
+                    placement.expectedSize,
+                ]);
+                assert.match(placement.icon, /tutorial-help\.svg/);
+                assert.equal(placement.label, "Sign-in help");
+                assert.equal(placement.cancelVisible, true);
+            }
 
             await browser.resize(463, 720);
             await browser.evaluate(openGuide);

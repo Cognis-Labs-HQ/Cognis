@@ -22,7 +22,7 @@ Antarmuka publik dan aturan operasional Pendaftaran.
 
 Pendaftaran publik memeriksa ketersediaan melalui `registration:public:isEnabled` dan membuat akun melalui `registration:public:register`. Eksekusi memeriksa keadaan gateway dan penyedia, lalu mengembalikan `gateway_disabled` atau `public_disabled` jika layanan terkait tidak tersedia.
 
-Pendaftaran memperluas `gateAccountCreation` untuk otorisasi pembuatan akun dan `constructRegistrationUi` untuk menyusun formulir. Penyedia penyelesaian menyumbangkan deskriptor berisi `onboardingOperations` dan mengekspor `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` mengembalikan hasil operasi. Auth menyediakan klien browser melalui ctx.
+Pendaftaran memperluas `gateAccountCreation` untuk otorisasi pembuatan akun dan `constructRegistrationUi` untuk menyusun formulir. Penyedia penyelesaian menyumbangkan deskriptor berisi `onboardingOperations` dan mengekspor `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` mengembalikan hasil operasi. Auth menyediakan klien browser melalui ctx. Penyedia dapat mengekspor `prepareRegistration({ values, invite, signal, i18n, descriptor })` untuk meminta keputusan sebelum akun dibuat. Nilai `false` membatalkan permintaan. Hanya penangan penyelesaian dari penyedia tersebut yang menerima hasilnya sebagai `prepared`.
 
 ## Konfigurasi
 

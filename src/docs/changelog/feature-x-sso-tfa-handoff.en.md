@@ -72,6 +72,14 @@ If navigation cancels a pending guest keyring activation, Share ends the tempora
 
 Return to Dashboard requests the Dashboard page so its existing server-side redirect can open Sign In for guests.
 
+## Move sign-in help beside the heading
+
+The Sign-in page opens its guide from the same question-mark button used in the page shell.
+
+## Review consent before creating an account
+
+Registration opens the document-by-document consent dialog from Create Account. Cancelling leaves the form available without creating an account.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)
