@@ -92,6 +92,10 @@ Open Sign-in Help from the top-right of the Login panel. The guide includes regi
 
 The error view sizes to its content. Long messages scroll with the document.
 
+## Scope the signup checks to their gateways
+
+Registration owns the preflight flow and restores it on re-enable. Auth publishes the username check as a versioned capability for extensions.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

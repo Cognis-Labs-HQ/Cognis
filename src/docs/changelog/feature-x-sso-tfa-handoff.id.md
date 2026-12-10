@@ -90,6 +90,10 @@ Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftar
 
 Tampilan kesalahan menyesuaikan tinggi dengan isinya. Pesan panjang dapat digulir bersama dokumen.
 
+## Ikat pemeriksaan pendaftaran ke gateway pemilik
+
+Gateway Pendaftaran memiliki alur pemeriksaan dan memulihkannya saat diaktifkan kembali. Auth menyediakan pemeriksaan nama pengguna sebagai kapabilitas berversi untuk ekstensi.
+
 ## Komit
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

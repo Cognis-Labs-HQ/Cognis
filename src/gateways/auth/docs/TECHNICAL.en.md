@@ -75,6 +75,8 @@ Adapter test failures may include an `error.fieldErrors` object mapping any numb
 
 Adapter listings and configuration contracts include `stringsBaseUrl` when an adapter owns localized Administration resources.
 
+The version 1 `auth:checkRegistrationUsername` contract checks a proposed local username. It returns a validation or availability code, or `null` when the name is available.
+
 ## Configuration
 
 Provider schemas configure external connections. COGNIS_ACCESS_TOKEN_TTL_SECONDS controls token lifetime; account validation policy and TFA methods remain registered owner-specific choices.

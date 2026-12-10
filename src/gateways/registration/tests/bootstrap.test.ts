@@ -2,9 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { GatewayRegistry, createCtx, type Ctx } from "@cognis/core";
+import {
+    CTX_CAPABILITY,
+    GatewayRegistry,
+    createCtx,
+    runBootstrapScope,
+    type Ctx,
+} from "@cognis/core";
 import { RouteRegistry } from "../../../api/reuse/route-registry.js";
-import { bootstrap } from "../bootstrap.js";
+import { bootstrap as bootstrapRegistration } from "../bootstrap.js";
 import { createCapabilities, createEmptyExecutor } from "./reuse/bootstrap.js";
 
 import { UIRegistry } from "../../../api/reuse/ui-registry.js";
@@ -14,6 +20,20 @@ import {
     createResponse,
     createRouteContext,
 } from "./reuse/http.js";
+
+async function bootstrap(context: Parameters<typeof bootstrapRegistration>[0]) {
+    const root = context.capabilities.require<Ctx>(CTX_CAPABILITY);
+    return runBootstrapScope(
+        root,
+        "gateway:registration",
+        () => bootstrapRegistration(context),
+        (dispose) =>
+            context.gatewayRegistry.retainBootstrapDisposer(
+                "registration",
+                dispose,
+            ),
+    );
+}
 
 async function dispatchRoute(
     routeRegistry: RouteRegistry,
@@ -176,6 +196,57 @@ test("registration gateway bootstrap registers admin section, navbar plugin, and
             ],
         },
     ]);
+});
+
+test("Registration rolls back and reactivates the preflight with the gateway", async () => {
+    const root = createCtx();
+    const capabilities = createCapabilities(createEmptyExecutor(), root);
+    const flowId = "registration:checkAccount";
+    class FailingAssetRegistry extends UIRegistry {
+        override registerAdminSection(): never {
+            throw new Error("fixture_registration_bootstrap_failure");
+        }
+    }
+    const options = {
+        capabilities,
+        routeRegistry: new RouteRegistry(),
+        gatewayRegistry: new GatewayRegistry(),
+        adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
+        flow: root.flow,
+    };
+    await assert.rejects(
+        bootstrap({ ...options, uiRegistry: new FailingAssetRegistry() }),
+        /fixture_registration_bootstrap_failure/,
+    );
+    assert.equal(root.flow.exists(flowId), false);
+    assert.equal(root.hasFlow(flowId), false);
+
+    const input = { username: "fixture" };
+    const requestPreflight = () =>
+        dispatchRoute(
+            options.routeRegistry,
+            { method: "POST", body: JSON.stringify(input) },
+            createResponse(),
+            new URL("http://localhost/api/v1/registration/check"),
+        );
+    assert.equal(await requestPreflight(), false);
+    await bootstrap(options);
+    assert.equal(await requestPreflight(), true);
+    const initial = await root.flow.run(flowId, input);
+    assert.deepEqual(initial.stageResults, {
+        authorizeRegistration: ["registrations_disabled"],
+        validateUsername: [null],
+    });
+    assert.equal(await options.gatewayRegistry.disable("registration"), true);
+    assert.equal(root.flow.exists(flowId), false);
+    assert.equal(await requestPreflight(), false);
+    await assert.rejects(root.flow.run(flowId, input), /not registered/);
+    assert.equal(await options.gatewayRegistry.enable("registration"), true);
+    assert.equal(await requestPreflight(), true);
+    assert.deepEqual(
+        (await root.flow.run(flowId, input)).stageResults,
+        initial.stageResults,
+    );
 });
 
 test("registration:public:isEnabled capability returns false when gateway is disabled", async () => {

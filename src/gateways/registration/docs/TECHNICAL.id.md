@@ -6,7 +6,7 @@ Antarmuka publik dan aturan operasional Pendaftaran.
 
 `POST /api/v1/registration/check`
 
-Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai. Gateway menjalankan alur `registration:checkAccount` sebelum pendaftaran dilanjutkan. Ekstensi dapat mengembalikan kode penolakan dari `authorizeRegistration` atau `validateUsername`. Penolakan berdasarkan kebijakan melewati pemeriksaan nama pengguna oleh Auth dan membiarkan undangan tetap belum digunakan.
+Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai. Gateway menjalankan alur `registration:checkAccount` sebelum pendaftaran dilanjutkan. Ekstensi dapat mengembalikan kode penolakan dari `authorizeRegistration` atau `validateUsername`. Penolakan berdasarkan kebijakan melewati pemeriksaan nama pengguna oleh Auth dan membiarkan undangan tetap belum digunakan. Alur pemeriksaan tersedia selama gateway Pendaftaran aktif.
 
 `GET /api/v1/registration/state`
 

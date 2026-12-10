@@ -75,6 +75,8 @@ Fehler bei Adaptertests können ein Objekt `error.fieldErrors` enthalten, das be
 
 Adapterlisten und Konfigurationsverträge enthalten `stringsBaseUrl`, wenn ein Adapter lokalisierte Administrationsressourcen besitzt.
 
+Der Vertrag `auth:checkRegistrationUsername` in Version 1 prüft einen vorgeschlagenen lokalen Benutzernamen. Er gibt einen Prüfcode oder bei einem verfügbaren Namen `null` zurück.
+
 ## Konfiguration
 
 Anbieterschemas konfigurieren externe Verbindungen. COGNIS_ACCESS_TOKEN_TTL_SECONDS steuert Tokenlaufzeit; Kontoprüfung und TFA bleiben registrierte Auswahlmöglichkeiten.

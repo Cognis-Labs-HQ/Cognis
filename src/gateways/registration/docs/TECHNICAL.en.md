@@ -6,7 +6,7 @@ The public interfaces and operational rules of Registration.
 
 `POST /api/v1/registration/check`
 
-Registration validates the proposed username before opening consent and tells the user when they need to choose a different one. The gateway runs the `registration:checkAccount` flow before signup continues. Extensions can return a rejection code from `authorizeRegistration` or `validateUsername`. A policy rejection skips the Auth username lookup and leaves invitations unused.
+Registration validates the proposed username before opening consent and tells the user when they need to choose a different one. The gateway runs the `registration:checkAccount` flow before signup continues. Extensions can return a rejection code from `authorizeRegistration` or `validateUsername`. A policy rejection skips the Auth username lookup and leaves invitations unused. The preflight flow is available while the Registration gateway is active.
 
 `GET /api/v1/registration/state`
 

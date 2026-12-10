@@ -6,7 +6,7 @@
 
 `POST /api/v1/registration/check`
 
-Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist. Das Gateway führt vor der weiteren Registrierung den Ablauf `registration:checkAccount` aus. Erweiterungen können in `authorizeRegistration` oder `validateUsername` einen Ablehnungscode zurückgeben. Eine Ablehnung nach Richtlinie überspringt die Prüfung des Benutzernamens durch Auth und lässt Einladungen ungenutzt.
+Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist. Das Gateway führt vor der weiteren Registrierung den Ablauf `registration:checkAccount` aus. Erweiterungen können in `authorizeRegistration` oder `validateUsername` einen Ablehnungscode zurückgeben. Eine Ablehnung nach Richtlinie überspringt die Prüfung des Benutzernamens durch Auth und lässt Einladungen ungenutzt. Der Prüfablauf ist verfügbar, solange das Registrierungs-Gateway aktiv ist.
 
 `GET /api/v1/registration/state`
 

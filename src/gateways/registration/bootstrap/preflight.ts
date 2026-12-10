@@ -1,5 +1,10 @@
 import type { RouteHandler } from "../../../api/reuse/route-registry.js";
-import { CTX_CAPABILITY, type Ctx, type LocalAccountStore } from "@cognis/core";
+import {
+    CTX_CAPABILITY,
+    registerBootstrapFlow,
+    type Ctx,
+    type LocalAccountStore,
+} from "@cognis/core";
 import { readJson, type GatewayBootstrapContext } from "../../shared.js";
 import type { CoreRegistrationGateway } from "../gateway.js";
 
@@ -39,12 +44,12 @@ export function registerRegistrationPreflight({
     accountStore: Pick<LocalAccountStore, "exists">;
     isGatewayEnabled: () => boolean;
 }): RouteHandler {
-    ctx.capabilities.require<Ctx>(CTX_CAPABILITY).registerFlow({
+    const root = ctx.capabilities.require<Ctx>(CTX_CAPABILITY);
+    const preflight = registerBootstrapFlow(root, {
         id: REGISTRATION_PREFLIGHT_FLOW,
         stages: ["authorizeRegistration", "validateUsername"],
     });
-    ctx.flow.extend(
-        REGISTRATION_PREFLIGHT_FLOW,
+    preflight.extend(
         "authorizeRegistration",
         { id: "registration:checkSignupPolicy" },
         async ({ input }) => {
@@ -63,8 +68,7 @@ export function registerRegistrationPreflight({
                 : "inviter_not_found";
         },
     );
-    ctx.flow.extend(
-        REGISTRATION_PREFLIGHT_FLOW,
+    preflight.extend(
         "validateUsername",
         { id: "registration:checkUsernameAvailability" },
         ({ input, stageResults }) => {

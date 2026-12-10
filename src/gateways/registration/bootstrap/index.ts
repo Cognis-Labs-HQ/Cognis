@@ -6,7 +6,12 @@ import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
 import path from "node:path";
 import { type GatewayBootstrapContext } from "../../shared.js";
 import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
-import type { LocalAccountStore } from "@cognis/core";
+import {
+    CTX_CAPABILITY,
+    requireBootstrapScope,
+    type Ctx,
+    type LocalAccountStore,
+} from "@cognis/core";
 import type { UserPreferenceStore } from "../../../api/reuse/preference-store.js";
 import {
     parseSecuritySettings,
@@ -153,15 +158,24 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         return ctx.gatewayRegistry.get("registration")?.status !== "disabled";
     }
 
-    ctx.routeRegistry.register(
-        registerRegistrationPreflight({
-            ctx,
-            gateway,
-            accountStore,
-            isGatewayEnabled,
-        }),
-        "registration",
-    );
+    const preflight = registerRegistrationPreflight({
+        ctx,
+        gateway,
+        accountStore,
+        isGatewayEnabled,
+    });
+    const publishPreflightRoute = () =>
+        ctx.routeRegistry.register(preflight, "registration");
+    let removePreflightRoute = publishPreflightRoute();
+    const unpublishPreflightRoute = () => {
+        removePreflightRoute();
+    };
+    unpublishPreflightRoute.reactivate = () => {
+        removePreflightRoute = publishPreflightRoute();
+    };
+    requireBootstrapScope(
+        ctx.capabilities.require<Ctx>(CTX_CAPABILITY),
+    ).registerDisposer(unpublishPreflightRoute);
     ctx.routeRegistry.register(
         createRegistrationRoutes(
             gateway,

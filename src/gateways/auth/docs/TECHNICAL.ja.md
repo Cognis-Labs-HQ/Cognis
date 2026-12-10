@@ -73,6 +73,8 @@ export class CoreAuthGateway {
 
 アダプターがローカライズ済みの管理リソースを所有する場合、アダプター一覧と設定契約に `stringsBaseUrl` が含まれます。
 
+バージョン 1 の `auth:checkRegistrationUsername` 契約はローカルユーザー名の候補を確認します。無効または使用中の場合はコードを返し、使用できる場合は `null` を返します。
+
 ## 設定
 
 外部接続は提供元のスキーマで設定します。COGNIS_ACCESS_TOKEN_TTL_SECONDS はトークン期限を管理し、検証方針と二段階方式は担当元が登録します。

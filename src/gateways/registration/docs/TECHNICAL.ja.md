@@ -6,7 +6,7 @@
 
 `POST /api/v1/registration/check`
 
-登録時は、同意ダイアログを開く前にユーザー名を確認し、すでに使用されている場合は別の名前を選ぶよう案内します。 登録を続ける前に、ゲートウェイは `registration:checkAccount` フローを実行します。拡張機能は `authorizeRegistration` または `validateUsername` から拒否コードを返せます。ポリシーにより拒否された場合は Auth のユーザー名照会を省略し、招待は未使用のままです。
+登録時は、同意ダイアログを開く前にユーザー名を確認し、すでに使用されている場合は別の名前を選ぶよう案内します。 登録を続ける前に、ゲートウェイは `registration:checkAccount` フローを実行します。拡張機能は `authorizeRegistration` または `validateUsername` から拒否コードを返せます。ポリシーにより拒否された場合は Auth のユーザー名照会を省略し、招待は未使用のままです。 事前確認フローは登録ゲートウェイが有効な間に利用できます。
 
 `GET /api/v1/registration/state`
 

@@ -1,6 +1,10 @@
 import { validateUsername } from "../reuse/account-store.js";
 import { readCredentialClaims } from "../guard.js";
-import { type CapabilityContracts, type Ctx } from "@cognis/core";
+import {
+    requireBootstrapScope,
+    type CapabilityContracts,
+    type Ctx,
+} from "@cognis/core";
 import { registerPageScriptOrigins } from "../../shared.js";
 import {
     issueAccessToken,
@@ -23,9 +27,9 @@ export async function registerAuthBootstrapHook({
     routeContext,
 }: AuthBootstrapHookContext): Promise<void> {
     const externalProfiles = createExternalProfileRegistry();
-    const contracts = ctx.capabilities
-        .require<Ctx>("system:ctx")
-        .requireCapability<CapabilityContracts>("system:contracts");
+    const root = ctx.capabilities.require<Ctx>("system:ctx");
+    const contracts =
+        root.requireCapability<CapabilityContracts>("system:contracts");
     contracts.define("auth:readCredentialClaims", {
         version: 1,
         kind: "function",
@@ -36,22 +40,50 @@ export async function registerAuthBootstrapHook({
         readCredentialClaims,
     );
     ctx.capabilities.contribute("auth:accountStore", accountStore);
-    contracts.define("auth:checkRegistrationUsername", {
+    const usernameCheckCapability = "auth:checkRegistrationUsername";
+    contracts.define(usernameCheckCapability, {
         version: 1,
         kind: "function",
         description: "Check a proposed local registration username.",
     });
-    ctx.capabilities.contribute(
-        "auth:checkRegistrationUsername",
-        async (username: string) => {
-            const invalid = validateUsername(username);
-            if (invalid) return invalid;
-            return (await accountStore.has(username)) ||
-                (await accountStore.getInfo(username))
-                ? "username_taken"
-                : null;
-        },
-    );
+    const checkRegistrationUsername = async (username: string) => {
+        const invalid = validateUsername(username);
+        if (invalid) return invalid;
+        return (await accountStore.has(username)) ||
+            (await accountStore.getInfo(username))
+            ? "username_taken"
+            : null;
+    };
+    const publishUsernameCheck = () => {
+        if (
+            root.hasCapability(usernameCheckCapability) ||
+            ctx.capabilities.has(usernameCheckCapability)
+        )
+            throw new Error("registration_username_check_capability_conflict");
+        root.contributePublicCapability(
+            usernameCheckCapability,
+            checkRegistrationUsername,
+        );
+        ctx.capabilities.contribute(
+            usernameCheckCapability,
+            checkRegistrationUsername,
+        );
+    };
+    publishUsernameCheck();
+    const unpublishUsernameCheck = () => {
+        if (
+            root.getCapability(usernameCheckCapability) ===
+            checkRegistrationUsername
+        )
+            root.removeCapability(usernameCheckCapability);
+        if (
+            ctx.capabilities.get(usernameCheckCapability) ===
+            checkRegistrationUsername
+        )
+            ctx.capabilities.remove(usernameCheckCapability);
+    };
+    unpublishUsernameCheck.reactivate = publishUsernameCheck;
+    requireBootstrapScope(root).registerDisposer(unpublishUsernameCheck);
     ctx.capabilities.contribute(
         "auth:registerExternalProfileProvider",
         (providerId: string, resolver: ExternalProfileResolver) =>

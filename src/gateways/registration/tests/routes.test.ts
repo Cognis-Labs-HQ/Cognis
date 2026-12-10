@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { createCtx, CapabilityStore } from "@cognis/core";
+import { createCtx, CapabilityStore, runBootstrapScope } from "@cognis/core";
 import {
     registerRegistrationPreflight,
     REGISTRATION_PREFLIGHT_FLOW,
@@ -385,25 +385,30 @@ test("signup username checks respect public and invite policy and do not redeem 
             return username === "taken" ? "username_taken" : null;
         },
     );
-    const route = registerRegistrationPreflight({
-        ctx: { capabilities, flow: systemCtx.flow },
-        gateway: {
-            isPublicEnabled: () => publicEnabled,
-            isInviteEnabled: () => true,
-            resolveInvite: async (token: string) =>
-                token === "valid"
-                    ? {
-                          id: "fixture",
-                          inviterAccountId: "founder-user",
-                          inviterDisplayName: "Fixture Founder",
-                          inviteeEmail: "",
-                          expiresAt: "2099-01-01T00:00:00.000Z",
-                      }
-                    : null,
-        },
-        accountStore,
-        isGatewayEnabled: () => true,
-    });
+    const route = await runBootstrapScope(
+        systemCtx,
+        "gateway:registration",
+        async () =>
+            registerRegistrationPreflight({
+                ctx: { capabilities, flow: systemCtx.flow },
+                gateway: {
+                    isPublicEnabled: () => publicEnabled,
+                    isInviteEnabled: () => true,
+                    resolveInvite: async (token: string) =>
+                        token === "valid"
+                            ? {
+                                  id: "fixture",
+                                  inviterAccountId: "founder-user",
+                                  inviterDisplayName: "Fixture Founder",
+                                  inviteeEmail: "",
+                                  expiresAt: "2099-01-01T00:00:00.000Z",
+                              }
+                            : null,
+                },
+                accountStore,
+                isGatewayEnabled: () => true,
+            }),
+    );
     assert.equal(
         systemCtx.flow.extend(
             REGISTRATION_PREFLIGHT_FLOW,

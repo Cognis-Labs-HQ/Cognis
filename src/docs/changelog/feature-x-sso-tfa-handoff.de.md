@@ -92,6 +92,10 @@ Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung ber�
 
 Die Fehleransicht passt sich ihrem Inhalt an. Lange Meldungen werden mit dem Dokument gescrollt.
 
+## Registrierungsprüfungen an ihre Gateways binden
+
+Das Registrierungs-Gateway verwaltet den Prüfablauf und stellt ihn beim erneuten Aktivieren wieder her. Auth veröffentlicht die Benutzernamenprüfung als versionierte Capability für Erweiterungen.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

@@ -75,6 +75,8 @@ Kegagalan uji adapter dapat menyertakan objek `error.fieldErrors` yang memetakan
 
 Daftar adaptor dan kontrak konfigurasi menyertakan `stringsBaseUrl` ketika adaptor memiliki sumber daya Administrasi yang dilokalkan.
 
+Kontrak versi 1 `auth:checkRegistrationUsername` memeriksa usulan nama pengguna lokal. Hasilnya berupa kode validasi atau ketersediaan, atau `null` jika nama tersedia.
+
 ## Konfigurasi
 
 Skema penyedia mengatur koneksi eksternal. COGNIS_ACCESS_TOKEN_TTL_SECONDS mengatur masa token; validasi akun dan TFA tetap pilihan pemilik terdaftar.
