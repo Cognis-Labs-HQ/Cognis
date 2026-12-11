@@ -9,7 +9,7 @@ import { loginContinuationGuide } from "../../ui/guides.js";
 
 async function exerciseMountedLogin({
     passwordRecovery,
-    navigateDuringInit,
+    navigateDuringInitialization,
 } = {}) {
     const gates = [];
     let newestState;
@@ -80,7 +80,7 @@ async function exerciseMountedLogin({
                 composerOptions = options;
                 return {
                     init: async () => {
-                        if (navigateDuringInit) {
+                        if (navigateDuringInitialization) {
                             await Promise.resolve();
                             view.dispatchEvent(
                                 new Event("cognis:route-will-change"),
@@ -195,7 +195,7 @@ async function exerciseMountedLogin({
             },
         );
         await mount(root, { signal: lifecycle.signal });
-        if (navigateDuringInit) {
+        if (navigateDuringInitialization) {
             assert.equal(composerOptions.signal?.aborted, true);
             assert.equal(lifecycle.signal.aborted, false);
             return;
@@ -244,4 +244,4 @@ test("mounted login keeps newer prompt busy when an older render finishes", () =
 test("entering password recovery ignores a delayed browser continuation response", () =>
     exerciseMountedLogin({ passwordRecovery: true }));
 test("route changes abort the scoped login composer during initialization", () =>
-    exerciseMountedLogin({ navigateDuringInit: true }));
+    exerciseMountedLogin({ navigateDuringInitialization: true }));
