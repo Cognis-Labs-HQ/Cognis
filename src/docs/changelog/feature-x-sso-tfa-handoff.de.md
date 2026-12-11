@@ -137,3 +137,4 @@ Wird die Anmeldung während der Initialisierung verlassen, werden ihre Ressource
 - [31e142d](https://github.com/Cognis-Labs-HQ/Cognis/commit/31e142da81b443df1e5b8c258eccd9b4956f2ac6)
 - [9269fcb](https://github.com/Cognis-Labs-HQ/Cognis/commit/9269fcba3d2750ad939cd7f5274ecafef067f85d)
 - [68f6536](https://github.com/Cognis-Labs-HQ/Cognis/commit/68f6536a01136866d44aaa60393f7f9ef809aeac)
+- [7c3259f](https://github.com/Cognis-Labs-HQ/Cognis/commit/7c3259f8aa98135529a8a80253c9bf87775205b6)
