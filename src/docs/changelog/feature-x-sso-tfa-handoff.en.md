@@ -96,6 +96,10 @@ The error view sizes to its content. Long messages scroll with the document.
 
 Registration owns the preflight flow and restores it on re-enable. Auth publishes the username check as a versioned capability for extensions.
 
+## Keep Sign-in Help available
+
+Leaving Login during setup releases its page resources so Sign-in Help can open when the page is revisited.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

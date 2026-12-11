@@ -7,7 +7,10 @@ import * as continuationControls from "../../ui/login-page/continuation.js";
 import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
 import { loginContinuationGuide } from "../../ui/guides.js";
 
-async function exerciseMountedLogin(passwordRecovery) {
+async function exerciseMountedLogin({
+    passwordRecovery,
+    navigateDuringInit,
+} = {}) {
     const gates = [];
     let newestState;
     let composerOptions;
@@ -42,7 +45,9 @@ async function exerciseMountedLogin(passwordRecovery) {
         ["#login-form-submit", new Element()],
         ["#login-credential-fields", new Element()],
     ]);
+    const view = new EventTarget();
     const root = {
+        ownerDocument: { defaultView: view },
         querySelector: (name) =>
             name === "#login-form" ? form : (controls.get(name) ?? null),
     };
@@ -74,7 +79,16 @@ async function exerciseMountedLogin(passwordRecovery) {
             createPageComposer: (_root, options) => {
                 composerOptions = options;
                 return {
-                    init: async () => options.elements[0].onRender(),
+                    init: async () => {
+                        if (navigateDuringInit) {
+                            await Promise.resolve();
+                            view.dispatchEvent(
+                                new Event("cognis:route-will-change"),
+                            );
+                            return;
+                        }
+                        options.elements[0].onRender();
+                    },
                 };
             },
         },
@@ -181,6 +195,11 @@ async function exerciseMountedLogin(passwordRecovery) {
             },
         );
         await mount(root, { signal: lifecycle.signal });
+        if (navigateDuringInit) {
+            assert.equal(composerOptions.signal?.aborted, true);
+            assert.equal(lifecycle.signal.aborted, false);
+            return;
+        }
         await new Promise((done) => setImmediate(done));
         if (passwordRecovery) {
             assert.equal(typeof finishResume, "function");
@@ -221,6 +240,8 @@ async function exerciseMountedLogin(passwordRecovery) {
     }
 }
 test("mounted login keeps newer prompt busy when an older render finishes", () =>
-    exerciseMountedLogin(false));
+    exerciseMountedLogin());
 test("entering password recovery ignores a delayed browser continuation response", () =>
-    exerciseMountedLogin(true));
+    exerciseMountedLogin({ passwordRecovery: true }));
+test("route changes abort the scoped login composer during initialization", () =>
+    exerciseMountedLogin({ navigateDuringInit: true }));

@@ -96,6 +96,10 @@ Die Fehleransicht passt sich ihrem Inhalt an. Lange Meldungen werden mit dem Dok
 
 Das Registrierungs-Gateway verwaltet den Prüfablauf und stellt ihn beim erneuten Aktivieren wieder her. Auth veröffentlicht die Benutzernamenprüfung als versionierte Capability für Erweiterungen.
 
+## Anmeldehilfe verfügbar halten
+
+Wird die Anmeldung während der Initialisierung verlassen, werden ihre Ressourcen freigegeben. Die Anmeldehilfe lässt sich beim nächsten Besuch öffnen.
+
 ## Commits
 
 - [0e14cb6](https://github.com/Cognis-Labs-HQ/Cognis/commit/0e14cb64c42f3c5ae96710fdd1ae404db6875aed)

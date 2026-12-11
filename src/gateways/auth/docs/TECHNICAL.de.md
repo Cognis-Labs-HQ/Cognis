@@ -262,4 +262,6 @@ SSO-Konten erhalten zufällige undurchsichtige IDs. Anbieter-IDs werden separat 
 
 Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung berücksichtigt Registrierung und Einmalanmeldung, wenn die jeweiligen Bedienelemente verfügbar sind.
 
+Der Composer der Anmeldeseite und seine Anleitung sind an die Lebensdauer der Route gebunden. Beim Verlassen der Anmeldung wird die Initialisierung abgebrochen und eine aktive Anleitung abgemeldet.
+
 Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).

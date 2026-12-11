@@ -810,6 +810,7 @@ async function mountLoginPage(root, { signal }) {
     }
 
     const composer = createPageComposer(root, {
+        signal,
         allowCustomization: false,
         i18n,
         preferenceKey: "login-layout",

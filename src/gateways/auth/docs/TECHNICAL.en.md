@@ -258,4 +258,6 @@ SSO accounts use opaque random IDs. Provider IDs are stored separately and expos
 
 Open Sign-in Help from the top-right of the Login panel. The guide includes registration and single sign-on when the respective controls are available.
 
+The Login composer and its tutorial share the route lifetime. Leaving Login cancels initialization and releases any active guide registration.
+
 See the [shared contract](/docs/adapters/social/messages/technical) for this behavior.

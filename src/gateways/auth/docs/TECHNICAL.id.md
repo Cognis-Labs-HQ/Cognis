@@ -258,4 +258,6 @@ Akun SSO menggunakan ID acak yang tidak mengungkap identitas penyedia. ID penyed
 
 Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftaran dan masuk tunggal jika kontrolnya tersedia.
 
+Composer halaman masuk dan panduannya mengikuti masa aktif rute. Saat pengguna meninggalkan halaman masuk, inisialisasi dibatalkan dan pendaftaran panduan yang aktif dilepas.
+
 Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).
