@@ -5,8 +5,14 @@ import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 const { createLoginClientLoaders } =
     await import("../../ui/login-page/client-loaders.js");
 
+import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
+import {
+    createLoginContinuation,
+    scopeLoginMount,
+} from "../../ui/login-page/continuation.js";
+
 const pending = {
-    tfaRequired: true,
+    loginIntegrationId: "synthetic-assurance",
     loginUrl: "/login",
     loginAttemptId: "tfa_login_aaaaaaaaaaaaaaaaaaaaaaaa",
     methods: [{ id: "synthetic-email", challenge: { maxLength: 8 } }],
@@ -24,20 +30,20 @@ function fixture(fetch) {
         {},
         { fetch, console },
     );
-    const { createLoginContinuation } = loadTestModule(
-        new URL("../../ui/login-page/continuation.js", import.meta.url),
-        { "../login-client.js": client },
-        { console },
-    );
     const applied = [];
     const errors = [];
     const controller = new AbortController();
     let cancelled = 0;
+    let expired = 0;
     const continuation = createLoginContinuation({
+        ctx: uiCtx,
         signal: controller.signal,
+        retrieveAttempt: client.getPendingLoginAttempt,
+        cancelAttempt: client.cancelPendingLoginAttempt,
         apply: async (data) => applied.push(data),
         onError: (error) => errors.push(error),
         onCancelled: () => cancelled++,
+        onExpired: () => expired++,
     });
     return {
         client,
@@ -46,11 +52,46 @@ function fixture(fetch) {
         applied,
         errors,
         cancelled: () => cancelled,
+        expired: () => expired,
     };
 }
 function reply(data = pending) {
     return { ok: true, json: async () => ({ data }) };
 }
+
+test("Login flow registrations are released when the owner unmounts or fails to initialize", async () => {
+    const flows = [
+        "auth:loginContinuation:resume",
+        "auth:loginContinuation:cancel",
+    ];
+    const assertRegistered = (registered) => {
+        for (const flow of flows)
+            assert.equal(uiCtx.flowExists(flow), registered, flow);
+    };
+    assertRegistered(false);
+    const older = fixture(async () => reply());
+    const newer = fixture(async () => reply());
+    assertRegistered(true);
+    older.controller.abort();
+    assertRegistered(true);
+    newer.controller.abort();
+    assertRegistered(false);
+
+    const error = new Error("synthetic_mount_failure");
+    const mount = scopeLoginMount(async (_root, { signal }) => {
+        createLoginContinuation({ ctx: uiCtx, signal });
+        assertRegistered(true);
+        throw error;
+    });
+    await assert.rejects(mount({}), error);
+    assertRegistered(false);
+
+    const remounted = fixture(async () => reply());
+    await remounted.continuation.resume();
+    assert.equal(remounted.applied.length, 1);
+    remounted.controller.abort();
+    assertRegistered(false);
+});
 
 test("login continuation retrieves once without delivery, storage or URL state and can cancel", async () => {
     const requests = [];
@@ -175,11 +216,20 @@ test("expired or consumed continuation returns to ordinary login without an erro
     await host.continuation.resume();
     assert.equal(host.applied.length, 0);
     assert.equal(host.errors.length, 0);
+    assert.equal(host.expired(), 0);
+    host.continuation.setAttempt(pending.loginAttemptId);
+    await host.continuation.resume();
+    assert.equal(host.expired(), 1);
+    assert.equal(
+        host.continuation.isAttemptCurrent(pending.loginAttemptId),
+        false,
+    );
+    assert.equal(host.errors.length, 0);
 });
 
-test("scoped TFA client cannot mutate a superseded attempt after its asynchronous preparation", async () => {
+test("scoped assurance client cannot mutate a superseded attempt after its asynchronous preparation", async () => {
     const preparation = deferred();
-    const elements = new Map([["#login-tfa-fields", { rendered: null }]]);
+    const elements = new Map([["#login-assurance-fields", { rendered: null }]]);
     const form = {
         querySelector: (selector) => elements.get(selector) ?? null,
     };
@@ -191,28 +241,26 @@ test("scoped TFA client cannot mutate a superseded attempt after its asynchronou
         isAttemptCurrent: (id) => id === attemptId,
         loadClient: async (_id, create) =>
             create({
-                loginLifecycleVersion: 1,
-                createTfaLoginClient: async ({ root, signal }) => ({
-                    lifecycle: { version: 1, signal },
-                    refreshPrompt: () =>
-                        Boolean(root.querySelector("#login-tfa-fields")),
-                    async switchToTfaPrompt(data) {
+                createLoginAssuranceClient: async ({ root }) => ({
+                    async showChallenge(data) {
                         await preparation.promise;
-                        const fields = root.querySelector("#login-tfa-fields");
+                        const fields = root.querySelector(
+                            "#login-assurance-fields",
+                        );
                         if (fields) fields.rendered = data.loginAttemptId;
                     },
                 }),
             }),
     });
-    const first = await loaders.loadTfaLoginClient();
-    const oldRender = first.switchToTfaPrompt({ loginAttemptId: "first" });
+    const first = await loaders.loadAssuranceClient("synthetic-assurance");
+    const oldRender = first.showChallenge({ loginAttemptId: "first" });
     attemptId = "second";
-    const second = await loaders.loadTfaLoginClient();
+    const second = await loaders.loadAssuranceClient("synthetic-assurance");
     preparation.resolve();
     await oldRender;
-    assert.equal(elements.get("#login-tfa-fields").rendered, null);
-    await second.switchToTfaPrompt({ loginAttemptId: "second" });
-    assert.equal(elements.get("#login-tfa-fields").rendered, "second");
+    assert.equal(elements.get("#login-assurance-fields").rendered, null);
+    await second.showChallenge({ loginAttemptId: "second" });
+    assert.equal(elements.get("#login-assurance-fields").rendered, "second");
 });
 
 test("failed integration loading is evicted and repeated page renders receive their own query scope", async () => {
@@ -223,22 +271,16 @@ test("failed integration loading is evicted and repeated page renders receive th
         i18n: {},
         loadClient: async (_id, create) => {
             if (++calls === 1) throw new Error("synthetic-import-failure");
-            return create({
-                loginLifecycleVersion: 1,
-                createTfaLoginClient: ({ root, signal }) => ({
-                    ...root,
-                    lifecycle: { version: 1, signal },
-                    refreshPrompt: () =>
-                        Boolean(root.querySelector("#control")),
-                }),
-            });
+            return create({ createLoginAssuranceClient: ({ root }) => root });
         },
     });
-    await assert.rejects(loaders.loadTfaLoginClient());
-    const oldClient = await loaders.loadTfaLoginClient();
+    await assert.rejects(loaders.loadAssuranceClient("synthetic-assurance"));
+    const oldClient = await loaders.loadAssuranceClient("synthetic-assurance");
     assert.equal(oldClient.querySelector("#control"), "old-form");
     form = { querySelector: () => "new-form" };
-    const currentClient = await loaders.loadTfaLoginClient();
+    const currentClient = await loaders.loadAssuranceClient(
+        "synthetic-assurance",
+    );
     assert.equal(oldClient.querySelector("#control"), null);
     assert.equal(currentClient.querySelector("#control"), "new-form");
 });
@@ -258,7 +300,7 @@ for (const ending of ["dispose", "page-abort", "new-attempt", "new-form"]) {
             loadClient: async (_id, create) =>
                 create({
                     loginLifecycleVersion: 1,
-                    async createTfaLoginClient(options) {
+                    async createLoginAssuranceClient(options) {
                         scopes.push(options);
                         if (scopes.length === 1) await preparation.promise;
                         return {
@@ -270,27 +312,35 @@ for (const ending of ["dispose", "page-abort", "new-attempt", "new-form"]) {
                     },
                 }),
         });
-        const oldClient = loaders.loadTfaLoginClient();
+        const oldClient = loaders.loadAssuranceClient("synthetic-assurance");
         await new Promise((resolve) => setImmediate(resolve));
         assert.equal(scopes[0].signal.aborted, false);
         if (ending === "page-abort") controller.abort();
-        if (ending === "dispose") loaders.disposeTfaLoginClient();
+        if (ending === "dispose") loaders.disposeAssuranceClient();
         if (ending === "new-attempt") attempt = "second";
         if (ending === "new-form")
             form = { querySelector: () => "next-control" };
         let nextClient;
         if (ending !== "page-abort")
-            nextClient = await loaders.loadTfaLoginClient();
+            nextClient = await loaders.loadAssuranceClient(
+                "synthetic-assurance",
+            );
         assert.equal(scopes[0].signal.aborted, true);
         assert.equal(scopes[0].root.querySelector("#control"), null);
         preparation.resolve();
         await oldClient;
         if (ending === "page-abort") {
-            assert.equal(await loaders.loadTfaLoginClient(), null);
+            assert.equal(
+                await loaders.loadAssuranceClient("synthetic-assurance"),
+                null,
+            );
             assert.equal(scopes.length, 1);
         } else {
             assert.equal(nextClient.signal.aborted, false);
-            assert.equal(await loaders.loadTfaLoginClient(), nextClient);
+            assert.equal(
+                await loaders.loadAssuranceClient("synthetic-assurance"),
+                nextClient,
+            );
             controller.abort();
             assert.equal(nextClient.signal.aborted, true);
         }
