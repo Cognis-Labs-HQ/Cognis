@@ -14,7 +14,6 @@ import {
 import { checkoutModuleRepository } from "../../../services/module-loader/marketplace/checkout.js";
 
 const mainCommit = "a".repeat(40);
-const previewCommit = "b".repeat(40);
 const releaseCommit = "c".repeat(40);
 
 const source = {
@@ -587,6 +586,7 @@ test("module marketplace discovers repository manifests", async () => {
     let moduleName = "Notes";
     let moduleDescription = "Shared notes.";
     let mainVersion = "1.0.0";
+    let previewCommit = "b".repeat(40);
     let assetBody = "png-one";
     const branchRequestCaches: Array<RequestCache | undefined> = [];
     globalThis.fetch = async (input, init) => {
@@ -761,7 +761,7 @@ test("module marketplace discovers repository manifests", async () => {
         assert.equal(modules[0].installed, true);
         assert.equal(modules[0].installedBranch, "main");
         assert.equal(modules[0].installedCommit, "older123");
-        assert.equal(modules[0].updateAvailable, false);
+        assert.equal(modules[0].updateAvailable, true);
         await service.saveSelectedBranch(modules[0].uuid, "preview");
         assert.equal((await service.discover())[0].selectedBranch, "preview");
 
@@ -770,15 +770,23 @@ test("module marketplace discovers repository manifests", async () => {
         moduleDescription = "Updated shared notes.";
         mainVersion = "1.1.0";
         assetBody = "png-two";
+        previewCommit = "d".repeat(40);
         const refreshed = await service.discover();
         assert.equal(refreshed[0].name, "Notes");
         assert.equal(refreshed[0].description, "Shared notes.");
         assert.equal(refreshed[0].assetIds?.icon, originalIcon);
         const forced = await service.discover(undefined, true);
-        assert.equal(forced[0].name, "Collaborative Notes");
+        assert.equal(forced[0].name, "Preview Notes");
         assert.equal(forced[0].description, "Updated shared notes.");
         assert.equal(forced[0].version, "1.1.0");
         assert.equal(forced[0].selectedBranch, "preview");
+        assert.equal(forced[0].installedBranch, "main");
+        assert.equal(
+            forced[0].branches.find((branch) => branch.name === "preview")
+                ?.commit,
+            previewCommit,
+        );
+        assert.equal(forced[0].updateAvailable, true);
         assert.equal(
             forced[0].branches.find((branch) => branch.name === "main")
                 ?.version,
@@ -797,10 +805,29 @@ test("module marketplace discovers repository manifests", async () => {
         assert.equal(preview[0].name, "Preview Notes");
         assert.equal(preview[0].installedBranch, "preview");
         assert.equal(preview[0].version, "1.1.0");
+        assert.equal(preview[0].updateAvailable, false);
 
+        const fetchRepository = globalThis.fetch;
+        globalThis.fetch = async (input, init) =>
+            String(input).includes(`manifest.json?ref=${previewCommit}`)
+                ? new Response("", { status: 503 })
+                : fetchRepository(input, init);
+        const failedChannel = await service.discoverWithReport(undefined, true);
+        assert.equal(failedChannel.modules[0].name, "Preview Notes");
+        assert.equal(failedChannel.modules[0].selectedBranch, "preview");
+        assert.equal(
+            failedChannel.sourceFailures[0]?.code,
+            "module_source_refresh_failed",
+        );
         globalThis.fetch = async () => {
             throw new Error("source unavailable");
         };
+        const failedSource = await service.discoverWithReport(undefined, true);
+        assert.equal(
+            failedSource.sourceFailures[0]?.code,
+            "module_source_refresh_failed",
+        );
+        assert.equal(failedSource.modules[0].name, "Preview Notes");
         assert.equal((await service.discover())[0].id, "notes");
         await service.uninstall(modules[0].uuid);
         assert.equal((await service.discover())[0].installed, false);

@@ -41,7 +41,7 @@ test("actual register mount blocks submission after declared field factory failu
     assert.deepEqual(host.accountCreations, []);
     assert.ok(
         host.toasts.some(
-            ([message]) => message === "ui.app.register.error.generic",
+            ([message]) => message === "ui.app.register.error.form_unavailable",
         ),
     );
     host.controller.abort();
@@ -73,9 +73,24 @@ for (const descriptor of [
         assert.deepEqual(host.accountCreations, []);
         assert.ok(
             host.toasts.some(
-                ([message]) => message === "ui.app.register.error.generic",
+                ([message]) =>
+                    message === "ui.app.register.error.form_unavailable",
             ),
         );
         host.controller.abort();
     });
 }
+
+test("a taken username produces a specific toast before account creation or onboarding", async () => {
+    const host = await mountRegistrationPage({
+        usernameError: "username_taken",
+    });
+    await host.form.handlers.submit({ preventDefault() {} });
+    assert.deepEqual(host.accountCreations, []);
+    assert.deepEqual(host.popups, []);
+    assert.equal(
+        host.toasts.at(-1)?.[0],
+        "ui.app.register.error.username_taken",
+    );
+    host.controller.abort();
+});

@@ -395,6 +395,8 @@ for (const state of [
                 ) => ({
                     ...candidate,
                     outcome: "tfa_required",
+                    loginIntegrationId: "synthetic-assurance",
+                    loginContinuationMarker: "challengeRequired",
                     loginAttemptId:
                         host.runtime.createPendingTfaLoginAttempt(candidate).id,
                     methods: [{ id: "synthetic-factor" }],
@@ -424,7 +426,7 @@ for (const state of [
             );
         } else {
             if (state === "required") {
-                assert.equal(body.data.tfaRequired, true);
+                assert.equal(body.data.challengeRequired, true);
             } else assert.ok(result.status >= 400);
             assert.equal(body.data?.token, undefined);
             assert.ok(verifyAccessToken(token, { purpose: "onboarding" }));

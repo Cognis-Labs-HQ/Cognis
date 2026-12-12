@@ -72,6 +72,11 @@ export function createCtx(): Ctx {
         unregisterFlow(flowId: string): boolean {
             return unregisterFlowImpl(state, flowId);
         },
+        setFlowActive(flowId: string, active: boolean): void {
+            const entry = state.flows.get(flowId);
+            if (!entry) throw new Error("bootstrap_flow_registration_missing");
+            entry.active = active;
+        },
         hasFlow(flowId: string): boolean {
             return hasFlowImpl(state, flowId);
         },

@@ -75,6 +75,8 @@ Fehler bei Adaptertests können ein Objekt `error.fieldErrors` enthalten, das be
 
 Adapterlisten und Konfigurationsverträge enthalten `stringsBaseUrl`, wenn ein Adapter lokalisierte Administrationsressourcen besitzt.
 
+Der Vertrag `auth:checkRegistrationUsername` in Version 1 prüft einen vorgeschlagenen lokalen Benutzernamen. Er gibt einen Prüfcode oder bei einem verfügbaren Namen `null` zurück.
+
 ## Konfiguration
 
 Anbieterschemas konfigurieren externe Verbindungen. COGNIS_ACCESS_TOKEN_TTL_SECONDS steuert Tokenlaufzeit; Kontoprüfung und TFA bleiben registrierte Auswahlmöglichkeiten.
@@ -145,6 +147,8 @@ Authentifizierte Seiten erlauben Medien aus gleichursprünglichen Routen und bro
 ### Modul-Lebenszyklus
 
 `auth:registerKeyringDataOwner(ownerId, purge)` ist eine öffentliche Serverfähigkeit. Doppelte Eigentümer-IDs werden abgelehnt; zurückgegeben wird ein identitätsgeprüfter Disposer. Module verwenden `module:<id>` und registrieren die Bereinigung mit `ctx.registerDisposer`; purge erhält die normalisierte Konto-ID. Nur Keyring-abhängigen Zustand bereinigen, Kontenidentität und fremde gemeinsame Ressourcen erhalten.
+
+Version 1 von `auth:deprovisionOutcome` stellt Servermodulen `read(input, stageResults)` und `deletedAccount(input, stageResults)` bereit. Ein Bereinigungshook übergibt die ursprüngliche Eingabe und die Stufenergebnisse des Ablaufs. Er erhält eine Konto-ID erst, nachdem Auth die Löschung gespeichert hat. Eine Ablehnung, eine andere Aktion oder Ergebnisse einer anderen Komponente autorisieren keine Löschbereinigung.
 
 ### Sitzungseinrichtung
 
@@ -224,15 +228,22 @@ Der Widerruf wirkt sofort in diesem Prozess; ein fehlgeschlagener Dateischreibvo
 
 ### Ausstehende Anmeldung
 
-Nach der Bestätigung des ersten Faktors durch einen SSO-Anbieter kehren Konten mit einem zweiten Faktor zu `/login` zurück und geben den bereits versandten Code ein. Vor der Prüfung wird weder eine Sitzung erstellt noch das Profil reaktiviert. „Erneut versuchen“ lädt die ausstehende Abfrage nach einem vorübergehenden Fehler erneut; „Abbrechen“ verwirft den Versuch und öffnet die normale Anmeldung. Neuladen sendet keine weitere E-Mail.
+Eine Antwort mit `loginIntegrationId` und `loginUrl: "/login"` benennt den registrierten Prüfanbieter für eine unvollständige Anmeldung. Auth liefert `loginUrl: "/login"` nur, wenn ein gültiger Versuch an das passende Konto und den passenden Anbieter gebunden ist. Eine SSO-Integration benötigt diese ausdrückliche Markierung, um die Anmeldung unter `/login` fortzusetzen. Auth stellt die Sitzung erst nach der Faktorprüfung aus und reaktiviert erst dann das Profil.
 
-Auth 2.2.10 ergänzt `GET /api/v1/auth/login-attempt` und `DELETE /api/v1/auth/login-attempt`. GET liefert `{data: null}` oder die vorhandene TFA-Darstellung mit `tfaRequired`, `loginAttemptId`, Methodenbeschreibungen und `loginUrl: "/login"`. DELETE erwartet JSON `{loginAttemptId}` und beendet nur den exakt zum Browser-Cookie passenden Versuch. Beide Routen verwenden den Auth-Ablauf `auth:loginContinuation` mit `validateRequest` und `applyContinuation`. Kontoberechtigungen und Faktorprüfung bleiben unverändert.
+| Endpunkt                            | Vertrag                                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/auth/login-attempt`    | Liefert `200` mit `{data: null}` oder einem Dialogdatensatz mit `loginIntegrationId`, `loginAttemptId`, Methodenbeschreibungen und `loginUrl`.                |
+| `DELETE /api/v1/auth/login-attempt` | Akzeptiert ausschließlich JSON `{loginAttemptId}`. Beendet den exakt zum Cookie passenden Versuch und liefert `204`. Ungültige Anfragekörper führen zu `400`. |
 
-Das Cookie `cognis_login_attempt` ist HttpOnly, nutzt SameSite=Lax, gilt für `/api/v1/auth` und übernimmt die bestehende Secure-Cookie-Richtlinie. Es verweist auf den ursprünglichen serverseitigen Versuch mit fünf Minuten Laufzeit. GET erstellt keinen Versuch, verlängert keine Frist und versendet keinen Code. Methodenmetadaten einschließlich ausgegebener Codelänge und Wartezeit bleiben unverändert. Ablauf, erfolgreiche atomare Nutzung, Abbruch und Auth-Bereinigung machen die Fortsetzung ungültig. Abmelden sowie eine spätere erfolgreiche Anmeldung ohne zweiten Faktor verwerfen den passenden Versuch.
+Beide Routen setzen `Cache-Control: no-store` und führen den Auth-Ablauf `auth:loginContinuation` mit `validateRequest` und `applyContinuation` aus. Der Anmeldeversuch liegt fünf Minuten im Serverspeicher. Das Cookie `cognis_login_attempt` ist HttpOnly, SameSite=Lax und auf `/api/v1/auth` beschränkt. Auth wendet seine Richtlinie für das Attribut Secure an. Lesezugriffe lassen Ablaufzeit und Zustellstatus unverändert. Der Prüfanbieter aktualisiert den Dialogdatensatz über `auth:updateLoginPresentation`. Beim Neuladen stehen der vorhandene Dialog und die Wartefrist für erneute Zustellung zur Verfügung.
 
-Ein neuer ausstehender Versuch ersetzt den durch das eingehende Cookie bezeichneten Versuch. Tabs teilen das Browser-Cookie; beim Abbruch wird die angezeigte Versuchs-ID mitgesendet, damit ein älterer Tab keinen neueren Versuch beendet. GET und DELETE überschreiben das Cookie nie, auch nicht nach Ablauf. Gleichzeitige erste Anfragen ohne gemeinsames Cookie erzeugen unabhängige Versuche; das vom Browser zuletzt übernommene Antwort-Cookie wählt die nächste Fortsetzung. Keine Anfrage erteilt dem anderen Konto eine Sitzung. Ein Abbruch macht eine bereits abgeschlossene Anmeldung nicht rückgängig. Versuche sind prozesslokal und gehen beim Neustart verloren.
+Eine ausstehende Anmeldung ersetzt den Versuch aus dem eingehenden Cookie. Unabhängige Anfragen ohne ein solches Cookie erzeugen separate Versuche. Das gespeicherte Browser-Cookie bestimmt die Fortsetzung. GET und DELETE verändern das Cookie nicht. Ablauf, atomarer Verbrauch, passender Abbruch, Abmeldung, erfolgreiche Anmeldung nur mit dem ersten Faktor und Auth-Bereinigung machen den jeweiligen Versuch ungültig.
 
-SSO-Integrationen müssen `tfaRequired: true` als unvollständige Anmeldung behandeln und nur der ausdrücklichen Markierung `loginUrl: "/login"` einer erfolgreichen Antwort folgen. Die Markierung erscheint erst nach der Bindung eines gültigen Versuchs für das passende Konto und den passenden Anbieter. Auth 2.2.10 und X SSO 1.0.63 gemeinsam ausrollen; das Modul verweigert die Fortsetzung, wenn ein älterer Host den Vertrag nicht unterstützt. Lokale Anmeldung und SSO ohne TFA bleiben unverändert. Versuchs-IDs gehören nur in den Arbeitsspeicher oder Anfragekörper, niemals in URLs oder Browserspeicher. Die Anmeldeintegration erhält einen nur abfragbaren Wurzelbereich für den aktuellen Versuch und das eingebundene Formular; verspätete Arbeit kann keine ersetzte Ansicht ändern.
+Die eingebundene Anmeldeseite verwaltet `auth:loginContinuation:resume` (`retrieve`, `apply`) und `auth:loginContinuation:cancel` (`cancel`, `navigate`). Die Passwortwiederherstellung verwirft laufende Arbeit am Dialog. Beim Entfernen der Ansicht oder bei fehlgeschlagener Initialisierung werden die Abläufe freigegeben. Browsercode verwendet Versuchs-IDs nur im Arbeitsspeicher und in Anfragekörpern. Der abfragbare Wurzelbereich der Integration ist auf das aktive Formular und den aktuellen Versuch beschränkt. Die Anmeldehilfe für Gäste erläutert die sichtbaren Bedienelemente für Zugangsdaten, Passwortwiederherstellung und Prüfung sowie „Erneut versuchen“ und „Abbrechen“. Die Anmeldeseite löst die Integrations-ID über den CTX-Katalog der Anmeldeoberfläche auf und ruft `createLoginAssuranceClient` des registrierten Moduls auf. Die Integration stellt die Prüfelemente bereit und übermittelt deren Werte. Wenn ein Bestätigungsversuch abgelaufen ist, stellt „Erneut versuchen“ die Eingabefelder und die eingerichteten SSO-Schaltflächen wieder her.
+
+Auth veröffentlicht `auth:updateLoginPresentation` beim Start, zieht die Funktion bei einem fehlgeschlagenen Start oder bei Deaktivierung zurück und veröffentlicht sie bei Reaktivierung erneut. Bei der Rückkehr zur normalen Anmeldung werden die vorherigen Prüffelder entfernt, damit die Anmeldedaten gesendet werden können.
+
+Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die Seite.
 
 ### Zeitlich begrenzte Challenge-Zustellung
 
@@ -251,5 +262,10 @@ SSO-Konten erhalten zufällige undurchsichtige IDs. Anbieter-IDs werden separat 
 | Seite / Bereich                            | Anleitung       | Zugriff             |
 | ------------------------------------------ | --------------- | ------------------- |
 | `/settings` · `#auth-security-reset-panel` | Kontosicherheit | Angemeldeter Nutzer |
+| `/login` · `#login-continuation-help`      | Anmeldehilfe    | Alle                |
+
+Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung berücksichtigt Registrierung und Einmalanmeldung, wenn die jeweiligen Bedienelemente verfügbar sind.
+
+Der Composer der Anmeldeseite und seine Anleitung sind an die Lebensdauer der Route gebunden. Beim Verlassen der Anmeldung wird die Initialisierung abgebrochen und eine aktive Anleitung abgemeldet.
 
 Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).
