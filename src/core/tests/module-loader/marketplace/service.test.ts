@@ -580,6 +580,7 @@ test("module marketplace discovers repository manifests", async () => {
     let moduleName = "Notes";
     let moduleDescription = "Shared notes.";
     let mainVersion = "1.0.0";
+    let previewCommit = "def456";
     let assetBody = "png-one";
     const branchRequestCaches: Array<RequestCache | undefined> = [];
     globalThis.fetch = async (input, init) => {
@@ -610,7 +611,10 @@ test("module marketplace discovers repository manifests", async () => {
                     ? new Response(
                           JSON.stringify([
                               { name: "main", commit: { sha: "abc123" } },
-                              { name: "preview", commit: { sha: "def456" } },
+                              {
+                                  name: "preview",
+                                  commit: { sha: previewCommit },
+                              },
                           ]),
                       )
                     : String(input).includes("/repos?")
@@ -637,13 +641,13 @@ test("module marketplace discovers repository manifests", async () => {
                                         uuid: "71567e48-480a-45a5-a853-8c96d6ab9973",
                                         id: "notes",
                                         name: String(input).includes(
-                                            "ref=preview",
+                                            `ref=${previewCommit}`,
                                         )
                                             ? "Preview Notes"
                                             : moduleName,
                                         version:
                                             String(input).includes(
-                                                "ref=def456",
+                                                `ref=${previewCommit}`,
                                             ) ||
                                             String(input).includes(
                                                 "ref=preview",
@@ -746,7 +750,7 @@ test("module marketplace discovers repository manifests", async () => {
         assert.equal(modules[0].installed, true);
         assert.equal(modules[0].installedBranch, "main");
         assert.equal(modules[0].installedCommit, "older123");
-        assert.equal(modules[0].updateAvailable, false);
+        assert.equal(modules[0].updateAvailable, true);
         await service.saveSelectedBranch(modules[0].uuid, "preview");
         assert.equal((await service.discover())[0].selectedBranch, "preview");
 
@@ -755,15 +759,23 @@ test("module marketplace discovers repository manifests", async () => {
         moduleDescription = "Updated shared notes.";
         mainVersion = "1.1.0";
         assetBody = "png-two";
+        previewCommit = "new-preview-head";
         const refreshed = await service.discover();
         assert.equal(refreshed[0].name, "Notes");
         assert.equal(refreshed[0].description, "Shared notes.");
         assert.equal(refreshed[0].assetIds?.icon, originalIcon);
         const forced = await service.discover(undefined, true);
-        assert.equal(forced[0].name, "Collaborative Notes");
+        assert.equal(forced[0].name, "Preview Notes");
         assert.equal(forced[0].description, "Updated shared notes.");
         assert.equal(forced[0].version, "1.1.0");
         assert.equal(forced[0].selectedBranch, "preview");
+        assert.equal(forced[0].installedBranch, "main");
+        assert.equal(
+            forced[0].branches.find((branch) => branch.name === "preview")
+                ?.commit,
+            previewCommit,
+        );
+        assert.equal(forced[0].updateAvailable, true);
         assert.equal(
             forced[0].branches.find((branch) => branch.name === "main")
                 ?.version,
@@ -775,17 +787,36 @@ test("module marketplace discovers repository manifests", async () => {
                 sourceUuid: "178271bf-5631-40df-82df-967f8a37a020",
                 cloneUrl: "https://github.com/acme/notes.git",
                 branch: "preview",
-                commit: "def456",
+                commit: previewCommit,
             }),
         );
         const preview = await service.discover(undefined, true);
         assert.equal(preview[0].name, "Preview Notes");
         assert.equal(preview[0].installedBranch, "preview");
         assert.equal(preview[0].version, "1.1.0");
+        assert.equal(preview[0].updateAvailable, false);
 
+        const fetchRepository = globalThis.fetch;
+        globalThis.fetch = async (input, init) =>
+            String(input).includes(`manifest.json?ref=${previewCommit}`)
+                ? new Response("", { status: 503 })
+                : fetchRepository(input, init);
+        const failedChannel = await service.discoverWithReport(undefined, true);
+        assert.equal(failedChannel.modules[0].name, "Preview Notes");
+        assert.equal(failedChannel.modules[0].selectedBranch, "preview");
+        assert.equal(
+            failedChannel.sourceFailures[0]?.code,
+            "module_source_refresh_failed",
+        );
         globalThis.fetch = async () => {
             throw new Error("source unavailable");
         };
+        const failedSource = await service.discoverWithReport(undefined, true);
+        assert.equal(
+            failedSource.sourceFailures[0]?.code,
+            "module_source_refresh_failed",
+        );
+        assert.equal(failedSource.modules[0].name, "Preview Notes");
         assert.equal((await service.discover())[0].id, "notes");
         await service.uninstall(modules[0].uuid);
         assert.equal((await service.discover())[0].installed, false);

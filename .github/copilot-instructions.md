@@ -37,6 +37,7 @@ Read this file before changing Cognis or its modules. Apply these preferences pr
 - Review the whole PR and adjacent functionality, not only the reported symptom. Keep changes proportional to the feature, and explain unavoidable generated data separately.
 - Trace callers, capability consumers and lifecycle hooks before deleting apparently obsolete code. Preserve active Study progress, XP, achievements, leaderboard and quota integrations. Keep DB driver changes out of feature fixes unless evidence demonstrates a driver defect.
 - Scope caches to their owning component, bound their keys, coalesce concurrent loads and evict failed promises so retries remain possible.
+- Forbid generic user-facing errors such as “Could not complete registration.” Map known failures to localized explanations that name the affected field or operation and give a useful next action. When the cause is unavailable, state what could not be verified and tell the user how to retry or recover. Keep internal diagnostics in structured logs.
 - Decode entities and interpolate placeholders in a single pass each; inserted values remain opaque data. Use the existing localized catalog and explicit fallback policy rather than recursive replacement or hardcoded messages.
 - Reuse uniform cryptographic sampling for shuffles and selections. Reject out-of-range samples instead of reducing arbitrary random integers modulo the range.
 

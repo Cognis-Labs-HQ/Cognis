@@ -73,13 +73,13 @@ function fixture() {
     let clock = 0;
     let timerId = 0;
     let respond = () => Response.json({ data: { challenge: {} } });
-    for (const id of ["login-credential-fields", "login-tfa-fields"]) {
+    for (const id of ["login-credential-fields", "login-assurance-fields"]) {
         nodes.set(`#${id}`, new Element());
     }
     for (const id of ["login-username", "login-password"]) {
         nodes.set(`#${id}`, new Input());
     }
-    const fields = nodes.get("#login-tfa-fields");
+    const fields = nodes.get("#login-assurance-fields");
     fields.childElementCount = 0;
     Object.defineProperty(fields, "innerHTML", {
         set(markup) {
