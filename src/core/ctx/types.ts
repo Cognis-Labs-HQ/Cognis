@@ -94,6 +94,7 @@ export interface Ctx {
     requireCapability<T>(key: string): T;
     registerFlow(flow: FlowRegistration): void;
     unregisterFlow(flowId: string): boolean;
+    setFlowActive(flowId: string, active: boolean): void;
     hasFlow(flowId: string): boolean;
     listFlows(): string[];
     addFlowStageHook(

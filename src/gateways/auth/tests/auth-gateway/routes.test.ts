@@ -6,6 +6,7 @@ import {
     CTX_CAPABILITY,
     createCtx,
 } from "@cognis/core";
+import { UIRegistry } from "../../../../api/reuse/ui-registry.js";
 import { RouteRegistry } from "../../../../api/reuse/route-registry.js";
 import { bootstrapAuthTestHost as bootstrap } from "../auth-gateway-test-helpers.js";
 import { issueAccessToken } from "../../access-tokens.js";
@@ -22,6 +23,7 @@ async function bootstrapAuthGateway(input: {
     routeRegistry: RouteRegistry;
     capabilities: CapabilityStore;
     db: unknown;
+    uiRegistry?: UIRegistry;
 }): Promise<void> {
     const systemCtx = createCtx();
     input.capabilities.contribute(CTX_CAPABILITY, systemCtx);
@@ -33,6 +35,7 @@ async function bootstrapAuthGateway(input: {
         gatewayRegistry: input.gatewayRegistry,
         capabilities: input.capabilities,
         flow: systemCtx.flow,
+        uiRegistry: input.uiRegistry,
     });
 }
 
@@ -109,8 +112,14 @@ test("GET /api/v1/auth/login-ui returns flow-resolved methods and integrations",
     const routeRegistry = new RouteRegistry();
     const capabilities = new CapabilityStore();
 
+    const uiRegistry = new UIRegistry(undefined);
+    const scriptUrl = "/static/gateways/example/assurance.js";
+    const emittedUrl = "/assets/assurance-ABCDEFGH.js";
+    uiRegistry.resolveAssetUrl = (url) =>
+        url === scriptUrl ? emittedUrl : url;
     await bootstrapAuthGateway({
         gatewayRegistry,
+        uiRegistry,
         routeRegistry,
         capabilities,
         db: makeInMemoryDatabase() as ReturnType<
@@ -124,6 +133,12 @@ test("GET /api/v1/auth/login-ui returns flow-resolved methods and integrations",
     });
     const systemCtx =
         capabilities.get<ReturnType<typeof createCtx>>(CTX_CAPABILITY)!;
+    systemCtx.flow.extend(
+        "construct-login-ui",
+        "compose-form",
+        { id: "test:assuranceIntegration" },
+        () => ({ integrations: [{ id: "example", scriptUrl }] }),
+    );
     systemCtx.flow.extend(
         "construct-login-ui",
         "resolve-methods",
@@ -228,7 +243,9 @@ test("GET /api/v1/auth/login-ui returns flow-resolved methods and integrations",
         };
     };
     assert.ok(Array.isArray(body.data.methods));
-    assert.ok(Array.isArray(body.data.integrations));
+    assert.deepEqual(body.data.integrations, [
+        { id: "example", scriptUrl: emittedUrl },
+    ]);
     assert.deepEqual(
         body.data.methods.find((method) => method.id === "ldap:Faculty"),
         {

@@ -58,9 +58,15 @@
   <string name="ui.app.register.closed">Open registration is currently disabled.</string>
   <string name="ui.app.register.success">Account created. Redirecting to login…</string>
   <string name="ui.app.register.reason.session_cleared">Existing login session was cleared before loading registration.</string>
-  <string name="ui.app.register.error.generic">Could not complete registration.</string>
+  <string name="ui.app.register.error.form_unavailable">The registration form is unavailable. Reload the page to try again.</string>
+  <string name="ui.app.register.error.username_required">Enter a username.</string>
+  <string name="ui.app.register.error.username_check_unavailable">The server could not check that username. Try again before continuing.</string>
+  <string name="ui.app.register.error.consent_status_unavailable">The legal documents could not be loaded. Try submitting again to review them.</string>
+  <string name="ui.app.register.error.invitee_email_required">Enter the email address required by this invitation.</string>
+  <string name="ui.app.register.error.account_created_sign_in">Your account was created. Sign in to finish setup.</string>
+  <string name="ui.app.register.error.submission_unavailable">The server could not confirm account creation. Try signing in before submitting again.</string>
   <string name="ui.app.register.error.invalid_token">This invitation token is invalid or has expired.</string>
-  <string name="ui.app.register.error.username_taken">This username is already taken.</string>
+  <string name="ui.app.register.error.username_taken">This username is already taken. Choose a different username.</string>
   <string name="ui.app.register.error.username_and_password_required">Username and password are required.</string>
   <string name="ui.app.register.error.inviter_not_found">The inviter account no longer exists, so this invitation cannot be redeemed.</string>
   <string name="ui.app.register.token_expires_in">Expires in: {countdown}</string>
