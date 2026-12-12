@@ -98,6 +98,11 @@ test("reference prose describes the current contract without release comparisons
         "Jetzt verwendet die Seite ein neues Layout.",
         "Sekarang menggunakan tampilan baru.",
         "新しい表示を使用するようになりました。",
+        "Auth 2.2.25 adds a login continuation endpoint.",
+        "Auth `2.2.25` introduced a login continuation endpoint.",
+        "Auth 2.2.25 ergänzt einen Endpunkt.",
+        "Auth 2.2.25 menambahkan endpoint kelanjutan.",
+        "Auth 2.2.25はログインのエンドポイントを追加します。",
     ])
         assert.ok(contentIssues(prose).length, prose);
     for (const prose of [
@@ -105,6 +110,8 @@ test("reference prose describes the current contract without release comparisons
         "Mark room read up to now.",
         "The worker returns cached public assets while refreshing them online.",
         "GET reads a versioned localized document.",
+        "The tested dependency ceiling is `<=2.2.25`.",
+        "Install an SSO adapter that supports the login continuation contract.",
     ])
         assert.deepEqual(contentIssues(prose), []);
 });

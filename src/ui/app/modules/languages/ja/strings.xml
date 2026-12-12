@@ -48,6 +48,7 @@
   <string name="ui.app.modules.source_saved">モジュールソースを保存しました。</string>
   <string name="ui.app.modules.recommended_url">おすすめモジュール URL</string>
   <string name="ui.app.modules.settings_saved">モジュール設定を保存しました。</string>
+  <string name="ui.app.modules.module_source_refresh_failed">{{source}} を更新できませんでした。保存済みのモジュール情報は保持されます。</string>
   <string name="ui.app.modules.refresh_complete">モジュールソースを更新しました。</string>
   <string name="ui.app.modules.update_complete">モジュールを更新しました。</string>
   <string name="ui.app.modules.disable_before_update">更新する前にモジュールを無効にしてください。</string>
