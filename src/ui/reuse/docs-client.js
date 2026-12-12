@@ -51,7 +51,7 @@ async function loadDocumentsIndex({
 }
 export { loadDocumentsIndex };
 
-async function loadDocumentsBundleMarkdown(
+export async function loadDocumentsBundleMarkdown(
     item,
     {
         fetchDocs: fetchDocuments = apiFetch,
