@@ -1,8 +1,9 @@
 import { bindDependencyLinks } from "./dependency-links.js";
-import {
-    createAdministrationSave,
-    confirmAdministrationSectionSwitch,
-} from "./save.js";
+import { createAdministrationLifetime } from "./lifetime.js";
+import { createToggleBindings } from "./reuse/toggle-bindings.js";
+import { createComponentToggleBindings } from "./toggle-controls.js";
+import { createSubPageGuard } from "./subpage-guard.js";
+import { createAdministrationSave } from "./save.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
 import { guides } from "./guides.js";
 import { apiFetch } from "../../reuse/api-client.js";
@@ -51,9 +52,7 @@ import {
     renderStatusContent,
 } from "./render-components.js";
 import {
-    getAdapterDisableContext,
     getGatewayAdapters,
-    getGatewayEnableableAdapters,
     isModuleEnabled,
     shouldQueryGatewayAdapters,
 } from "./toggle-flows.js";
@@ -64,6 +63,7 @@ import {
 import { createAdministrationControlBindings } from "./control-bindings.js";
 import { createAdministrationReloaders } from "./reloaders.js";
 import { syncRuntimeToggleControls as syncToggleControls } from "./runtime-toggles.js";
+let pageLifetime;
 let root = null;
 let i18n = null;
 let modules = [];
@@ -168,370 +168,6 @@ function getAdministrationControlBindings() {
     });
 }
 
-function bindGatewayToggles() {
-    root.querySelectorAll(
-        'input[type="checkbox"][data-gateway]:not([data-adapter])',
-    ).forEach((toggle) => {
-        toggle.addEventListener("change", async () => {
-            const gatewayId = toggle.dataset.gateway;
-            const previousState = !toggle.checked;
-            const action = toggle.checked ? "enable" : "disable";
-            const gateway = gatewayById.get(gatewayId);
-
-            if (action === "enable") {
-                const disabledDependencies = (gateway?.requires ?? []).filter(
-                    (dependencyId) => {
-                        const dependency = gatewayById.get(dependencyId);
-                        return dependency && dependency.status === "disabled";
-                    },
-                );
-                if (disabledDependencies.length > 0) {
-                    const dependencyNames = disabledDependencies.map(
-                        (dependencyId) => {
-                            const dependency = gatewayById.get(dependencyId);
-                            return dependency ? dependency.name : dependencyId;
-                        },
-                    );
-                    const result = await openPopup({
-                        title: i18n.t("ui.app.admin.enable_confirm_gateway"),
-                        body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((dependencyName) => `<li><strong>${escapeHtml(dependencyName)}</strong></li>`).join("")}</ul>`,
-                        actions: [
-                            {
-                                id: "confirm",
-                                label: i18n.t("ui.reuse.enable"),
-                                variant: "confirm",
-                            },
-                            {
-                                id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
-                                variant: "cancel",
-                            },
-                        ],
-                    });
-                    if (result !== "confirm") {
-                        toggle.checked = previousState;
-                        return;
-                    }
-                    for (const dependencyId of disabledDependencies) {
-                        await toggleGateway(dependencyId, "enable");
-                    }
-                    await reloadGatewaysAndAdapters();
-                }
-                await toggleGateway(gatewayId, action);
-
-                await reloadGatewaysAndAdapters();
-
-                const enableableAdapters = getGatewayEnableableAdapters(
-                    allAdapters,
-                    gatewayId,
-                );
-
-                if (enableableAdapters.length > 0) {
-                    let popupOverlay = null;
-                    const enableAdaptersResult = await openPopup({
-                        title: i18n.t("ui.app.admin.enable_confirm_gateway"),
-                        body: () => `
-                            <p>${escapeHtml(i18n.t("ui.app.admin.enable_gateway_select_adapters"))}</p>
-                            <div class="stack">${enableableAdapters
-                                .map((adapter) => {
-                                    const currentAdapterId =
-                                        adapter.senderId ?? adapter.id;
-                                    return `<label class="provider-option-row">
-                                        <span class="provider-option-label">${escapeHtml(adapter.name ?? currentAdapterId)}</span>
-                                        <input type="checkbox" name="gateway-enable-adapter" value="${escapeHtml(currentAdapterId)}" />
-                                    </label>`;
-                                })
-                                .join("")}</div>
-                        `,
-                        actions: [
-                            {
-                                id: "confirm",
-                                label: i18n.t("ui.reuse.enable"),
-                                variant: "confirm",
-                            },
-                            {
-                                id: "skip",
-                                label: i18n.t("ui.reuse.cancel"),
-                                variant: "cancel",
-                            },
-                        ],
-                        onOpen: (overlay) => {
-                            popupOverlay = overlay;
-                        },
-                    });
-                    if (
-                        enableAdaptersResult === "confirm" &&
-                        popupOverlay instanceof HTMLElement
-                    ) {
-                        const selectedAdapterIds = [
-                            ...popupOverlay.querySelectorAll(
-                                'input[name="gateway-enable-adapter"]:checked',
-                            ),
-                        ].map((input) => input.value);
-                        for (const selectedAdapterId of selectedAdapterIds) {
-                            const selectedAdapter = enableableAdapters.find(
-                                (adapter) =>
-                                    (adapter.senderId ?? adapter.id) ===
-                                    selectedAdapterId,
-                            );
-                            await toggleAdapter(
-                                gatewayId,
-                                selectedAdapterId,
-                                "enable",
-                                selectedAdapter ?? null,
-                            );
-                        }
-                    }
-                }
-            } else {
-                const liveAdapters = await loadGatewayAdapters(gatewayId);
-                const gatewayDisableWarning =
-                    liveAdapters.length > 0
-                        ? `<p>${escapeHtml(i18n.t("ui.app.admin.disable_gateway_with_adapters_warning"))}</p>`
-                        : "";
-                const result = await openPopup({
-                    title: i18n.t("ui.app.admin.disable_confirm_gateway"),
-                    body: `${gatewayDisableWarning}<strong>${escapeHtml(gateway?.name ?? gatewayId)}</strong>`,
-                    variant: "danger",
-                    actions: [
-                        {
-                            id: "confirm",
-                            label: i18n.t("ui.reuse.disable"),
-                            variant: "confirm",
-                        },
-                        {
-                            id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
-                            variant: "cancel",
-                        },
-                    ],
-                });
-                if (result !== "confirm") {
-                    toggle.checked = previousState;
-                    return;
-                }
-
-                for (const adapter of liveAdapters) {
-                    const currentAdapterId = adapter.senderId ?? adapter.id;
-                    if (
-                        currentAdapterId &&
-                        (adapter.active ?? adapter.enabled)
-                    ) {
-                        await toggleAdapter(
-                            gatewayId,
-                            currentAdapterId,
-                            "disable",
-                            adapter,
-                        );
-                    }
-                }
-
-                await toggleGateway(gatewayId, action);
-            }
-
-            await reloadGatewaysAndAdapters();
-            window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
-            window.dispatchEvent(new Event("cognis:navbar-refresh"));
-            composer.refresh(elements);
-            updateNavbarAvatar().catch(() => {});
-        });
-    });
-}
-
-async function toggleAdapter(
-    gatewayId,
-    adapterId,
-    action,
-    adapterOverride = null,
-) {
-    return apiFetch(
-        resolveAdapterControlUrl(gatewayId, adapterId, action, adapterOverride),
-        { method: "POST" },
-    );
-}
-
-function bindAdapterToggles() {
-    root.querySelectorAll(
-        ".adapter-toggle[data-adapter][data-gateway]",
-    ).forEach((toggle) => {
-        if (!(toggle instanceof HTMLInputElement)) return;
-        toggle.addEventListener("change", async () => {
-            const adapterId = toggle.dataset.adapter;
-            const gatewayId = toggle.dataset.gateway;
-            if (!adapterId || !gatewayId) return;
-            const previouslyChecked = !toggle.checked;
-            const action = toggle.checked ? "enable" : "disable";
-            const adapter = adapterByCompositeKey.get(
-                adapterCompositeKey(gatewayId, adapterId),
-            );
-
-            if (action === "enable") {
-                if (
-                    adapter?.controls?.config &&
-                    (await adapterRequiresSetup(
-                        resolveAdapterControlUrl(
-                            gatewayId,
-                            adapterId,
-                            "config",
-                            adapter,
-                        ),
-                    ))
-                ) {
-                    toggle.checked = previouslyChecked;
-                    showToast(i18n.t("ui.app.admin.setup_required"), {
-                        variant: "warning",
-                    });
-                    return;
-                }
-                const requires = adapter?.requires ?? [];
-                const disabledDependencyNames = [];
-                const disabledGatewayDependencies = [];
-                const disabledAdapterDependencies = [];
-
-                for (const req of requires) {
-                    const parts = req.split(":");
-                    if (parts.length === 2) {
-                        const [dependencyGatewayId, dependencyAdapterId] =
-                            parts;
-                        const dependencyAdapter = adapterByCompositeKey.get(
-                            adapterCompositeKey(
-                                dependencyGatewayId,
-                                dependencyAdapterId,
-                            ),
-                        );
-                        if (
-                            dependencyAdapter &&
-                            !(
-                                dependencyAdapter.active ??
-                                dependencyAdapter.enabled
-                            )
-                        ) {
-                            disabledAdapterDependencies.push({
-                                gatewayId: dependencyGatewayId,
-                                adapterId: dependencyAdapterId,
-                            });
-                            disabledDependencyNames.push(
-                                dependencyAdapter.name ?? dependencyAdapterId,
-                            );
-                        }
-                    } else {
-                        const dependencyGateway = gatewayById.get(req);
-                        if (
-                            dependencyGateway &&
-                            dependencyGateway.status === "disabled"
-                        ) {
-                            disabledGatewayDependencies.push(req);
-                            disabledDependencyNames.push(
-                                dependencyGateway.name ?? req,
-                            );
-                        }
-                    }
-                }
-
-                if (disabledDependencyNames.length > 0) {
-                    const result = await openPopup({
-                        title: i18n.t("ui.app.admin.enable_confirm_adapter"),
-                        body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${disabledDependencyNames.map((dependencyName) => `<li><strong>${escapeHtml(dependencyName)}</strong></li>`).join("")}</ul>`,
-                        actions: [
-                            {
-                                id: "confirm",
-                                label: i18n.t("ui.reuse.enable"),
-                                variant: "confirm",
-                            },
-                            {
-                                id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
-                                variant: "cancel",
-                            },
-                        ],
-                    });
-                    if (result !== "confirm") {
-                        toggle.checked = previouslyChecked;
-                        return;
-                    }
-                    for (const dependencyGatewayId of disabledGatewayDependencies) {
-                        await toggleGateway(dependencyGatewayId, "enable");
-                    }
-                    for (const dependency of disabledAdapterDependencies) {
-                        const dependentAdapter = adapterByCompositeKey.get(
-                            adapterCompositeKey(
-                                dependency.gatewayId,
-                                dependency.adapterId,
-                            ),
-                        );
-                        await toggleAdapter(
-                            dependency.gatewayId,
-                            dependency.adapterId,
-                            "enable",
-                            dependentAdapter ?? null,
-                        );
-                    }
-                    await reloadGatewaysAndAdapters();
-                }
-
-                await toggleAdapter(
-                    gatewayId,
-                    adapterId,
-                    "enable",
-                    adapter ?? null,
-                );
-                await reloadHealthStatus();
-            }
-
-            if (action === "disable") {
-                const { isLastEnabled, targetAdapter } =
-                    getAdapterDisableContext(allAdapters, gatewayId, adapterId);
-                const adapterName =
-                    targetAdapter?.name ??
-                    targetAdapter?.senderId ??
-                    targetAdapter?.id ??
-                    adapterId;
-                const disableWarning = isLastEnabled
-                    ? `<p>${escapeHtml(i18n.t("ui.app.admin.disable_last_adapter_warning"))}</p>`
-                    : "";
-                const result = await openPopup({
-                    title: i18n.t("ui.app.admin.disable_confirm_adapter"),
-                    body: `${disableWarning}<strong>${escapeHtml(adapterName)}</strong>`,
-                    variant: "danger",
-                    actions: [
-                        {
-                            id: "confirm",
-                            label: i18n.t("ui.reuse.disable"),
-                            variant: "confirm",
-                        },
-                        {
-                            id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
-                            variant: "cancel",
-                        },
-                    ],
-                });
-                if (result !== "confirm") {
-                    toggle.checked = previouslyChecked;
-                    return;
-                }
-
-                await toggleAdapter(
-                    gatewayId,
-                    adapterId,
-                    "disable",
-                    targetAdapter ?? adapter ?? null,
-                );
-
-                if (isLastEnabled) {
-                    await toggleGateway(gatewayId, "disable");
-                    await reloadGateways();
-                }
-            }
-
-            await reloadGatewaysAndAdapters();
-            window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
-            window.dispatchEvent(new Event("cognis:navbar-refresh"));
-            composer.refresh(elements);
-        });
-    });
-}
-
 function bindAdapterRows() {
     root.querySelectorAll(
         ".adapter-inline-row[data-adapter-id][data-gateway-id]",
@@ -580,9 +216,9 @@ function bindStatusRerun() {
     if (!rerunButton) return;
     rerunButton.addEventListener("click", async () => {
         /** @type {HTMLButtonElement} */
-        const button = rerunButton;
-        button.disabled = true;
-        button.textContent = i18n.t("ui.app.admin.checking");
+        const btn = rerunButton;
+        btn.disabled = true;
+        btn.textContent = i18n.t("ui.app.admin.checking");
         const [nextHealthStatus, nextIntegrityRows] = await Promise.all([
             loadHealth(),
             loadIntegrity(),
@@ -626,9 +262,23 @@ async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = n
 }
 
 export async function mount(rootElement, { signal } = {}) {
+    pageLifetime?.dispose();
+    const lifetime = createAdministrationLifetime({
+        root: rootElement,
+        signal,
+        ctx: uiCtx,
+    });
+    pageLifetime = lifetime;
+    signal = lifetime.signal;
     root = rootElement;
-    i18n = await createI18n();
-    i18n = await extendI18n(i18n, "/static/gateways/tfa/languages");
+    const baseI18n = await createI18n();
+    if (!lifetime.isCurrent()) return;
+    const pageI18n = await extendI18n(
+        baseI18n,
+        "/static/gateways/tfa/languages",
+    );
+    if (!lifetime.isCurrent()) return;
+    i18n = pageI18n;
     applyDocumentTitle(i18n, "ui.page.title.administration");
 
     setModules([]);
@@ -639,10 +289,28 @@ export async function mount(rootElement, { signal } = {}) {
 
     const [loadedModules, loadedHealthStatus, loadedIntegrityRows] =
         await Promise.all([loadModules(), loadHealth(), loadIntegrity()]);
+    if (!lifetime.isCurrent()) return;
     setModules(loadedModules);
     healthStatus = loadedHealthStatus;
     integrityRows = loadedIntegrityRows;
-    await reloadGatewaysAndAdapters();
+    try {
+        await reloadGatewaysAndAdapters({
+            signal,
+            isCurrent: lifetime.isCurrent,
+        });
+    } catch (error) {
+        if (!lifetime.isCurrent()) return;
+        setGateways([]);
+        setAllAdapters([]);
+        const log = uiCtx.capabilities.get("ui:log");
+        log?.("error", "administration_inventory_load_failed", {
+            component: "administration",
+            operation: "loadComponents",
+            errorName: error?.name,
+        });
+        showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
+    }
+    if (!lifetime.isCurrent()) return;
 
     securitySection = initializeSecuritySection(root, {
         i18n,
@@ -651,7 +319,8 @@ export async function mount(rootElement, { signal } = {}) {
     });
 
     const sectionMetadata = await loadAdminSections();
-    gatewaySections = (
+    if (!lifetime.isCurrent()) return;
+    const loadedGatewaySections = (
         await Promise.all(
             sectionMetadata.map((section) =>
                 loadGatewaySection(section, {
@@ -666,6 +335,8 @@ export async function mount(rootElement, { signal } = {}) {
             ),
         )
     ).filter(Boolean);
+    if (!lifetime.isCurrent()) return;
+    gatewaySections = loadedGatewaySections;
     const securityOwnedGatewaySections = gatewaySections.filter(
         (section) => section.parentSectionId === "security",
     );
@@ -676,6 +347,61 @@ export async function mount(rootElement, { signal } = {}) {
         (section) => section.subComposerOptions?.elements ?? [],
     );
 
+    if (!lifetime.isCurrent()) return;
+    const toggleBindings = createToggleBindings({
+        root: rootElement,
+        ctx: uiCtx,
+        signal,
+        openPopup,
+        getI18n: () => i18n,
+        showToast,
+        isCurrent: lifetime.isCurrent,
+        log: (...args) => uiCtx.capabilities.get("ui:log")?.(...args),
+    });
+    const componentToggles = createComponentToggleBindings({
+        root: rootElement,
+        getState: () => ({
+            i18n,
+            gatewayById,
+            adapterByCompositeKey,
+            allAdapters,
+        }),
+        bindings: toggleBindings,
+        apiFetch,
+        showToast,
+        escapeHtml,
+        toggleGateway,
+        loadGatewayAdapters,
+        adapterRequiresSetup,
+        reloadGateways,
+        reloadHealthStatus,
+        reloadGatewaysAndAdapters,
+        resolveAdapterControlUrl,
+        refresh: () => composer.refresh(elements),
+        refreshNavbar: () => {
+            updateNavbarAvatar().catch((error) => {
+                if (!lifetime.isCurrent()) return;
+                const log = uiCtx.capabilities.get("ui:log");
+                log?.("error", "administration_navbar_refresh_failed", {
+                    component: "administration",
+                    operation: "refreshNavbar",
+                    errorName: error?.name,
+                });
+                showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
+            });
+        },
+    });
+    const guardSubPageSwitch = createSubPageGuard({
+        actions: toggleBindings.actions,
+        getState: () => ({
+            changesBar,
+            securitySection,
+            gatewaySections,
+            i18n,
+        }),
+        lifetime,
+        openPopup,
+    });
     const baseElements = [
         {
             id: "components",
@@ -704,9 +430,15 @@ export async function mount(rootElement, { signal } = {}) {
                             ),
                     },
                 ],
+                onUnmount: () => toggleBindings.clear(),
                 onRender: () => {
-                    const moduleControlBindings =
-                        getAdministrationControlBindings();
+                    if (!lifetime.isCurrent()) return;
+                    toggleBindings.clear();
+                    syncRuntimeToggleControls();
+                    const moduleControlBindings = {
+                        ...getAdministrationControlBindings(),
+                        toggleBindings,
+                    };
                     bindAdministrationGithubModuleImportButton(
                         root,
                         moduleControlBindings,
@@ -719,14 +451,12 @@ export async function mount(rootElement, { signal } = {}) {
                         root,
                         moduleControlBindings,
                     );
-                    bindGatewayToggles();
-                    bindAdapterToggles();
+                    componentToggles.bind();
                     bindAdapterRows();
                     bindSummarySliderClicks(root);
                     bindDetailsToggleClicks(root);
                     bindDependencyLinks(root);
                     restoreExpandedState(root);
-                    syncRuntimeToggleControls();
                     bindExpandedStateListeners(root);
                 },
             },
@@ -795,23 +525,23 @@ export async function mount(rootElement, { signal } = {}) {
 
     elements = [
         ...baseElements,
-        ...topLevelGatewaySections.map((seconds) => ({
-            id: seconds.id,
-            label: seconds.label,
+        ...topLevelGatewaySections.map((sec) => ({
+            id: sec.id,
+            label: sec.label,
             subComposerOptions: {
-                ...seconds.subComposerOptions,
-                onRender: () => seconds.subComposerOptions?.onRender?.(root),
+                ...sec.subComposerOptions,
+                onRender: () => sec.subComposerOptions?.onRender?.(root),
             },
         })),
     ];
 
-    const navigationItems = [
+    const navItems = [
         `<li><button data-composer-scroll="components">${i18n.t("ui.app.admin.components")}</button></li>`,
         `<li><button data-composer-scroll="status">${i18n.t("ui.reuse.status")}</button></li>`,
         `<li><button data-composer-scroll="security">${i18n.t("ui.app.admin.security.title")}</button></li>`,
         ...topLevelGatewaySections.map(
-            (seconds) =>
-                `<li><button data-composer-scroll="${escapeHtml(seconds.id)}">${escapeHtml(seconds.label)}</button></li>`,
+            (sec) =>
+                `<li><button data-composer-scroll="${escapeHtml(sec.id)}">${escapeHtml(sec.label)}</button></li>`,
         ),
     ];
 
@@ -823,14 +553,7 @@ export async function mount(rootElement, { signal } = {}) {
         elements,
         preferenceKey: "administration-layout",
         i18n,
-        onBeforeSubPageSwitch: () =>
-            confirmAdministrationSectionSwitch({
-                changesBar,
-                securitySection,
-                gatewaySections,
-                i18n,
-                openPopup,
-            }),
+        onBeforeSubPageSwitch: guardSubPageSwitch,
         pageContext: {
             title: i18n.t("ui.reuse.administration"),
             subtitle: i18n.t("ui.app.admin.page_subtitle"),
@@ -842,7 +565,7 @@ export async function mount(rootElement, { signal } = {}) {
                 render: () => `
         <h2>${i18n.t("ui.reuse.administration")}</h2>
         <ul>
-          ${navigationItems.join("\n")}
+          ${navItems.join("\n")}
         </ul>
       `,
             },
@@ -860,6 +583,7 @@ export async function mount(rootElement, { signal } = {}) {
         ],
     });
     await composer.init();
+    if (!lifetime.isCurrent()) return;
 
     const floatingSlot = composer.getFloatingSlot("admin-changes-bar");
 
