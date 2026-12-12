@@ -211,6 +211,10 @@ Deskriptor tombol memetakan `variant: 'confirm'` ke `btn-confirm` dan `variant: 
 
 Panduan Pengaturan dan Administrasi mempertahankan target serta alurnya: renderer ini tidak menambahkan tindakan atau langkah tutorial. Pemilik kontribusi tetap bertanggung jawab atas tindakan dan panduannya sendiri.
 
+### Aksi tata letak native
+
+Perilaku bersama: [Page Composer](/docs/page-composer/technical).
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
