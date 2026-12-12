@@ -8,6 +8,8 @@ import {
 } from "../../../../ui/tests/integration/chromium.js";
 import { captureScreenshot } from "../../../../ui/tests/integration/artifacts.js";
 
+import { assertDocumentScrollbar } from "../../../../ui/tests/integration/reuse/document-scrollbar.js";
+
 const executable =
     process.env.COGNIS_BROWSER_TESTS === "1" ? findChromium() : null;
 
@@ -64,6 +66,31 @@ test(
         const layers = await browser.evaluate(
             "window.fixture.data.layers.filter(layer=>!layer.grid).map(layer=>layer.id)",
         );
+        await browser.resize(1495, 900);
+        await browser.evaluate(`(async () => {
+            const dock = document.querySelector(".page-action-dock");
+            const button = dock.querySelector("button:not([hidden])");
+            dock.append(button.cloneNode(true), button.cloneNode(true));
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        })()`);
+        const desktopLayout = await browser.evaluate(`(() => {
+            const grid = document.querySelector("[data-composer-viewport-body]");
+            const dock = document.querySelector(".page-action-dock").getBoundingClientRect();
+            const footer = document.querySelector(".global-footer").getBoundingClientRect();
+            return {
+                grid: grid.getBoundingClientRect().toJSON(),
+                dock: dock.toJSON(),
+                footer: footer.toJSON(),
+            };
+        })()`);
+        assert.ok(desktopLayout.grid.right < desktopLayout.dock.left);
+        assert.ok(
+            desktopLayout.grid.bottom > desktopLayout.dock.top + 40,
+            JSON.stringify(desktopLayout),
+        );
+        assert.ok(desktopLayout.grid.bottom < desktopLayout.footer.top);
+        await assertDocumentScrollbar(browser, { fits: true });
+
         for (const theme of ["dark", "light"]) {
             await browser.callFunction(
                 "function(theme){document.body.dataset.theme=theme}",
