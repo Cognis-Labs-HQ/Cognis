@@ -1,16 +1,20 @@
 import { bindCapability } from "../reuse/capabilities.js";
-
 import { uiCtx } from "../reuse/ui-ctx.js";
 
+/** Places provider-owned content without changing the navbar button or menu. */
 const log = bindCapability("ui:log");
 
-/**
- * Refreshes the navbar avatar through the optional profile-owned CTX provider.
- * Keeps unchanged avatar nodes mounted and ignores superseded provider results.
- */
 let avatarRefreshSequence = 0;
 const displayedAvatars = new WeakMap();
 let avatarSubscription = null;
+
+function showUnavailable(avatarButton, availabilityIndicator) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "avatar-initials";
+    placeholder.textContent = "?";
+    avatarButton.replaceChildren(placeholder);
+    if (availabilityIndicator) avatarButton.append(availabilityIndicator);
+}
 
 export async function updateNavbarAvatar() {
     const refreshSequence = ++avatarRefreshSequence;
@@ -25,17 +29,10 @@ export async function updateNavbarAvatar() {
     if (!avatarButton) return;
     const handle = localStorage.getItem("cognis_account") ?? "";
     const accessToken = localStorage.getItem("cognis_access_token");
-
+    const avatarProvider = uiCtx.capabilities.get("ui:navbarAvatarProvider");
     const availabilityIndicator = avatarButton.querySelector(
         ".availability-indicator",
     );
-
-    let profileAvailable = false;
-    let avatarBlobUrl = null;
-    let avatarInitials = "?";
-    let avatarColor = null;
-    const avatarProvider = uiCtx.capabilities.get("ui:navbarAvatarProvider");
-
     const previous = displayedAvatars.get(avatarButton);
     const sameIdentity =
         previous?.handle === handle &&
@@ -44,18 +41,13 @@ export async function updateNavbarAvatar() {
     let stopWatching = previous?.stopWatching;
     if (!sameIdentity) {
         stopWatching?.();
-        avatarButton.querySelector(".avatar-image")?.remove();
+        showUnavailable(avatarButton, availabilityIndicator);
         displayedAvatars.delete(avatarButton);
         const signal = avatarProvider?.signal;
         const removed = () => {
             stopWatching?.();
             if (!avatarButton.isConnected) return;
-            renderAvatarFallback(
-                avatarButton,
-                "?",
-                null,
-                availabilityIndicator,
-            );
+            showUnavailable(avatarButton, availabilityIndicator);
             profileLink?.closest("li")?.toggleAttribute("hidden", true);
             displayedAvatars.delete(avatarButton);
         };
@@ -74,121 +66,80 @@ export async function updateNavbarAvatar() {
             stopWatching,
         });
     }
-    let avatarState;
-    let avatarKey;
-    let onAvatarError;
+    let result;
     if (avatarProvider) {
         try {
-            const result = await avatarProvider();
-            avatarState = result?.avatarState;
-            avatarKey = result?.avatarKey;
-            onAvatarError = result?.onAvatarError;
-            profileAvailable = result?.profileAvailable ?? false;
-            avatarBlobUrl =
-                avatarState === "available" &&
-                typeof result?.avatarBlobUrl === "string"
-                    ? result.avatarBlobUrl
-                    : null;
-            avatarInitials = result?.avatarInitials ?? avatarInitials;
-            avatarColor = result?.avatarColor ?? avatarColor;
+            result = await avatarProvider();
+            if (
+                typeof result?.renderContent !== "function" ||
+                ![
+                    "available",
+                    "missing",
+                    "denied",
+                    "retryable",
+                    "invalid",
+                    "stale",
+                ].includes(result.avatarState)
+            )
+                throw new Error("navbar_avatar_content_unavailable");
         } catch (error) {
             void log("error", "[dashboard-layout]:avatar-provider-failed", {
                 error,
             });
-            profileAvailable = false;
+            result = null;
         }
     }
-
-    if (
-        refreshSequence !== avatarRefreshSequence ||
-        !avatarButton.isConnected ||
-        handle !== (localStorage.getItem("cognis_account") ?? "") ||
-        accessToken !== localStorage.getItem("cognis_access_token") ||
-        avatarProvider !== uiCtx.capabilities.get("ui:navbarAvatarProvider")
-    ) {
+    const isCurrent = () =>
+        refreshSequence === avatarRefreshSequence &&
+        avatarButton.isConnected &&
+        handle === (localStorage.getItem("cognis_account") ?? "") &&
+        accessToken === localStorage.getItem("cognis_access_token") &&
+        avatarProvider === uiCtx.capabilities.get("ui:navbarAvatarProvider") &&
+        !avatarProvider?.signal?.aborted;
+    if (!isCurrent()) {
         if (!avatarButton.isConnected) stopWatching?.();
         return;
     }
-
-    if (
-        avatarState === "retryable" &&
+    const retainImage =
+        result?.avatarState === "retryable" &&
         sameIdentity &&
-        (!avatarKey || avatarKey === previous?.key) &&
-        avatarButton.querySelector(".avatar-image")
-    )
-        return;
-
-    if (profileLink) {
-        profileLink.closest("li")?.toggleAttribute("hidden", !profileAvailable);
+        (!result.avatarKey || result.avatarKey === previous?.key);
+    let content;
+    try {
+        content = result?.renderContent(
+            sameIdentity ? previous?.content : null,
+            { retainImage },
+        );
+        if (
+            content &&
+            (content.nodeType !== 1 || content.ownerDocument !== document)
+        )
+            throw new Error("navbar_avatar_content_invalid");
+    } catch (error) {
+        void log("error", "[dashboard-layout]:avatar-content-failed", {
+            component: "dashboard-layout",
+            operation: "updateNavbarAvatar",
+            errorName: error?.name,
+        });
+        content = null;
     }
-
+    if (!isCurrent()) {
+        if (!avatarButton.isConnected) stopWatching?.();
+        return;
+    }
+    profileLink
+        ?.closest("li")
+        ?.toggleAttribute("hidden", !content || !result.profileAvailable);
+    if (content) {
+        avatarButton.replaceChildren(content);
+        if (availabilityIndicator) avatarButton.append(availabilityIndicator);
+    } else showUnavailable(avatarButton, availabilityIndicator);
     displayedAvatars.set(avatarButton, {
         handle,
         accessToken,
         provider: avatarProvider,
-        key: avatarKey,
+        key: retainImage ? previous?.key : result?.avatarKey,
+        content,
         stopWatching,
     });
-    if (avatarBlobUrl) {
-        if (
-            avatarButton.querySelector(".avatar-image")?.getAttribute("src") ===
-            avatarBlobUrl
-        )
-            return;
-        const image = document.createElement("img");
-        image.className = "avatar-image";
-        image.alt = "";
-        image.src = avatarBlobUrl;
-        image.addEventListener(
-            "error",
-            () => {
-                if (
-                    avatarButton.querySelector(".avatar-image") !== image ||
-                    handle !== (localStorage.getItem("cognis_account") ?? "") ||
-                    accessToken !==
-                        localStorage.getItem("cognis_access_token") ||
-                    avatarProvider !==
-                        uiCtx.capabilities.get("ui:navbarAvatarProvider")
-                )
-                    return;
-                onAvatarError?.();
-                renderAvatarFallback(
-                    avatarButton,
-                    avatarInitials,
-                    avatarColor,
-                    availabilityIndicator,
-                );
-            },
-            { once: true },
-        );
-        avatarButton.replaceChildren(image);
-        if (availabilityIndicator) avatarButton.append(availabilityIndicator);
-        return;
-    }
-
-    renderAvatarFallback(
-        avatarButton,
-        avatarInitials,
-        avatarColor,
-        availabilityIndicator,
-    );
-}
-
-function renderAvatarFallback(
-    avatarButton,
-    avatarInitials,
-    avatarColor,
-    availabilityIndicator,
-) {
-    const existingInitials = avatarButton.querySelector(".avatar-initials");
-    if (existingInitials?.textContent === avatarInitials) {
-        existingInitials.style.background = avatarColor ?? "";
-        return;
-    }
-    const initialsElement = document.createElement("span");
-    initialsElement.className = "avatar-initials";
-    initialsElement.textContent = avatarInitials;
-    if (avatarColor) initialsElement.style.background = avatarColor;
-    avatarButton.replaceChildren(initialsElement);
-    if (availabilityIndicator) avatarButton.append(availabilityIndicator);
 }
