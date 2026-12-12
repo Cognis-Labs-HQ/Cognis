@@ -44,9 +44,12 @@ test(
                     appearance.active.background,
                     appearance.resting.background,
                 );
-                await browser.evaluate(
-                    "window.fixture.menu.setActive('');window.fixture.composer.openToolbar()",
-                );
+                await browser.evaluate(`{
+                    const longLabel = document.querySelector('[data-side-menu-item="second"]');
+                    longLabel.textContent = "Everyday Japanese vocabulary and reading practice";
+                    window.fixture.menu.setActive('');
+                    window.fixture.composer.openToolbar();
+                }`);
                 await browser.evaluate(
                     `Promise.all(document.querySelector('.toolbar').getAnimations().map(animation=>animation.finished))`,
                 );
@@ -54,9 +57,22 @@ test(
                 const menu =
                     await browser.evaluate(`Array.from(document.querySelectorAll('[data-side-menu-item]'), item => {
                 const style = getComputedStyle(item); const rect = item.getBoundingClientRect();
-                return { top:style.borderTopWidth,right:style.borderRightWidth,bottom:style.borderBottomWidth,radius:style.borderRadius,background:style.backgroundColor,height:rect.height };
+                const label = document.createRange();
+                label.selectNodeContents(item);
+                const lines = Array.from(label.getClientRects(), (line) => line.left - rect.left);
+                return { lines, top:style.borderTopWidth,right:style.borderRightWidth,bottom:style.borderBottomWidth,radius:style.borderRadius,background:style.backgroundColor,height:rect.height };
             })`);
                 assert.equal(menu.length, 2);
+                assert.equal(menu[0].lines.length, 1);
+                assert.ok(menu[1].lines.length > 1);
+                assert.ok(
+                    menu
+                        .flatMap((item) => item.lines)
+                        .every(
+                            (start) => Math.abs(start - menu[0].lines[0]) <= 1,
+                        ),
+                    "All lines share the same starting edge",
+                );
                 for (const item of menu) {
                     assert.equal(item.top, "0px");
                     assert.equal(item.right, "0px");
