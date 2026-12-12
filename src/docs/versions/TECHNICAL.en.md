@@ -76,7 +76,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Notification (notify) | `src/gateways/notify/`        | `2.2.21` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.22` |
+| Registration          | `src/gateways/registration/`  | `1.2.23` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.25` |
