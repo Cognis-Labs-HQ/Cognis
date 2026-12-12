@@ -1,4 +1,4 @@
-import { isPresentationTranslationKey } from "./presentation.js";
+import { isPresentationTranslationKey } from "../../reuse/presentation.js";
 
 export function createModuleFilters() {
     return { view: "all", categories: new Set() };

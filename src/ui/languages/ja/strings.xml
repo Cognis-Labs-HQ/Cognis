@@ -761,7 +761,7 @@
   <string name="ui.tutorial.workspace.dock.layout.body">両方が収まる場所でウィジェットを交換できます。緑のラインは有効な交換を示し、赤はどちらかの新しい位置が妨げられていることを示します。ドラッグで移動し、黄色は離したときの吸着先を示します。画面端付近で保持するとスクロールします。強調された辺や角でサイズを変更し、オレンジ色はサイズの制限を示します。カーソルは操作可能な方向を示します。「要素」を最小化するか「追加」を使えます。矢印で移動し、Shift と矢印でサイズを変更します。「レイアウトをリセット」は既定値を下書きに反映します。「完了」は表示中の配置を保存し、「元に戻す」は編集前の配置に戻します。保存結果は通知されます。</string>
   <string name="ui.tutorial.restart">チュートリアルを最初からやり直す</string>
   <string name="ui.tutorial.docs.read.browse.documents.title">文書を探す</string>
-  <string name="ui.tutorial.docs.read.browse.documents.body">サイドメニューでトピックやコンポーネントを選びます。グループを展開すると各ページが表示され、選んだ文書がメニューの横に開きます。</string>
+  <string name="ui.tutorial.docs.read.browse.documents.body">サイドメニューでトピックやコンポーネントを選びます。モジュールのグループには表示名が使われます。グループを展開すると各ページが表示され、選んだ文書がメニューの横に開きます。</string>
   <string name="ui.components.provider_failed">コンポーネント {{component}} で障害が発生したため隔離しました。他のコンポーネントは引き続き利用できます。</string>
   <string name="ui.components.disabled_after_failures">コンポーネント {{component}} で障害が繰り返されたため無効にしました。コンポーネント管理またはコマンドラインで修復し、再度有効にしてください。</string>
   <string name="ui.tutorial.admin.components.metadata.title">コンポーネントの詳細</string>
