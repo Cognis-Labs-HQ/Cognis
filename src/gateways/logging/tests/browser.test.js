@@ -134,6 +134,21 @@ test("logs run the gateway flow and only gateway permission permits console outp
         );
 });
 
+test("guest diagnostics stay local and signed-in delivery remains available", async (context) => {
+    let guest = true;
+    const isGuest = () => guest;
+    uiCtx.capabilities.contribute("session:isGuest", isGuest);
+    context.after(() => uiCtx.capabilities.remove("session:isGuest", isGuest));
+    const runtime = await fixture(context);
+    for (let count = 0; count < 3; count++) {
+        assert.equal(await log("error", "fixture_guest_diagnostic"), false);
+    }
+    assert.equal(runtime.requests.length, 0);
+    guest = false;
+    assert.equal(await log("info", "fixture_account_diagnostic"), true);
+    assert.equal(runtime.requests.length, 1);
+});
+
 test("worker diagnostics accept only the current controller and detach on disposal", async (testContext) => {
     const runtime = await fixture(testContext);
     const dispatch = (source) => {

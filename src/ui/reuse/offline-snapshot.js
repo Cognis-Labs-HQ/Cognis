@@ -23,6 +23,7 @@ export function bindOfflineSnapshotRefresh(ctx, { id, refresh, events = [] }) {
         ]);
         if (
             !authenticated ||
+            ctx.capabilities.get("session:isGuest")?.() === true ||
             !offlineEnabled() ||
             isOffline() ||
             ctx.signal.aborted ||
@@ -73,7 +74,9 @@ export function bindOfflineSnapshotRefresh(ctx, { id, refresh, events = [] }) {
         ({ stageResults }) => {
             authenticated =
                 stageResults["resolve-session"]?.some(
-                    (result) => result?.authenticated === true,
+                    (result) =>
+                        result?.authenticated === true &&
+                        result.isGuestSession !== true,
                 ) === true;
             if (authenticated) void warm();
         },

@@ -70,6 +70,8 @@ Penyegaran katalog membaca daftar cabang dan rilis secara lengkap, menentukan sa
 
 Modul memakai data browser milik gateway melalui klien `uiCtx.capabilities` yang dideklarasikan; klien host saat ini mencakup `social:profileUiClient`, `social:messagesUiClient`, `files:uiClient`, dan `share:uiClient`. Deklarasikan setiap kapabilitas UI yang dibutuhkan agar Cognis memuat penyedia aktifnya sebelum memasang rute modul.
 
+Penyegaran sumber memeriksa kanal rilis yang dipilih atau kanal terpasang jika belum ada pilihan. Katalog membaca metadata kanal selain kanal bawaan dari commit yang ditemukan. Jika penemuan gagal, entri yang ada dipertahankan dan peringatan ditampilkan.
+
 Instalasi Marketplace hanya mengambil commit katalog yang dipilih melalui checkout Git dangkal. Setiap transfer dibatasi lima belas menit dan dibatalkan jika laju tetap di bawah 1 KiB/detik selama dua menit. Kegagalan sementara mendapat paling banyak tiga percobaan; transfer Git yang terputus dimulai ulang, bukan dilanjutkan. Browser menunggu hasil pekerjaan server dan membedakan batas waktu instalasi dari batas waktu pembentukan koneksi yang terkonfirmasi. Validasi repositori dan checksum manifes tetap dijalankan sebelum instalasi diselesaikan.
 
 Modul yang menyimpan konfigurasi atau konten di luar checkout harus mengekspor `uninstallModule(ctx, { deleteContent })` dari entrypoint bootstrap yang dideklarasikan. Hook menghapus rekaman dan berkas milik modul hanya ketika `deleteContent` bernilai benar. Cognis memanggilnya saat kapabilitas masih tersedia melalui `ctx.getCapability`. Setelah berhasil, Cognis menghapus konfigurasi modul tersimpan dan checkout; jika gagal, keduanya tetap tersedia agar administrator dapat mencoba lagi.

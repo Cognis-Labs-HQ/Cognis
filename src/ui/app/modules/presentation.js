@@ -74,16 +74,10 @@ function selectedChannel(module, branch) {
 }
 
 export function hasModuleUpdate(module, branch) {
-    if (module.updateAvailable) return true;
     const channel = selectedChannel(module, branch);
     if (!channel) return false;
-    if (
-        module.installedCommit &&
-        channel.commit &&
-        module.installedCommit !== channel.commit
-    ) {
-        return true;
-    }
+    if (module.installedCommit && channel.commit)
+        return module.installedCommit !== channel.commit;
     const installedVersion = module.installedVersion ?? module.version;
     return Boolean(
         channel.version &&

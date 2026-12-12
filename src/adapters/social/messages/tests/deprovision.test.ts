@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CapabilityStore, GatewayRegistry } from "@cognis/core";
+import {
+    CapabilityStore,
+    GatewayRegistry,
+    runBootstrapScope,
+} from "@cognis/core";
 import { createFlowContractFixture } from "../../../../tooling/reuse/flow-contract-fixture.js";
 import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
 import type { StructuredDatabaseCommand } from "../../../../gateways/db/reuse/db-command.js";
@@ -37,22 +41,24 @@ test("messages cleanup uses only the committed outcome for its exact flow invoca
     capabilities.contribute("system:ctx", root);
     capabilities.contribute("db:executor", database);
     capabilities.contribute("social:profileStore", new MessagesProfileStore());
-    await bootstrapSocialAdapter({
-        capabilities,
-        flow: root.flow,
-        gateway: { registerAdapter() {} },
-        adapterId: "messages",
-        adapterRoot: "",
-        gatewayRegistry: new GatewayRegistry(),
-        registerRoute() {},
-        registerNavbarPlugin() {},
-        registerStaticDirectory() {},
-        isGatewayEnabled: () => true,
-        isAdapterEnabled: () => true,
-        log(_level, _message, metadata) {
-            logs.push(metadata);
-        },
-    });
+    await runBootstrapScope(root, "adapter:social:messages", () =>
+        bootstrapSocialAdapter({
+            capabilities,
+            flow: root.flow,
+            gateway: { registerAdapter() {} },
+            adapterId: "messages",
+            adapterRoot: "",
+            gatewayRegistry: new GatewayRegistry(),
+            registerRoute() {},
+            registerNavbarPlugin() {},
+            registerStaticDirectory() {},
+            isGatewayEnabled: () => true,
+            isAdapterEnabled: () => true,
+            log(_level, _message, metadata) {
+                logs.push(metadata);
+            },
+        }),
+    );
     commands.length = 0;
     root.flow.extend(
         "deprovision-user",

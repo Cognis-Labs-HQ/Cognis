@@ -6,7 +6,10 @@ export const REGISTRATION_ERROR_CODES = new Set([
     "username_not_lowercase",
     "username_and_password_required",
     "inviter_not_found",
-    "generic",
+    "username_required",
+    "username_check_unavailable",
+    "consent_status_unavailable",
+    "invitee_email_required",
 ]);
 
 export function readAccountCreationAuthorization(data) {
