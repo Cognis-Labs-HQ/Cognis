@@ -81,6 +81,8 @@
   <string name="ui.app.login.provider.toggle.aria">認証プロバイダーを選択</string>
   <string name="ui.app.login.sso.login_with">{provider} でログイン</string>
   <string name="ui.app.login.error.generic">ログインに失敗しました。もう一度お試しください。</string>
+  <string name="ui.app.login.error.verification_prompt_unavailable">ログイン確認を読み込めませんでした。［再試行］を選択してください。</string>
+  <string name="ui.app.login.error.verification_start_unavailable">ログイン確認を開始できませんでした。もう一度ログインしてください。</string>
   <string name="ui.app.login.reason.session_expired">セッションの有効期限が切れました。再度ログインしてください。</string>
   <string name="ui.app.login.reason.account_disabled">あなたのアカウントは無効化されました。</string>
   <string name="ui.app.login.reason.account_deleted">あなたのアカウントは削除されました。</string>
@@ -93,9 +95,20 @@
   <string name="ui.app.login.sso_callback_failed">シングルサインオンを完了できませんでした。もう一度お試しください。</string>
   <string name="ui.app.login.reason.sso_callback_failed">シングルサインオンを完了できませんでした。もう一度お試しください。</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">現在、サインインプロバイダーを利用できません。</string>
+  <string name="gateway.auth.tutorial.login.continuation.title">ログインのヘルプ</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">選択したログイン方法のユーザー名とパスワードを入力し、［ログイン］を選択します。</string>
+  <string name="gateway.auth.tutorial.login.continuation.recovery">パスワード復旧リンクをリクエストして、新しいパスワードを設定します。</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.title">確認コード</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.body">選択した確認方法のコードを入力し、［ログイン］を選択します。再送信が表示されている場合は、新しいコードをリクエストできます。</string>
+  <string name="gateway.auth.tutorial.login.continuation.retry">Cognisがログインの試行を再開できなかった場合は、［再試行］を選択してください。</string>
+  <string name="gateway.auth.tutorial.login.continuation.cancel">［キャンセル］を選択すると、この確認を中止してログイン画面に戻ります。</string>
   <string name="gateway.auth.tutorial.security.title">アカウントの安全設定</string>
   <string name="gateway.auth.tutorial.security.password.changes.title">パスワードの変更</string>
   <string name="gateway.auth.tutorial.security.password.changes.body">認証方式に対応する操作でパスワードを変更します。本人確認が必要な場合があります。</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">セッションの期間</string>
   <string name="gateway.auth.tutorial.security.session.duration.body">許可されたセッション期間を選ぶか全体の既定値に戻し、変更を保存します。</string>
+  <string name="gateway.auth.tutorial.login.registration.title">アカウントを作成</string>
+  <string name="gateway.auth.tutorial.login.registration.body">Cognis アカウントをお持ちでない場合は、この欄から作成できます。</string>
+  <string name="gateway.auth.tutorial.login.sso.title">シングルサインオン</string>
+  <string name="gateway.auth.tutorial.login.sso.body">所属組織のログインプロバイダーを選び、そのアカウントでログインします。</string>
 </resources>

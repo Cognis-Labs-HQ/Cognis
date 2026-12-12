@@ -66,6 +66,7 @@
     .toolbar .side-menu-link {
         display: flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
         gap: 0.5rem !important;
         width: 100% !important;
         min-width: 0 !important;
