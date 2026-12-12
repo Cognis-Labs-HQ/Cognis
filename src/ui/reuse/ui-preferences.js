@@ -26,6 +26,7 @@ function preferenceRequest(path, options) {
 
 function hasPreferenceApiContext() {
     return Boolean(
+        uiCtx.capabilities.get("session:isGuest")?.() !== true &&
         localStorage.getItem("cognis_account") &&
         localStorage.getItem("cognis_access_token"),
     );

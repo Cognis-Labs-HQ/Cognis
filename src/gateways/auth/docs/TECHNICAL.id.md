@@ -75,6 +75,8 @@ Kegagalan uji adapter dapat menyertakan objek `error.fieldErrors` yang memetakan
 
 Daftar adaptor dan kontrak konfigurasi menyertakan `stringsBaseUrl` ketika adaptor memiliki sumber daya Administrasi yang dilokalkan.
 
+Kontrak versi 1 `auth:checkRegistrationUsername` memeriksa usulan nama pengguna lokal. Hasilnya berupa kode validasi atau ketersediaan, atau `null` jika nama tersedia.
+
 ## Konfigurasi
 
 Skema penyedia mengatur koneksi eksternal. COGNIS_ACCESS_TOKEN_TTL_SECONDS mengatur masa token; validasi akun dan TFA tetap pilihan pemilik terdaftar.
@@ -145,6 +147,8 @@ Halaman terautentikasi mengizinkan media dari rute dengan asal yang sama dan URL
 ### Integrasi siklus hidup modul
 
 `auth:registerKeyringDataOwner(ownerId, purge)` adalah kapabilitas server publik. ID pemilik duplikat ditolak dan disposer memeriksa identitas registrasinya. Modul memakai `module:<id>` dan memasang disposer dengan `ctx.registerDisposer`; purge menerima ID akun ternormalisasi. Bersihkan hanya keadaan yang bergantung pada keyring sambil mempertahankan identitas akun serta sumber daya bersama lainnya.
+
+Versi 1 `auth:deprovisionOutcome` menyediakan `read(input, stageResults)` dan `deletedAccount(input, stageResults)` bagi modul server. Hook pembersihan meneruskan masukan dan hasil tahapan asli dari alur. Hook hanya menerima ID akun setelah Auth menyimpan penghapusan tersebut. Penolakan, tindakan lain, atau hasil dari komponen lain tidak mengizinkan pembersihan penghapusan.
 
 ### Penyiapan Sesi
 
@@ -220,15 +224,22 @@ Pencabutan langsung berlaku dalam proses ini, tetapi penulisan berkas token yang
 
 ### Kelanjutan Login Tertunda
 
-Setelah penyedia SSO menerima faktor pertama, akun dengan faktor kedua kembali ke `/login` untuk memasukkan kode yang sudah dikirim. Sesi tidak diterbitkan dan profil tidak diaktifkan kembali sebelum verifikasi. Coba Lagi mengambil ulang formulir tertunda setelah kegagalan sementara; Batal membatalkan percobaan dan kembali ke login biasa. Memuat ulang tidak mengirim email lagi.
+Respons dengan `loginIntegrationId` dan `loginUrl: "/login"` menunjuk penyedia verifikasi untuk proses masuk yang belum selesai. Auth mengirim `loginUrl: "/login"` hanya ketika percobaan aktif terikat pada akun dan penyedia yang cocok. Integrasi SSO memerlukan penanda tersebut untuk melanjutkan ke `/login`. Auth menerbitkan sesi dan mengaktifkan kembali profil setelah faktor kedua terverifikasi.
 
-Auth 2.2.10 menambahkan `GET /api/v1/auth/login-attempt` dan `DELETE /api/v1/auth/login-attempt`. GET mengembalikan `{data: null}` atau tampilan TFA yang ada, termasuk `tfaRequired`, `loginAttemptId`, deskriptor metode dan `loginUrl: "/login"`. DELETE menerima JSON `{loginAttemptId}` dan hanya membatalkan percobaan yang sama persis dengan cookie browser peminta. Rute menjalankan alur milik Auth `auth:loginContinuation` dengan tahap `validateRequest` dan `applyContinuation`. Otorisasi akun dan verifikasi faktor tetap berlaku.
+| Endpoint                            | Kontrak                                                                                                                                                               |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/auth/login-attempt`    | Mengembalikan `200` dengan `{data: null}` atau data verifikasi yang memuat `loginIntegrationId`, `loginAttemptId`, deskriptor metode, dan `loginUrl`.                 |
+| `DELETE /api/v1/auth/login-attempt` | Hanya menerima JSON `{loginAttemptId}`. Membatalkan percobaan yang cocok dengan cookie dan mengembalikan `204`. Badan permintaan yang tidak valid menghasilkan `400`. |
 
-Cookie `cognis_login_attempt` bersifat HttpOnly, memakai SameSite=Lax, dibatasi ke `/api/v1/auth`, dan mengikuti kebijakan cookie Secure yang ada. Cookie merujuk pada percobaan asli milik server yang berlaku lima menit. GET tidak membuat percobaan, memperpanjang masa berlaku, atau mengirim ulang kode. Metadata metode, termasuk panjang kode yang diterbitkan dan waktu kirim ulang, dipertahankan. Kedaluwarsa, konsumsi atomik yang berhasil, pembatalan dan pembersihan Auth menonaktifkan kelanjutan. Logout serta login berikutnya yang berhasil tanpa faktor kedua membatalkan percobaan yang cocok.
+Kedua rute menetapkan `Cache-Control: no-store` dan menjalankan alur Auth `auth:loginContinuation` melalui tahap `validateRequest` dan `applyContinuation`. Percobaan tersimpan di memori server selama lima menit. Cookie `cognis_login_attempt` bersifat HttpOnly dan SameSite=Lax dengan cakupan `/api/v1/auth`. Auth menerapkan kebijakan atribut Secure. Pembacaan mempertahankan batas waktu dan status pengiriman. Penyedia verifikasi memperbarui data tampilan lewat `auth:updateLoginPresentation`. Pemuatan ulang memulihkan data verifikasi dan tenggat pengiriman ulang.
 
-Login tertunda baru menggantikan percobaan dalam cookie permintaan. Tab berbagi cookie browser; pembatalan menyertakan ID percobaan yang ditampilkan sehingga tab lama tidak membatalkan percobaan baru. GET dan DELETE tidak pernah menimpa cookie, termasuk setelah kedaluwarsa. Permintaan awal bersamaan tanpa cookie bersama membuat percobaan terpisah; cookie respons yang dipertahankan browser menentukan kelanjutan berikutnya. Tidak ada permintaan yang memberikan sesi kepada akun lain. Pembatalan tidak dapat membatalkan login yang sudah selesai. Percobaan bersifat lokal pada proses dan hilang saat mulai ulang.
+Proses masuk yang tertunda menggantikan percobaan dalam cookie permintaan. Permintaan independen tanpa cookie tersebut membuat percobaan terpisah. Cookie yang disimpan browser menentukan percobaan yang dilanjutkan. GET dan DELETE tidak mengubah cookie. Kedaluwarsa, pemakaian atomik, pembatalan yang cocok, keluar, proses masuk yang berhasil dengan faktor utama saja, serta pembersihan Auth menonaktifkan percobaan terkait.
 
-Integrasi SSO harus memperlakukan `tfaRequired: true` sebagai autentikasi belum selesai dan hanya mengikuti penanda eksplisit `loginUrl: "/login"` pada respons berhasil. Penanda hanya diterbitkan setelah Auth mengikat percobaan aktif dengan akun dan penyedia yang sesuai. Terapkan Auth 2.2.10 bersama X SSO 1.0.63; modul menolak kelanjutan jika host lama tidak mendukung kontrak ini. Login lokal dan SSO tanpa TFA tetap memakai alur penyelesaian semula. ID percobaan hanya disimpan dalam memori atau badan permintaan, bukan URL atau penyimpanan browser. Integrasi login menerima akar hanya-kueri yang dibatasi pada percobaan dan formulir aktif; pekerjaan terlambat tidak dapat mengubah tampilan yang sudah diganti.
+Halaman masuk yang aktif memiliki alur `auth:loginContinuation:resume` (`retrieve`, `apply`) dan `auth:loginContinuation:cancel` (`cancel`, `navigate`). Pemulihan kata sandi membatalkan pemrosesan verifikasi yang masih berlangsung. Pelepasan halaman atau kegagalan inisialisasi menghapus pendaftaran alur. Browser menggunakan ID percobaan di memori dan badan permintaan. Integrasi hanya dapat menelusuri akar formulir dan percobaan aktif. Bantuan masuk untuk tamu menyorot kontrol kredensial, pemulihan kata sandi, verifikasi, Coba lagi, dan Batal saat tersedia. Halaman masuk mencari ID integrasi melalui katalog antarmuka login yang dibangun lewat CTX, lalu memanggil `createLoginAssuranceClient` dari modul yang terdaftar. Integrasi menyediakan kontrol verifikasi dan mengirimkan nilainya. Jika percobaan verifikasi kedaluwarsa, Coba Lagi memulihkan kolom kredensial dan tombol single sign-on yang dikonfigurasi.
+
+Auth menerbitkan `auth:updateLoginPresentation` saat inisialisasi, menariknya saat inisialisasi dibatalkan atau Auth dinonaktifkan, lalu menerbitkannya kembali saat Auth diaktifkan. Kembali ke halaman masuk biasa akan menghapus kolom verifikasi sebelumnya agar kredensial dapat dikirim.
+
+Tautan yang dibuka langsung menggunakan hasil autentikasi halaman, sehingga persetujuan diperiksa sekali dan konten diteruskan ke halaman.
 
 ### Pengiriman tantangan berbatas waktu
 
@@ -295,5 +306,10 @@ Pasang bersama penyedia Auth 2.2.12 bawaan atau alternatif yang menerapkan kontr
 | Halaman / bagian                           | Panduan       | Akses          |
 | ------------------------------------------ | ------------- | -------------- |
 | `/settings` · `#auth-security-reset-panel` | Keamanan Akun | Pengguna masuk |
+| `/login` · `#login-continuation-help`      | Bantuan masuk | Semua pengguna |
+
+Buka bantuan masuk dari sudut kanan atas panel masuk. Panduan mencakup pendaftaran dan masuk tunggal jika kontrolnya tersedia.
+
+Composer halaman masuk dan panduannya mengikuti masa aktif rute. Saat pengguna meninggalkan halaman masuk, inisialisasi dibatalkan dan pendaftaran panduan yang aktif dilepas.
 
 Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).
