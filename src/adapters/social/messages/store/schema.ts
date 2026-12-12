@@ -63,6 +63,7 @@ export async function ensureSchema(db: DatabaseExecutor): Promise<void> {
             { name: "id", type: "text", primaryKey: true },
             { name: "chatroom_id", type: "text", notNull: true },
             { name: "sender_id", type: "text", notNull: true },
+            { name: "external_sender_name", type: "text" },
             { name: "ciphertext", type: "text", notNull: true },
             { name: "iv", type: "text", notNull: true },
             { name: "auth_tag", type: "text", notNull: true, default: "" },
