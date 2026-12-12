@@ -2,6 +2,7 @@ export function createAdapter() {
     return {
         id: "discovery-proof",
         name: "Discovery proof",
+        stringsBaseUrl: "/static/adapters/tfa/discovery-proof/languages",
         defaultEnabled: true,
         getConfigSchema: () => [],
         beginSetup: async () => ({

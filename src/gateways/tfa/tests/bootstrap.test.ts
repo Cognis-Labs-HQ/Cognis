@@ -69,7 +69,7 @@ test("tfa catalog restores adapter state and publishes authenticated lifecycle c
     const db = new InMemoryTestExecutor();
     const store = new DatabaseTfaStore(db);
     await store.ensureSchema();
-    await store.saveAdapterConfig("totp", false, {});
+    await store.saveAdapterConfig("discovery-proof", false, {});
 
     const gatewayRegistry = new GatewayRegistry();
     const routeRegistry = new RouteRegistry();
@@ -98,7 +98,7 @@ test("tfa catalog restores adapter state and publishes authenticated lifecycle c
 
     await runBootstrapScope(systemCtx, "gateway:tfa", () =>
         bootstrap({
-            adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
+            adaptersRoot: path.join(import.meta.dirname, "fixtures"),
             routeRegistry,
             gatewayRegistry,
             capabilities,
@@ -122,9 +122,11 @@ test("tfa catalog restores adapter state and publishes authenticated lifecycle c
             controls: Record<string, string>;
         }>;
     };
-    const totpAdapter = payload.data.find((entry) => entry.id === "totp");
-    assert.ok(totpAdapter);
-    assert.equal(totpAdapter?.enabled, false);
+    const proofAdapter = payload.data.find(
+        (entry) => entry.id === "discovery-proof",
+    );
+    assert.ok(proofAdapter);
+    assert.equal(proofAdapter?.enabled, false);
     for (const adapter of payload.data) {
         const base = `/api/v1/gateways/tfa/adapters/${encodeURIComponent(adapter.id)}`;
         assert.deepEqual(adapter.controls, {
@@ -136,7 +138,7 @@ test("tfa catalog restores adapter state and publishes authenticated lifecycle c
 
     const userToken = issueAccessToken("regular-user", "user", null);
     for (const action of ["enable", "disable"]) {
-        const endpoint = totpAdapter.controls[action];
+        const endpoint = proofAdapter.controls[action];
         const denied = await dispatchRoute(
             routeRegistry,
             { authorization: `Bearer ${userToken}` },
@@ -162,13 +164,13 @@ test("tfa catalog restores adapter state and publishes authenticated lifecycle c
         );
         assert.equal(
             JSON.parse(refreshed.res.payload).data.find(
-                (entry: { id: string }) => entry.id === "totp",
+                (entry: { id: string }) => entry.id === "discovery-proof",
             ).enabled,
             action === "enable",
         );
         assert.equal(
             (await store.listAdapterConfigs()).find(
-                (entry) => entry.adapterId === "totp",
+                (entry) => entry.adapterId === "discovery-proof",
             )?.enabled,
             action === "enable",
         );
@@ -183,8 +185,7 @@ test("tfa catalog restores adapter state and publishes authenticated lifecycle c
             ?.stringsBaseUrl,
         [
             "/static/gateways/tfa/languages",
-            "/static/adapters/tfa/smtp/languages",
-            "/static/adapters/tfa/totp/languages",
+            "/static/adapters/tfa/discovery-proof/languages",
         ],
     );
     assert.equal(
@@ -219,7 +220,7 @@ test("tfa login UI integration unhooks when gateway is disabled", async () => {
     );
     await runBootstrapScope(systemCtx, "gateway:tfa", () =>
         bootstrap({
-            adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
+            adaptersRoot: path.join(import.meta.dirname, "fixtures"),
             routeRegistry,
             gatewayRegistry,
             capabilities,
