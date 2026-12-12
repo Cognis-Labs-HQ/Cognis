@@ -1,11 +1,13 @@
-import { CapabilityStore } from "@cognis/core";
+import { CapabilityStore, createCtx } from "@cognis/core";
 import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
 import { createAccountStore } from "./accounts.js";
 
 export function createCapabilities(
     executor: DatabaseExecutor,
+    systemCtx = createCtx(),
 ): CapabilityStore {
     const capabilities = new CapabilityStore();
+    capabilities.contribute("system:ctx", systemCtx);
     capabilities.contribute("db:executor", executor);
     capabilities.contribute("db:type", "memory");
     capabilities.contribute("auth:accountStore", createAccountStore());

@@ -108,6 +108,7 @@ export function registerSessionAssessment(
                 data.result = {
                     ...candidate,
                     outcome: "tfa_required",
+                    loginContinuationMarker: "tfaRequired",
                     methods,
                 };
                 return;
@@ -189,7 +190,11 @@ export function registerSessionAssessment(
             // Only the selected challenge can create credentials after policy evaluation.
             const pending = pendingChallenges.get(result.data);
             if (pending && pending.outcome === assessment.outcome) {
-                return { ...assessment, ...pending.issue() };
+                return {
+                    ...assessment,
+                    ...pending.issue(),
+                    loginIntegrationId: "tfa",
+                };
             }
             return assessment.outcome === "assured"
                 ? {

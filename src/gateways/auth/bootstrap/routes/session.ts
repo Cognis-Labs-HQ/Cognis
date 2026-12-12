@@ -36,14 +36,15 @@ interface SessionRouteDependencies {
     authRouteBootstrapRuntime: AuthRouteBootstrapRuntime;
     readSecuritySettings: () => Promise<SecuritySettings>;
     log?: GatewayBootstrapContext["log"];
+    resolveAssetUrl?: (url: string) => string;
 }
-
 export function createSessionRoutes({
     authGateway,
     accountStore,
     capabilities,
     authRouteBootstrapRuntime,
     readSecuritySettings: _readSecuritySettings,
+    resolveAssetUrl = (url) => url,
     log,
 }: SessionRouteDependencies): AuthGatewayRouteHandler {
     async function resolveLoginUiConfig(systemCtx: Ctx): Promise<{
@@ -152,7 +153,11 @@ export function createSessionRoutes({
                         stringsBaseUrl?: string | string[];
                     }
                 ).stringsBaseUrl;
-                integrationById.set(id, { id, scriptUrl, stringsBaseUrl });
+                integrationById.set(id, {
+                    id,
+                    scriptUrl: resolveAssetUrl(scriptUrl),
+                    stringsBaseUrl,
+                });
             }
         }
         return {
@@ -160,7 +165,7 @@ export function createSessionRoutes({
                 methodById.size > 0
                     ? Array.from(methodById.values())
                     : fallbackMethods,
-            integrations: Array.from(integrationById.values()),
+            integrations: [...integrationById.values()],
         };
     }
 
@@ -321,11 +326,11 @@ export function createSessionRoutes({
                 });
                 const continuation = result.data.result as {
                     cookie: string;
-                    data: unknown;
+                    data: Record<string, unknown>;
                 };
                 if (!continuation?.cookie || !continuation.data)
                     throw new Error("login_attempt_unavailable");
-                log?.("info", "Login entered TFA challenge flow.", {
+                log?.("info", "auth_login_continuation_bound", {
                     ...logMetadata,
                     accountId: sessionResult.accountId,
                     provider: sessionResult.provider,
@@ -337,7 +342,7 @@ export function createSessionRoutes({
                 });
                 res.end(JSON.stringify({ data: continuation.data }));
             } catch (error) {
-                log?.("error", "Could not retain pending login continuation.", {
+                log?.("error", "auth_login_continuation_bind_failed", {
                     ...logMetadata,
                     operation: "bindLoginAttempt",
                     errorName:
@@ -355,10 +360,8 @@ export function createSessionRoutes({
             }
             return true;
         }
-        if (outcome === "success" || outcome === "tfa_setup_required") {
-            authRouteBootstrapRuntime.loginContinuation.clear(req);
-        }
         if (outcome === "tfa_setup_required") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const token = sessionResult.token ?? "";
             const ttlSeconds =
                 sessionResult.ttlSeconds === undefined
@@ -399,6 +402,7 @@ export function createSessionRoutes({
                         requiredUserValidation:
                             sessionResult.requiredUserValidation,
                         tfaSetupRequired: true,
+                        loginIntegrationId: sessionResult.loginIntegrationId,
                     },
                 }),
             );
@@ -426,6 +430,7 @@ export function createSessionRoutes({
             return true;
         }
         if (outcome === "success") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const token = sessionResult.token ?? "";
             const ttlSeconds =
                 sessionResult.ttlSeconds === undefined
@@ -508,7 +513,6 @@ export function createSessionRoutes({
             res.end(JSON.stringify({ data: methods }));
             return true;
         }
-
         if (url.pathname === "/api/v1/auth/login-ui" && req.method === "GET") {
             const systemCtx = capabilities.get<Ctx>(CTX_CAPABILITY);
             const data = systemCtx
@@ -530,12 +534,10 @@ export function createSessionRoutes({
                           ),
                       integrations: [],
                   };
-            log?.("debug", "Resolved login UI flow configuration.", {
-                ...logMetadata,
-                methodCount: data.methods.length,
-                integrationCount: data.integrations.length,
+            res.writeHead(200, {
+                "content-type": "application/json",
+                "cache-control": "no-store",
             });
-            res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data }));
             return true;
         }
