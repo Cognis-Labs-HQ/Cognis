@@ -189,7 +189,7 @@ if (ctx.flow.exists("send-message")) {
 
 ### Per-invocation owner stages
 
-Core 0.3.109 adds optional per-invocation `handlers` to `FlowRunOptions`. Each owner handler runs before extension hooks in its registered stage, contributes its result to `stageResults`, and shares only that invocation’s `data`. Unknown stages reject before execution. A rejected stage stops later stages. Components keep persistence inside their own transaction so extension-hook failure rolls back writes; per-run handlers are not stored as global hooks.
+`FlowRunOptions.handlers` optionally supplies owner handlers for an individual flow invocation. Each owner handler runs before extension hooks in its registered stage, contributes its result to `stageResults`, and shares only that invocation’s `data`. Unknown stages reject before execution. A rejected stage stops later stages. Components keep persistence inside their own transaction so extension-hook failure rolls back writes; per-run handlers are not stored as global hooks.
 
 ### Owned server and browser resources
 

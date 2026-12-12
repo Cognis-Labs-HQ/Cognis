@@ -12,8 +12,8 @@ export function mountViewportLayout(root, { fitPane = false, signal } = {}) {
     const document = workspace.ownerDocument;
     const window = document.defaultView;
     workspace.classList.add("app-page--viewport");
+    const shell = workspace.closest(".app-shell");
     if (fitPane) {
-        const shell = workspace.closest(".app-shell");
         shell?.classList.add("app-shell--viewport-pane");
         const dispose = () => {
             signal?.removeEventListener("abort", dispose);
@@ -34,32 +34,40 @@ export function mountViewportLayout(root, { fitPane = false, signal } = {}) {
             (viewport?.offsetTop ?? 0) +
             (viewport?.height ?? window.innerHeight);
         const footer = root.querySelector(".global-footer");
-        const footerHeight = footer?.getBoundingClientRect().height ?? 0;
+        const footerTop = footer?.getBoundingClientRect().top ?? bottom;
         const dock = root.querySelector(".page-action-dock");
         const dockBounds = dock?.getBoundingClientRect();
-        const contentBottom =
-            dockBounds?.height > 0
-                ? Math.min(bottom - footerHeight - 24, dockBounds.top - 12)
-                : bottom - footerHeight - 24;
         const main = workspace.querySelector(".main-window");
         const body = main?.querySelector("[data-composer-viewport-body]");
+        const contentBounds = (body ?? main)?.getBoundingClientRect();
+        const dockOverlapsContent =
+            dockBounds?.height > 0 &&
+            contentBounds &&
+            dockBounds.left < contentBounds.right &&
+            dockBounds.right > contentBounds.left;
+        const mainBounds = main?.getBoundingClientRect();
+        const workspaceBounds = workspace.getBoundingClientRect();
+        const workspaceInsets = mainBounds
+            ? Math.max(0, workspaceBounds.height - mainBounds.height)
+            : 0;
+        const shellStyle = shell ? window.getComputedStyle(shell) : null;
+        const shellInset = Number.parseFloat(shellStyle?.paddingBottom ?? "0");
+        const footerLimit = Math.min(bottom - shellInset, footerTop);
+        const surfaceBottom = footerLimit - workspaceInsets;
+        const contentBottom = dockOverlapsContent
+            ? Math.min(surfaceBottom, dockBounds.top - 12)
+            : surfaceBottom;
         const bodyMinimum =
             20 *
             Number.parseFloat(
                 window.getComputedStyle(document.documentElement).fontSize,
             );
         const chrome = body
-            ? Math.max(
-                  0,
-                  main.getBoundingClientRect().height -
-                      body.getBoundingClientRect().height,
-              )
+            ? Math.max(0, mainBounds.height - contentBounds.height)
             : 0;
         const available = Math.max(
             bodyMinimum + chrome,
-            contentBottom -
-                workspace.getBoundingClientRect().top -
-                window.scrollY,
+            contentBottom - workspaceBounds.top - window.scrollY,
         );
         for (const element of observedBodies) {
             if (element !== body) {
