@@ -270,7 +270,9 @@ export function createRegistrationRoutes(
                 const code = accountCreated
                     ? "onboarding_unavailable"
                     : error instanceof Error
-                      ? error.message
+                      ? error.message === "provider_username_taken"
+                          ? "username_taken"
+                          : error.message
                       : "redeem_failed";
                 log?.("warn", "Invite redemption failed.", {
                     ...logMetadata,

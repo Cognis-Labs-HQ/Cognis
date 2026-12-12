@@ -9,6 +9,7 @@ export async function appendMessage(
     input: {
         roomId: string;
         senderId: string;
+        externalSenderName?: string;
         ciphertext: string;
         iv: string;
         authTag?: string;
@@ -24,6 +25,7 @@ async function insertMessage(
     input: {
         roomId: string;
         senderId: string;
+        externalSenderName?: string;
         ciphertext: string;
         iv: string;
         authTag?: string;
@@ -41,6 +43,7 @@ async function insertMessage(
             id,
             chatroom_id: input.roomId,
             sender_id: input.senderId,
+            external_sender_name: input.externalSenderName ?? null,
             ciphertext: input.ciphertext,
             iv: input.iv,
             auth_tag: input.authTag ?? "",

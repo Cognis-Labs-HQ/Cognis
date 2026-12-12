@@ -4,7 +4,7 @@
 
 ## Direct Explore Entry
 
-Opening `/study` goes straight to Explore for the selected available language. Selection follows Study subnavigation: an intentionally selected registered language is retained even when it is not enrolled; otherwise the first available enrolled language is used. With no valid selection or enrollment, online users reach language setup. An unavailable catalog or Explore provider leads to the existing unavailable page. Offline metadata misses use the empty Study composer page.
+Opening `/study` or `/study/` goes straight to Explore for the selected available language. The active language button reflects the language loaded by the page. Study stores that language in the browser cookie `cognis_study_language` under `/study`. Both entry URLs use the remembered language if its provider is available, including languages outside the enrollment list. A missing, invalid, or unavailable cookie selection falls back to the first available enrolled language. With no valid selection or enrollment, online users reach language setup. An unavailable catalog or Explore provider leads to the existing unavailable page. Offline metadata misses use the empty Study composer page.
 
 ## Owned Navigation And Guides
 
@@ -20,3 +20,6 @@ The former directory-only `modules` tutorial target is removed. External guide c
 - [aea21af](https://github.com/Cognis-Labs-HQ/Cognis/commit/aea21af67ac61ff988b27fd636091a77a5998c5c)
 - [5d3175b](https://github.com/Cognis-Labs-HQ/Cognis/commit/5d3175bcd4e9000853c361b1386182e699a37315)
 - [4b53634](https://github.com/Cognis-Labs-HQ/Cognis/commit/4b53634921bb84725f3cfc4aefa40cadc7d441dc)
+- [e6cc723](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6cc723681e816fe2b769418740fd607e36becec)
+- [f414fbb](https://github.com/Cognis-Labs-HQ/Cognis/commit/f414fbbe1b8c6097ca9c0958afb86c4a2b881af1)
+- [045bd72](https://github.com/Cognis-Labs-HQ/Cognis/commit/045bd7224d4312fd0ed7696cc45ea4c39142b9db)
