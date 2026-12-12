@@ -82,7 +82,7 @@ export function createAdapterConfigPopup({
                 .filter(([name]) => name !== "enabled")
                 .map(([name, descriptor]) => field(name, descriptor))
                 .join("")}</div>
-            ${testSchema === null ? "" : `<div class="provider-test-row">${testSchema.map((entry) => field(entry.key, { schemaType: entry.type, schemaLabel: i18n.t(entry.label), infoKey: entry.infoKey, effectiveValue: "" }, true)).join("")}<button class="btn-animated provider-test-btn" type="button">${i18n.t("ui.reuse.test")}</button></div>`}
+            ${testSchema === null ? "" : `<div class="provider-test-row">${testSchema.map((entry) => field(entry.key, { schemaType: entry.type, schemaLabel: i18n.t(entry.label), infoKey: entry.infoKey, effectiveValue: "" }, true)).join("")}<button class="btn-neutral btn-animated provider-test-btn" type="button">${i18n.t("ui.reuse.test")}</button></div>`}
         </div>`;
     }
 
@@ -505,8 +505,23 @@ export function createAdapterConfigPopup({
                         syncToggle();
                     });
 
+                    const testRow =
+                        popupFormElement.querySelector(".provider-test-row");
                     const testButton =
-                        popupFormElement.querySelector(".provider-test-btn");
+                        testRow?.querySelector(".provider-test-btn");
+                    testRow?.addEventListener("keydown", (event) => {
+                        if (event.key !== "Enter") return;
+                        event.stopPropagation();
+                        if (
+                            event.isComposing ||
+                            !event.target.matches(
+                                "input[data-provider-test-field]",
+                            )
+                        )
+                            return;
+                        event.preventDefault();
+                        if (!event.repeat) testButton?.click();
+                    });
                     if (testButton && testUrl) {
                         testButton.addEventListener("click", async () => {
                             const testFields = [

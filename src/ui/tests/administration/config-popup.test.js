@@ -40,15 +40,28 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     const requests = [];
     const notices = [];
     const form = new Element();
+    const testRow = new Element();
+    const testButton = new Element();
+    testRow.querySelector = (selector) =>
+        selector === ".provider-test-btn" ? testButton : null;
+    testButton.click = () => testButton.dispatchEvent({ type: "click" });
     const content = new Element();
     const overlay = new Element();
     let options;
     let persisted = { limit: 7, ...payload.data };
-    form.querySelector = (selector) =>
-        selector === ".provider-enable-toggle"
+    form.querySelector = (selector) => {
+        if (selector === ".provider-test-row")
+            return payload.supportsTest ? testRow : null;
+        return selector === ".provider-enable-toggle"
             ? fields.get("enabled")
             : (fields.get(selector.match(/^\[name="(.*)"\]$/)?.[1]) ?? null);
-    form.querySelectorAll = () => [...fields.values()];
+    };
+    form.querySelectorAll = (selector) =>
+        [...fields.values()].filter((field) =>
+            selector === "[data-provider-test-field]"
+                ? field.testField
+                : !field.testField,
+        );
     overlay.querySelector = (selector) =>
         selector === ".popup-body" ? content : form;
     const { createAdapterConfigPopup } = loadTestModule(
@@ -82,10 +95,14 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     const popup = createAdapterConfigPopup({
         i18n,
         escapeHtml,
-        apiFetch: async (_url, request) => {
+        apiFetch: async (url, request) => {
             if (!request?.method || request.method === "GET")
                 return Response.json(payload);
             const patch = request.body && JSON.parse(request.body);
+            if (url === "/example/test") {
+                requests.push({ url, method: request.method, patch });
+                return Response.json({ ok: true });
+            }
             requests.push({ method: request.method, patch });
             persisted =
                 request.method === "DELETE"
@@ -103,6 +120,13 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
                 field.type =
                     attributes.match(/\btype="([^"]*)"/)?.[1] ?? "text";
                 field.value = attributes.match(/\bvalue="([^"]*)"/)?.[1] ?? "";
+                field.testField = attributes.includes(
+                    "data-provider-test-field",
+                );
+                field.matches = (selector) =>
+                    selector === "input[data-provider-test-field]" &&
+                    field.testField;
+                field.reportValidity = () => true;
                 field.checked = /\bchecked\b/.test(attributes);
                 fields.set(field.name, field);
             }
@@ -112,6 +136,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     });
     return {
         fields,
+        testRow,
         requests,
         notices,
         tooltips,
@@ -120,6 +145,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
                 gatewayId: "notify",
                 adapterId: "smtp",
                 configUrl: "/example/config",
+                testUrl: "/example/test",
             }),
         body: () => options.body,
         action: (name) => options.onAction(name, overlay),
@@ -289,4 +315,36 @@ test("test-field schema contributes the same neutral localized tooltip metadata"
         host.body(),
         /<label for="destination">translated:example.destination<\/label><span data-test-info-tooltip>/,
     );
+});
+
+test("Enter in a test field runs Test once and prevents the popup Save shortcut", async () => {
+    const payload = contract({ name: "saved" });
+    payload.supportsTest = true;
+    payload.testSchema = [
+        { key: "destination", type: "email", label: "example.destination" },
+    ];
+    const host = fixture(payload);
+    await host.open();
+    host.fields.get("name").value = "draft";
+    const target = host.fields.get("destination");
+    target.value = "test@example.org";
+    const enter = new Event("keydown", { cancelable: true, bubbles: true });
+    Object.defineProperty(enter, "target", { value: target });
+    enter.key = "Enter";
+    host.testRow.dispatchEvent(enter);
+    assert.equal(enter.defaultPrevented, true);
+    assert.equal(enter.cancelBubble, true);
+    assert.equal(host.persisted().name, "saved");
+    enter.repeat = true;
+    host.testRow.dispatchEvent(enter);
+    assert.deepEqual(host.requests, [
+        {
+            url: "/example/test",
+            method: "POST",
+            patch: {
+                destination: target.value,
+                config: { enabled: false, name: "draft" },
+            },
+        },
+    ]);
 });
