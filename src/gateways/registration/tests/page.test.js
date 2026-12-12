@@ -133,7 +133,7 @@ test("register page provides a standard sign-in-instead link", () => {
 
     assert.match(
         source,
-        /<a id="register-signin-instead" href="\/login" class="btn-neutral btn-animated auth-form-action">/,
+        /<a id="register-signin-instead" href="\/login" class="btn-neutral btn-animated register-account-action">/,
     );
     assert.match(source, /ui\.reuse\.sign_in_instead/);
     assert.doesNotMatch(
@@ -141,12 +141,12 @@ test("register page provides a standard sign-in-instead link", () => {
         /id="register-signin-instead"[^>]+auth-secondary-action/,
     );
     const styles = readFileSync(
-        resolve(ROOT, "src/gateways/auth/ui/login-page/index.css"),
+        resolve(ROOT, "src/gateways/registration/ui/register/index.css"),
         "utf8",
     );
     assert.match(
         styles,
-        /\.auth-form \.auth-form-action \{[\s\S]*width: 100%;[\s\S]*padding: 12px 14px;/,
+        /#register-form > \.register-account-action,\s*#register-signin-instead \{[^}]*width: 100%;[^}]*min-height: 3rem;/,
     );
 });
 

@@ -465,6 +465,7 @@ async function loadRouteContent(
         ? null
         : await uiCtx.runFlow("authenticate-session", {
               routePath: path,
+              signal,
           });
     if (
         signal.aborted ||
@@ -562,6 +563,13 @@ async function loadRouteContent(
             await moduleExports.mount(routeRoot, {
                 signal,
                 shareContext: session?.shareContext ?? null,
+                sessionResolution: session
+                    ? {
+                          authenticated: session.authenticated,
+                          shareAttempted: session.shareAttempted,
+                          failureReason: session.failureReason,
+                      }
+                    : undefined,
             });
             if (
                 signal.aborted ||

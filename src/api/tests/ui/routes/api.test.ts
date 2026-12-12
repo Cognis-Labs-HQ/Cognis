@@ -77,6 +77,39 @@ test("GET /api/v1/ui/capability-providers returns navbar and standalone provider
     );
 });
 
+test("anonymous clients discover enabled public standalone providers that contribute only flow hooks", async () => {
+    const registry = new UIRegistry();
+    let enabled = true;
+    registry.registerCapabilityProvider({
+        scriptUrl: "/static/modules/legal/share-consent.js",
+        providesCapabilities: [],
+        public: true,
+        isEnabled: () => enabled,
+    });
+    registry.registerCapabilityProvider({
+        scriptUrl: "/static/modules/private/flow-hooks.js",
+        providesCapabilities: [],
+    });
+    const route = createUiRoutes(undefined, registry);
+    const discover = async () => {
+        const recorder = createResponseRecorder();
+        await route(
+            { method: "GET", headers: {} } as never,
+            recorder.res as never,
+            new URL("http://localhost/api/v1/ui/capability-providers"),
+        );
+        assert.equal(recorder.status, 200);
+        return JSON.parse(recorder.body).data.map(
+            (entry: { scriptUrl: string }) => entry.scriptUrl,
+        );
+    };
+    assert.deepEqual(await discover(), [
+        "/static/modules/legal/share-consent.js?v=development",
+    ]);
+    enabled = false;
+    assert.deepEqual(await discover(), []);
+});
+
 test("GET /api/v1/ui/capability-providers accepts scoped share guests", async () => {
     const uiRegistry = new UIRegistry();
     uiRegistry.registerCapabilityProvider({

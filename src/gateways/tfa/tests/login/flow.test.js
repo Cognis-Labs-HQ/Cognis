@@ -75,13 +75,13 @@ function fixture() {
     let clock = 0;
     let timerId = 0;
     let respond = () => Response.json({ data: { challenge: {} } });
-    for (const id of ["login-credential-fields", "login-tfa-fields"]) {
+    for (const id of ["login-credential-fields", "login-assurance-fields"]) {
         nodes.set(`#${id}`, new Element());
     }
     for (const id of ["login-username", "login-password"]) {
         nodes.set(`#${id}`, new Input());
     }
-    const fields = nodes.get("#login-tfa-fields");
+    const fields = nodes.get("#login-assurance-fields");
     fields.childElementCount = 0;
     Object.defineProperty(fields, "innerHTML", {
         set(markup) {
@@ -106,10 +106,8 @@ function fixture() {
         {
             "/static/reuse/offline-identity.js": { captureAccountGuard },
             "/static/reuse/capabilities.js": {
-                bindCapability:
-                    () =>
-                    (_level, message, metadata) =>
-                        warnings.push([message, metadata]),
+                bindCapability: () => (_level, message, metadata) =>
+                    warnings.push([message, metadata]),
             },
             "/static/reuse/auth-setup-route.js": {
                 redirectToRequiredTfaSetup() {},
@@ -646,4 +644,30 @@ test("resumed queued challenge never claims delivery or automatically resends", 
         host.notices.some((notice) => notice.text.endsWith("resend_sent")),
         false,
     );
+});
+
+test("the published assurance client submits the provider-owned form fields", async () => {
+    const host = fixture();
+    const client = await host.module.createLoginAssuranceClient({
+        baseI18n: host.i18n,
+        root: host.root,
+        signal: new AbortController().signal,
+        lifecycleVersion: 1,
+    });
+    await client.showChallenge({
+        loginAttemptId: "synthetic-attempt",
+        methods: [],
+    });
+    host.nodes.get("#login-tfa-method").value = "synthetic-method";
+    host.code().value = " 123456 ";
+    const result = await client.verifyPrompt("synthetic-attempt");
+    assert.equal(result.response.ok, true);
+    assert.deepEqual(host.requests, [
+        {
+            url: "/api/v1/tfa/login/verify",
+            loginAttemptId: "synthetic-attempt",
+            methodId: "synthetic-method",
+            code: "123456",
+        },
+    ]);
 });

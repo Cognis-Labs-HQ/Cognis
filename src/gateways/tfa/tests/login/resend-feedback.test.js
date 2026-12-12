@@ -151,7 +151,7 @@ for (const [body, status] of [
         const response = deferred();
         host.state.respond = () => response.promise;
         await host.click();
-        host.root.querySelector("#login-tfa-cancel").click();
+        host.root.querySelector("#login-continuation-cancel").click();
         await settle();
         await host.reopen(
             prompt(60_000, { loginAttemptId: "new-synthetic-attempt" }),

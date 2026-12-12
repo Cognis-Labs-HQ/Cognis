@@ -365,7 +365,7 @@ async function mountDirectPage(mount, { rootSelector, publicPage }) {
     let mountError = null;
     try {
         const root = document.querySelector(rootSelector);
-        const mountWithProviders = async (mountRoot) => {
+        const mountWithProviders = async (mountRoot, sessionResolution) => {
             await ensureHostUiProviders();
             if (controller.signal.aborted) return;
             if (
@@ -378,7 +378,10 @@ async function mountDirectPage(mount, { rootSelector, publicPage }) {
                 );
                 return;
             }
-            return mount(mountRoot, { signal: controller.signal });
+            return mount(mountRoot, {
+                signal: controller.signal,
+                sessionResolution,
+            });
         };
         if (
             !publicPage &&
@@ -388,6 +391,7 @@ async function mountDirectPage(mount, { rootSelector, publicPage }) {
             const flowResult = await uiCtx.runFlow("load-page", {
                 mount: mountWithProviders,
                 root,
+                signal: controller.signal,
             });
             const mountResults = flowResult?.stageResults?.["mount-page"] ?? [];
             if (mountResults.length === 0) {

@@ -10,13 +10,16 @@ import { mountWhenDirect } from "/static/reuse/page-entry.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
-import { installGuestNavigationGuard } from "/static/reuse/guest-blocked-popup.js";
+import {
+    installGuestNavigationGuard,
+    openGuestBlockedPopup,
+} from "/static/reuse/guest-blocked-popup.js";
 import { navigateTo } from "/static/reuse/app-router.js";
 
 const log = bindCapability("ui:log");
 
 const reportFailure = (operation, error) =>
-    void log("error", "Share page operation failed.", {
+    void log("error", "share_page_operation_failed", {
         component: "share",
         operation,
         errorName: error instanceof Error ? error.name : "UnknownError",
@@ -65,7 +68,7 @@ async function navigateToShareError(i18n, reason, showFallback) {
  */
 function buildShareElement(state) {
     return {
-        id: "share-page",
+        id: state.loading ? "share-page" : "share-status",
         label: state.i18n.t("share.page_title"),
         pinned: true,
         gridSize: {
@@ -97,7 +100,7 @@ function buildShareElement(state) {
 
 export async function mount(
     root,
-    { signal, shareContext: routedShareContext } = {},
+    { signal, shareContext: routedShareContext, sessionResolution } = {},
 ) {
     if (signal?.aborted) return;
     const state = {
@@ -138,25 +141,56 @@ export async function mount(
     await composer.init();
     if (signal?.aborted) return;
 
-    const showShareFallback = (messageKey) => {
+    const showShareFallback = (messageKey, subtitleKey = messageKey) => {
         if (signal?.aborted) return;
         state.loading = false;
         state.errorKey = messageKey;
-        updatePageDescriptor(root, state.i18n, messageKey);
+        updatePageDescriptor(root, state.i18n, subtitleKey);
         composer.refresh([buildShareElement(state)]);
     };
     installGuestNavigationGuard({ root, signal });
 
-    const flowResult = routedShareContext
-        ? null
-        : await uiCtx.runFlow("authenticate-session", {
-              routePath: `${window.location.pathname}${window.location.search}`,
-          });
+    const flowResult =
+        routedShareContext || sessionResolution
+            ? null
+            : await uiCtx.runFlow("authenticate-session", {
+                  routePath: `${window.location.pathname}${window.location.search}`,
+                  signal,
+              });
     if (signal?.aborted) return;
     const session = routedShareContext
         ? { authenticated: true, shareContext: routedShareContext }
-        : ((flowResult?.stageResults?.["resolve-session"] ?? [])[0] ?? null);
+        : (sessionResolution ??
+          flowResult?.stageResults?.["resolve-session"]?.[0] ??
+          null);
     const shareContext = routedShareContext ?? session?.shareContext ?? null;
+
+    if (session?.failureReason === "share_requirements_pending") {
+        showShareFallback("share.requirements.pending");
+        return;
+    }
+    if (session?.failureReason === "share_requirements_unavailable") {
+        showShareFallback("share.requirements.unavailable");
+        return;
+    }
+    if (session?.failureReason === "share_live_session_closed") {
+        if (session.authenticated) {
+            showShareFallback("share.session.closed.title");
+            return;
+        }
+        showShareFallback(
+            "share.session.closed.message",
+            "share.session.closed.title",
+        );
+        void openGuestBlockedPopup({
+            title: state.i18n.t("share.session.closed.title"),
+            message: state.i18n.t("share.session.closed.message"),
+            allowBackNavigation: false,
+            mandatory: true,
+            signal,
+        }).catch((error) => reportFailure("openLiveSessionExit", error));
+        return;
+    }
 
     if (session?.shareAttempted && !session?.authenticated) {
         if (session.failureReason !== "share_access_denied") {

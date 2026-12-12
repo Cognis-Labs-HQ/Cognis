@@ -74,7 +74,8 @@ export async function launchChromium(executable) {
     }
     try {
         let port;
-        for (let attempt = 0; attempt < 100; attempt++) {
+        const startupDeadline = performance.now() + 20_000;
+        while (performance.now() < startupDeadline) {
             if (startupError) throw startupError;
             if (
                 processHandle.exitCode !== null ||

@@ -104,7 +104,7 @@ export function challenge(deadline, extra = {}) {
 
 export function prompt(deadline = 30_000, extra = {}) {
     return {
-        tfaRequired: true,
+        loginIntegrationId: "tfa",
         loginUrl: "/login",
         loginAttemptId: "synthetic-attempt",
         methods: [

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CapabilityStore, GatewayRegistry, createCtx } from "@cognis/core";
+import {
+    CapabilityStore,
+    GatewayRegistry,
+    createCtx,
+    runBootstrapScope,
+} from "@cognis/core";
 import { bootstrapSocialAdapter } from "../index.js";
 import { MessagesProfileStore } from "./profile-store.js";
 import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor.js";
@@ -31,21 +36,23 @@ test("Messages bootstrap publishes the presentation provider with adapter availa
     }> = [];
     const routes: Array<{ requiredCapabilities?: string[] }> = [];
     let enabled = true;
-    await bootstrapSocialAdapter({
-        capabilities,
-        flow: root.flow,
-        gateway: { registerAdapter() {} },
-        adapterId: "messages",
-        adapterRoot: "",
-        gatewayRegistry: new GatewayRegistry(),
-        registerRoute() {},
-        registerSpaRoute: (route) => routes.push(route),
-        registerNavbarPlugin() {},
-        registerStaticDirectory() {},
-        isGatewayEnabled: () => true,
-        isAdapterEnabled: () => enabled,
-        registerCapabilityProvider: (provider) => providers.push(provider),
-    });
+    await runBootstrapScope(root, "adapter:social:messages", () =>
+        bootstrapSocialAdapter({
+            capabilities,
+            flow: root.flow,
+            gateway: { registerAdapter() {} },
+            adapterId: "messages",
+            adapterRoot: "",
+            gatewayRegistry: new GatewayRegistry(),
+            registerRoute() {},
+            registerSpaRoute: (route) => routes.push(route),
+            registerNavbarPlugin() {},
+            registerStaticDirectory() {},
+            isGatewayEnabled: () => true,
+            isAdapterEnabled: () => enabled,
+            registerCapabilityProvider: (provider) => providers.push(provider),
+        }),
+    );
     const provider = providers.find((entry) =>
         entry.providesCapabilities.includes("social:messagePresentation"),
     );
