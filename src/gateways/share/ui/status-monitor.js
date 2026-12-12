@@ -17,11 +17,14 @@ async function pollShareStatus() {
     watch.pending = true;
     const response = await apiFetch(
         `/api/v1/share/status/${encodeURIComponent(watch.shareId)}`,
-        { suppressAccessDeniedEvent: true },
+        {
+            suppressAccessDeniedEvent: true,
+            suppressConnectionRecoveryToast: true,
+        },
     ).catch(() => null);
     watch.pending = false;
     if (activeWatch !== watch) return;
-    if (response && !response.ok) {
+    if ([401, 403, 404, 410].includes(response?.status)) {
         activeWatch = null;
         await watch.onUnavailable(response);
         return;

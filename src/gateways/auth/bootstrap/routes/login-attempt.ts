@@ -4,6 +4,7 @@ import {
     type CapabilityStore,
     type GatewayBootstrapContext,
 } from "../../../shared.js";
+import { isLoginAttemptId } from "../../login-continuation.js";
 import type { AuthGatewayRouteHandler } from "./shared.js";
 
 export function createLoginAttemptRoutes(
@@ -36,10 +37,7 @@ export function createLoginAttemptRoutes(
                     return true;
                 }
                 if (
-                    typeof body.loginAttemptId !== "string" ||
-                    !/^tfa_login_[A-Za-z0-9_-]{24}$/.test(
-                        body.loginAttemptId,
-                    ) ||
+                    !isLoginAttemptId(body.loginAttemptId) ||
                     Object.keys(body).length !== 1
                 ) {
                     res.writeHead(400, headers);
@@ -59,7 +57,7 @@ export function createLoginAttemptRoutes(
                 loginAttemptId,
             });
             if (req.method === "DELETE") {
-                log?.("info", "Cancelled pending login continuation.", {
+                log?.("info", "auth_login_continuation_cancelled", {
                     component: "auth",
                     operation: "cancelLoginAttempt",
                 });
@@ -70,7 +68,7 @@ export function createLoginAttemptRoutes(
                 res.end(JSON.stringify({ data: result.data.result ?? null }));
             }
         } catch (error) {
-            log?.("error", "Pending login continuation failed.", {
+            log?.("error", "auth_login_continuation_request_failed", {
                 component: "auth",
                 operation: "loginContinuation",
                 errorName: error instanceof Error ? error.name : "UnknownError",

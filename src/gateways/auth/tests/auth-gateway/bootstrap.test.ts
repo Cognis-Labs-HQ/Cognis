@@ -6,11 +6,14 @@ import {
     GatewayRegistry,
     CapabilityStore,
     createCtx,
+    runBootstrapScope,
     type Ctx,
+    type CapabilityContracts,
 } from "@cognis/core";
 import { RouteRegistry } from "../../../../api/reuse/route-registry.js";
 import { UIRegistry } from "../../../../api/reuse/ui-registry.js";
 import { bootstrapAuthTestHost as bootstrap } from "../auth-gateway-test-helpers.js";
+import { bootstrap as bootstrapAuth } from "../../bootstrap.js";
 import type { AuthProviderAdapter } from "../../gateway.js";
 import {
     contributeTestKeyring,
@@ -48,6 +51,46 @@ test("auth gateway bootstrap registers in GatewayRegistry", async () => {
     const authGateway = gateways.find((gateway) => gateway.id === "auth");
     assert.ok(authGateway, "auth gateway should be registered");
     assert.equal(authGateway.required, true);
+});
+
+test("Auth exposes username checks through the public capability contract", async () => {
+    const capabilities = new CapabilityStore();
+    const registry = new GatewayRegistry();
+    const context = {
+        adaptersRoot: "/nonexistent",
+        routeRegistry: new RouteRegistry(),
+        gatewayRegistry: registry,
+        capabilities,
+        ...createAuthTestContext(capabilities, createDatabaseExecutor()),
+    };
+    const root = capabilities.require<Ctx>(CTX_CAPABILITY);
+    await runBootstrapScope(
+        root,
+        "gateway:auth",
+        () => bootstrapAuth(context),
+        (dispose) => registry.retainBootstrapDisposer("auth", dispose),
+    );
+    const id = "auth:checkRegistrationUsername";
+    const contracts =
+        root.requireCapability<CapabilityContracts>("system:contracts");
+    assert.equal(contracts.describe(id)?.owner, "gateway:auth");
+    assert.ok(contracts.list().some((contract) => contract.id === id));
+    assert.equal(root.getCapability(id), capabilities.get(id));
+    const resolve = () =>
+        contracts.resolve<(username: string) => Promise<string | null>>(id, 1);
+    const check = resolve();
+    assert.equal(await check("UPPERCASE"), "username_not_lowercase");
+    assert.equal(await check("candidate"), null);
+
+    assert.equal(await registry.disable("auth"), true);
+    assert.equal(contracts.describe(id), undefined);
+    assert.equal(root.hasCapability(id), false);
+    assert.equal(capabilities.has(id), false);
+    assert.throws(resolve, /capability_contract_unavailable/);
+    assert.throws(() => check("candidate"), /capability_contract_unavailable/);
+    assert.equal(await registry.enable("auth"), true);
+    assert.equal(await resolve()("candidate"), null);
+    assert.throws(() => check("candidate"), /capability_contract_unavailable/);
 });
 
 test("keyring cleanup preserves account identity and unrelated account owners", async () => {

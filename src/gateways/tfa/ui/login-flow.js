@@ -109,7 +109,7 @@ export function switchToTfaPrompt(
     onMethodActivated,
 ) {
     const credentialFields = root.querySelector("#login-credential-fields");
-    const tfaFields = root.querySelector("#login-tfa-fields");
+    const tfaFields = root.querySelector("#login-assurance-fields");
     const usernameInput = root.querySelector("#login-username");
     const passwordInput = root.querySelector("#login-password");
     const tfaCodeInput = root.querySelector("#login-tfa-code");
@@ -256,7 +256,7 @@ export async function createTfaLoginClient({
             if (currentPrompt !== promptVersion || !isAccountCurrent())
                 return null;
             i18n = promptI18n;
-            const fields = root.querySelector("#login-tfa-fields");
+            const fields = root.querySelector("#login-assurance-fields");
             const isCurrentPrompt = () =>
                 currentPrompt === promptVersion &&
                 isAccountCurrent() &&
@@ -708,6 +708,30 @@ export async function createTfaLoginClient({
         },
         resolveErrorMessage(message) {
             return resolveTranslatedTfaErrorMessage(i18n, message);
+        },
+    };
+}
+
+export async function createLoginAssuranceClient(options) {
+    const client = await createTfaLoginClient(options);
+    if (!client) return null;
+    const { root } = options;
+    return {
+        lifecycle: client.lifecycle,
+        refreshPrompt: client.refreshPrompt,
+        showChallenge: (data) => client.switchToTfaPrompt(data),
+        handleSetupRequired: (finish, data) =>
+            client.handleSetupRequired(finish, data),
+        resolveErrorMessage: (message) => client.resolveErrorMessage(message),
+        verifyPrompt(loginAttemptId) {
+            const method = root.querySelector("#login-tfa-method");
+            const code = root.querySelector("#login-tfa-code");
+            return client.verifyCode({
+                loginAttemptId,
+                methodId:
+                    method instanceof HTMLInputElement ? method.value : "",
+                code: code instanceof HTMLInputElement ? code.value.trim() : "",
+            });
         },
     };
 }
