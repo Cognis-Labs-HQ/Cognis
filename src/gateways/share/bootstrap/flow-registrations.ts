@@ -1,3 +1,5 @@
+import type { ContentRequirement } from "./load-content.js";
+import { registerShareGuestGrant } from "./guest-grant.js";
 import type { GatewayBootstrapContext } from "../../shared.js";
 import {
     SHARE_FLOW_CATALOG,
@@ -11,7 +13,6 @@ import {
 } from "../../../api/reuse/flow-helpers.js";
 import type { ShareTokenRecord } from "../gateway/types.js";
 import type { CoreShareGateway, ShareTokenView } from "../gateway/index.js";
-import { createHash } from "node:crypto";
 import { logRejectedDeliveries } from "../reuse/settled-deliveries.js";
 import {
     resolveShareAccessResult,
@@ -19,25 +20,12 @@ import {
     type ShareAccessResult,
 } from "./access-resolution.js";
 
-const MAX_GUEST_TOKEN_TTL_SECONDS = 4 * 60 * 60;
 import { requestShareApproval } from "./approval.js";
 
 export async function registerShareBootstrapHooks(input: {
     ctx: GatewayBootstrapContext;
     gateway: CoreShareGateway;
 }): Promise<void> {
-    const issueAccessToken = input.ctx.capabilities.get<
-        (
-            subject: string,
-            role: "user" | "teacher" | "moderator" | "admin" | "owner",
-            ttlSeconds: number | null,
-            options?: {
-                providerId?: string;
-                purpose?: "session" | "password-reset" | "share";
-            },
-        ) => string
-    >("auth:issueAccessToken");
-
     input.ctx.flow.extend(
         "resolve-share-token",
         "check-access",
@@ -423,16 +411,17 @@ export async function registerShareBootstrapHooks(input: {
                 requesterAccountId &&
                 requesterAccountId === inspectedRecord.ownerAccountId,
             );
-            const tokenRecord = requesterOwnsShare
+            const unlockedRecord = requesterOwnsShare
                 ? inspectedRecord
                 : await input.gateway.resolveToken(
                       token,
                       inputPayload.password,
                   );
+            const passwordRequired =
+                !unlockedRecord && Boolean(inspectedRecord?.passwordHash);
+            const tokenRecord =
+                unlockedRecord ?? (passwordRequired ? inspectedRecord : null);
             if (!tokenRecord) {
-                if (inspectedRecord?.passwordHash) {
-                    return { valid: false, reason: "password_required" };
-                }
                 return { valid: false, reason: "invalid_token" };
             }
             if (
@@ -450,99 +439,11 @@ export async function registerShareBootstrapHooks(input: {
                 return { valid: false, reason: "recipient_restricted" };
             }
             stageCtx.data.shareTokenRecord = tokenRecord;
-            return { valid: true, tokenRecord };
+            return { valid: true, tokenRecord, passwordRequired };
         },
     );
 
-    input.ctx.flow.extend(
-        "resolve-share-token",
-        "issue-guest-token",
-        { id: "share-gateway:issue-guest-token" },
-        async (stageCtx) => {
-            const tokenResult = getFirstStageResult(
-                stageCtx.stageResults,
-                "validate-token",
-            ) as {
-                valid?: boolean;
-                tokenRecord?: {
-                    id?: string;
-                    expiresAt?: string;
-                };
-                reason?: string;
-            } | null;
-            const resourceResult = getFirstMatchingStageResult(
-                stageCtx.stageResults,
-                "resolve-resource",
-                (result) =>
-                    Boolean((result as { resolved?: boolean })?.resolved),
-            ) as {
-                resolved?: boolean;
-            } | null;
-            const accessResult = resolveShareAccessResult(
-                stageCtx.stageResults,
-            );
-            if (!tokenResult?.valid) {
-                return {
-                    issued: false,
-                    reason: tokenResult?.reason ?? "invalid_token",
-                };
-            }
-            if (!resourceResult?.resolved) {
-                return { issued: false, reason: "resource_unavailable" };
-            }
-            if (accessResult && accessResult.allowed === false) {
-                return { issued: false, reason: "forbidden" };
-            }
-            if (accessResult?.directAccess === true) {
-                // Direct-access branch: owners and invited participants keep
-                // their account identity, while visitors continue below to
-                // the scoped guest-token branch.
-                return { issued: false, reason: "direct_access" };
-            }
-            if (!issueAccessToken || !tokenResult.tokenRecord?.id) {
-                return { issued: false, reason: "auth_issue_unavailable" };
-            }
-            const now = Date.now();
-            const expiresAt = String(tokenResult.tokenRecord.expiresAt ?? "");
-            const expiresAtMs = expiresAt ? Date.parse(expiresAt) : Number.NaN;
-            const ttlSeconds = Number.isFinite(expiresAtMs)
-                ? Math.floor((expiresAtMs - now) / 1000)
-                : MAX_GUEST_TOKEN_TTL_SECONDS;
-            if (!Number.isFinite(ttlSeconds) || ttlSeconds <= 0) {
-                return { issued: false, reason: "expired" };
-            }
-            const boundedTtlSeconds = Math.min(
-                MAX_GUEST_TOKEN_TTL_SECONDS,
-                ttlSeconds,
-            );
-            const guestProfile = await input.gateway.createGuestProfile({
-                shareId: tokenResult.tokenRecord.id,
-                ttlSeconds: boundedTtlSeconds,
-            });
-            const guestAccessToken = issueAccessToken(
-                `share:${tokenResult.tokenRecord.id}:${guestProfile.guestId}`,
-                "user",
-                boundedTtlSeconds,
-                {
-                    providerId: "share",
-                    purpose: "share",
-                },
-            );
-            const guestKeyringAccountId = `share:${tokenResult.tokenRecord.id}:${guestProfile.guestId}`;
-            stageCtx.data.guestAccessToken = guestAccessToken;
-            stageCtx.data.guestKeyring = {
-                accountId: guestKeyringAccountId,
-                passphrase: createHash("sha256")
-                    .update(`guest-keyring:${guestAccessToken}`)
-                    .digest("base64url"),
-            };
-            stageCtx.data.guestProfile = {
-                displayName: guestProfile.displayName,
-                avatarKey: guestProfile.avatarKey,
-            };
-            return { issued: true };
-        },
-    );
+    registerShareGuestGrant(input);
 
     input.ctx.flow.extend(
         "resolve-share-token",
@@ -586,6 +487,22 @@ export async function registerShareBootstrapHooks(input: {
                     reason: accessResult.reason ?? "forbidden",
                 };
             }
+            const grant = getFirstStageResult<{
+                issued?: boolean;
+                reason?: string;
+                requirements?: ContentRequirement[];
+            }>(stageCtx.stageResults, "issue-guest-token");
+            const ready =
+                accessResult?.directAccess === true
+                    ? grant?.reason === "direct_access"
+                    : grant?.issued && stageCtx.data.guestAccessToken;
+            if (!ready)
+                return {
+                    resolved: false,
+                    reason: grant?.reason ?? "guest_access_unavailable",
+                    requirements: grant?.requirements,
+                };
+
             const pageResult = stageCtx.ctx.flow.exists("construct-share-page")
                 ? await stageCtx.ctx.flow.run("construct-share-page", {
                       resourceType: resourceResult.resourceType,

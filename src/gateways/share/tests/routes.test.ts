@@ -1,3 +1,4 @@
+import { exerciseContentRequirements } from "./reuse/content-requirements.js";
 import type { NotificationAction } from "../../notify/contracts/action-delivery.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -564,16 +565,12 @@ test("share bootstrap registers gateway routes and serves share html", async () 
     assert.equal(listResponse.body.data[0].quickShareActions.length, 1);
     assert.equal(listResponse.body.data[0].quickShareActions[0].id, "smtp");
 
-    const resolveResponse = new ResponseRecorder();
-    await dispatchRoute(
+    const publicToken = createResponse.body.data.shareUrl.split("/share/")[1];
+    const resolveResponse = await exerciseContentRequirements(
         routeRegistry,
-        new RequestRecorder({ method: "GET" }),
-        resolveResponse,
-        new URL(
-            `http://localhost/api/v1/share/resolve/${encodeURIComponent(createResponse.body.data.shareUrl.split("/share/")[1])}`,
-        ),
+        flowCtx,
+        publicToken,
     );
-    assert.equal(resolveResponse.statusCode, 200);
     const resolvedShare = JSON.parse(resolveResponse.payload).data;
     assert.equal(resolvedShare.resourceType, "meeting");
     assert.match(resolvedShare.guestAccessToken, /^cgs_/);
@@ -633,9 +630,24 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         missingPasswordResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
-    assert.equal(missingPasswordResponse.statusCode, 401);
+    assert.equal(missingPasswordResponse.statusCode, 202);
+    const protectedRequirement = JSON.parse(missingPasswordResponse.payload)
+        .data.requirements[0];
+    const protectedBody = JSON.stringify({
+        requirementResponses: {
+            [protectedRequirement.id]: protectedRequirement.challenge.attempt,
+        },
+    });
+    const consentOnlyResponse = new ResponseRecorder();
+    await dispatchRoute(
+        routeRegistry,
+        new RequestRecorder({ method: "POST", body: protectedBody }),
+        consentOnlyResponse,
+        new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
+    );
+    assert.equal(consentOnlyResponse.statusCode, 401);
     assert.equal(
-        JSON.parse(missingPasswordResponse.payload).error.code,
+        JSON.parse(consentOnlyResponse.payload).error.code,
         "password_required",
     );
     const basicPassword = Buffer.from(
@@ -652,7 +664,19 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         basicResolveResponse,
         new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
     );
-    assert.equal(basicResolveResponse.statusCode, 200);
+    assert.equal(basicResolveResponse.statusCode, 202);
+    const protectedRequirementResponse = new ResponseRecorder();
+    await dispatchRoute(
+        routeRegistry,
+        new RequestRecorder({
+            method: "POST",
+            headers: { authorization: `Basic ${basicPassword}` },
+            body: protectedBody,
+        }),
+        protectedRequirementResponse,
+        new URL(`http://localhost/api/v1/share/resolve/${protectedToken}`),
+    );
+    assert.equal(protectedRequirementResponse.statusCode, 200);
 
     const externalContentUrlResponse = await dispatchJson(
         "POST",

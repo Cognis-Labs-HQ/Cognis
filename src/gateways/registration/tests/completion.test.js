@@ -81,6 +81,52 @@ for (const invite of [false, true]) {
     });
 }
 
+test("preparation gates account creation and passes only its own result to completion", async () => {
+    const pending = deferred();
+    const versions = { eula: "reviewed-version" };
+    let decision = false;
+    const host = fixture({
+        integrations: [
+            {
+                descriptor: { onboardingOperations: [] },
+                module: {
+                    prepareRegistration: () => decision,
+                    completeRegistration: ({ prepared }) =>
+                        assert.deepEqual(prepared, versions),
+                },
+            },
+        ],
+    });
+    assert.deepEqual(await host.completion.run(input), {
+        outcome: "cancelled",
+    });
+    assert.deepEqual(host.events, []);
+
+    decision = pending.promise;
+    const submission = host.completion.run(input);
+    assert.deepEqual(await host.completion.run(input), { outcome: "busy" });
+    assert.deepEqual(host.events, []);
+    pending.resolve(versions);
+    assert.deepEqual(await submission, { outcome: "completed" });
+    assert.deepEqual(host.events, ["create", "revoke"]);
+});
+
+test("account validation rejects before any preparation runs", async () => {
+    const host = fixture({
+        checkAccount: async () => {
+            throw new Error("username_taken");
+        },
+        integrations: [
+            {
+                descriptor: {},
+                module: { prepareRegistration: () => assert.fail() },
+            },
+        ],
+    });
+    await assert.rejects(host.completion.run(input), /username_taken/);
+    assert.deepEqual(host.events, []);
+});
+
 test("duplicate submissions do not create another account", async () => {
     const pending = deferred();
     const host = fixture({ createAccount: () => pending.promise });
