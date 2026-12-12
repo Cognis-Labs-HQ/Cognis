@@ -1,3 +1,4 @@
+import { registerDeprovisionFlow } from "./deprovision.js";
 import type { UserValidationModes } from "../user-validation.js";
 import {
     AUTH_FLOW_CATALOG,
@@ -802,6 +803,8 @@ export async function registerAuthBootstrapHook(
             };
         },
     );
+
+    registerDeprovisionFlow(context);
 
     const enabledLdapAdapter = context.authGateway.getEnabledAdapter("ldap");
     const ldapAdapter =

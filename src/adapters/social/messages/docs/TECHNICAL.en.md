@@ -248,6 +248,12 @@ The renderer returns an explicit obsolete outcome when its room, account, key, s
 
 The room-history step explains selecting text during conversation updates and loading earlier messages while retaining your place. Its region, sequence, completion identity and access rules are unchanged.
 
+### Account deletion receipts
+
+During `deprovision-user` → `cleanup-dependencies`, the component resolves `auth:deprovisionOutcome` version 1 through `system:contracts` and calls `deletedAccount(input, stageResults)` with the original objects from that invocation. Only an Auth-owned receipt confirming a committed deletion authorizes removal of the account's room memberships and messaging activity. Copied results, disable/archive outcomes, and missing or unavailable receipts do not authorize this cleanup.
+
+This migration protects the bundled cleanup consumers. Before enabling account deletion in a deployment, update or disable external cleanup hooks that still trust mutable public flow results.
+
 ## Security
 
 The `social:messages:authorizeExternalRoom` flow lets a source owner authenticate an external request for a group room bound to that exact source. A single matching authorization permits message reads and temporary key delivery, or message writes if separately authorized. The key response disables caching and the client imports it into memory. Membership and room-management operations still require an account.
