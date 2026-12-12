@@ -146,6 +146,14 @@ Im Bereich Sicherheit sind Sitzungsdauer, Validierungsmodus und Genehmigungsscha
 
 Die gemeinsame Schalterdarstellung hält das native Kontrollkästchen zugänglich, statt `display: none` zu verwenden, und zeigt einen Fokusrahmen am sichtbaren Schieber. Das gilt auch für Mitteilungen, deren Beschriftungen und Entwürfe im Arbeitsspeicher unverändert bleiben. Die nativen Zustände für Auswahl und Deaktivierung bleiben maßgeblich; Abmessungen der Komponentenzeilen und Schutzregeln für Schalter bleiben erhalten.
 
+### Lebensdauer der Karussellwahl
+
+Horizontale Karussells halten Auswahlreihenfolge, gedrückten Zustand und Auswahlzähler gemeinsam aktuell. Karussells mit derselben Kennung führen ihre ausgewählten Werte zusammen; Hinzufügen kann ein Element ergänzen, ohne es auszuwählen. Vorschauen bei Fokus oder Zeigerkontakt gehören zur eingebundenen Karussellinstanz.
+
+Übergeben Sie das `AbortSignal` des Besitzers an `mountHorizontalCarousels`. `onActivate` darf Wert und Beschriftung sofort oder über ein Promise liefern; `false` verhindert die Auswahl. Synchrone Ergebnisse bleiben synchron. Nach dem Abbruch dürfen ausstehende Aktivierungsergebnisse weder Elementkennung, Beschriftung, Auswahl, ARIA-Zustand noch Zähler verändern und den früheren Besitzer nicht über `onChange` benachrichtigen. Ein Abbruch innerhalb von Aktivierungs-, Sortierungs- oder Änderungs-Callbacks beendet auch nachfolgende Widget-Arbeit und schützt eine neue Einbindung im selben erhaltenen Wurzelelement. Ein bereits abgebrochenes Signal lässt dieses Element beim Einbinden unverändert. Arbeit innerhalb der Besitzer-Callbacks wird dadurch weder abgebrochen noch rückgängig gemacht.
+
+Bestehende Erstellungstutorials behalten ihre Ziele für Editorinhalt, Abschnitte und Fußzeile sowie Abschlusskennungen und den Ablauf für Weiter, Zurück und Wiederholung. Die Karussellauswahl fügt weder eine eigene Anleitung noch eine Aktion hinzu. Gemeinsame Karussellressourcen haben keine eigenständige Komponentenpaketversion.
+
 ## Sicherheit
 
 Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.

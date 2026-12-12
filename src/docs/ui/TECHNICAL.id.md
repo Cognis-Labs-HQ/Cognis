@@ -146,6 +146,14 @@ Bagian Keamanan menghubungkan batas waktu sesi, mode validasi, dan sakelar perse
 
 Gaya sakelar bersama tetap mengekspos kotak centang asli alih-alih memakai `display: none`, dengan garis fokus pada penggeser yang terlihat. Ini juga berlaku untuk Siaran, yang label dan draf dalam memorinya tidak berubah. Status tercentang dan nonaktif asli tetap menjadi acuan; ukuran baris komponen dan aturan perlindungan sakelar tetap dipertahankan.
 
+### Masa Aktif Pilihan Karusel
+
+Karusel horizontal menjaga urutan pilihan, status ditekan, dan jumlah pilihan tetap selaras. Karusel dengan pengenal yang sama menggabungkan nilai yang dipilih, sedangkan tindakan Tambah dapat menambahkan item tanpa memilihnya. Pratinjau melalui fokus dan penunjuk tetap dimiliki oleh karusel yang terpasang.
+
+Teruskan `AbortSignal` milik pemilik ke `mountHorizontalCarousels`. `onActivate` dapat langsung mengembalikan nilai dan label item atau menyelesaikannya melalui promise; hasil `false` membatalkan pemilihan. Hasil sinkron tetap diproses secara sinkron. Setelah sinyal dibatalkan, hasil aktivasi yang masih tertunda tidak boleh mengubah pengenal, label, pilihan, status ARIA, atau penghitung, maupun memberi tahu pemilik yang telah berakhir melalui `onChange`. Pembatalan di dalam callback aktivasi, pengurutan, atau perubahan juga menghentikan pekerjaan widget berikutnya sehingga pemasangan baru pada elemen akar yang sama tetap terjaga. Sinyal yang sudah dibatalkan saat pemasangan tidak mengubah elemen akar. Hal ini tidak membatalkan atau mengembalikan pekerjaan yang dilakukan di dalam callback pemilik.
+
+Tutorial pembuatan yang ada mempertahankan target isi editor, bagian, dan bagian bawah, pengenal penyelesaian, serta alur Berikutnya, Kembali, dan pengulangan. Pemilihan karusel tidak menambah panduan atau tindakan tersendiri. Aset karusel bersama tidak memiliki versi paket komponen terpisah.
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
