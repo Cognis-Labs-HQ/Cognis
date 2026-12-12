@@ -37,6 +37,7 @@ export function registerFlow(state: CtxState, flow: FlowRegistration): void {
     }
 
     state.flows.set(flow.id, {
+        active: true,
         flow: { ...flow, stages: normalizedStages },
         stageHooks,
     });
