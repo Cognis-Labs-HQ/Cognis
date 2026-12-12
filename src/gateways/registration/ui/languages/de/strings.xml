@@ -56,9 +56,15 @@
   <string name="ui.app.register.closed">Die offene Registrierung ist derzeit deaktiviert.</string>
   <string name="ui.app.register.success">Konto erstellt. Weiterleitung zur Anmeldung…</string>
   <string name="ui.app.register.reason.session_cleared">Eine bestehende Anmeldesitzung wurde vor dem Laden der Registrierung gelöscht.</string>
-  <string name="ui.app.register.error.generic">Registrierung konnte nicht abgeschlossen werden.</string>
+  <string name="ui.app.register.error.form_unavailable">Das Registrierungsformular ist nicht verfügbar. Laden Sie die Seite neu und versuchen Sie es erneut.</string>
+  <string name="ui.app.register.error.username_required">Geben Sie einen Benutzernamen ein.</string>
+  <string name="ui.app.register.error.username_check_unavailable">Der Server konnte den Benutzernamen nicht prüfen. Versuchen Sie es erneut.</string>
+  <string name="ui.app.register.error.consent_status_unavailable">Die Rechtsdokumente konnten nicht geladen werden. Senden Sie das Formular erneut ab, um sie zu prüfen.</string>
+  <string name="ui.app.register.error.invitee_email_required">Geben Sie die für diese Einladung erforderliche E-Mail-Adresse ein.</string>
+  <string name="ui.app.register.error.account_created_sign_in">Ihr Konto wurde erstellt. Melden Sie sich an, um die Einrichtung abzuschließen.</string>
+  <string name="ui.app.register.error.submission_unavailable">Der Server konnte die Kontoerstellung nicht bestätigen. Versuchen Sie, sich anzumelden, bevor Sie das Formular erneut absenden.</string>
   <string name="ui.app.register.error.invalid_token">Dieses Einladungs-Token ist ungültig oder abgelaufen.</string>
-  <string name="ui.app.register.error.username_taken">Dieser Benutzername ist bereits vergeben.</string>
+  <string name="ui.app.register.error.username_taken">Dieser Benutzername ist bereits vergeben. Wählen Sie einen anderen Benutzernamen.</string>
   <string name="ui.app.register.error.username_and_password_required">Benutzername und Passwort sind erforderlich.</string>
   <string name="ui.app.register.error.inviter_not_found">Das einladende Konto existiert nicht mehr, daher kann diese Einladung nicht eingelöst werden.</string>
   <string name="ui.app.register.token_expires_in">Läuft ab in: {countdown}</string>

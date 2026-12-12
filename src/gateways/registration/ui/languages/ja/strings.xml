@@ -56,9 +56,15 @@
   <string name="ui.app.register.closed">現在、一般登録は無効です。</string>
   <string name="ui.app.register.success">アカウントを作成しました。ログイン画面へ移動します…</string>
   <string name="ui.app.register.reason.session_cleared">登録ページの読み込み前に既存のログインセッションを削除しました。</string>
-  <string name="ui.app.register.error.generic">登録を完了できませんでした。</string>
+  <string name="ui.app.register.error.form_unavailable">登録フォームを利用できません。ページを再読み込みしてお試しください。</string>
+  <string name="ui.app.register.error.username_required">ユーザー名を入力してください。</string>
+  <string name="ui.app.register.error.username_check_unavailable">サーバーでユーザー名を確認できませんでした。続行する前にもう一度お試しください。</string>
+  <string name="ui.app.register.error.consent_status_unavailable">法的文書を読み込めませんでした。確認するにはもう一度フォームを送信してください。</string>
+  <string name="ui.app.register.error.invitee_email_required">この招待に必要なメールアドレスを入力してください。</string>
+  <string name="ui.app.register.error.account_created_sign_in">アカウントを作成しました。ログインして設定を完了してください。</string>
+  <string name="ui.app.register.error.submission_unavailable">サーバーでアカウントの作成を確認できませんでした。再送信する前にログインをお試しください。</string>
   <string name="ui.app.register.error.invalid_token">この招待トークンは無効か期限切れです。</string>
-  <string name="ui.app.register.error.username_taken">このユーザー名はすでに使用されています。</string>
+  <string name="ui.app.register.error.username_taken">このユーザー名はすでに使用されています。別のユーザー名を選んでください。</string>
   <string name="ui.app.register.error.username_and_password_required">ユーザー名とパスワードは必須です。</string>
   <string name="ui.app.register.error.inviter_not_found">招待元アカウントが存在しないため、この招待は利用できません。</string>
   <string name="ui.app.register.token_expires_in">有効期限: {countdown}</string>

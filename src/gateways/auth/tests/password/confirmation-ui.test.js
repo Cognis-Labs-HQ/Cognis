@@ -32,11 +32,11 @@ test("login retains the password until TFA authentication unlocks the keyring", 
                 resolve("src/gateways/auth/ui/login-page/submit.js"),
                 "utf8",
             ),
-        /finalizeAuthenticatedSession\(\s*tfaBody\.data,\s*pendingKeyringPassword,\s*\)/,
+        /finalizeAuthenticatedSession\(\s*body\.data,\s*pendingKeyringPassword,\s*\)/,
     );
     assert.match(
         loginSource,
-        /persistSession\(data\);\s*await uiCtx\.runFlow\("complete-login", \{\s*accountPassword: password,\s*\}\);\s*if \(isCurrent\(\)\)\s*tfaLoginClient\.handleSetupRequired/,
+        /persistSession\(data\);\s*await uiCtx\.runFlow\("complete-login", \{\s*accountPassword: password,\s*\}\);\s*if \(isCurrent\(\)\)\s*assuranceClient\.handleSetupRequired/,
     );
 });
 

@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {
+    CapabilityStore,
+    createCtx,
+    GatewayRegistry,
+    runBootstrapScope,
+    type CapabilityContracts,
+} from "@cognis/core";
+import { registerAuthRouteBootstrapHook } from "../../bootstrap/login-continuation.js";
+import { createAuthRouteBootstrapRuntime } from "../../bootstrap/route-runtime.js";
 import { createLoginFixture } from "./fixture.js";
 import type { PendingTfaLoginAttempt } from "../../bootstrap/index.js";
 import {
@@ -23,7 +32,7 @@ const methods = [
 ];
 const path = "/api/v1/auth/login-attempt";
 
-async function fixture(issuedMethods = methods) {
+async function fixture(presentedMethods: Array<{ id: string }> = methods) {
     const host = await createLoginFixture();
     const attempts: PendingTfaLoginAttempt[] = [];
     let deliveries = 0;
@@ -44,8 +53,10 @@ async function fixture(issuedMethods = methods) {
             return {
                 ...candidate,
                 outcome: "tfa_required",
+                loginIntegrationId: "synthetic-assurance",
+                loginContinuationMarker: "challengeRequired",
                 loginAttemptId: attempt.id,
-                methods: issuedMethods,
+                methods: presentedMethods,
             };
         },
     );
@@ -64,7 +75,8 @@ test("registered TFA login retains its issued metadata while no-TFA login commit
     const pending = await host.request();
     assert.equal(pending.status, 200);
     const data = JSON.parse(pending.payload).data;
-    assert.equal(data.tfaRequired, true);
+    assert.equal(data.challengeRequired, true);
+    assert.equal(data.loginIntegrationId, "synthetic-assurance");
     assert.equal(data.loginUrl, "/login");
     assert.deepEqual(data.methods, methods);
     assert.equal(data.token, undefined);
@@ -121,6 +133,102 @@ test("continuation preserves issued input metadata across provider policy change
     assert.equal(replacement.methods[0].challenge.maxLength, 4);
     assert.notEqual(replacement.loginAttemptId, issued.loginAttemptId);
     assert.equal(host.deliveries(), 2);
+});
+
+test("resuming after client-triggered delivery retains the live method challenge", async () => {
+    const host = await fixture([{ id: "smtp" }, { id: "recovery-code" }]);
+    const pending = await host.request();
+    const initial = JSON.parse(pending.payload).data;
+    assert.equal(initial.methods[0].challenge, undefined);
+    const expiry = host.attempts[0].expiresAt;
+    const contracts =
+        host.root.requireCapability<CapabilityContracts>("system:contracts");
+    assert.equal(
+        contracts.describe("auth:updateLoginPresentation")?.owner,
+        "gateway:auth",
+    );
+    const updatePresentation = contracts.resolve<
+        (
+            id: string,
+            integration: string,
+            update: (methods: unknown[]) => unknown[],
+        ) => void
+    >("auth:updateLoginPresentation", 1);
+    const challenge = {
+        retryAfterSeconds: 60,
+        resendAvailableAt: new Date(Date.now() + 60_000).toISOString(),
+    };
+    updatePresentation(initial.loginAttemptId, "different-assurance", () => {
+        assert.fail("Foreign integrations cannot change the presentation");
+    });
+    updatePresentation(initial.loginAttemptId, "synthetic-assurance", () => [
+        { id: "smtp", challenge },
+        { id: "recovery-code" },
+    ]);
+    const resume = () =>
+        host.request(
+            {},
+            { path, method: "GET", headers: { cookie: cookie(pending) } },
+        );
+    const first = await resume();
+    const descriptor = JSON.parse(first.payload).data.methods[0].challenge;
+    assert.equal(descriptor.retryAfterSeconds, 60);
+    assert.ok(Date.parse(descriptor.resendAvailableAt) > Date.now());
+    assert.deepEqual(JSON.parse(first.payload).data.methods, [
+        { id: "smtp", challenge: descriptor },
+        { id: "recovery-code" },
+    ]);
+    assert.equal((await resume()).payload, first.payload);
+    assert.equal(host.deliveries(), 1);
+    assert.equal(host.attempts[0].expiresAt, expiry);
+});
+
+test("Auth owns the login presentation contract through rollback and reactivation", async () => {
+    const root = createCtx();
+    const capabilities = new CapabilityStore();
+    capabilities.contribute("system:ctx", root);
+    const runtime = createAuthRouteBootstrapRuntime();
+    const registry = new GatewayRegistry();
+    registry.register({ id: "auth", name: "Auth", version: "1" });
+    const contracts =
+        root.requireCapability<CapabilityContracts>("system:contracts");
+    const id = "auth:updateLoginPresentation";
+    const resolve = () =>
+        contracts.resolve<typeof runtime.loginContinuation.updatePresentation>(
+            id,
+            1,
+        );
+    const assertUnpublished = () => {
+        assert.equal(root.hasCapability(id), false);
+        assert.equal(contracts.describe(id), undefined);
+        assert.throws(resolve, /capability_contract_unavailable/);
+    };
+
+    await assert.rejects(
+        runBootstrapScope(root, "gateway:auth", async () => {
+            await registerAuthRouteBootstrapHook({ capabilities, runtime });
+            assert.equal(typeof resolve(), "function");
+            throw new Error("synthetic_auth_bootstrap_failure");
+        }),
+        /synthetic_auth_bootstrap_failure/,
+    );
+    assertUnpublished();
+    await runBootstrapScope(
+        root,
+        "gateway:auth",
+        () => registerAuthRouteBootstrapHook({ capabilities, runtime }),
+        (dispose) => registry.retainBootstrapDisposer("auth", dispose),
+    );
+    const original = resolve();
+    await registry.disable("auth");
+    assertUnpublished();
+    await registry.enable("auth");
+    assert.equal(contracts.describe(id)?.owner, "gateway:auth");
+    assert.doesNotThrow(() => resolve()("missing-attempt", "test", () => []));
+    assert.throws(
+        () => original("missing-attempt", "test", () => []),
+        /capability_contract_unavailable/,
+    );
 });
 
 test("continuation requires the HttpOnly owner cookie and rejects malformed duplicate cookies", async () => {

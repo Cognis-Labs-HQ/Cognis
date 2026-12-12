@@ -491,7 +491,7 @@ test("router authenticates against the requested route instead of mutable locati
     );
     assert.match(
         source,
-        /runFlow\("authenticate-session", \{\s*routePath: path,\s*\}\)/,
+        /runFlow\("authenticate-session", \{\s*routePath: path,\s*signal,\s*\}\)/,
     );
 });
 
