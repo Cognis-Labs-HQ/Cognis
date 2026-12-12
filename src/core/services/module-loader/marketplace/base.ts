@@ -21,12 +21,17 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
         const selectedBranches = new Map(
             cached.map((module) => [module.uuid, module.selectedBranch]),
         );
-        return modules.map((module) => ({
-            ...module,
-            ...(selectedBranches.get(module.uuid)
-                ? { selectedBranch: selectedBranches.get(module.uuid) }
-                : {}),
-        }));
+        return modules.map((module) => {
+            const previous = selectedBranches.get(module.uuid);
+            if (!previous) return module;
+            const available = [...module.branches, ...module.releases].some(
+                (channel) => channel.name === previous,
+            );
+            return {
+                ...module,
+                selectedBranch: available ? previous : module.defaultBranch,
+            };
+        });
     }
 
     protected async discoverSource(
@@ -76,14 +81,25 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                             repository.path_with_namespace ??
                             "",
                     );
+                    const [discoveredBranches, discoveredReleases] =
+                        await Promise.all([
+                            this.discoverBranches(source, projectPath, headers),
+                            this.discoverReleases(source, projectPath, headers),
+                        ]);
+                    const defaultChannel = discoveredBranches.find(
+                        (channel) => channel.name === defaultBranch,
+                    );
+                    if (!defaultChannel) {
+                        throw new Error("module_default_channel_unavailable");
+                    }
                     const rawUrl =
                         source.provider === "github"
                             ? this.resolveGithubManifestUrl(
                                   source,
                                   projectPath,
-                                  defaultBranch,
+                                  defaultChannel.commit,
                               )
-                            : `${source.baseUrl}/projects/${encodeURIComponent(projectPath)}/repository/files/manifest.json/raw?ref=${encodeURIComponent(defaultBranch)}`;
+                            : `${source.baseUrl}/projects/${encodeURIComponent(projectPath)}/repository/files/manifest.json/raw?ref=${encodeURIComponent(defaultChannel.commit)}`;
                     // default-manifest block: establishes the immutable UUID used for provenance lookup.
                     const manifestResponse = await fetchMarketplaceResource(
                         rawUrl,
@@ -135,49 +151,58 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         previous?.uuid === manifest.uuid
                             ? previous.selectedBranch
                             : undefined;
-                    const catalogBranch =
-                        selectedBranch || provenance?.branch || defaultBranch;
-                    const [discoveredBranches, discoveredReleases] =
-                        await Promise.all([
-                            this.discoverBranches(source, projectPath, headers),
-                            this.discoverReleases(source, projectPath, headers),
-                        ]);
-                    let catalogReference = defaultBranch;
-                    if (catalogBranch !== defaultBranch) {
-                        const channel = [
-                            ...discoveredBranches,
-                            ...discoveredReleases,
-                        ].find((entry) => entry.name === catalogBranch);
-                        if (!channel)
-                            throw new Error(
-                                "module_selected_channel_unavailable",
-                            );
-                        catalogReference = channel.commit;
+                    const requestedChannel =
+                        selectedBranch || provenance?.branch;
+                    const catalogChannel =
+                        [...discoveredBranches, ...discoveredReleases].find(
+                            (channel) => channel.name === requestedChannel,
+                        ) ?? defaultChannel;
+                    const catalogRef = catalogChannel.commit;
+                    if (
+                        requestedChannel &&
+                        catalogChannel.name !== requestedChannel
+                    ) {
+                        this.log(
+                            "info",
+                            "Unavailable module channel resolved to the default channel.",
+                            {
+                                component: "module-marketplace",
+                                operation: "resolveCatalogChannel",
+                                moduleUuid: manifest.uuid,
+                                sourceUuid: source.uuid,
+                                previousChannel: requestedChannel,
+                                selectedChannel: catalogChannel.name,
+                            },
+                        );
+                    }
+                    if (catalogRef !== defaultChannel.commit) {
                         const channelManifestResponse =
                             await fetchMarketplaceResource(
-                                source.provider === "github"
-                                    ? this.resolveGithubManifestUrl(
-                                          source,
-                                          projectPath,
-                                          catalogReference,
-                                      )
-                                    : `${source.baseUrl}/projects/${encodeURIComponent(projectPath)}/repository/files/manifest.json/raw?ref=${encodeURIComponent(catalogReference)}`,
+                                this.resolveRepositoryAssetUrl(
+                                    source,
+                                    projectPath,
+                                    catalogRef,
+                                    "manifest.json",
+                                ),
                                 { headers },
                             );
-                        if (!channelManifestResponse.ok)
+                        if (!channelManifestResponse.ok) {
                             throw new Error(
-                                "module_selected_channel_manifest_unavailable",
+                                `module_manifest_discovery_failed:${channelManifestResponse.status}`,
                             );
+                        }
                         const channelManifest = this.parseManifest(
                             await this.readRepositoryFile(
                                 source,
                                 channelManifestResponse,
                             ),
                         );
-                        if (channelManifest.uuid !== manifest.uuid)
-                            throw new Error(
-                                "module_selected_channel_identity_mismatch",
-                            );
+                        if (
+                            channelManifest.uuid !== manifest.uuid ||
+                            channelManifest.id !== manifest.id
+                        ) {
+                            throw new Error("module_channel_identity_mismatch");
+                        }
                         manifest = channelManifest;
                     }
                     const [branches, releases] = await Promise.all([
@@ -198,7 +223,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         this.resolveRepositoryAssetUrl(
                             source,
                             projectPath,
-                            catalogReference,
+                            catalogRef,
                             "README.md",
                         ),
                         { headers },
@@ -206,13 +231,13 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                     const hasLicenseFile = await this.hasRootLicenseFile(
                         source,
                         projectPath,
-                        catalogReference,
+                        catalogRef,
                         headers,
                     );
                     const media = await this.discoverRepositoryMedia(
                         source,
                         projectPath,
-                        catalogReference,
+                        catalogRef,
                         headers,
                     );
                     const assetIds =
@@ -224,7 +249,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       ? await this.cacheRepositoryImageAsset(
                                             source,
                                             projectPath,
-                                            catalogReference,
+                                            catalogRef,
                                             manifest.assets?.icon,
                                             headers,
                                         )
@@ -233,7 +258,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       ? await this.cacheRepositoryImageAsset(
                                             source,
                                             projectPath,
-                                            catalogReference,
+                                            catalogRef,
                                             manifest.assets?.banner,
                                             headers,
                                         )
@@ -246,7 +271,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                               this.cacheRepositoryAsset(
                                                   source,
                                                   projectPath,
-                                                  catalogReference,
+                                                  catalogRef,
                                                   assetPath,
                                                   headers,
                                               ),
@@ -267,7 +292,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                                                 await this.cacheRepositoryAsset(
                                                                     source,
                                                                     projectPath,
-                                                                    catalogReference,
+                                                                    catalogRef,
                                                                     `ui/languages/${locale}/strings.xml`,
                                                                     headers,
                                                                 );
@@ -290,11 +315,16 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       : undefined,
                               }
                             : undefined;
+                    if (manifest.ui?.stringsBaseUrl && !assetIds?.strings?.en) {
+                        throw new Error(
+                            "module_catalog_english_strings_unavailable",
+                        );
+                    }
                     const installedVersion = await this.readInstalledVersion(
                         manifest.uuid,
                     );
                     const channel = [...branches, ...releases].find(
-                        (channel) => channel.name === catalogBranch,
+                        (channel) => channel.name === catalogChannel.name,
                     );
                     return {
                         cloneUrl,
@@ -337,7 +367,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         source.scanPrivateRepos === true &&
                         privateRepository &&
                         error instanceof Error &&
-                        /module_manifest_discovery_failed:(401|403)/.test(
+                        /^module_(?:manifest|source)_discovery_failed:(?:401|403)$/.test(
                             error.message,
                         )
                     ) {
@@ -346,7 +376,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         );
                     }
                     this.log(
-                        "warn",
+                        "error",
                         "Module repository was excluded from marketplace discovery.",
                         {
                             sourceUuid: source.uuid,
