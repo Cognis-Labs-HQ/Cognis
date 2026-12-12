@@ -43,7 +43,7 @@ for (const deliveryStatus of ["queued", "sent"]) {
             if (interruption !== "method-switch") {
                 cancellation = deferred();
                 host.state.cancelResponse = () => cancellation.promise;
-                host.root.querySelector("#login-tfa-cancel").click();
+                host.root.querySelector("#login-continuation-cancel").click();
                 await settle();
             }
             if (interruption === "stale-session") {

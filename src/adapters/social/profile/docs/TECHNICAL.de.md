@@ -196,7 +196,7 @@ Die Bedienelemente verwenden den bestehenden Ablauf social:profile:request und d
 
 ### Kompakte Inhaltsgrößen
 
-Profile 4.1.0 ergänzt `buildContent` um `tiny` (1.22rem, Initialen 0.5rem) und `compact` (1.65rem, Initialen 0.6rem). Die unveränderliche Liste `contentSizes` nennt alle fünf unterstützten Namen. Dies sind Grafikgrößen, keine Bedienflächen. Der Aufrufer besitzt getrennte zugängliche Ziele, Abstände und äußere Trennringe. `small`, `medium`, `large` und die Optionen von `buildMarkup` behalten ihre Bedeutung. Verbraucher der neuen Größen müssen die Liste prüfen und passendes Profile-JavaScript und CSS ausliefern. Messages 2.9.0 nutzt beide Größen; veröffentlichen Sie die Assets gemeinsam. Bestehende Profile-Tutorials behalten ihre Avatarbedienung und Größen.
+Die unveränderliche Liste `contentSizes` nennt alle fünf von `buildContent` unterstützten Größen, darunter `tiny` (1.22rem mit 0.5rem großen Initialen) und `compact` (1.65rem mit 0.6rem großen Initialen). Die Maße gelten für die Avatar-Grafik. Der Aufrufer bestimmt barrierefreie Bedienflächen, Abstände und gegebenenfalls den äußeren Trennring. Verbraucher wie Messages prüfen die veröffentlichte Liste und verwenden zueinander passende JavaScript- und CSS-Dateien von Profile.
 
 ## Sicherheit
 
