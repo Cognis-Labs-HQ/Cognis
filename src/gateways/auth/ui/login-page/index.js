@@ -1,3 +1,15 @@
+import { loginContinuationGuide } from "../guides.js";
+import {
+    bindLoginContinuationControls,
+    createLoginContinuation,
+    finishLoginContinuationPresentation,
+    resetLoginContinuationPresentation,
+    hideLoginContinuationControls,
+    renderLoginHeading,
+    renderLoginContinuationActions,
+    reportLoginContinuationFailure,
+    scopeLoginMount,
+} from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createLoginSubmitHandler } from "./submit.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
@@ -40,18 +52,10 @@ import {
 } from "./client-loaders.js";
 import "/static/reuse/flow-registry.js";
 import "/static/adapters/auth/keyring/keyring.js";
-
 const log = bindCapability("ui:log");
-
 const AUTH_SOURCE_PREFERENCE_KEY = "cognis_login_auth_source";
 
-/**
- * Mounts the login page into the provided root element.
- *
- * @param {HTMLElement} root - Target app container.
- * @returns {Promise<void>} Resolves when the page has finished initialising.
- */
-export async function mount(root, { signal } = {}) {
+async function mountLoginPage(root, { signal }) {
     const i18n = await createI18n({
         componentStringBaseUrls: ["/static/gateways/auth/languages"],
     });
@@ -60,19 +64,49 @@ export async function mount(root, { signal } = {}) {
     await loadAuthFooterPlugins().catch(() => {
         showToast(i18n.t("ui.app.login.error.generic"), { variant: "error" });
     });
-    let currentTfaLoginAttemptId = null;
+    let currentLoginAttemptId = null;
     let pendingKeyringPassword = "";
-    let lastTfaPayload = null;
+    let lastAssurancePayload = null;
+    let applyingAssurance = null;
     let passwordResetTokenHandled = false;
     let submitPasswordReset = null;
     const {
         loadConfig: loadLoginUiConfig,
         loadClient: loadLoginIntegrationClient,
     } = createLoginIntegrationLoader();
-    const { loadTfaLoginClient } = createLoginClientLoaders({
+    const { loadAssuranceClient } = createLoginClientLoaders({
         loadClient: loadLoginIntegrationClient,
         i18n,
         root,
+        getAttemptId: () => currentLoginAttemptId,
+        isAttemptCurrent: (id) => continuation.isAttemptCurrent(id),
+    });
+
+    const reportContinuationFailure = (error) =>
+        reportLoginContinuationFailure(
+            {
+                root,
+                log,
+                i18n,
+                showToast,
+                hasAttempt: () => Boolean(currentLoginAttemptId),
+            },
+            error,
+        );
+    const continuation = createLoginContinuation({
+        ctx: uiCtx,
+        signal,
+        apply: (data, isCurrent) => {
+            const canApply = () => isCurrent() && !isPasswordResetMode;
+            const password =
+                data.loginAttemptId === currentLoginAttemptId
+                    ? pendingKeyringPassword
+                    : "";
+            if (canApply()) return handleAuthResult(data, password, canApply);
+        },
+        onError: reportContinuationFailure,
+        onExpired: restoreLoginForm,
+        onCancelled: () => window.location.replace("/login"),
     });
 
     const typingSamples = await loadAuthTypingSamples(i18n);
@@ -344,27 +378,58 @@ export async function mount(root, { signal } = {}) {
         await navigateAfterLogin(data.accountId);
     }
 
-    async function handleAuthResult(data, password = "") {
-        if (data.tfaRequired === true || data.tfaSetupRequired === true) {
-            const tfaLoginClient = await loadTfaLoginClient();
-            if (!tfaLoginClient) {
-                showToast(i18n.t("ui.app.login.error.generic"), {
-                    variant: "error",
-                });
-                return;
-            }
-            if (data.tfaRequired === true) {
-                lastTfaPayload = data;
-                pendingKeyringPassword = password;
-                hideCredentialProviderSelector();
-                currentTfaLoginAttemptId =
-                    await tfaLoginClient.switchToTfaPrompt(data);
-            } else {
-                persistSession(data);
-                await uiCtx.runFlow("complete-login", {
-                    accountPassword: password,
-                });
-                tfaLoginClient.handleSetupRequired(() => undefined, data);
+    async function handleAuthResult(
+        data,
+        password = "",
+        isCurrent = continuation.begin(),
+    ) {
+        if (!isCurrent()) return;
+        if (data.loginIntegrationId) {
+            const preparation = {};
+            applyingAssurance = preparation;
+            try {
+                if (data.loginUrl === "/login") {
+                    continuation.setAttempt(data.loginAttemptId);
+                    currentLoginAttemptId = data.loginAttemptId;
+                    lastAssurancePayload = data;
+                    pendingKeyringPassword = password;
+                    const cancel = root.querySelector(
+                        "#login-continuation-cancel",
+                    );
+                    if (cancel) cancel.hidden = false;
+                }
+                const assuranceClient = await loadAssuranceClient(
+                    data.loginIntegrationId,
+                );
+                if (!isCurrent()) return;
+                if (!assuranceClient)
+                    throw new Error("login_assurance_unavailable");
+                if (data.loginUrl === "/login") {
+                    hideCredentialProviderSelector();
+                    const sso = root.querySelector("#sso-buttons");
+                    if (sso) sso.hidden = true;
+                    const attemptId = await assuranceClient.showChallenge(data);
+                    if (!isCurrent()) return;
+                    if (attemptId !== data.loginAttemptId)
+                        throw new Error("login_assurance_unavailable");
+                    currentLoginAttemptId = attemptId;
+                    finishLoginContinuationPresentation(root);
+                } else {
+                    persistSession(data);
+                    await uiCtx.runFlow("complete-login", {
+                        accountPassword: password,
+                    });
+                    if (isCurrent())
+                        assuranceClient.handleSetupRequired(
+                            () => undefined,
+                            data,
+                        );
+                }
+            } catch (error) {
+                if (data.loginUrl !== "/login") throw error;
+                if (isCurrent()) reportContinuationFailure(error);
+            } finally {
+                if (applyingAssurance === preparation) applyingAssurance = null;
             }
             return;
         }
@@ -406,15 +471,12 @@ export async function mount(root, { signal } = {}) {
     function restoreLoginForm() {
         replaceCredentialFieldsContent(renderCredentialFields());
         resetPasswordResetMode();
-        lastTfaPayload = null;
-        const heading = document.querySelector(".auth-heading");
-        if (heading) heading.textContent = i18n.t("ui.app.login.title");
-        const loginSubmit = document.querySelector("#login-form-submit");
-        if (loginSubmit) loginSubmit.hidden = false;
-        const signupCallout = document.querySelector("#login-signup-callout");
-        if (signupCallout) signupCallout.hidden = false;
-        const tfaFields = document.querySelector("#login-tfa-fields");
-        if (tfaFields instanceof HTMLElement) tfaFields.hidden = true;
+        continuation.invalidate();
+        currentLoginAttemptId = null;
+        applyingAssurance = null;
+        lastAssurancePayload = null;
+        pendingKeyringPassword = "";
+        resetLoginContinuationPresentation(root, i18n);
         loadLoginMethods();
         document.querySelector("#login-username")?.focus();
     }
@@ -480,6 +542,11 @@ export async function mount(root, { signal } = {}) {
 
     function enterPasswordResetMode() {
         isPasswordResetMode = true;
+        continuation.invalidate();
+        currentLoginAttemptId = null;
+        lastAssurancePayload = null;
+        pendingKeyringPassword = "";
+        hideLoginContinuationControls(root);
         const heading = document.querySelector(".auth-heading");
         if (heading)
             heading.textContent = i18n.t("ui.app.login.login_link.title");
@@ -495,8 +562,10 @@ export async function mount(root, { signal } = {}) {
     }
 
     async function handleRequestLinkClick() {
-        const res = await fetch("/api/v1/auth/login-link-status");
+        const isCurrent = continuation.begin();
+        const res = await fetch("/api/v1/auth/login-link-status", { signal });
         const body = await res.json().catch(() => null);
+        if (!isCurrent()) return;
         if (body?.data?.available === true) {
             switchToLoginLinkEmailForm();
         } else {
@@ -717,7 +786,7 @@ export async function mount(root, { signal } = {}) {
                 trustedContentHtml: `
         <input type="hidden" id="login-provider" value="local" />
         <div id="login-credential-fields">${renderCredentialFields()}</div>
-        <div id="login-tfa-fields" hidden></div>
+        <div id="login-assurance-fields" hidden></div>
         ${signupCalloutHtml}
         <button type="submit" id="login-form-submit">${escapeHtml(i18n.t("ui.app.login.form.submit"))}</button>
       `,
@@ -725,9 +794,10 @@ export async function mount(root, { signal } = {}) {
         );
         const formPanelHtml = `
       ${mobileBrandlineHtml}
-      <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.login.title"))}</h2>
+      ${renderLoginHeading(i18n, escapeHtml)}
       <div id="auth-provider-toggle" class="auth-provider-toggle" hidden></div>
       ${loginFormBuilder.render()}
+      ${renderLoginContinuationActions(i18n, escapeHtml)}
       <div id="sso-buttons" class="sso-buttons"></div>
       ${renderAuthFooter()}
     `;
@@ -740,6 +810,7 @@ export async function mount(root, { signal } = {}) {
     }
 
     const composer = createPageComposer(root, {
+        signal,
         allowCustomization: false,
         i18n,
         preferenceKey: "login-layout",
@@ -754,6 +825,7 @@ export async function mount(root, { signal } = {}) {
         frameless: true,
         persistLayoutPreferences: false,
         toolbar: [],
+        tutorials: [loginContinuationGuide],
         elements: [
             {
                 id: "login-shell",
@@ -768,30 +840,41 @@ export async function mount(root, { signal } = {}) {
                 onRender: () => {
                     mountAuthFooter(root, { i18n, signal });
                     resetPasswordResetMode();
-                    if (lastTfaPayload !== null) {
-                        loadTfaLoginClient()
-                            .then(async (client) => {
-                                if (client) {
-                                    hideCredentialProviderSelector();
-                                    currentTfaLoginAttemptId =
-                                        (await client.switchToTfaPrompt(
-                                            lastTfaPayload,
-                                        )) ?? null;
-                                    return;
-                                }
-                                lastTfaPayload = null;
-                                loadLoginMethods();
-                                runTypingShowcase(typingSamples);
-                            })
-                            .catch((error) => {
-                                void log("error", error);
-                                loadLoginMethods();
-                                runTypingShowcase(typingSamples);
-                            });
+                    const isCurrent = continuation.begin();
+                    if (lastAssurancePayload !== null) {
+                        handleAuthResult(
+                            lastAssurancePayload,
+                            pendingKeyringPassword,
+                            isCurrent,
+                        ).catch((error) => {
+                            void log(
+                                "error",
+                                "auth_login_prompt_restore_failed",
+                                {
+                                    component: "auth",
+                                    operation: "restoreLoginPrompt",
+                                    errorName: error?.name,
+                                },
+                            );
+                            if (isCurrent())
+                                showToast(
+                                    i18n.t("ui.app.login.error.generic"),
+                                    { variant: "error" },
+                                );
+                        });
                     } else {
                         loadLoginMethods();
                         runTypingShowcase(typingSamples);
                     }
+                    bindLoginContinuationControls(root, {
+                        continuation,
+                        canResume: () => !isPasswordResetMode,
+                        tutorials: uiCtx.capabilities.get("ui:tutorials"),
+                        guide: loginContinuationGuide,
+                        log,
+                        i18n,
+                        showToast,
+                    });
                     renderLoginReasonToast();
                     document
                         .querySelector("#login-form")
@@ -812,23 +895,43 @@ export async function mount(root, { signal } = {}) {
                                 );
                             });
                         });
-                    consumePasswordResetToken().catch(() => {
-                        window.history.replaceState({}, "", "/login");
-                        showToast(i18n.t("ui.app.login.login_link.invalid"), {
-                            variant: "error",
-                            permanent: true,
+                    consumePasswordResetToken()
+                        .then(async () => {
+                            if (
+                                isCurrent() &&
+                                !isPasswordResetMode &&
+                                !passwordResetTokenHandled &&
+                                lastAssurancePayload === null
+                            )
+                                await continuation.resume();
+                        })
+                        .catch(() => {
+                            window.history.replaceState({}, "", "/login");
+                            showToast(
+                                i18n.t("ui.app.login.login_link.invalid"),
+                                {
+                                    variant: "error",
+                                    permanent: true,
+                                },
+                            );
                         });
-                    });
                     document.querySelector("#login-form")?.addEventListener(
                         "submit",
                         createLoginSubmitHandler({
                             getState: () => ({
                                 isPasswordResetMode,
                                 submitPasswordReset,
-                                currentTfaLoginAttemptId,
+                                currentLoginAttemptId,
                                 pendingKeyringPassword,
+                                applyingAssurance:
+                                    Boolean(applyingAssurance) ||
+                                    continuation.isCancelling(),
                             }),
-                            loadTfaLoginClient,
+                            beginAttempt: continuation.begin,
+                            loadAssuranceClient: () =>
+                                loadAssuranceClient(
+                                    lastAssurancePayload?.loginIntegrationId,
+                                ),
                             finalizeAuthenticatedSession,
                             handleAuthResult,
                             showToast,
@@ -839,8 +942,7 @@ export async function mount(root, { signal } = {}) {
             },
         ],
     });
-
     await composer.init();
 }
-
+export const mount = scopeLoginMount(mountLoginPage);
 await mountWhenDirect(mount);

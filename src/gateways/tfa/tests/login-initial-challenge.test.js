@@ -48,7 +48,7 @@ function clientFixture({
     }
     const elements = new Map(
         [
-            "#login-tfa-fields",
+            "#login-assurance-fields",
             "#login-credential-fields",
             "#login-username",
             "#login-password",
@@ -112,6 +112,37 @@ function clientFixture({
     );
     return { ...exports, root, toasts, logs };
 }
+
+test("the published assurance client submits the provider-owned form fields", async () => {
+    const requests = [];
+    const host = clientFixture({
+        respond: async (url, options) => {
+            requests.push({ url, body: JSON.parse(options.body) });
+            return {
+                ok: true,
+                json: async () => ({ data: { token: "synthetic-session" } }),
+            };
+        },
+    });
+    const client = await host.createLoginAssuranceClient({
+        baseI18n: { t: (key) => key },
+        root: host.root,
+    });
+    host.root.querySelector("#login-tfa-method").value = "synthetic-method";
+    host.root.querySelector("#login-tfa-code").value = " 123456 ";
+    const result = await client.verifyPrompt("synthetic-attempt");
+    assert.equal(result.response.ok, true);
+    assert.deepEqual(requests, [
+        {
+            url: "/api/v1/tfa/login/verify",
+            body: {
+                loginAttemptId: "synthetic-attempt",
+                methodId: "synthetic-method",
+                code: "123456",
+            },
+        },
+    ]);
+});
 
 for (const hasRecoveryCodes of [false, true]) {
     test(`initial email selection sends exactly one challenge with ${hasRecoveryCodes ? "recovery codes" : "multiple configured methods"}`, async () => {

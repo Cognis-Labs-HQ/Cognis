@@ -1,11 +1,60 @@
-export function createLoginClientLoaders({ loadClient, i18n, root }) {
-    let tfaClientPromise = null;
+export function createLoginClientLoaders({
+    loadClient,
+    i18n,
+    root,
+    getAttemptId = () => null,
+    isAttemptCurrent = () => true,
+}) {
+    let clientPromise = null;
+    let clientRoot = null;
+    let clientAttemptId = null;
+    let clientIntegrationId = null;
     return {
-        loadTfaLoginClient() {
-            tfaClientPromise ??= loadClient("tfa", (module) =>
-                module.createTfaLoginClient({ baseI18n: i18n, root }),
-            );
-            return tfaClientPromise;
+        loadAssuranceClient(integrationId) {
+            const currentRoot = root.querySelector?.("#login-form") ?? root;
+            const attemptId = getAttemptId();
+            if (
+                currentRoot !== clientRoot ||
+                clientAttemptId !== attemptId ||
+                clientIntegrationId !== integrationId
+            ) {
+                clientAttemptId = attemptId;
+                clientRoot = currentRoot;
+                clientIntegrationId = integrationId;
+                clientPromise = null;
+            }
+            if (!clientPromise) {
+                const scopedRoot = {
+                    querySelector(selector) {
+                        const mountedRoot =
+                            root.querySelector?.("#login-form") ?? root;
+                        return mountedRoot === currentRoot &&
+                            clientIntegrationId === integrationId &&
+                            isAttemptCurrent(attemptId)
+                            ? currentRoot.querySelector(selector)
+                            : null;
+                    },
+                };
+                const pending = Promise.resolve().then(() =>
+                    loadClient(integrationId, (module) =>
+                        module.createLoginAssuranceClient({
+                            baseI18n: i18n,
+                            root: scopedRoot,
+                        }),
+                    ),
+                );
+                clientPromise = pending;
+                pending.then(
+                    (client) => {
+                        if (!client && clientPromise === pending)
+                            clientPromise = null;
+                    },
+                    () => {
+                        if (clientPromise === pending) clientPromise = null;
+                    },
+                );
+            }
+            return clientPromise;
         },
     };
 }

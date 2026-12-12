@@ -36,14 +36,15 @@ interface SessionRouteDependencies {
     authRouteBootstrapRuntime: AuthRouteBootstrapRuntime;
     readSecuritySettings: () => Promise<SecuritySettings>;
     log?: GatewayBootstrapContext["log"];
+    resolveAssetUrl?: (url: string) => string;
 }
-
 export function createSessionRoutes({
     authGateway,
     accountStore,
     capabilities,
     authRouteBootstrapRuntime,
     readSecuritySettings: _readSecuritySettings,
+    resolveAssetUrl = (url) => url,
     log,
 }: SessionRouteDependencies): AuthGatewayRouteHandler {
     async function resolveLoginUiConfig(systemCtx: Ctx): Promise<{
@@ -152,7 +153,11 @@ export function createSessionRoutes({
                         stringsBaseUrl?: string | string[];
                     }
                 ).stringsBaseUrl;
-                integrationById.set(id, { id, scriptUrl, stringsBaseUrl });
+                integrationById.set(id, {
+                    id,
+                    scriptUrl: resolveAssetUrl(scriptUrl),
+                    stringsBaseUrl,
+                });
             }
         }
         return {
@@ -160,7 +165,7 @@ export function createSessionRoutes({
                 methodById.size > 0
                     ? Array.from(methodById.values())
                     : fallbackMethods,
-            integrations: Array.from(integrationById.values()),
+            integrations: [...integrationById.values()],
         };
     }
 
@@ -199,13 +204,13 @@ export function createSessionRoutes({
         return null;
     }
 
-    function dispatchLoginFlowResult(
+    async function dispatchLoginFlowResult(
         req: import("node:http").IncomingMessage,
         res: import("node:http").ServerResponse,
         sessionResult: LoginFlowSessionResult,
         logMetadata: AuthRouteLogMetadata,
         responseCookies: string[] = [],
-    ): true {
+    ): Promise<true> {
         const appendResponseCookie = (cookie: string): string | string[] =>
             responseCookies.length > 0 ? [...responseCookies, cookie] : cookie;
         const outcome = sessionResult.outcome;
@@ -312,34 +317,51 @@ export function createSessionRoutes({
             return true;
         }
         if (outcome === "tfa_required") {
-            log?.("info", "Login entered TFA challenge flow (flow).", {
-                ...logMetadata,
-                accountId: sessionResult.accountId,
-                provider: sessionResult.provider,
-                role: sessionResult.role,
-            });
-            res.writeHead(200, { "content-type": "application/json" });
-            res.end(
-                JSON.stringify({
-                    data: {
-                        tfaRequired: true,
-                        loginAttemptId: sessionResult.loginAttemptId,
-                        methods: sessionResult.methods,
-                        accountId: sessionResult.accountId,
-                        displayName: sessionResult.displayName,
-                        provider: sessionResult.provider,
-                        providerId: sessionResult.providerId,
-                        role: sessionResult.role,
-                        isFounder: sessionResult.isFounder,
-                        userValidationMode: sessionResult.userValidationMode,
-                        requiredUserValidation:
-                            sessionResult.requiredUserValidation,
-                    },
-                }),
-            );
+            try {
+                const root = capabilities.require<Ctx>(CTX_CAPABILITY);
+                const result = await root.flow.run("auth:loginContinuation", {
+                    req,
+                    action: "bind",
+                    sessionResult,
+                });
+                const continuation = result.data.result as {
+                    cookie: string;
+                    data: Record<string, unknown>;
+                };
+                if (!continuation?.cookie || !continuation.data)
+                    throw new Error("login_attempt_unavailable");
+                log?.("info", "auth_login_continuation_bound", {
+                    ...logMetadata,
+                    accountId: sessionResult.accountId,
+                    provider: sessionResult.provider,
+                });
+                res.writeHead(200, {
+                    "content-type": "application/json",
+                    "cache-control": "no-store",
+                    "set-cookie": appendResponseCookie(continuation.cookie),
+                });
+                res.end(JSON.stringify({ data: continuation.data }));
+            } catch (error) {
+                log?.("error", "auth_login_continuation_bind_failed", {
+                    ...logMetadata,
+                    operation: "bindLoginAttempt",
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
+                res.writeHead(503, {
+                    "content-type": "application/json",
+                    "cache-control": "no-store",
+                });
+                res.end(
+                    JSON.stringify({
+                        error: { code: "login_attempt_unavailable" },
+                    }),
+                );
+            }
             return true;
         }
         if (outcome === "tfa_setup_required") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const token = sessionResult.token ?? "";
             const ttlSeconds =
                 sessionResult.ttlSeconds === undefined
@@ -380,6 +402,7 @@ export function createSessionRoutes({
                         requiredUserValidation:
                             sessionResult.requiredUserValidation,
                         tfaSetupRequired: true,
+                        loginIntegrationId: sessionResult.loginIntegrationId,
                     },
                 }),
             );
@@ -407,6 +430,7 @@ export function createSessionRoutes({
             return true;
         }
         if (outcome === "success") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const token = sessionResult.token ?? "";
             const ttlSeconds =
                 sessionResult.ttlSeconds === undefined
@@ -489,7 +513,6 @@ export function createSessionRoutes({
             res.end(JSON.stringify({ data: methods }));
             return true;
         }
-
         if (url.pathname === "/api/v1/auth/login-ui" && req.method === "GET") {
             const systemCtx = capabilities.get<Ctx>(CTX_CAPABILITY);
             const data = systemCtx
@@ -511,12 +534,10 @@ export function createSessionRoutes({
                           ),
                       integrations: [],
                   };
-            log?.("debug", "Resolved login UI flow configuration.", {
-                ...logMetadata,
-                methodCount: data.methods.length,
-                integrationCount: data.integrations.length,
+            res.writeHead(200, {
+                "content-type": "application/json",
+                "cache-control": "no-store",
             });
-            res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data }));
             return true;
         }
@@ -898,6 +919,7 @@ export function createSessionRoutes({
         }
 
         if (url.pathname === "/api/v1/auth/logout" && req.method === "POST") {
+            authRouteBootstrapRuntime.loginContinuation.clear(req);
             const cookieToken = extractCookieToken(req);
             if (cookieToken) {
                 revokeAccessToken(cookieToken);

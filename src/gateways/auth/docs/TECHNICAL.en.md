@@ -75,6 +75,8 @@ Adapter test failures may include an `error.fieldErrors` object mapping any numb
 
 Adapter listings and configuration contracts include `stringsBaseUrl` when an adapter owns localized Administration resources.
 
+The version 1 `auth:checkRegistrationUsername` contract checks a proposed local username. It returns a validation or availability code, or `null` when the name is available.
+
 ## Configuration
 
 Provider schemas configure external connections. COGNIS_ACCESS_TOKEN_TTL_SECONDS controls token lifetime; account validation policy and TFA methods remain registered owner-specific choices.
@@ -145,6 +147,8 @@ Authenticated pages permit media from same-origin routes and browser-generated `
 ### Module lifecycle integration
 
 `auth:registerKeyringDataOwner(ownerId, purge)` is a public server capability. It rejects duplicate owner IDs and returns an identity-checked disposer. A module uses its stable `module:<id>` owner and registers the disposer with `ctx.registerDisposer`; purge receives the normalized account ID. Purge only keyring-dependent state, preserving account identity and unrelated shared resources.
+
+`auth:deprovisionOutcome` version 1 exposes `read(input, stageResults)` and `deletedAccount(input, stageResults)` to server modules. A cleanup hook passes the original flow input and stage results. It receives a deletion account ID only after Auth persists that deletion. A denial, another operation, or results contributed by another component cannot authorize deletion cleanup.
 
 ### Session Setup
 
@@ -218,6 +222,25 @@ Token-file writes and provider database or delivery effects are not one transact
 
 Revocation is immediately effective in this process, but a failed token-file write can leave the previous on-disk authority until a successful retry. Completion is idempotent for a retained revoked onboarding credential and retries that persistence. Account reads, asynchronous provider availability and owner effects are not cross-store atomic. The issuance capability is a trusted server surface, not a public account-ID minting endpoint.
 
+### Pending Login Continuation
+
+A response with `loginIntegrationId` and `loginUrl: "/login"` identifies the registered assurance provider for an incomplete sign-in. Auth supplies `loginUrl: "/login"` only after binding a live attempt to the matching account and provider. An SSO integration requires that explicit marker to continue at `/login`. Auth issues the session and reactivates the profile only after factor verification.
+
+| Endpoint                            | Contract                                                                                                                                 |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/auth/login-attempt`    | Returns `200` with `{data: null}` or a prompt containing `loginIntegrationId`, `loginAttemptId`, method descriptors and `loginUrl`.      |
+| `DELETE /api/v1/auth/login-attempt` | Accepts only JSON `{loginAttemptId}`. Cancels the exact attempt identified by the cookie and returns `204`. Invalid bodies return `400`. |
+
+Both routes set `Cache-Control: no-store` and run the Auth-owned `auth:loginContinuation` flow through `validateRequest` and `applyContinuation`. The five-minute attempt lives in server memory. The `cognis_login_attempt` cookie is HttpOnly, SameSite=Lax and scoped to `/api/v1/auth`. Auth applies its Secure-cookie policy. Reads leave the expiry and delivery state intact. The assurance provider supplies presentation updates through `auth:updateLoginPresentation`, so a reload restores the issued prompt and its resend deadline.
+
+A pending sign-in supersedes the attempt identified by its incoming cookie. Independent requests without such a cookie create separate attempts. The cookie retained by the browser selects the continuation. GET and DELETE leave the cookie untouched. Expiry, atomic consumption, matching cancellation, logout, a successful primary-only login, and Auth cleanup invalidate the applicable attempt.
+
+The mounted Login page owns `auth:loginContinuation:resume` (`retrieve`, `apply`) and `auth:loginContinuation:cancel` (`cancel`, `navigate`). Password recovery invalidates in-flight prompt work. Unmount and failed initialization release the flow registrations. Browser code passes attempt IDs through memory and request bodies, and scopes the login integration's query-only root to the active form and attempt. The guest Sign-in help guide highlights credentials, password recovery, verification, Retry and Cancel when their controls are visible. The page resolves the integration ID through the CTX-built login UI catalog and calls the registered module’s `createLoginAssuranceClient` factory. The integration owns the challenge controls and submits their values. When a verification attempt expires, Retry restores the credential fields and configured single sign-on buttons.
+
+Auth publishes `auth:updateLoginPresentation` during bootstrap, withdraws it when bootstrap rolls back or Auth is disabled, and republishes it on reactivation. Returning to ordinary sign-in clears the previous verification inputs so credential submission can proceed.
+
+A directly opened share uses the session result from page authentication, so it checks consent once and passes the resolved content to the page.
+
 ## Security
 
 Authentication validates primary credentials before session issuance and any required TFA challenge. Account, role and resource authorization remain separate; keyring unlock refusal must not create or switch account identity.
@@ -231,5 +254,10 @@ SSO accounts use opaque random IDs. Provider IDs are stored separately and expos
 | Page / surface                             | Guide            | Access         |
 | ------------------------------------------ | ---------------- | -------------- |
 | `/settings` · `#auth-security-reset-panel` | Account Security | Signed-in user |
+| `/login` · `#login-continuation-help`      | Sign-in help     | Everyone       |
+
+Open Sign-in Help from the top-right of the Login panel. The guide includes registration and single sign-on when the respective controls are available.
+
+The Login composer and its tutorial share the route lifetime. Leaving Login cancels initialization and releases any active guide registration.
 
 See the [shared contract](/docs/adapters/social/messages/technical) for this behavior.

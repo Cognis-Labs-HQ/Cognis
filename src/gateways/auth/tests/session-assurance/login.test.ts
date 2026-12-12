@@ -373,18 +373,33 @@ for (const outcome of ["tfa_required", "tfa_setup_required"]) {
     test(`a return-only login denial discards a pending ${outcome} challenge`, async () => {
         const fixture = await createLoginFixture();
         fixture.requireTfa();
-        const attemptId = "pending-attempt";
-        const otherAttemptId = "other-attempt";
-        const attempts = new Set([otherAttemptId]);
+        const pendingCandidate = {
+            ...candidate,
+            providerId: candidate.providerId ?? "local",
+            provider: "local",
+            displayName: "Assurance User",
+            isFounder: false,
+            userValidationMode: "none",
+            requiredUserValidation: false,
+        };
+        const otherAttempt =
+            fixture.runtime.createPendingTfaLoginAttempt(pendingCandidate);
+        let attemptId: string | undefined;
         let setupToken: string | undefined;
-        fixture.capabilities.contribute(
-            "tfa:clearPendingLoginAttempt",
-            (id: string) => attempts.delete(id),
-        );
         fixture.capabilities.contribute("tfa:assessSession", async () => {
             if (outcome === "tfa_required") {
-                attempts.add(attemptId);
-                return { outcome, loginAttemptId: attemptId };
+                const attempt =
+                    fixture.runtime.createPendingTfaLoginAttempt(
+                        pendingCandidate,
+                    );
+                attemptId = attempt.id;
+                return {
+                    ...pendingCandidate,
+                    loginIntegrationId: "synthetic-assurance",
+                    outcome,
+                    loginAttemptId: attemptId,
+                    methods: [{ id: "totp", name: "TOTP" }],
+                };
             }
             setupToken = issueAccessToken(
                 candidate.accountId,
@@ -403,7 +418,13 @@ for (const outcome of ["tfa_required", "tfa_setup_required"]) {
         const challenge = JSON.parse(allowed.payload).data;
         if (outcome === "tfa_required") {
             assert.equal(challenge.loginAttemptId, attemptId);
-            assert.equal(attempts.delete(attemptId), true);
+            assert.ok(attemptId);
+            assert.match(
+                String(allowed.headers["set-cookie"]),
+                new RegExp(`cognis_login_attempt=${attemptId};`),
+            );
+            assert.ok(fixture.runtime.consumePendingTfaLoginAttempt(attemptId));
+            attemptId = undefined;
         } else {
             assert.equal(challenge.token, setupToken);
             assert.equal(
@@ -426,8 +447,16 @@ for (const outcome of ["tfa_required", "tfa_setup_required"]) {
         assert.equal(denial.error.code, "account_disabled");
         assert.equal(denial.data, undefined);
         assert.equal(response.headers["set-cookie"], undefined);
-        assert.deepEqual([...attempts], [otherAttemptId]);
-        if (outcome === "tfa_setup_required") assert.ok(setupToken);
+        if (outcome === "tfa_required") {
+            assert.ok(attemptId);
+            assert.equal(
+                fixture.runtime.getPendingTfaLoginAttempt(attemptId),
+                null,
+            );
+        } else {
+            assert.ok(setupToken);
+        }
+        assert.ok(fixture.runtime.getPendingTfaLoginAttempt(otherAttempt.id));
         assert.equal(revokeAccessTokensForSubject(candidate.accountId), 0);
         assert.equal(fixture.state.activations, 0);
         assert.equal(fixture.state.logins, 0);

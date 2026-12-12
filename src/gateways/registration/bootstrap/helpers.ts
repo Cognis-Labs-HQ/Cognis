@@ -21,10 +21,8 @@ export function issueInviteErrorStatus(code: string): number {
 export function redeemInviteErrorStatus(code: string): number {
     if (code === "invite_disabled") return 404;
     if (code === "invalid_token") return 400;
-    if (
-        code === "username_taken" ||
-        code === "username_and_password_required"
-    ) {
+    if (code === "username_taken") return 409;
+    if (code === "username_and_password_required") {
         return 400;
     }
     if (code === "inviter_not_found") return 409;

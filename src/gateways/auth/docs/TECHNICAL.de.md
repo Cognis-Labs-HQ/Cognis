@@ -75,6 +75,8 @@ Fehler bei Adaptertests können ein Objekt `error.fieldErrors` enthalten, das be
 
 Adapterlisten und Konfigurationsverträge enthalten `stringsBaseUrl`, wenn ein Adapter lokalisierte Administrationsressourcen besitzt.
 
+Der Vertrag `auth:checkRegistrationUsername` in Version 1 prüft einen vorgeschlagenen lokalen Benutzernamen. Er gibt einen Prüfcode oder bei einem verfügbaren Namen `null` zurück.
+
 ## Konfiguration
 
 Anbieterschemas konfigurieren externe Verbindungen. COGNIS_ACCESS_TOKEN_TTL_SECONDS steuert Tokenlaufzeit; Kontoprüfung und TFA bleiben registrierte Auswahlmöglichkeiten.
@@ -145,6 +147,8 @@ Authentifizierte Seiten erlauben Medien aus gleichursprünglichen Routen und bro
 ### Modul-Lebenszyklus
 
 `auth:registerKeyringDataOwner(ownerId, purge)` ist eine öffentliche Serverfähigkeit. Doppelte Eigentümer-IDs werden abgelehnt; zurückgegeben wird ein identitätsgeprüfter Disposer. Module verwenden `module:<id>` und registrieren die Bereinigung mit `ctx.registerDisposer`; purge erhält die normalisierte Konto-ID. Nur Keyring-abhängigen Zustand bereinigen, Kontenidentität und fremde gemeinsame Ressourcen erhalten.
+
+Version 1 von `auth:deprovisionOutcome` stellt Servermodulen `read(input, stageResults)` und `deletedAccount(input, stageResults)` bereit. Ein Bereinigungshook übergibt die ursprüngliche Eingabe und die Stufenergebnisse des Ablaufs. Er erhält eine Konto-ID erst, nachdem Auth die Löschung gespeichert hat. Eine Ablehnung, eine andere Aktion oder Ergebnisse einer anderen Komponente autorisieren keine Löschbereinigung.
 
 ### Sitzungseinrichtung
 
@@ -222,6 +226,25 @@ Tokendatei, Anbieterdatenbank und Zustellung bilden keine gemeinsame Transaktion
 
 Der Widerruf wirkt sofort in diesem Prozess; ein fehlgeschlagener Dateischreibvorgang kann jedoch die vorherige Berechtigung auf dem Datenträger bis zum erfolgreichen erneuten Versuch belassen. Der Abschluss ist für einen aufbewahrten widerrufenen Onboarding-Nachweis idempotent und wiederholt dessen Speicherung. Kontolesen, asynchrone Verfügbarkeit und Anbieterwirkungen sind nicht speicherübergreifend atomar. Die Ausstellung ist eine vertrauenswürdige Serverschnittstelle, kein öffentlicher Endpunkt zur Ausstellung für übermittelte Konto-IDs.
 
+### Ausstehende Anmeldung
+
+Eine Antwort mit `loginIntegrationId` und `loginUrl: "/login"` benennt den registrierten Prüfanbieter für eine unvollständige Anmeldung. Auth liefert `loginUrl: "/login"` nur, wenn ein gültiger Versuch an das passende Konto und den passenden Anbieter gebunden ist. Eine SSO-Integration benötigt diese ausdrückliche Markierung, um die Anmeldung unter `/login` fortzusetzen. Auth stellt die Sitzung erst nach der Faktorprüfung aus und reaktiviert erst dann das Profil.
+
+| Endpunkt                            | Vertrag                                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/auth/login-attempt`    | Liefert `200` mit `{data: null}` oder einem Dialogdatensatz mit `loginIntegrationId`, `loginAttemptId`, Methodenbeschreibungen und `loginUrl`.                |
+| `DELETE /api/v1/auth/login-attempt` | Akzeptiert ausschließlich JSON `{loginAttemptId}`. Beendet den exakt zum Cookie passenden Versuch und liefert `204`. Ungültige Anfragekörper führen zu `400`. |
+
+Beide Routen setzen `Cache-Control: no-store` und führen den Auth-Ablauf `auth:loginContinuation` mit `validateRequest` und `applyContinuation` aus. Der Anmeldeversuch liegt fünf Minuten im Serverspeicher. Das Cookie `cognis_login_attempt` ist HttpOnly, SameSite=Lax und auf `/api/v1/auth` beschränkt. Auth wendet seine Richtlinie für das Attribut Secure an. Lesezugriffe lassen Ablaufzeit und Zustellstatus unverändert. Der Prüfanbieter aktualisiert den Dialogdatensatz über `auth:updateLoginPresentation`. Beim Neuladen stehen der vorhandene Dialog und die Wartefrist für erneute Zustellung zur Verfügung.
+
+Eine ausstehende Anmeldung ersetzt den Versuch aus dem eingehenden Cookie. Unabhängige Anfragen ohne ein solches Cookie erzeugen separate Versuche. Das gespeicherte Browser-Cookie bestimmt die Fortsetzung. GET und DELETE verändern das Cookie nicht. Ablauf, atomarer Verbrauch, passender Abbruch, Abmeldung, erfolgreiche Anmeldung nur mit dem ersten Faktor und Auth-Bereinigung machen den jeweiligen Versuch ungültig.
+
+Die eingebundene Anmeldeseite verwaltet `auth:loginContinuation:resume` (`retrieve`, `apply`) und `auth:loginContinuation:cancel` (`cancel`, `navigate`). Die Passwortwiederherstellung verwirft laufende Arbeit am Dialog. Beim Entfernen der Ansicht oder bei fehlgeschlagener Initialisierung werden die Abläufe freigegeben. Browsercode verwendet Versuchs-IDs nur im Arbeitsspeicher und in Anfragekörpern. Der abfragbare Wurzelbereich der Integration ist auf das aktive Formular und den aktuellen Versuch beschränkt. Die Anmeldehilfe für Gäste erläutert die sichtbaren Bedienelemente für Zugangsdaten, Passwortwiederherstellung und Prüfung sowie „Erneut versuchen“ und „Abbrechen“. Die Anmeldeseite löst die Integrations-ID über den CTX-Katalog der Anmeldeoberfläche auf und ruft `createLoginAssuranceClient` des registrierten Moduls auf. Die Integration stellt die Prüfelemente bereit und übermittelt deren Werte. Wenn ein Bestätigungsversuch abgelaufen ist, stellt „Erneut versuchen“ die Eingabefelder und die eingerichteten SSO-Schaltflächen wieder her.
+
+Auth veröffentlicht `auth:updateLoginPresentation` beim Start, zieht die Funktion bei einem fehlgeschlagenen Start oder bei Deaktivierung zurück und veröffentlicht sie bei Reaktivierung erneut. Bei der Rückkehr zur normalen Anmeldung werden die vorherigen Prüffelder entfernt, damit die Anmeldedaten gesendet werden können.
+
+Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die Seite.
+
 ## Sicherheit
 
 Authentifizierung prüft Zugangsdaten vor Sitzung und nötiger TFA. Konto-, Rollen- und Inhaltsrechte bleiben getrennt; verweigerte Schlüsselbundfreigabe ändert keine Identität.
@@ -235,5 +258,10 @@ SSO-Konten erhalten zufällige undurchsichtige IDs. Anbieter-IDs werden separat 
 | Seite / Bereich                            | Anleitung       | Zugriff             |
 | ------------------------------------------ | --------------- | ------------------- |
 | `/settings` · `#auth-security-reset-panel` | Kontosicherheit | Angemeldeter Nutzer |
+| `/login` · `#login-continuation-help`      | Anmeldehilfe    | Alle                |
+
+Die Anmeldehilfe befindet sich oben rechts im Anmeldebereich. Die Anleitung berücksichtigt Registrierung und Einmalanmeldung, wenn die jeweiligen Bedienelemente verfügbar sind.
+
+Der Composer der Anmeldeseite und seine Anleitung sind an die Lebensdauer der Route gebunden. Beim Verlassen der Anmeldung wird die Initialisierung abgebrochen und eine aktive Anleitung abgemeldet.
 
 Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).

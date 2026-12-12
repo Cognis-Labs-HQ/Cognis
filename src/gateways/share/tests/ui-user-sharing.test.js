@@ -81,7 +81,10 @@ test("public Share page disables page layout editing", () => {
     assert.match(shareAppSource, /allowCustomization:\s*false/);
     assert.match(shareAppSource, /enableAccountEnhancements:\s*false/);
     assert.match(shareAppSource, /shareContext: routedShareContext/);
-    assert.match(shareAppSource, /routedShareContext\s*\? null/);
+    assert.match(
+        shareAppSource,
+        /routedShareContext \|\| sessionResolution\s*\? null/,
+    );
     assert.match(
         shareAppSource,
         /authenticated: true, shareContext: routedShareContext/,

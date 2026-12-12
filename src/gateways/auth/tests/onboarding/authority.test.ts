@@ -386,9 +386,22 @@ for (const state of [
         if (state !== "absent") host.requireTfa();
         if (state === "disabled") await host.gatewayRegistry.disable("tfa");
         if (state === "required")
-            host.capabilities.contribute("tfa:assessSession", async () => ({
-                outcome: "tfa_required",
-            }));
+            host.capabilities.contribute(
+                "tfa:assessSession",
+                async (
+                    candidate: Parameters<
+                        typeof host.runtime.createPendingTfaLoginAttempt
+                    >[0],
+                ) => ({
+                    ...candidate,
+                    outcome: "tfa_required",
+                    loginIntegrationId: "synthetic-assurance",
+                    loginContinuationMarker: "challengeRequired",
+                    loginAttemptId:
+                        host.runtime.createPendingTfaLoginAttempt(candidate).id,
+                    methods: [{ id: "synthetic-factor" }],
+                }),
+            );
         if (state === "failed")
             host.capabilities.contribute("tfa:assessSession", async () => {
                 throw new Error("fixture_failure");
@@ -413,7 +426,7 @@ for (const state of [
             );
         } else {
             if (state === "required") {
-                assert.equal(body.data.tfaRequired, true);
+                assert.equal(body.data.challengeRequired, true);
             } else assert.ok(result.status >= 400);
             assert.equal(body.data?.token, undefined);
             assert.ok(verifyAccessToken(token, { purpose: "onboarding" }));

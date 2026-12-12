@@ -5,7 +5,7 @@ import {
     rejectExpiredAssurance,
     type CompleteSession,
 } from "./session-completion.js";
-import type { AccessRole } from "@cognis/core";
+import type { AccessRole, CapabilityContracts, Ctx } from "@cognis/core";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
     readJson,
@@ -125,30 +125,44 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            res.writeHead(200, { "content-type": "application/json" });
-            res.end(
-                JSON.stringify({
-                    data: {
-                        challenge: {
-                            ...(challenge.message
-                                ? { message: challenge.message }
-                                : {}),
-                            ...(challenge.retryAfterSeconds != null
-                                ? {
-                                      retryAfterSeconds:
-                                          challenge.retryAfterSeconds,
-                                  }
-                                : {}),
-                            ...(challenge.resendAvailableAt
-                                ? {
-                                      resendAvailableAt:
-                                          challenge.resendAvailableAt,
-                                  }
-                                : {}),
-                        },
-                    },
-                }),
+            const { message, retryAfterSeconds, resendAvailableAt } = challenge;
+            const deadline = new Date(
+                Date.now() + (retryAfterSeconds ?? 0) * 1000,
             );
+            const presentation = {
+                ...(message ? { message } : {}),
+                ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
+                ...(resendAvailableAt
+                    ? { resendAvailableAt }
+                    : retryAfterSeconds && Number.isFinite(deadline.getTime())
+                      ? { resendAvailableAt: deadline.toISOString() }
+                      : {}),
+            };
+            const contracts = capabilities
+                .get<Ctx>("system:ctx")
+                ?.getCapability<CapabilityContracts>("system:contracts");
+            const presentationCapability = "auth:updateLoginPresentation";
+            if (contracts?.describe(presentationCapability)?.version === 1) {
+                const publish = contracts.resolve<
+                    (
+                        attemptId: string,
+                        integrationId: string,
+                        update: (methods: unknown[]) => unknown[],
+                    ) => void
+                >(presentationCapability, 1);
+                publish(loginAttemptId, "tfa", (methods) =>
+                    methods.map((method) =>
+                        method !== null &&
+                        typeof method === "object" &&
+                        "id" in method &&
+                        method.id === methodId
+                            ? { ...method, challenge: presentation }
+                            : method,
+                    ),
+                );
+            }
+            res.writeHead(200, { "content-type": "application/json" });
+            res.end(JSON.stringify({ data: { challenge: presentation } }));
             return true;
         }
 

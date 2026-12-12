@@ -1,3 +1,4 @@
+import { createLoginAttemptRoutes } from "./login-attempt.js";
 import { createOnboardingRoutes } from "./onboarding.js";
 import { parseLoginSessionTimeoutMinutes } from "../../session-timeout.js";
 import type { IncomingMessage } from "node:http";
@@ -33,6 +34,7 @@ export function createAuthGatewayRoutes(
     securitySubsections: SecuritySubsection[],
     log?: GatewayBootstrapContext["log"],
     readSecuritySettings?: () => Promise<SecuritySettings>,
+    resolveAssetUrl?: (url: string) => string,
 ) {
     const dispatchNotification =
         capabilities.get<
@@ -81,12 +83,14 @@ export function createAuthGatewayRoutes(
     const handlers: AuthGatewayRouteHandler[] = [
         keyringRouteFactory(routeContext),
         createOnboardingRoutes(capabilities, log),
+        createLoginAttemptRoutes(capabilities, log),
         createSessionRoutes({
             authGateway,
             accountStore,
             capabilities,
             authRouteBootstrapRuntime,
             readSecuritySettings: resolvedReadSecuritySettings,
+            resolveAssetUrl,
             log,
         }),
         createSecurityRoutes({
