@@ -11,9 +11,11 @@ uiCtx.capabilities.contribute(
 async function loadRegistrationState() {
     try {
         const token = localStorage.getItem("cognis_access_token");
+        if (!token || uiCtx.capabilities.get("session:isGuest")?.() === true)
+            return null;
         const response = await fetch("/api/v1/registration/state", {
             headers: {
-                authorization: token ? `Bearer ${token}` : "",
+                authorization: `Bearer ${token}`,
             },
         });
         if (!response.ok) return null;

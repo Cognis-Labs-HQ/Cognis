@@ -34,6 +34,7 @@ export function createAuthGatewayRoutes(
     securitySubsections: SecuritySubsection[],
     log?: GatewayBootstrapContext["log"],
     readSecuritySettings?: () => Promise<SecuritySettings>,
+    resolveAssetUrl?: (url: string) => string,
 ) {
     const dispatchNotification =
         capabilities.get<
@@ -89,6 +90,7 @@ export function createAuthGatewayRoutes(
             capabilities,
             authRouteBootstrapRuntime,
             readSecuritySettings: resolvedReadSecuritySettings,
+            resolveAssetUrl,
             log,
         }),
         createSecurityRoutes({
