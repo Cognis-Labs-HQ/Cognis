@@ -7,6 +7,8 @@ import {
     settleLivePage as settle,
 } from "./live-app.js";
 
+import { assertDocumentScrollbar } from "./reuse/document-scrollbar.js";
+
 const pages = [
     "/dashboard",
     "/calendar",
@@ -46,6 +48,7 @@ test(
                         url: new URL(path, origin).href,
                     });
                     await settle(browser);
+                    await assertDocumentScrollbar(browser);
                     const result = await browser.evaluate(
                         `({path:location.pathname,width:document.documentElement.scrollWidth,cards:document.querySelectorAll('[data-composer-element]').length,toasts:[...document.querySelectorAll('.toast')].map(element=>element.textContent)})`,
                     );
@@ -124,6 +127,7 @@ test(
                     [path],
                 );
                 await settle(browser);
+                await assertDocumentScrollbar(browser);
                 assert.equal(
                     await browser.evaluate("location.pathname"),
                     path,

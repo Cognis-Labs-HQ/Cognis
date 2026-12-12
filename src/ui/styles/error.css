@@ -7,7 +7,6 @@
 }
 
 .error-page--fullscreen {
-    min-height: 100vh;
     padding: 2rem;
 }
 
@@ -106,6 +105,7 @@ body[data-theme="light"] .error-content a.error-dashboard-btn:hover {
     color: var(--text-muted);
     margin: 0;
     line-height: 1.55;
+    overflow-wrap: anywhere;
 }
 
 .error-dashboard-btn {

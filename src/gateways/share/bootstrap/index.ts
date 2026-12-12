@@ -1,5 +1,7 @@
+import { registerShareContentFlow } from "./load-content.js";
 import { registerGuestCredentialAccess } from "./credential-access.js";
 import { requireBootstrapScope, type Ctx } from "@cognis/core";
+import { registerGuestSessionStatus } from "./guest-session-status.js";
 import { createShareMaintenance } from "./maintenance.js";
 import type { RegisterNotificationAction } from "../../notify/contracts/action-delivery.js";
 import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
@@ -276,6 +278,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         (request: ShareApprovalInput) => requestShareApproval({ ctx, request }),
     );
 
+    const root = ctx.capabilities.require<Ctx>("system:ctx");
+    registerShareContentFlow(root);
+    registerGuestSessionStatus(root);
     await registerShareBootstrapHooks({ ctx, gateway });
 
     ctx.routeRegistry.register(
