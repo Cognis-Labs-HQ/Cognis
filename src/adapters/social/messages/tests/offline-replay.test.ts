@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createCtx, CTX_CAPABILITY } from "@cognis/core";
+import { createCtx, CTX_CAPABILITY, runBootstrapScope } from "@cognis/core";
 import { bootstrapSocialAdapter } from "../index.js";
 import { DatabaseMessagesStore } from "../store.js";
 import { InMemoryTestExecutor } from "../../../../gateways/db/tests/in-memory-test-executor.js";
@@ -59,7 +59,9 @@ test("registered messaging flows replay one encrypted message without duplicate 
         isAdapterEnabled: () => true,
         isGatewayEnabled: () => true,
     } as unknown as SocialAdapterBootstrapCtx;
-    await bootstrapSocialAdapter(context);
+    await runBootstrapScope(runtime, "adapter:social:messages", () =>
+        bootstrapSocialAdapter(context),
+    );
     const store = new DatabaseMessagesStore(database);
     const room = await store.createRoom("group", "Conversation", "alice");
     await store.addMember(room.id, "alice", "owner");

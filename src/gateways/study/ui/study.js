@@ -606,6 +606,11 @@ async function mountSettings(
     }
 }
 
-await mountWhenDirect(mount).catch((error) => {
-    void log("error", "[study] mount failed", error);
+// The welcome route can import this module while the direct mount is pending.
+void mountWhenDirect(mount).catch((error) => {
+    void log("error", "study_direct_mount_failed", {
+        component: "study",
+        operation: "mountWhenDirect",
+        errorName: error?.name,
+    });
 });
