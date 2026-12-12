@@ -8,7 +8,7 @@
 
 | コンポーネント | パス        | バージョン |
 | -------------- | ----------- | ---------- |
-| Core Package   | `src/core/` | `0.6.11`   |
+| Core Package   | `src/core/` | `0.6.14`   |
 
 ### API
 
@@ -24,17 +24,7 @@
 
 ### 概要
 
-このドキュメントは、Cognis コードベース内のすべてのゲートウェイ、アダプター、モジュールの現在バージョンを追跡します。これは changelog の索引であり、以前のリリース以降にコンポーネントが更新されたかを判断するためのクイックリファレンスです。
-
-コンポーネントは `manifest.json`、`package.json`、または両方に `version` を宣言し、両方が存在する場合は一致させます。実装、データベーススキーマ、公開 API、設定形式を変更する場合は、Semantic Versioning に従って所有コンポーネントのバージョンを上げ、この索引も同時に更新します。リリースノートは `src/docs/changelog/` 配下の単一のローカライズ済みブランチ変更履歴セットに記録します。
-
-### 責務
-
-- コードベース内のバージョン管理された各コンポーネントの現在バージョンを記録する。
-- changelog 索引として、コンポーネントごとのドキュメントと履歴用の `src/docs/changelog/` へ導く。
-- デプロイ済みコンポーネントと現在のコードベースとのバージョンドリフトを検出しやすくする。
-
-責務外: バージョン上げの強制（これはコードレビューの対象）や外部パッケージのバージョン追跡。
+この索引には、デプロイ済みインスタンスとの比較に使う現在のコンポーネントバージョンを掲載します。バージョンは `manifest.json`、`package.json`、または両方で宣言します。両方に宣言する場合は同じ値を使います。リリースノートは `src/docs/changelog/` に掲載します。
 
 ### バージョニング規則
 
@@ -69,8 +59,8 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | Memory Database            | `src/adapters/db/memory/`           | `0.1.27`   |
 | Registration Token         | `src/adapters/registration/token/`  | `0.1.46`   |
 | Public Registration        | `src/adapters/registration/public/` | `0.1.27`   |
-| Profile (Social)           | `src/adapters/social/profile/`      | `4.0.0`    |
-| Messages (Social)          | `src/adapters/social/messages/`     | `2.8.3`    |
+| Profile (Social)           | `src/adapters/social/profile/`      | `4.0.0`   |
+| Messages (Social)          | `src/adapters/social/messages/`     | `2.8.3`   |
 | Calls (Social)             | `src/adapters/social/call/`         | `0.5.41`   |
 | Link Share                 | `src/adapters/share/link/`          | `1.1.46`   |
 | User Share                 | `src/adapters/share/user/`          | `1.1.22`   |
@@ -88,16 +78,16 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | コンポーネント        | パス                          | バージョン |
 | --------------------- | ----------------------------- | ---------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`    |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.27`   |
-| Share                 | `src/gateways/share/`         | `1.9.22`   |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.39`   |
+| Share                 | `src/gateways/share/`         | `1.9.31`   |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.22`   |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.21`   |
 | Social                | `src/gateways/social/`        | `1.4.10`   |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11`   |
-| Registration          | `src/gateways/registration/`  | `1.2.18`   |
-| Logging               | `src/gateways/logging/`       | `1.5.26`   |
+| Registration          | `src/gateways/registration/`  | `1.2.23`   |
+| Logging               | `src/gateways/logging/`       | `1.5.27`   |
 | Observability         | `src/gateways/observability/` | `1.0.10`   |
-| Study                 | `src/gateways/study/`         | `2.6.23`   |
+| Study                 | `src/gateways/study/`         | `2.6.25`   |
 | Calendar              | `src/gateways/calendar/`      | `1.7.40`   |
 
 ### ツール

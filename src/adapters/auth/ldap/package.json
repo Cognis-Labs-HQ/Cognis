@@ -5,7 +5,7 @@
     "type": "module",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.11",
+        "@cognis/core": "<=0.6.14",
         "@cognis/gateways": "<=0.4.8",
         "ldapts": "^9.0.0"
     }
