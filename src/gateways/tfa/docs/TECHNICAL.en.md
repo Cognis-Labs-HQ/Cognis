@@ -32,7 +32,7 @@ The gateway contributes these capabilities through `ctx.capabilities`:
 
 These capabilities are the supported integration surface for auth and UI code. Other components must not import TFA adapter internals directly.
 
-`tfa:getLoginMethods(accountId)` prepares a challenge only when one method is available and no unused recovery codes exist. Otherwise the login UI requests a challenge through `POST /api/v1/tfa/login/resend` for the initially selected method when its `challengeOnSelect` metadata is true, and for subsequent selections without an existing challenge. Server-prepared challenges are reused. Delivery failures show a localized error; gateway logs record method, account, readiness and failure reason without codes or email content.
+Methods with `challengeOnSelect` use `POST /api/v1/tfa/login/resend` even when only one method is available. The client sends `poll: true` and repeats each HTTP 202 request with the returned `operationId`, the original login attempt and method. Each poll waits up to ten seconds. The server forgets idle operations after 60 seconds. The final response supplies the challenge and resend deadline.
 
 ### API Routes
 

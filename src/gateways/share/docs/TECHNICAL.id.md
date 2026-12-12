@@ -18,6 +18,8 @@ Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimp
 
 ## Perilaku
 
+Setiap email berbagi yang gagal menghasilkan kesalahan `share_email_delivery_failed` dengan ID berbagi, indeks penerima, kategori kegagalan dan waktu tunggu jika tersedia. Catatan informasi terpisah menghitung keberhasilan dan kegagalan. Keduanya tidak memuat alamat atau pesan penyedia.
+
 Share menjalankan `share:loadContent` setelah memeriksa tautan dan akses sumber daya. Persyaratan yang belum terpenuhi ditampilkan sebelum permintaan sandi tautan. Kredensial tamu dan konten hanya diberikan setelah semua persyaratan dan pemeriksaan sandi berhasil. Tahap `checkRequirements` menerima `{ shareId, viewer, responses }`. Hook mengembalikan `{ status: "allowed" }` atau `{ status: "required", requirement: { id, challenge } }`. Persyaratan tertunda menghasilkan HTTP 202 dengan `data.requirements` tanpa data sumber daya. Tahap `load` hanya memberikan akses jika pemeriksaan berhasil. Tanpa hook, alur tetap berjalan.
 
 Share memiliki alur pemuatan konten. Jika bootstrap gagal, alur dihapus. Pengaktifan kembali gateway memulihkan alur beserta hook persyaratan yang aktif.

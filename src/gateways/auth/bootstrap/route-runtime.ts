@@ -45,6 +45,10 @@ export async function waitForPasswordResetResponseFloor(
 
 export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
     const pendingTfaLoginAttempts = new Map<string, PendingTfaLoginAttempt>();
+    const deliveryWaits = new WeakMap<
+        PendingTfaLoginAttempt,
+        { through: number; remaining: number }
+    >();
     const pendingAccountCreationAttempts = new Map<
         string,
         PendingAccountCreationAttempt
@@ -160,6 +164,32 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             };
             pendingTfaLoginAttempts.set(pendingAttempt.id, pendingAttempt);
             return pendingAttempt;
+        },
+        // Credit only time actually spent in pending server polls, once per
+        // interval. Two default greylisting retries can take ten minutes.
+        creditLoginDeliveryWait(id, startedAt) {
+            const now = Date.now();
+            const attempt = pendingTfaLoginAttempts.get(id);
+            if (
+                !attempt ||
+                attempt.expiresAt <= now ||
+                !Number.isFinite(startedAt)
+            )
+                return;
+            const wait = deliveryWaits.get(attempt) ?? {
+                through: 0,
+                remaining: 10 * 60 * 1000,
+            };
+            const elapsed = Math.max(
+                0,
+                now - Math.max(startedAt, wait.through),
+            );
+            const credit = Math.min(elapsed, wait.remaining);
+            attempt.expiresAt += credit;
+            deliveryWaits.set(attempt, {
+                through: now,
+                remaining: wait.remaining - credit,
+            });
         },
         getAccessTokenTtlSeconds(): number {
             return 43_200;

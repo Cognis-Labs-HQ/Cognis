@@ -459,3 +459,30 @@ test("independent first-time tabs keep distinct account attempts bound to their 
     assert.ok(host.runtime.getPendingTfaLoginAttempt(host.attempts[1].id));
     assert.equal(host.state.activations, 0);
 });
+
+test("delivery waits credit overlapping intervals once, stop at ten minutes and cannot revive expired attempts", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    await host.request();
+    const attempt = host.attempts[0];
+    const contracts =
+        host.root.requireCapability<CapabilityContracts>("system:contracts");
+    const credit = contracts.resolve<(id: string, startedAt: number) => void>(
+        "auth:creditLoginDeliveryWait",
+        1,
+    );
+    const initialExpiry = attempt.expiresAt;
+    for (let poll = 0; poll < 61; poll++) {
+        const startedAt = Date.now();
+        context.mock.timers.tick(10000);
+        credit(attempt.id, startedAt);
+        credit(attempt.id, startedAt);
+        assert.equal(
+            attempt.expiresAt,
+            initialExpiry + Math.min(60, poll + 1) * 10000,
+        );
+    }
+    context.mock.timers.tick(attempt.expiresAt - Date.now());
+    credit(attempt.id, Date.now() - 10000);
+    assert.equal(host.runtime.getPendingTfaLoginAttempt(attempt.id), null);
+});

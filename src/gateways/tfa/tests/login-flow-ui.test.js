@@ -277,6 +277,7 @@ test("resend refreshes the selected challenge length and retains it across provi
     await host.resend().click();
     assert.deepEqual(host.requests[0], {
         url: "/api/v1/tfa/login/resend",
+        poll: true,
         loginAttemptId: "attempt",
         methodId: "first",
     });
@@ -457,4 +458,32 @@ test("rendering an empty method list clears the previous selection and challenge
     assert.equal(host.nodes.get("#login-tfa-method").value, "");
     assert.equal(host.code().getAttribute("maxlength"), null);
     assert.equal(host.tabs().length, 0);
+});
+
+test("resend polls one login operation and applies its final length and cooldown", async () => {
+    const host = fixture();
+    await open(host);
+    host.respond((request) =>
+        request.operationId
+            ? Response.json({
+                  data: { challenge: { maxLength: 8, retryAfterSeconds: 9 } },
+              })
+            : Response.json(
+                  { data: { operationId: "pending" } },
+                  { status: 202 },
+              ),
+    );
+    await host.resend().click();
+    assert.equal(host.requests.length, 2);
+    assert.deepEqual(host.requests[1], {
+        url: "/api/v1/tfa/login/resend",
+        loginAttemptId: "attempt",
+        methodId: "first",
+        operationId: "pending",
+    });
+    assert.equal(host.code().getAttribute("maxlength"), "8");
+    host.advance(8);
+    assert.equal(host.resend().getAttribute("aria-disabled"), "true");
+    host.advance(1);
+    assert.equal(host.resend().getAttribute("aria-disabled"), "false");
 });

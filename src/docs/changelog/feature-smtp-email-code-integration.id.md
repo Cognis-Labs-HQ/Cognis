@@ -16,6 +16,8 @@ Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang di
 
 Biarkan Pengaturan terbuka jika SMTP mencoba mengirim ulang saat penyiapan autentikasi dua faktor. Setelah email terkirim, formulir verifikasi muncul tanpa meminta kode kedua.
 
+Biarkan layar login terbuka selama percobaan ulang pengiriman email. Setelah email terkirim, permintaan yang sama memberikan panjang kode dan hitung mundur pengiriman ulang. Operator dapat melihat setiap kegagalan pengiriman email berbagi tanpa alamat penerima.
+
 ## Tantangan yang ada mempertahankan panjangnya
 
 Perubahan pengaturan SMTP berlaku untuk kode yang baru diterbitkan, termasuk pengganti dari pengiriman ulang. Kode penyiapan dan login yang masih menunggu mempertahankan panjang saat diterbitkan sampai digunakan, diganti, atau kedaluwarsa. Masukan penyiapan dan login menggunakan metadata panjang tantangan aktif. Verifikasi email wajib menerima seluruh kode tertunda tanpa batas masukan tetap yang terpisah.
@@ -42,3 +44,4 @@ Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang 
 - [40c4414](https://github.com/Cognis-Labs-HQ/Cognis/commit/40c44144042d329fcf0e7478b01ea7525e1c8951)
 - [9ac203f](https://github.com/Cognis-Labs-HQ/Cognis/commit/9ac203fa16571e86fcb049b148402ee0ba1f9c3d)
 - [c064e7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c064e7ab313e85df07fad21f52d6951a8c27602b)
+- [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)

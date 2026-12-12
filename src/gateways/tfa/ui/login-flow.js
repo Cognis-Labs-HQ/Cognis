@@ -500,19 +500,27 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
         },
 
         async resendCode(payload, { signal } = {}) {
-            const response = await fetch("/api/v1/tfa/login/resend", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify(payload),
-                signal: signal
-                    ? AbortSignal.any([
-                          signal,
-                          AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
-                      ])
-                    : AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
-            });
-            const body = await response.json().catch(() => null);
-            return { response, body };
+            let request = { ...payload, poll: true };
+            while (true) {
+                const response = await fetch("/api/v1/tfa/login/resend", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify(request),
+                    signal: signal
+                        ? AbortSignal.any([
+                              signal,
+                              AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
+                          ])
+                        : AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
+                });
+                const body = await response.json().catch(() => null);
+                if (response.status !== 202) return { response, body };
+                const operationId = body?.data?.operationId;
+                if (typeof operationId !== "string" || !operationId)
+                    throw new Error("challenge_not_found");
+                signal?.throwIfAborted();
+                request = { ...payload, operationId };
+            }
         },
         async verifyCode(payload) {
             const response = await fetch("/api/v1/tfa/login/verify", {

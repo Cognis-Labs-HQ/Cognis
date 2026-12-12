@@ -1,4 +1,4 @@
-import { createSetupOperations } from "./setup-operations.js";
+import { createChallengeOperations } from "./challenge-operations.js";
 import {
     deliveryHeaders,
     deliveryRetrySeconds,
@@ -36,7 +36,13 @@ export function createTfaRoutes(
     log?: GatewayBootstrapContext["log"],
     lifetime?: Pick<RouteLifetime, "capture" | "isCurrent">,
 ) {
-    const pollSetup = createSetupOperations();
+    const pollSetup =
+        createChallengeOperations<
+            Awaited<ReturnType<CoreTfaGateway["beginMethodSetup"]>>
+        >("setup_not_found");
+    const pollLogin = createChallengeOperations<
+        Awaited<ReturnType<CoreTfaGateway["beginLoginChallenge"]>>
+    >("challenge_not_found");
     const requireAuth = capabilities.require<
         (
             req: IncomingMessage,
@@ -111,10 +117,70 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            const challenge = await gateway.beginLoginChallenge(
-                pendingAttempt.accountId,
-                methodId,
-            );
+            const accountId = pendingAttempt.accountId;
+            const start = () =>
+                gateway.beginLoginChallenge(accountId, methodId);
+            const startedAt = Date.now();
+            let challenge;
+            try {
+                challenge =
+                    body.poll === true || body.operationId !== undefined
+                        ? await pollLogin(
+                              { accountId, methodId, loginAttemptId, revision },
+                              body.operationId,
+                              start,
+                          )
+                        : await start();
+            } catch (error) {
+                const missing =
+                    error instanceof Error &&
+                    error.message === "challenge_not_found";
+                log?.("error", "tfa_login_challenge_poll_failed", {
+                    component: "tfa-gateway",
+                    operation: "poll_login_challenge",
+                    accountId,
+                    methodId,
+                    failure: missing
+                        ? "challenge_not_found"
+                        : "challenge_unavailable",
+                });
+                res.writeHead(missing ? 404 : 503, deliveryHeaders());
+                res.end(
+                    JSON.stringify({
+                        error: {
+                            code: missing
+                                ? "challenge_not_found"
+                                : "tfa_method_unavailable",
+                        },
+                    }),
+                );
+                return true;
+            }
+            if (rejectExpiredAssurance(res, lifetime, revision)) return true;
+            if (
+                getPendingLoginAttempt(loginAttemptId)?.accountId !== accountId
+            ) {
+                res.writeHead(401, deliveryHeaders());
+                res.end(
+                    JSON.stringify({ error: { code: "tfa_attempt_expired" } }),
+                );
+                return true;
+            }
+            const contracts = capabilities
+                .get<Ctx>("system:ctx")
+                ?.getCapability<CapabilityContracts>("system:contracts");
+            if ("operationId" in challenge) {
+                const waitCapability = "auth:creditLoginDeliveryWait";
+                if (contracts?.describe(waitCapability)?.version === 1) {
+                    const creditWait = contracts.resolve<
+                        (id: string, startedAt: number) => void
+                    >(waitCapability, 1);
+                    creditWait(loginAttemptId, startedAt);
+                }
+                res.writeHead(202, deliveryHeaders());
+                res.end(JSON.stringify({ data: challenge }));
+                return true;
+            }
             if (!challenge.ready) {
                 const unavailableCode =
                     challenge.message === "method_not_configured"
@@ -146,9 +212,6 @@ export function createTfaRoutes(
                       ? { resendAvailableAt: deadline.toISOString() }
                       : {}),
             };
-            const contracts = capabilities
-                .get<Ctx>("system:ctx")
-                ?.getCapability<CapabilityContracts>("system:contracts");
             const presentationCapability = "auth:updateLoginPresentation";
             if (contracts?.describe(presentationCapability)?.version === 1) {
                 const publish = contracts.resolve<

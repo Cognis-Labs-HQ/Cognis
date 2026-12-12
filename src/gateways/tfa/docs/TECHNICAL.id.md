@@ -32,7 +32,7 @@ Gateway ini mendaftarkan capability berikut melalui `ctx.capabilities`:
 
 Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak boleh mengimpor internal adapter TFA secara langsung.
 
-`tfa:getLoginMethods(accountId)` menyiapkan tantangan hanya saat satu metode tersedia tanpa kode pemulihan yang belum digunakan. Jika tidak, UI login meminta tantangan melalui `POST /api/v1/tfa/login/resend` untuk metode awal dengan `challengeOnSelect` dan pilihan berikutnya yang belum memiliki tantangan. Tantangan dari server digunakan kembali. Kegagalan pengiriman ditampilkan dalam bahasa pengguna; log mencatat metode, akun, kesiapan, dan alasan kegagalan tanpa kode atau isi email.
+Metode dengan `challengeOnSelect` menggunakan `POST /api/v1/tfa/login/resend` meskipun hanya ada satu metode. Klien mengirim `poll: true` dan setelah HTTP 202 melakukan permintaan berikutnya dengan `operationId` yang diterima, percobaan login dan metode semula. Setiap permintaan menunggu hingga sepuluh detik. Server menghapus operasi setelah 60 detik tanpa permintaan. Respons akhir memuat tantangan dan waktu pengiriman ulang.
 
 ### Route API
 

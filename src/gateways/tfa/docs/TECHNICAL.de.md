@@ -32,7 +32,7 @@ Das Gateway registriert diese Capabilities über `ctx.capabilities`:
 
 Diese Oberfläche ist der unterstützte Integrationspunkt. Andere Komponenten dürfen keine TFA-Adapter-Interna direkt importieren.
 
-`tfa:getLoginMethods(accountId)` bereitet eine Challenge nur bei genau einer verfügbaren Methode ohne unbenutzte Wiederherstellungscodes vor. Andernfalls fordert die Login-Oberfläche über `POST /api/v1/tfa/login/resend` eine Challenge für die anfänglich gewählte Methode mit `challengeOnSelect` sowie für spätere Auswahlen ohne bestehende Challenge an. Vorbereitete Challenges werden wiederverwendet. Zustellfehler erscheinen lokalisiert; Protokolle erfassen Methode, Konto, Bereitschaft und Fehlergrund ohne Codes oder E-Mail-Inhalte.
+Methoden mit `challengeOnSelect` verwenden auch bei nur einer verfügbaren Methode `POST /api/v1/tfa/login/resend`. Der Client sendet `poll: true` und fragt nach HTTP 202 mit der erhaltenen `operationId`, demselben Anmeldeversuch und derselben Methode erneut an. Jede Abfrage wartet bis zu zehn Sekunden. Nach 60 Sekunden Inaktivität verwirft der Server den Vorgang. Die abschließende Antwort enthält die Challenge und den Zeitpunkt für den erneuten Versand.
 
 ### API-Routen
 

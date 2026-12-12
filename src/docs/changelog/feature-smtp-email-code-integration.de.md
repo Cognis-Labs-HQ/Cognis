@@ -16,6 +16,8 @@ Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter V
 
 Lassen Sie die Einstellungen geöffnet, wenn SMTP den Versand während der Einrichtung der Zwei-Faktor-Authentifizierung wiederholt. Nach der Zustellung erscheint die Eingabeaufforderung ohne erneute Codeanforderung.
 
+Lassen Sie die Anmeldemaske während erneuter Zustellversuche geöffnet. Nach der Zustellung liefert dieselbe Anfrage die Codelänge und die Wartezeit für den erneuten Versand. Fehlgeschlagene Freigabe-E-Mails werden einzeln ohne Empfängeradresse protokolliert.
+
 ## Bestehende Codes behalten ihre Länge
 
 Eine Änderung der SMTP-Einstellung gilt für neu ausgegebene Codes, einschließlich Ersatzcodes beim erneuten Senden. Ausstehende Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind. Einrichtungs- und Anmeldefelder verwenden die Längenmetadaten des aktiven Codes. Die erforderliche E-Mail-Verifizierung akzeptiert den vollständigen ausstehenden Code ohne gesonderte feste Eingabebegrenzung.
@@ -42,3 +44,4 @@ Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Lad
 - [40c4414](https://github.com/Cognis-Labs-HQ/Cognis/commit/40c44144042d329fcf0e7478b01ea7525e1c8951)
 - [9ac203f](https://github.com/Cognis-Labs-HQ/Cognis/commit/9ac203fa16571e86fcb049b148402ee0ba1f9c3d)
 - [c064e7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c064e7ab313e85df07fad21f52d6951a8c27602b)
+- [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
