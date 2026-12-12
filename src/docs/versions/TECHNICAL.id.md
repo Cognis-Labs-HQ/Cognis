@@ -43,7 +43,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Komponen              | Jalur                               | Versi    |
 | --------------------- | ----------------------------------- | -------- |
 | SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.13` |
-| Internal Notification | `src/adapters/notify/internal/`     | `0.5.43` |
+| Internal Notification | `src/adapters/notify/internal/`     | `0.5.44` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
