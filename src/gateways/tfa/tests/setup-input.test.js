@@ -1,3 +1,4 @@
+import * as countdown from "../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
@@ -31,6 +32,7 @@ function fixture({ maxLength, cancel = false }) {
     const module = loadTestModule(
         new URL("../ui/settings-section.js", import.meta.url),
         {
+            "/static/reuse/button-countdown.js": countdown,
             "/static/reuse/capabilities.js": { bindCapability: () => () => {} },
             "./setup-dismissal.js": {
                 createSetupDismissalGuard: (options) =>

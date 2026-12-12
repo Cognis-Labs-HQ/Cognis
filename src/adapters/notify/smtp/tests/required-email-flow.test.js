@@ -93,6 +93,7 @@ test("rate-limited resend preserves a ten-digit pending verification input", asy
     await client.enforce();
     assert.deepEqual(client.submitted, ["0000000000", "1234567890"]);
     assert.deepEqual(client.notices, [
+        "translated:ui.app.settings.emails_verify_rate_limited",
         "translated:ui.app.settings.emails_verify_invalid",
     ]);
 });

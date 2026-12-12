@@ -28,7 +28,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 | Komponente            | Pfad                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.12` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.13` |
 | Internal Notification | `src/adapters/notify/internal/`     | `0.5.42` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
@@ -37,7 +37,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
-| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.10` |
+| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.11` |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.32` |
 | PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.32` |
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
@@ -48,7 +48,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.7.64` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.46` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.47` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.16` |
 | Library (Study)       | `src/adapters/study/library/`       | `4.1.36` |
@@ -64,13 +64,13 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.36` |
-| Share                 | `src/gateways/share/`         | `1.9.31` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.20` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.20` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.37` |
+| Share                 | `src/gateways/share/`         | `1.9.32` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.21` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.21` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.21` |
+| Registration          | `src/gateways/registration/`  | `1.2.22` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.25` |

@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -42,6 +43,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     const form = new Element();
     const testRow = new Element();
     const testButton = new Element();
+    testButton.textContent = "Test";
     testRow.querySelector = (selector) =>
         selector === ".provider-test-btn" ? testButton : null;
     testButton.click = () => testButton.dispatchEvent({ type: "click" });
@@ -70,6 +72,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             import.meta.url,
         ),
         {
+            "../../reuse/button-countdown.js": { createButtonCooldowns },
             "./reuse/settings-popup.js": { createAdapterSettingsPopup },
             "../../reuse/i18n.js": { extendI18n },
             "../../reuse/info-tooltip.js": {
@@ -101,7 +104,10 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             const patch = request.body && JSON.parse(request.body);
             if (url === "/example/test") {
                 requests.push({ url, method: request.method, patch });
-                return Response.json({ ok: true });
+                return Response.json(
+                    { ok: true },
+                    { headers: { "RateLimit-Reset": "15" } },
+                );
             }
             requests.push({ method: request.method, patch });
             persisted =
@@ -137,6 +143,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     return {
         fields,
         testRow,
+        testButton,
         requests,
         notices,
         tooltips,
@@ -317,7 +324,8 @@ test("test-field schema contributes the same neutral localized tooltip metadata"
     );
 });
 
-test("Enter in a test field runs Test once and prevents the popup Save shortcut", async () => {
+test("Enter in a test field runs Test once and prevents the popup Save shortcut", async (context) => {
+    context.mock.timers.enable({ apis: ["Date", "setInterval"], now: 1000 });
     const payload = contract({ name: "saved" });
     payload.supportsTest = true;
     payload.testSchema = [
@@ -337,6 +345,21 @@ test("Enter in a test field runs Test once and prevents the popup Save shortcut"
     assert.equal(host.persisted().name, "saved");
     enter.repeat = true;
     host.testRow.dispatchEvent(enter);
+    assert.equal(host.testButton.disabled, true);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(host.testButton.textContent, "Test (15s)");
+    enter.repeat = false;
+    host.testRow.dispatchEvent(enter);
+    const original = target.value;
+    target.value = "another@example.org";
+    host.testRow.dispatchEvent({ type: "input" });
+    assert.equal(host.testButton.disabled, false);
+    target.value = original;
+    host.testRow.dispatchEvent({ type: "input" });
+    assert.equal(host.testButton.disabled, true);
+    context.mock.timers.tick(15000);
+    assert.equal(host.testButton.disabled, false);
+    assert.equal(host.testButton.textContent, "Test");
     assert.deepEqual(host.requests, [
         {
             url: "/example/test",

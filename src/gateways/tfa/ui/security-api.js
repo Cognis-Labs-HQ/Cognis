@@ -31,6 +31,7 @@ export async function beginTfaSetup(apiFetch, methodId) {
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
         return {
+            retryAfterSeconds: Number(response.headers?.get("Retry-After")),
             errorMessage:
                 payload?.error?.message ?? payload?.error?.code ?? null,
         };

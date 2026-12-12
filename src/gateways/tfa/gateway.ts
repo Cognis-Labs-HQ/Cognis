@@ -652,6 +652,7 @@ export class CoreTfaGateway {
         state: Record<string, unknown>,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -725,6 +726,7 @@ export class CoreTfaGateway {
         methodId: string,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;

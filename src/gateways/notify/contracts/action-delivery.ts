@@ -21,6 +21,10 @@ export type RegisterNotificationAction = (
 ) => Promise<string>;
 
 export interface EmailActionInput {
+    /** Wait for delivery and reject duplicates instead of scheduling another copy. */
+    interactive?: boolean;
+    /** Stable resource identifier for independent actions within one purpose. */
+    cooldownScope?: string;
     purpose: string;
     recipientEmail: string;
     variables: Record<string, string>;

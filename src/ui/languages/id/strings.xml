@@ -427,6 +427,7 @@
   <string name="ui.app.settings.emails_verify_submit">Verifikasi</string>
   <string name="ui.app.settings.emails_verify_invalid">Kode tidak valid atau sudah kedaluwarsa. Coba lagi.</string>
   <string name="ui.app.settings.emails_verify_failed">Verifikasi gagal. Coba lagi.</string>
+  <string name="ui.reuse.delivery_wait">Tunggu hingga hitung mundur selesai sebelum mengirim lagi.</string>
   <string name="ui.app.settings.emails_verify_rate_limited">Email verifikasi baru saja dikirim. Tunggu sebelum meminta yang lain.</string>
   <string name="ui.app.settings.emails_remove_primary_body">Ini adalah alamat email utama Anda. Tetapkan email lain sebagai utama sebelum menghapus yang ini.</string>
   <string name="ui.app.settings.notif_email_required_body">Anda memerlukan alamat email utama yang terverifikasi untuk mengaktifkan notifikasi email. Tambahkan dan verifikasi alamat email di pengaturan umum Anda terlebih dahulu.</string>

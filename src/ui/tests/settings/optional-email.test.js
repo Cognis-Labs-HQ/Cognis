@@ -1,3 +1,4 @@
+import * as countdown from "../../../ui/reuse/button-countdown.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -46,6 +47,7 @@ for (const notifyState of ["absent", "failed", "available"]) {
             loadTestModule(
                 new URL("../../app/settings/general-prefs.js", import.meta.url),
                 {
+                    "../../reuse/button-countdown.js": countdown,
                     "../../reuse/capabilities.js": createDiagnosticFixture(),
                     "../../reuse/escape-html.js": { escapeHtml },
                     "../../reuse/ui-ctx.js": {

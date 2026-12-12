@@ -6,6 +6,8 @@ Antarmuka publik dan aturan operasional Verifikasi Email.
 
 Metode TFA menyediakan penyiapan dan verifikasi serta tujuan melalui notify:registerEmailPurpose. Pengiriman memakai notify:sendEmail dan notify:emailDeliveryPolicy.
 
+Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang ditolak atau gagal, kode sebelumnya tetap berlaku hingga kedaluwarsa. Kode pengganti baru berlaku setelah pengiriman berhasil.
+
 ## Konfigurasi
 
 - Pengirim SMTP gateway Notifikasi harus dikonfigurasi dan diaktifkan.

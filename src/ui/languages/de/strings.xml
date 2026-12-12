@@ -427,6 +427,7 @@
   <string name="ui.app.settings.emails_verify_submit">Bestätigen</string>
   <string name="ui.app.settings.emails_verify_invalid">Ungültiger oder abgelaufener Code. Bitte erneut versuchen.</string>
   <string name="ui.app.settings.emails_verify_failed">Bestätigung fehlgeschlagen. Bitte erneut versuchen.</string>
+  <string name="ui.reuse.delivery_wait">Bitte warten Sie vor dem erneuten Senden, bis der Countdown abgelaufen ist.</string>
   <string name="ui.app.settings.emails_verify_rate_limited">Eine Bestätigungs-E-Mail wurde kürzlich gesendet. Bitte warte, bevor du eine weitere anforderst.</string>
   <string name="ui.app.settings.emails_remove_primary_body">Dies ist deine primäre E-Mail-Adresse. Setze eine andere E-Mail als primär, bevor du diese entfernst.</string>
   <string name="ui.app.settings.notif_email_required_body">Du benötigst eine verifizierte primäre E-Mail-Adresse, um E-Mail-Benachrichtigungen zu aktivieren. Füge zuerst eine E-Mail-Adresse hinzu und bestätige sie in deinen allgemeinen Einstellungen.</string>

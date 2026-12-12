@@ -1,3 +1,7 @@
+import {
+    deliveryHeaders,
+    respondDeliveryLimit,
+} from "../../../gateways/reuse/delivery-retry.js";
 import { declareSmtpContracts } from "./contracts/declarations.js";
 import {
     registerBootstrapFlow,
@@ -104,6 +108,7 @@ export async function bootstrapNotifyAdapter(
                 config,
             );
         } catch (error) {
+            if (respondDeliveryLimit(res, error)) return true;
             ctx.log?.("error", "smtp_test_failed", {
                 component: "notify-smtp",
                 operation: "sendTestEmail",
@@ -121,7 +126,7 @@ export async function bootstrapNotifyAdapter(
             );
             return true;
         }
-        res.writeHead(200, { "content-type": "application/json" });
+        res.writeHead(200, deliveryHeaders(sender.cooldownSeconds));
         res.end(JSON.stringify({ data: { sent: true } }));
         return true;
     }, "notify");

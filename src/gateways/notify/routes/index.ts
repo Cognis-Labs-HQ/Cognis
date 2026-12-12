@@ -1,3 +1,7 @@
+import {
+    deliveryHeaders,
+    respondDeliveryLimit,
+} from "../../reuse/delivery-retry.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson } from "../../../api/reuse/read-json.js";
 import { isTrustedHttpUrl } from "../../../api/reuse/security-settings.js";
@@ -277,6 +281,7 @@ export function createNotificationRoutes(
             }
 
             const result = await gateway.dispatch({
+                interactive: true,
                 category,
                 recipientUsername,
                 recipientEmail,
@@ -285,7 +290,19 @@ export function createNotificationRoutes(
                 metadata: body.metadata as Record<string, unknown> | undefined,
             });
 
-            res.writeHead(200, { "content-type": "application/json" });
+            const retry = Math.max(
+                0,
+                ...(result.errors ?? []).map(
+                    (entry) => entry.retryAfterSeconds ?? 0,
+                ),
+            );
+            res.writeHead(
+                retry ? 429 : result.errors?.length ? 502 : 200,
+                deliveryHeaders(
+                    retry || gateway.getCooldownSeconds(result.dispatched),
+                    Boolean(retry),
+                ),
+            );
             res.end(JSON.stringify({ data: result }));
             return true;
         }
@@ -684,8 +701,16 @@ export function createNotificationRoutes(
                 );
                 return true;
             }
-            await gateway.testSender(senderId, recipient, overrideConfig);
-            res.writeHead(200, { "content-type": "application/json" });
+            try {
+                await gateway.testSender(senderId, recipient, overrideConfig);
+            } catch (error) {
+                if (respondDeliveryLimit(res, error)) return true;
+                throw error;
+            }
+            res.writeHead(
+                200,
+                deliveryHeaders(gateway.getCooldownSeconds([senderId])),
+            );
             res.end(JSON.stringify({ data: { sent: true } }));
             return true;
         }

@@ -1,3 +1,4 @@
+import { deliveryRetrySeconds } from "../reuse/delivery-retry.js";
 import type { BootstrapLog } from "@cognis/core";
 import { bootstrapAdapter } from "../reuse/adapter-bootstrap.js";
 import { readdir, readFile } from "node:fs/promises";
@@ -618,6 +619,15 @@ export class CoreNotificationGateway implements NotificationGateway {
         };
     }
 
+    getCooldownSeconds(senderIds: string[]): number {
+        return Math.max(
+            0,
+            ...senderIds.map(
+                (id) => this.senders.get(id)?.cooldownSeconds ?? 0,
+            ),
+        );
+    }
+
     hasSender(senderId: string): boolean {
         return this.senders.has(senderId);
     }
@@ -838,7 +848,9 @@ export class CoreNotificationGateway implements NotificationGateway {
                 }
                 dispatched.push(id);
             } catch (error) {
+                const retry = deliveryRetrySeconds(error);
                 errors.push({
+                    ...(retry ? { retryAfterSeconds: retry } : {}),
                     senderId: id,
                     error:
                         error instanceof Error ? error.message : String(error),

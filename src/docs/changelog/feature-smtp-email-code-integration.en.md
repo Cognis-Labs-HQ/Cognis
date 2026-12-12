@@ -8,6 +8,12 @@ The Notification SMTP Code Length field governs email verification and Email Cod
 
 Press Enter in Test Recipient to send a test message using the current form values without saving the settings. The field fills the space beside the Test button.
 
+## Send again when the countdown ends
+
+Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately. If a share email reaches only some recipients, the dialog keeps the unsuccessful addresses for retry.
+
+Setup and login use separate delivery purposes. A rejected or failed resend leaves the previous unexpired code usable. The replacement takes effect only after successful delivery.
+
 ## Existing challenges keep their length
 
 Changing the SMTP setting affects newly issued codes, including replacements requested by resend. Pending setup and login challenges retain their issued length until used, replaced or expired, and setup and login inputs use the active challenge’s length metadata. Required-email verification accepts the complete pending code without a separate fixed input limit.
@@ -32,3 +38,4 @@ Configuration saves, patches, activation changes and persisted reloads are seria
 - [0281a7b](https://github.com/Cognis-Labs-HQ/Cognis/commit/0281a7b53365cc39e73f6c7e0f9a00026b18be33)
 - [cbb66f4](https://github.com/Cognis-Labs-HQ/Cognis/commit/cbb66f449abea0a63f723df9feb09fa933f9b448)
 - [40c4414](https://github.com/Cognis-Labs-HQ/Cognis/commit/40c44144042d329fcf0e7478b01ea7525e1c8951)
+- [9ac203f](https://github.com/Cognis-Labs-HQ/Cognis/commit/9ac203fa16571e86fcb049b148402ee0ba1f9c3d)

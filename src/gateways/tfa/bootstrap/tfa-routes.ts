@@ -1,3 +1,7 @@
+import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../reuse/delivery-retry.js";
 import type { ApplyEnforcementPolicy } from "./enforcement-policy.js";
 import type { RouteLifetime } from "./route-lifetime.js";
 import {
@@ -163,7 +167,16 @@ export function createTfaRoutes(
                     ),
                 );
             }
-            res.writeHead(200, { "content-type": "application/json" });
+            if (challenge.rateLimited) {
+                res.writeHead(429, deliveryHeaders(retryAfterSeconds, true));
+                res.end(
+                    JSON.stringify({
+                        error: { code: message, ...presentation },
+                    }),
+                );
+                return true;
+            }
+            res.writeHead(200, deliveryHeaders(retryAfterSeconds));
             res.end(JSON.stringify({ data: { challenge: presentation } }));
             return true;
         }
@@ -413,12 +426,16 @@ export function createTfaRoutes(
                     displayName,
                     methodId,
                 });
-                res.writeHead(200, { "content-type": "application/json" });
+                res.writeHead(
+                    200,
+                    deliveryHeaders(setup.view.retryAfterSeconds),
+                );
                 res.end(JSON.stringify({ data: setup }));
             } catch (error) {
                 const message =
                     error instanceof Error ? error.message : String(error);
-                res.writeHead(400, { "content-type": "application/json" });
+                const retry = deliveryRetrySeconds(error);
+                res.writeHead(retry ? 429 : 400, deliveryHeaders(retry, true));
                 res.end(
                     JSON.stringify({
                         error: {

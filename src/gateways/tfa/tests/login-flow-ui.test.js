@@ -102,6 +102,27 @@ function fixture() {
     const module = loadTestModule(
         new URL("../ui/login-flow.js", import.meta.url),
         {
+            "/static/reuse/button-countdown.js": loadTestModule(
+                new URL(
+                    "../../../ui/reuse/button-countdown.js",
+                    import.meta.url,
+                ),
+                {},
+                {
+                    Date: class extends Date {
+                        static now() {
+                            return clock;
+                        }
+                    },
+                    setInterval(handler) {
+                        timers.set(++timerId, handler);
+                        return timerId;
+                    },
+                    clearInterval(id) {
+                        timers.delete(id);
+                    },
+                },
+            ),
             "/static/reuse/capabilities.js": {
                 bindCapability:
                     () =>
@@ -127,15 +148,7 @@ function fixture() {
             HTMLInputElement: Input,
             HTMLAnchorElement: Anchor,
             document: { createElement: () => new Anchor() },
-            window: {
-                setInterval(handler) {
-                    timers.set(++timerId, handler);
-                    return timerId;
-                },
-                clearInterval(id) {
-                    timers.delete(id);
-                },
-            },
+
             Date: class extends Date {
                 static now() {
                     return clock;

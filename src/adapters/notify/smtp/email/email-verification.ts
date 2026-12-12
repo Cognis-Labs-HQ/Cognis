@@ -1,3 +1,4 @@
+import { deliveryRetrySeconds } from "../../../../gateways/reuse/delivery-retry.js";
 import {
     MIN_VERIFICATION_CODE_LENGTH,
     MAX_VERIFICATION_CODE_LENGTH,
@@ -23,6 +24,7 @@ export class EmailVerificationError extends Error {
         readonly status: 400 | 409 | 422 | 429 | 503,
         readonly code: string,
         message: string,
+        readonly retryAfterSeconds?: number,
     ) {
         super(message);
     }
@@ -87,8 +89,18 @@ export function createEmailVerification(
     return {
         async sendForProvisionedAddress(accountId: string, email: string) {
             const purpose = delivery.purpose;
-            if (purpose && delivery.canSendVerificationEmail())
+            if (!purpose || !delivery.canSendVerificationEmail()) return;
+            try {
                 await sendChallenge(accountId, email, purpose);
+            } catch (error) {
+                const retry = deliveryRetrySeconds(error);
+                if (!retry) throw error;
+                log?.("info", "smtp_verification_already_requested", {
+                    component: "notify-smtp",
+                    operation: "provisionUserEmails",
+                    retryAfterSeconds: retry,
+                });
+            }
         },
         async add(
             accountId: string,
@@ -151,6 +163,7 @@ export function createEmailVerification(
                         429,
                         "rate_limited",
                         "Verification email sent too recently. Please wait before requesting another.",
+                        deliveryRetrySeconds(error),
                     );
                 verificationEmailFailed = true;
             }

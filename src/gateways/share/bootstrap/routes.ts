@@ -1,3 +1,5 @@
+import { deliverShareEmails } from "./share-email.js";
+import type { SendEmailAction } from "../../notify/contracts/action-delivery.js";
 import type { ContentRequirement } from "./load-content.js";
 import { isGuestSessionClosed } from "./guest-session-status.js";
 import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
@@ -607,13 +609,9 @@ export function createShareRoutes(input: {
                 return true;
             }
             const sendEmail =
-                input.gateway.getCapability<
-                    (emailInput: {
-                        recipientEmail: string;
-                        purpose: string;
-                        variables: Record<string, string>;
-                    }) => Promise<unknown>
-                >("notify:sendEmail");
+                input.gateway.getCapability<SendEmailAction>(
+                    "notify:sendEmail",
+                );
             const { emailPurpose } = input;
             if (!sendEmail || !emailPurpose) {
                 sendError(
@@ -653,28 +651,19 @@ export function createShareRoutes(input: {
                     serializedShare.resourceType ??
                     "item",
             ).trim();
-            await Promise.all(
-                recipients.map(async (recipient) => {
-                    await sendEmail({
-                        purpose: emailPurpose,
-                        recipientEmail: recipient,
-                        variables: {
-                            url: shareUrl,
-                            senderName,
-                            resourceName,
-                            resourceTypeLabel,
-                        },
-                    });
-                }),
-            );
-            input.log?.("info", "Share emails dispatched.", {
-                component: "share-gateway",
-                operation: "send_share_email",
-                accountId: claims.sub,
+            await deliverShareEmails(res, {
+                sendEmail,
+                recipients,
                 shareId,
-                recipientCount: recipients.length,
+                purpose: emailPurpose,
+                variables: {
+                    url: shareUrl,
+                    senderName,
+                    resourceName,
+                    resourceTypeLabel,
+                },
+                log: input.log,
             });
-            sendJson(res, 200, { data: { sent: recipients.length } });
             return true;
         }
 

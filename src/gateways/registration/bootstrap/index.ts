@@ -71,6 +71,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
               if (!send) throw new Error("email_delivery_unavailable");
               await send({
                   purpose: invitePurpose,
+                  interactive: true,
                   recipientEmail: recipient,
                   variables: { inviterDisplayName, inviteUrl },
               });

@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { guides } from "./guides.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import {
@@ -151,6 +152,7 @@ export async function mount(root, { signal } = {}) {
 
     await composer.init();
 
+    const invites = createButtonCooldowns();
     const pageInteractionController = new AbortController();
     signal?.addEventListener("abort", () => pageInteractionController.abort(), {
         once: true,
@@ -182,6 +184,19 @@ export async function mount(root, { signal } = {}) {
                             variant: "confirm",
                         },
                     ],
+                    onOpen: (overlay) => {
+                        const input = overlay.querySelector("#invite-email");
+                        const button = overlay.querySelector(
+                            '[data-popup-action="create"]',
+                        );
+                        input.addEventListener("input", () =>
+                            invites.bind(
+                                button,
+                                input.value.trim().toLowerCase(),
+                                signal,
+                            ),
+                        );
+                    },
                     onAction: (actionId, overlay) => {
                         if (actionId !== "create") return true;
                         inviteEmail =
@@ -194,13 +209,17 @@ export async function mount(root, { signal } = {}) {
                 if (action !== "create") return;
                 try {
                     await reprompt.runWithReprompt(async () => {
-                        const response = await createRegistrationToken(
-                            apiFetch,
-                            {
-                                email: inviteEmail,
-                                delivery: "email",
-                            },
+                        const response = await invites.run(
+                            null,
+                            inviteEmail.toLowerCase(),
+                            () =>
+                                createRegistrationToken(apiFetch, {
+                                    email: inviteEmail,
+                                    delivery: "email",
+                                }),
+                            signal,
                         );
+                        if (!response) return;
                         if (!response.ok) {
                             const payload = await response
                                 .json()
@@ -210,9 +229,11 @@ export async function mount(root, { signal } = {}) {
                             );
                             showToast(
                                 i18n.t(
-                                    code === "email_domain_not_allowed"
-                                        ? "gateway.registration.invite.email_domain_not_allowed"
-                                        : "gateway.registration.invite_failed",
+                                    code === "email_rate_limited"
+                                        ? "ui.reuse.delivery_wait"
+                                        : code === "email_domain_not_allowed"
+                                          ? "gateway.registration.invite.email_domain_not_allowed"
+                                          : "gateway.registration.invite_failed",
                                 ),
                                 { variant: "error" },
                             );

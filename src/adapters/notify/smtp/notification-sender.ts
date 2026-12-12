@@ -375,6 +375,7 @@ async function sendMailWithRetry(
 
 export class SmtpNotificationSender implements NotificationSender {
     readonly senderId = "smtp";
+    readonly cooldownSeconds = Math.ceil(EMAIL_DELIVERY_RATE_LIMIT_MS / 1000);
     readonly requiresVerifiedEmail = true;
     readonly senderName = "SMTP Email";
 
@@ -526,6 +527,21 @@ export class SmtpNotificationSender implements NotificationSender {
         await this.requireQueue(purpose).waitForResult(notificationId);
     }
 
+    async runEmailRequest<T>(
+        input: EmailActionInput,
+        operation: () => Promise<T>,
+    ): Promise<T> {
+        if (!input.interactive) return operation();
+        if (!this.deliveryEnabled) throw new Error("smtp_sender_disabled");
+        if (!input.recipientEmail?.trim())
+            throw new Error("smtp_sender_requires_recipient_email");
+        return this.requireQueue(input.purpose).runInteractive(
+            input.recipientEmail,
+            input.cooldownScope,
+            operation,
+        );
+    }
+
     async enqueueEmail(
         input: EmailActionInput,
         message: NotificationActionMessage,
@@ -533,30 +549,41 @@ export class SmtpNotificationSender implements NotificationSender {
     ): Promise<
         NotificationSenderQueueEntry & { sent: true; notificationId: string }
     > {
-        const queued = this.requireQueue(input.purpose).enqueue({
-            purpose: input.purpose,
-            recipientEmail: input.recipientEmail,
-            subject: message.subject,
-            body: message.body,
-            theme:
-                theme ?? (await this.getRecipientTheme(input.recipientEmail)),
-            presentation: message.presentation as EmailPresentation | undefined,
-            verifyUrl: message.actionUrl,
-            verifyButtonLabel: message.actionLabel,
-            config: {
-                ...this.resolveDeliveryConfig({
-                    ...input.config,
-                    ...(message.senderName
-                        ? { senderName: message.senderName }
-                        : {}),
-                }),
+        const resolvedTheme =
+            theme ?? (await this.getRecipientTheme(input.recipientEmail));
+        const queue = this.requireQueue(input.purpose);
+        const queued = queue.enqueue(
+            {
+                purpose: input.purpose,
+                cooldownScope: input.cooldownScope,
+                recipientEmail: input.recipientEmail,
+                subject: message.subject,
+                body: message.body,
+                theme: resolvedTheme,
+                presentation: message.presentation as
+                    EmailPresentation | undefined,
+                verifyUrl: message.actionUrl,
+                verifyButtonLabel: message.actionLabel,
+                config: {
+                    ...this.resolveDeliveryConfig({
+                        ...input.config,
+                        ...(message.senderName
+                            ? { senderName: message.senderName }
+                            : {}),
+                    }),
+                },
             },
-        });
+            input.interactive,
+        );
+        if (input.interactive) {
+            await queue.waitForDelivery(queued.notificationId);
+        }
         return {
             sent: true,
-            ...this.requireQueue(input.purpose).getQueueItem(
-                queued.notificationId,
-            )!,
+            ...queue.getQueueItem(queued.notificationId)!,
+            ...(input.interactive
+                ? { cooldownSeconds: this.cooldownSeconds }
+                : {}),
         };
     }
 
@@ -767,17 +794,23 @@ export class SmtpNotificationSender implements NotificationSender {
         overrideConfig?: Record<string, unknown>,
     ): Promise<void> {
         if (!recipient) throw new Error("smtp_test_email_requires_recipient");
-        const configuration = this.resolveDeliveryConfig(overrideConfig);
-        const theme = await this.getRecipientTheme(recipient);
-        const queued = this.requireQueue(purpose).enqueue({
-            purpose,
-            recipientEmail: recipient,
-            subject: "Cognis SMTP Test",
-            body: "This is a test email from Cognis.",
-            config: { ...configuration },
-            theme,
+        const queue = this.requireQueue(purpose);
+        await queue.runInteractive(recipient, undefined, async () => {
+            const configuration = this.resolveDeliveryConfig(overrideConfig);
+            const theme = await this.getRecipientTheme(recipient);
+            const queued = queue.enqueue(
+                {
+                    purpose,
+                    recipientEmail: recipient,
+                    subject: "Cognis SMTP Test",
+                    body: "This is a test email from Cognis.",
+                    config: { ...configuration },
+                    theme,
+                },
+                true,
+            );
+            await queue.waitForResult(queued.notificationId);
         });
-        await this.requireQueue(purpose).waitForResult(queued.notificationId);
     }
 
     async send(envelope: NotificationEnvelope): Promise<void> {
@@ -801,26 +834,38 @@ export class SmtpNotificationSender implements NotificationSender {
         if (!recipientEmail) {
             throw new Error("smtp_sender_requires_recipient_email");
         }
-        const theme = await this.getRecipientTheme(recipientEmail);
-        return this.requireQueue(envelope.purpose).enqueue({
-            purpose: envelope.purpose!,
-            attachments: envelope.attachments,
-            recipientEmail,
-            recipientUsername: envelope.recipientUsername,
-            category: envelope.category,
-            presentation: envelope.presentation as
-                EmailPresentation | undefined,
-            subject: envelope.subject,
-            body: envelope.body,
-            theme,
-            verifyUrl:
-                typeof envelope.metadata?.verifyUrl === "string"
-                    ? envelope.metadata.verifyUrl
-                    : undefined,
-            verifyButtonLabel:
-                typeof envelope.metadata?.verifyButtonLabel === "string"
-                    ? envelope.metadata.verifyButtonLabel
-                    : undefined,
-        });
+        const queue = this.requireQueue(envelope.purpose);
+        const deliver = async () => {
+            const theme = await this.getRecipientTheme(recipientEmail);
+            const receipt = queue.enqueue(
+                {
+                    purpose: envelope.purpose!,
+                    attachments: envelope.attachments,
+                    recipientEmail,
+                    recipientUsername: envelope.recipientUsername,
+                    category: envelope.category,
+                    presentation: envelope.presentation as
+                        EmailPresentation | undefined,
+                    subject: envelope.subject,
+                    body: envelope.body,
+                    theme,
+                    verifyUrl:
+                        typeof envelope.metadata?.verifyUrl === "string"
+                            ? envelope.metadata.verifyUrl
+                            : undefined,
+                    verifyButtonLabel:
+                        typeof envelope.metadata?.verifyButtonLabel === "string"
+                            ? envelope.metadata.verifyButtonLabel
+                            : undefined,
+                },
+                envelope.interactive,
+            );
+            if (envelope.interactive)
+                await queue.waitForDelivery(receipt.notificationId);
+            return receipt;
+        };
+        return envelope.interactive
+            ? queue.runInteractive(recipientEmail, undefined, deliver)
+            : deliver();
     }
 }

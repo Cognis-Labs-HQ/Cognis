@@ -1,3 +1,4 @@
+import * as countdown from "../../../reuse/button-countdown.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides } from "../../../app/users/guides.js";
 import assert from "node:assert/strict";
@@ -58,6 +59,7 @@ export async function mountUsers(options = {}) {
     const { mount } = await importTestModule(
         new URL("../../../app/users/index.js", import.meta.url),
         {
+            "../../reuse/button-countdown.js": countdown,
             "../../reuse/capabilities.js": createDiagnosticFixture(),
             "./guides.js": { guides },
             "../../reuse/page-styles.js": {

@@ -6,6 +6,8 @@
 
 Die TFA-Methode liefert Einrichtung und Prüfung und registriert ihren Zweck über notify:registerEmailPurpose. Versand nutzt notify:sendEmail und notify:emailDeliveryPolicy.
 
+Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter Versand abgelehnt oder schlägt er fehl, bleibt der bisherige Code bis zum Ablauf gültig. Der Ersatzcode gilt erst nach erfolgreicher Zustellung.
+
 ## Konfiguration
 
 - Der SMTP-Sender des Benachrichtigungs-Gateways muss konfiguriert und aktiviert sein.

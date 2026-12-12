@@ -40,6 +40,8 @@ Gateway disable and module unmount dispose owned actions and pending deliveries.
 
 The default cooldown is fifteen seconds per normalized recipient within each queue. Independent queues drain concurrently. Only successful delivery advances the cooldown. Queue history retains up to 200 completed records per queue in memory. `sendEmail` returns the actual queue receipt; a queued receipt does not claim successful SMTP delivery.
 
+Each purpose can deliver up to four messages concurrently. Ordinary mail stays in order for each recipient. Set `interactive: true` on `notify:sendEmail` to wait for SMTP delivery and reject a duplicate before enqueueing. A stable `cooldownScope` separates independent resources such as different shares. A successful delivery starts the 15-second interval. A failed attempt releases its slot immediately. HTTP controls read `RateLimit-Reset` on success and `Retry-After` on 429 responses, both in seconds. An in-flight duplicate can check again after one second.
+
 The sender contract uses generic `test(recipient, config)` and optional bootstrap/channel/lifecycle hooks. The gateway calls `testSender(senderId, recipient, config)` and contains no SMTP-specific test, verification, invitation or login methods. Existing SMTP-specific gateway helpers and the separate template registry are removed.
 
 In Administration, open the Notification gateway’s SMTP configuration and edit **Code Length**. This is the sole editable and persisted code-length setting for email verification and Email Code TFA setup and login. Its default is 6 digits; numeric values are normalized to an integer and clamped to 4–10 digits. The field’s information tooltip explains this shared scope.

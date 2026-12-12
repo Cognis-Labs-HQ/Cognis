@@ -6,6 +6,8 @@ The public interfaces and operational rules of Email Verification.
 
 The TFA method supplies setup and verification handlers and registers its own notification purpose through notify:registerEmailPurpose. Sending uses notify:sendEmail and notify:emailDeliveryPolicy.
 
+Setup and login use separate delivery purposes. A rejected or failed resend leaves the previous unexpired code usable. The replacement takes effect only after successful delivery.
+
 ## Configuration
 
 - The Notification gateway’s SMTP sender must be configured and enabled.

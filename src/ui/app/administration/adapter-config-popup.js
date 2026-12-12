@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { createAdapterSettingsPopup } from "./reuse/settings-popup.js";
 
 import { extendI18n } from "../../reuse/i18n.js";
@@ -32,6 +33,7 @@ export function createAdapterConfigPopup({
     openPopup,
     showToast,
 }) {
+    const testCooldowns = createButtonCooldowns();
     function renderGenericAdapterForm(descriptors, testSchema) {
         const field = (name, descriptor, test = false) => {
             const {
@@ -523,12 +525,23 @@ export function createAdapterConfigPopup({
                         if (!event.repeat) testButton?.click();
                     });
                     if (testButton && testUrl) {
-                        testButton.addEventListener("click", async () => {
-                            const testFields = [
-                                ...popupFormElement.querySelectorAll(
-                                    "[data-provider-test-field]",
+                        const testFields = [
+                            ...popupFormElement.querySelectorAll(
+                                "[data-provider-test-field]",
+                            ),
+                        ];
+                        const testKey = () =>
+                            JSON.stringify([
+                                testUrl,
+                                ...testFields.map((field) =>
+                                    field.value.trim().toLowerCase(),
                                 ),
-                            ];
+                            ]);
+                        const syncTest = () =>
+                            testCooldowns.bind(testButton, testKey(), signal);
+                        testRow.addEventListener("input", syncTest);
+                        syncTest();
+                        testButton.addEventListener("click", async () => {
                             if (
                                 testFields.some(
                                     (field) =>
@@ -549,19 +562,37 @@ export function createAdapterConfigPopup({
                                     omitBlankPasswords: true,
                                 },
                             );
-                            const testResponse = await apiFetch(testUrl, {
-                                method: "POST",
-                                headers: {
-                                    "content-type": "application/json",
-                                },
-                                body: JSON.stringify({ ...testValues, config }),
-                            });
+                            const testResponse = await testCooldowns
+                                .run(
+                                    testButton,
+                                    testKey(),
+                                    () =>
+                                        apiFetch(testUrl, {
+                                            method: "POST",
+                                            headers: {
+                                                "content-type":
+                                                    "application/json",
+                                            },
+                                            body: JSON.stringify({
+                                                ...testValues,
+                                                config,
+                                            }),
+                                        }),
+                                    signal,
+                                )
+                                .catch(() => null);
+                            if (testResponse === undefined || signal?.aborted)
+                                return;
                             showToast(
-                                testResponse.ok
-                                    ? i18n.t("ui.app.admin.notif.test_sent")
-                                    : i18n.t("ui.app.admin.notif.test_failed"),
+                                testResponse?.status === 429
+                                    ? i18n.t("ui.reuse.delivery_wait")
+                                    : testResponse?.ok
+                                      ? i18n.t("ui.app.admin.notif.test_sent")
+                                      : i18n.t(
+                                            "ui.app.admin.notif.test_failed",
+                                        ),
                                 {
-                                    variant: testResponse.ok
+                                    variant: testResponse?.ok
                                         ? "success"
                                         : "error",
                                 },

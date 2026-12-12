@@ -427,6 +427,7 @@
   <string name="ui.app.settings.emails_verify_submit">確認</string>
   <string name="ui.app.settings.emails_verify_invalid">コードが無効または期限切れです。もう一度お試しください。</string>
   <string name="ui.app.settings.emails_verify_failed">確認に失敗しました。もう一度お試しください。</string>
+  <string name="ui.reuse.delivery_wait">カウントダウンが終わってから再送信してください。</string>
   <string name="ui.app.settings.emails_verify_rate_limited">確認メールが最近送信されました。別のリクエストを行う前にしばらくお待ちください。</string>
   <string name="ui.app.settings.emails_remove_primary_body">これはプライマリメールアドレスです。このアドレスを削除する前に、別のメールをプライマリとして設定してください。</string>
   <string name="ui.app.settings.notif_email_required_body">メール通知を有効にするには、確認済みのプライマリメールアドレスが必要です。まず一般設定でメールアドレスを追加して確認してください。</string>

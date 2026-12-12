@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 /**
  * Notification gateway admin debug section.
  *
@@ -18,6 +19,7 @@
  * @returns {{ id: string, label: string, dataReady: Promise<void>, subComposerOptions: object }}
  */
 export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
+    const sends = createButtonCooldowns();
     async function loadCategories() {
         const response = await apiFetch("/api/v1/notify/categories");
         if (!response.ok) return [];
@@ -100,19 +102,23 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         const sendButton = panel.querySelector(".notif-debug-send");
         if (!(sendButton instanceof HTMLButtonElement)) return;
 
+        const recipient = panel.querySelector('[name="debugUser"]');
+        const categoryField = panel.querySelector('[name="debugCategory"]');
+        const key = () =>
+            JSON.stringify([recipient.value, categoryField?.value]);
+        const sync = () => sends.bind(sendButton, key());
+        categoryField?.addEventListener("change", sync);
+        recipient?.addEventListener("change", sync);
+        if (recipient) sync();
         sendButton.addEventListener("click", async () => {
-            const userSelect = panel.querySelector('[name="debugUser"]');
-            const categorySelect = panel.querySelector(
-                '[name="debugCategory"]',
-            );
             const subjectInput = panel.querySelector('[name="debugSubject"]');
             const bodyInput = panel.querySelector('[name="debugBody"]');
 
             const recipientUsername =
-                userSelect instanceof HTMLSelectElement ? userSelect.value : "";
+                recipient instanceof HTMLSelectElement ? recipient.value : "";
             const category =
-                categorySelect instanceof HTMLSelectElement
-                    ? categorySelect.value
+                categoryField instanceof HTMLSelectElement
+                    ? categoryField.value
                     : "";
             const subject =
                 subjectInput instanceof HTMLInputElement
@@ -130,21 +136,25 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 return;
             }
 
-            const response = await apiFetch("/api/v1/notify/send", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                    recipientUsername,
-                    category,
-                    subject,
-                    body,
+            const response = await sends.run(sendButton, key(), () =>
+                apiFetch("/api/v1/notify/send", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({
+                        recipientUsername,
+                        category,
+                        subject,
+                        body,
+                    }),
                 }),
-            });
-
+            );
+            if (!response) return;
             showToast(
-                response.ok
-                    ? i18n.t("gateway.notify.admin.debug_sent")
-                    : i18n.t("gateway.notify.admin.debug_send_failed"),
+                response.status === 429
+                    ? i18n.t("ui.reuse.delivery_wait")
+                    : response.ok
+                      ? i18n.t("gateway.notify.admin.debug_sent")
+                      : i18n.t("gateway.notify.admin.debug_send_failed"),
                 { variant: response.ok ? "success" : "error" },
             );
         });
