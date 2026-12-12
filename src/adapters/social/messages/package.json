@@ -1,6 +1,6 @@
 {
     "name": "@cognis/adapter-social-messages",
-    "version": "2.7.63",
+    "version": "2.7.66",
     "description": "Private messaging and chatrooms.",
     "type": "module",
     "main": "index.ts",

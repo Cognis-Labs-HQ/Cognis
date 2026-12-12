@@ -81,6 +81,8 @@
   <string name="ui.app.login.provider.toggle.aria">Select authentication provider</string>
   <string name="ui.app.login.sso.login_with">Login with {provider}</string>
   <string name="ui.app.login.error.generic">Login failed. Please try again.</string>
+  <string name="ui.app.login.error.verification_prompt_unavailable">Sign-in verification couldn’t load. Select Retry to try again.</string>
+  <string name="ui.app.login.error.verification_start_unavailable">Sign-in verification could not start. Please try signing in again.</string>
   <string name="ui.app.login.reason.session_expired">Session expired, please login again.</string>
   <string name="ui.app.login.reason.account_disabled">Your account was disabled.</string>
   <string name="ui.app.login.reason.account_deleted">Your account was deleted.</string>
@@ -93,9 +95,20 @@
   <string name="ui.app.login.sso_callback_failed">Single sign-on could not be completed. Please try again.</string>
   <string name="ui.app.login.reason.sso_callback_failed">Single sign-on could not be completed. Please try again.</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">The sign-in provider is currently unavailable.</string>
+  <string name="gateway.auth.tutorial.login.continuation.title">Sign-in help</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">Enter the username and password for your sign-in method, then choose Login.</string>
+  <string name="gateway.auth.tutorial.login.continuation.recovery">Request a password recovery link to set a new password.</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.title">Verification code</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.body">Enter the code from the selected verification method, then choose Login. If Resend is available, use it to request another code.</string>
+  <string name="gateway.auth.tutorial.login.continuation.retry">Use Retry if Cognis could not restore your sign-in attempt.</string>
+  <string name="gateway.auth.tutorial.login.continuation.cancel">Use Cancel to end this verification attempt and return to sign-in.</string>
   <string name="gateway.auth.tutorial.security.title">Account Security</string>
   <string name="gateway.auth.tutorial.security.password.changes.title">Password Changes</string>
   <string name="gateway.auth.tutorial.security.password.changes.body">Use the password control available for your authentication provider; changing a password may require confirming your identity.</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">Session Duration</string>
   <string name="gateway.auth.tutorial.security.session.duration.body">Choose a permitted session duration or restore the global default, then save your changes.</string>
+  <string name="gateway.auth.tutorial.login.registration.title">Create an account</string>
+  <string name="gateway.auth.tutorial.login.registration.body">Use this section to create a Cognis account if you do not already have one.</string>
+  <string name="gateway.auth.tutorial.login.sso.title">Single sign-on</string>
+  <string name="gateway.auth.tutorial.login.sso.body">Choose your organization’s sign-in provider to continue with that account.</string>
 </resources>

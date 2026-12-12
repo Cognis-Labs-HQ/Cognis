@@ -1,3 +1,5 @@
+import { registerDeprovisionFlow } from "./deprovision.js";
+import type { DeprovisionOutcomes } from "../contracts/deprovision-outcome.js";
 import type { PendingLoginLifetime } from "../pending-login-lifetimes.js";
 import type { LoginContinuation } from "../login-continuation.js";
 import * as verificationCodes from "../../reuse/verification-codes.js";
@@ -301,39 +303,6 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             return instanceId;
         },
     );
-    ctx.flow.extend(
-        "deprovision-user",
-        "cleanup-dependencies",
-        { id: "auth-gateway:delete-account-instance" },
-        async (stageContext) => {
-            const request = stageContext.input as {
-                username?: string;
-                action?: string;
-            };
-            const persisted = (
-                stageContext.stageResults["persist-state"] ?? []
-            ).some((result) => (result as { persisted?: boolean }).persisted);
-            if (
-                !persisted ||
-                request.action !== "delete" ||
-                !request.username
-            ) {
-                return { cleaned: false };
-            }
-            await accountInstanceStore.delete(request.username);
-            const accountId = request.username.trim().toLowerCase();
-            ctx.log?.("info", "Deleted transient account instance.", {
-                component: "auth-gateway",
-                operation: "delete_account_instance",
-                accountId,
-            });
-            return {
-                cleaned: true,
-                accountId,
-            };
-        },
-    );
-
     const authGateway = new CoreAuthGateway(databaseExecutor);
     await authGateway.ensureSchema();
     ctx.log?.("info", "Auth gateway adapter schema ready.", {
@@ -492,6 +461,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             securitySubsections,
             ctx.log,
             readSecuritySettings,
+            (url) => ctx.uiRegistry?.resolveAssetUrl(url) ?? url,
         ),
         "auth",
     );
@@ -546,6 +516,30 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         authRouteBootstrapRuntime,
         readSecuritySettings,
     });
+
+    registerDeprovisionFlow({ ctx, accountStore });
+    ctx.flow.extend(
+        "deprovision-user",
+        "cleanup-dependencies",
+        { id: "auth-gateway:delete-account-instance" },
+        async (stageContext) => {
+            const account = ctx.capabilities
+                .get<DeprovisionOutcomes>("auth:deprovisionOutcome")
+                ?.deletedAccount(stageContext.input, stageContext.stageResults);
+            if (!account) return { cleaned: false };
+            await accountInstanceStore.delete(account);
+            const accountId = account.trim().toLowerCase();
+            ctx.log?.("info", "auth_account_instance_deleted", {
+                component: "auth-gateway",
+                operation: "delete_account_instance",
+                accountId,
+            });
+            return {
+                cleaned: true,
+                accountId,
+            };
+        },
+    );
 
     ctx.log?.("info", "Auth gateway initialized.", {
         component: "auth-gateway",

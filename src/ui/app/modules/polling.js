@@ -36,7 +36,11 @@ export function reportMarketplaceSourceFailures({
     showToast,
 }) {
     for (const failure of failures) {
-        if (!privateFailureKeys.has(failure?.code)) continue;
+        if (
+            failure?.code !== "module_source_refresh_failed" &&
+            !privateFailureKeys.has(failure?.code)
+        )
+            continue;
         showToast(
             i18n
                 .t(`ui.app.modules.${failure.code}`)
