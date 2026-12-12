@@ -128,7 +128,8 @@ export async function getPendingLoginAttempt({ signal } = {}) {
     const data = payload.data;
     if (
         data !== null &&
-        (data?.tfaRequired !== true ||
+        (typeof data?.loginIntegrationId !== "string" ||
+            !data.loginIntegrationId ||
             data.loginUrl !== "/login" ||
             typeof data.loginAttemptId !== "string" ||
             !Array.isArray(data.methods) ||

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { createAdapterSettingsPopup } from "../../app/administration/reuse/settings-popup.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
-import { installI18nEnvironment } from "../../reuse/tests/fixtures/i18n-environment.js";
+import { installI18nEnvironment } from "../../../tooling/reuse/i18n-environment.js";
 import { createI18n, extendI18n } from "../../reuse/i18n.js";
 
 class Element {
@@ -127,10 +127,10 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     };
 }
 
-function contract(data = {}, envValues = {}) {
+function contract(data = {}, environmentValues = {}) {
     return {
         data,
-        envValues,
+        envValues: environmentValues,
         supportsReset: true,
         schema: [
             {

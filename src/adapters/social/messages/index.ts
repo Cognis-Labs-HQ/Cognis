@@ -10,6 +10,10 @@ import type {
 import { DatabaseMessagesStore } from "./store.js";
 import { createMessagesRoutes } from "./routes/index.js";
 import {
+    externalRoomAccessFlow,
+    externalRoomAuthorsFlow,
+} from "./routes/room/external-access.js";
+import {
     resolveRouteContext,
     type RouteContext,
 } from "../../../api/reuse/route-context.js";
@@ -17,6 +21,7 @@ import type { SocialMessagesProfileStore } from "./profile-store-contract.js";
 import {
     CTX_CAPABILITY,
     MESSAGING_FLOW_CATALOG,
+    registerBootstrapFlow,
     registerCanonicalFlow,
 } from "@cognis/core";
 import type { DatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
@@ -402,6 +407,14 @@ export async function bootstrapSocialAdapter(
     );
     if (!systemCtx)
         throw new Error("Messages group resolution requires the host context.");
+    registerBootstrapFlow(systemCtx, {
+        id: externalRoomAccessFlow,
+        stages: ["authorize"],
+    });
+    registerBootstrapFlow(systemCtx, {
+        id: externalRoomAuthorsFlow,
+        stages: ["resolve"],
+    });
     if (!systemCtx.hasFlow("social:messages:resolveGroupChat"))
         systemCtx.registerFlow({
             id: "social:messages:resolveGroupChat",
@@ -541,6 +554,7 @@ export async function bootstrapSocialAdapter(
             const input = stageCtx.input as {
                 roomId: string;
                 senderId: string;
+                externalSenderName?: string;
                 ciphertext: string;
                 iv: string;
                 authTag?: string;
@@ -551,6 +565,7 @@ export async function bootstrapSocialAdapter(
                 operationId: input.operationId,
                 roomId: input.roomId,
                 senderId: input.senderId,
+                externalSenderName: input.externalSenderName,
                 ciphertext: input.ciphertext,
                 iv: input.iv,
                 authTag: input.authTag ?? "",
@@ -594,9 +609,11 @@ export async function bootstrapSocialAdapter(
             const input = stageCtx.input as {
                 roomId: string;
                 senderId: string;
+                externalSenderName?: string;
             };
             const sender = await profileStore.getProfile(input.senderId);
-            const senderHandle = sender?.handle ?? sender?.accountId;
+            const senderHandle =
+                sender?.handle ?? sender?.accountId ?? input.externalSenderName;
             const members = await messagesStore.listMembers(input.roomId);
             for (const otherMember of members) {
                 if (

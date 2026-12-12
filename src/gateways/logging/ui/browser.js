@@ -29,6 +29,7 @@ export function mountProvider(ctx) {
             if (
                 !data.entry ||
                 ctx.signal?.aborted ||
+                ctx.capabilities.get("session:isGuest")?.() === true ||
                 !globalThis.localStorage?.getItem("cognis_access_token")
             )
                 return;
