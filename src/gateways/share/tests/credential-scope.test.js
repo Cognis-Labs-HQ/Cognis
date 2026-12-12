@@ -93,6 +93,32 @@ test("registered guest admission binds verified purpose to a live grant and gues
     assert.equal(await host.authenticate(), null);
 });
 
+test("the share status endpoint reports provider closure only to a verified guest", async (context) => {
+    const host = await guestHost(context);
+    const path = `/api/v1/share/status/${host.share.id}`;
+    const checked = [];
+    host.root.flow.extend(
+        "share:guestSessionStatus",
+        "resolve",
+        { id: "fixture:live-status" },
+        ({ input }) => {
+            checked.push(input);
+            return { closed: true };
+        },
+    );
+    assert.equal(
+        (await host.dispatch("GET", "owner-token", path)).statusCode,
+        200,
+    );
+    assert.equal(
+        (await host.dispatch("GET", "synthetic-credential", path)).statusCode,
+        410,
+    );
+    assert.deepEqual(checked, [
+        { resourceType: "fixture", resourceId: "resource-1" },
+    ]);
+});
+
 test("guest admission observes expiry, grant revocation, recipient changes and deletion", async (context) => {
     const host = await guestHost(context);
     const original = { ...host.record };
