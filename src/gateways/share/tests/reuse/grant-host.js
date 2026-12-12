@@ -88,6 +88,7 @@ export async function createHost(context, configure = () => {}) {
     const capabilities = new CapabilityStore();
     const database = new MemoryDatabase();
     const routes = new RouteRegistry();
+    const gatewayRegistry = new GatewayRegistry();
     capabilities.contribute("system:ctx", root);
     capabilities.contribute("db:executor", database);
     capabilities.contribute(
@@ -114,9 +115,12 @@ export async function createHost(context, configure = () => {}) {
                 capabilities,
                 flow: root.flow,
                 routeRegistry: routes,
-                gatewayRegistry: new GatewayRegistry(),
+                gatewayRegistry,
             }),
-        (dispose) => disposers.push(dispose),
+        (dispose) => {
+            disposers.push(dispose);
+            gatewayRegistry.retainBootstrapDisposer("share", dispose);
+        },
     );
 
     // A resource consumer authorizes through the published Share capability.
@@ -148,6 +152,7 @@ export async function createHost(context, configure = () => {}) {
         database,
         capabilities,
         root,
+        gatewayRegistry,
         dispatch: createJsonDispatcher(routes),
         issue: (options = {}) =>
             capabilities.require("share:mintToken")({

@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 
-function fixture() {
+function fixture({ guest = false } = {}) {
     const values = new Map([
         ["cognis_account", "learner"],
         ["cognis_access_token", "session"],
@@ -56,9 +56,11 @@ function fixture() {
             "./ui-ctx.js": {
                 uiCtx: {
                     capabilities: {
-                        get:
-                            () =>
-                            async (_path, options = {}) => {
+                        get(id) {
+                            if (id === "session:isGuest") return () => guest;
+                            if (id !== "social:profileRequest")
+                                return undefined;
+                            return async (_path, options = {}) => {
                                 if (options.method === "PUT")
                                     writes.push(JSON.parse(options.body));
                                 else duringRead();
@@ -70,7 +72,8 @@ function fixture() {
                                         }),
                                     },
                                 });
-                            },
+                            };
+                        },
                     },
                 },
             },
@@ -90,6 +93,14 @@ function fixture() {
         },
     };
 }
+
+test("guest UI preferences do not contact the account endpoint", async () => {
+    const state = fixture({ guest: true });
+    state.duringRead(() => assert.fail("Guest preference request"));
+    assert.equal(await state.prefs.loadUiPreferences(), null);
+    await state.prefs.saveUiPreferences({ mode: "light" });
+    assert.deepEqual(state.writes, []);
+});
 
 test("UI preference changes use the buffered Profile contract and retain existing fields", async () => {
     const state = fixture();
