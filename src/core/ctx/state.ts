@@ -11,6 +11,7 @@ export interface RegisteredFlowHook {
 }
 
 export interface RegisteredFlow {
+    active: boolean;
     readonly flow: FlowRegistration;
     readonly stageHooks: Map<string, Map<string, RegisteredFlowHook>>;
 }
