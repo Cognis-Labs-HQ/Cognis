@@ -5,50 +5,56 @@ export function createLoginClientLoaders({
     getAttemptId = () => null,
     isAttemptCurrent = () => true,
 }) {
-    let tfaClientPromise = null;
+    let clientPromise = null;
     let clientRoot = null;
     let clientAttemptId = null;
+    let clientIntegrationId = null;
     return {
-        loadTfaLoginClient() {
+        loadAssuranceClient(integrationId) {
             const currentRoot = root.querySelector?.("#login-form") ?? root;
             const attemptId = getAttemptId();
-            if (currentRoot !== clientRoot || clientAttemptId !== attemptId) {
+            if (
+                currentRoot !== clientRoot ||
+                clientAttemptId !== attemptId ||
+                clientIntegrationId !== integrationId
+            ) {
                 clientAttemptId = attemptId;
                 clientRoot = currentRoot;
-                tfaClientPromise = null;
+                clientIntegrationId = integrationId;
+                clientPromise = null;
             }
-            if (!tfaClientPromise) {
+            if (!clientPromise) {
                 const scopedRoot = {
                     querySelector(selector) {
                         const mountedRoot =
                             root.querySelector?.("#login-form") ?? root;
                         return mountedRoot === currentRoot &&
+                            clientIntegrationId === integrationId &&
                             isAttemptCurrent(attemptId)
                             ? currentRoot.querySelector(selector)
                             : null;
                     },
                 };
                 const pending = Promise.resolve().then(() =>
-                    loadClient("tfa", (module) =>
-                        module.createTfaLoginClient({
+                    loadClient(integrationId, (module) =>
+                        module.createLoginAssuranceClient({
                             baseI18n: i18n,
                             root: scopedRoot,
                         }),
                     ),
                 );
-                tfaClientPromise = pending;
+                clientPromise = pending;
                 pending.then(
                     (client) => {
-                        if (!client && tfaClientPromise === pending)
-                            tfaClientPromise = null;
+                        if (!client && clientPromise === pending)
+                            clientPromise = null;
                     },
                     () => {
-                        if (tfaClientPromise === pending)
-                            tfaClientPromise = null;
+                        if (clientPromise === pending) clientPromise = null;
                     },
                 );
             }
-            return tfaClientPromise;
+            return clientPromise;
         },
     };
 }

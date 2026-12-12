@@ -2,7 +2,11 @@ import { fetchMarketplaceResource } from "./request.js";
 import { readFile } from "node:fs/promises";
 import { writeMarketplaceSnapshot } from "./persistence.js";
 import type { ModuleManifest } from "../../../contracts/module-manifest.js";
-import type { MarketplaceModule, ModuleSource } from "./index.js";
+import type {
+    MarketplaceModule,
+    ModuleSource,
+    ModuleDiscoveryResult,
+} from "./index.js";
 import { MarketplaceRepository } from "./repository.js";
 
 const MARKETPLACE_STRING_LOCALES = ["de", "en", "id", "ja"];
@@ -28,7 +32,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
     protected async discoverSource(
         source: ModuleSource,
         token?: string,
-    ): Promise<MarketplaceModule[]> {
+    ): Promise<ModuleDiscoveryResult> {
         const headers: Record<string, string> = {
             accept: "application/json",
             "user-agent": "cognis-module-marketplace",
@@ -49,6 +53,10 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                     repository.visibility !== "private" &&
                     repository.visibility !== "internal"),
         );
+        const cached = await this.readCachedCatalog([source.uuid]);
+        const cachedByRepository = new Map(
+            cached.map((module) => [module.cloneUrl, module]),
+        );
         const candidates = await Promise.all(
             repositories.map(async (repository) => {
                 const privateRepository =
@@ -58,6 +66,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                 const cloneUrl = String(
                     repository.clone_url ?? repository.http_url_to_repo ?? "",
                 );
+                const previous = cachedByRepository.get(cloneUrl);
                 try {
                     const defaultBranch = String(
                         repository.default_branch ?? "main",
@@ -80,8 +89,8 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         rawUrl,
                         { headers },
                     );
-                    if (manifestResponse.status === 404)
-                        return { cloneUrl, module: null };
+                    if (manifestResponse.status === 404 && !previous)
+                        return { cloneUrl, module: null, failed: false };
                     if (!manifestResponse.ok) {
                         throw new Error(
                             `module_manifest_discovery_failed:${manifestResponse.status}`,
@@ -110,16 +119,40 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                         : String(error),
                             },
                         );
-                        return { cloneUrl, module: null };
+                        return {
+                            cloneUrl,
+                            module: null,
+                            failed: Boolean(previous),
+                        };
                     }
                     if (manifest.class === "core") {
-                        return { cloneUrl, module: null };
+                        return { cloneUrl, module: null, failed: false };
                     }
                     const provenance = await this.readInstallProvenance(
                         manifest.uuid,
                     );
-                    let catalogReference = provenance?.branch || defaultBranch;
-                    if (catalogReference !== defaultBranch) {
+                    const selectedBranch =
+                        previous?.uuid === manifest.uuid
+                            ? previous.selectedBranch
+                            : undefined;
+                    const catalogBranch =
+                        selectedBranch || provenance?.branch || defaultBranch;
+                    const [discoveredBranches, discoveredReleases] =
+                        await Promise.all([
+                            this.discoverBranches(source, projectPath, headers),
+                            this.discoverReleases(source, projectPath, headers),
+                        ]);
+                    let catalogReference = defaultBranch;
+                    if (catalogBranch !== defaultBranch) {
+                        const channel = [
+                            ...discoveredBranches,
+                            ...discoveredReleases,
+                        ].find((entry) => entry.name === catalogBranch);
+                        if (!channel)
+                            throw new Error(
+                                "module_selected_channel_unavailable",
+                            );
+                        catalogReference = channel.commit;
                         const channelManifestResponse =
                             await fetchMarketplaceResource(
                                 source.provider === "github"
@@ -131,32 +164,22 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                     : `${source.baseUrl}/projects/${encodeURIComponent(projectPath)}/repository/files/manifest.json/raw?ref=${encodeURIComponent(catalogReference)}`,
                                 { headers },
                             );
-                        if (channelManifestResponse.ok) {
-                            try {
-                                const channelManifest = this.parseManifest(
-                                    await this.readRepositoryFile(
-                                        source,
-                                        channelManifestResponse,
-                                    ),
-                                );
-                                if (channelManifest.uuid === manifest.uuid) {
-                                    manifest = channelManifest;
-                                } else {
-                                    catalogReference = defaultBranch;
-                                }
-                            } catch {
-                                // Fall back to the default-manifest block above.
-                                catalogReference = defaultBranch;
-                            }
-                        } else {
-                            catalogReference = defaultBranch;
-                        }
+                        if (!channelManifestResponse.ok)
+                            throw new Error(
+                                "module_selected_channel_manifest_unavailable",
+                            );
+                        const channelManifest = this.parseManifest(
+                            await this.readRepositoryFile(
+                                source,
+                                channelManifestResponse,
+                            ),
+                        );
+                        if (channelManifest.uuid !== manifest.uuid)
+                            throw new Error(
+                                "module_selected_channel_identity_mismatch",
+                            );
+                        manifest = channelManifest;
                     }
-                    const [discoveredBranches, discoveredReleases] =
-                        await Promise.all([
-                            this.discoverBranches(source, projectPath, headers),
-                            this.discoverReleases(source, projectPath, headers),
-                        ]);
                     const [branches, releases] = await Promise.all([
                         this.attachVersions(
                             source,
@@ -270,14 +293,15 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                     const installedVersion = await this.readInstalledVersion(
                         manifest.uuid,
                     );
-                    const channelVersion = [...branches, ...releases].find(
-                        (channel) => channel.name === catalogReference,
-                    )?.version;
+                    const channel = [...branches, ...releases].find(
+                        (channel) => channel.name === catalogBranch,
+                    );
                     return {
                         cloneUrl,
+                        failed: false,
                         module: {
                             ...manifest,
-                            version: channelVersion ?? manifest.version,
+                            version: channel?.version ?? manifest.version,
                             license: hasLicenseFile
                                 ? manifest.license
                                 : undefined,
@@ -293,9 +317,12 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                             installedVersion,
                             updateAvailable: Boolean(
                                 provenance &&
-                                installedVersion &&
-                                channelVersion &&
-                                installedVersion !== channelVersion,
+                                channel &&
+                                (provenance.commit && channel.commit
+                                    ? provenance.commit !== channel.commit
+                                    : installedVersion &&
+                                      channel.version &&
+                                      installedVersion !== channel.version),
                             ),
                             readme: readmeResponse.ok
                                 ? await this.readRepositoryFile(
@@ -336,11 +363,10 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                     : String(error),
                         },
                     );
-                    return { cloneUrl, module: null };
+                    return { cloneUrl, module: null, failed: true };
                 }
             }),
         );
-        const cached = await this.readCachedCatalog([source.uuid]);
         const fresh = candidates.flatMap((candidate) =>
             candidate.module ? [candidate.module] : [],
         );
@@ -352,7 +378,18 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
         const retained = cached.filter((module) =>
             inconclusiveCloneUrls.has(module.cloneUrl),
         );
-        return [...fresh, ...retained];
+        return {
+            modules: [...retained, ...fresh],
+            sourceFailures: candidates.some((candidate) => candidate.failed)
+                ? [
+                      {
+                          sourceUuid: source.uuid,
+                          sourceName: source.name,
+                          code: "module_source_refresh_failed",
+                      },
+                  ]
+                : [],
+        };
     }
 
     private async listSourceRepositories(
