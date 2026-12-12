@@ -176,7 +176,7 @@ test("cancelling a pending resend and reopening does not let the old completion 
     const oldResend = deferred();
     host.state.respond = () => oldResend.promise;
     await host.click();
-    host.root.querySelector("#login-tfa-cancel").click();
+    host.root.querySelector("#login-continuation-cancel").click();
     await settle();
     assert.equal(
         host.requests.filter((entry) => entry.method === "DELETE").length,
@@ -209,7 +209,7 @@ test("failed cancellation does not permanently disable the surviving attempt", a
     const host = await fixture(context);
     host.state.cancelResponse = () =>
         Response.json({ error: {} }, { status: 503 });
-    host.root.querySelector("#login-tfa-cancel").click();
+    host.root.querySelector("#login-continuation-cancel").click();
     await settle();
     assert.equal(host.diagnostics.length, 1);
     assert.equal(host.state.notices.at(-1).options.variant, "error");

@@ -75,8 +75,6 @@ test("an explicitly compatible provider delegates the actual public client contr
 
 for (const locale of ["en", "de", "id", "ja"]) {
     test(`an incompatible login integration visibly fails in ${locale}`, async (context) => {
-        const logs = [];
-        context.mock.method(console, "error", (...args) => logs.push(args));
         const host = await fixture(context, {
             locale,
             providerContract: { moduleVersion: 0 },
@@ -89,11 +87,11 @@ for (const locale of ["en", "de", "id", "ja"]) {
         });
         assert.equal(
             host.state.notices.at(-1).text,
-            translator.t("ui.app.login.error.generic"),
+            translator.t("ui.app.login.error.verification_prompt_unavailable"),
         );
         assert.equal(host.state.notices.at(-1).options.variant, "error");
         assert.ok(
-            logs.some(
+            host.state.diagnostics.some(
                 (entry) => entry[1]?.code === "tfa_login_lifecycle_unsupported",
             ),
         );

@@ -134,6 +134,8 @@ Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
 
 Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an der verfügbaren Gesprächsbreite umgebrochen. Kurze Nachrichten passen bei ausreichendem Platz in eine Zeile. Die Darstellung übernimmt ausdrückliche Zeilenumbrüche und Markdown-Formatierung, zeigt HTML-ähnliche Eingaben als Text an und bricht lange Zeichenfolgen ohne Leerzeichen um.
 
+Der Raumverantwortliche liefert externe Autorennamen für vorhandene Nachrichten über `social:messages:resolveExternalAuthors`. Neue Nachrichten speichern den Namen aus der autorisierten Raumfreigabe. Verlauf und Benachrichtigungen verwenden denselben Namen.
+
 ### Asynchrone Gesprächsaktualisierung
 
 Nur das zuletzt ausgewählte Gespräch kann seine Kopfzeile, Nachrichten, Schlüssel und Aktionen aktualisieren. Beim Gesprächswechsel oder Verlassen von Messages werden ausstehende Ansichtsaktualisierungen ungültig. Entwürfe bleiben während der aktuellen Seitenlebensdauer ihrem ursprünglichen Gespräch zugeordnet.
@@ -219,6 +221,10 @@ Wählen Sie **Gesehen von** neben einer gesendeten Nachricht, um Leser und Lesez
 Die Seite bindet `social:messageReceipts` an den Nachrichtenanbieter und ihre Lebensdauer. Das Öffnen führt `messages:openReadReceipts` durch `validate` und `present`. Neue Verlaufsdaten, Raum- oder Sitzungswechsel, Anbieterentfernung, Scrollen, Navigation oder Seitenende schließen das Fenster und verwerfen ausstehende Arbeit, ohne veraltete Bedienelemente zu fokussieren. Profile verwaltet Bilder, Fehlerbehandlung und die kanonische Farbe des Anzeigenamens. Messages 2.9.0 benötigt die Inhaltsgrößen und das passende CSS von Profile 4.1.0; beide Asset-Sätze müssen zusammen ausgeliefert werden. Ältere Renderer werden abgelehnt statt ersetzt oder skaliert. Der schreibgeschützte Vertrag `social:messagePresentation` v2 bleibt unverändert. Der Tutorialschritt Raumverlauf erklärt den Detailknopf und Profilavatare auch ohne vorhandene Lesebestätigungen.
 
 ## Sicherheit
+
+Mit dem Ablauf `social:messages:authorizeExternalRoom` kann ein Quellanbieter eine externe Anfrage für den genau an diese Quelle gebundenen Gruppenraum authentifizieren. Eine einzelne passende Autorisierung erlaubt das Lesen von Nachrichten und den temporären Schlüsselabruf oder, mit eigener Schreibberechtigung, das Senden von Nachrichten. Die Schlüsselantwort wird nicht zwischengespeichert. Der Client lädt den Schlüssel in den Arbeitsspeicher. Mitgliedschaft und Raumverwaltung erfordern weiterhin ein Konto.
+
+Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur Verfügung. Beim Aktivieren werden die weiterhin registrierten Anbieter-Hooks wieder wirksam.
 
 Raumzugang, Mitgliedschaft und Nachrichtenlesen werden getrennt geprüft. Verschlüsselte Räume benötigen Clientschlüssel; das Bedrohungsmodell unterscheidet Inhalte von sichtbaren Routingdaten.
 

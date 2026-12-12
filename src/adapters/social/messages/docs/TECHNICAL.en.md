@@ -210,6 +210,8 @@ Shared behavior: [Auth](/docs/gateways/auth/technical).
 
 Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages fit on one line when space permits. The renderer preserves explicit line breaks and Markdown formatting, displays HTML-like input as literal text, and wraps long strings without spaces.
 
+The room owner supplies external authors through `social:messages:resolveExternalAuthors` for existing messages. New messages keep a snapshot of the name from the authorized room grant, so history and notifications show the same name.
+
 ### Async Conversation Updates
 
 Only the latest selected conversation can update its header, messages, keys and actions. Switching rooms or leaving Messages invalidates pending view updates. Drafts belong to their original room for the current page lifetime.
@@ -297,6 +299,10 @@ Select **Seen by** beside a sent message to see its readers and read times. The 
 The page binds `social:messageReceipts` to the Messages provider and page lifetime. Opening runs `messages:openReadReceipts` through `validate` and `present`. A new thread snapshot, room/session change, provider removal, scroll, navigation or page disposal closes the panel and cancels pending work without returning focus to obsolete controls. Profile owns image hydration, error recovery and the canonical display-label colour. Messages 2.9.0 requires Profile 4.1.0 content sizes and matching CSS; release both asset sets together. An older renderer is rejected rather than resized or replaced. The read-only `social:messagePresentation` v2 contract remains unchanged. The Room History tutorial explains both the reader-detail button and profile avatars, including when no receipts are present.
 
 ## Security
+
+The `social:messages:authorizeExternalRoom` flow lets a source owner authenticate an external request for a group room bound to that exact source. A single matching authorization permits message reads and temporary key delivery, or message writes if separately authorized. The key response disables caching and the client imports it into memory. Membership and room-management operations still require an account.
+
+The external-room authorization flow is unavailable while Messages is disabled. Re-enabling the adapter restores the hooks that providers still own.
 
 Room eligibility, membership changes and message reads are authorized independently. Encrypted rooms depend on client-held keys; the threat model below distinguishes protected content from visible routing metadata.
 

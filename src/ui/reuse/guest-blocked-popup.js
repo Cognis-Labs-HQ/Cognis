@@ -55,34 +55,32 @@ let popupOpen = false;
 export async function openGuestBlockedPopup({
     currentRoutePath = "",
     allowBackNavigation = true,
+    mandatory = false,
+    title,
+    message,
+    signal,
 } = {}) {
-    if (popupOpen) return;
-    popupOpen = true;
+    if ((!mandatory && popupOpen) || signal?.aborted) return;
+    if (!mandatory) popupOpen = true;
     try {
-        const i18n = await createI18n().catch(() => ({
-            t(key) {
-                const fallbackLabels = {
-                    "ui.reuse.guest_blocked_title": "Access Restricted",
-                    "ui.reuse.guest_blocked_message":
-                        "Guests cannot view this page.",
-                    "ui.reuse.dismiss": "Dismiss",
-                    "ui.reuse.login": "Sign In",
-                    "ui.reuse.register": "Register",
-                };
-                return fallbackLabels[key] ?? key;
-            },
-        }));
+        const i18n = await createI18n();
         const actionId = await openPopup({
-            title: i18n.t("ui.reuse.guest_blocked_title"),
+            title: title ?? i18n.t("ui.reuse.guest_blocked_title"),
             variant: "warning",
+            mandatory,
+            signal,
             body: () =>
-                `<p>${escapeHtml(i18n.t("ui.reuse.guest_blocked_message"))}</p>`,
+                `<p>${escapeHtml(message ?? i18n.t("ui.reuse.guest_blocked_message"))}</p>`,
             actions: [
-                {
-                    id: "close",
-                    label: i18n.t("ui.reuse.dismiss"),
-                    variant: "neutral",
-                },
+                ...(!mandatory
+                    ? [
+                          {
+                              id: "close",
+                              label: i18n.t("ui.reuse.dismiss"),
+                              variant: "neutral",
+                          },
+                      ]
+                    : []),
                 {
                     id: "login",
                     label: i18n.t("ui.reuse.login"),
@@ -95,6 +93,7 @@ export async function openGuestBlockedPopup({
                 },
             ],
         });
+        if (signal?.aborted) return;
         if (actionId === "login") {
             window.location.href = "/login";
             return;
@@ -107,7 +106,7 @@ export async function openGuestBlockedPopup({
             navigateBackFrom(currentRoutePath);
         }
     } finally {
-        popupOpen = false;
+        if (!mandatory) popupOpen = false;
     }
 }
 
@@ -169,13 +168,11 @@ export function installGuestNavigationGuard({ root = document, signal } = {}) {
             )
                 return;
             event.preventDefault();
-            openGuestBlockedPopup({ allowBackNavigation: false }).catch(
+            openGuestBlockedPopup({ allowBackNavigation: false, signal }).catch(
                 (error) => {
-                    void log(
-                        "error",
-                        "[guest-blocked-popup] Failed to open popup:",
-                        error,
-                    );
+                    void log("error", "ui_guest_blocked_popup_failed", {
+                        errorName: error?.name,
+                    });
                 },
             );
         },

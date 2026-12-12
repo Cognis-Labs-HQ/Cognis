@@ -1,6 +1,6 @@
 import {
     loadStudyNestedNavigationModel,
-    readSelectedStudyLanguageCode,
+    readStoredStudyLanguageCode,
 } from "./sub-navigation.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";
 import { isOffline } from "/static/reuse/offline-state.js";
@@ -47,7 +47,7 @@ export function registerStudyEntry(ctx) {
             if (!["/study", "/study/"].includes(path)) return;
             while (active()) {
                 const expectedRevision = revision;
-                const selected = readSelectedStudyLanguageCode();
+                const selected = readStoredStudyLanguageCode();
                 let model;
                 try {
                     model = await loadStudyNestedNavigationModel({
@@ -60,21 +60,17 @@ export function registerStudyEntry(ctx) {
                 } catch (error) {
                     if (!active()) return;
                     if (revision === expectedRevision) throw error;
-                    log?.(
-                        "error",
-                        "study_entry_provider_changed",
-                        {
-                            component: "study",
-                            operation: "resolveEntry",
-                            errorName: error?.name,
-                        },
-                    );
+                    log?.("error", "study_entry_provider_changed", {
+                        component: "study",
+                        operation: "resolveEntry",
+                        errorName: error?.name,
+                    });
                     continue;
                 }
                 if (!active()) return;
                 if (
                     revision !== expectedRevision ||
-                    selected !== readSelectedStudyLanguageCode()
+                    selected !== readStoredStudyLanguageCode()
                 )
                     continue;
                 data.language = model.selectedLanguageCode;
@@ -90,7 +86,7 @@ export function registerStudyEntry(ctx) {
                 data.current = () =>
                     active() &&
                     revision === expectedRevision &&
-                    selected === readSelectedStudyLanguageCode();
+                    selected === readStoredStudyLanguageCode();
                 data.result = data.path ? "ready" : "offline";
                 return;
             }

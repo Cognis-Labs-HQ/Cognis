@@ -485,6 +485,7 @@ async function loadKnownModules(
     restoreDetailRoute = false,
     signal = pageMountController?.signal,
 ) {
+    if (signal?.aborted) return;
     const current = pageAuthority;
     const sequence = ++discoverySequence;
     const selectedModuleUuid =
@@ -517,6 +518,21 @@ async function loadKnownModules(
         : null;
     refreshMarketplace();
     return { sourceRevision };
+}
+
+function reportMarketplaceLoadFailure(error, signal) {
+    if (
+        signal?.aborted &&
+        (error === signal.reason || error?.name === "AbortError")
+    )
+        return;
+    void log("error", "module_marketplace_load_failed", {
+        component: "module-marketplace",
+        operation: "loadMarketplace",
+        error,
+    });
+    if (!signal?.aborted)
+        showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
 }
 
 async function discoverConfiguredSources(
@@ -553,6 +569,7 @@ async function refreshMarketplaceData(signal) {
     reportSourceFailures(sourceFailures);
     marketplaceEtag = undefined;
     await loadKnownModules(false, signal);
+    return sourceFailures.length === 0;
 }
 
 function bindInteractions(root, signal) {
@@ -647,12 +664,13 @@ function bindInteractions(root, signal) {
                 marketplaceRefreshPending = true;
                 refreshMarketplace();
                 try {
-                    await refreshMarketplaceData(signal);
-                    showToast(i18n.t("ui.app.modules.refresh_complete"), {
-                        type: "success",
-                    });
+                    const refreshed = await refreshMarketplaceData(signal);
+                    if (refreshed && !signal.aborted)
+                        showToast(i18n.t("ui.app.modules.refresh_complete"), {
+                            type: "success",
+                        });
                 } catch (error) {
-                    showToast(error.message, { type: "error" });
+                    reportMarketplaceLoadFailure(error, signal);
                 } finally {
                     marketplaceRefreshPending = false;
                     refreshMarketplace();
