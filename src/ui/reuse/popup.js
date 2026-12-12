@@ -443,7 +443,7 @@ export async function openPopup({
             const renderHeadingItems = (items) => {
                 const rendered = items.map((item) => {
                     const content = item.actionId
-                        ? `<button class="popup-title-action button-neutral" data-popup-action="${escapeHtml(item.actionId)}" type="button">${escapeHtml(item.label)}</button>`
+                        ? `<button class="popup-title-action btn-neutral" data-popup-action="${escapeHtml(item.actionId)}" type="button">${escapeHtml(item.label)}</button>`
                         : escapeHtml(item.label);
                     return { content, placement: item.placement };
                 });
@@ -469,7 +469,7 @@ export async function openPopup({
                 Array.isArray(itemValues) && itemValues.length
                     ? renderHeadingItems(itemValues)
                     : actionValue
-                      ? `<button class="popup-title-action button-neutral" data-popup-action="${escapeHtml(actionValue.id)}" type="button">${escapeHtml(actionValue.label)}</button>`
+                      ? `<button class="popup-title-action btn-neutral" data-popup-action="${escapeHtml(actionValue.id)}" type="button">${escapeHtml(actionValue.label)}</button>`
                       : escapeHtml(titleValue ?? "");
             const detailContent =
                 Array.isArray(detailItemValues) && detailItemValues.length
@@ -569,8 +569,8 @@ export async function openPopup({
 
         const closeButtonClass =
             closeButtonVariant === "neutral"
-                ? "popup-close-button button-close button-neutral"
-                : "popup-close-button button-close button-cancel";
+                ? "popup-close-button btn-close btn-neutral"
+                : "popup-close-button btn-close btn-cancel";
 
         const actionButtons = renderPopupActions(effectiveActions);
 
@@ -594,7 +594,7 @@ export async function openPopup({
                           : icon
                             ? `<span aria-hidden="true">${escapeHtml(icon)}</span>`
                             : escapeHtml(action.label);
-                  return `<button class="button-neutral popup-header-action" data-popup-action="${escapeHtml(action.id)}" type="button" aria-label="${escapeHtml(action.label)}" title="${escapeHtml(action.label)}">${content}</button>`;
+                  return `<button class="btn-neutral popup-header-action" data-popup-action="${escapeHtml(action.id)}" type="button" aria-label="${escapeHtml(action.label)}" title="${escapeHtml(action.label)}">${content}</button>`;
               })
               .join(
                   "",
