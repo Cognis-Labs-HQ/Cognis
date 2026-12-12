@@ -56,6 +56,9 @@ export function rowToMessage(row: Record<string, unknown>): MessageRow {
         id: readString(row.id),
         chatroomId: readString(row.chatroom_id),
         senderId: readString(row.sender_id),
+        ...(row.external_sender_name
+            ? { externalSenderName: readString(row.external_sender_name) }
+            : {}),
         ciphertext: readString(row.ciphertext),
         iv: readString(row.iv),
         authTag: readString(row.auth_tag),

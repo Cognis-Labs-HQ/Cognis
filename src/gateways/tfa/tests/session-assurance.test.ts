@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { runBootstrapScope, type CapabilityContracts } from "@cognis/core";
 import { createSessionFixture, candidate } from "./reuse/session-fixture.js";
 
 for (const failure of ["status-read", "provider-outage", "challenge-error"]) {
@@ -444,3 +445,61 @@ for (const challenge of ["enrolled factor", "required setup"]) {
         }
     });
 }
+
+test("successful client-triggered delivery publishes its challenge presentation to Auth", async () => {
+    const fixture = await createSessionFixture();
+    const delivered: unknown[][] = [];
+    const resendAvailableAt = new Date(Date.now() + 60_000).toISOString();
+    const challenge = { retryAfterSeconds: 60, resendAvailableAt };
+    fixture.adapter.beginLoginChallenge = async () => ({
+        ready: true,
+        ...challenge,
+    });
+    await fixture.enroll();
+    fixture.store.recoveryCodes.push({
+        accountId: candidate.accountId,
+        codeHash: "local-recovery-proof",
+        sortOrder: 0,
+        createdAt: new Date().toISOString(),
+        usedAt: null,
+    });
+    const login = await fixture.assess();
+    assert.equal(login.outcome, "tfa_required");
+    assert.equal(login.loginContinuationMarker, "tfaRequired");
+    await runBootstrapScope(fixture.root, "gateway:auth", async () => {
+        const id = "auth:updateLoginPresentation";
+        fixture.root
+            .requireCapability<CapabilityContracts>("system:contracts")
+            .define(id, {
+                version: 1,
+                kind: "function",
+                description: "Synthetic assurance presentation sink.",
+            });
+        fixture.root.contributePublicCapability(
+            id,
+            (
+                attemptId: string,
+                integration: string,
+                update: (methods: unknown[]) => unknown[],
+            ) =>
+                delivered.push([
+                    attemptId,
+                    integration,
+                    update([{ id: fixture.adapter.id }]),
+                ]),
+        );
+    });
+    const response = await fixture.request("/api/v1/tfa/login/resend", {
+        loginAttemptId: login.loginAttemptId,
+        methodId: fixture.adapter.id,
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.body.data?.challenge, challenge);
+    assert.deepEqual(delivered, [
+        [
+            login.loginAttemptId,
+            login.loginIntegrationId,
+            [{ id: fixture.adapter.id, challenge }],
+        ],
+    ]);
+});
