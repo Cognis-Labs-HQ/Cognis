@@ -8,7 +8,7 @@ This index records shipped component versions and explains tested dependency cei
 
 | Component    | Path        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.11` |
+| Core Package | `src/core/` | `0.6.14` |
 
 ### API
 
@@ -24,17 +24,7 @@ Manifests and package.json carry component versions. Cognis dependencies use tes
 
 ### Overview
 
-This document tracks the current version of every gateway, adapter, and module in the Cognis codebase. It serves as a changelog index and a quick reference for determining whether a component has been updated since a previous release.
-
-Components declare a `version` in `manifest.json`, `package.json`, or both; when both exist, keep them synchronized. Increment the owning component version when its implementation, database schema, public API or configuration format changes, following Semantic Versioning. Update this index at the same time. Release notes belong to the single localized branch changelog set under `src/docs/changelog/`.
-
-### Responsibilities
-
-- Record the current version of every versioned component in the codebase.
-- Serve as the changelog index: link to per-component docs and `src/docs/changelog/` for history.
-- Make it straightforward to detect version drift between deployed components and the current codebase.
-
-Not responsible for: enforcing version bumps (that is a code review concern) or tracking dependency versions of external packages.
+This index lists current component versions for comparison with deployed instances. A component declares its version in `manifest.json`, `package.json`, or both. Paired declarations use the same version. Release notes are published in `src/docs/changelog/`. Component implementation, database schema, public API and configuration changes use [Semantic Versioning](https://semver.org/).
 
 ### Dependency rule
 
@@ -61,8 +51,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.0`  |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.9.0`  |
+| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.0` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.9.0` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
@@ -80,16 +70,16 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.27` |
-| Share                 | `src/gateways/share/`         | `1.9.22` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.39` |
+| Share                 | `src/gateways/share/`         | `1.9.31` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.22` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.21` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.18` |
-| Logging               | `src/gateways/logging/`       | `1.5.26` |
+| Registration          | `src/gateways/registration/`  | `1.2.23` |
+| Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.23` |
+| Study                 | `src/gateways/study/`         | `2.6.25` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.40` |
 
 ### Tooling
