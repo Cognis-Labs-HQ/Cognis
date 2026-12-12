@@ -194,6 +194,10 @@ Abgelehnte oder nachweislich ungesendete Aktionen können erneut bestätigt werd
 
 Die Bedienelemente verwenden den bestehenden Ablauf social:profile:request und die Seitenlebensdauer. Synthetische DOM-Tests prüfen echte Seitenaufrufe, Popups, registrierte Anfragestufen und kontrollierten Transport. Sie belegen weder natives Browserlayout noch das Verhalten produktiver Server oder Datenbanken.
 
+### Kompakte Inhaltsgrößen
+
+Die unveränderliche Liste `contentSizes` nennt alle fünf von `buildContent` unterstützten Größen, darunter `tiny` (1.22rem mit 0.5rem großen Initialen) und `compact` (1.65rem mit 0.6rem großen Initialen). Die Maße gelten für die Avatar-Grafik. Der Aufrufer bestimmt barrierefreie Bedienflächen, Abstände und gegebenenfalls den äußeren Trennring. Verbraucher wie Messages prüfen die veröffentlichte Liste und verwenden zueinander passende JavaScript- und CSS-Dateien von Profile.
+
 ## Sicherheit
 
 Profilzugriff beachtet Sichtbarkeit, Blockierungen und aktuelle Beziehungen. Eigene Änderungen benötigen die passende Identität; öffentliche Handles und Avatarvorschauen umgehen diese Prüfung nicht.
