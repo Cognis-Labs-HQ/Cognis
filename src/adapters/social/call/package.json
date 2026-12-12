@@ -7,7 +7,7 @@
     "private": true,
     "dependencies": {
         "@cognis/adapter-social-messages": "<=2.8.0",
-        "@cognis/core": "<=0.6.11",
+        "@cognis/core": "<=0.6.14",
         "@cognis/gateways": "<=0.4.8"
     }
 }

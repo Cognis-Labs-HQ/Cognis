@@ -1,7 +1,3 @@
-html:has(.app-shell:not(.app-shell--frameless, .app-shell--viewport-pane)) {
-    scrollbar-gutter: stable;
-}
-
 .content-grid > .content-panel,
 .content-panel:has(.sub-composer-inner) {
     scrollbar-gutter: stable;

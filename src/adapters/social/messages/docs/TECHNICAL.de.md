@@ -134,6 +134,8 @@ Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
 
 Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an der verfügbaren Gesprächsbreite umgebrochen. Kurze Nachrichten passen bei ausreichendem Platz in eine Zeile. Die Darstellung übernimmt ausdrückliche Zeilenumbrüche und Markdown-Formatierung, zeigt HTML-ähnliche Eingaben als Text an und bricht lange Zeichenfolgen ohne Leerzeichen um.
 
+Der Raumverantwortliche liefert externe Autorennamen für vorhandene Nachrichten über `social:messages:resolveExternalAuthors`. Neue Nachrichten speichern den Namen aus der autorisierten Raumfreigabe. Verlauf und Benachrichtigungen verwenden denselben Namen.
+
 ### Asynchrone Gesprächsaktualisierung
 
 Nur das zuletzt ausgewählte Gespräch kann seine Kopfzeile, Nachrichten, Schlüssel und Aktionen aktualisieren. Beim Gesprächswechsel oder Verlassen von Messages werden ausstehende Ansichtsaktualisierungen ungültig. Entwürfe bleiben während der aktuellen Seitenlebensdauer ihrem ursprünglichen Gespräch zugeordnet.
@@ -179,6 +181,10 @@ In `deprovision-user` → `cleanup-dependencies` löst die Komponente `auth:depr
 Der Browser-Anbieter stellt `social:messagePresentation` Version 1 über seinen lebenszyklusgebundenen ctx bereit. `render({ style, records, currentAccountId })` führt `messages:presentConversation` mit den Stufen `validate` und `render` aus und liefert nicht interaktives Markup. Jeder Datensatz enthält die Zeichenketten `id`, `senderId`, `senderDisplayName`, `senderHandle`, `text` und den ISO-Zeitstempel `createdAt`. Nur diese Darstellungsfelder gelangen in die Momentaufnahme. Der Anbieter veröffentlicht die gemeinsamen Stylesheets und ein Abbruchsignal; Verbraucher beachten `cognis:message-presentation-changed` und verwenden widerrufene Anbieter nicht weiter. Echte Unterhaltungen und schreibgeschützte Ansichten teilen denselben Zeilen- und Textrenderer. Der schreibgeschützte Pfad lädt keine Räume oder Avatarbilder, registriert keine Suche, erstellt keine Lesebestätigungen und speichert keine Inhalte. Synthetische Ansichten liefern ihre eigenen lokalisierten Datensätze und Beschriftungen.
 
 ## Sicherheit
+
+Mit dem Ablauf `social:messages:authorizeExternalRoom` kann ein Quellanbieter eine externe Anfrage für den genau an diese Quelle gebundenen Gruppenraum authentifizieren. Eine einzelne passende Autorisierung erlaubt das Lesen von Nachrichten und den temporären Schlüsselabruf oder, mit eigener Schreibberechtigung, das Senden von Nachrichten. Die Schlüsselantwort wird nicht zwischengespeichert. Der Client lädt den Schlüssel in den Arbeitsspeicher. Mitgliedschaft und Raumverwaltung erfordern weiterhin ein Konto.
+
+Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur Verfügung. Beim Aktivieren werden die weiterhin registrierten Anbieter-Hooks wieder wirksam.
 
 Raumzugang, Mitgliedschaft und Nachrichtenlesen werden getrennt geprüft. Verschlüsselte Räume benötigen Clientschlüssel; das Bedrohungsmodell unterscheidet Inhalte von sichtbaren Routingdaten.
 

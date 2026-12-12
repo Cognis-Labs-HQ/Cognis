@@ -4,6 +4,10 @@
 
 ## Schnittstellen
 
+`POST /api/v1/registration/check`
+
+Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist. Das Gateway führt vor der weiteren Registrierung den Ablauf `registration:checkAccount` aus. Erweiterungen können in `authorizeRegistration` oder `validateUsername` einen Ablehnungscode zurückgeben. Eine Ablehnung nach Richtlinie überspringt die Prüfung des Benutzernamens durch Auth und lässt Einladungen ungenutzt. Der Prüfablauf ist verfügbar, solange das Registrierungs-Gateway aktiv ist.
+
 `GET /api/v1/registration/state`
 
 `GET /api/v1/registration/policy`
@@ -22,7 +26,7 @@
 
 Die öffentliche Registrierung fragt die Verfügbarkeit über `registration:public:isEnabled` ab und erstellt das Konto über `registration:public:register`. Die Ausführung prüft den Zustand von Gateway und Anbieter und meldet bei fehlender Verfügbarkeit `gateway_disabled` beziehungsweise `public_disabled`.
 
-Die Registrierung erweitert `gateAccountCreation` für die Autorisierung der Kontoerstellung und `constructRegistrationUi` für den Aufbau des Formulars. Ein Abschlussanbieter liefert einen Deskriptor mit `onboardingOperations` und exportiert `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` gibt das Ergebnis der Operation zurück. Auth stellt den Browser-Client über ctx bereit.
+Die Registrierung erweitert `gateAccountCreation` für die Autorisierung der Kontoerstellung und `constructRegistrationUi` für den Aufbau des Formulars. Ein Abschlussanbieter liefert einen Deskriptor mit `onboardingOperations` und exportiert `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` gibt das Ergebnis der Operation zurück. Auth stellt den Browser-Client über ctx bereit. Ein Anbieter kann über `prepareRegistration({ values, invite, signal, i18n, descriptor })` vor der Kontoerstellung eine Entscheidung einholen. Der Rückgabewert `false` bricht den Versuch ab. Nur der Abschluss-Handler dieses Anbieters erhält das Ergebnis als `prepared`.
 
 ## Konfiguration
 
