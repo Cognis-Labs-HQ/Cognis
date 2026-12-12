@@ -234,7 +234,14 @@ export function registerTutorials(
             )
                 throw new Error("tutorial_unavailable");
             if (active && !replace) throw new Error("tutorial_session_active");
-            if (document?.querySelector?.(".popup-overlay--visible"))
+            const popupSelector = record.play.steps[0]?.popup;
+            const popups =
+                document?.querySelectorAll?.(".popup-overlay--visible") ?? [];
+            if (
+                [...popups].some(
+                    (popup) => !popupSelector || !popup.matches(popupSelector),
+                )
+            )
                 throw new Error("tutorial_modal_active");
             active?.cancel("replaced");
             const queue = ctx.capabilities.get("ui:floatingMenus");
@@ -426,8 +433,10 @@ export function registerTutorials(
         mountPageTutorials(capability, {
             ...options,
             authorized: () =>
-                ctx.capabilities.get("session:isAuthenticated")?.() === true &&
-                (!options.minRole || hasMinAccessRole(role(), options.minRole)),
+                (options.allowGuest === true && !options.minRole) ||
+                (ctx.capabilities.get("session:isAuthenticated")?.() === true &&
+                    (!options.minRole ||
+                        hasMinAccessRole(role(), options.minRole))),
         }),
     );
     operations.page = action("page", () => page?.());

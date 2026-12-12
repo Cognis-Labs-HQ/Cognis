@@ -1,4 +1,4 @@
-import { createTfaLoginClient as createClient } from "/static/gateways/tfa/login-flow.js";
+import { createLoginAssuranceClient as createClient } from "/static/gateways/tfa/login-flow.js";
 import { host } from "./contracts.js";
 
 export let loginLifecycleVersion;
@@ -7,7 +7,7 @@ export function setVersion(version) {
     loginLifecycleVersion = version;
 }
 
-export async function createTfaLoginClient(options) {
+export async function createLoginAssuranceClient(options) {
     host.current.providerCalls.push(options);
     const client = await createClient(options);
     const change = host.current.providerContract;

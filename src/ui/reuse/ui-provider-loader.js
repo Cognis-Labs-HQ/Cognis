@@ -99,12 +99,14 @@ export async function ensureUiProvidersLoaded({ force = false } = {}) {
  * @returns {Promise<void>}
  */
 export async function ensureNavbarPluginsLoaded() {
+    if (uiCtx.capabilities.get("session:isGuest")?.() === true) return;
     if (navbarPluginsLoaded) return;
     if (navbarPluginsLoadPromise) return navbarPluginsLoadPromise;
     if (typeof localStorage === "undefined") return;
     if (!localStorage.getItem("cognis_access_token")) return;
     navbarPluginsLoadPromise = (async () => {
         await ensureUiProvidersLoaded();
+        if (uiCtx.capabilities.get("session:isGuest")?.() === true) return;
         navbarPluginsLoaded = await importCatalog("/api/v1/ui/navbar-plugins");
     })().finally(() => {
         navbarPluginsLoadPromise = null;
