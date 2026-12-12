@@ -188,12 +188,26 @@ export function createRegistrationRoutes({
         }
         const cleanupDelay =
             validation?.registrationCleanupDelay?.(userValidationMode);
-        const result = await registerPublic({
-            username,
-            password,
-            email,
-            displayName: displayName || undefined,
-        });
+        let result;
+        try {
+            result = await registerPublic({
+                username,
+                password,
+                email,
+                displayName: displayName || undefined,
+            });
+        } catch (error) {
+            if (
+                !(error instanceof Error) ||
+                !["username_taken", "provider_username_taken"].includes(
+                    error.message,
+                )
+            )
+                throw error;
+            res.writeHead(409, { "content-type": "application/json" });
+            res.end(JSON.stringify({ error: { code: "username_taken" } }));
+            return true;
+        }
         if (validation && cleanupDelay !== undefined) {
             scheduleRegistrationCleanup({
                 accountId: result.username,

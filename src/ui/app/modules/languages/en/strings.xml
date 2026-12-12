@@ -48,6 +48,7 @@
   <string name="ui.app.modules.source_saved">Module source saved.</string>
   <string name="ui.app.modules.recommended_url">Recommended Modules URL</string>
   <string name="ui.app.modules.settings_saved">Module settings saved.</string>
+  <string name="ui.app.modules.module_source_refresh_failed">Could not refresh {{source}}. Saved module information was kept.</string>
   <string name="ui.app.modules.refresh_complete">Module sources refreshed.</string>
   <string name="ui.app.modules.update_complete">Module updated.</string>
   <string name="ui.app.modules.disable_before_update">Disable the module before updating it.</string>

@@ -45,6 +45,10 @@ export class ResponseRecorder extends EventEmitter {
     payload = "";
     headers: Record<string, string> = {};
 
+    setHeader(name: string, value: string): void {
+        this.headers[name.toLowerCase()] = value;
+    }
+
     writeHead(code: number, headers?: Record<string, string>) {
         this.statusCode = code;
         this.headers = {

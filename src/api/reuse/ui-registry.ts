@@ -523,10 +523,14 @@ export class UIRegistry {
     }
 
     listCapabilityProviders(): UiCapabilityProvider[] {
+        const navbarProviders = this.navbarPlugins.filter(
+            (provider): provider is UiCapabilityProvider =>
+                Boolean(provider.providesCapabilities?.length),
+        );
+        // Standalone providers can contribute browser flow hooks without capability IDs.
         return this.resolveDescriptor(
-            this.listActiveCapabilityProviders().filter(
-                (provider): provider is UiCapabilityProvider =>
-                    Boolean(provider.providesCapabilities?.length),
+            [...navbarProviders, ...this.capabilityProviders].filter(
+                (provider) => !provider.isEnabled || provider.isEnabled(),
             ),
         );
     }

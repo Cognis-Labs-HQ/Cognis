@@ -94,7 +94,7 @@ Penyedia harus menerbitkan ID kapabilitas dalam dokumentasi komponennya dan mend
 
 ### Tahap pemilik per pemanggilan
 
-Core 0.3.109 menambahkan `handlers` opsional per pemanggilan pada `FlowRunOptions`. Handler pemilik berjalan sebelum hook ekstensi pada tahap terdaftarnya, menyumbangkan hasil ke `stageResults`, dan hanya berbagi `data` milik pemanggilan tersebut. Tahap tidak dikenal ditolak sebelum eksekusi. Kegagalan menghentikan tahap berikutnya. Komponen mempertahankan persistensi dalam transaksinya sendiri agar kegagalan hook membatalkan penulisan. Handler per pemanggilan tidak disimpan sebagai hook global.
+`FlowRunOptions.handlers` menyediakan handler pemilik opsional untuk satu pemanggilan alur. Handler pemilik berjalan sebelum hook ekstensi pada tahap terdaftarnya, menyumbangkan hasil ke `stageResults`, dan hanya berbagi `data` milik pemanggilan tersebut. Tahap tidak dikenal ditolak sebelum eksekusi. Kegagalan menghentikan tahap berikutnya. Komponen mempertahankan persistensi dalam transaksinya sendiri agar kegagalan hook membatalkan penulisan. Handler per pemanggilan tidak disimpan sebagai hook global.
 
 ### Sumber daya server dan browser
 

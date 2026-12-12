@@ -94,7 +94,7 @@ if (ctx.flow.exists("construct-settings-ui")) {
 
 ### Eigentümerstufen je Aufruf
 
-Core 0.3.109 ergänzt optionale aufrufbezogene `handlers` in `FlowRunOptions`. Jede Eigentümerfunktion läuft vor Erweiterungshooks ihrer registrierten Stufe, trägt ihr Ergebnis zu `stageResults` bei und verwendet nur die `data` dieses Aufrufs. Unbekannte Stufen werden vor Ausführung abgewiesen. Ein Fehler stoppt nachfolgende Stufen. Komponenten halten die Speicherung in ihrer eigenen Transaktion, damit Hook-Fehler Änderungen zurückrollen. Aufrufbezogene Funktionen werden nicht als globale Hooks gespeichert.
+`FlowRunOptions.handlers` enthält optionale Eigentümerfunktionen für einen einzelnen Ablaufaufruf. Jede Eigentümerfunktion läuft vor Erweiterungshooks ihrer registrierten Stufe, trägt ihr Ergebnis zu `stageResults` bei und verwendet nur die `data` dieses Aufrufs. Unbekannte Stufen werden vor Ausführung abgewiesen. Ein Fehler stoppt nachfolgende Stufen. Komponenten halten die Speicherung in ihrer eigenen Transaktion, damit Hook-Fehler Änderungen zurückrollen. Aufrufbezogene Funktionen werden nicht als globale Hooks gespeichert.
 
 ### Eigene Server- und Browserressourcen
 
