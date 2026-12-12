@@ -48,6 +48,7 @@
   <string name="ui.app.modules.source_saved">Sumber modul disimpan.</string>
   <string name="ui.app.modules.recommended_url">URL Modul Rekomendasi</string>
   <string name="ui.app.modules.settings_saved">Pengaturan modul disimpan.</string>
+  <string name="ui.app.modules.module_source_refresh_failed">{{source}} tidak dapat disegarkan. Informasi modul yang tersimpan tetap dipertahankan.</string>
   <string name="ui.app.modules.refresh_complete">Sumber modul disegarkan.</string>
   <string name="ui.app.modules.update_complete">Modul diperbarui.</string>
   <string name="ui.app.modules.disable_before_update">Nonaktifkan modul sebelum memperbaruinya.</string>
