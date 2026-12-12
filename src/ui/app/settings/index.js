@@ -1,3 +1,4 @@
+import { initMessageStylePrefs } from "./message-style-prefs.js";
 import {
     hasLanguagePriorityChanged,
     resolveLanguagePriorityMode,
@@ -58,10 +59,7 @@ import { mountWhenDirect } from "../../reuse/page-entry.js";
 import { showToast } from "../../reuse/toast.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { renderInfoTooltip } from "../../reuse/info-tooltip.js";
-import {
-    isValidMessageStyle,
-    normalizeMessageStyle,
-} from "../../reuse/message-style-options.js";
+import { normalizeMessageStyle } from "../../reuse/message-style-options.js";
 import { loadDynamicContributions } from "../../reuse/dynamic-contribution-loader.js";
 import { renderStructuredContent } from "../../reuse/structured-content.js";
 import {
@@ -273,47 +271,6 @@ export async function mount(root, { signal } = {}) {
         };
     }
 
-    function initializeMessageStylePreferences({ onDirtyChange }) {
-        let savedMessageStyle = normalizeMessageStyle(
-            loadedPreferences?.messageStyle,
-        );
-        let currentMessageStyle = savedMessageStyle;
-
-        function updateSelector() {
-            root.querySelectorAll(".message-style-btn").forEach((button) => {
-                button.classList.toggle(
-                    "active",
-                    button.dataset.messageStyleValue === currentMessageStyle,
-                );
-            });
-        }
-
-        root.querySelectorAll(".message-style-btn").forEach((button) => {
-            button.addEventListener("click", () => {
-                const nextStyle = button.dataset.messageStyleValue;
-                if (!isValidMessageStyle(nextStyle)) return;
-                currentMessageStyle = nextStyle;
-                updateSelector();
-                onDirtyChange?.(currentMessageStyle !== savedMessageStyle);
-            });
-        });
-
-        updateSelector();
-
-        return {
-            getMessageStyle: () => currentMessageStyle,
-            isDirty: () => currentMessageStyle !== savedMessageStyle,
-            commit: () => {
-                savedMessageStyle = currentMessageStyle;
-            },
-            discard: () => {
-                currentMessageStyle = savedMessageStyle;
-                updateSelector();
-                onDirtyChange?.(false);
-            },
-        };
-    }
-
     const elements = [
         {
             id: "general",
@@ -479,6 +436,10 @@ export async function mount(root, { signal } = {}) {
                 <button type="button" class="message-style-btn" data-message-style-value="speech_bubbles">${i18n.t("ui.app.settings.message_style_speech_bubbles")}</button>
                 <button type="button" class="message-style-btn" data-message-style-value="irc">${i18n.t("ui.app.settings.message_style_irc")}</button>
               </div>
+              <section class="message-style-preview messages-page" data-message-style-preview data-search-exclude="true" aria-labelledby="message-style-preview-title" hidden>
+                <h4 id="message-style-preview-title">${escapeHtml(i18n.t("ui.app.settings.message_preview_title"))}</h4>
+                <div class="messages-thread-list" data-message-preview-thread></div>
+              </section>
             </div>
           `,
                     },
@@ -493,12 +454,14 @@ export async function mount(root, { signal } = {}) {
                     themePreferences = initializeThemePreferences({
                         onDirtyChange: (dirty) => markDirty("theme", dirty),
                     });
-                    messageStylePreferences = initializeMessageStylePreferences(
-                        {
-                            onDirtyChange: (dirty) =>
-                                markDirty(DIRTY_KEY_MESSAGE_STYLE, dirty),
-                        },
-                    );
+                    messageStylePreferences ??= initMessageStylePrefs(root, {
+                        existingPrefs: loadedPreferences,
+                        i18n,
+                        signal,
+                        onDirtyChange: (dirty) =>
+                            markDirty(DIRTY_KEY_MESSAGE_STYLE, dirty),
+                    });
+                    messageStylePreferences.bind();
                 },
             },
         },
