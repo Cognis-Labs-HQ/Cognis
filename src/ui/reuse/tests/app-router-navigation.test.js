@@ -195,6 +195,50 @@ function createRouter({
     };
 }
 
+test("the SPA passes a cancelled alternate authentication to the destination mount", async () => {
+    let authSignal;
+    let received;
+    const router = createRouter({
+        routes: [
+            {
+                base: "/share",
+                pattern: /^\/share\/fixture$/,
+                load: async () => ({
+                    mount(_root, options) {
+                        received = options;
+                    },
+                }),
+            },
+        ],
+        runFlow(id, input) {
+            assert.equal(id, "authenticate-session");
+            assert.equal(input.routePath, "/share/fixture");
+            authSignal = input.signal;
+            return {
+                stageResults: {
+                    "resolve-session": [
+                        {
+                            authenticated: true,
+                            shareAttempted: true,
+                            failureReason: "share_requirements_pending",
+                        },
+                    ],
+                },
+            };
+        },
+    });
+    await router.navigateTo("/share/fixture");
+    assert.ok(received);
+    assert.equal(received.shareContext, null);
+    assert.equal(received.sessionResolution.authenticated, true);
+    assert.equal(
+        received.sessionResolution.failureReason,
+        "share_requirements_pending",
+    );
+    assert.ok(authSignal instanceof AbortSignal);
+    assert.equal(authSignal.aborted, false);
+});
+
 function click(target = "", modifiers = {}) {
     return {
         button: 0,

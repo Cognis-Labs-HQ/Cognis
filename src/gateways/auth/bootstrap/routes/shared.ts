@@ -38,6 +38,8 @@ export interface LoginFlowSessionResult {
     token?: string;
     ttlSeconds?: number | null;
     loginAttemptId?: string;
+    loginIntegrationId?: string;
+    loginContinuationMarker?: string;
     methods?: unknown[];
     userValidationMode?: string;
     requiredUserValidation?: unknown;

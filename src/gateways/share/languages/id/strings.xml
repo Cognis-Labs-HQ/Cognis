@@ -2,6 +2,8 @@
   <string name="share.page_title">Konten Bersama</string>
   <string name="share.subtitle">Konten Bersama</string>
   <string name="share.action">Bagikan</string>
+  <string name="share.session.closed.title">Sesi Bersama Berakhir</string>
+  <string name="share.session.closed.message">Sesi bersama Anda telah berakhir. Masuk atau daftar untuk terus menggunakan Cognis.</string>
   <string name="share.loading">Sedang memuat konten bersama…</string>
   <string name="share.error.invalid_token">Tautan bagikan ini tidak valid atau sudah kedaluwarsa.</string>
   <string name="share.error.keyring_locked">Berbagi telah dibuka, tetapi kata sandinya tidak dapat disimpan ke gantungan kunci Anda.</string>
@@ -16,6 +18,8 @@
   <string name="share.approval.default_action">membuat tautan berbagi</string>
   <string name="share.approval.approve">Setujui</string>
   <string name="share.approval.decline">Tolak</string>
+  <string name="share.requirements.pending">Selesaikan langkah yang diperlukan untuk membuka item bersama ini.</string>
+  <string name="share.requirements.unavailable">Langkah yang diperlukan untuk membuka item ini tidak tersedia. Coba lagi nanti.</string>
   <string name="share.unlock.title">Buka Item Bersama</string>
   <string name="share.unlock.message">Masukkan kata sandi berbagi untuk melanjutkan.</string>
   <string name="share.unlock.action">Buka</string>

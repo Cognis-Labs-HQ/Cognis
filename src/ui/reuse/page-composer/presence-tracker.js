@@ -152,6 +152,7 @@ export function createPresenceTracker({
     pageId,
     enabled = true,
     storageKey = "cognis_page_presence_session",
+    trackOpenSession = false,
     pointerTracking = false,
     getSelectionPayload = null,
     getPointerOffset = null,
@@ -191,7 +192,10 @@ export function createPresenceTracker({
         return String(resolveOption(pageId) ?? "").trim();
     }
 
-    async function sendPresence(active = true, { keepalive = false } = {}) {
+    async function sendPresence(
+        active = true,
+        { keepalive = false, sessionOpen = true } = {},
+    ) {
         const resolvedPageId = currentPageId();
         if (destroyed || !enabled || !endpoint || !resolvedPageId) return null;
         if (!keepalive && presenceRequest) return presenceRequest;
@@ -202,6 +206,7 @@ export function createPresenceTracker({
                 pageId: resolvedPageId,
                 sessionId,
                 active: active && isRecentlyActive(),
+                ...(trackOpenSession ? { sessionOpen } : {}),
                 pointer: pointerTracker?.getPointerPayload?.() ?? null,
                 selection:
                     typeof getSelectionPayload === "function"
@@ -351,7 +356,8 @@ export function createPresenceTracker({
             maxIntervalMs: HEARTBEAT_MAX_INTERVAL_MS,
             initialIntervalMs: HEARTBEAT_MIN_INTERVAL_MS,
         });
-        markInactive = () => void sendPresence(false, { keepalive: true });
+        markInactive = () =>
+            void sendPresence(false, { keepalive: true, sessionOpen: false });
         unsubscribeActivity = subscribePresenceActivity(({ active }) => {
             if (active) {
                 noteActivity();
@@ -360,7 +366,7 @@ export function createPresenceTracker({
             } else {
                 heartbeatPoller?.stop();
                 refreshPoller?.stop();
-                markInactive?.();
+                void sendPresence(false, { keepalive: true });
             }
         });
         window.addEventListener("pagehide", markInactive);
@@ -370,7 +376,7 @@ export function createPresenceTracker({
     function destroy({ notifyInactive = true } = {}) {
         if (destroyed) return;
         if (notifyInactive) {
-            void sendPresence(false, { keepalive: true });
+            markInactive?.();
         }
         destroyed = true;
         unsubscribeActivity?.();
