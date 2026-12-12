@@ -395,6 +395,7 @@ for (const outcome of ["tfa_required", "tfa_setup_required"]) {
                 attemptId = attempt.id;
                 return {
                     ...pendingCandidate,
+                    loginIntegrationId: "synthetic-assurance",
                     outcome,
                     loginAttemptId: attemptId,
                     methods: [{ id: "totp", name: "TOTP" }],

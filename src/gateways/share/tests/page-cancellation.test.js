@@ -3,6 +3,79 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { importTestModule } from "../../../tooling/reuse/test-module.ts";
 
+for (const [reason, key, prompt] of [
+    ["share_requirements_pending", "share.requirements.pending", false],
+    ["share_live_session_closed", "share.session.closed.message", true],
+]) {
+    test(`an SPA share failure renders ${reason} without another authentication`, async () => {
+        let state;
+        const prompts = [];
+        const page = await importTestModule(
+            new URL("../ui/app/index.js", import.meta.url),
+            {
+                "/static/reuse/capabilities.js": createDiagnosticFixture(),
+                "../session-flow-hooks.js": {},
+                "/static/reuse/i18n.js": {
+                    createI18n: async () => ({ t: (key) => key }),
+                    extendI18n: () => assert.fail(),
+                    applyDocumentTitle() {},
+                },
+                "/static/reuse/page-composer/index.js": {
+                    createPageComposer: () => ({
+                        async init() {},
+                        refresh([element]) {
+                            state = element.render();
+                        },
+                    }),
+                },
+                "/static/reuse/page-entry.js": {
+                    mountWhenDirect: async () => false,
+                },
+                "/static/reuse/escape-html.js": { escapeHtml: String },
+                "/static/reuse/ui-ctx.js": {
+                    uiCtx: {
+                        runFlow: () =>
+                            assert.fail("Authentication already completed"),
+                    },
+                },
+                "/static/reuse/page-styles.js": {
+                    ensurePageStylesheet: () => assert.fail(),
+                },
+                "/static/reuse/guest-blocked-popup.js": {
+                    installGuestNavigationGuard() {},
+                    openGuestBlockedPopup: async (options) =>
+                        prompts.push(options),
+                },
+                "/static/reuse/app-router.js": {
+                    navigateTo: () =>
+                        assert.fail(
+                            "Cancellation should stay on the share page",
+                        ),
+                },
+            },
+            { HTMLElement: class {} },
+        );
+        await page.mount(
+            { querySelector: () => null },
+            {
+                sessionResolution: {
+                    authenticated: false,
+                    shareAttempted: true,
+                    failureReason: reason,
+                },
+            },
+        );
+        assert.ok(state.includes(key));
+        assert.ok(!state.includes("share-spinner"));
+        assert.equal(prompts.length, prompt ? 1 : 0);
+        if (prompt) {
+            assert.equal(prompts[0].message, key);
+            assert.equal(prompts[0].allowBackNavigation, false);
+            assert.equal(prompts[0].mandatory, true);
+        }
+    });
+}
+
 for (const blocked of ["i18n", "composer", "providers", "strings", "styles"]) {
     test(`a cancelled share page stops after pending ${blocked} work`, async () => {
         const entered = Promise.withResolvers();
@@ -61,6 +134,8 @@ for (const blocked of ["i18n", "composer", "providers", "strings", "styles"]) {
                 },
                 "/static/reuse/guest-blocked-popup.js": {
                     installGuestNavigationGuard: () => calls.push("guard"),
+                    openGuestBlockedPopup: () =>
+                        assert.fail("A cancelled share must not open a popup."),
                 },
                 "/static/reuse/app-router.js": {
                     navigateTo: () =>

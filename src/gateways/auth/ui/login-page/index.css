@@ -1,7 +1,7 @@
 @import url("/static/styles/reuse/theme.css");
 
 .auth-page--frame {
-    min-height: 100vh;
+    min-height: 100dvh;
     padding: 20px;
     background: var(--bg);
     display: flex;
@@ -98,9 +98,27 @@ p.auth-intro {
         sans-serif;
 }
 
-.auth-heading {
+:is(.auth-heading, .auth-heading-row) {
     margin: 0 0 20px;
+}
+.auth-heading {
     font-size: 2.5rem;
+}
+.auth-panel:has(> .auth-heading-row) {
+    position: relative;
+}
+.auth-heading-row > .tutorial-help {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+}
+.auth-heading-row {
+    padding-inline-end: 2rem;
+}
+.auth-heading-row > .auth-heading {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
 }
 .auth-form {
     gap: 14px;
@@ -326,6 +344,23 @@ p.auth-intro {
     width: 24px;
 }
 
+.auth-continuation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.auth-continuation-actions:has(> button:not([hidden]) ~ button:not([hidden]))
+    > button:not([hidden]) {
+    flex: 1 1 8rem;
+}
+
+.auth-continuation-actions:not(:has(> button:not([hidden]))),
+.auth-continuation-actions > button[hidden] {
+    display: none;
+}
+
 .auth-reset-actions {
     display: flex;
     gap: 8px;
@@ -363,7 +398,6 @@ p.auth-intro {
 
 @media (max-width: 640px) {
     .auth-page--frame {
-        min-height: 100dvh;
         padding: 10px;
         justify-content: flex-start;
     }
@@ -389,6 +423,10 @@ p.auth-intro {
         margin-bottom: 12px;
     }
 
+    .auth-panel:has(> .auth-heading-row) .auth-brandline--panel-mobile {
+        padding-inline-end: 40px;
+    }
+
     .auth-brandline--panel-mobile .auth-icon {
         width: 48px;
         height: 48px;
@@ -403,8 +441,11 @@ p.auth-intro {
         font-size: 1rem;
     }
 
+    :is(.auth-heading, .auth-heading-row) {
+        margin-bottom: 12px;
+    }
+
     .auth-heading {
-        margin: 0 0 12px;
         font-size: 1.7rem;
     }
 
