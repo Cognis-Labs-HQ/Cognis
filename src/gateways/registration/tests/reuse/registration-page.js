@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 export async function mountRegistrationPage({
     fieldFailure = false,
+    usernameError,
     registrationDescriptors,
 } = {}) {
     const uiRoot = fileURLToPath(new URL("../../ui/", import.meta.url));
@@ -103,6 +104,11 @@ export async function mountRegistrationPage({
         Date,
         JSON,
         async fetch(url) {
+            if (url === "/api/v1/registration/check")
+                return {
+                    ok: !usernameError,
+                    json: async () => ({ error: { code: usernameError } }),
+                };
             if (url === "/api/v1/auth/logout") return { ok: true, status: 204 };
             if (url === "/api/v1/system/languages")
                 return { ok: true, json: async () => ({ data: [] }) };

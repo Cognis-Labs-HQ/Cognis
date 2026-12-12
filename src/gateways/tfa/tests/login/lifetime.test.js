@@ -22,7 +22,7 @@ for (const ending of ["abort", "cancel", "remount", "rerender"]) {
             const oldLink = host.resend();
             if (ending === "abort") host.lifetime.abort();
             if (ending === "cancel")
-                host.root.querySelector("#login-tfa-cancel").click();
+                host.root.querySelector("#login-continuation-cancel").click();
             if (ending === "remount")
                 await host.reopen(
                     prompt(0, { loginAttemptId: "next-attempt" }),
@@ -111,7 +111,7 @@ test("failed cancellation preserves the active resend until success or owner dis
     host.state.respond = () => pending.promise;
     host.state.cancelResponse = () => cancellation.promise;
     await host.click();
-    host.root.querySelector("#login-tfa-cancel").click();
+    host.root.querySelector("#login-continuation-cancel").click();
     await settle();
     assert.equal(
         listeners.size,
@@ -137,7 +137,7 @@ test("failed cancellation preserves the active resend until success or owner dis
     await host.click();
     assert.equal(listeners.size, 1);
     host.state.cancelResponse = () => Response.json({ data: {} });
-    host.root.querySelector("#login-tfa-cancel").click();
+    host.root.querySelector("#login-continuation-cancel").click();
     await settle();
     assert.equal(listeners.size, 0);
     nextPending.resolve(
@@ -164,7 +164,7 @@ for (const outcome of ["success", "http", "network", "relative-limit"]) {
         host.state.respond = () => resend.promise;
         host.state.cancelResponse = () => cancellation.promise;
         await host.click();
-        host.root.querySelector("#login-tfa-cancel").click();
+        host.root.querySelector("#login-continuation-cancel").click();
         await settle();
         if (outcome === "success")
             resend.resolve(
@@ -222,7 +222,7 @@ for (const replacement of ["page", "session", "same-tab", "provider"]) {
         host.state.respond = () => resend.promise;
         host.state.cancelResponse = () => cancellation.promise;
         await host.click();
-        host.root.querySelector("#login-tfa-cancel").click();
+        host.root.querySelector("#login-continuation-cancel").click();
         await settle();
         if (replacement === "page") host.lifetime.abort();
         if (replacement === "session" || replacement === "same-tab") {

@@ -556,9 +556,10 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                 .some((language) => language.enabled)
         );
     };
+    const studyPagePattern = /^\/study(?:\/welcome|\/settings|\/)?$/;
     ctx.uiRegistry?.registerSpaRoute({
         id: "gateway.study",
-        pattern: "^/study(?:/welcome|/settings)?$",
+        pattern: studyPagePattern.source,
         base: "/study",
         scriptUrl: "/static/gateways/study/study.js",
         stylesheets: studyStylesheets,
@@ -593,12 +594,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             res.end();
             return true;
         }
-        if (
-            url.pathname !== "/study" &&
-            url.pathname !== "/study/welcome" &&
-            url.pathname !== "/study/settings"
-        )
-            return false;
+        if (!studyPagePattern.test(url.pathname)) return false;
         routeContext.setPageSecurityHeaders(res);
         const html = await readFile(
             path.join(GATEWAY_ROOT, "ui", "study.html"),

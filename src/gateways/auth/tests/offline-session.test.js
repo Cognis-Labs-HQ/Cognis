@@ -162,6 +162,39 @@ async function authenticate(state) {
     ][0];
 }
 
+test("direct mounts receive the existing session result and use the page lifetime", async () => {
+    const { uiCtx, values } = fixture();
+    values.clear();
+    const { signal } = new AbortController();
+    const root = {};
+    let resolutions = 0;
+    uiCtx.extendFlow(
+        "authenticate-session",
+        "apply-alternate-auth",
+        { id: "fixture:pendingShare" },
+        ({ input }) => {
+            resolutions++;
+            assert.equal(input.signal, signal);
+            return {
+                authenticated: false,
+                reason: "share_requirements_pending",
+            };
+        },
+    );
+    let resolution;
+    await uiCtx.runFlow("load-page", {
+        root,
+        signal,
+        mount(mountedRoot, session) {
+            assert.equal(mountedRoot, root);
+            resolution = session;
+        },
+    });
+    assert.equal(resolutions, 1);
+    assert.equal(resolution.shareAttempted, true);
+    assert.equal(resolution.failureReason, "share_requirements_pending");
+});
+
 test("a verified tab keeps its session offline without network requests", async () => {
     const state = fixture();
     assert.equal((await authenticate(state)).authenticated, true);

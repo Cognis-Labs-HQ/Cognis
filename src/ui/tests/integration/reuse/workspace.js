@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { serveBrowserFixture } from "../fixture-server.js";
 import { launchChromium, findChromium } from "../chromium.js";
+import { assertDocumentScrollbar } from "./document-scrollbar.js";
 import { captureScreenshot } from "../artifacts.js";
 
 export const workspaceBrowserSkip =
@@ -85,13 +86,12 @@ export async function checkWorkspace(
                         `function(selector) {
                             return {
                                 height: document.querySelector(selector).clientHeight,
-                                pageOverflow: document.scrollingElement.scrollHeight - innerHeight,
                             };
                         }`,
                         [paneSelector],
                     );
                     assert.ok(pane.height > 0, JSON.stringify(pane));
-                    assert.ok(pane.pageOverflow <= 1, JSON.stringify(pane));
+                    await assertDocumentScrollbar(browser, { fits: true });
                     assert.ok(state.card.bottom <= state.footer.top + 1);
                 } else {
                     const body = await browser.evaluate(`(() => {
@@ -102,16 +102,19 @@ export async function checkWorkspace(
                         body.height >= body.minimum - 1,
                         JSON.stringify(body),
                     );
-                    if (body.height > body.minimum + 1)
+                    if (body.height > body.minimum + 1) {
+                        await assertDocumentScrollbar(browser, { fits: true });
                         assert.ok(
                             state.main.bottom <= height + 1,
                             JSON.stringify(state),
                         );
-                    else
+                    } else {
+                        await assertDocumentScrollbar(browser);
                         assert.ok(
                             state.main.height >= body.minimum,
                             "Short screens retain the minimum reading area",
                         );
+                    }
                 }
                 assert.ok(
                     state.card.bottom <= state.main.bottom + 1,
