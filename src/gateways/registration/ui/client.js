@@ -59,6 +59,19 @@ export function resetFounderInviteLimit(apiFetch, username) {
     );
 }
 
+export async function checkRegistrationAccount({ username, token, signal }) {
+    const response = await fetch("/api/v1/registration/check", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username, token }),
+        signal,
+        cache: "no-store",
+    }).catch(() => null);
+    if (response?.ok) return;
+    const payload = await response?.json().catch(() => null);
+    throw new Error(payload?.error?.code ?? "username_check_unavailable");
+}
+
 export async function redeemRegistrationInvite(input, fetchImpl = fetch) {
     const response = await fetchImpl("/api/v1/registration/redeem", {
         method: "POST",

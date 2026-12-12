@@ -1,5 +1,6 @@
 import { mountLanguageLabels } from "./language-labels.js";
 import { isOffline } from "/static/reuse/offline-state.js";
+import { readStudySnapshot } from "./offline-content.js";
 import { fetchStudyPreferences } from "./navigation-client.js";
 import { languageExploreUrl, languageFlashcardsUrl } from "./reuse/explore.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
@@ -30,13 +31,26 @@ async function loadLearningLanguages(signal) {
         : [];
 }
 
+const STUDY_LANGUAGE_COOKIE = "cognis_study_language";
+const ACTIVE_STUDY_LANGUAGE =
+    ".study-subnav-language-options [data-language-code].active";
+
+export function readStoredStudyLanguageCode() {
+    const cookie = document.cookie?.match(
+        new RegExp(`(?:^|;\\s*)${STUDY_LANGUAGE_COOKIE}=([^;]*)`),
+    )?.[1];
+    if (!cookie) return undefined;
+    try {
+        return parseLanguageCode(decodeURIComponent(cookie));
+    } catch {
+        return undefined;
+    }
+}
+
 export function readSelectedStudyLanguageCode() {
-    const selectedButton = document.querySelector(
-        ".study-subnav-language-options [data-language-code].active",
-    );
-    return parseLanguageCode(
-        history.state?.studyLanguageCode ??
-            selectedButton?.dataset.languageCode,
+    return (
+        parseLanguageCode(history.state?.studyLanguageCode) ??
+        readStoredStudyLanguageCode()
     );
 }
 
@@ -140,6 +154,13 @@ function bindStudyNestedNavigation(
         },
         { signal },
     );
+    const loadedLanguage = parseLanguageCode(
+        root.querySelector(ACTIVE_STUDY_LANGUAGE)?.dataset.languageCode,
+    );
+    if (loadedLanguage && !signal.aborted) {
+        const secure = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${STUDY_LANGUAGE_COOKIE}=${encodeURIComponent(loadedLanguage)}; Path=/study; Max-Age=31536000; SameSite=Lax${secure}`;
+    }
 }
 export { bindStudyNestedNavigation };
 
@@ -263,9 +284,11 @@ async function loadStudyNestedNavigationModel({
     const hasExplore = spaRoutes.some(
         (route) => route.base === "/study/explore",
     );
-    const schemas = hasExplore ? await fetchLibrarySchemas() : [];
+    const schemas = hasExplore
+        ? await readStudySnapshot(fetchLibrarySchemas, [])
+        : [];
     signal?.throwIfAborted();
-    if (spaRoutes.some((route) => route.base === "/study/explore"))
+    if (hasExplore)
         modules.push({
             id: "explore",
             labelKey: "gateway.study.explore",

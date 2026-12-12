@@ -10,7 +10,7 @@ export function addFlowStageHook(
     handler: FlowStageHook,
 ): void {
     const flow = state.flows.get(flowId);
-    if (!flow) {
+    if (!flow?.active) {
         throw new Error(`Flow "${flowId}" is not registered.`);
     }
 
@@ -54,7 +54,7 @@ export function tryAddFlowStageHook(
     handler: FlowStageHook,
 ): boolean {
     const flow = state.flows.get(flowId);
-    if (!flow) return false;
+    if (!flow?.active) return false;
 
     if (!hook.id || typeof hook.id !== "string") return false;
 
