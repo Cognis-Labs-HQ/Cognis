@@ -127,7 +127,11 @@ export function registerSessionAssessment(
                         }
                     },
                 });
-                data.result = { ...candidate, outcome: "tfa_required" };
+                data.result = {
+                    ...candidate,
+                    outcome: "tfa_required",
+                    loginContinuationMarker: "tfaRequired",
+                };
                 return;
             }
             if (status.requiresSetup) {
@@ -207,7 +211,11 @@ export function registerSessionAssessment(
             // Only the selected challenge can create credentials after policy evaluation.
             const pending = pendingChallenges.get(result.data);
             if (pending && pending.outcome === assessment.outcome) {
-                return { ...assessment, ...(await pending.issue()) };
+                return {
+                    ...assessment,
+                    ...(await pending.issue()),
+                    loginIntegrationId: "tfa",
+                };
             }
             return assessment.outcome === "assured"
                 ? {

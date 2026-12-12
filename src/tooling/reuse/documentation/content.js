@@ -67,6 +67,16 @@ export function contentIssues(prose) {
     ) {
         issues.push("Keep localized references free of release chronology");
     }
+    if (
+        /\bv?\d+\.\d+\.\d+`?[ \t]+(?:adds?|added|introduces?|introduced|ergänzt|führte?\b[^.\n]*\bein|menambahkan|memperkenalkan)\b/iu.test(
+            prose,
+        ) ||
+        /\bv?\d+\.\d+\.\d+`?[ \t]*(?:は|では)[^。\n]{1,120}(?:追加|導入)し(?:ます|ました)/u.test(
+            prose,
+        )
+    ) {
+        issues.push("Keep version-specific changes in the branch changelog");
+    }
     return issues;
 }
 
