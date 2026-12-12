@@ -19,7 +19,10 @@ const missing = (key) =>
         key,
     });
 
-async function fixture(context, { failTranslations = false, settings } = {}) {
+async function fixture(
+    context,
+    { failTranslations = false, settings, sourceFailures = [] } = {},
+) {
     const strings = new Map();
     for (const path of [
         "../../languages/en/strings.xml",
@@ -238,7 +241,7 @@ async function fixture(context, { failTranslations = false, settings } = {}) {
                     handlers.set("last-scan", { sourceUuids, forceRefresh });
                     return {
                         modules: structuredClone(initial),
-                        sourceFailures: [],
+                        sourceFailures,
                     };
                 },
                 installModule: async (module) => {
@@ -392,6 +395,24 @@ test("a Japanese update can redraw safely while another module's catalog transla
     assert.ok(state.operations.includes("reenabled"));
     release();
     await new Promise(setImmediate);
+});
+
+test("refresh reports a failed source and preserves its cached catalog", async (context) => {
+    const state = await fixture(context, {
+        sourceFailures: [
+            { sourceName: "Fixture", code: "module_source_refresh_failed" },
+        ],
+    });
+    await state.clickButton({ id: "module-source-refresh" });
+    assert.deepEqual(state.messages, [
+        {
+            type: "warning",
+            message:
+                "Could not refresh Fixture. Saved module information was kept.",
+        },
+    ]);
+    assert.match(state.storeMarkup, /<h2>Japanese/);
+    assert.equal(state.isRefreshPending(), false);
 });
 
 test("discovery prepares detached copies and isolates a missing translation", async (context) => {

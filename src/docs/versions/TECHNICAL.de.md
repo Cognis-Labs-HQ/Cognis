@@ -18,17 +18,7 @@ Manifeste und package.json enthalten Versionen. Cognis-Abhängigkeiten nutzen ge
 
 ### Überblick
 
-Dieses Dokument erfasst die aktuelle Version jedes Gateways, Adapters und Moduls in der Cognis-Codebasis. Es dient als Changelog-Index und als schnelle Referenz, um zu erkennen, ob eine Komponente seit einer früheren Veröffentlichung aktualisiert wurde.
-
-Komponenten deklarieren eine `version` in `manifest.json`, `package.json` oder beiden Dateien; sind beide vorhanden, müssen sie übereinstimmen. Bei Änderungen an Implementierung, Datenbankschema, öffentlicher API oder Konfigurationsformat wird die Version der zuständigen Komponente nach Semantic Versioning erhöht. Dieser Index wird gleichzeitig aktualisiert. Veröffentlichungshinweise gehören in den einzigen lokalisierten Branch-Changelog-Satz unter `src/docs/changelog/`.
-
-### Verantwortlichkeiten
-
-- Die aktuelle Version jeder versionierten Komponente in der Codebasis festhalten.
-- Als Changelog-Index dienen: Verweise auf komponentenspezifische Dokumentation und `src/docs/changelog/` für die Historie.
-- Versionsdrift zwischen bereitgestellten Komponenten und der aktuellen Codebasis leicht erkennbar machen.
-
-Nicht verantwortlich für: das Erzwingen von Versionserhöhungen (das ist Aufgabe des Code-Reviews) oder das Nachverfolgen externer Paketversionen.
+Dieses Verzeichnis listet die aktuellen Komponentenversionen zum Vergleich mit bereitgestellten Instanzen. Eine Komponente deklariert ihre Version in `manifest.json`, `package.json` oder beiden Dateien. Die Versionsangaben stimmen überein, wenn beide Dateien vorhanden sind. Änderungen an Implementierung, Datenbankschema, öffentlicher API und Konfigurationsformat folgen [Semantic Versioning](https://semver.org/). Veröffentlichungshinweise stehen in `src/docs/changelog/`.
 
 ### Abhängigkeitsregel
 
@@ -56,7 +46,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.30` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.8.1`  |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.8.1` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
@@ -74,23 +64,23 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.27` |
-| Share                 | `src/gateways/share/`         | `1.9.22` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.39` |
+| Share                 | `src/gateways/share/`         | `1.9.31` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.22` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.21` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.18` |
-| Logging               | `src/gateways/logging/`       | `1.5.26` |
+| Registration          | `src/gateways/registration/`  | `1.2.23` |
+| Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.23` |
+| Study                 | `src/gateways/study/`         | `2.6.25` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.40` |
 
 ### Kernverträge
 
 | Komponente   | Pfad        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.11` |
+| Core Package | `src/core/` | `0.6.14` |
 
 ### Werkzeuge
 

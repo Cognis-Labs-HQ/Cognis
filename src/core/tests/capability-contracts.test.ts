@@ -134,12 +134,41 @@ test("owned flows roll back and reactivate handlers while async contract handles
         "example:read",
         1,
     )();
+    ctx.addFlowStageHook(
+        "example:run",
+        "read",
+        { id: "fixture:retained" },
+        () => "contributed",
+    );
+    ctx.addFlowStageHook(
+        "example:run",
+        "read",
+        { id: "fixture:withdrawn" },
+        () => "withdrawn",
+    );
     for (const dispose of [...cleanup].reverse()) await dispose();
+    assert.equal(ctx.flow.exists("example:run"), false);
+    assert.equal(ctx.listFlows().includes("example:run"), false);
+    await assert.rejects(ctx.flow.run("example:run"), /not registered/);
+    assert.equal(
+        ctx.removeFlowStageHook("example:run", "read", "fixture:withdrawn"),
+        true,
+    );
     for (const dispose of cleanup) await dispose.reactivate?.();
     finish("late");
     await assert.rejects(pending, /contract_unavailable/);
     assert.equal(ctx.flow.exists("example:run"), true);
     assert.equal((await ctx.flow.run("example:run")).data.value, "executed");
+    assert.ok(
+        (await ctx.flow.run("example:run")).stageResults.read.includes(
+            "contributed",
+        ),
+    );
+    assert.ok(
+        !(await ctx.flow.run("example:run")).stageResults.read.includes(
+            "withdrawn",
+        ),
+    );
     await assert.rejects(
         runBootstrapScope(ctx, "module:failure", async () => {
             registerBootstrapFlow(ctx, { id: "failure:run", stages: ["read"] });
@@ -148,4 +177,5 @@ test("owned flows roll back and reactivate handlers while async contract handles
         /failed/,
     );
     assert.equal(ctx.flow.exists("failure:run"), false);
+    ctx.registerFlow({ id: "failure:run", stages: ["read"] });
 });

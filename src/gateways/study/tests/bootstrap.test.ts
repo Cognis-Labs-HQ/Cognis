@@ -32,6 +32,9 @@ const cookieClaims = (request: IncomingMessage) =>
 
 const routeContext = {
     getCookieSession: cookieClaims,
+    setPageSecurityHeaders(response: ServerResponse) {
+        response.setHeader("x-content-type-options", "nosniff");
+    },
     requireAuth(
         request: IncomingMessage,
         response: ServerResponse,
@@ -263,6 +266,55 @@ test("direct Study requests redirect to unavailable when no language is valid", 
     assert.equal(handled, true);
     assert.equal(response.statusCode, 302);
     assert.equal(response.headers.location, "/error?code=503");
+});
+
+test("both Study entry URLs serve the same authenticated page and SPA route", async () => {
+    const { routeRegistry, systemCtx, uiRegistry } =
+        await bootstrapStudyGateway();
+    systemCtx.contributePublicCapability(
+        "study:language:ja",
+        japaneseLanguageCapability,
+    );
+    const cookieToken = issueCredential("learner", "user");
+    const pages = await Promise.all(
+        ["/study", "/study/"].map(async (pathname) => {
+            const url = new URL(pathname, "http://localhost");
+            const response = new ResponseRecorder();
+            assert.equal(
+                await dispatchRoute(
+                    routeRegistry,
+                    new RequestRecorder({ method: "GET", cookieToken }),
+                    response,
+                    url,
+                ),
+                true,
+                pathname,
+            );
+            assert.equal(response.statusCode, 200, pathname);
+            assert.match(response.headers["content-type"], /^text\/html/);
+            assert.equal(response.headers["x-content-type-options"], "nosniff");
+            assert.match(response.payload, /study\.js/);
+            assert.equal(
+                uiRegistry.resolveSpaRoute(pathname)?.id,
+                "gateway.study",
+            );
+
+            const anonymous = new ResponseRecorder();
+            assert.equal(
+                await dispatchRoute(
+                    routeRegistry,
+                    new RequestRecorder({ method: "GET" }),
+                    anonymous,
+                    url,
+                ),
+                true,
+            );
+            assert.equal(anonymous.statusCode, 302);
+            assert.equal(anonymous.headers.location, "/login");
+            return response.payload;
+        }),
+    );
+    assert.equal(pages[0], pages[1]);
 });
 
 test("study registered languages reflect installed language capabilities", async () => {

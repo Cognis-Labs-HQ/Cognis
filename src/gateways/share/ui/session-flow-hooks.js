@@ -64,6 +64,7 @@ const ACCESS_DENIED_TOKEN_KEY = "cognis_share_access_denied_token";
 let activeGuestSession = null;
 let activeShareSession = null;
 let accessDeniedNavigationPending = false;
+let closedLiveShareToken = "";
 let activeGuestKeyring = null;
 let activatedGuestToken = null;
 let pendingShareResolution = null;
@@ -74,6 +75,7 @@ const sessionIdentity = () =>
     ]);
 const isCurrentResolution = (resolution) =>
     pendingShareResolution === resolution &&
+    !resolution.signal.aborted &&
     resolution.identity === sessionIdentity();
 
 uiCtx.extendFlow(
@@ -111,8 +113,13 @@ function hasStoredAccountSession() {
     );
 }
 
-function discardStaleGuestMarkers() {
+function cancelPendingShareResolution() {
+    pendingShareResolution?.controller.abort();
     pendingShareResolution = null;
+}
+
+function discardStaleGuestMarkers() {
+    cancelPendingShareResolution();
     stopShareStatusMonitor();
     sessionStorage.removeItem(PREVIOUS_ACCESS_TOKEN_KEY);
     sessionStorage.removeItem(PREVIOUS_ACCOUNT_KEY);
@@ -145,11 +152,45 @@ function startShareStatusMonitor(shareId) {
     stopShareStatusMonitor();
     if (!shareId) return;
     watchShareStatus(shareId, (response) => {
+        if (
+            [401, 404, 410].includes(response.status) &&
+            isLiveGuestShare(activeShareSession)
+        ) {
+            return navigateToClosedLiveShare();
+        }
         if (response.status === 404) {
             return navigateToMissingShare();
         }
         publishShareRevoked(shareId);
     });
+}
+
+function isLiveGuestShare(activeSession) {
+    return (
+        activeSession?.session?.isGuestSession === true &&
+        activeSession.session.shareContext?.page?.liveSession === true &&
+        isViewingAsGuest()
+    );
+}
+
+async function navigateToClosedLiveShare() {
+    const shareToken = activeShareSession?.shareToken;
+    if (!shareToken || accessDeniedNavigationPending) return;
+    closedLiveShareToken = shareToken;
+    accessDeniedNavigationPending = true;
+    restoreGuestToken();
+    try {
+        await uiCtx.capabilities.get("ui:navigate")?.(
+            `/share/${encodeURIComponent(shareToken)}`,
+            { replace: true, bypassGuard: true },
+        );
+    } catch (error) {
+        void log("error", "share_live_session_exit_failed", {
+            errorName: error?.name,
+        });
+    } finally {
+        accessDeniedNavigationPending = false;
+    }
 }
 
 window.addEventListener("cognis:api-access-denied", (event) => {
@@ -307,10 +348,30 @@ async function activateGuestToken(
             "keyring:activateTemporary",
         );
         resolution.identity = sessionIdentity();
-        const activated = await activateTemporaryKeyring?.(
-            guestKeyringAccountId,
-            guestKeyringPassphrase,
-        );
+        const rollback = () => {
+            if (
+                pendingShareResolution === resolution &&
+                activatedGuestToken === normalized &&
+                resolution.identity === sessionIdentity()
+            )
+                restoreGuestCredentials();
+        };
+        resolution.finishGuestActivation = (committed = false) => {
+            resolution.signal.removeEventListener("abort", rollback);
+            resolution.finishGuestActivation = null;
+            if (!committed) rollback();
+        };
+        resolution.signal.addEventListener("abort", rollback, { once: true });
+        let activated;
+        try {
+            activated = await activateTemporaryKeyring?.(
+                guestKeyringAccountId,
+                guestKeyringPassphrase,
+            );
+        } catch (error) {
+            if (!isCurrentResolution(resolution)) return null;
+            throw error;
+        }
         if (!isCurrentResolution(resolution)) return null;
         if (!activated) {
             log("error", "share_keyring_activation_failed", {
@@ -330,8 +391,12 @@ async function activateGuestToken(
 }
 
 function restoreGuestToken() {
-    pendingShareResolution = null;
+    cancelPendingShareResolution();
     stopShareStatusMonitor();
+    restoreGuestCredentials();
+}
+
+function restoreGuestCredentials() {
     if (
         activatedGuestToken &&
         localStorage.getItem(ACCESS_TOKEN_KEY) !== activatedGuestToken
@@ -460,6 +525,13 @@ uiCtx.extendFlow(
         const shareToken = resolveShareTokenFromRoute(
             stageCtx.input?.routePath,
         );
+        if (shareToken && shareToken === closedLiveShareToken) {
+            closedLiveShareToken = "";
+            return {
+                authenticated: false,
+                reason: "share_live_session_closed",
+            };
+        }
         if (stageCtx.data.shareGuestRejected)
             return { authenticated: false, reason: "share_access_denied" };
         if (
@@ -473,7 +545,7 @@ uiCtx.extendFlow(
             if (isActiveShareContentRoute(activeShareSession)) {
                 return resolveActiveShareContentSession(activeShareSession);
             }
-            pendingShareResolution = null;
+            cancelPendingShareResolution();
             if (isViewingAsGuest()) restoreGuestToken();
             return null;
         }
@@ -490,16 +562,20 @@ uiCtx.extendFlow(
         }
         if (
             pendingShareResolution?.shareToken === shareToken &&
+            !pendingShareResolution.signal.aborted &&
             pendingShareResolution.identity === sessionIdentity()
         ) {
             return pendingShareResolution.promise;
         }
-        if (
-            isViewingAsGuest() &&
-            sessionStorage.getItem(PREVIOUS_ACCESS_TOKEN_KEY)
-        )
-            restoreGuestToken();
+        if (isViewingAsGuest()) restoreGuestToken();
+        cancelPendingShareResolution();
+        const controller = new AbortController();
+        const pageSignal = stageCtx.input?.signal;
         const resolution = {
+            controller,
+            signal: pageSignal
+                ? AbortSignal.any([controller.signal, pageSignal])
+                : controller.signal,
             shareToken,
             identity: sessionIdentity(),
             promise: null,
@@ -513,6 +589,7 @@ uiCtx.extendFlow(
         try {
             return await resolution.promise;
         } finally {
+            resolution.finishGuestActivation?.();
             if (pendingShareResolution === resolution)
                 pendingShareResolution = null;
         }
@@ -538,8 +615,14 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
     try {
         response = await resolveReceivedShare(shareToken, {
             useAccountKeyring: hasValidatedAccountSession,
+            signal: resolution.signal,
         });
     } catch (error) {
+        if (!isCurrentResolution(resolution))
+            return {
+                authenticated: false,
+                reason: "share_resolution_cancelled",
+            };
         log("error", "share_session_resolution_failed", {
             component: "share",
             operation: "resolveSession",
@@ -547,7 +630,10 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         });
         return {
             authenticated: false,
-            reason: "share_resolve_failed",
+            reason:
+                error?.message === "share_requirements_unavailable"
+                    ? "share_requirements_unavailable"
+                    : "share_resolve_failed",
         };
     }
 
@@ -560,6 +646,9 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         };
     }
 
+    if (response.status === 202)
+        return { authenticated: false, reason: "share_requirements_pending" };
+
     if (!response.ok) {
         const wasDeniedWhileOpen =
             sessionStorage.getItem(ACCESS_DENIED_TOKEN_KEY) === shareToken;
@@ -571,6 +660,8 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
             .json()
             .catch(() => null);
         const errorCode = String(errorPayload?.error?.code ?? "");
+        if (errorCode === "share_requirements_unavailable")
+            return { authenticated: false, reason: errorCode };
         return {
             authenticated: false,
             reason: wasDeniedWhileOpen
@@ -680,6 +771,7 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
         identity: sessionIdentity(),
     };
     activeShareSession = activeGuestSession;
+    resolution.finishGuestActivation?.(true);
     startShareStatusMonitor(shareContext.shareId);
     return guestSession;
 }
