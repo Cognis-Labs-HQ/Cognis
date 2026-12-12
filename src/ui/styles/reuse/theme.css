@@ -134,6 +134,7 @@ button {
 }
 
 html {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }
@@ -232,6 +233,9 @@ body[data-theme="light"] {
     --badge-text: var(--text);
     --toolbar-bg: rgba(255, 255, 255, 0.5);
     --widget-card-tint: var(--surface);
+}
+
+:root:has(> body[data-theme="light"]) {
     --scrollbar-track: rgba(241, 245, 249, 0.95);
     --scrollbar-thumb: rgba(100, 116, 139, 0.62);
     --scrollbar-thumb-hover: rgba(71, 85, 105, 0.78);

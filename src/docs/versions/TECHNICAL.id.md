@@ -8,7 +8,7 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 | Komponen     | Jalur       | Versi    |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.11` |
+| Core Package | `src/core/` | `0.6.14` |
 
 ### API
 
@@ -24,17 +24,7 @@ Manifes dan package.json membawa versi. Dependensi Cognis memakai batas teruji s
 
 ### Gambaran umum
 
-Dokumen ini melacak versi terkini dari setiap gateway, adapter, dan modul dalam codebase Cognis. Dokumen ini berfungsi sebagai indeks changelog dan referensi cepat untuk menentukan apakah sebuah komponen telah diperbarui sejak rilis sebelumnya.
-
-Komponen mendeklarasikan `version` dalam `manifest.json`, `package.json`, atau keduanya; jika keduanya ada, versinya harus selaras. Naikkan versi komponen pemilik saat implementasi, skema basis data, API publik, atau format konfigurasi berubah sesuai Semantic Versioning. Perbarui indeks ini pada saat yang sama. Catatan rilis ditempatkan dalam satu set changelog cabang yang dilokalkan di bawah `src/docs/changelog/`.
-
-### Tanggung jawab
-
-- Mencatat versi terkini dari setiap komponen berversi dalam codebase.
-- Menjadi indeks changelog: menautkan dokumentasi per-komponen dan `src/docs/changelog/` untuk riwayat.
-- Memudahkan deteksi drift versi antara komponen yang terpasang dan codebase saat ini.
-
-Tidak bertanggung jawab untuk: menegakkan kenaikan versi (itu tanggung jawab code review) atau melacak versi paket eksternal.
+Indeks ini mencantumkan versi komponen terkini untuk dibandingkan dengan versi pada instans yang diterapkan. Komponen mendeklarasikan versinya di `manifest.json`, `package.json`, atau keduanya. Jika kedua berkas tersedia, versinya harus sama. Catatan rilis diterbitkan di `src/docs/changelog/`.
 
 ### Aturan versi
 
@@ -70,7 +60,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.31` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.8.1`  |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.8.1` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
@@ -88,16 +78,16 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Komponen              | Jalur                         | Versi    |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.27` |
-| Share                 | `src/gateways/share/`         | `1.9.22` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.39` |
+| Share                 | `src/gateways/share/`         | `1.9.31` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.22` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.21` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.18` |
-| Logging               | `src/gateways/logging/`       | `1.5.26` |
+| Registration          | `src/gateways/registration/`  | `1.2.23` |
+| Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.23` |
+| Study                 | `src/gateways/study/`         | `2.6.25` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.40` |
 
 ### Peralatan
