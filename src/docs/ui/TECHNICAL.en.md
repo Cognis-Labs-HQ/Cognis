@@ -103,6 +103,15 @@ Navbar selection propagates `navigateTo` returning `false` before route teardown
 
 The workspace tutorial explains selection, waiting and safe retry while preserving its targets, completion IDs, Next, Back and replay. Search is shared UI without an independently versioned package or manifest.
 
+### Contextual Help
+
+Use `renderInfoTooltip(localizedText, localizedLabel, optionalId)` beside the existing label or heading. Resolve help text and the button label through the owning XML catalog; keep descriptions as plain text. The shared owner has no independent component version.
+
+Hover or focus the information button to read its help. Help stays open while its button has focus or the pointer is on the button or panel. Entering another help button selects that explanation; leaving it restores another still-active focused or hovered explanation. Escape dismisses help without moving focus or consuming other Escape handlers. The dismissed interaction must end before that button opens help again. Scroll and resize still dismiss the panel.
+When keyboard focus switches explanations while the pointer remains on the shared panel, that panel interaction belongs to the newly displayed explanation until a pointer departure or dismissal.
+
+The non-focusable panel uses `role="tooltip"`; the active button adds its panel ID to `aria-describedby` without replacing other descriptions. Removing the button releases its help. A document replacement releases old listeners and observations, and leaving the page clears its active help. The fixed, themed panel retains its placement rules and a transparent pointer bridge across the gap, without delayed callbacks.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.

@@ -103,6 +103,15 @@ Pemilihan pada bilah navigasi meneruskan hasil `false` dari `navigateTo` sebelum
 
 Tutorial ruang kerja menjelaskan pemilihan, penantian, dan percobaan ulang yang aman, dengan tetap mempertahankan target, ID penyelesaian, Berikutnya, Kembali, dan pemutaran ulang. Pencarian merupakan UI bersama tanpa paket atau manifes berversi tersendiri.
 
+### Bantuan Kontekstual
+
+Gunakan `renderInfoTooltip(localizedText, localizedLabel, optionalId)` di samping label atau judul yang ada. Ambil teks bantuan dan label tombol dari katalog XML pemiliknya; gunakan teks biasa untuk deskripsi. Komponen bantuan bersama ini tidak memiliki versi komponen tersendiri.
+
+Arahkan penunjuk ke tombol informasi atau fokuskan tombol untuk membaca bantuan. Bantuan tetap terbuka selama tombol memiliki fokus atau penunjuk berada di tombol maupun panel. Memasuki tombol bantuan lain memilih penjelasan tersebut; saat meninggalkannya, penjelasan lain yang masih difokuskan atau ditunjuk akan muncul kembali. Escape menutup bantuan tanpa memindahkan fokus atau menghentikan penangan Escape lainnya. Interaksi yang ditutup harus berakhir sebelum tombol tersebut dapat membuka bantuan lagi. Menggulir dan mengubah ukuran tetap menutup panel.
+Saat fokus papan ketik mengganti penjelasan sementara penunjuk tetap di panel bersama, interaksi penunjuk tersebut menjadi milik penjelasan yang baru ditampilkan sampai penunjuk meninggalkan panel atau bantuan ditutup.
+
+Panel yang tidak dapat menerima fokus menggunakan `role="tooltip"`; tombol aktif menambahkan ID panel ke `aria-describedby` tanpa mengganti deskripsi lain. Menghapus tombol menutup bantuannya. Penggantian dokumen melepaskan pendengar dan pengamat lama, dan meninggalkan halaman membersihkan bantuan aktif. Panel tetap bertema mempertahankan aturan penempatannya serta menjembatani celah dengan area penunjuk transparan, tanpa pemanggilan balik tertunda.
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
