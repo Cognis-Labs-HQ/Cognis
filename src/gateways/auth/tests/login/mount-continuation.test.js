@@ -1,11 +1,14 @@
+import "./static-contracts.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { importTestModule } from "../../../../tooling/reuse/test-module.ts";
-import { createLoginClientLoaders } from "../../ui/login-page/client-loaders.js";
 import * as continuationControls from "../../ui/login-page/continuation.js";
 import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
 import { loginContinuationGuide } from "../../ui/guides.js";
+
+const { createLoginClientLoaders } =
+    await import("../../ui/login-page/client-loaders.js");
 
 async function exerciseMountedLogin({
     passwordRecovery,

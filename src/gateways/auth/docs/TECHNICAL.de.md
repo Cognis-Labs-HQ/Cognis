@@ -245,6 +245,8 @@ Auth veröffentlicht `auth:updateLoginPresentation` beim Start, zieht die Funkti
 
 Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die Seite.
 
+Anmeldeseite und TFA-Integrationsclients verwenden verbundene UI-Lebenszyklen. Das Ersetzen der Seite, des Formulars oder des Versuchs sowie erfolgreiches Abbrechen bereinigen den vorherigen Client sofort. Bei fehlgeschlagenem oder noch laufendem Abbruch bleibt der aktuelle Client aktiv. Auth übergibt dessen Lebenszyklus als `signal` an die TFA-Fabrik; weder die serverseitige Ablaufzeit noch eine bereits abgeschickte Anfrage werden dadurch geändert.
+
 ### Zeitlich begrenzte Challenge-Zustellung
 
 `auth:getPendingLoginLifetime` Version 1 liest ausschließlich `{ id, accountId, expiresAt, signal }` eines vorhandenen, primär authentifizierten Versuchs. Der Aufruf erstellt oder verlängert keine Berechtigung. Auth legt den Versuch vor der automatischen Faktorvorbereitung an, ohne Sitzung oder Profilaktivierung. Die unveränderliche Fünf-Minuten-Frist begrenzt die Zustellung. Verbrauch, Abbruch, Ablauf, Ersetzung der Fortsetzung, Logout und Bereinigung beenden Challenge-Ressourcen. Cookie-gebundene Fortsetzung, Schutz vor veralteten Versuchen und Fortsetzen ohne Neuversand bleiben erhalten. Erfolgreiche Faktorprüfung beendet die Challenge, nicht den getrennten abschließenden Sitzungsabschluss. Ohne diesen Vertrag verweigert TFA den Vorgang.

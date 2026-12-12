@@ -82,6 +82,7 @@
   <string name="ui.app.login.sso.login_with">Login with {provider}</string>
   <string name="ui.app.login.error.generic">Login failed. Please try again.</string>
   <string name="ui.app.login.error.verification_prompt_unavailable">Sign-in verification couldn’t load. Select Retry to try again.</string>
+  <string name="ui.app.login.error.cancel_unavailable">Couldn’t cancel sign-in. Select Cancel again to retry.</string>
   <string name="ui.app.login.error.verification_start_unavailable">Sign-in verification could not start. Please try signing in again.</string>
   <string name="ui.app.login.reason.session_expired">Session expired, please login again.</string>
   <string name="ui.app.login.reason.account_disabled">Your account was disabled.</string>

@@ -3,6 +3,9 @@ import { redirectToRequiredTfaSetup } from "/static/reuse/auth-setup-route.js";
 import { extendI18n } from "/static/reuse/i18n.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
 import { showToast } from "/static/reuse/toast.js";
+import { captureAccountGuard } from "/static/reuse/offline-identity.js";
+
+export const loginLifecycleVersion = 1;
 
 const log = bindCapability("ui:log");
 
@@ -179,18 +182,68 @@ function resolveTranslatedTfaErrorMessage(i18n, message) {
     );
 }
 
-export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
+export async function createTfaLoginClient({
+    baseI18n,
+    root = document,
+    signal,
+    lifecycleVersion,
+} = {}) {
+    if (
+        lifecycleVersion !== loginLifecycleVersion ||
+        !(signal instanceof AbortSignal)
+    ) {
+        log("error", "login_lifecycle_required", {
+            component: "tfa",
+            operation: "createLoginClient",
+            code: "tfa_login_lifecycle_required",
+        });
+        throw new Error("tfa_login_lifecycle_required");
+    }
+    const assertAccount = captureAccountGuard();
+    let promptVersion = 0;
+    let promptController;
+    let stopActivePrompt = () => {};
+    let reconcileActivePrompt = null;
+    const releasePrompt = () => {
+        promptVersion++;
+        promptController?.abort();
+        promptController = undefined;
+        stopActivePrompt();
+        stopActivePrompt = () => {};
+        reconcileActivePrompt = null;
+    };
+    signal.addEventListener("abort", releasePrompt, { once: true });
+    let ownsAccount = true;
+    const invalidateAccount = () => {
+        ownsAccount = false;
+        releasePrompt();
+    };
+    const isAccountCurrent = () => {
+        if (!ownsAccount || signal.aborted) return false;
+        try {
+            assertAccount();
+            return true;
+        } catch (error) {
+            if (error?.message !== "offline_account_changed") throw error;
+            invalidateAccount();
+            return false;
+        }
+    };
+    if (!isAccountCurrent()) return null;
     await ensurePageStylesheet("/static/gateways/tfa/login.css");
     let i18n = await extendI18n(baseI18n, ["/static/gateways/tfa/languages"]);
-    let promptGeneration = 0;
-    let stopPromptCountdown;
-    let promptController;
+    if (!isAccountCurrent()) return null;
     return {
         i18n,
+        lifecycle: Object.freeze({ version: loginLifecycleVersion, signal }),
+        refreshPrompt() {
+            if (!isAccountCurrent() || !reconcileActivePrompt) return false;
+            return reconcileActivePrompt();
+        },
         async switchToTfaPrompt(payload) {
-            const generation = ++promptGeneration;
-            stopPromptCountdown?.();
-            promptController?.abort();
+            if (!isAccountCurrent()) return null;
+            releasePrompt();
+            const currentPrompt = promptVersion;
             promptController = new AbortController();
             const promptSignal = promptController.signal;
             const promptI18n = await extendI18n(i18n, [
@@ -200,13 +253,14 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                         .filter(Boolean),
                 ),
             ]);
-            if (generation !== promptGeneration) return null;
+            if (currentPrompt !== promptVersion || !isAccountCurrent())
+                return null;
             i18n = promptI18n;
             const fields = root.querySelector("#login-assurance-fields");
             const isCurrentPrompt = () =>
-                generation === promptGeneration &&
+                currentPrompt === promptVersion &&
+                isAccountCurrent() &&
                 fields?.isConnected !== false;
-            const challengesInFlight = new Set();
             const methods = Array.isArray(payload?.methods)
                 ? payload.methods
                 : [];
@@ -223,10 +277,30 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
             let resendLocked = false;
             let deliveryToastShownOnce = false;
             let invalidResendLinkTypeWarned = false;
+            const pendingMethodIds = new Set();
+            const outcomesByMethodId = new Map();
+            const retainChallenge = (methodId, challenge) => {
+                const deadline = parseChallengeResendTimestamp({ challenge });
+                challengeStateByMethodId.set(
+                    methodId,
+                    deadline === null
+                        ? challenge
+                        : {
+                              ...challenge,
+                              resendAvailableAt: new Date(
+                                  deadline,
+                              ).toISOString(),
+                          },
+                );
+            };
+            const pendingObservers = new Set();
+            let ownedResendLink = null;
+            let ownedResendHandler = null;
             const isSelectedMethod = (methodId) => {
                 const methodInput = root.querySelector("#login-tfa-method");
                 return (
-                    isCurrentPrompt() &&
+                    currentPrompt === promptVersion &&
+                    isAccountCurrent() &&
                     methodInput instanceof HTMLInputElement &&
                     methodInput.value === methodId
                 );
@@ -257,12 +331,17 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 }
                 const locked =
                     resendLocked ||
-                    challengesInFlight.has(
+                    pendingMethodIds.has(
                         root.querySelector("#login-tfa-method")?.value,
                     );
                 resendLink.classList.toggle(
                     "auth-text-action--disabled",
                     locked,
+                );
+                const methodId = root.querySelector("#login-tfa-method")?.value;
+                resendLink.setAttribute(
+                    "aria-busy",
+                    String(pendingMethodIds.has(methodId)),
                 );
                 resendLink.setAttribute(
                     "aria-disabled",
@@ -277,8 +356,13 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     countdownTimer = null;
                 }
             };
-
-            stopPromptCountdown = stopCountdown;
+            stopActivePrompt = () => {
+                stopCountdown();
+                for (const removeObserver of pendingObservers) removeObserver();
+                pendingObservers.clear();
+                if (ownedResendLink?.onclick === ownedResendHandler)
+                    ownedResendLink.onclick = null;
+            };
 
             const showDeliveryToastOnce = ({
                 skipDeliveryToast = false,
@@ -321,8 +405,16 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     return;
                 }
                 const updateCountdown = () => {
-                    if (!resendLink.isConnected) {
+                    if (!resendLink.isConnected || !isAccountCurrent()) {
                         stopCountdown();
+                        return;
+                    }
+                    if (pendingMethodIds.has(method.id)) {
+                        resendLocked = true;
+                        syncDisabledResendState();
+                        resendLink.textContent = i18n.t(
+                            "ui.app.login.tfa.resend_pending",
+                        );
                         return;
                     }
                     const remainingSeconds = resendAt
@@ -348,7 +440,11 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     );
                 };
                 updateCountdown();
-                if (resendAt != null) {
+                if (
+                    resendAt != null &&
+                    resendAt > Date.now() &&
+                    !pendingMethodIds.has(method.id)
+                ) {
                     countdownTimer = window.setInterval(updateCountdown, 1000);
                 }
             };
@@ -364,11 +460,56 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 };
             };
 
+            const showResendFailure = (
+                methodId,
+                { status, expired = false, errorName } = {},
+            ) => {
+                if (!isSelectedMethod(methodId)) return;
+                log("error", "resend_result_unavailable", {
+                    component: "tfa",
+                    operation: "resendLoginChallenge",
+                    status,
+                    errorName,
+                });
+                showToast(
+                    i18n.t(
+                        expired
+                            ? "ui.app.login.tfa.resend_expired"
+                            : "ui.app.login.tfa.resend_unconfirmed",
+                    ),
+                    { variant: "error" },
+                );
+            };
+
+            reconcileActivePrompt = () => {
+                const methodId = root.querySelector("#login-tfa-method")?.value;
+                if (!isSelectedMethod(methodId)) return false;
+                setResendStateForMethod(resolveMethod(methodId), {
+                    skipDeliveryToast: true,
+                });
+                const outcome = outcomesByMethodId.get(methodId);
+                if (!outcome) return true;
+                outcomesByMethodId.delete(methodId);
+                if (outcome.failed) {
+                    showResendFailure(methodId, outcome);
+                } else if (
+                    ["queued", "sent"].includes(outcome.deliveryStatus)
+                ) {
+                    deliveryToastShownOnce = false;
+                    showDeliveryToastOnce(outcome);
+                } else {
+                    showToast(i18n.t("ui.app.login.tfa.resend_received"), {
+                        variant: "info",
+                    });
+                }
+                return true;
+            };
+
             const sendChallenge = async (methodId) => {
                 if (
                     !isCurrentPrompt() ||
                     resendLocked ||
-                    challengesInFlight.has(methodId) ||
+                    pendingMethodIds.has(methodId) ||
                     !isSelectedMethod(methodId)
                 ) {
                     return;
@@ -382,49 +523,80 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     });
                     return;
                 }
-                challengesInFlight.add(methodId);
-                syncDisabledResendState();
-                const selectedMethod = () =>
-                    resolveMethod(
-                        root.querySelector("#login-tfa-method")?.value,
-                    );
+                i18n.t("ui.app.login.tfa.resend_pending");
+                resendLocked = true;
+                pendingMethodIds.add(methodId);
+                setResendStateForMethod(resolveMethod(methodId), {
+                    skipDeliveryToast: true,
+                });
+                const onStorageChange = (event) => {
+                    if (
+                        event.storageArea &&
+                        event.storageArea !== globalThis.localStorage
+                    )
+                        return;
+                    if (
+                        event.key === null ||
+                        (["cognis_account", "cognis_access_token"].includes(
+                            event.key,
+                        ) &&
+                            event.oldValue !== event.newValue)
+                    ) {
+                        invalidateAccount();
+                        removeObserver();
+                    }
+                };
+                const removeObserver = () => {
+                    window.removeEventListener("storage", onStorageChange);
+                    pendingObservers.delete(removeObserver);
+                };
+                pendingObservers.add(removeObserver);
+                window.addEventListener("storage", onStorageChange);
+                let result;
                 try {
-                    const { response, body } = await this.resendCode(
-                        {
-                            loginAttemptId,
-                            methodId,
-                        },
+                    result = await this.resendCode(
+                        { loginAttemptId, methodId },
                         { signal: promptSignal },
                     );
-                    if (!isCurrentPrompt()) return;
-                    const resolvedMethod = resolveMethod(methodId);
-                    if (response.ok) {
-                        if (resolvedMethod) {
-                            challengeStateByMethodId.set(
-                                resolvedMethod.id,
-                                body?.data?.challenge ?? {},
-                            );
-                        }
-                        if (isSelectedMethod(methodId)) {
-                            deliveryToastShownOnce = false;
-                            showDeliveryToastOnce({
-                                deliveryStatus:
-                                    body?.data?.challenge?.deliveryStatus,
-                            });
-                        }
-                        setResendStateForMethod(resolveMethod(methodId), {
-                            skipDeliveryToast: true,
+                } catch (error) {
+                    pendingMethodIds.delete(methodId);
+                    if (currentPrompt === promptVersion && isAccountCurrent()) {
+                        outcomesByMethodId.set(methodId, {
+                            failed: true,
+                            errorName: error?.name,
                         });
-                        return;
+                        reconcileActivePrompt();
                     }
-                    if (response.status !== 429 && isSelectedMethod(methodId)) {
-                        showToast(
-                            i18n.t("ui.app.login.tfa.challenge_unavailable"),
-                            { variant: "error" },
-                        );
+                    return;
+                } finally {
+                    removeObserver();
+                }
+                pendingMethodIds.delete(methodId);
+                if (currentPrompt !== promptVersion || !isAccountCurrent())
+                    return;
+                const { response, body } = result;
+                const resolvedMethod = resolveMethod(methodId);
+                if (response.ok) {
+                    const challenge = body?.data?.challenge;
+                    if (
+                        !challenge ||
+                        typeof challenge !== "object" ||
+                        Array.isArray(challenge)
+                    ) {
+                        outcomesByMethodId.set(methodId, {
+                            failed: true,
+                            status: response.status,
+                            errorName: "InvalidChallengeResponse",
+                        });
+                    } else {
+                        retainChallenge(methodId, challenge);
+                        outcomesByMethodId.set(methodId, {
+                            deliveryStatus: challenge.deliveryStatus,
+                        });
                     }
+                } else {
                     if (resolvedMethod) {
-                        challengeStateByMethodId.set(resolvedMethod.id, {
+                        retainChallenge(methodId, {
                             ...resolvedMethod.challenge,
                             message: body?.error?.code,
                             retryAfterSeconds:
@@ -434,38 +606,14 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                                 body?.error?.resendAvailableAt ??
                                 body?.error?.details?.resendAvailableAt,
                         });
-                        setResendStateForMethod(resolveMethod(methodId), {
-                            skipDeliveryToast: true,
-                        });
-                    } else {
-                        resendLocked = false;
-                        syncDisabledResendState();
                     }
-                } catch (error) {
-                    if (!isCurrentPrompt()) return;
-                    log("error", "challenge_request_failed", {
-                        component: "tfa",
-                        operation: "beginLoginChallenge",
-                        methodId,
-                        errorName: error?.name,
+                    outcomesByMethodId.set(methodId, {
+                        failed: true,
+                        status: response.status,
+                        expired: body?.error?.code === "tfa_attempt_expired",
                     });
-                    if (isSelectedMethod(methodId)) {
-                        setResendStateForMethod(resolveMethod(methodId), {
-                            skipDeliveryToast: true,
-                        });
-                        showToast(
-                            i18n.t("ui.app.login.tfa.challenge_unavailable"),
-                            {
-                                variant: "error",
-                            },
-                        );
-                    }
-                    resendLocked = false;
-                    syncDisabledResendState();
-                } finally {
-                    challengesInFlight.delete(methodId);
-                    if (isCurrentPrompt()) syncDisabledResendState();
                 }
+                reconcileActivePrompt();
             };
 
             if (
@@ -483,16 +631,19 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 `;
             }
             const resendLink = getResendActionLink();
-            resendLink?.addEventListener(
-                "click",
-                async (event) => {
+            if (resendLink) {
+                ownedResendLink = resendLink;
+                ownedResendHandler = async (event) => {
                     event.preventDefault();
-                    await sendChallenge(
-                        root.querySelector("#login-tfa-method")?.value,
-                    );
-                },
-                { signal: promptSignal },
-            );
+                    const methodInput = root.querySelector("#login-tfa-method");
+                    const selectedMethodId =
+                        methodInput instanceof HTMLInputElement
+                            ? methodInput.value
+                            : "";
+                    await sendChallenge(selectedMethodId);
+                };
+                resendLink.onclick = ownedResendHandler;
+            }
             const activateMethod = async (method) => {
                 if (
                     method?.loginUi?.challengeOnSelect === true &&
@@ -505,7 +656,13 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 i18n,
                 payload,
                 root,
-                (method) => setResendStateForMethod(resolveMethod(method.id)),
+                (method) => {
+                    if (outcomesByMethodId.has(method.id)) {
+                        reconcileActivePrompt();
+                    } else {
+                        setResendStateForMethod(resolveMethod(method.id));
+                    }
+                },
                 activateMethod,
             );
             void activateMethod(methods[0]);
@@ -555,9 +712,13 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
     };
 }
 
-export async function createLoginAssuranceClient({ baseI18n, root }) {
-    const client = await createTfaLoginClient({ baseI18n, root });
+export async function createLoginAssuranceClient(options) {
+    const client = await createTfaLoginClient(options);
+    if (!client) return null;
+    const { root } = options;
     return {
+        lifecycle: client.lifecycle,
+        refreshPrompt: client.refreshPrompt,
         showChallenge: (data) => client.switchToTfaPrompt(data),
         handleSetupRequired: (finish, data) =>
             client.handleSetupRequired(finish, data),

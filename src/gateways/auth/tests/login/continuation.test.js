@@ -1,7 +1,9 @@
+import "./static-contracts.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
-import { createLoginClientLoaders } from "../../ui/login-page/client-loaders.js";
+const { createLoginClientLoaders } =
+    await import("../../ui/login-page/client-loaders.js");
 
 import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
 import {
@@ -282,3 +284,65 @@ test("failed integration loading is evicted and repeated page renders receive th
     assert.equal(oldClient.querySelector("#control"), null);
     assert.equal(currentClient.querySelector("#control"), "new-form");
 });
+
+for (const ending of ["dispose", "page-abort", "new-attempt", "new-form"]) {
+    test(`TFA client lifetime ends before pending construction completes on ${ending}`, async () => {
+        const controller = new AbortController();
+        const preparation = deferred();
+        const scopes = [];
+        let attempt = "first";
+        let form = { querySelector: () => "first-control" };
+        const loaders = createLoginClientLoaders({
+            signal: controller.signal,
+            root: { querySelector: () => form },
+            getAttemptId: () => attempt,
+            isAttemptCurrent: (id) => id === attempt,
+            loadClient: async (_id, create) =>
+                create({
+                    loginLifecycleVersion: 1,
+                    async createLoginAssuranceClient(options) {
+                        scopes.push(options);
+                        if (scopes.length === 1) await preparation.promise;
+                        return {
+                            ...options,
+                            lifecycle: { version: 1, signal: options.signal },
+                            refreshPrompt: () =>
+                                Boolean(options.root.querySelector("#control")),
+                        };
+                    },
+                }),
+        });
+        const oldClient = loaders.loadAssuranceClient("synthetic-assurance");
+        await new Promise((resolve) => setImmediate(resolve));
+        assert.equal(scopes[0].signal.aborted, false);
+        if (ending === "page-abort") controller.abort();
+        if (ending === "dispose") loaders.disposeAssuranceClient();
+        if (ending === "new-attempt") attempt = "second";
+        if (ending === "new-form")
+            form = { querySelector: () => "next-control" };
+        let nextClient;
+        if (ending !== "page-abort")
+            nextClient = await loaders.loadAssuranceClient(
+                "synthetic-assurance",
+            );
+        assert.equal(scopes[0].signal.aborted, true);
+        assert.equal(scopes[0].root.querySelector("#control"), null);
+        preparation.resolve();
+        await oldClient;
+        if (ending === "page-abort") {
+            assert.equal(
+                await loaders.loadAssuranceClient("synthetic-assurance"),
+                null,
+            );
+            assert.equal(scopes.length, 1);
+        } else {
+            assert.equal(nextClient.signal.aborted, false);
+            assert.equal(
+                await loaders.loadAssuranceClient("synthetic-assurance"),
+                nextClient,
+            );
+            controller.abort();
+            assert.equal(nextClient.signal.aborted, true);
+        }
+    });
+}

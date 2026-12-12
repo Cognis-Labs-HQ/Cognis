@@ -241,6 +241,8 @@ Auth menerbitkan `auth:updateLoginPresentation` saat inisialisasi, menariknya sa
 
 Tautan yang dibuka langsung menggunakan hasil autentikasi halaman, sehingga persetujuan diperiksa sekali dan konten diteruskan ke halaman.
 
+Halaman login dan klien integrasi TFA memakai masa aktif UI yang terhubung. Penggantian halaman, formulir, atau percobaan serta pembatalan yang berhasil langsung membersihkan klien sebelumnya. Pembatalan yang gagal atau masih berlangsung mempertahankan klien aktif. Auth meneruskan masa aktif klien sebagai `signal` ke pembuat klien TFA; hal ini tidak mengubah kedaluwarsa percobaan di server atau membatalkan kirim ulang yang sudah diminta.
+
 ### Pengiriman tantangan berbatas waktu
 
 `auth:getPendingLoginLifetime` versi 1 hanya membaca `{ id, accountId, expiresAt, signal }` dari percobaan yang sudah melewati autentikasi utama. Operasi ini tidak membuat atau memperpanjang kewenangan. Auth membuat percobaan sebelum persiapan faktor otomatis tanpa menerbitkan sesi atau mengaktifkan profil. Tenggat lima menit yang tetap membatasi pengiriman. Konsumsi, pembatalan, kedaluwarsa, penggantian kelanjutan, logout, dan pembersihan pemilik membatalkan sumber daya tantangan. Kelanjutan berbasis cookie, perlindungan percobaan lama, dan melanjutkan tanpa pengiriman ulang tetap berlaku. Keberhasilan faktor membatalkan tantangan tanpa membatalkan komit sesi akhir yang terpisah. TFA menolak jika kontrak ini tidak tersedia.

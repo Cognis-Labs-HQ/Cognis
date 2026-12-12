@@ -82,6 +82,7 @@
   <string name="ui.app.login.sso.login_with">Masuk dengan {provider}</string>
   <string name="ui.app.login.error.generic">Login gagal. Silakan coba lagi.</string>
   <string name="ui.app.login.error.verification_prompt_unavailable">Verifikasi masuk tidak dapat dimuat. Pilih Coba lagi.</string>
+  <string name="ui.app.login.error.cancel_unavailable">Proses masuk tidak dapat dibatalkan. Pilih Batal lagi untuk mencoba kembali.</string>
   <string name="ui.app.login.error.verification_start_unavailable">Verifikasi masuk tidak dapat dimulai. Silakan coba masuk kembali.</string>
   <string name="ui.app.login.reason.session_expired">Sesi berakhir, silakan login kembali.</string>
   <string name="ui.app.login.reason.account_disabled">Akun Anda telah dinonaktifkan.</string>

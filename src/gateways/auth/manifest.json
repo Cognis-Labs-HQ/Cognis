@@ -2,7 +2,7 @@
     "id": "auth",
     "uuid": "a77dac5a-fe42-5bab-8036-54e319cf5313",
     "name": "Authentication Gateway",
-    "version": "2.2.39",
+    "version": "2.2.40",
     "publisher": "Cognis Labs HQ",
     "required": true,
     "requires": [
