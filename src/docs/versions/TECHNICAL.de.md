@@ -46,7 +46,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.65` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.66` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.46` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
