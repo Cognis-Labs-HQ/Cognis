@@ -1,3 +1,7 @@
+import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../reuse/delivery-retry.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson, type GatewayBootstrapContext } from "../../shared.js";
 import type { LocalAccountStore } from "@cognis/core";
@@ -439,6 +443,14 @@ export function createRegistrationRoutes(
                 (await accountStore.getDisplayName(authenticatedClaims.sub)) ??
                 authenticatedClaims.sub;
             try {
+                const policy = deliverEmail
+                    ? ctx.getCapability<() => { minimumIntervalMs: number }>(
+                          "notify:emailDeliveryPolicy",
+                      )
+                    : undefined;
+                const cooldown = Math.ceil(
+                    (policy?.().minimumIntervalMs ?? 0) / 1000,
+                );
                 const created = await gateway.issueInvite({
                     inviterAccountId: authenticatedClaims.sub,
                     inviterDisplayName,
@@ -453,7 +465,7 @@ export function createRegistrationRoutes(
                     inviteeEmail,
                     tokenId: created.tokenId,
                 });
-                res.writeHead(201, { "content-type": "application/json" });
+                res.writeHead(201, deliveryHeaders(cooldown));
                 res.end(JSON.stringify({ data: created }));
             } catch (error) {
                 const code =
@@ -464,10 +476,9 @@ export function createRegistrationRoutes(
                     inviteeEmail,
                     code,
                 });
-                const status = issueInviteErrorStatus(code);
-                res.writeHead(status, {
-                    "content-type": "application/json",
-                });
+                const retry = deliveryRetrySeconds(error);
+                const status = retry ? 429 : issueInviteErrorStatus(code);
+                res.writeHead(status, deliveryHeaders(retry, true));
                 res.end(JSON.stringify({ error: { code, message: code } }));
             }
             return true;

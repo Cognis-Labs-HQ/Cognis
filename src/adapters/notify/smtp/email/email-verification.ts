@@ -1,3 +1,8 @@
+import { deliveryRetrySeconds } from "../../../../gateways/reuse/delivery-retry.js";
+import {
+    MIN_VERIFICATION_CODE_LENGTH,
+    MAX_VERIFICATION_CODE_LENGTH,
+} from "../../../../gateways/reuse/verification-codes.js";
 import { emailVerificationKey } from "./email-verification-key.js";
 import type { NotificationUserEmailStore } from "./store.js";
 import type { TfaCodeService } from "../../../../gateways/reuse/tfa-code.js";
@@ -19,9 +24,38 @@ export class EmailVerificationError extends Error {
         readonly status: 400 | 409 | 422 | 429 | 503,
         readonly code: string,
         message: string,
+        readonly retryAfterSeconds?: number,
     ) {
         super(message);
     }
+}
+
+export function resolveEmailCodeLength(
+    read?: () => number | undefined,
+    log?: BootstrapLog,
+): number {
+    let length: number | undefined;
+    try {
+        length = read?.();
+    } catch (error) {
+        log?.("error", "smtp_email_delivery_policy_unavailable", {
+            component: "notify-smtp",
+            operation: "resolveEmailCodeLength",
+            errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+    }
+    if (
+        !Number.isInteger(length) ||
+        length! < MIN_VERIFICATION_CODE_LENGTH ||
+        length! > MAX_VERIFICATION_CODE_LENGTH
+    ) {
+        throw new EmailVerificationError(
+            503,
+            "email_delivery_unavailable",
+            "Email verification is not available. Contact your administrator.",
+        );
+    }
+    return length!;
 }
 
 export function createEmailVerification(
@@ -37,9 +71,10 @@ export function createEmailVerification(
         accountId: string,
         email: string,
         purpose: string,
+        length = resolveEmailCodeLength(codeLength, log),
     ) {
         const key = emailVerificationKey(accountId, email);
-        const code = codes.issueOrGet(key, 15 * 60 * 1000, codeLength?.());
+        const code = codes.issueOrGet(key, 15 * 60 * 1000, length);
         const watchToken = links.issueOrGet(key);
         const verifyUrl = externalHost
             ? `${externalHost}/verify-email?token=${watchToken}`
@@ -54,8 +89,18 @@ export function createEmailVerification(
     return {
         async sendForProvisionedAddress(accountId: string, email: string) {
             const purpose = delivery.purpose;
-            if (purpose && delivery.canSendVerificationEmail())
+            if (!purpose || !delivery.canSendVerificationEmail()) return;
+            try {
                 await sendChallenge(accountId, email, purpose);
+            } catch (error) {
+                const retry = deliveryRetrySeconds(error);
+                if (!retry) throw error;
+                log?.("info", "smtp_verification_already_requested", {
+                    component: "notify-smtp",
+                    operation: "provisionUserEmails",
+                    retryAfterSeconds: retry,
+                });
+            }
         },
         async add(
             accountId: string,
@@ -89,13 +134,19 @@ export function createEmailVerification(
                     "email_delivery_unavailable",
                     "Email verification is not available. Contact your administrator.",
                 );
+            const length = resolveEmailCodeLength(codeLength, log);
             await assertCurrent();
             await store.addUserEmail(accountId, email);
             await assertCurrent();
             let watchToken: string | undefined;
             let verificationEmailFailed = false;
             try {
-                watchToken = await sendChallenge(accountId, email, purpose);
+                watchToken = await sendChallenge(
+                    accountId,
+                    email,
+                    purpose,
+                    length,
+                );
             } catch (error) {
                 log?.("error", "verification_email_delivery_failed", {
                     component: "notify-smtp",
@@ -112,6 +163,7 @@ export function createEmailVerification(
                         429,
                         "rate_limited",
                         "Verification email sent too recently. Please wait before requesting another.",
+                        deliveryRetrySeconds(error),
                     );
                 verificationEmailFailed = true;
             }

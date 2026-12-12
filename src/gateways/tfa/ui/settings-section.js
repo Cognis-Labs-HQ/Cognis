@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createSetupDismissalGuard } from "./setup-dismissal.js";
 import { apiFetch } from "/static/reuse/api-client.js";
@@ -51,7 +52,9 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
 
     const fetchTfaStatus = () => loadTfaStatus(apiFetch);
     const fetchRecoveryCodesStatus = () => loadRecoveryCodesStatus(apiFetch);
-    const beginSetup = (methodId) => beginTfaSetup(apiFetch, methodId);
+    const setupCooldowns = createButtonCooldowns(
+        (setup) => setup?.view?.retryAfterSeconds ?? setup?.retryAfterSeconds,
+    );
     const verifySetup = (methodId, setupId, verification) =>
         verifyTfaSetup(apiFetch, methodId, setupId, verification);
     const cancelSetup = (methodId, setupId) =>
@@ -64,12 +67,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         savePreferredTfaMethods(apiFetch, methodIds);
     const rotateCodes = () => rotateRecoveryCodes(apiFetch);
 
-    async function activateMethod(method) {
+    async function activateMethod(method, button) {
         if (!method?.id) return false;
         if (method?.configuredAt) {
             return enableMethod(method.id);
         }
-        return runTfaSetupFlow(method.id);
+        return runTfaSetupFlow(method.id, button);
     }
 
     function resolveTranslatedMessage(key) {
@@ -90,6 +93,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             invalid_recovery_code: "ui.app.login.tfa.error_invalid",
             code_required: "ui.app.login.tfa.error_invalid",
             recovery_code_required: "ui.app.login.tfa.error_invalid",
+            email_rate_limited: "ui.reuse.delivery_wait",
             email_delivery_unavailable:
                 "ui.app.settings.emails_verify_unavailable",
             primary_email_required: "ui.app.settings.notif_email_required_body",
@@ -276,9 +280,15 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         return nextPreferredMethodIds;
     }
 
-    async function runTfaSetupFlow(methodId) {
+    async function runTfaSetupFlow(methodId, button) {
         if (signal?.aborted) return false;
-        const setup = await beginSetup(methodId);
+        const setup = await setupCooldowns.run(
+            button,
+            methodId,
+            () => beginTfaSetup(apiFetch, methodId, signal).catch(() => null),
+            signal,
+        );
+        if (signal?.aborted || setup === undefined) return false;
         if (!setup?.setupId) {
             showToast(resolveTranslatedTfaErrorMessage(setup?.errorMessage), {
                 variant: resolveTfaErrorToastVariant(setup?.errorMessage),
@@ -290,6 +300,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             ? i18n.t(setup.view.prompt) || setup.view.prompt
             : "";
         const codeLabelKey = setup.view?.fields?.[0]?.label;
+        const codeMaxLength = setup.view?.fields?.[0]?.maxLength;
         const codeLabel = codeLabelKey
             ? i18n.t(codeLabelKey) || codeLabelKey
             : i18n.t("ui.app.login.tfa.code_label");
@@ -341,7 +352,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                   ${detailsHtml}
                   <label>
                     ${escapeHtml(codeLabel)}
-                    <input id="settings-tfa-code" type="text" inputmode="numeric" maxlength="12" />
+                    <input id="settings-tfa-code" type="text" inputmode="numeric" />
                   </label>
                 </div>`,
                 actions: [
@@ -359,6 +370,13 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 onOpen: (overlay, requestClose, api) => {
                     dismissal.onOpen(overlay, requestClose, api);
                     codeInput = overlay.querySelector("#settings-tfa-code");
+                    if (
+                        codeInput instanceof HTMLInputElement &&
+                        Number.isInteger(codeMaxLength) &&
+                        codeMaxLength > 0
+                    ) {
+                        codeInput.maxLength = codeMaxLength;
+                    }
                     bindSecretVisibilityToggles({ root: overlay });
                 },
                 onAction: async (actionId) => {
@@ -642,6 +660,17 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                         methodSelect = overlay.querySelector(
                             "#settings-required-tfa-method",
                         );
+                        const confirm = overlay.querySelector(
+                            '[data-popup-action="confirm"]',
+                        );
+                        const sync = () =>
+                            setupCooldowns.bind(
+                                confirm,
+                                methodSelect.value,
+                                signal,
+                            );
+                        methodSelect.addEventListener("change", sync);
+                        sync();
                     },
                 });
                 if (
@@ -676,13 +705,20 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             .querySelectorAll("#available-tfa-methods tr[data-tfa-method-row]")
             .forEach((row) => {
                 if (!(row instanceof HTMLTableRowElement)) return;
+                const control = row.querySelector?.("td");
+                setupCooldowns.bind(
+                    control,
+                    row.getAttribute("data-tfa-method-row"),
+                    signal,
+                );
                 row.onclick = async () => {
+                    if (control?.disabled) return;
                     const methodId = row.getAttribute("data-tfa-method-row");
                     if (!methodId) return;
                     const method = getAllUniqueMethods().find(
                         (entry) => entry.id === methodId,
                     );
-                    const activated = await activateMethod(method);
+                    const activated = await activateMethod(method, control);
                     if (!activated) return;
                     tfaStatus = await fetchTfaStatus();
                     savedPreferredIds = (tfaStatus?.enabledMethods ?? []).map(

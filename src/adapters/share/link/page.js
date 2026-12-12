@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 let metadataI18nPromise = null;
 
 export async function getMetadata() {
@@ -21,6 +22,7 @@ import { apiFetch } from "/static/reuse/api-client.js";
 import { openPopup } from "/static/reuse/popup.js";
 import { showToast } from "/static/reuse/toast.js";
 
+const emailCooldowns = createButtonCooldowns();
 let emailRecipients = [];
 
 function renderEmailTags(escapeHtml) {
@@ -90,6 +92,8 @@ function handleEmailClick({ target, page, escapeHtml }) {
 
 export async function openEmailPopup({ share, labels, escapeHtml }) {
     emailRecipients = [];
+    const key = () =>
+        JSON.stringify([share.id, ...[...emailRecipients].sort()]);
     await openPopup({
         title: labels.mail,
         body: () =>
@@ -108,18 +112,30 @@ export async function openEmailPopup({ share, labels, escapeHtml }) {
         ],
         onOpen: (overlay) => {
             overlay.addEventListener("keydown", (event) => {
-                handleEmailKeydown({ event, page: overlay, escapeHtml });
+                if (handleEmailKeydown({ event, page: overlay, escapeHtml })) {
+                    event.stopPropagation();
+                    emailCooldowns.bind(
+                        overlay.querySelector('[data-popup-action="send"]'),
+                        key(),
+                    );
+                }
             });
             overlay.addEventListener("click", (event) => {
                 if (!(event.target instanceof HTMLElement)) return;
-                handleEmailClick({
-                    target: event.target,
-                    page: overlay,
-                    escapeHtml,
-                });
+                if (
+                    handleEmailClick({
+                        target: event.target,
+                        page: overlay,
+                        escapeHtml,
+                    })
+                )
+                    emailCooldowns.bind(
+                        overlay.querySelector('[data-popup-action="send"]'),
+                        key(),
+                    );
             });
         },
-        onAction: async (actionId) => {
+        onAction: async (actionId, overlay) => {
             if (actionId !== "send") return true;
             if (emailRecipients.length === 0) {
                 showToast(labels.emailRecipientsRequired, {
@@ -127,14 +143,29 @@ export async function openEmailPopup({ share, labels, escapeHtml }) {
                 });
                 return false;
             }
-            const response = await apiFetch(
-                `/api/v1/share/tokens/${encodeURIComponent(share.id)}/email`,
-                {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ recipients: emailRecipients }),
-                },
+            const button = overlay.querySelector('[data-popup-action="send"]');
+            const response = await emailCooldowns.run(button, key(), () =>
+                apiFetch(
+                    `/api/v1/share/tokens/${encodeURIComponent(share.id)}/email`,
+                    {
+                        method: "POST",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ recipients: emailRecipients }),
+                    },
+                ),
             );
+            if (!response) return false;
+            if (!response.ok) {
+                const payload = await response.json().catch(() => null);
+                const failed = payload?.error?.failedRecipients;
+                if (Array.isArray(failed)) {
+                    emailRecipients = emailRecipients.filter((email) =>
+                        failed.includes(email),
+                    );
+                    overlay.querySelector(".share-email-tags").innerHTML =
+                        renderEmailTags(escapeHtml);
+                }
+            }
             showToast(response.ok ? labels.emailSent : labels.emailFailed, {
                 variant: response.ok ? "success" : "error",
             });

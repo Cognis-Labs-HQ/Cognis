@@ -170,10 +170,14 @@ export async function registerSmtpActions(
             );
         },
     );
-    const send: SendEmailAction = async (input) =>
-        (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
-            ReturnType<SendEmailAction>
-        >;
+    const send: SendEmailAction = (input) =>
+        sender.runEmailRequest(
+            input,
+            async () =>
+                (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
+                    ReturnType<SendEmailAction>
+                >,
+        );
     contributeEmailCapability(
         ctx,
         "notify:registerEmailPurpose",
@@ -181,18 +185,28 @@ export async function registerSmtpActions(
         true,
     );
     contributeEmailCapability(ctx, "notify:sendEmail", send, true);
-    const deliveryPolicy = () => ({
-        codeLength: sender.getCodeLength(),
-        minimumIntervalMs: EMAIL_DELIVERY_RATE_LIMIT_MS,
-    });
+    const deliveryPolicy = () => {
+        if (
+            ctx.capabilities.get("notify:emailDeliveryPolicy") !==
+                deliveryPolicy ||
+            !ctx.isGatewayActive() ||
+            ctx.capabilities.get<(id: string) => boolean>(
+                "notify:isSenderEnabled",
+            )?.(sender.senderId) !== true ||
+            !sender.isConfigured()
+        ) {
+            throw new Error("email_delivery_unavailable");
+        }
+        return {
+            codeLength: sender.getCodeLength(),
+            minimumIntervalMs: EMAIL_DELIVERY_RATE_LIMIT_MS,
+        };
+    };
     contributeEmailCapability(
         ctx,
         "notify:emailDeliveryPolicy",
         deliveryPolicy,
         true,
-    );
-    contributeEmailCapability(ctx, "notify:emailCodeLength", () =>
-        sender.getCodeLength(),
     );
     contributeEmailCapability(
         ctx,

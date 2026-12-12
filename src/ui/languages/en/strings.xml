@@ -427,6 +427,7 @@
   <string name="ui.app.settings.emails_verify_submit">Verify</string>
   <string name="ui.app.settings.emails_verify_invalid">Invalid or expired code. Please try again.</string>
   <string name="ui.app.settings.emails_verify_failed">Verification failed. Please try again.</string>
+  <string name="ui.reuse.delivery_wait">Please wait for the countdown before sending again.</string>
   <string name="ui.app.settings.emails_verify_rate_limited">A verification email was sent recently. Please wait before requesting another.</string>
   <string name="ui.app.settings.emails_remove_primary_body">This is your primary email address. Set another email as primary before removing this one.</string>
   <string name="ui.app.settings.notif_email_required_body">You need a verified primary email address to enable email notifications. Add and verify an email address in your general settings first.</string>

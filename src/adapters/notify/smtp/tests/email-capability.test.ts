@@ -149,7 +149,9 @@ test("SMTP owns staged action registration and delivery for modules and adapters
         assert.equal(contracts.describe(id)?.owner, "adapter:notify:smtp");
     host.sender.setConfig({ codeLength: 8 });
     assert.equal(
-        host.capabilities.require<() => number>("notify:emailCodeLength")(),
+        host.capabilities.require<() => { codeLength: number }>(
+            "notify:emailDeliveryPolicy",
+        )().codeLength,
         8,
     );
     const stages: string[] = [];
@@ -377,6 +379,35 @@ test("SMTP diagnostic delivery works while disabled and retains concealed creden
     );
 });
 
+test("SMTP owns normalized defaults, bounds and revocable policy availability", async (context) => {
+    const host = await fixture(context);
+    const policy = host.capabilities.require<() => { codeLength: number }>(
+        "notify:emailDeliveryPolicy",
+    );
+    assert.equal(policy().codeLength, 6);
+    for (const [input, expected] of [
+        [4, 4],
+        [10, 10],
+        [12, 10],
+        [0, 4],
+        [8.5, 8],
+        [Number.NaN, 6],
+    ]) {
+        const normalized = host.sender.normalizeConfig({ codeLength: input });
+        assert.equal(normalized.codeLength, expected);
+        host.sender.setConfig(normalized);
+        assert.equal(policy().codeLength, expected);
+    }
+    host.capabilities.contribute("notify:isSenderEnabled", () => false);
+    assert.throws(policy, /email_delivery_unavailable/);
+    host.capabilities.contribute("notify:isSenderEnabled", () => true);
+    host.sender.setConfig({ host: "" });
+    assert.throws(policy, /email_delivery_unavailable/);
+    host.sender.setConfig({ host: "synthetic.invalid" });
+    for (const dispose of host.cleanup) await dispose();
+    assert.throws(policy, /email_delivery_unavailable/);
+});
+
 test("SMTP supplies email identity and routes through its bootstrap lifetime", async (testContext) => {
     const host = await fixture(testContext);
     const { capabilities, root } = host;
@@ -449,4 +480,110 @@ test("SMTP supplies email identity and routes through its bootstrap lifetime", a
     assert.equal(root.hasCapability("notify:sendEmail"), true);
     assert.equal(host.providers[0].isEnabled?.(), true);
     assert.equal(await policy.validate({ accountId: "ldap:learner" }), true);
+});
+
+test("diagnostic retries return a wait time without queueing another test or blocking a different address", async (context) => {
+    const host = await fixture(context);
+    const route = host.routes.at(-1)!;
+    const send = async (recipient: string) => {
+        host.ctx.readJson = async () => ({ to: recipient });
+        let status = 0;
+        let headers: Record<string, string> = {};
+        let payload = "";
+        await route(
+            { method: "POST" } as never,
+            {
+                writeHead(code: number, values: Record<string, string>) {
+                    status = code;
+                    headers = values;
+                },
+                end(body: string) {
+                    payload = body;
+                },
+            } as never,
+            new URL(
+                "http://localhost/api/v1/gateways/notify/adapters/smtp/test",
+            ),
+        );
+        return { status, headers, body: JSON.parse(payload) };
+    };
+    const first = await send("a@example.test");
+    assert.equal(first.status, 200);
+    assert.equal(first.headers["RateLimit-Reset"], "15");
+    const retry = await send(" A@EXAMPLE.TEST ");
+    assert.equal(retry.status, 429);
+    assert.equal(retry.body.error.code, "rate_limited");
+    assert.ok(Number(retry.headers["Retry-After"]) > 0);
+    assert.equal(
+        Number(retry.headers["Retry-After"]),
+        retry.body.error.retryAfterSeconds,
+    );
+    assert.equal((await send("b@example.test")).status, 200);
+    assert.equal(host.delivered.length, 2);
+    assert.deepEqual(
+        host.sender.listQueue().map((item) => item.status),
+        ["sent", "sent"],
+    );
+});
+
+test("interactive email actions report a real delivery and reject a duplicate before enqueue", async (context) => {
+    const host = await fixture(context);
+    const purpose = await runBootstrapScope(host.root, "module:example", () =>
+        host.register("code", (variables) => ({
+            subject: "Code",
+            body: variables.code,
+        })),
+    );
+    const request = {
+        purpose,
+        interactive: true,
+        recipientEmail: "person@example.test",
+        variables: { code: "123456" },
+    };
+    const receipt = await host.send(request);
+    assert.equal(receipt.status, "sent");
+    assert.equal(receipt.cooldownSeconds, 15);
+    await assert.rejects(
+        host.send({ ...request, variables: { code: "987654" } }),
+        { message: "email_rate_limited" },
+    );
+    assert.equal(host.sender.listQueue().length, 1);
+    assert.equal(host.delivered.length, 1);
+});
+
+test("interactive requests reserve the recipient before rendering and release it on failure", async (context) => {
+    const host = await fixture(context);
+    const started = Promise.withResolvers<void>();
+    const gate = Promise.withResolvers<void>();
+    let renders = 0;
+    const purpose = await runBootstrapScope(host.root, "module:example", () =>
+        host.register("held", async () => {
+            if (++renders === 1) {
+                started.resolve();
+                await gate.promise;
+                throw new Error("render_failed");
+            }
+            return { subject: "Code", body: "Retry" };
+        }),
+    );
+    const request = {
+        purpose,
+        interactive: true,
+        recipientEmail: "person@example.test",
+        variables: {},
+    };
+    const first = assert.rejects(host.send(request), /render_failed/);
+    await started.promise;
+    try {
+        await assert.rejects(
+            host.send({ ...request, recipientEmail: " PERSON@EXAMPLE.TEST " }),
+            { message: "email_rate_limited", retryAfterSeconds: 1 },
+        );
+        assert.equal(renders, 1);
+    } finally {
+        gate.resolve();
+        await first;
+    }
+    assert.equal((await host.send(request)).status, "sent");
+    assert.equal(host.delivered.length, 1);
 });

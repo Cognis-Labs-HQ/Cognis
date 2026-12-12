@@ -51,7 +51,7 @@ async function promptVerificationCode(i18n, emailAddress) {
       <p>${escapeHtml(formatTemplate(i18n.t("ui.app.settings.emails_verify_prompt"), { email: emailAddress }))}</p>
       <label class="stack">
         <span>${i18n.t("ui.app.settings.emails_verify_submit")}</span>
-        <input id="required-email-code-input" type="text" inputmode="numeric" maxlength="6" />
+        <input id="required-email-code-input" type="text" inputmode="numeric" />
       </label>
     `,
         actions: [
@@ -108,6 +108,9 @@ async function addRequiredEmail({ accountId, emailAddress }) {
         },
     );
     if (response.ok) {
+        const payload = await response.json().catch(() => null);
+        if (payload?.data?.verificationEmailFailed)
+            return { ok: false, code: "email_delivery_unavailable" };
         return { ok: true, code: null };
     }
     const payload = await response.json().catch(() => null);
@@ -160,7 +163,14 @@ export function createRequiredEmailEnforcementClient() {
                         `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails/${encodeURIComponent(pendingPrimary.email)}/resend`,
                         { method: "POST" },
                     );
-                    if (!response.ok && response.status !== 429) {
+                    if (response.status === 429) {
+                        showToast(
+                            i18n.t(
+                                "ui.app.settings.emails_verify_rate_limited",
+                            ),
+                            { variant: "warning" },
+                        );
+                    } else if (!response.ok) {
                         const payload = await response.json();
                         showAddEmailFailure({
                             code: payload?.error?.code,

@@ -58,10 +58,12 @@ export async function bootstrapEmailIdentity(
     const emailAvailable = () =>
         isActive() &&
         capabilities.get<() => boolean>("notify:emailAvailable")?.() === true;
+    const send = capabilities.require<SendEmailAction>("notify:sendEmail");
     const emailDelivery = {
         purpose,
         canSendVerificationEmail: emailAvailable,
-        sendEmail: capabilities.require<SendEmailAction>("notify:sendEmail"),
+        sendEmail: (input: Parameters<SendEmailAction>[0]) =>
+            send({ ...input, interactive: true }),
     };
     const codes = new TfaCodeService(new InMemoryTfaStore());
     const links = new VerifyTokenService(new InMemoryVerifyTokenStore());

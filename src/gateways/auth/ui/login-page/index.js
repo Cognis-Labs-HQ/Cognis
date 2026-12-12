@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { loginContinuationGuide } from "../guides.js";
 import {
     bindLoginContinuationControls,
@@ -11,7 +12,7 @@ import {
     scopeLoginMount,
 } from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
-import { createLoginSubmitHandler } from "./submit.js";
+import { createLoginSubmitHandler, showResetLinkOutcome } from "./submit.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import {
     loadAuthFooterPlugins,
@@ -481,6 +482,7 @@ async function mountLoginPage(root, { signal }) {
         document.querySelector("#login-username")?.focus();
     }
 
+    const resetRequests = createButtonCooldowns();
     function switchToLoginLinkEmailForm() {
         if (
             !replaceCredentialFieldsContent(`
@@ -506,6 +508,11 @@ async function mountLoginPage(root, { signal }) {
         const backLink = document.querySelector("#login-link-back");
         const emailInput = document.querySelector("#login-link-email");
         emailInput?.focus();
+        resetRequests.bind(
+            document.querySelector("#login-link-submit"),
+            "reset",
+            signal,
+        );
         submitPasswordReset = async () => {
             try {
                 await requestPasswordResetLink();
@@ -585,33 +592,24 @@ async function mountLoginPage(root, { signal }) {
             emailElement?.focus();
             return;
         }
-        const response = await fetch("/api/v1/auth/request-login-link", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ email }),
+        const response = await resetRequests.run(
+            document.querySelector("#login-link-submit"),
+            "reset",
+            () =>
+                fetch("/api/v1/auth/request-login-link", {
+                    signal,
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ email }),
+                }),
+            signal,
+        );
+        if (!response) return;
+        await showResetLinkOutcome(response, {
+            i18n,
+            showToast,
+            buildSupportMessage,
         });
-        const body = await response.json().catch(() => null);
-        if (response.status === 429 || body?.error?.code === "rate_limited") {
-            showToast(i18n.t("ui.app.login.login_link.rate_limited"), {
-                variant: "warning",
-            });
-            return;
-        }
-        if (response.ok && body?.data?.outcome === "email_sent") {
-            showToast(i18n.t("ui.app.login.login_link.sent"), {
-                variant: "success",
-                permanent: true,
-            });
-            return;
-        }
-        if (response.ok && body?.data?.outcome === "contact_support") {
-            showToast(buildSupportMessage(body.data.contactEmail), {
-                variant: "info",
-                permanent: true,
-            });
-            return;
-        }
-        showToast(i18n.t("ui.app.login.error.generic"), { variant: "error" });
     }
 
     function showPasswordResetLinkInvalid() {

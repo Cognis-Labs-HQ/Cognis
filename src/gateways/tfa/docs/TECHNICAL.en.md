@@ -51,6 +51,8 @@ These capabilities are the supported integration surface for auth and UI code. O
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Reset a user's TFA state                             | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | List registered adapters                             | Admin  |
 
+Settings sends `{"poll":true}` to `setup/begin`. After 10 seconds a pending request returns HTTP 202 with `data.operationId`. Settings posts that identifier as `operationId` to the same endpoint until it receives the setup or an error. Each poll requires the original account and method. The server keeps the operation in memory and discards it after 60 seconds without a poll. Clients that omit both fields retain synchronous setup.
+
 The status, methods, preferences and recovery-code routes that accept an `accountId` query parameter default to the authenticated subject (`sub`). Supplying a non-empty `accountId` requires an authenticated `AccessRole` of `admin` or `owner`. A caller below that threshold receives HTTP 403.
 
 ### Adapter Contract
@@ -103,6 +105,8 @@ After enrollment cancellation is acknowledged, navigation is offered again to th
 ### Method Presentation
 
 Each method supplies `stringsBaseUrl` and `loginUi` metadata: `placeholderKey`, `supportsResend` and `challengeOnSelect`. The login UI discovers these values rather than branching on provider IDs. Configuration labels are provider-owned translation keys.
+
+Login challenge responses may include `maxLength`, a positive integer describing the issued challenge. The gateway forwards this metadata to the login UI, including resend responses; consumers must not replace it with a newer provider setting while that challenge remains active. A replacement challenge supplies its own length. This presentation metadata does not create a gateway-owned code-length setting.
 
 Adapter contract registration follows [the shared gateway bootstrap contract](/docs/gateways).
 

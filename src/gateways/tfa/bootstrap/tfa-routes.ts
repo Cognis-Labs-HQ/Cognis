@@ -1,3 +1,8 @@
+import { createSetupOperations } from "./setup-operations.js";
+import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../reuse/delivery-retry.js";
 import type { ApplyEnforcementPolicy } from "./enforcement-policy.js";
 import type { RouteLifetime } from "./route-lifetime.js";
 import {
@@ -31,6 +36,7 @@ export function createTfaRoutes(
     log?: GatewayBootstrapContext["log"],
     lifetime?: Pick<RouteLifetime, "capture" | "isCurrent">,
 ) {
+    const pollSetup = createSetupOperations();
     const requireAuth = capabilities.require<
         (
             req: IncomingMessage,
@@ -125,11 +131,13 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            const { message, retryAfterSeconds, resendAvailableAt } = challenge;
+            const { maxLength, message, retryAfterSeconds, resendAvailableAt } =
+                challenge;
             const deadline = new Date(
                 Date.now() + (retryAfterSeconds ?? 0) * 1000,
             );
             const presentation = {
+                ...(maxLength != null ? { maxLength } : {}),
                 ...(message ? { message } : {}),
                 ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
                 ...(resendAvailableAt
@@ -161,7 +169,16 @@ export function createTfaRoutes(
                     ),
                 );
             }
-            res.writeHead(200, { "content-type": "application/json" });
+            if (challenge.rateLimited) {
+                res.writeHead(429, deliveryHeaders(retryAfterSeconds, true));
+                res.end(
+                    JSON.stringify({
+                        error: { code: message, ...presentation },
+                    }),
+                );
+                return true;
+            }
+            res.writeHead(200, deliveryHeaders(retryAfterSeconds));
             res.end(JSON.stringify({ data: { challenge: presentation } }));
             return true;
         }
@@ -406,17 +423,36 @@ export function createTfaRoutes(
             const displayName =
                 String(body.displayName ?? claims.sub).trim() || claims.sub;
             try {
-                const setup = await gateway.beginMethodSetup({
-                    accountId: claims.sub,
-                    displayName,
-                    methodId,
-                });
-                res.writeHead(200, { "content-type": "application/json" });
+                const start = () =>
+                    gateway.beginMethodSetup({
+                        accountId: claims.sub,
+                        displayName,
+                        methodId,
+                    });
+                const setup =
+                    body.poll === true || body.operationId !== undefined
+                        ? await pollSetup(
+                              { accountId: claims.sub, methodId, revision },
+                              body.operationId,
+                              start,
+                          )
+                        : await start();
+                if (rejectExpiredAssurance(res, lifetime, revision))
+                    return true;
+                if ("operationId" in setup) {
+                    res.writeHead(202, deliveryHeaders());
+                } else {
+                    res.writeHead(
+                        200,
+                        deliveryHeaders(setup.view.retryAfterSeconds),
+                    );
+                }
                 res.end(JSON.stringify({ data: setup }));
             } catch (error) {
                 const message =
                     error instanceof Error ? error.message : String(error);
-                res.writeHead(400, { "content-type": "application/json" });
+                const retry = deliveryRetrySeconds(error);
+                res.writeHead(retry ? 429 : 400, deliveryHeaders(retry, true));
                 res.end(
                     JSON.stringify({
                         error: {

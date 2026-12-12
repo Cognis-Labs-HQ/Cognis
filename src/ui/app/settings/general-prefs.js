@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
 import { escapeHtml } from "../../reuse/escape-html.js";
@@ -37,6 +38,7 @@ function initializeGeneralPreferences(
     { i18n, username, signal, onRender = () => {} },
 ) {
     let emails = [];
+    const sends = createButtonCooldowns();
     const emailClient = () => uiCtx.capabilities.get("notify:emailClient");
 
     function requireEmailClient() {
@@ -72,15 +74,22 @@ function initializeGeneralPreferences(
         return matchesTrustedDomain(parts[1], trustedDomains);
     }
 
-    async function addEmail(address) {
-        const res = await requireEmailClient().request(
-            `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
-            {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ email: address }),
-            },
+    async function addEmail(address, button) {
+        const res = await sends.run(
+            button,
+            address,
+            () =>
+                requireEmailClient().request(
+                    `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
+                    {
+                        method: "POST",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ email: address }),
+                    },
+                ),
+            signal,
         );
+        if (!res) return;
         if (res.status === 409) {
             const payload = await res.json().catch(() => ({}));
             throw new Error(payload?.error?.code ?? "already_verified");
@@ -112,11 +121,18 @@ function initializeGeneralPreferences(
         );
     }
 
-    async function resendVerification(address) {
-        const res = await requireEmailClient().request(
-            `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/resend`,
-            { method: "POST" },
+    async function resendVerification(address, button) {
+        const res = await sends.run(
+            button,
+            address,
+            () =>
+                requireEmailClient().request(
+                    `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/resend`,
+                    { method: "POST" },
+                ),
+            signal,
         );
+        if (!res) return;
         if (res.status === 429) throw new Error("rate_limited");
         if (res.status === 503) throw new Error("email_delivery_unavailable");
         if (!res.ok) throw new Error("resend_failed");
@@ -178,6 +194,10 @@ function initializeGeneralPreferences(
                 return `<li class="email-list-item"><span class="email-address">${escaped}</span>${verifiedBadge}${primaryBadge}${removeButton}</li>`;
             })
             .join("");
+        for (const badge of listElement.querySelectorAll?.(
+            "[data-resend-verification]",
+        ) ?? [])
+            sends.bind(badge, badge.dataset.resendVerification, signal);
         onRender();
     }
 
@@ -194,7 +214,7 @@ function initializeGeneralPreferences(
             body: `
         <p class="email-verify-prompt">${i18n.t("ui.app.settings.emails_verify_prompt").replace("{email}", escapedAddress)}</p>
         <div class="email-verify-row">
-          <input id="popup-verify-input" type="text" inputmode="numeric" maxlength="6"
+          <input id="popup-verify-input" type="text" inputmode="numeric"
             placeholder="${escapeHtml(i18n.t("ui.app.settings.emails_verify_placeholder"))}" />
           <button id="popup-verify-btn" class="btn-confirm btn-animated" type="button">
             ${escapeHtml(i18n.t("ui.app.settings.emails_verify_submit"))}
@@ -303,6 +323,17 @@ function initializeGeneralPreferences(
     }
 
     function bindEmailAddShortcut() {
+        const input = root.querySelector("#email-add-input");
+        input?.addEventListener(
+            "input",
+            () =>
+                sends.bind(
+                    root.querySelector("#email-add-btn"),
+                    input.value.trim().toLowerCase(),
+                    signal,
+                ),
+            { signal },
+        );
         root.addEventListener(
             "keydown",
             (event) => {
@@ -445,8 +476,11 @@ function initializeGeneralPreferences(
                     const allowed = await checkDomainAndNotify(resendAttribute);
                     if (!allowed) return;
                     try {
-                        const result =
-                            await resendVerification(resendAttribute);
+                        const result = await resendVerification(
+                            resendAttribute,
+                            target,
+                        );
+                        if (!result) return;
                         await openVerifyPopup(
                             resendAttribute,
                             result.watchToken,
@@ -463,7 +497,11 @@ function initializeGeneralPreferences(
                                 i18n.t(
                                     "ui.app.settings.emails_verify_rate_limited",
                                 ),
+                                "warning",
                             );
+                            await openVerifyPopup(resendAttribute);
+                            await loadEmails();
+                            renderEmailList();
                         } else if (code === "email_delivery_unavailable") {
                             showStatus(
                                 i18n.t(
@@ -498,7 +536,16 @@ function initializeGeneralPreferences(
                     const allowed = await checkDomainAndNotify(address);
                     if (!allowed) return;
                     try {
-                        const result = await addEmail(address);
+                        const result = await addEmail(address, target);
+                        if (!result) return;
+                        if (result.verificationEmailFailed) {
+                            showStatus(
+                                i18n.t("ui.app.settings.emails_verify_failed"),
+                            );
+                            await loadEmails();
+                            renderEmailList();
+                            return;
+                        }
                         input.value = "";
                         await loadEmails();
                         renderEmailList();

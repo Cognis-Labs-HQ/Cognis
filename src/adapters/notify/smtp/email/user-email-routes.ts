@@ -1,5 +1,12 @@
 import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../../../gateways/reuse/delivery-retry.js";
+import { EMAIL_DELIVERY_RATE_LIMIT_MS } from "../rate-limit.js";
+
+import {
     createEmailVerification,
+    resolveEmailCodeLength,
     EmailVerificationError,
     type EmailVerificationDelivery,
     type EmailVerification,
@@ -43,6 +50,7 @@ export function createUserEmailRoutes(
     verification?: EmailVerification,
 ) {
     const ctx = resolveRouteContext(routeContext);
+    const cooldown = Math.ceil(EMAIL_DELIVERY_RATE_LIMIT_MS / 1000);
     const emailVerification =
         verification ??
         createEmailVerification(
@@ -56,15 +64,28 @@ export function createUserEmailRoutes(
     const respondVerification = async (
         res: ServerResponse,
         status: number,
-        operation: () => Promise<unknown>,
+        operation: () => Promise<
+            Awaited<ReturnType<EmailVerification["add" | "verify"]>>
+        >,
     ) => {
         try {
             const data = await operation();
-            res.writeHead(status, { "content-type": "application/json" });
+            res.writeHead(
+                status,
+                deliveryHeaders(
+                    "pendingVerification" in data &&
+                        !data.verificationEmailFailed
+                        ? cooldown
+                        : undefined,
+                ),
+            );
             res.end(JSON.stringify({ data }));
         } catch (error) {
             if (!(error instanceof EmailVerificationError)) throw error;
-            res.writeHead(error.status, { "content-type": "application/json" });
+            res.writeHead(
+                error.status,
+                deliveryHeaders(error.retryAfterSeconds, true),
+            );
             res.end(
                 JSON.stringify({
                     error: { code: error.code, message: error.message },
@@ -76,7 +97,7 @@ export function createUserEmailRoutes(
         tfaService.issueOrGet(
             key,
             15 * 60 * 1000,
-            getVerificationCodeLength?.(),
+            resolveEmailCodeLength(getVerificationCodeLength),
         );
     return async (
         req: IncomingMessage,
@@ -353,9 +374,7 @@ export function createUserEmailRoutes(
                         recipientEmail: email,
                         variables: { code, verifyUrl: verifyUrl ?? "" },
                     });
-                    res.writeHead(200, {
-                        "content-type": "application/json",
-                    });
+                    res.writeHead(200, deliveryHeaders(cooldown));
                     res.end(
                         JSON.stringify({
                             data: {
@@ -367,10 +386,26 @@ export function createUserEmailRoutes(
                 } catch (error) {
                     const message =
                         error instanceof Error ? error.message : String(error);
-                    if (message === "email_rate_limited") {
-                        res.writeHead(429, {
+                    if (error instanceof EmailVerificationError) {
+                        res.writeHead(error.status, {
                             "content-type": "application/json",
                         });
+                        res.end(
+                            JSON.stringify({
+                                error: {
+                                    code: error.code,
+                                    message: error.message,
+                                },
+                            }),
+                        );
+                    } else if (message === "email_rate_limited") {
+                        res.writeHead(
+                            429,
+                            deliveryHeaders(
+                                deliveryRetrySeconds(error) ?? cooldown,
+                                true,
+                            ),
+                        );
                         res.end(
                             JSON.stringify({
                                 error: {

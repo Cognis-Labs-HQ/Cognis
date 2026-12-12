@@ -24,6 +24,9 @@ function clientFixture({
         setAttribute(name, value) {
             this.attributes.set(name, value);
         }
+        removeAttribute(name) {
+            this.attributes.delete(name);
+        }
         focus() {}
         replaceChildren() {
             this.children = [];
@@ -65,6 +68,14 @@ function clientFixture({
     const exports = loadTestModule(
         new URL("../ui/login-flow.js", import.meta.url),
         {
+            "/static/reuse/button-countdown.js": loadTestModule(
+                new URL(
+                    "../../../ui/reuse/button-countdown.js",
+                    import.meta.url,
+                ),
+                {},
+                { setInterval: () => 1, clearInterval() {} },
+            ),
             "/static/reuse/capabilities.js": {
                 bindCapability:
                     () =>
@@ -91,12 +102,7 @@ function clientFixture({
             HTMLInputElement: Element,
             HTMLAnchorElement: Element,
             document: { createElement: () => new Element() },
-            window: {
-                setInterval() {
-                    return 1;
-                },
-                clearInterval() {},
-            },
+
             console: {
                 warn() {
                     assert.fail("TFA must use the logging gateway");

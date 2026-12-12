@@ -40,6 +40,7 @@ export interface NotifyAdapterBootstrapCtx {
 }
 
 export interface NotificationEnvelope {
+    interactive?: boolean;
     purpose?: string;
     category: string;
     recipientUsername: string;
@@ -88,6 +89,7 @@ export interface NotificationQueueEntry extends NotificationSenderQueueEntry {
 }
 
 export interface NotificationDispatchError {
+    retryAfterSeconds?: number;
     senderId: string;
     error: string;
 }
@@ -111,6 +113,7 @@ export type NotificationChannelRegistration = BootstrapDisposer & {
 };
 
 export interface NotificationConfigField {
+    infoKey?: string;
     key: string;
     label: string;
     type: "text" | "password" | "number" | "boolean" | "select" | "email";
@@ -132,8 +135,10 @@ export interface NotificationSender {
     readonly stringsBaseUrl?: string;
     getConfigSchema?(): NotificationConfigField[];
     getConfiguredSecretFields?(): string[];
+    readonly cooldownSeconds?: number;
     getTestSchema?(): NotificationConfigField[];
     getConfig?(): Record<string, unknown>;
+    normalizeConfig?(config: Record<string, unknown>): Record<string, unknown>;
     setConfig?(config: Record<string, unknown>): void;
     setDeliveryEnabled?(enabled: boolean): void;
     bootstrap?(ctx: NotifyAdapterBootstrapCtx): Promise<void>;
@@ -149,6 +154,7 @@ export interface NotificationSender {
 }
 
 export interface NotificationDeliveryReceipt {
+    cooldownSeconds?: number;
     notificationId: string;
     status: NotificationQueueStatus;
     createdAt: string;
