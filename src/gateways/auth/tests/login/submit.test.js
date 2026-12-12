@@ -48,7 +48,9 @@ test("login submission shows loading during a delayed request, prevents duplicat
         preventDefault() {},
         target: {
             querySelector: (selector) =>
-                selector === "#login-tfa-fields" ? null : { value: "fixture" },
+                selector === "#login-assurance-fields"
+                    ? null
+                    : { value: "fixture" },
         },
     };
     const first = handler(event);
@@ -66,7 +68,11 @@ test("login submission shows loading during a delayed request, prevents duplicat
 
 for (const [code, key] of [
     ["session_unavailable", "ui.app.login.error.generic"],
-    ["tfa_unavailable", "ui.app.login.error.generic"],
+    ["tfa_unavailable", "ui.app.login.error.verification_start_unavailable"],
+    [
+        "login_attempt_unavailable",
+        "ui.app.login.error.verification_start_unavailable",
+    ],
     ["account_disabled", "ui.app.login.reason.account_disabled"],
 ]) {
     test(`login translates ${code} without exposing server failure text`, async () => {
@@ -99,7 +105,7 @@ for (const [code, key] of [
             preventDefault() {},
             target: {
                 querySelector: (selector) =>
-                    selector === "#login-tfa-fields"
+                    selector === "#login-assurance-fields"
                         ? null
                         : { value: "fixture" },
             },
@@ -109,7 +115,7 @@ for (const [code, key] of [
 }
 
 for (const outcome of ["cancel", "retry"]) {
-    test(`TFA verification ${outcome} preserves pending-flow ownership and only commits a current success`, async () => {
+    test(`Assurance verification ${outcome} preserves pending-flow ownership and only commits a current success`, async () => {
         class Element {
             hidden = false;
         }
@@ -125,7 +131,7 @@ for (const outcome of ["cancel", "retry"]) {
         const finished = [];
         const messages = [];
         const client = {
-            verifyCode: async () => {
+            verifyPrompt: async () => {
                 attempts++;
                 if (outcome === "cancel")
                     return new Promise((resolve) => {
@@ -148,6 +154,7 @@ for (const outcome of ["cancel", "retry"]) {
         const { createLoginSubmitHandler } = loadTestModule(
             new URL("../../ui/login-page/submit.js", import.meta.url),
             {
+                "/static/reuse/capabilities.js": createDiagnosticFixture(),
                 "/static/reuse/page-entry.js": {
                     beginPageLoading: () => () => {},
                 },
@@ -156,11 +163,11 @@ for (const outcome of ["cancel", "retry"]) {
         );
         const handler = createLoginSubmitHandler({
             getState: () => ({
-                currentTfaLoginAttemptId: "synthetic-attempt",
+                currentLoginAttemptId: "synthetic-attempt",
                 pendingKeyringPassword: "synthetic-password",
             }),
             beginAttempt: () => () => current,
-            loadTfaLoginClient: async () => client,
+            loadAssuranceClient: async () => client,
             finalizeAuthenticatedSession: async (...args) =>
                 finished.push(args),
             showToast: (message) => messages.push(message),
@@ -170,7 +177,7 @@ for (const outcome of ["cancel", "retry"]) {
             preventDefault() {},
             target: {
                 querySelector: (selector) =>
-                    selector === "#login-tfa-fields"
+                    selector === "#login-assurance-fields"
                         ? new Element()
                         : new Input("12345678"),
             },

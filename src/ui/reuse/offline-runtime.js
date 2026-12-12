@@ -175,7 +175,8 @@ export function registerOfflineRuntime(ctx) {
             if (
                 !isOffline() &&
                 stageResults["resolve-session"]?.some(
-                    (result) => result?.authenticated,
+                    (result) =>
+                        result?.authenticated && result.isGuestSession !== true,
                 )
             ) {
                 verifiedSession = sessionIdentity();
@@ -183,6 +184,9 @@ export function registerOfflineRuntime(ctx) {
                 void deliverAfterAuthentication(verifiedSession);
                 return { scheduled: true };
             }
+            retrySession = undefined;
+            clearTimeout(retryTimer);
+            retryTimer = null;
         },
     );
     ctx.extendFlow(

@@ -1,3 +1,5 @@
+import type { ContentRequirement } from "./load-content.js";
+import { isGuestSessionClosed } from "./guest-session-status.js";
 import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
@@ -221,6 +223,22 @@ export function createShareRoutes(input: {
                 );
             if (!authorized) {
                 sendError(res, 403, "forbidden", "Share access was revoked.");
+                return true;
+            }
+            if (
+                guestShareId === shareId &&
+                (await isGuestSessionClosed(
+                    input.flow,
+                    record.resourceType,
+                    record.resourceId,
+                ))
+            ) {
+                sendError(
+                    res,
+                    410,
+                    "share_live_session_closed",
+                    "Shared session closed.",
+                );
                 return true;
             }
             sendJson(res, 200, { data: { active: true } });
@@ -667,8 +685,20 @@ export function createShareRoutes(input: {
             const token = decodeURIComponent(resolveMatch[1]);
             const body =
                 req.method === "POST"
-                    ? ((await readJson(req)) as { password?: unknown })
+                    ? ((await readJson(req, { maxBytes: 16_384 })) as {
+                          password?: unknown;
+                          requirementResponses?: unknown;
+                      })
                     : {};
+            res.setHeader("cache-control", "no-store");
+            const requirementResponses = body.requirementResponses ?? {};
+            if (
+                typeof requirementResponses !== "object" ||
+                Array.isArray(requirementResponses)
+            ) {
+                sendJson(res, 400, { error: { code: "invalid_request_body" } });
+                return true;
+            }
             const transportPassword = readSharePassword(req, url);
             const requesterClaims = routeContext.getAuthClaims(req);
             // Share guests resolving another share link (e.g. following a
@@ -686,9 +716,11 @@ export function createShareRoutes(input: {
                         ? body.password
                         : transportPassword,
                 requesterClaims: directAccessClaims,
+                requirementResponses: Object.freeze(requirementResponses),
             });
             const resolved = getFirstStageResult<{
                 resolved?: boolean;
+                requirements?: ContentRequirement[];
                 shareId?: string;
                 reason?: string;
                 resourceType?: string;
@@ -708,6 +740,19 @@ export function createShareRoutes(input: {
             }>(flowResult.stageResults, "build-payload");
             if (!resolved?.resolved) {
                 const reason = String(resolved?.reason ?? "invalid_token");
+                if (
+                    reason === "share_requirements_pending" &&
+                    resolved?.requirements
+                ) {
+                    sendJson(res, 202, {
+                        data: { requirements: resolved.requirements },
+                    });
+                    return true;
+                }
+                if (reason === "share_requirements_unavailable") {
+                    sendJson(res, 503, { error: { code: reason } });
+                    return true;
+                }
                 sendError(
                     res,
                     reason === "invalid_token"
