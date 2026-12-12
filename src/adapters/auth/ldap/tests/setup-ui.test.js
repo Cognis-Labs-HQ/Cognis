@@ -225,14 +225,9 @@ test("adapter configuration loads only explicitly announced popup extensions", (
 });
 
 test("login source selector precedes credential fields", () => {
-    const titleIndex = loginSource.indexOf('class="auth-heading"');
-    const selectorIndex = loginSource.indexOf('id="auth-provider-toggle"');
-    assert.ok(selectorIndex >= 0);
-    assert.ok(titleIndex >= 0);
-    assert.ok(titleIndex < selectorIndex);
     assert.match(
         loginSource,
-        /<h2 class="auth-heading"[^>]*>[^`]*<\/h2>\s*<div id="auth-provider-toggle"[^>]*><\/div>\s*\$\{loginFormBuilder\.render\(\)\}/,
+        /\$\{renderLoginHeading\(i18n, escapeHtml\)\}\s*<div id="auth-provider-toggle"[^>]*><\/div>\s*\$\{loginFormBuilder\.render\(\)\}/,
     );
     assert.match(loginSource, /id="login-credential-fields"/);
     assert.match(
