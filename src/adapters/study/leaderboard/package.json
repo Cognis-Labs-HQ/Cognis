@@ -1,0 +1,13 @@
+{
+    "name": "@cognis/adapter-study-leaderboard",
+    "version": "1.2.15",
+    "description": "Evidence-backed, privacy-safe study leaderboards.",
+    "type": "module",
+    "main": "index.ts",
+    "private": true,
+    "dependencies": {
+        "@cognis/gateways": "<=0.4.8",
+        "@cognis/core": "<=0.6.12",
+        "@cognis/adapter-study-progress": "<=1.3.7"
+    }
+}

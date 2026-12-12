@@ -1,25 +1,68 @@
 name: CI
 
+permissions:
+    contents: read
+
 on:
-  push:
-    branches: ['**']
-  pull_request:
+    push:
+        branches: ["**"]
+    pull_request:
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+            - name: Setup Node
+              uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Typecheck + tests
-        run: npm run ci:test
+            - name: Review error log events
+              if: github.event_name == 'pull_request'
+              uses: ./.github/actions/diagnostic-review
+              with:
+                  base: ${{ github.event.pull_request.base.sha }}
+
+            - name: Typecheck
+              run: npm run typecheck
+
+            - name: Documentation contracts
+              run: npm run check:docs
+
+            - name: One changelog set per pull request
+              if: github.event_name == 'pull_request'
+              env:
+                  DOCS_BASE_REF: ${{ github.base_ref }}
+                  DOCS_HEAD_REF: ${{ github.head_ref }}
+              run: |
+                  if ! command -v git >/dev/null 2>&1; then
+                    echo "::warning::Skipped changelog comparison because Git is not installed."
+                  elif ! git merge-base "origin/$DOCS_BASE_REF" HEAD >/dev/null 2>&1; then
+                    echo "::warning::Skipped changelog comparison because the checkout lacks the pull request history."
+                  else
+                    npm run check:docs -- --base "origin/$DOCS_BASE_REF" --branch "$DOCS_HEAD_REF"
+                  fi
+
+            - name: Full test suite
+              run: npm test
+
+            - name: Browser layout regressions
+              env:
+                  COGNIS_BROWSER_TESTS: "1"
+              run: |
+                  command -v google-chrome || command -v chromium || command -v chromium-browser
+                  node --test --test-concurrency=1 \
+                    src/ui/tests/module/activation-browser.test.js \
+                    src/ui/tests/page-composer/menu-styles-browser.test.js \
+                    src/ui/tests/page-composer/shell-browser.test.js \
+                    src/gateways/auth/tests/login/continuation-browser.test.js \
+                    src/adapters/study/library/tests/layer-workspace-browser.test.js
