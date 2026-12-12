@@ -40,7 +40,7 @@ function parseChallengeResendTimestamp(method) {
     if (resendAvailableAt) {
         const parsedTime = Date.parse(resendAvailableAt);
         if (Number.isFinite(parsedTime)) {
-            return parsedTime > Date.now() ? parsedTime : null;
+            return parsedTime;
         }
     }
     const retryAfterSeconds = Number.parseInt(
