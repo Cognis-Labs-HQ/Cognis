@@ -33,6 +33,8 @@ Pages that enable customisation present their elements in a free-form resizable 
 
 The composer also handles sub-page navigation (one element visible at a time, deep-linkable via URL hash), nested sub-composers for complex sections, persistent toolbar slots, and floating menu overlays. All of these are opt-in through the options object passed to `createPageComposer`.
 
+Use the public `createPageComposer` entry point. The low-level `createEditorPanelHandlers` helper requires the composer-owned `state.editSession`.
+
 ### Responsibilities
 
 - Render a set of named elements into a parent DOM node.
@@ -221,6 +223,16 @@ Shared text wraps within the available width before and after a font loads, with
 ### Resource Draft Paths
 
 The public form draft manager accepts an optional `resolveStoragePath(scopeKey)` dependency. Resource pages can return their canonical owned path so reading, saving and consuming a draft still address the same resource after navigation. The default remains the current page path. The authenticated account stays part of every storage key; the resolver does not change account isolation or field exclusions.
+
+Layouts use `GET` and `PUT /api/v1/social/users/:account/preferences/:key`, where `:key` is the encoded `preferenceKey`. The PUT body is `{ layout: { layoutsByGrid: { "cols-N": { placements: [{id, col, row, w, h}], hidden: [] } } } }`, with `N` identifying the grid column count. GET returns the serialized profile collection in `data.layoutJson`. Saving one column profile preserves the other profiles.
+
+**Done** submits an immutable snapshot of the current layout. In both main and nested editors, the editing session and leave protection remain active until the response acknowledges success. While Done or layout **Reset** is pending, layout mutations and repeated submissions are blocked, including add, hide, move, resize, reset and discard. A successful Done closes editing; a successful Reset establishes the submitted default layout as the new saved baseline while editing continues.
+
+A save is acknowledged only by HTTP `200` with JSON `data.saved === true`. Other responses, including `202`, `204` and malformed acknowledgements, do not establish success. Without an account or access token, saving is refused without sending a write.
+
+Failed or unconfirmed saves keep the draft protected and show a localized toast with recovery guidance in the owning view. Once the request finishes, retry deliberately with Done as a new request or discard the local draft. A request rejection or lost response leaves the server outcome unknown: it does not prove that no write occurred. Discard restores the previous local baseline and does not undo a possible server write. That baseline may come from default layout fallback rather than a confirmed server read. Failed or malformed initial reads still use the existing fallback; this is not evidence of server state. The composer does not automatically replay the request or reconcile it with a read. Resizing the viewport alone does not save a layout.
+
+A retained nested editor can finish saving while its subpage is inactive without showing a late toast or changing another subpage's controls. Completion after the entire composer is torn down does not update the disposed view.
 
 ## Security
 

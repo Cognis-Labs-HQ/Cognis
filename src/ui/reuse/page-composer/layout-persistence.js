@@ -129,12 +129,10 @@ export function createLayoutPersistence({ apiFetch }) {
         const account = localStorage.getItem("cognis_account");
         const token = localStorage.getItem("cognis_access_token");
         if (!account || !token) {
-            throw new Error("layout_session_unavailable");
+            throw saveFailure("unavailable");
         }
-        const nextProfiles = setLayoutForGrid(
-            profiles,
-            gridColumnCount,
-            nextLayout,
+        const nextProfiles = cloneLayoutData(
+            setLayoutForGrid(profiles, gridColumnCount, nextLayout),
         );
         const response = await apiFetch(
             `/api/v1/social/users/${encodeURIComponent(account)}/preferences/${encodeURIComponent(key)}`,
@@ -146,30 +144,25 @@ export function createLayoutPersistence({ apiFetch }) {
                 body: JSON.stringify({ layout: nextProfiles }),
             },
         );
-        if (!response.ok)
-            throw Object.assign(new Error("layout_save_failed"), {
-                httpStatus: response.status,
-            });
+        if (!response.ok) throw saveFailure("rejected", response.status);
+        if (response.status !== 200)
+            throw saveFailure("unknown", response.status);
+        const acknowledgement = await response.json();
+        if (acknowledgement?.data?.saved !== true) {
+            throw saveFailure("unknown", response.status);
+        }
         return nextProfiles;
     }
 
-    async function loadLayout() {
-        const loaded = await loadLayoutByKey(preferenceKey, gridColumns);
-        layoutProfiles = loaded.profiles;
-        return cloneLayoutData(loaded.layout);
-    }
-
-    function hasStoredLayoutProfiles() {
-        return Object.keys(layoutProfiles?.layoutsByGrid ?? {}).length > 0;
-    }
-
-    async function saveLayout() {
-        layoutProfiles = await saveLayoutByKey(
-            preferenceKey,
-            layoutProfiles,
-            gridColumns,
-            layout,
-        );
+    function saveFailure(outcome, httpStatus) {
+        const message =
+            outcome === "unavailable"
+                ? "layout_session_unavailable"
+                : "Layout save was not acknowledged";
+        return Object.assign(new Error(message), {
+            layoutSaveOutcome: outcome,
+            httpStatus,
+        });
     }
 
     function cloneLayoutData(layoutData) {
