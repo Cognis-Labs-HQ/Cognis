@@ -42,6 +42,10 @@ Die Registrierung prüft Deskriptoren und Abschlussfunktionen vor der Kontoerste
 
 Die Seite verarbeitet jeweils eine Übermittlung und ruft die Abschlussfunktionen in der Reihenfolge der Formularkomposition auf. Der Rückgabewert `false` bricht den Abschluss ab. Abschluss, Abbruch und Verlassen der Seite lösen den Widerruf des Nachweises aus. Eine nach dem Verlassen eintreffende Antwort wird ohne Funktionsaufrufe oder Navigation bereinigt. Schlägt die Nachweisausstellung bei bereits erstelltem Konto fehl, enthält die Fehlerantwort `data.accountCreated: true`. Kontoerstellung und Nachweisausstellung sind getrennte Vorgänge.
 
+### Passwortformular-Texte
+
+Registration 1.2.9 verwendet die Host-Schlüssel `ui.reuse.password_requirements` und `ui.reuse.passwords_match` gemeinsam mit Sicherheit. Stellen Sie die passenden Host-UI-Kataloge bereit und aktualisieren Sie Integrationen, die diese Texte verwenden, auf die gemeinsamen Schlüssel. Fehlende Werte der bevorzugten Sprache werden aus denselben englischen XML-Schlüsseln aufgelöst; fehlende oder leere englische Werte führen ausdrücklich zu einem Fehler. Die öffentliche Registrierung bleibt außerhalb angemeldeter Anleitungen; Einladungs- und Richtlinienanleitungen behalten ihre Bedienelemente.
+
 ## Sicherheit
 
 Die Zustandsabfrage verlangt eine Anmeldung. Richtlinienverwaltung verlangt Verwaltungsrechte; Erstellen und Auflisten von Einladungen folgen der geltenden Regel. Zurückgehaltene externe Identitäten bleiben serverseitig.
