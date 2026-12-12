@@ -8,6 +8,7 @@ import type {
 
 export type BootstrapDisposer = (() => void | Promise<void>) & {
     reactivate?: () => void | Promise<void>;
+    rollback?: () => void | Promise<void>;
 };
 type Disposer = BootstrapDisposer;
 export interface BootstrapScope {
@@ -56,7 +57,7 @@ export async function runBootstrapScope<T>(
             const failures: unknown[] = [];
             for (const dispose of cleanup.reverse()) {
                 try {
-                    await dispose();
+                    await (dispose.rollback ?? dispose)();
                 } catch (failure) {
                     failures.push(failure);
                 }
@@ -99,43 +100,15 @@ export function registerBootstrapFlow(
     ): void;
 } {
     const scope = requireBootstrapScope(ctx);
-    const hooks: Array<{
-        stage: string;
-        metadata: FlowHookRegistration;
-        handler: FlowStageHook;
-    }> = [];
-    let active = false;
-    const activate = () => {
-        if (active) return;
-        let registered = false;
-        try {
-            ctx.registerFlow(definition);
-            registered = true;
-            for (const hook of hooks) {
-                if (
-                    !ctx.flow.extend(
-                        definition.id,
-                        hook.stage,
-                        hook.metadata,
-                        hook.handler,
-                    )
-                )
-                    throw new Error("bootstrap_flow_hook_conflict");
-            }
-            active = true;
-        } catch (error) {
-            if (registered) ctx.unregisterFlow(definition.id);
-            throw error;
-        }
+    ctx.registerFlow(definition);
+    const dispose: BootstrapDisposer = () => {
+        ctx.setFlowActive(definition.id, false);
     };
-    activate();
-    const dispose = () => {
-        if (active) {
-            ctx.unregisterFlow(definition.id);
-            active = false;
-        }
+    // Contributors can withdraw hooks while the owner's flow is disabled.
+    dispose.reactivate = () => ctx.setFlowActive(definition.id, true);
+    dispose.rollback = () => {
+        ctx.unregisterFlow(definition.id);
     };
-    dispose.reactivate = activate;
     scope.registerDisposer(dispose);
     return Object.freeze({
         extend(
@@ -147,7 +120,6 @@ export function registerBootstrapFlow(
                 throw new Error("bootstrap_flow_owner_mismatch");
             if (!ctx.flow.extend(definition.id, stage, metadata, handler))
                 throw new Error("bootstrap_flow_hook_conflict");
-            hooks.push({ stage, metadata: { ...metadata }, handler });
         },
     });
 }

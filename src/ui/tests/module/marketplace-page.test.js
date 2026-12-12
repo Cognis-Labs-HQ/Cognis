@@ -772,7 +772,7 @@ test("module marketplace uses curated recommendations and compact details", () =
     assert.match(source, /module\.status = "disabled"/);
     assert.match(source, /cognis:navbar-plugins-refresh/);
     assert.match(source, /cognis:module-lifecycle-changed/);
-    assert.match(source, /void loadKnownModules\(\)\.catch/);
+    assert.match(source, /void loadKnownModules\(false, signal\)\.catch/);
     assert.match(marketplaceStyles, /\.module-detail[\s\S]*width: 100%/);
     assert.match(marketplaceStyles, /arrow-back-light\.svg/);
     assert.match(marketplaceStyles, /arrow-back-dark\.svg/);

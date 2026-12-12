@@ -94,6 +94,7 @@ export interface ModuleSourceScanFailure {
     sourceUuid: string;
     sourceName: string;
     code:
+        | "module_source_refresh_failed"
         | "private_repository_credential_missing"
         | "private_repository_access_failed"
         | "private_repository_contents_access_failed";
@@ -128,7 +129,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
     private readonly installationLocks = new Map<string, Promise<void>>();
     private readonly sourceScans = new Map<
         string,
-        { revision?: string; request: Promise<MarketplaceModule[]> }
+        { revision?: string; request: Promise<ModuleDiscoveryResult> }
     >();
     private readonly sources = new ModuleSourceRegistry(
         this.statePath,
@@ -332,7 +333,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
 
     private scanConfiguredSource(
         source: ModuleSource,
-    ): Promise<MarketplaceModule[]> {
+    ): Promise<ModuleDiscoveryResult> {
         const previous = this.sourceScans.get(source.uuid);
         if (previous && previous.revision === source.revision)
             return previous.request;
@@ -400,27 +401,30 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
                     sourceName: source.name,
                 });
                 try {
-                    modules = await this.scanConfiguredSource(source);
+                    const scan = await this.scanConfiguredSource(source);
+                    modules = scan.modules;
+                    sourceFailures.push(...scan.sourceFailures);
                 } catch (error) {
                     modules = cachedModules;
                     const errorMessage =
                         error instanceof Error ? error.message : String(error);
-                    if (source.scanPrivateRepos === true) {
-                        const code = errorMessage.includes(
-                            "private_repository_contents_access_failed",
-                        )
-                            ? "private_repository_contents_access_failed"
+                    const code =
+                        source.scanPrivateRepos !== true
+                            ? "module_source_refresh_failed"
                             : errorMessage.includes(
-                                    "private_repository_credential_missing",
+                                    "private_repository_contents_access_failed",
                                 )
-                              ? "private_repository_credential_missing"
-                              : "private_repository_access_failed";
-                        sourceFailures.push({
-                            sourceUuid: source.uuid,
-                            sourceName: source.name,
-                            code,
-                        });
-                    }
+                              ? "private_repository_contents_access_failed"
+                              : errorMessage.includes(
+                                      "private_repository_credential_missing",
+                                  )
+                                ? "private_repository_credential_missing"
+                                : "private_repository_access_failed";
+                    sourceFailures.push({
+                        sourceUuid: source.uuid,
+                        sourceName: source.name,
+                        code,
+                    });
                     this.log(
                         "warn",
                         "Module source scan failed; cached results retained.",
