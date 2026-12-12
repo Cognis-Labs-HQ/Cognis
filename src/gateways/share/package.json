@@ -1,11 +1,11 @@
 {
     "name": "@cognis/gateway-share",
-    "version": "1.9.22",
+    "version": "1.9.31",
     "description": "Share gateway for public resource links.",
     "type": "module",
     "private": true,
     "dependencies": {
         "@cognis/gateways": "<=0.4.8",
-        "@cognis/core": "<=0.6.11"
+        "@cognis/core": "<=0.6.12"
     }
 }
