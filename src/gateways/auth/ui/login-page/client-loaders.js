@@ -5,39 +5,49 @@ export function createLoginClientLoaders({
     i18n,
     root,
     signal,
+    log,
     getAttemptId = () => null,
     isAttemptCurrent = () => true,
 }) {
-    const log = console.error.bind(console);
-    const rejectLifecycle = () => {
-        log("[auth] TFA login lifecycle unsupported", {
+    let clientPromise = null;
+    let clientLifetime = null;
+    let clientRoot = null;
+    let clientAttemptId = null;
+    let clientIntegrationId = null;
+
+    const disposeAssuranceClient = () => {
+        clientLifetime?.abort();
+        clientLifetime = null;
+        clientPromise = null;
+    };
+
+    const rejectLifecycle = (integrationId) => {
+        void log?.("error", "auth_login_lifecycle_unsupported", {
             component: "auth",
-            operation: "loadTfaLoginClient",
+            operation: "loadAssuranceClient",
+            integrationId,
             code: "tfa_login_lifecycle_unsupported",
         });
         throw new Error("tfa_login_lifecycle_unsupported");
     };
-    let tfaClientPromise = null;
-    let clientLifetime = null;
-    const disposeTfaLoginClient = () => {
-        clientLifetime?.abort();
-        clientLifetime = null;
-        tfaClientPromise = null;
-    };
-    let clientRoot = null;
-    let clientAttemptId = null;
+
     return {
-        disposeTfaLoginClient,
-        loadTfaLoginClient() {
-            if (signal?.aborted) return Promise.resolve(null);
+        disposeAssuranceClient,
+        loadAssuranceClient(integrationId) {
+            if (signal?.aborted || !integrationId) return Promise.resolve(null);
             const currentRoot = root.querySelector?.("#login-form") ?? root;
             const attemptId = getAttemptId();
-            if (currentRoot !== clientRoot || clientAttemptId !== attemptId) {
+            if (
+                currentRoot !== clientRoot ||
+                clientAttemptId !== attemptId ||
+                clientIntegrationId !== integrationId
+            ) {
                 clientAttemptId = attemptId;
                 clientRoot = currentRoot;
-                disposeTfaLoginClient();
+                clientIntegrationId = integrationId;
+                disposeAssuranceClient();
             }
-            if (!tfaClientPromise) {
+            if (!clientPromise) {
                 clientLifetime = replaceMountScope(clientLifetime, signal);
                 const clientSignal = clientLifetime.signal;
                 const scopedRoot = {
@@ -52,11 +62,16 @@ export function createLoginClientLoaders({
                     },
                 };
                 const pending = Promise.resolve().then(() =>
-                    loadClient("tfa", async (module) => {
-                        if (module.loginLifecycleVersion !== 1) {
-                            rejectLifecycle();
-                        }
-                        const client = await module.createTfaLoginClient({
+                    loadClient(integrationId, async (module) => {
+                        if (clientSignal.aborted) return null;
+                        const declaresLifecycle =
+                            "loginLifecycleVersion" in module;
+                        if (
+                            declaresLifecycle &&
+                            module.loginLifecycleVersion !== 1
+                        )
+                            rejectLifecycle(integrationId);
+                        const client = await module.createLoginAssuranceClient({
                             baseI18n: i18n,
                             root: scopedRoot,
                             signal: clientSignal,
@@ -64,28 +79,27 @@ export function createLoginClientLoaders({
                         });
                         if (clientSignal.aborted) return null;
                         if (
-                            client?.lifecycle?.version !== 1 ||
-                            client.lifecycle.signal !== clientSignal ||
-                            typeof client.refreshPrompt !== "function"
-                        ) {
-                            rejectLifecycle();
-                        }
+                            declaresLifecycle &&
+                            (client?.lifecycle?.version !== 1 ||
+                                client.lifecycle.signal !== clientSignal ||
+                                typeof client.refreshPrompt !== "function")
+                        )
+                            rejectLifecycle(integrationId);
                         return client;
                     }),
                 );
-                tfaClientPromise = pending;
+                clientPromise = pending;
                 pending.then(
                     (client) => {
-                        if (!client && tfaClientPromise === pending)
-                            disposeTfaLoginClient();
+                        if (!client && clientPromise === pending)
+                            disposeAssuranceClient();
                     },
                     () => {
-                        if (tfaClientPromise === pending)
-                            disposeTfaLoginClient();
+                        if (clientPromise === pending) disposeAssuranceClient();
                     },
                 );
             }
-            return tfaClientPromise;
+            return clientPromise;
         },
     };
 }

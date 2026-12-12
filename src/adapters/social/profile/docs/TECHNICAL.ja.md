@@ -182,7 +182,7 @@ Profile クライアントは `social:profileRequest` とともに、有効期�
 
 ### 小さな内容サイズ
 
-Profile 4.1.0 は `buildContent` に `tiny`（1.22rem、頭文字0.5rem）と `compact`（1.65rem、頭文字0.6rem）を追加します。変更できない `contentSizes` 配列が対応する5つの名前を公開します。これは画像の表示サイズで、操作領域の大きさではありません。呼び出し元は別のアクセシブルな操作領域、間隔、外側の区切り線を管理します。`small`、`medium`、`large` と `buildMarkup` の各オプションの意味は変わりません。新しいサイズを使う側は公開リストを確認し、対応する Profile の JavaScript と CSS を同時に配布してください。Messages 2.9.0 は両サイズを使うため、アセットをまとめて公開します。既存の Profile チュートリアルの操作要素とサイズは維持します。
+変更できない `contentSizes` の一覧には、`buildContent` が対応する 5 種類のサイズが含まれます。`tiny` は 1.22rem でイニシャルが 0.5rem、`compact` は 1.65rem でイニシャルが 0.6rem です。これらの値はアバター画像のサイズです。アクセス可能な操作領域、間隔、外側の区切りリングは呼び出し側が管理します。Messages などの利用側は公開された一覧を確認し、対応する Profile の JavaScript と CSS を使用します。
 
 ## セキュリティ
 

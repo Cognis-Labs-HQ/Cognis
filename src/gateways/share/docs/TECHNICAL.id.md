@@ -18,6 +18,14 @@ Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimp
 
 ## Perilaku
 
+Share menjalankan `share:loadContent` setelah memeriksa tautan dan akses sumber daya. Persyaratan yang belum terpenuhi ditampilkan sebelum permintaan sandi tautan. Kredensial tamu dan konten hanya diberikan setelah semua persyaratan dan pemeriksaan sandi berhasil. Tahap `checkRequirements` menerima `{ shareId, viewer, responses }`. Hook mengembalikan `{ status: "allowed" }` atau `{ status: "required", requirement: { id, challenge } }`. Persyaratan tertunda menghasilkan HTTP 202 dengan `data.requirements` tanpa data sumber daya. Tahap `load` hanya memberikan akses jika pemeriksaan berhasil. Tanpa hook, alur tetap berjalan.
+
+Share memiliki alur pemuatan konten. Jika bootstrap gagal, alur dihapus. Pengaktifan kembali gateway memulihkan alur beserta hook persyaratan yang aktif.
+
+Membatalkan persyaratan saat bernavigasi di aplikasi membuat halaman berbagi tetap menunggu. Sesi tamu melewati snapshot akun, preferensi profil, plugin navigasi akun, dan pengiriman diagnostik browser ke server.
+
+Browser menjalankan `share:respondToContentRequirement` untuk setiap persyaratan tertunda. Hook tahap `respond` yang sesuai mengembalikan `{ status: "ready", response }` atau `{ status: "cancelled" }`. Share mengirim `requirementResponses` melalui POST dengan ID persyaratan sebagai kunci. Server memeriksa ulang sebelum memberikan akses. Penyedia mengelola tampilan dan validasi tanggapannya.
+
 Autentikasi menggunakan kembali sesi yang sudah diresolusikan untuk tautan berbagi dan identitas akun yang sama. Permintaan bersamaan memakai satu resolusi dan satu dialog kata sandi; keyring tamu yang terbuka digunakan kembali. Meninggalkan tautan, berganti akun, atau pencabutan akses membatalkan resolusi tertunda atau tersimpan. Pembatalan dan kegagalan aktivasi memungkinkan percobaan berikutnya.
 
 ### Klien browser Berbagi
@@ -107,6 +115,12 @@ Pengujian sintetis mencakup hasil token tersimpan, penolakan pembaruan oleh buka
 ### Cakupan Kredensial
 
 Perilaku bersama: [Auth](/docs/gateways/auth/technical).
+
+### Sesi Langsung untuk Tamu
+
+Penyedia konten langsung menetapkan `page.liveSession` pada perender berbagi dan menambahkan tahap `resolve` pada `share:guestSessionStatus`. Share menjalankan tahap tersebut untuk izin tamu yang terverifikasi dengan `{ resourceType, resourceId }`. Penyedia mengembalikan `{ closed: true }` jika sesi berakhir atau hanya tamu yang tersisa. Share mengakhiri sesi tamu sementara dan menawarkan pilihan masuk atau mendaftar. Penyedia konten statis tidak menggunakan kontrak ini.
+
+Share memuat ulang katalog penyedia ketika tautan memerlukan tanggapan. Panggilan balik opsional `onSubmitted` dijalankan setelah server menerima tanggapan, termasuk saat kata sandi tautan diperlukan berikutnya. Tautan lain memulai kredensial tamu baru. Sesi langsung yang berakhir menawarkan pilihan masuk dan daftar.
 
 ## Keamanan
 
