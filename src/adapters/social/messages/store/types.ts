@@ -27,6 +27,7 @@ export interface MessageRow {
     id: string;
     chatroomId: string;
     senderId: string;
+    externalSenderName?: string;
     ciphertext: string;
     iv: string;
     authTag: string;

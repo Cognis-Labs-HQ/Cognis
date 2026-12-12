@@ -81,6 +81,9 @@
   <string name="ui.app.login.provider.toggle.aria">Pilih penyedia autentikasi</string>
   <string name="ui.app.login.sso.login_with">Masuk dengan {provider}</string>
   <string name="ui.app.login.error.generic">Login gagal. Silakan coba lagi.</string>
+  <string name="ui.app.login.error.verification_prompt_unavailable">Verifikasi masuk tidak dapat dimuat. Pilih Coba lagi.</string>
+  <string name="ui.app.login.error.cancel_unavailable">Proses masuk tidak dapat dibatalkan. Pilih Batal lagi untuk mencoba kembali.</string>
+  <string name="ui.app.login.error.verification_start_unavailable">Verifikasi masuk tidak dapat dimulai. Silakan coba masuk kembali.</string>
   <string name="ui.app.login.reason.session_expired">Sesi berakhir, silakan login kembali.</string>
   <string name="ui.app.login.reason.account_disabled">Akun Anda telah dinonaktifkan.</string>
   <string name="ui.app.login.reason.account_deleted">Akun Anda telah dihapus.</string>
@@ -93,9 +96,20 @@
   <string name="ui.app.login.sso_callback_failed">Single sign-on tidak dapat diselesaikan. Silakan coba lagi.</string>
   <string name="ui.app.login.reason.sso_callback_failed">Single sign-on tidak dapat diselesaikan. Silakan coba lagi.</string>
   <string name="ui.app.login.reason.sso_provider_unavailable">Penyedia login saat ini tidak tersedia.</string>
+  <string name="gateway.auth.tutorial.login.continuation.title">Bantuan masuk</string>
+  <string name="gateway.auth.tutorial.login.continuation.overview">Masukkan nama pengguna dan kata sandi untuk metode masuk yang dipilih, lalu pilih Masuk.</string>
+  <string name="gateway.auth.tutorial.login.continuation.recovery">Minta tautan pemulihan untuk membuat kata sandi baru.</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.title">Kode verifikasi</string>
+  <string name="gateway.auth.tutorial.login.continuation.verification.body">Masukkan kode dari metode verifikasi yang dipilih, lalu pilih Masuk. Jika opsi Kirim ulang tersedia, gunakan untuk meminta kode lain.</string>
+  <string name="gateway.auth.tutorial.login.continuation.retry">Pilih Coba lagi jika Cognis tidak dapat memulihkan percobaan masuk Anda.</string>
+  <string name="gateway.auth.tutorial.login.continuation.cancel">Pilih Batal untuk mengakhiri percobaan verifikasi ini dan kembali ke halaman masuk.</string>
   <string name="gateway.auth.tutorial.security.title">Keamanan Akun</string>
   <string name="gateway.auth.tutorial.security.password.changes.title">Perubahan Kata Sandi</string>
   <string name="gateway.auth.tutorial.security.password.changes.body">Jika tersedia, buka Ubah Kata Sandi, masukkan kata sandi saat ini, penuhi persyaratan kata sandi baru, lalu konfirmasikan kata sandi baru yang sama. Simpan mengubahnya dan mengeluarkan Anda; Batal memungkinkan Anda membuang perubahan.</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">Durasi Sesi</string>
   <string name="gateway.auth.tutorial.security.session.duration.body">Pilih durasi sesi yang diizinkan atau pulihkan bawaan global, lalu simpan perubahan.</string>
+  <string name="gateway.auth.tutorial.login.registration.title">Buat akun</string>
+  <string name="gateway.auth.tutorial.login.registration.body">Buat akun Cognis di bagian ini jika Anda belum memilikinya.</string>
+  <string name="gateway.auth.tutorial.login.sso.title">Masuk tunggal</string>
+  <string name="gateway.auth.tutorial.login.sso.body">Pilih penyedia masuk organisasi Anda untuk melanjutkan dengan akun tersebut.</string>
 </resources>
