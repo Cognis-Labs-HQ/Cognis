@@ -51,6 +51,8 @@ Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak bol
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Mereset status TFA pengguna                | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | Menampilkan adapter terdaftar              | Admin  |
 
+Pengaturan mengirim `{"poll":true}` ke `setup/begin`. Setelah 10 detik, permintaan yang masih diproses menghasilkan HTTP 202 dengan `data.operationId`. Pengaturan mengirim pengenal ini sebagai `operationId` ke titik akhir yang sama hingga menerima hasil penyiapan atau kesalahan. Setiap permintaan memerlukan akun dan metode semula. Server menyimpan operasi dalam memori dan menghapusnya setelah 60 detik tanpa permintaan lanjutan. Tanpa kedua bidang ini, penyiapan tetap sinkron.
+
 Rute status, metode, preferensi, dan kode pemulihan yang menerima parameter kueri `accountId` secara bawaan menggunakan akun terautentikasi (`sub`). Nilai `accountId` yang tidak kosong mengharuskan peran terautentikasi (`AccessRole`) `admin` atau `owner`. Pemanggil dengan peran di bawahnya menerima HTTP 403.
 
 ### Kontrak Adapter

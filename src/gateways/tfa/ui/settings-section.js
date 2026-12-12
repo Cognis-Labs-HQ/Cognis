@@ -285,10 +285,10 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const setup = await setupCooldowns.run(
             button,
             methodId,
-            () => beginTfaSetup(apiFetch, methodId),
+            () => beginTfaSetup(apiFetch, methodId, signal).catch(() => null),
             signal,
         );
-        if (setup === undefined) return false;
+        if (signal?.aborted || setup === undefined) return false;
         if (!setup?.setupId) {
             showToast(resolveTranslatedTfaErrorMessage(setup?.errorMessage), {
                 variant: resolveTfaErrorToastVariant(setup?.errorMessage),

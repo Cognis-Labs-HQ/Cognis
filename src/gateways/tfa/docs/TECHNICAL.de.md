@@ -51,6 +51,8 @@ Diese Oberfläche ist der unterstützte Integrationspunkt. Andere Komponenten d�
 | `POST`  | `/api/v1/tfa/admin/users/:id/reset`    | TFA-Zustand eines Nutzers zurücksetzen   | Admin  |
 | `GET`   | `/api/v1/gateways/tfa/adapters`        | Registrierte Adapter auflisten           | Admin  |
 
+Die Einstellungen senden `{"poll":true}` an `setup/begin`. Nach 10 Sekunden liefert eine noch laufende Anfrage HTTP 202 mit `data.operationId`. Die Einstellungen senden diese Kennung als `operationId` an denselben Endpunkt, bis die Einrichtung oder ein Fehler zurückgegeben wird. Jede Abfrage erfordert das ursprüngliche Konto und dieselbe Methode. Der Server verwirft den im Arbeitsspeicher gehaltenen Vorgang nach 60 Sekunden ohne Abfrage. Ohne beide Felder bleibt die Einrichtung synchron.
+
 Status-, Methoden-, Einstellungs- und Wiederherstellungscode-Routen mit dem Abfrageparameter `accountId` verwenden standardmäßig das authentifizierte Konto (`sub`). Ein nicht leerer Wert für `accountId` erfordert die authentifizierte Rolle (`AccessRole`) `admin` oder `owner`. Aufrufer mit einer niedrigeren Rolle erhalten HTTP 403.
 
 ### Adapter-Vertrag

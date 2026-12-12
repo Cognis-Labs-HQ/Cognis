@@ -1,3 +1,4 @@
+import { createSetupOperations } from "./setup-operations.js";
 import {
     deliveryHeaders,
     deliveryRetrySeconds,
@@ -35,6 +36,7 @@ export function createTfaRoutes(
     log?: GatewayBootstrapContext["log"],
     lifetime?: Pick<RouteLifetime, "capture" | "isCurrent">,
 ) {
+    const pollSetup = createSetupOperations();
     const requireAuth = capabilities.require<
         (
             req: IncomingMessage,
@@ -421,15 +423,30 @@ export function createTfaRoutes(
             const displayName =
                 String(body.displayName ?? claims.sub).trim() || claims.sub;
             try {
-                const setup = await gateway.beginMethodSetup({
-                    accountId: claims.sub,
-                    displayName,
-                    methodId,
-                });
-                res.writeHead(
-                    200,
-                    deliveryHeaders(setup.view.retryAfterSeconds),
-                );
+                const start = () =>
+                    gateway.beginMethodSetup({
+                        accountId: claims.sub,
+                        displayName,
+                        methodId,
+                    });
+                const setup =
+                    body.poll === true || body.operationId !== undefined
+                        ? await pollSetup(
+                              { accountId: claims.sub, methodId, revision },
+                              body.operationId,
+                              start,
+                          )
+                        : await start();
+                if (rejectExpiredAssurance(res, lifetime, revision))
+                    return true;
+                if ("operationId" in setup) {
+                    res.writeHead(202, deliveryHeaders());
+                } else {
+                    res.writeHead(
+                        200,
+                        deliveryHeaders(setup.view.retryAfterSeconds),
+                    );
+                }
                 res.end(JSON.stringify({ data: setup }));
             } catch (error) {
                 const message =

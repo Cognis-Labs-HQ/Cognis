@@ -19,24 +19,29 @@ export async function loadTfaStatus(apiFetch) {
     );
 }
 
-export async function beginTfaSetup(apiFetch, methodId) {
-    const response = await apiFetch(
-        `/api/v1/tfa/methods/${encodeURIComponent(methodId)}/setup/begin`,
-        {
+export async function beginTfaSetup(apiFetch, methodId, signal) {
+    const path = `/api/v1/tfa/methods/${encodeURIComponent(methodId)}/setup/begin`;
+    let request = { poll: true };
+    while (!signal?.aborted) {
+        const response = await apiFetch(path, {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({}),
-        },
-    );
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-        return {
-            retryAfterSeconds: Number(response.headers?.get("Retry-After")),
-            errorMessage:
-                payload?.error?.message ?? payload?.error?.code ?? null,
-        };
+            body: JSON.stringify(request),
+            signal,
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+            return {
+                retryAfterSeconds: Number(response.headers?.get("Retry-After")),
+                errorMessage:
+                    payload?.error?.message ?? payload?.error?.code ?? null,
+            };
+        }
+        if (response.status !== 202) return payload?.data ?? null;
+        const operationId = payload?.data?.operationId;
+        if (typeof operationId !== "string" || !operationId) return null;
+        request = { operationId };
     }
-    return payload?.data ?? null;
 }
 
 export async function verifyTfaSetup(
