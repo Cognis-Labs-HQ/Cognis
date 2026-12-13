@@ -47,7 +47,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
-| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.10` |
+| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.11` |
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
@@ -60,8 +60,8 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.64` |
-| Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.65` |
+| Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.16` |

@@ -46,6 +46,10 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 
 設定の保存と更新、有効状態の変更、保存済み設定の再読み込みは、保存失敗時の復元を含めて送信者ごとに順番に実行します。異なる送信者は独立して処理します。設定処理中の登録済み送信者を置き換える操作は明示的に失敗し、処理完了後に置き換え可能になります。設定リスナーはトランザクション解放後に実行するため、後続の更新を待機できます。`notify:onSenderConfigChange` のデータからは、提供元のスキーマで `password` と宣言したフィールドと `getConfiguredSecretFields()` が列挙したフィールドを、新しく送信された値も含めて除外します。公開可能な正規化済みフィールドと有効状態は引き続き含まれますが、リスナーは未加工の認証情報に依存できません。
 
+## キーリングの設定とチュートリアルの操作
+
+ユーザーパスワードを使うボタンを左側に移し、標準の配色にしました。設定フォームで Enter キーを押すと、入力したパスワードでキーリングを設定します。チュートリアルのフローティングメニューでは、スキップにキャンセルと同じ配色を使います。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -62,3 +66,4 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 - [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
+- [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)

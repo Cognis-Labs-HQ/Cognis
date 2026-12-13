@@ -186,6 +186,12 @@ for (const language of ["en", "de", "id", "ja"]) {
             await browser.waitFor(
                 'document.querySelectorAll(".tutorial-actions button").length === 4',
             );
+            assert.equal(
+                await browser.evaluate(
+                    'document.querySelector(".tutorial-actions [data-action=skip]").classList.contains("btn-cancel")',
+                ),
+                true,
+            );
             for (const [width, height] of [
                 [320, 568],
                 [390, 844],

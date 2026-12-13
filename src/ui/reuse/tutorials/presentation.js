@@ -219,7 +219,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             "neutral",
         );
         if (!firstTime && index < total - 1)
-            button("skip", "ui.reuse.skip", actions.skip);
+            button("skip", "ui.reuse.skip", actions.skip, false, "cancel");
         const menu = createFloatingMenu({
             document,
             label: hostI18n.t("ui.reuse.tutorials"),
