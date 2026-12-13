@@ -1,3 +1,4 @@
+import { entryExploreUrl } from "../../../../../gateways/study/ui/reuse/explore.js";
 import { resolveLookupReferences } from "../../ui/app/create-entry/lookup-references.js";
 import { guides } from "../../ui/app/guides.js";
 import { loadLibraryUiModule } from "../reuse/ui-module.ts";
@@ -13,9 +14,11 @@ import vm from "node:vm";
 const schema = {
     id: "test",
     version: 1,
+    language: "ja",
     layers: [
         {
             id: "words",
+            navigationSlug: "vocabulary",
             relationships: [
                 { id: "spelling", targetLayer: "letters" },
                 { id: "reading", targetLayer: "letters", grouped: true },
@@ -31,7 +34,7 @@ const schema = {
     ],
 };
 
-async function searchPage(lookup, selectedIndex, entries = []) {
+async function searchPage(lookup, selectedIndex, entries = [], actions = {}) {
     const target = { outerHTML: "" };
     let click;
     const root = {
@@ -69,6 +72,8 @@ async function searchPage(lookup, selectedIndex, entries = []) {
         }),
         fetchLibrarySchemas: async () => [schema],
         searchLibraryDictionary: lookup,
+        loadLibrary: async () => ({ entries: actions.loaded ?? [] }),
+        openCreateEntryPopup: actions.create,
         loadDictionaryReferences: async () => entries,
         resolveLookupReferences,
         escapeHtml: (text) => String(text),
@@ -102,6 +107,8 @@ async function searchPage(lookup, selectedIndex, entries = []) {
         new URL("../../ui/app/search/index.js", import.meta.url),
         {
             "../guides.js": { guides },
+            "/static/gateways/study/reuse/explore.js": { entryExploreUrl },
+            "/static/reuse/app-router.js": { navigateTo: actions.navigateTo },
             "/static/reuse/mount-scope.js": {
                 replaceMountScope: context.replaceMountScope,
             },
@@ -170,6 +177,15 @@ async function searchPage(lookup, selectedIndex, entries = []) {
                                   dictionaryResult: String(selectedIndex),
                               },
                           }
+                        : null,
+            },
+        });
+    if (actions.create)
+        await click({
+            target: {
+                closest: (selector) =>
+                    selector === "[data-dictionary-create]"
+                        ? { disabled: false }
                         : null,
             },
         });
@@ -387,4 +403,45 @@ test("multiple dictionary matches use one selected detail view, and selecting an
     assert.match(html, /<h3>second<\/h3>/);
     assert.match(html, /data-dictionary-result="1" aria-pressed="true"/);
     assert.match(html, /role="group"/);
+});
+
+test("dictionary creation opens the saved card, skips cancellation and rechecks a stale result", async () => {
+    const result = {
+        schemaId: "test",
+        layer: "words",
+        label: "hello",
+        dictionarySource: { resultKey: "key" },
+    };
+    const lookup = async () => ({ results: [result] });
+    const saved = { ...result, id: "id/1", dictionaryKey: "key" };
+    const paths = [];
+    let calls = 0;
+    const actions = {
+        navigateTo: (url) => paths.push(url),
+        create: async () => (++calls === 1 ? saved : null),
+    };
+    await searchPage(lookup, undefined, [], actions);
+    assert.deepEqual(paths, ["/study/explore/ja/vocabulary/id%2F1"]);
+    await searchPage(lookup, undefined, [], actions);
+    assert.equal(paths.length, 1);
+    await searchPage(lookup, undefined, [], { ...actions, loaded: [saved] });
+    assert.equal(calls, 2);
+    assert.equal(paths.length, 2);
+});
+
+test("only saved senses link directly to Explore", async () => {
+    const result = { schemaId: "test", layer: "words", label: "hello" };
+    const saved = { ...result, existingEntryId: "123" };
+    const link = 'href="/study/explore/ja/vocabulary/123"';
+    const single = await searchPage(async () => ({ results: [saved] }));
+    assert.ok(single.includes(link));
+    assert.doesNotMatch(single, /data-dictionary-create/);
+    const mixed = await searchPage(
+        async () => ({ results: [saved, result] }),
+        1,
+    );
+    assert.ok(mixed.includes(link));
+    assert.doesNotMatch(mixed, /data-dictionary-result="0"/);
+    assert.match(mixed, /data-dictionary-result="1"/);
+    assert.match(mixed, /data-dictionary-create/);
 });

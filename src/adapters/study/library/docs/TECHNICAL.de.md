@@ -429,6 +429,8 @@ Administratoren und Eigentümer verschieben persönliche Karten direkt in berech
 
 Wörterbuchergebnisse erscheinen nach erfolgreichem Laden der Referenzen. Vorschauen laden nur referenzierte Eintrags- oder Anbieter-IDs sowie die für Aussprachen benötigten Zeichen. Die vollständige Karussellbibliothek wird beim Öffnen des Editors oder einer verknüpften Karte geladen. Eintragslisten laden Referenzen gemeinsam statt pro Karte. Anfragen verwenden vorhandene Zeilen und lesen keine Quellen für unberechtigte oder abgeschlossene Anfragen. Suche und Prüfung verwenden denselben Sichtbarkeitsfilter für versteckte Felder. Beim Schreiben werden abgelaufene Wörterbuchergebnisse entfernt. Der Cache behält bis zu 1.024 Abfragen und entfernt zuerst die mit der frühesten Ablaufzeit. Genehmigte Verschiebungen rufen innerhalb der Entscheidungstransaktion denselben registrierten Ablauf wie direkte Verschiebungen auf. Die Referenzen zeigen jedes Vorkommen in der Reihenfolge auf der Karte, auch bei wiederholten Buchstaben. Bei „test“ öffnen die erste und die letzte Schaltfläche dieselbe Karte für „t“.
 
+Beim Erstellen prüft Cognis das ausgewählte Ergebnis anhand des Wörterbuchcaches und speichert seinen Fingerabdruck. Jede Suche prüft die Sichtbarkeit der Karten separat, damit private Links nicht im gemeinsamen Cache landen.
+
 Auch Cachetreffer rufen den registrierten Suchablauf auf, sodass Erweiterungshooks einheitlich greifen.
 
 Die Studiennavigation fordert nur offene Prüfungen an; die Anfrageseite behält den vollständigen Statusverlauf.

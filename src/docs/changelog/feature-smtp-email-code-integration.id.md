@@ -82,6 +82,10 @@ Denyut lembut menandai langkah berikutnya dalam panduan, pengaturan Study, pembu
 
 Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf yang berulang. Pada kata “test”, tombol pertama dan terakhir membuka kartu “t” yang sama.
 
+## Buka kartu kamus di Explore
+
+Kartu yang dibuat dari hasil kamus langsung terbuka di Explore. Pengguna dengan akses baca dapat membuka kartu itu langsung dari hasil yang sama. Kartu untuk arti lain tetap dapat dibuat.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -108,3 +112,4 @@ Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
+- [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)

@@ -3,6 +3,9 @@ import type { LibraryEntry } from "./types.js";
 export function mapEntry(row: Record<string, unknown>): LibraryEntry {
     return {
         id: String(row.id),
+        ...(row.dictionary_key
+            ? { dictionaryKey: String(row.dictionary_key) }
+            : {}),
         sourceRecordId:
             row.source_record_id === null || row.source_record_id === undefined
                 ? undefined

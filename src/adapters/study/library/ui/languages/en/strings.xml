@@ -3,6 +3,7 @@
   <string name="adapter.study.library.viewed_save_error">Could not save this card as viewed. Open it again to retry.</string>
   <string name="gateway.study.library_search_placeholder">Search all layers</string>
   <string name="gateway.study.library_search_clear">Clear search</string>
+  <string name="gateway.study.library_open_explore">Open in Explore</string>
   <string name="gateway.study.library_create">Create card</string>
   <string name="gateway.study.library_create_typed">Create {type} card</string>
   <string name="gateway.study.library_create_error">Could not create the Library card. Check the entered content and try again.</string>
@@ -212,7 +213,7 @@
   <string name="adapter.study.library.tutorial.search.search.results.title">Search Results</string>
   <string name="adapter.study.library.tutorial.search.search.results.body">Review dictionary results and their language, readings and meanings.</string>
   <string name="adapter.study.library.tutorial.search.inspect.before.importing.title">Inspect Before Importing</string>
-  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Open a result to compare its readings and meanings before importing it into your collection.</string>
+  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Select a new result to inspect its readings and meanings before creating a card. An available card opens directly in Explore.</string>
   <string name="adapter.study.library.tutorial.requests.title">Library Requests</string>
   <string name="adapter.study.library.tutorial.requests.request.status.title">Request Status</string>
   <string name="adapter.study.library.tutorial.requests.request.status.body">Filter your requests and read the current review status before submitting another change.</string>

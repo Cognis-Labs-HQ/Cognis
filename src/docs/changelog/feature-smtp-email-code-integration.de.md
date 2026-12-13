@@ -82,6 +82,10 @@ Ein sanftes Pulsieren zeigt den nächsten Schritt in Anleitungen, beim Einrichte
 
 Die Referenzen zeigen jedes Vorkommen in der Reihenfolge auf der Karte, auch bei wiederholten Buchstaben. Bei „test“ öffnen die erste und die letzte Schaltfläche dieselbe Karte für „t“.
 
+## Wörterbuchkarten in Explore öffnen
+
+Nach dem Erstellen einer Karte aus einem Wörterbucheintrag öffnet sich die Karte in Explore. Wer die Karte lesen darf, kann sie direkt im Suchergebnis öffnen. Für andere Bedeutungen lassen sich weiterhin Karten erstellen.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -108,3 +112,4 @@ Die Referenzen zeigen jedes Vorkommen in der Reihenfolge auf der Karte, auch bei
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
+- [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)

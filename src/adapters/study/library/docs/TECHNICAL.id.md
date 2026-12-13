@@ -476,6 +476,8 @@ Administrator dan pemilik langsung memindahkan kartu pribadi ke cakupan bersama 
 
 Hasil kamus ditampilkan setelah referensi berhasil dimuat. Pratinjau hanya mengambil ID entri atau ID penyedia yang dirujuk serta karakter dasar untuk pelafalan. Seluruh pustaka karusel dimuat saat membuka editor atau kartu tertaut. Daftar entri memuat referensi sekaligus, bukan per kartu. Daftar permintaan menggunakan baris yang tersedia dan tidak membaca sumber untuk permintaan tanpa izin atau yang sudah selesai. Pencarian dan tinjauan memakai pemilih visibilitas yang sama untuk kolom tersembunyi. Penulisan cache menghapus hasil kamus yang kedaluwarsa dan menyimpan hingga 1.024 kueri dengan menghapus hasil yang paling cepat kedaluwarsa terlebih dahulu. Relokasi yang disetujui menjalankan alur terdaftar yang sama dengan relokasi langsung di dalam transaksi keputusan. Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf yang berulang. Pada kata “test”, tombol pertama dan terakhir membuka kartu “t” yang sama.
 
+Saat membuat kartu, Cognis memeriksa hasil pilihan terhadap cache kamus dan menyimpan sidik jarinya. Setiap pencarian memeriksa akses kartu secara terpisah agar tautan pribadi tidak masuk ke cache bersama.
+
 Hasil dari cache juga menjalankan alur pencarian terdaftar agar kait ekstensi diterapkan secara konsisten.
 
 Navigasi belajar hanya meminta tinjauan tertunda; halaman Permintaan tetap menampilkan riwayat status lengkap.

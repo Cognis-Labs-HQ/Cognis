@@ -3,6 +3,7 @@
   <string name="adapter.study.library.viewed_save_error">Gagal menyimpan kartu sebagai telah dilihat. Buka lagi untuk mencoba kembali.</string>
   <string name="gateway.study.library_search_placeholder">Cari semua lapisan</string>
   <string name="gateway.study.library_search_clear">Hapus pencarian</string>
+  <string name="gateway.study.library_open_explore">Buka di Explore</string>
   <string name="gateway.study.library_create">Buat kartu</string>
   <string name="gateway.study.library_create_typed">Buat kartu {type}</string>
   <string name="gateway.study.library_create_error">Kartu Perpustakaan tidak dapat dibuat. Periksa konten yang dimasukkan lalu coba lagi.</string>
@@ -212,7 +213,7 @@
   <string name="adapter.study.library.tutorial.search.search.results.title">Hasil Pencarian</string>
   <string name="adapter.study.library.tutorial.search.search.results.body">Periksa hasil kamus beserta bahasa, bacaan, dan maknanya.</string>
   <string name="adapter.study.library.tutorial.search.inspect.before.importing.title">Periksa Sebelum Mengimpor</string>
-  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Buka hasil untuk membandingkan bacaan dan maknanya sebelum mengimpornya ke koleksi Anda.</string>
+  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Pilih hasil baru untuk meninjau bacaan dan artinya sebelum membuat kartu. Kartu yang tersedia langsung terbuka di Explore.</string>
   <string name="adapter.study.library.tutorial.requests.title">Permintaan Pustaka</string>
   <string name="adapter.study.library.tutorial.requests.request.status.title">Status Permintaan</string>
   <string name="adapter.study.library.tutorial.requests.request.status.body">Saring permintaan dan baca status tinjauan sebelum mengajukan perubahan lain.</string>

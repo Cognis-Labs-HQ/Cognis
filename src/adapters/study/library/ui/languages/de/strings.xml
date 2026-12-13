@@ -3,6 +3,7 @@
   <string name="adapter.study.library.viewed_save_error">Die Karte konnte nicht als angesehen gespeichert werden. Zum erneuten Versuch nochmals öffnen.</string>
   <string name="gateway.study.library_search_placeholder">Alle Ebenen durchsuchen</string>
   <string name="gateway.study.library_search_clear">Suche löschen</string>
+  <string name="gateway.study.library_open_explore">In Explore öffnen</string>
   <string name="gateway.study.library_create">Karte erstellen</string>
   <string name="gateway.study.library_create_typed">{type}-Karte erstellen</string>
   <string name="gateway.study.library_create_error">Die Bibliothekskarte konnte nicht erstellt werden. Prüfe den eingegebenen Inhalt und versuche es erneut.</string>
@@ -212,7 +213,7 @@
   <string name="adapter.study.library.tutorial.search.search.results.title">Suchergebnisse</string>
   <string name="adapter.study.library.tutorial.search.search.results.body">Prüfen Sie Wörterbuchtreffer mit Sprache, Lesungen und Bedeutungen.</string>
   <string name="adapter.study.library.tutorial.search.inspect.before.importing.title">Vor dem Import prüfen</string>
-  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Öffnen Sie ein Ergebnis, um Lesungen und Bedeutungen zu vergleichen, bevor Sie es in Ihre Sammlung importieren.</string>
+  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Wählen Sie einen neuen Treffer aus, um Lesungen und Bedeutungen vor dem Erstellen zu prüfen. Verfügbare Karten öffnen sich direkt in Explore.</string>
   <string name="adapter.study.library.tutorial.requests.title">Bibliotheksanfragen</string>
   <string name="adapter.study.library.tutorial.requests.request.status.title">Anfragestatus</string>
   <string name="adapter.study.library.tutorial.requests.request.status.body">Filtern Sie Anfragen und prüfen Sie den Bearbeitungsstand vor einer weiteren Änderung.</string>

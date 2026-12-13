@@ -1,3 +1,5 @@
+import { navigateTo } from "/static/reuse/app-router.js";
+import { entryExploreUrl } from "/static/gateways/study/reuse/explore.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
 import { createI18n, applyDocumentTitle } from "/static/reuse/i18n.js";
 import { createPageComposer } from "/static/reuse/page-composer/index.js";
@@ -93,6 +95,17 @@ export async function mount(root, { signal: routerSignal } = {}) {
         language: model.selectedLanguageCode,
         fields: result.fields ?? {},
     });
+    const resultUrl = (result) =>
+        result.existingEntryId
+            ? entryExploreUrl(
+                  {
+                      schemaId: result.schemaId,
+                      layer: result.layer,
+                      id: result.existingEntryId,
+                  },
+                  schemas,
+              )
+            : "";
     const render =
         () => `<section class="library-dictionary-results" data-library-dictionary-results>
         ${results.length === 1 ? "" : `<header class="library-dictionary-heading"><h2>${escapeHtml(input?.query || i18n.t("gateway.study.library_search_results"))}</h2></header>`}
@@ -122,7 +135,11 @@ export async function mount(root, { signal: routerSignal } = {}) {
                                     result.definitions?.[0]?.translations ?? {},
                                 )
                               : "";
-                          return `<button class="library-entry-card btn-neutral${index === selected ? " active" : ""}" type="button" data-dictionary-result="${index}" aria-pressed="${index === selected}">${renderCardContents(entry, layer, entries, schema, i18n)}${definition ? `<span class="library-card-definition">${escapeHtml(definition)}</span>` : ""}</button>`;
+                          const content = `${renderCardContents(entry, layer, entries, schema, i18n)}${definition ? `<span class="library-card-definition">${escapeHtml(definition)}</span>` : ""}`;
+                          const url = resultUrl(result);
+                          if (url)
+                              return `<a class="library-entry-card btn-neutral" href="${escapeHtml(url)}">${content}<span>${escapeHtml(i18n.t("gateway.study.library_open_explore"))}</span></a>`;
+                          return `<button class="library-entry-card btn-neutral${index === selected ? " active" : ""}" type="button" data-dictionary-result="${index}" aria-pressed="${index === selected}">${content}</button>`;
                       })
                       .join("")}</div>`
                 : ""
@@ -133,6 +150,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                       const result = results[selected],
                           entry = entryFor(result, selected),
                           layer = layerForEntry(schemas, entry);
+                      const url = resultUrl(result);
                       const related = dictionaryReferenceEntries(
                           entry,
                           entries,
@@ -202,7 +220,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                           )
                         : ""
                 }
-                ${canCreateLayerEntries(layer) ? `<button class="btn-confirm" type="button" data-dictionary-create>${escapeHtml(i18n.t("gateway.study.library_create"))}</button>` : ""}</section>`;
+                ${url ? `<a class="btn-neutral" href="${escapeHtml(url)}">${escapeHtml(i18n.t("gateway.study.library_open_explore"))}</a>` : canCreateLayerEntries(layer) ? `<button class="btn-confirm" type="button" data-dictionary-create>${escapeHtml(i18n.t("gateway.study.library_create"))}</button>` : ""}</section>`;
                   })()
                 : response
                   ? `<p>${escapeHtml(i18n.t("gateway.study.library_lookup_empty"))}</p>`
@@ -333,19 +351,39 @@ export async function mount(root, { signal: routerSignal } = {}) {
                         model.selectedLanguageCode,
                         i18n,
                     );
-                    await openCreateEntryPopup({
-                        schemas,
-                        entries: full.entries,
-                        schemaId: result.schemaId,
-                        layerId: result.layer,
-                        i18n,
-                        initialLabel: result.label || input?.query,
-                        initialLookup: {
-                            providerId: input.providerId,
-                            suggestion: result,
-                        },
-                    });
+                    signal.throwIfAborted();
+                    // Another learner may have published this result since the search.
+                    const key = result.dictionarySource?.resultKey;
+                    const existing =
+                        key &&
+                        full.entries.find(
+                            (card) =>
+                                card.dictionaryKey === key &&
+                                card.schemaId === result.schemaId &&
+                                card.layer === result.layer &&
+                                !card.hidden &&
+                                card.label.trim().normalize("NFKC") ===
+                                    result.label.trim().normalize("NFKC"),
+                        );
+                    const created =
+                        existing ||
+                        (await openCreateEntryPopup({
+                            schemas,
+                            entries: full.entries,
+                            schemaId: result.schemaId,
+                            layerId: result.layer,
+                            i18n,
+                            initialLabel: result.label || input?.query,
+                            initialLookup: {
+                                providerId: input.providerId,
+                                suggestion: result,
+                            },
+                        }));
+                    if (!created || signal.aborted) return;
+                    const url = entryExploreUrl(created, schemas);
+                    if (url) await navigateTo(url);
                 } catch {
+                    if (signal.aborted) return;
                     showToast(i18n.t("gateway.study.library_create_error"), {
                         variant: "error",
                     });

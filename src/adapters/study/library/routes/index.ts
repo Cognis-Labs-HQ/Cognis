@@ -480,7 +480,12 @@ export function createLibraryRoutes(
                     typeof input.schemaId !== "string"
                 )
                     throw new Error("invalid_query");
-                const result = await library.searchDictionary(input);
+                const schema = library.getSchema(input.schemaId);
+                const enrolled = schema && (await enrolledLanguages())(schema);
+                const result = await library.searchDictionary(
+                    input,
+                    enrolled ? actor : undefined,
+                );
                 await log?.("info", "Searched Library dictionary.", {
                     component: "study-library",
                     operation: "dictionary-search",

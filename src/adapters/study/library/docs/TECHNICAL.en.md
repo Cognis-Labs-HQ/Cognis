@@ -424,6 +424,8 @@ Administrators and owners relocate personal cards directly into authorized share
 
 Dictionary results render after reference hydration succeeds. Preview resolution requests only referenced entry IDs or provider record IDs and the atomic characters needed for pronunciations; the complete carousel library loads when opening a composer or navigating a linked card. Entry lists hydrate references in one batch rather than querying each card. Request lists read source existence only after authorization and use saved downstream context for completed request previews. Hidden fields use the same visibility selector in search and review previews. Cache writes remove expired dictionary results and retain up to 1,024 queries, evicting the earliest expiry first. Approved relocations invoke the same registered move flow as direct relocations, inside the decision transaction. References show each occurrence in card order, including repeated letters. In “test”, the first and last buttons both open the same “t” card.
 
+Creation verifies the selected provider result against the dictionary cache and stores its fingerprint. Each search checks visible cards separately so cached results never share private card links.
+
 Search also invokes the registered search flow on cache hits, so extension hooks apply consistently.
 
 Study navigation requests only pending review items; the Requests page retains complete status history.

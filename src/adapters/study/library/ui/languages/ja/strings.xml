@@ -3,6 +3,7 @@
   <string name="adapter.study.library.viewed_save_error">カードの閲覧済み状態を保存できませんでした。もう一度開くと再試行します。</string>
   <string name="gateway.study.library_search_placeholder">すべてのレイヤーを検索</string>
   <string name="gateway.study.library_search_clear">検索をクリア</string>
+  <string name="gateway.study.library_open_explore">Explore で開く</string>
   <string name="gateway.study.library_create">カードを作成</string>
   <string name="gateway.study.library_create_typed">{type}カードを作成</string>
   <string name="gateway.study.library_create_error">ライブラリカードを作成できませんでした。入力内容を確認して、もう一度お試しください。</string>
@@ -212,7 +213,7 @@
   <string name="adapter.study.library.tutorial.search.search.results.title">検索結果</string>
   <string name="adapter.study.library.tutorial.search.search.results.body">辞書の検索結果と、その言語、読み方、意味を確認します。</string>
   <string name="adapter.study.library.tutorial.search.inspect.before.importing.title">取り込む前に確認</string>
-  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">結果を開いて読み方と意味を比較し、コレクションに取り込む内容を確認します。</string>
+  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">新しい候補を選ぶと、カードを作成する前に読み方と意味を確認できます。利用できるカードは Explore で直接開きます。</string>
   <string name="adapter.study.library.tutorial.requests.title">ライブラリーへの申請</string>
   <string name="adapter.study.library.tutorial.requests.request.status.title">申請の状態</string>
   <string name="adapter.study.library.tutorial.requests.request.status.body">申請を絞り込み、次の変更を送る前に審査の状態を確認します。</string>

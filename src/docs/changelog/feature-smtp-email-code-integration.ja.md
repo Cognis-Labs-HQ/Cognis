@@ -82,6 +82,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 参照欄には、同じ文字が繰り返される場合もカードに現れる順にすべて表示されます。「test」の最初と最後のボタンは、同じ「t」のカードを開きます。
 
+## 辞書のカードを Explore で開く
+
+辞書の検索結果からカードを作成すると、Explore でそのカードが開きます。閲覧権限のあるユーザーは同じ検索結果から直接カードを開けます。他の語義のカードは引き続き作成できます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -108,3 +112,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
+- [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
