@@ -70,6 +70,10 @@ Benachrichtigungen und Bibliothekslinks berücksichtigen die Lernsprachen des Ko
 
 Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der aktuellen Ebene verfügbar ist. Auf schreibgeschützten Ebenen wie dem Alphabet zeigt der letzte verfügbare Schritt „Abschließen“ an. Die Anleitung bleibt auf der aktuellen Ebene.
 
+## Schaltfläche zum Hinzufügen von Lernkartenstapeln
+
+Die Plusschaltfläche bei den Lernkarten verwendet dasselbe Symbol wie im Kalender. Damit können Sie einen Stapel erstellen oder importieren.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -93,3 +97,4 @@ Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der a
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
+- [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)

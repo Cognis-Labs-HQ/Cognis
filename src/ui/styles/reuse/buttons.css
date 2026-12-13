@@ -64,6 +64,21 @@ a.btn-neutral {
     color: var(--text);
 }
 
+.btn-add {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+
+.btn-add::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    mask: url("/static/assets/reuse/add.svg") center / contain no-repeat;
+}
+
 .btn-close {
     opacity: 0.68;
 }

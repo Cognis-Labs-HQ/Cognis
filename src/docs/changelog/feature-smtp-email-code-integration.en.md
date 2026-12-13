@@ -70,6 +70,10 @@ Study notifications and Library links respect language enrollment. Stale links l
 
 Explore only offers card creation when the current layer has a usable plus button. On read-only layers such as Alphabet, the last available step shows Finish and the guide stays on the current layer.
 
+## Flashcards add button
+
+The plus button in Flashcards uses the same icon as Calendar. Select it to create or import a deck.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -93,3 +97,4 @@ Explore only offers card creation when the current layer has a usable plus butto
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
+- [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)

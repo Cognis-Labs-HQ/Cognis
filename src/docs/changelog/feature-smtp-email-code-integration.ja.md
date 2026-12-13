@@ -70,6 +70,10 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 
 Explore では、現在の階層でプラスボタンを使える場合にのみカード作成を案内します。アルファベットなどの読み取り専用の階層では、別の階層に移動せず、最後のステップに「完了」が表示されます。
 
+## フラッシュカードの追加ボタン
+
+フラッシュカードのプラスボタンはカレンダーと同じアイコンを使います。ボタンを押すとデッキを作成またはインポートできます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -93,3 +97,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
+- [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
