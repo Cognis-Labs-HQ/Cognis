@@ -90,6 +90,10 @@ Kartu yang dibuat dari hasil kamus langsung terbuka di Explore. Pengguna dengan 
 
 Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di ponsel dan layar yang lebih besar.
 
+## Umpan balik langsung di Dokumentasi
+
+Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika permintaan memerlukan waktu lebih lama. Jika pemuatan gagal, pembaca kembali menyorot tampilan yang masih terlihat.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -118,3 +122,4 @@ Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di pon
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
 - [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)
+- [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)

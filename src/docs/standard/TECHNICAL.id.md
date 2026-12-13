@@ -41,6 +41,8 @@ Jalankan `node --import tsx --test src/tooling/tests/logging/*.test.js` untuk me
 
 Topik baru membuka Info. Info, Penggunaan, dan Teknis adalah tiga tampilan satu versi komponen. Server membaca semua sumber sebelum menerbitkan paket secara atomik; tampilan hilang atau terjemahan parsial menolak penerbitan. Pergantian tampilan mempertahankan versi, dan paket historis tetap terbaca setelah komponen dihapus.
 
+Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika permintaan memerlukan waktu lebih lama. Jika pemuatan gagal, pembaca kembali menyorot tampilan yang masih terlihat.
+
 Isi dokumen, judul navigasi, dan pencarian mendahulukan bahasa UI aktif, lalu bahasa cadangan terkonfigurasi dan Inggris. Pilihan berlaku konsisten untuk Info, Penggunaan, Teknis, serta versi arsip.
 
 ### Katalog Terjemahan

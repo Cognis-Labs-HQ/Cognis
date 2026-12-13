@@ -41,6 +41,8 @@ Run `node --import tsx --test src/tooling/tests/logging/*.test.js` to check the 
 
 A new topic opens Info. Info, Usage and Technical are three views of one component version. The server reads all source files before atomically publishing a bundle; a missing view or partial translation rejects publication. Switching views retains the selected version, and historical bundles remain readable after component removal.
 
+The reader highlights the selected view immediately. The shared loading wheel appears for slower requests. If loading fails, the reader restores the selection for the document still on screen.
+
 Document bodies, navigation titles and search prioritize the active UI language, then configured fallbacks and English. This selection applies consistently to Info, Usage and Technical, including archived versions.
 
 ### Translation Catalogs

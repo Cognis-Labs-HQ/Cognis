@@ -90,6 +90,10 @@ Nach dem Erstellen einer Karte aus einem Wörterbucheintrag öffnet sich die Kar
 
 Die Beschriftung „Senden“ bleibt in einer Zeile. Das Nachrichtenfeld nutzt auf Smartphones und größeren Bildschirmen den übrigen Platz.
 
+## Direkte Rückmeldung in der Dokumentation
+
+Die gewählte Ansicht wird sofort hervorgehoben. Bei längeren Ladezeiten erscheint das gemeinsame Ladesymbol. Schlägt das Laden fehl, wird die weiterhin sichtbare Ansicht wieder markiert.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -118,3 +122,4 @@ Die Beschriftung „Senden“ bleibt in einer Zeile. Das Nachrichtenfeld nutzt a
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
 - [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)
+- [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
