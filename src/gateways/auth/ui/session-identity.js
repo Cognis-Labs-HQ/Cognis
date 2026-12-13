@@ -18,7 +18,7 @@ export function createSessionIdentityClient(apiFetch, getToken) {
         pending.clear();
     }
 
-    async function verify(token = getToken()) {
+    async function verifyResult(token = getToken()) {
         if (!token) return null;
         if (pending.has(token)) return pending.get(token);
         const started = generation;
@@ -37,7 +37,16 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                     if (response.status !== 401 && response.status !== 403)
                         throw new Error("session_identity_unavailable");
                     identities.delete(token);
-                    return null;
+                    const payload = await response.json?.().catch(() => null);
+                    if (started !== generation) return null;
+                    return {
+                        identity: null,
+                        reason:
+                            response.status === 401 &&
+                            payload?.error?.code === "session_timeout_changed"
+                                ? "session_timeout_changed"
+                                : "session_expired",
+                    };
                 }
                 const identity = (await response.json())?.data;
                 if (started !== generation) return null;
@@ -54,7 +63,7 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                 identities.set(token, Object.freeze({ ...identity }));
                 while (identities.size > 2)
                     identities.delete(identities.keys().next().value);
-                return identities.get(token);
+                return { identity: identities.get(token) };
             } catch (error) {
                 if (started === generation) identities.delete(token);
                 throw error;
@@ -66,5 +75,9 @@ export function createSessionIdentityClient(apiFetch, getToken) {
         return request;
     }
 
-    return { verify, get, clear };
+    async function verify(token = getToken()) {
+        return (await verifyResult(token))?.identity ?? null;
+    }
+
+    return { verify, verifyResult, get, clear };
 }

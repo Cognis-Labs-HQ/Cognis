@@ -189,7 +189,8 @@ uiCtx.extendFlow(
         };
         if (isOffline()) return offlineSession();
         try {
-            const identity = await sessionIdentity.verify(token);
+            const verification = await sessionIdentity.verifyResult(token);
+            const identity = verification?.identity;
             if (!isStoredSessionCurrent(token, account))
                 return { valid: false, reason: "session_changed" };
             if (identity?.purpose === "share")
@@ -200,7 +201,10 @@ uiCtx.extendFlow(
                 };
             if (identity?.purpose !== "session" || identity.sub !== account) {
                 clearStoredSession();
-                return { valid: false, reason: "session_expired" };
+                return {
+                    valid: false,
+                    reason: verification?.reason ?? "session_expired",
+                };
             }
             const response = await apiFetch(
                 "/api/v1/users/" + encodeURIComponent(account) + "/info",
@@ -525,6 +529,10 @@ window.addEventListener("cognis:api-access-denied", async (event) => {
         );
         if (session?.authenticated === true) {
             sessionExpiryNavigationPending = false;
+            return;
+        }
+        if (session?.redirectTo === "/login?reason=session_timeout_changed") {
+            window.location.replace(session.redirectTo);
             return;
         }
         window.location.replace("/dashboard");

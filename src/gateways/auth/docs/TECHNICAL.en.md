@@ -124,6 +124,8 @@ Password-confirmation invalidation runs only for an authenticated full-account s
 
 For HTML page access, `getCookieSession` returns `sub`, `role`, `providerId` and `setupPending` from a valid session cookie. It returns `null` when the cookie is absent or the token fails validation. The page identity projection carries no `ttlSeconds`. To set a custom session timeout, send a JSON integer `timeoutMinutes` to `PUT /api/v1/auth/login-session-timeout`. The accepted range starts at 1 and ends at the configured maximum. A maximum of 0 disables custom timeouts.
 
+The timeout route marks revoked login sessions with `session_timeout_changed`. Cookie redirects and session identity checks use this reason to show a login error. Longer durations apply at the next login. Reloading settings reads the current limit and preserves a shorter personal preference.
+
 ### External profile providers
 
 The `AuthenticatedSession` record used for account provisioning requires string `accountId` and `provider` fields. It can also carry `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role` and `registrationToken`.

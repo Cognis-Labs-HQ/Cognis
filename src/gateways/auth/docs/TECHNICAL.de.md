@@ -124,6 +124,8 @@ Die Ungültigmachung der Passwortbestätigung wird nur für eine authentifiziert
 
 Für den Zugriff auf HTML-Seiten liefert `getCookieSession` aus einem gültigen Sitzungscookie die Felder `sub`, `role`, `providerId` und `setupPending`. Bei einem fehlenden Cookie oder einem ungültigen Token liefert die Funktion `null`. Die Seitenidentität enthält kein `ttlSeconds`. Für eine individuelle Sitzungsdauer sendet der Client mit `PUT /api/v1/auth/login-session-timeout` den Wert `timeoutMinutes` als JSON-Ganzzahl. Der erlaubte Bereich reicht von 1 bis zum konfigurierten Maximum. Bei einem Maximum von 0 sind individuelle Sitzungsdauern deaktiviert.
 
+Die Zeitlimit-Route kennzeichnet dadurch widerrufene Sitzungen mit `session_timeout_changed`. Cookie-Weiterleitungen und Identitätsprüfungen verwenden diesen Grund für die Fehlermeldung bei der Anmeldung. Längere Zeiten gelten ab der nächsten Anmeldung. Beim Neuladen bleibt eine kürzere persönliche Einstellung erhalten.
+
 ### Externe Profilanbieter
 
 Der für die Kontobereitstellung verwendete Datensatz `AuthenticatedSession` erfordert die Zeichenketten `accountId` und `provider`. Er kann außerdem `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role` und `registrationToken` enthalten.

@@ -124,6 +124,8 @@ export class CoreAuthGateway {
 
 HTML ページへのアクセス時に、`getCookieSession` は有効なセッション Cookie から `sub`、`role`、`providerId`、`setupPending` を返します。Cookie がない場合やトークンの検証に失敗した場合は `null` を返します。ページの識別情報に `ttlSeconds` は含まれません。個別のセッションタイムアウトを設定するには、`PUT /api/v1/auth/login-session-timeout` に `timeoutMinutes` を JSON の整数として送信します。範囲は 1 から設定済みの上限までです。上限が 0 の場合は個別設定が無効になります。
 
+タイムアウト設定の変更で失効したログインセッションには `session_timeout_changed` が記録されます。Cookie によるリダイレクトとセッションの本人確認では、この理由を使ってログインエラーを表示します。延長は次回ログイン時に適用されます。設定を再読み込みしても、上限より短い個人設定は維持されます。
+
 ### 外部プロフィールプロバイダー
 
 アカウント作成に使う `AuthenticatedSession` では、文字列の `accountId` と `provider` が必須です。`externalUserId`、`email`、`emails`、`displayName`、`handle`、`username`、`accountNamespace`、`role`、`registrationToken` も指定できます。

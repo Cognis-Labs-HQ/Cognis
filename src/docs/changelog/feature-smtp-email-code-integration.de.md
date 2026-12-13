@@ -94,6 +94,10 @@ Die Beschriftung „Senden“ bleibt in einer Zeile. Das Nachrichtenfeld nutzt a
 
 Die gewählte Ansicht wird sofort hervorgehoben. Bei längeren Ladezeiten erscheint das gemeinsame Ladesymbol. Schlägt das Laden fehl, wird die weiterhin sichtbare Ansicht wieder markiert.
 
+## Hinweis bei geändertem Zeitlimit
+
+Die Anmeldung meldet, wenn ein geändertes Zeitlimit die Sitzung beendet hat. Lade die Sicherheitseinstellungen neu, um das aktuelle Limit zu sehen. Bei gesperrter Auswahl „Nie“ zeigt der Mauszeiger die Sperre an.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -123,3 +127,4 @@ Die gewählte Ansicht wird sofort hervorgehoben. Bei längeren Ladezeiten ersche
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
 - [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
+- [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)

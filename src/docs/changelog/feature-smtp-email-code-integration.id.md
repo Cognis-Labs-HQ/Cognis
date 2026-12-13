@@ -94,6 +94,10 @@ Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di pon
 
 Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika permintaan memerlukan waktu lebih lama. Jika pemuatan gagal, pembaca kembali menyorot tampilan yang masih terlihat.
 
+## Penjelasan perubahan batas waktu saat masuk
+
+Halaman masuk memberi tahu jika perubahan batas waktu mengakhiri sesi Anda. Muat ulang pengaturan keamanan untuk melihat batas terbaru. Kursor menunjukkan jika pilihan Tidak Pernah terkunci.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -123,3 +127,4 @@ Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika p
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
 - [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
+- [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)

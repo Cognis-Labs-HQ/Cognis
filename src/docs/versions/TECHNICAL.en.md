@@ -70,7 +70,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.42` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.43` |
 | Share                 | `src/gateways/share/`         | `1.9.35` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.28` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.24` |

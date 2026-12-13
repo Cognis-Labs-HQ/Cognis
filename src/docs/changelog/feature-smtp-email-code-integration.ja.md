@@ -94,6 +94,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 選択した表示のボタンがすぐに強調されます。読み込みに時間がかかると共通の読み込みアイコンが表示されます。読み込みに失敗した場合は、画面に残っている文書のボタンが再び選択されます。
 
+## ログイン時にタイムアウトの変更を通知
+
+タイムアウトの変更でセッションが終了した場合、ログイン画面に理由が表示されます。最新の上限を確認するにはセキュリティ設定を再読み込みします。無期限に固定された選択欄では禁止カーソルが表示されます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -123,3 +127,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
 - [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
+- [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)

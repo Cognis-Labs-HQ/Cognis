@@ -124,6 +124,8 @@ Pembatalan konfirmasi kata sandi hanya berjalan untuk sesi akun penuh yang terau
 
 Untuk akses halaman HTML, `getCookieSession` mengembalikan `sub`, `role`, `providerId`, dan `setupPending` dari kuki sesi yang valid. Fungsi mengembalikan `null` jika kuki tidak ada atau token gagal divalidasi. Identitas halaman tidak memuat `ttlSeconds`. Untuk menetapkan batas waktu sesi khusus, kirim bilangan bulat JSON `timeoutMinutes` ke `PUT /api/v1/auth/login-session-timeout`. Rentangnya mulai dari 1 hingga batas maksimum yang dikonfigurasi. Nilai maksimum 0 menonaktifkan batas waktu khusus.
 
+Rute batas waktu menandai sesi masuk yang dicabut karena perubahan ini dengan `session_timeout_changed`. Pengalihan kuki dan pemeriksaan identitas sesi memakai alasan ini untuk menampilkan pesan kesalahan saat masuk. Durasi yang lebih panjang berlaku saat masuk berikutnya. Memuat ulang pengaturan mempertahankan durasi pribadi yang lebih pendek.
+
 ### Penyedia profil eksternal
 
 Rekaman `AuthenticatedSession` untuk penyediaan akun mewajibkan bidang string `accountId` dan `provider`. Rekaman juga dapat memuat `externalUserId`, `email`, `emails`, `displayName`, `handle`, `username`, `accountNamespace`, `role`, dan `registrationToken`.
