@@ -247,10 +247,7 @@ async function loadStudyNestedNavigationModel({
         languageCatalogByCode.set(languageCode, {
             code: languageCode,
             flag: String(registeredLanguage?.flag ?? "").trim(),
-            name: resolveLanguageLabel(
-                languageCode,
-                String(registeredLanguage?.name ?? "").trim(),
-            ),
+            name: String(registeredLanguage?.name ?? "").trim(),
         });
     }
 
@@ -483,10 +480,11 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
     const languageOptions = (model.learningLanguages ?? [])
         .map((languageCode) => {
             const language = model.languageCatalogByCode.get(languageCode) ?? {
-                code: languageCode,
                 flag: "",
-                name: resolveLanguageLabel(languageCode),
             };
+            const label = escapeHtml(
+                resolveLanguageLabel(languageCode, language.name, i18n.locale),
+            );
             const activeClass =
                 currentPath !== "/study/settings" &&
                 languageCode === model.selectedLanguageCode
@@ -499,15 +497,15 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
                     <a class="dropdown-item btn-no-animation${activeClass}"
                         href="${escapeHtml(languageHubUrl)}"
                         data-language-code="${escapeHtml(languageCode)}"
-                        aria-label="${escapeHtml(language.name)}"
-                        title="${escapeHtml(language.name)}"
+                        aria-label="${label}"
+                        title="${label}"
                         data-language-has-flag="${Boolean(language.flag?.trim())}"
                         ${model.enrolledLanguages?.includes(languageCode) ? "data-study-enrolled" : ""}
                         data-search-category="Pages"
-                        data-search-label="${escapeHtml(language.name)}"
+                        data-search-label="${label}"
                         data-search-description="${escapeHtml(i18n.t("ui.reuse.study"))}">
                         <span class="study-language-flag" aria-hidden="true">${escapeHtml(language.flag)}</span>
-                        <span class="study-language-name" aria-hidden="true">${escapeHtml(language.name)}</span>
+                        <span class="study-language-name" aria-hidden="true">${label}</span>
                         <span class="study-language-code" aria-hidden="true">${escapeHtml(languageCode.toUpperCase())}</span>
                     </a>
                 </li>

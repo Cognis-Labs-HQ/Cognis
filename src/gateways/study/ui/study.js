@@ -39,7 +39,7 @@ function bindOnlineControls(root, signal, canStart = () => true) {
     update();
 }
 
-function toLanguageRecord(rawLanguage) {
+function toLanguageRecord(rawLanguage, locale) {
     const languageCode = String(rawLanguage?.code ?? "").trim();
     if (!languageCode) return null;
     return {
@@ -48,6 +48,7 @@ function toLanguageRecord(rawLanguage) {
         name: resolveLanguageLabel(
             languageCode,
             String(rawLanguage?.name ?? "").trim(),
+            locale,
         ),
     };
 }
@@ -118,7 +119,7 @@ export async function mount(root, { signal: externalSignal } = {}) {
         languagesResult.status === "fulfilled" &&
         Array.isArray(languagesResult.value?.data)
             ? languagesResult.value.data
-                  .map((language) => toLanguageRecord(language))
+                  .map((language) => toLanguageRecord(language, i18n.locale))
                   .filter(Boolean)
             : [];
 
@@ -334,7 +335,7 @@ async function mountSettings(
     }
     const languageCatalog = Array.from(languageByCode.values()).sort(
         (leftEntry, rightEntry) =>
-            leftEntry.name.localeCompare(rightEntry.name),
+            leftEntry.name.localeCompare(rightEntry.name, i18n.locale),
     );
 
     function getLanguage(languageCode) {
@@ -342,7 +343,11 @@ async function mountSettings(
             languageByCode.get(languageCode) ?? {
                 code: languageCode,
                 flag: "",
-                name: resolveLanguageLabel(languageCode),
+                name: resolveLanguageLabel(
+                    languageCode,
+                    undefined,
+                    i18n.locale,
+                ),
             }
         );
     }

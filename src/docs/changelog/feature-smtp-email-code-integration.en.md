@@ -86,6 +86,10 @@
 
 - Cognis retires outdated bundles during upgrades and skips unchanged catalogue writes. When browser storage fills up, Cognis removes obsolete module assets and limits retries. Turning on offline mode in Settings requests persistent storage where supported. The browser sets the quota.
 
+## Study language names
+
+The Study language selector and settings use the interface language for names, tooltips and accessible labels. Selecting a display language keeps the current study language.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -124,3 +128,4 @@
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
+- [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)

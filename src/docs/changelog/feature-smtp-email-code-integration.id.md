@@ -86,6 +86,10 @@
 
 - Cognis menghapus paket lama saat pembaruan dan melewati penulisan katalog yang tidak berubah. Saat penyimpanan peramban penuh, Cognis menghapus aset modul yang usang dan membatasi percobaan ulang. Saat Anda mengaktifkan mode luring di Pengaturan, Cognis meminta penyimpanan persisten jika tersedia. Peramban menentukan kuota.
 
+## Nama bahasa di Study
+
+Pemilih bahasa dan pengaturan Study menggunakan bahasa antarmuka untuk nama, keterangan, dan label aksesibilitas. Bahasa yang dipelajari tetap sama.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -124,3 +128,4 @@
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
+- [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)

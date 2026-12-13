@@ -86,6 +86,10 @@
 
 - Cognis entfernt bei Updates veraltete Pakete und speichert unveränderte Katalogdaten nicht erneut. Bei vollem Browserspeicher entfernt Cognis veraltete Moduldateien und begrenzt weitere Versuche. Beim Aktivieren des Offline-Modus in den Einstellungen fordert Cognis dauerhaften Speicher an, sofern der Browser dies unterstützt. Der Browser legt das Speicherlimit fest.
 
+## Sprachnamen im Lernbereich
+
+Sprachauswahl und Einstellungen im Lernbereich verwenden die Anzeigesprache für Namen, Kurzinfos und barrierefreie Beschriftungen. Die gewählte Lernsprache bleibt erhalten.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -124,3 +128,4 @@
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
+- [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)

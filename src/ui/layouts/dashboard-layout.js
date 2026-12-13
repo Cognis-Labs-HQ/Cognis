@@ -662,6 +662,7 @@ export async function renderDashboardLayout(root, slots = {}) {
     if (!showFooter) root.querySelector(".global-footer")?.remove();
 
     applyStaticTranslations(i18n, root);
+    uiCtx.capabilities.get("ui:navbarLinks")?.render?.(i18n);
     mountFooterLinks(root.querySelector(".app-shell"), { i18n });
     if (
         enableAccountEnhancements &&

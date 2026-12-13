@@ -86,6 +86,10 @@
 
 - Cognis は更新時に古いバンドルを削除し、変更のないカタログの再書き込みを省きます。ブラウザーの空き容量がなくなると、不要なモジュールのファイルを削除し、再試行を制限します。設定でオフラインモードを有効にすると、対応するブラウザーに永続ストレージをリクエストします。容量の上限はブラウザーが決定します。
 
+## 学習画面の言語名
+
+学習画面の言語選択と設定では、言語名、ツールチップ、読み上げ用のラベルを表示言語に合わせます。学習対象の言語は変わりません。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -124,3 +128,4 @@
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
+- [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
