@@ -1,4 +1,4 @@
-import { createChallengeOperations } from "./challenge-operations.js";
+import { createOperationPoller } from "../../reuse/operation-poller.js";
 import {
     deliveryHeaders,
     deliveryRetrySeconds,
@@ -37,10 +37,10 @@ export function createTfaRoutes(
     lifetime?: Pick<RouteLifetime, "capture" | "isCurrent">,
 ) {
     const pollSetup =
-        createChallengeOperations<
+        createOperationPoller<
             Awaited<ReturnType<CoreTfaGateway["beginMethodSetup"]>>
         >("setup_not_found");
-    const pollLogin = createChallengeOperations<
+    const pollLogin = createOperationPoller<
         Awaited<ReturnType<CoreTfaGateway["beginLoginChallenge"]>>
     >("challenge_not_found");
     const requireAuth = capabilities.require<

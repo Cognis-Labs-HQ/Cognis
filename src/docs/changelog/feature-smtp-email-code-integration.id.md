@@ -10,7 +10,9 @@ Tekan Enter di kolom Penerima Uji untuk mengirim pesan uji dengan nilai formulir
 
 ## Kirim ulang setelah hitung mundur selesai
 
-Tombol pengiriman email menampilkan sisa waktu tunggu dan aktif kembali secara otomatis. Anda dapat langsung menguji alamat lain dengan mengganti penerima uji. Jika hanya sebagian penerima menerima email berbagi, dialog menyimpan alamat yang gagal untuk dicoba lagi.
+Tombol pengiriman email menampilkan sisa waktu tunggu dan aktif kembali secara otomatis. Anda dapat langsung menguji alamat lain dengan mengganti penerima uji.
+
+Biarkan dialog berbagi terbuka selama SMTP mencoba mengirim ulang. Setelah pengiriman selesai, hanya alamat yang gagal yang tersisa untuk dicoba lagi. Menutup dialog menghentikan pemeriksaan status tanpa membatalkan email yang sudah diajukan.
 
 Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang ditolak atau gagal, kode sebelumnya tetap berlaku hingga kedaluwarsa. Kode pengganti baru berlaku setelah pengiriman berhasil.
 
@@ -45,3 +47,4 @@ Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang 
 - [9ac203f](https://github.com/Cognis-Labs-HQ/Cognis/commit/9ac203fa16571e86fcb049b148402ee0ba1f9c3d)
 - [c064e7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c064e7ab313e85df07fad21f52d6951a8c27602b)
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
+- [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)

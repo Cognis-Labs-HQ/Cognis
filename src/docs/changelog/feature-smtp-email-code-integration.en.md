@@ -10,7 +10,9 @@ Press Enter in Test Recipient to send a test message using the current form valu
 
 ## Send again when the countdown ends
 
-Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately. If a share email reaches only some recipients, the dialog keeps the unsuccessful addresses for retry.
+Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately.
+
+Keep the share dialog open while SMTP retries delivery. When delivery finishes, the dialog keeps only failed addresses for another attempt. Closing the dialog stops polling but does not cancel mail already submitted.
 
 Setup and login use separate delivery purposes. A rejected or failed resend leaves the previous unexpired code usable. The replacement takes effect only after successful delivery.
 
@@ -45,3 +47,4 @@ Configuration saves, patches, activation changes and persisted reloads are seria
 - [9ac203f](https://github.com/Cognis-Labs-HQ/Cognis/commit/9ac203fa16571e86fcb049b148402ee0ba1f9c3d)
 - [c064e7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c064e7ab313e85df07fad21f52d6951a8c27602b)
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
+- [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)

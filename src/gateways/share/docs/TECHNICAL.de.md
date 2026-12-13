@@ -18,6 +18,8 @@ Teilbare Manifeste deklarieren Renderer und Gastbereiche. Freigaben speichern Re
 
 ## Verhalten
 
+Mit `poll: true` liefert der Endpunkt für Freigabe-E-Mails nach zehn Sekunden HTTP 202 und `data.operationId`, falls der Versand noch läuft. Senden Sie nur `operationId` per POST an denselben Endpunkt. Jede Anfrage prüft den angemeldeten Eigentümer und die Freigabe. Die letzte Antwort enthält die Anzahl gesendeter Nachrichten oder `error.failedRecipients`. Nach 60 Sekunden ohne Abfrage verwirft der Server den Vorgang im Arbeitsspeicher. Anfragen ohne beide Felder bleiben synchron.
+
 Jede fehlgeschlagene Freigabe-E-Mail erzeugt einen Fehler `share_email_delivery_failed` mit Freigabe-ID, Empfängerindex, Fehlerkategorie und optionaler Wartezeit. Das separate Infoereignis zählt Erfolge und Fehler. Beide Ereignisse enthalten weder Adresse noch Anbieternachricht.
 
 Nach der Prüfung von Link und Ressourcenzugriff führt Share `share:loadContent` aus. Ausstehende Anforderungen erscheinen vor der Abfrage des Linkpassworts. Gastzugangsdaten und Inhalte werden erst nach erfolgreicher Prüfung aller Anforderungen und des Passworts ausgegeben. `checkRequirements` erhält `{ shareId, viewer, responses }`; Hooks geben `{ status: "allowed" }` oder `{ status: "required", requirement: { id, challenge } }` zurück. Offene Anforderungen ergeben HTTP 202 mit `data.requirements`, ohne Ressourcendaten. Erst nach erfolgreicher Prüfung gibt `load` den Zugriff frei. Ohne Hooks wird der Ablauf fortgesetzt.

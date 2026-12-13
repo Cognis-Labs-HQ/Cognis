@@ -1,23 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 
-type Owner = {
-    accountId: string;
-    methodId: string;
-    loginAttemptId?: string;
-    revision?: number;
-};
+type Owner = Readonly<Record<string, string | number | undefined>>;
 
 // Keep each long poll comfortably inside the login client's 15-second timeout.
 const POLL_MS = 10_000;
 const IDLE_MS = 60_000;
 
-/** Each route installation owns its outstanding challenge operations. */
-export function createChallengeOperations<Result extends object>(
-    missing: string,
-) {
+/** Each route installation owns its outstanding operations. */
+export function createOperationPoller<Result extends object>(missing: string) {
     const pending = new Map<
         string,
-        Owner & {
+        {
+            owner: Owner;
             result: Promise<Result>;
             expiry: NodeJS.Timeout;
         }
@@ -34,13 +29,7 @@ export function createChallengeOperations<Result extends object>(
         } else {
             if (typeof operationId !== "string") throw new Error(missing);
             const saved = pending.get(operationId);
-            if (
-                !saved ||
-                saved.accountId !== owner.accountId ||
-                saved.methodId !== owner.methodId ||
-                saved.loginAttemptId !== owner.loginAttemptId ||
-                saved.revision !== owner.revision
-            )
+            if (!saved || !isDeepStrictEqual(saved.owner, owner))
                 throw new Error(missing);
             // Claim the operation before waiting so concurrent polls cannot
             // consume the same result or register additional waiters.
@@ -61,7 +50,7 @@ export function createChallengeOperations<Result extends object>(
                 () => pending.delete(id),
                 IDLE_MS,
             ).unref();
-            pending.set(id, { ...owner, result, expiry });
+            pending.set(id, { owner, result, expiry });
             return { operationId: id };
         } finally {
             clearTimeout(timer!);

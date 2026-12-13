@@ -12,6 +12,8 @@ Each share supplies accessControls, expiry and optional password protection. all
 
 ## Behavior
 
+Keep the share dialog open while SMTP retries delivery. When delivery finishes, the dialog keeps only failed addresses for another attempt. Closing the dialog stops polling but does not cancel mail already submitted.
+
 Popup styles resolve image assets relative to the stylesheet within the adapter’s published static directory. The mail icon remains owned and served by this adapter.
 
 ### Link sharing adapter

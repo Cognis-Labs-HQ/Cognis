@@ -1,13 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ServerResponse, IncomingMessage } from "node:http";
-import { Socket } from "node:net";
 import { deliverShareEmails } from "../bootstrap/share-email.js";
 
 test("delivery logs safe error events per failed recipient and separate aggregate counts", async () => {
     const events: unknown[][] = [];
-    const res = new ServerResponse(new IncomingMessage(new Socket()));
-    await deliverShareEmails(res, {
+    const result = await deliverShareEmails({
         recipients: [
             "busy@example.test",
             "failed@example.test",
@@ -39,7 +36,7 @@ test("delivery logs safe error events per failed recipient and separate aggregat
             };
         },
     });
-    assert.equal(res.statusCode, 429);
+    assert.equal(result.status, 429);
     assert.equal(events.length, 3);
     const base = {
         component: "share-gateway",

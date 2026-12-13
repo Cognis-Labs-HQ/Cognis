@@ -1,3 +1,5 @@
+import { createOperationPoller } from "../../reuse/operation-poller.js";
+import type { CoreShareGateway } from "../gateway/index.js";
 import type { ServerResponse } from "node:http";
 import type { BootstrapLog } from "../../shared.js";
 import type { SendEmailAction } from "../../notify/contracts/action-delivery.js";
@@ -27,24 +29,21 @@ function failureCategory(reason: unknown): string {
 }
 
 /** Report each failed recipient so retries do not resend successful shares. */
-export async function deliverShareEmails(
-    res: ServerResponse,
-    {
-        sendEmail,
-        recipients,
-        shareId,
-        purpose,
-        variables,
-        log,
-    }: {
-        sendEmail: SendEmailAction;
-        recipients: string[];
-        shareId: string;
-        purpose: string;
-        variables: Record<string, string>;
-        log?: BootstrapLog;
-    },
-) {
+export async function deliverShareEmails({
+    sendEmail,
+    recipients,
+    shareId,
+    purpose,
+    variables,
+    log,
+}: {
+    sendEmail: SendEmailAction;
+    recipients: string[];
+    shareId: string;
+    purpose: string;
+    variables: Record<string, string>;
+    log?: BootstrapLog;
+}) {
     const outcomes = await Promise.allSettled(
         recipients.map(async (recipientEmail) =>
             sendEmail({
@@ -87,17 +86,167 @@ export async function deliverShareEmails(
         failedCount: failedRecipients.length,
     });
     if (failedRecipients.length) {
-        res.writeHead(retry ? 429 : 502, deliveryHeaders(retry, true));
-        res.end(
-            JSON.stringify({
+        return {
+            status: retry ? 429 : 502,
+            headers: deliveryHeaders(retry, true),
+            body: {
                 error: {
                     code: retry ? "rate_limited" : "send_failed",
                     failedRecipients,
                 },
-            }),
-        );
-        return;
+            },
+        };
     }
-    res.writeHead(200, deliveryHeaders(cooldown));
-    res.end(JSON.stringify({ data: { sent } }));
+    return {
+        status: 200,
+        headers: deliveryHeaders(cooldown),
+        body: { data: { sent } },
+    };
+}
+
+type Share = Parameters<CoreShareGateway["serializeRecord"]>[0];
+
+export function createShareEmailHandler(input: {
+    gateway: Pick<CoreShareGateway, "getCapability" | "serializeRecord">;
+    emailPurpose?: string;
+    log?: BootstrapLog;
+}) {
+    const log = input.log;
+    async function start(
+        accountId: string,
+        shareId: string,
+        shareRecord: Share,
+        body: Record<string, unknown>,
+    ) {
+        const serializedShare =
+            await input.gateway.serializeRecord(shareRecord);
+
+        const recipients = Array.from(
+            new Set(
+                (Array.isArray(body.recipients) ? body.recipients : [])
+                    .map((recipient) =>
+                        String(recipient ?? "")
+                            .trim()
+                            .toLowerCase(),
+                    )
+                    .filter((recipient) =>
+                        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient),
+                    ),
+            ),
+        ).slice(0, 20);
+        if (recipients.length === 0) {
+            return {
+                status: 400,
+                headers: deliveryHeaders(),
+                body: {
+                    error: {
+                        code: "bad_request",
+                        message: "Recipients are required.",
+                    },
+                },
+            };
+        }
+        const sendEmail =
+            input.gateway.getCapability<SendEmailAction>("notify:sendEmail");
+        const { emailPurpose } = input;
+        if (!sendEmail || !emailPurpose) {
+            return {
+                status: 503,
+                headers: deliveryHeaders(),
+                body: {
+                    error: {
+                        code: "unavailable",
+                        message: "Share email is unavailable.",
+                    },
+                },
+            };
+        }
+        const shareUrl = String(serializedShare.shareUrl ?? "");
+        const metadata =
+            serializedShare.metadata &&
+            typeof serializedShare.metadata === "object"
+                ? (serializedShare.metadata as Record<string, unknown>)
+                : {};
+        const profileStore = input.gateway.getCapability<{
+            getProfile?: (accountId: string) => Promise<{
+                displayName?: string | null;
+                handle?: string | null;
+            } | null>;
+        }>("social:profileStore");
+        const senderProfile = await profileStore?.getProfile?.(accountId);
+        const senderName = String(
+            senderProfile?.displayName ?? senderProfile?.handle ?? accountId,
+        ).trim();
+        const resourceName = String(
+            metadata.resourceName ??
+                serializedShare.label ??
+                serializedShare.resourceId ??
+                "shared item",
+        ).trim();
+        const resourceTypeLabel = String(
+            metadata.resourceTypeLabel ??
+                serializedShare.resourceType ??
+                "item",
+        ).trim();
+        return deliverShareEmails({
+            sendEmail,
+            recipients,
+            shareId,
+            purpose: emailPurpose,
+            variables: {
+                url: shareUrl,
+                senderName,
+                resourceName,
+                resourceTypeLabel,
+            },
+            log,
+        });
+    }
+
+    const poll = createOperationPoller<Awaited<ReturnType<typeof start>>>(
+        "share_delivery_not_found",
+    );
+    return async (
+        res: ServerResponse,
+        accountId: string,
+        shareId: string,
+        shareRecord: Share,
+        body: Record<string, unknown>,
+    ) => {
+        const begin = () => start(accountId, shareId, shareRecord, body);
+        try {
+            const result =
+                body.poll === true || body.operationId !== undefined
+                    ? await poll(
+                          { accountId, shareId },
+                          body.operationId,
+                          begin,
+                      )
+                    : await begin();
+            if ("operationId" in result) {
+                res.writeHead(202, deliveryHeaders());
+                res.end(JSON.stringify({ data: result }));
+                return;
+            }
+            res.writeHead(result.status, result.headers);
+            res.end(JSON.stringify(result.body));
+        } catch (error) {
+            if (
+                !(error instanceof Error) ||
+                error.message !== "share_delivery_not_found"
+            )
+                throw error;
+            log?.("error", "share_email_operation_unavailable", {
+                component: "share-gateway",
+                operation: "poll_share_email",
+                shareId,
+                accountId,
+                failure: "operation_not_found",
+            });
+            res.writeHead(404, deliveryHeaders());
+            res.end(
+                JSON.stringify({ error: { code: "share_delivery_not_found" } }),
+            );
+        }
+    };
 }

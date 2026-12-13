@@ -12,6 +12,8 @@ Freigaben enthalten accessControls, Ablauf und optionales Passwort. allowedPermi
 
 ## Verhalten
 
+Lassen Sie den Freigabedialog geöffnet, während SMTP die Zustellung erneut versucht. Anschließend bleiben nur Adressen mit fehlgeschlagener Zustellung für einen weiteren Versuch im Dialog. Das Schließen beendet die Abfragen. Bereits eingereichte Nachrichten werden weiter zugestellt.
+
 Popup-Styles lösen Bildressourcen relativ zum Stylesheet innerhalb des veröffentlichten statischen Adapterverzeichnisses auf. Das E-Mail-Symbol bleibt Eigentum dieses Adapters und wird von ihm ausgeliefert.
 
 ### Adapter für Linkfreigaben

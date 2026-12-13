@@ -1,5 +1,4 @@
-import { deliverShareEmails } from "./share-email.js";
-import type { SendEmailAction } from "../../notify/contracts/action-delivery.js";
+import { createShareEmailHandler } from "./share-email.js";
 import type { ContentRequirement } from "./load-content.js";
 import { isGuestSessionClosed } from "./guest-session-status.js";
 import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
@@ -61,6 +60,7 @@ export function createShareRoutes(input: {
     log?: BootstrapLog;
 }): (req: IncomingMessage, res: ServerResponse, url: URL) => Promise<boolean> {
     const routeContext = resolveRouteContext(input.routeContext);
+    const handleEmail = createShareEmailHandler(input);
 
     return async (req, res, url): Promise<boolean> => {
         const adapterAdminBase = "/api/v1/gateways/share/adapters";
@@ -588,82 +588,13 @@ export function createShareRoutes(input: {
                 sendError(res, 404, "not_found", "Share token not found.");
                 return true;
             }
-            const serializedShare =
-                await input.gateway.serializeRecord(shareRecord);
-            const body = (await readJson(req)) as { recipients?: unknown };
-            const recipients = Array.from(
-                new Set(
-                    (Array.isArray(body.recipients) ? body.recipients : [])
-                        .map((recipient) =>
-                            String(recipient ?? "")
-                                .trim()
-                                .toLowerCase(),
-                        )
-                        .filter((recipient) =>
-                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient),
-                        ),
-                ),
-            ).slice(0, 20);
-            if (recipients.length === 0) {
-                sendError(res, 400, "bad_request", "Recipients are required.");
-                return true;
-            }
-            const sendEmail =
-                input.gateway.getCapability<SendEmailAction>(
-                    "notify:sendEmail",
-                );
-            const { emailPurpose } = input;
-            if (!sendEmail || !emailPurpose) {
-                sendError(
-                    res,
-                    503,
-                    "unavailable",
-                    "Share email is unavailable.",
-                );
-                return true;
-            }
-            const shareUrl = String(serializedShare.shareUrl ?? "");
-            const metadata =
-                serializedShare.metadata &&
-                typeof serializedShare.metadata === "object"
-                    ? (serializedShare.metadata as Record<string, unknown>)
-                    : {};
-            const profileStore = input.gateway.getCapability<{
-                getProfile?: (accountId: string) => Promise<{
-                    displayName?: string | null;
-                    handle?: string | null;
-                } | null>;
-            }>("social:profileStore");
-            const senderProfile = await profileStore?.getProfile?.(claims.sub);
-            const senderName = String(
-                senderProfile?.displayName ??
-                    senderProfile?.handle ??
-                    claims.sub,
-            ).trim();
-            const resourceName = String(
-                metadata.resourceName ??
-                    serializedShare.label ??
-                    serializedShare.resourceId ??
-                    "shared item",
-            ).trim();
-            const resourceTypeLabel = String(
-                metadata.resourceTypeLabel ??
-                    serializedShare.resourceType ??
-                    "item",
-            ).trim();
-            await deliverShareEmails(res, {
-                sendEmail,
-                recipients,
+            await handleEmail(
+                res,
+                claims.sub,
                 shareId,
-                purpose: emailPurpose,
-                variables: {
-                    url: shareUrl,
-                    senderName,
-                    resourceName,
-                    resourceTypeLabel,
-                },
-                log: input.log,
-            });
+                shareRecord,
+                await readJson(req),
+            );
             return true;
         }
 
