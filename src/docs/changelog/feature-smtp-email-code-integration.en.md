@@ -22,6 +22,8 @@ If SMTP retries delivery during two-factor setup, keep Settings open. The verifi
 
 Keep the login prompt open while email delivery retries. The same request supplies the code length and resend countdown after delivery. Operators can now see each failed share delivery separately without exposing recipient addresses.
 
+If email delivery takes more than five minutes, you can reload the login page while the extended login attempt is still valid.
+
 ## Existing challenges keep their length
 
 Changing the SMTP setting affects newly issued codes, including replacements requested by resend. Pending setup and login challenges retain their issued length until used, replaced or expired, and setup and login inputs use the active challenge’s length metadata. Required-email verification accepts the complete pending code without a separate fixed input limit.
@@ -51,3 +53,4 @@ Configuration saves, patches, activation changes and persisted reloads are seria
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
 - [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
+- [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)

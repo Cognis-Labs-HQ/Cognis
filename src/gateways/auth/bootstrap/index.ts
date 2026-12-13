@@ -145,7 +145,11 @@ export interface AuthRouteBootstrapRuntime {
     createPendingTfaLoginAttempt: (
         input: Omit<PendingTfaLoginAttempt, "id" | "expiresAt">,
     ) => PendingTfaLoginAttempt;
-    creditLoginDeliveryWait: (id: string, startedAt: number) => void;
+    creditLoginDeliveryWait: (
+        id: string,
+        startedAt: number,
+        req?: IncomingMessage,
+    ) => string | undefined;
     getAccessTokenTtlSeconds: () => number;
     getPendingTfaLoginAttempt: (
         loginAttemptId: string,

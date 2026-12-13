@@ -1,10 +1,11 @@
 import { runBootstrapScope, type CapabilityContracts } from "@cognis/core";
+import type { IncomingMessage } from "node:http";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { createSessionFixture, candidate } from "./reuse/session-fixture.js";
 
-const path = "/api/v1/tfa/login/resend";
+const path = "/api/v1/auth/tfa/login/resend";
 async function delayedLogin() {
     const fixture = await createSessionFixture();
     const delivery = Promise.withResolvers<void>();
@@ -47,9 +48,11 @@ test("a selected login method survives both greylisting retries without duplicat
             });
         fixture.root.contributePublicCapability(
             "auth:creditLoginDeliveryWait",
-            (id: string, startedAt: number) => {
+            (id: string, startedAt: number, req: IncomingMessage) => {
+                assert.equal(req.url, path);
                 assert.equal(id, request.loginAttemptId);
                 credited += Date.now() - startedAt;
+                return "test_continuation=bound; HttpOnly";
             },
         );
     });
@@ -60,6 +63,11 @@ test("a selected login method survives both greylisting retries without duplicat
         context.mock.timers.tick(10_000);
         const response = await pending;
         assert.equal(response.status, 202);
+        assert.equal(
+            response.headers["set-cookie"],
+            "test_continuation=bound; HttpOnly",
+        );
+        assert.equal(response.headers["cache-control"], "no-store");
         assert.equal(typeof response.body.data?.operationId, "string");
         body = { ...request, operationId: response.body.data?.operationId };
     }
@@ -77,6 +85,7 @@ test("a selected login method survives both greylisting retries without duplicat
     fixture.delivery.resolve();
     const completed = await fixture.request(path, body);
     assert.equal(completed.status, 200);
+    assert.equal(completed.headers["set-cookie"], undefined);
     assert.equal(completed.headers["ratelimit-reset"], "15");
     assert.deepEqual(completed.body.data?.challenge, {
         maxLength: 8,

@@ -22,6 +22,8 @@ Lassen Sie die Einstellungen geöffnet, wenn SMTP den Versand während der Einri
 
 Lassen Sie die Anmeldemaske während erneuter Zustellversuche geöffnet. Nach der Zustellung liefert dieselbe Anfrage die Codelänge und die Wartezeit für den erneuten Versand. Fehlgeschlagene Freigabe-E-Mails werden einzeln ohne Empfängeradresse protokolliert.
 
+Dauert die E-Mail-Zustellung länger als fünf Minuten, können Sie die Anmeldeseite neu laden, solange der verlängerte Anmeldeversuch gültig ist.
+
 ## Bestehende Codes behalten ihre Länge
 
 Eine Änderung der SMTP-Einstellung gilt für neu ausgegebene Codes, einschließlich Ersatzcodes beim erneuten Senden. Ausstehende Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind. Einrichtungs- und Anmeldefelder verwenden die Längenmetadaten des aktiven Codes. Die erforderliche E-Mail-Verifizierung akzeptiert den vollständigen ausstehenden Code ohne gesonderte feste Eingabebegrenzung.
@@ -51,3 +53,4 @@ Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Lad
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
 - [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
+- [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)

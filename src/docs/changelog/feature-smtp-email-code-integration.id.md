@@ -22,6 +22,8 @@ Biarkan Pengaturan terbuka jika SMTP mencoba mengirim ulang saat penyiapan auten
 
 Biarkan layar login terbuka selama percobaan ulang pengiriman email. Setelah email terkirim, permintaan yang sama memberikan panjang kode dan hitung mundur pengiriman ulang. Operator dapat melihat setiap kegagalan pengiriman email berbagi tanpa alamat penerima.
 
+Jika pengiriman email memerlukan lebih dari lima menit, Anda dapat memuat ulang halaman login selama percobaan login yang diperpanjang masih berlaku.
+
 ## Tantangan yang ada mempertahankan panjangnya
 
 Perubahan pengaturan SMTP berlaku untuk kode yang baru diterbitkan, termasuk pengganti dari pengiriman ulang. Kode penyiapan dan login yang masih menunggu mempertahankan panjang saat diterbitkan sampai digunakan, diganti, atau kedaluwarsa. Masukan penyiapan dan login menggunakan metadata panjang tantangan aktif. Verifikasi email wajib menerima seluruh kode tertunda tanpa batas masukan tetap yang terpisah.
@@ -51,3 +53,4 @@ Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang 
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
 - [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
+- [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)

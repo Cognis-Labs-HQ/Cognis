@@ -30,6 +30,9 @@ function resolveTargetAccountId(
     return hasMinRole(claims.role, "admin") ? requestedAccountId : null;
 }
 
+// Browser polls must carry the Auth-scoped continuation cookie.
+export const loginChallengePath = "/api/v1/auth/tfa/login/resend";
+
 export function createTfaRoutes(
     gateway: CoreTfaGateway,
     capabilities: GatewayBootstrapContext["capabilities"],
@@ -69,7 +72,8 @@ export function createTfaRoutes(
         };
 
         if (
-            url.pathname === "/api/v1/tfa/login/resend" &&
+            (url.pathname === loginChallengePath ||
+                url.pathname === "/api/v1/tfa/login/resend") &&
             req.method === "POST"
         ) {
             const body = await readJson(req);
@@ -173,11 +177,19 @@ export function createTfaRoutes(
                 const waitCapability = "auth:creditLoginDeliveryWait";
                 if (contracts?.describe(waitCapability)?.version === 1) {
                     const creditWait = contracts.resolve<
-                        (id: string, startedAt: number) => void
+                        (
+                            id: string,
+                            startedAt: number,
+                            req: IncomingMessage,
+                        ) => string | undefined
                     >(waitCapability, 1);
-                    creditWait(loginAttemptId, startedAt);
+                    const cookie = creditWait(loginAttemptId, startedAt, req);
+                    if (cookie) res.setHeader("set-cookie", cookie);
                 }
-                res.writeHead(202, deliveryHeaders());
+                res.writeHead(202, {
+                    ...deliveryHeaders(),
+                    "cache-control": "no-store",
+                });
                 res.end(JSON.stringify({ data: challenge }));
                 return true;
             }

@@ -167,7 +167,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
         },
         // Credit only time actually spent in pending server polls, once per
         // interval. Two default greylisting retries can take ten minutes.
-        creditLoginDeliveryWait(id, startedAt) {
+        creditLoginDeliveryWait(id, startedAt, req) {
             const now = Date.now();
             const attempt = pendingTfaLoginAttempts.get(id);
             if (
@@ -190,6 +190,8 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
                 through: now,
                 remaining: wait.remaining - credit,
             });
+            if (credit > 0 && req)
+                return loginContinuation.refreshCookie(req, id);
         },
         getAccessTokenTtlSeconds(): number {
             return 43_200;

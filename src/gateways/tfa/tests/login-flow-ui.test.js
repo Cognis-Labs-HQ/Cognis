@@ -276,7 +276,7 @@ test("resend refreshes the selected challenge length and retains it across provi
     );
     await host.resend().click();
     assert.deepEqual(host.requests[0], {
-        url: "/api/v1/tfa/login/resend",
+        url: "/api/v1/auth/tfa/login/resend",
         poll: true,
         loginAttemptId: "attempt",
         methodId: "first",
@@ -476,7 +476,7 @@ test("resend polls one login operation and applies its final length and cooldown
     await host.resend().click();
     assert.equal(host.requests.length, 2);
     assert.deepEqual(host.requests[1], {
-        url: "/api/v1/tfa/login/resend",
+        url: "/api/v1/auth/tfa/login/resend",
         loginAttemptId: "attempt",
         methodId: "first",
         operationId: "pending",

@@ -502,7 +502,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
         async resendCode(payload, { signal } = {}) {
             let request = { ...payload, poll: true };
             while (true) {
-                const response = await fetch("/api/v1/tfa/login/resend", {
+                const response = await fetch("/api/v1/auth/tfa/login/resend", {
                     method: "POST",
                     headers: { "content-type": "application/json" },
                     body: JSON.stringify(request),

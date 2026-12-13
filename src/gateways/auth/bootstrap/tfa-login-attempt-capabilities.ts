@@ -48,7 +48,7 @@ export async function registerAuthRouteBootstrapHook({
             version: 1,
             kind: "function",
             description:
-                "Credit non-overlapping server delivery waits to a live login attempt within its fixed budget.",
+                "Credit non-overlapping server delivery waits to a live login attempt within its fixed budget and return the refreshed cookie for a matching request.",
         },
     );
     root.contributePublicCapability(
