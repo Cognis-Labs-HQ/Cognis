@@ -1,5 +1,8 @@
 import { bindComponentToggle } from "./reuse/component-status.js";
-import { bindDependencyLinks } from "./dependency-links.js";
+import {
+    bindDependencyLinks,
+    revealAdapterTarget,
+} from "./dependency-links.js";
 import {
     createAdministrationSave,
     confirmAdministrationSectionSwitch,
@@ -640,6 +643,7 @@ async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = n
 
 export async function mount(rootElement, { signal } = {}) {
     root = rootElement;
+    let targetRevealed = false;
     i18n = await createI18n();
     i18n = await extendI18n(i18n, "/static/gateways/tfa/languages");
     applyDocumentTitle(i18n, "ui.page.title.administration");
@@ -741,6 +745,10 @@ export async function mount(rootElement, { signal } = {}) {
                     restoreExpandedState(root);
                     syncRuntimeToggleControls();
                     bindExpandedStateListeners(root);
+                    if (!targetRevealed && !signal?.aborted)
+                        revealAdapterTarget(rootElement, signal, () => {
+                            targetRevealed = true;
+                        });
                 },
             },
         },

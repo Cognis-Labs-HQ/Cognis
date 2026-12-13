@@ -62,6 +62,7 @@ import { openMarketplaceSettings } from "./source-settings.js";
 import { resolveModuleAssetUrl } from "./assets.js";
 import {
     confirmModuleDependencies,
+    dependencyMessage,
     resolveInstallDependencies,
     resolveModuleDependencyErrorMessage,
 } from "./dependencies.js";
@@ -224,7 +225,10 @@ function renderLifecycleButton(module, action, consequence) {
     const labelKey = isPending
         ? pendingLabelKey
         : `ui.${["upgrade", "downgrade"].includes(updateDirection) ? "app.modules" : "reuse"}.${updateDirection}`;
-    return `<button type="button" class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
+    const hint = ["enable", "install"].includes(action)
+        ? dependencyMessage(module, modules, i18n)
+        : "";
+    return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
 }
 
 function renderModuleDetails(module) {
@@ -353,7 +357,7 @@ async function runLifecycleAction(
         return false;
     }
     if (action === "enable") {
-        const result = await activateModule(module, i18n);
+        const result = await activateModule(module, i18n, signal);
         if (!result) return false;
     }
     if (
@@ -542,9 +546,9 @@ async function loadKnownModules(
 ) {
     if (signal?.aborted) return;
     const sequence = ++discoverySequence;
-    const selectedModuleUuid =
-        selectedModule?.uuid ??
-        (restoreDetailRoute ? detailModuleUuid() : null);
+    const selectedModuleUuid = restoreDetailRoute
+        ? detailModuleUuid()
+        : selectedModule?.uuid;
     const snapshot = await loadMarketplaceState(marketplaceEtag, { signal });
     if (sequence !== discoverySequence || signal?.aborted) return;
     if (!snapshot) return { sourceRevision: marketplaceSourceRevision };
@@ -890,6 +894,7 @@ export async function mount(root, { signal } = {}) {
     if (globalThis.__spaRouter && !signal) return;
     pageMountController = replaceMountScope(pageMountController, signal);
     const mountSignal = pageMountController.signal;
+    selectedModule = null;
     marketplaceEtag = undefined;
     marketplaceSourceRevision = undefined;
     const finishPageLoading = beginPageLoading();

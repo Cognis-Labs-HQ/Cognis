@@ -58,6 +58,10 @@ Die Verwaltung zeigt an, welche Adapter, Gateways und Module aktiviert oder deak
 
 Eigentümer können neue Konten für jeden SSO-Anbieter und die öffentliche Registrierung getrennt zulassen. Mitteilungen richten sich standardmäßig an alle Benutzer. Aktionen bleiben auf Mobilgeräten lesbar. Erfolgreicher Versand leert das Benachrichtigungsformular. E-Mail und Token sind gleichwertige Einladungsoptionen.
 
+## Module einrichten und öffnen
+
+Installationshinweise unterscheiden erforderliche und optionale Module. Bei gültiger Konfiguration entfällt der Einrichtungsdialog. Links öffnen die betreffende Komponente und scrollen dorthin. Ein Zahnrad kennzeichnet Zeilen mit Einstellungen. Beim erneuten Aufruf erscheint der Modulkatalog. Im Dialog zum Verwerfen ist Abbrechen hervorgehoben.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -77,3 +81,4 @@ Eigentümer können neue Konten für jeden SSO-Anbieter und die öffentliche Reg
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
+- [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)

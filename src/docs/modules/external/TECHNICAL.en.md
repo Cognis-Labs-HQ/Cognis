@@ -114,7 +114,7 @@ Wait for active module requests before disposing their flows, and defer new modu
 
 ### Activation guidance
 
-A module that contributes configuration surfaces elsewhere in Cognis can declare `ui.activationGuidance` instead of creating an empty module-settings form. The contract provides localized `titleKey`, optional `descriptionKey`, and ordered `steps`. Each step has a stable `id`, localized `labelKey`, optional `descriptionKey`, and optional `targets`. An adapter target uses `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`. After successful enablement, Cognis presents every step and offers to open Administration. A module can list multiple adapter targets without core knowing the provider names.
+A module that contributes configuration surfaces elsewhere in Cognis can declare `ui.activationGuidance` instead of creating an empty module-settings form. The contract provides localized `titleKey`, optional `descriptionKey`, and ordered `steps`. Each step has a stable `id`, localized `labelKey`, optional `descriptionKey`, and optional `targets`. An adapter target uses `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`. After enablement, Cognis checks each distinct target and skips guidance when all report `configured: true`. Each remaining target links to its adapter. Configure Adapters opens the first one. The browser capability `ui:pageComposer:adapterUrl` accepts `{ gatewayId, adapterId }` and returns a relative Components URL or `null` for invalid IDs. Pass the URL to `ui:navigate` to expand the gateway and adapter and scroll to the settings row.
 
 ### Template-based development
 

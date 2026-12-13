@@ -248,6 +248,12 @@ export class CoreNotificationGateway implements NotificationGateway {
                     (typeof sender.isConfigured === "function"
                         ? sender.isConfigured()
                         : typeof sender.getConfig === "function"),
+                ...(sender.getConfig &&
+                sender
+                    .getConfigSchema?.()
+                    .some((field) => field.key !== "enabled")
+                    ? { hasSettings: true }
+                    : {}),
                 supportsTest: typeof sender.test === "function",
                 requiresVerifiedEmail: sender.requiresVerifiedEmail === true,
                 ...(alwaysOn ? { alwaysOn: true } : {}),

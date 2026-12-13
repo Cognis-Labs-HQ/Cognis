@@ -1,3 +1,4 @@
+import { adapterUrl } from "../page-composer/adapter-url.js";
 import { createCapabilityRegistry } from "../capabilities.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { registerFloatingMenus } from "../floating-menu-queue.js";
@@ -74,6 +75,7 @@ function fixture({ browser = false } = {}) {
         "./flow-contracts.js": { BROWSER_FLOW_CONTRACTS },
         "./resources.js": { createReuseResources },
         "./top-banners.js": { createTopBanners },
+        "./page-composer/adapter-url.js": { adapterUrl },
         "./sub-page-registry.js": {
             createNestedPageRegistry: createNestedPageRegistry,
         },

@@ -69,6 +69,7 @@ export interface NotificationSenderInfo {
     version?: string;
     publisher?: string;
     active: boolean;
+    hasSettings?: boolean;
     supportsTest?: boolean;
     requiresVerifiedEmail?: boolean;
     alwaysOn?: boolean;

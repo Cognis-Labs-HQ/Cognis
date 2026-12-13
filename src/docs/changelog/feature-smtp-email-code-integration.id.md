@@ -58,6 +58,10 @@ Halaman administrasi menampilkan adaptor, gateway, dan modul yang diaktifkan ata
 
 Pemilik dapat mengizinkan akun baru secara terpisah untuk setiap penyedia SSO dan pendaftaran publik. Siaran secara default menargetkan semua pengguna. Tombol tetap terbaca di ponsel. Formulir notifikasi dikosongkan setelah pengiriman berhasil. Kedua cara mengundang memiliki penekanan visual yang sama.
 
+## Pengaturan dan navigasi modul
+
+Petunjuk pemasangan membedakan modul wajib dan opsional. Panduan dilewati jika konfigurasi semua adaptor tujuan valid. Tautan membuka komponen tujuan dan menggulir ke barisnya. Ikon roda gigi menandai baris pengaturan. Kunjungan baru menampilkan katalog modul. Dialog pembuangan perubahan menyoroti Batal.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -77,3 +81,4 @@ Pemilik dapat mengizinkan akun baru secara terpisah untuk setiap penyedia SSO da
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
+- [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)

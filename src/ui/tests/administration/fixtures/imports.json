@@ -62,5 +62,5 @@
         "createAdministrationSave",
         "confirmAdministrationSectionSwitch"
     ],
-    "./dependency-links.js": ["bindDependencyLinks"]
+    "./dependency-links.js": ["bindDependencyLinks", "revealAdapterTarget"]
 }

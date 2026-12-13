@@ -3,6 +3,7 @@
  * Public export: bindDependencyLinks(root) expands and scrolls to linked component rows.
  * @example bindDependencyLinks(administrationRoot);
  */
+import { prefersReducedMotion } from "../../reuse/motion.js";
 import { buildScrollTargetId } from "./render-components.js";
 
 /** @param {HTMLElement} root Mounted Administration surface. @returns {void} Attaches listeners to its dependency links. */
@@ -52,11 +53,39 @@ export function bindDependencyLinks(root) {
             }
             requestAnimationFrame(() => {
                 targetElement.scrollIntoView({
-                    behavior: "smooth",
+                    behavior: prefersReducedMotion() ? "instant" : "smooth",
                     block: "center",
                     inline: "nearest",
                 });
             });
+        });
+    });
+}
+
+export function revealAdapterTarget(root, signal, onReveal) {
+    const query = new URLSearchParams(window.location.search);
+    const gateway = query.get("gateway");
+    const adapter = query.get("adapter");
+    if (
+        !gateway ||
+        !adapter ||
+        (window.location.hash && window.location.hash !== "#components")
+    )
+        return;
+    const target = root.querySelector(
+        `details.adapter-inline-row[data-gateway-id="${CSS.escape(gateway)}"][data-adapter-id="${CSS.escape(adapter)}"]`,
+    );
+    if (!target) return;
+    for (let row = target; row; row = row.parentElement?.closest("details"))
+        row.open = true;
+    requestAnimationFrame(() => {
+        if (signal?.aborted || !target.isConnected) return;
+        onReveal();
+        target.querySelector("summary")?.focus({ preventScroll: true });
+        target.scrollIntoView({
+            block: "center",
+            inline: "nearest",
+            behavior: prefersReducedMotion() ? "instant" : "smooth",
         });
     });
 }

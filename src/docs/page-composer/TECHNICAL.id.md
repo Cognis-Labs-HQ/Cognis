@@ -90,6 +90,8 @@ Parkir DOM dinonaktifkan secara bawaan. Tetapkan `enableDomParking: true` pada p
 
 ### Persistensi
 
+Kapabilitas peramban `ui:pageComposer:adapterUrl` menerima `{ gatewayId, adapterId }` dan mengembalikan URL relatif Komponen atau `null` untuk ID tidak valid. Berikan URL ke `ui:navigate` untuk membuka gateway dan adaptor serta menggulir ke baris pengaturan.
+
 Penulisan tata letak menggunakan `ui:pageComposer:saveLayout` dengan tahap `validate`, `persist`, dan `notify`. Penyimpanan bersamaan untuk kunci preferensi yang sama berbagi satu snapshot permintaan yang tidak berubah. Selesai dan pintasan tata letak menampilkan notifikasi sukses atau gagal yang dilokalkan. Atur Ulang hanya menyiapkan posisi dan visibilitas bawaan dalam draf; tidak menulis preferensi, menampilkan hasil penyimpanan, atau mengubah snapshot untuk pembatalan. Kesalahan HTTP dan sesi yang tidak tersedia tidak boleh dilaporkan berhasil. Kontrol pengeditan dinonaktifkan selama penyimpanan; kegagalan memulihkan perubahan tertunda dan mempertahankan editor untuk mencoba kembali. Pembatalan halaman membatalkan penyimpanan dan mencegah notifikasi terlambat. Diagnostik menggunakan `ui:log`.
 
 `createLayoutSaveHandler({ctx, save, notify, i18n, signal})` menghasilkan `update(key, profiles, columns, layout)`. Fungsi `save(key, profiles, columns, layout, signal)` yang diinjeksi harus menghasilkan profil terbaru dan menolak penulisan yang gagal. `update` menghasilkan profil tersebut atau `null` jika penyimpanan gagal/halaman dibatalkan; kesalahan alur dan terjemahan tetap diteruskan. ctx harus mendukung pendaftaran/eksekusi alur dan kapabilitas. `notify` memakai tanda tangan toast bersama; `i18n.t` menyediakan kunci sukses/gagal.

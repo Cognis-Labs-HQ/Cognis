@@ -291,6 +291,7 @@ async function fixture(
                     assert.ok(Array.isArray(modules)),
             },
             "./dependencies.js": {
+                dependencyMessage: () => "",
                 confirmModuleDependencies: unused,
                 resolveInstallDependencies: unused,
                 resolveModuleDependencyErrorMessage: () => null,

@@ -140,6 +140,8 @@ DOM parking is disabled by default. Set `enableDomParking: true` on the page com
 
 ### Persistence
 
+The browser capability `ui:pageComposer:adapterUrl` accepts `{ gatewayId, adapterId }` and returns a relative Components URL or `null` for invalid IDs. Pass the URL to `ui:navigate` to expand the gateway and adapter and scroll to the settings row.
+
 Layout writes run through `ui:pageComposer:saveLayout` with `validate`, `persist` and `notify` stages. Concurrent saves for the same preference key share one immutable request snapshot. Done and the layout shortcut show localized success or error toasts. Reset only stages default placements and visibility; it does not write preferences, emit save feedback or change the discard snapshot. HTTP errors and missing sessions cannot report success. While saving, editing controls are inert; a failed write restores the pending layout and keeps editing active for retry. Page cancellation aborts persistence and suppresses late feedback. Diagnostics use `ui:log`.
 
 `createLayoutSaveHandler({ctx, save, notify, i18n, signal})` returns `update(key, profiles, columns, layout)`. The injected `save(key, profiles, columns, layout, signal)` must resolve with updated profiles and reject failed writes. `update` resolves to those profiles or `null` for persistence failure/page cancellation; flow and translation errors reject. Its ctx must support flow registration/execution and capabilities. `notify` uses the shared toast signature; `i18n.t` supplies the success/error keys.

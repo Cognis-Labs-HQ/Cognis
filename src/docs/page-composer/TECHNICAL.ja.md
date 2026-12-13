@@ -90,6 +90,8 @@ DOM パーキングは既定では無効です。メディア DOM を composer �
 
 ### 永続化
 
+ブラウザーの `ui:pageComposer:adapterUrl` は `{ gatewayId, adapterId }` を受け取り、コンポーネントの相対 URL を返します。無効な ID の場合は `null` を返します。URL を `ui:navigate` に渡すと、ゲートウェイとアダプターを展開して設定行にスクロールします。
+
 レイアウトの保存は `ui:pageComposer:saveLayout` の `validate`、`persist`、`notify` ステージを通ります。同じ設定キーへの同時保存は、変更されないリクエストのスナップショットを共有します。「完了」とレイアウトのショートカットは、翻訳済みの成功または失敗の通知を表示します。リセットは既定の配置と表示状態を下書きに反映するだけで、設定の保存、保存結果の通知、取り消し用スナップショットの変更は行いません。HTTPエラーやセッションがない場合は成功として扱いません。保存中は編集操作を無効にし、失敗時は保留中の配置を復元して編集画面を維持します。ページの終了時は保存を中断し、遅れて届く通知を抑止します。診断には `ui:log` を使用します。
 
 `createLayoutSaveHandler({ctx, save, notify, i18n, signal})` は `update(key, profiles, columns, layout)` を返します。注入する `save(key, profiles, columns, layout, signal)` は更新済みプロファイルを返し、書き込み失敗時は拒否する必要があります。`update` はそのプロファイル、または保存失敗・ページ中断時に `null` を返します。フローと翻訳のエラーは拒否として伝わります。ctx はフローの登録・実行と capabilities を提供し、`notify` は共通トーストのシグネチャを使い、`i18n.t` は成功・失敗のキーを解決します。

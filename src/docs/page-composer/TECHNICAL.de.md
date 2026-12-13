@@ -106,6 +106,8 @@ DOM-Parking ist standardmäßig deaktiviert. Setzen Sie `enableDomParking: true`
 
 ### Persistenz
 
+Die Browserfunktion `ui:pageComposer:adapterUrl` nimmt `{ gatewayId, adapterId }` entgegen und liefert eine relative Komponenten-URL oder bei ungültigen IDs `null`. Mit dieser URL öffnet `ui:navigate` Gateway und Adapter und scrollt zur Einstellungszeile.
+
 Layout-Schreibvorgänge nutzen `ui:pageComposer:saveLayout` mit den Stufen `validate`, `persist` und `notify`. Gleichzeitige Speichervorgänge für denselben Einstellungsschlüssel teilen einen unveränderlichen Anfrage-Schnappschuss. Fertig und das Layout-Kürzel zeigen lokalisierte Erfolgs- oder Fehlermeldungen. Zurücksetzen stellt nur die Standardpositionen und Sichtbarkeit im Entwurf her. Es schreibt keine Einstellungen, zeigt keine Speichermeldung und verändert den Schnappschuss zum Verwerfen nicht. HTTP-Fehler und fehlende Sitzungen können keinen Erfolg melden. Während des Speicherns sind Bearbeitungsaktionen gesperrt; bei einem Fehler werden ausstehende Änderungen wiederhergestellt und der Editor bleibt für einen erneuten Versuch offen. Seitenabbruch beendet die Speicherung und unterdrückt spätere Meldungen. Diagnosen nutzen `ui:log`.
 
 `createLayoutSaveHandler({ctx, save, notify, i18n, signal})` liefert `update(key, profiles, columns, layout)`. Die injizierte Funktion `save(key, profiles, columns, layout, signal)` muss aktualisierte Profile liefern und bei Schreibfehlern ablehnen. `update` liefert diese Profile oder `null` bei Speicherfehlern beziehungsweise Seitenabbruch; Ablauf- und Übersetzungsfehler werden weitergegeben. Der ctx muss Ablaufregistrierung, Ausführung und Fähigkeiten unterstützen. `notify` verwendet die gemeinsame Toast-Signatur; `i18n.t` liefert Erfolgs- und Fehlerschlüssel.

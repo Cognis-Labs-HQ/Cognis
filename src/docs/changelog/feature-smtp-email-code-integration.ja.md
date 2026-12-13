@@ -58,6 +58,10 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 
 所有者は公開登録と各 SSO プロバイダーの新規登録を個別に許可できます。一斉配信の初期対象は全ユーザーです。スマートフォンでも操作ボタンが読みやすくなります。通知の送信成功後にフォームをクリアします。招待メールとトークンのボタンは同じスタイルです。
 
+## モジュール設定と画面移動
+
+インストール時に必須と任意のモジュールを区別します。すべての対象の設定が有効な場合は案内を省略します。リンクから対象のコンポーネントを展開し、該当行へスクロールします。設定がある行には歯車が表示されます。モジュール画面を開き直すと一覧が表示されます。変更を破棄するダイアログではキャンセルを強調します。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -77,3 +81,4 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
+- [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)

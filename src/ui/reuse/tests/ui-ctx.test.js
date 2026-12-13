@@ -1,3 +1,4 @@
+import { adapterUrl } from "../page-composer/adapter-url.js";
 import { createCapabilityRegistry } from "../capabilities.js";
 import { registerFloatingMenus } from "../floating-menu-queue.js";
 import { installPageReadiness } from "../page-readiness.js";
@@ -24,6 +25,7 @@ function loadUiCtxForTests() {
     return loadTestModule(
         new URL("../ui-ctx.js", import.meta.url),
         {
+            "./page-composer/adapter-url.js": { adapterUrl },
             "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
             "./flow-contracts.js": context,
             "./tutorials/index.js": { installTutorials },
@@ -236,4 +238,17 @@ test("uiCtx installs executable floating-menu queue flows before page providers 
     assert.equal(element.hidden, true);
     for (const action of ["request", "present", "dismiss", "release"])
         assert.equal(uiCtx.flowExists(`ui:floatingMenu:${action}`), true);
+});
+
+test("page composer exposes safe component links for arbitrary adapter providers", () => {
+    const { uiCtx } = loadUiCtxForTests();
+    const link = uiCtx.capabilities.get("ui:pageComposer:adapterUrl");
+    assert.equal(
+        link({ gatewayId: "example", adapterId: "external-login" }),
+        "/administration?gateway=example&adapter=external-login#components",
+    );
+    assert.equal(
+        link({ gatewayId: "auth", adapterId: "bad&target=other" }),
+        null,
+    );
 });

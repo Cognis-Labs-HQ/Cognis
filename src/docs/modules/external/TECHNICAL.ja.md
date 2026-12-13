@@ -110,7 +110,7 @@ await reuse.loadStylesheets(["layout.css", "page-sections.css"]);
 
 ### 有効化後のガイダンス
 
-Cognis の別の場所に設定画面を提供するモジュールは、空のモジュール設定フォームを作成する代わりに `ui.activationGuidance` を宣言できます。この契約には、ローカライズされた `titleKey`、任意の `descriptionKey`、順序付きの `steps` を指定します。各ステップには、安定した `id`、ローカライズされた `labelKey`、任意の `descriptionKey` と `targets` があります。アダプター対象は `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }` を使用します。有効化に成功すると、Cognis はすべての手順を表示し、管理画面を開く選択肢を提示します。Core がプロバイダー名を認識しなくても、モジュールは複数のアダプター対象を列挙できます。
+Cognis の別の場所に設定画面を提供するモジュールは、空のモジュール設定フォームを作成する代わりに `ui.activationGuidance` を宣言できます。この契約には、ローカライズされた `titleKey`、任意の `descriptionKey`、順序付きの `steps` を指定します。各ステップには、安定した `id`、ローカライズされた `labelKey`、任意の `descriptionKey` と `targets` があります。アダプター対象は `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`。有効化後、Cognis は各対象を一度だけ確認し、すべてが `configured: true` を返すと案内を省略します。残りの各対象にはアダプターへのリンクがあり、設定ボタンで最初の対象を開きます。 ブラウザーの `ui:pageComposer:adapterUrl` は `{ gatewayId, adapterId }` を受け取り、コンポーネントの相対 URL を返します。無効な ID の場合は `null` を返します。URL を `ui:navigate` に渡すと、ゲートウェイとアダプターを展開して設定行にスクロールします。
 
 ### テンプレートからの開発
 
