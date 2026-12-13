@@ -790,7 +790,7 @@ for (const action of ["add", "resend"])
             assert.equal(result.status, action === "add" ? 201 : 200);
             assert.equal(result.data.pendingVerification, true);
             assert.ok(result.data.watchToken);
-            assert.equal((await request(body)).status, 404);
+            assert.deepEqual((await request(body)).data, result.data);
             assert.equal(deliveries, 1);
             assert.equal((await store.getUserEmails("alice")).length, 1);
         },

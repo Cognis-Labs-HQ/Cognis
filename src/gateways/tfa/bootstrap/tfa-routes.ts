@@ -43,8 +43,27 @@ export function createTfaRoutes(
         createOperationPoller<
             Awaited<ReturnType<CoreTfaGateway["beginMethodSetup"]>>
         >("setup_not_found");
+    async function beginChallenge(accountId: string, methodId: string) {
+        const challenge = await gateway.beginLoginChallenge(
+            accountId,
+            methodId,
+        );
+        const deadline = new Date(
+            Date.now() + (challenge.retryAfterSeconds ?? 0) * 1000,
+        );
+        return {
+            ...challenge,
+            resendAvailableAt:
+                challenge.resendAvailableAt ??
+                (challenge.retryAfterSeconds &&
+                Number.isFinite(deadline.getTime())
+                    ? deadline.toISOString()
+                    : undefined),
+            published: false,
+        };
+    }
     const pollLogin = createOperationPoller<
-        Awaited<ReturnType<CoreTfaGateway["beginLoginChallenge"]>>
+        Awaited<ReturnType<typeof beginChallenge>>
     >("challenge_not_found");
     const requireAuth = capabilities.require<
         (
@@ -122,8 +141,7 @@ export function createTfaRoutes(
                 return true;
             }
             const accountId = pendingAttempt.accountId;
-            const start = () =>
-                gateway.beginLoginChallenge(accountId, methodId);
+            const start = () => beginChallenge(accountId, methodId);
             const startedAt = Date.now();
             let challenge;
             try {
@@ -211,21 +229,18 @@ export function createTfaRoutes(
             }
             const { maxLength, message, retryAfterSeconds, resendAvailableAt } =
                 challenge;
-            const deadline = new Date(
-                Date.now() + (retryAfterSeconds ?? 0) * 1000,
-            );
             const presentation = {
                 ...(maxLength != null ? { maxLength } : {}),
                 ...(message ? { message } : {}),
                 ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
-                ...(resendAvailableAt
-                    ? { resendAvailableAt }
-                    : retryAfterSeconds && Number.isFinite(deadline.getTime())
-                      ? { resendAvailableAt: deadline.toISOString() }
-                      : {}),
+                ...(resendAvailableAt ? { resendAvailableAt } : {}),
             };
             const presentationCapability = "auth:updateLoginPresentation";
-            if (contracts?.describe(presentationCapability)?.version === 1) {
+            // Replaying an older response must not overwrite a newer challenge.
+            if (
+                !challenge.published &&
+                contracts?.describe(presentationCapability)?.version === 1
+            ) {
                 const publish = contracts.resolve<
                     (
                         attemptId: string,
@@ -243,6 +258,7 @@ export function createTfaRoutes(
                             : method,
                     ),
                 );
+                challenge.published = true;
             }
             if (challenge.rateLimited) {
                 res.writeHead(429, deliveryHeaders(retryAfterSeconds, true));

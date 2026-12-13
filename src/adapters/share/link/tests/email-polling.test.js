@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
-test("share dialog waits for final results and retries only failed addresses", async () => {
+async function exerciseRetry(expired) {
     const requests = [];
     const notices = [];
     const tags = {};
@@ -48,6 +48,13 @@ test("share dialog waits for final results and retries only failed addresses", a
                             { status: 202 },
                         );
                     if (requests.length === 3)
+                        throw new TypeError("lost response");
+                    if (expired)
+                        return Response.json(
+                            { error: { code: "share_delivery_not_found" } },
+                            { status: 404 },
+                        );
+                    if (requests.length === 4)
                         return Response.json(
                             {
                                 error: {
@@ -74,7 +81,17 @@ test("share dialog waits for final results and retries only failed addresses", a
                         });
                     }
                     assert.equal(await popup.onAction("send", overlay), false);
+                    assert.equal(fields.inert, true);
+                    assert.equal(await popup.onAction("send", overlay), false);
                     assert.equal(fields.inert, false);
+                    if (expired) {
+                        assert.equal(tags.innerHTML, "");
+                        assert.equal(
+                            await popup.onAction("send", overlay),
+                            false,
+                        );
+                        return;
+                    }
                     assert.doesNotMatch(tags.innerHTML, /ok@example/);
                     assert.match(tags.innerHTML, /failed@example/);
                     assert.equal(await popup.onAction("send", overlay), true);
@@ -85,14 +102,32 @@ test("share dialog waits for final results and retries only failed addresses", a
     );
     await page.openEmailPopup({
         share: { id: "my share" },
-        labels: { emailSent: "sent", emailFailed: "failed" },
+        labels: {
+            emailSent: "sent",
+            emailFailed: "failed",
+            emailUnknown: "unknown",
+            emailRecipientsRequired: "required",
+        },
         escapeHtml: (value) => value,
     });
     assert.deepEqual(requests, [
         { poll: true, recipients: ["ok@example.test", "failed@example.test"] },
         { operationId: "pending" },
         { operationId: "pending" },
-        { poll: true, recipients: ["failed@example.test"] },
+        { operationId: "pending" },
+        ...(expired
+            ? []
+            : [{ poll: true, recipients: ["failed@example.test"] }]),
     ]);
-    assert.deepEqual(notices, ["failed", "sent"]);
-});
+    assert.deepEqual(
+        notices,
+        expired
+            ? ["unknown", "unknown", "required"]
+            : ["unknown", "failed", "sent"],
+    );
+}
+
+test("share dialog resumes a lost response and retries only failed addresses", () =>
+    exerciseRetry(false));
+test("an expired delivery result cannot silently resend the original batch", () =>
+    exerciseRetry(true));

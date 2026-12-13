@@ -24,6 +24,8 @@ Lassen Sie die Anmeldemaske während erneuter Zustellversuche geöffnet. Nach de
 
 Dauert die E-Mail-Zustellung länger als fünf Minuten, können Sie die Anmeldeseite neu laden, solange der verlängerte Anmeldeversuch gültig ist.
 
+Geht die Antwort beim Versand einer Freigabe verloren, rufen Sie das Ergebnis im selben Dialog erneut ab. Nach Ablauf der Frist leert der Dialog die Empfängerliste. Prüfen Sie vor dem erneuten Versand, wer den Link erhalten hat.
+
 ## Bestehende Codes behalten ihre Länge
 
 Eine Änderung der SMTP-Einstellung gilt für neu ausgegebene Codes, einschließlich Ersatzcodes beim erneuten Senden. Ausstehende Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind. Einrichtungs- und Anmeldefelder verwenden die Längenmetadaten des aktiven Codes. Die erforderliche E-Mail-Verifizierung akzeptiert den vollständigen ausstehenden Code ohne gesonderte feste Eingabebegrenzung.
@@ -54,3 +56,4 @@ Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Lad
 - [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
 - [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)
+- [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)

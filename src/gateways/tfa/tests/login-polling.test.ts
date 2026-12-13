@@ -92,7 +92,11 @@ test("a selected login method survives both greylisting retries without duplicat
         retryAfterSeconds: 15,
         resendAvailableAt: new Date(Date.now() + 15000).toISOString(),
     });
-    assert.equal((await fixture.request(path, body)).status, 404);
+    context.mock.timers.tick(5000);
+    assert.deepEqual((await fixture.request(path, body)).body, completed.body);
+    assert.equal(credited, 600_000);
+    fixture.attempts.clear();
+    assert.equal((await fixture.request(path, body)).status, 401);
     assert.equal(fixture.sends(), 1);
 });
 

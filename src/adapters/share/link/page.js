@@ -112,7 +112,13 @@ export async function openEmailPopup({ share, labels, escapeHtml }) {
                 if (!response.ok) {
                     const payload = await response.json();
                     const failed = payload?.error?.failedRecipients;
-                    if (Array.isArray(failed)) {
+                    if (operationId && !Array.isArray(failed)) {
+                        // Never turn a lost result into a fresh send to the full batch.
+                        if (response.status !== 404) return response;
+                        emailRecipients = [];
+                        overlay.querySelector(".share-email-tags").innerHTML =
+                            renderEmailTags();
+                    } else if (Array.isArray(failed)) {
                         emailRecipients = emailRecipients.filter((email) =>
                             failed.includes(email),
                         );
@@ -198,11 +204,18 @@ export async function openEmailPopup({ share, labels, escapeHtml }) {
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",
                 });
-                showToast(labels.emailFailed, { variant: "error" });
+                showToast(
+                    operationId ? labels.emailUnknown : labels.emailFailed,
+                    { variant: "error" },
+                );
                 return false;
             }
             if (!response || controller.signal.aborted) return false;
-            showToast(response.ok ? labels.emailSent : labels.emailFailed, {
+            const failure =
+                operationId || !emailRecipients.length
+                    ? labels.emailUnknown
+                    : labels.emailFailed;
+            showToast(response.ok ? labels.emailSent : failure, {
                 variant: response.ok ? "success" : "error",
             });
             return response.ok;

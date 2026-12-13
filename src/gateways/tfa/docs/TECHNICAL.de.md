@@ -34,6 +34,8 @@ Diese Oberfläche ist der unterstützte Integrationspunkt. Andere Komponenten d�
 
 Methoden mit `challengeOnSelect` verwenden auch bei nur einer verfügbaren Methode `POST /api/v1/auth/tfa/login/resend`. Der Client sendet `poll: true` und fragt nach HTTP 202 mit der erhaltenen `operationId`, demselben Anmeldeversuch und derselben Methode erneut an. Jede Abfrage wartet bis zu zehn Sekunden. Nach 60 Sekunden Inaktivität verwirft der Server den Vorgang. Die abschließende Antwort enthält die Challenge und den Zeitpunkt für den erneuten Versand. Für Clients ohne Auth-Cookie bleibt der ursprüngliche Endpunkt `/api/v1/tfa/login/resend` verfügbar.
 
+Nach der ersten abschließenden Antwort kann derselbe Eigentümer das Ergebnis 60 Sekunden lang mit derselben Vorgangs-ID abrufen. Wiederholte Abfragen lösen keinen weiteren Versand aus und verlängern die Frist nicht.
+
 ### API-Routen
 
 | Methode | Pfad                                   | Beschreibung                             | Auth   |

@@ -34,6 +34,8 @@ Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak bol
 
 Metode dengan `challengeOnSelect` menggunakan `POST /api/v1/auth/tfa/login/resend` meskipun hanya ada satu metode. Klien mengirim `poll: true` dan setelah HTTP 202 melakukan permintaan berikutnya dengan `operationId` yang diterima, percobaan login dan metode semula. Setiap permintaan menunggu hingga sepuluh detik. Server menghapus operasi setelah 60 detik tanpa permintaan. Respons akhir memuat tantangan dan waktu pengiriman ulang. Klien tanpa kuki Auth tetap dapat menggunakan endpoint lama `/api/v1/tfa/login/resend`.
 
+Selama 60 detik setelah respons akhir pertama, pemilik yang sama dapat mengambil hasil dengan ID operasi yang sama. Permintaan ulang tidak mengirim email lagi atau memperpanjang batas waktu.
+
 ### Route API
 
 | Metode | Path                                   | Deskripsi                                  | Auth   |

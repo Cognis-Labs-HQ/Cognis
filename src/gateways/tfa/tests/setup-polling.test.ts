@@ -50,7 +50,10 @@ test("setup survives a five-minute retry with one delivery, then verifies the re
     assert.equal(completed.headers["ratelimit-reset"], "15");
     const setupId = completed.body.data?.setupId;
     assert.equal(typeof setupId, "string");
-    assert.equal((await fixture.request(path, request)).status, 400);
+    assert.deepEqual(
+        (await fixture.request(path, request)).body,
+        completed.body,
+    );
     assert.equal(fixture.sends(), 1);
     assert.equal(
         (
@@ -95,5 +98,15 @@ test("a delayed setup failure retains its retry response", async (context) => {
     });
     assert.equal(failed.status, 429);
     assert.equal(failed.headers["retry-after"], "7");
+    const replay = await fixture.request(path, {
+        operationId: response.body.data?.operationId,
+    });
+    assert.equal(replay.status, failed.status);
+    assert.equal(replay.headers["retry-after"], "7");
+    context.mock.timers.tick(60000);
+    assert.equal(
+        (await fixture.request(path, response.body.data!)).status,
+        400,
+    );
     assert.equal(fixture.sends(), 1);
 });

@@ -34,6 +34,8 @@ These capabilities are the supported integration surface for auth and UI code. O
 
 Methods with `challengeOnSelect` use `POST /api/v1/auth/tfa/login/resend` even when only one method is available. The client sends `poll: true` and repeats each HTTP 202 request with the returned `operationId`, the original login attempt and method. Each poll waits up to ten seconds. The server forgets idle operations after 60 seconds. The final response supplies the challenge and resend deadline. The original `/api/v1/tfa/login/resend` endpoint remains available to clients without the Auth cookie.
 
+After the first final response, the same owner can retrieve that result for 60 seconds using the same operation ID. Retries share one delivery and never extend this deadline.
+
 ### API Routes
 
 | Method | Path                                   | Description                                          | Auth   |

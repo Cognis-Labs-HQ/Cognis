@@ -531,6 +531,6 @@ test("polling an email invitation returns the same token and never creates anoth
     const finished = await request(first.data);
     assert.equal(finished.status, 201);
     assert.equal(finished.data.tokenId, "one");
-    assert.equal((await request(first.data)).status, 404);
+    assert.deepEqual((await request(first.data)).data, finished.data);
     assert.equal(invites, 1);
 });
