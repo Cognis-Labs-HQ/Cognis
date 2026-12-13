@@ -86,6 +86,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 辞書の検索結果からカードを作成すると、Explore でそのカードが開きます。閲覧権限のあるユーザーは同じ検索結果から直接カードを開けます。他の語義のカードは引き続き作成できます。
 
+## メッセージの送信ボタンを一行で表示
+
+「送信」の文字は折り返さずに表示されます。スマートフォンでも大きな画面でも、メッセージ入力欄が残りの幅に合わせて伸縮します。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -113,3 +117,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
+- [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)

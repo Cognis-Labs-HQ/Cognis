@@ -86,6 +86,10 @@ Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf
 
 Kartu yang dibuat dari hasil kamus langsung terbuka di Explore. Pengguna dengan akses baca dapat membuka kartu itu langsung dari hasil yang sama. Kartu untuk arti lain tetap dapat dibuat.
 
+## Tombol Kirim dalam satu baris di Pesan
+
+Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di ponsel dan layar yang lebih besar.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -113,3 +117,4 @@ Kartu yang dibuat dari hasil kamus langsung terbuka di Explore. Pengguna dengan 
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
+- [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)

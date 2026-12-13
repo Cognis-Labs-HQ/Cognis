@@ -34,6 +34,8 @@ Räume deklarieren Teilnehmer und Verschlüsselung/Zugriff. Vorlagen und Entwür
 
 ## Verhalten
 
+Die Beschriftung „Senden“ bleibt in einer Zeile. Das Nachrichtenfeld nutzt auf Smartphones und größeren Bildschirmen den übrigen Platz.
+
 ### Nachrichten-Browserclient
 
 Neue Gruppenräume schließen Schlüsselerzeugung und alle Mitgliedseinträge ab, bevor sie eine Integrationsquelle beanspruchen. Bei Initialisierungs- oder Bindungsfehlern wird der unvollständige Raum gelöscht; Bereinigungsfehler werden protokolliert und weitergegeben. Bestehende Räume und exklusive Quellenbindungen behalten ihr Verhalten.

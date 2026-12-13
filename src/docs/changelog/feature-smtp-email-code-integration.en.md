@@ -86,6 +86,10 @@ References show each occurrence in card order, including repeated letters. In â€
 
 Creating a card from a dictionary result opens it in Explore. Anyone who can read the saved card can open it directly from the same result. Other meanings remain available for creation.
 
+## Keep Send on one line in Messages
+
+The Send button keeps its full label on one line. The message field fills the remaining space on phones and larger screens.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -113,3 +117,4 @@ Creating a card from a dictionary result opens it in Explore. Anyone who can rea
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
 - [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
 - [5fd28d4](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd28d49ed847e779978eeb25b0eb041d97409ef)
+- [cb41c8b](https://github.com/Cognis-Labs-HQ/Cognis/commit/cb41c8b91608b16e6f5a88aa8e2c534e10385697)
