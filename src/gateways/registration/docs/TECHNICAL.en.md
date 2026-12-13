@@ -56,6 +56,8 @@ The Auth-issued credential grants only the declared onboarding operations for th
 
 ### Technical Specification
 
+The Registration Policy guide shows owners how to move public registration and SSO providers between Available and Active by dragging or pressing Enter or Space. It skips the tables when no methods are available. Owners also review invitation permissions. Administrators without owner access go directly to the Invite link.
+
 | Page / surface                      | Guide               | Access         |
 | ----------------------------------- | ------------------- | -------------- |
 | `/invite`                           | Invitation Guide    | Signed-in user |

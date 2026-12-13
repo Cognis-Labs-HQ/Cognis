@@ -51,7 +51,7 @@ test(
     return new Promise(resolve=>{window.completeDelivery=resolve;});
  }
  if(url.endsWith("/send"))return new Response("{}",{status:window.sendStatus});
- const data=url.endsWith("/policy")?{publicRegistrationLabel:"public",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
+ const data=url.endsWith("/policy")?{publicRegistrationLabel:window.emptyCatalog?null:"public",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:window.emptyCatalog?[]:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
  :url.endsWith("/users")?[{username:"Alice"}]:url.endsWith("/categories")?[{id:"test",label:"Test"}]
  :url.endsWith("/broadcasts")?[{id:"row",title:"Long".repeat(40),message:"Hello",enabled:true,requireAcknowledgement:true,targetRoles:["user","admin","owner"]}]:[];
  return Response.json({data,availableRoles:["user","admin","owner"]});
@@ -209,6 +209,49 @@ test(
             adminInvitesEnabled: false,
         });
         assert.equal(await browser.evaluate("section.isDirty()"), false);
+        const stages = await browser.evaluate(`(async()=>{
+ const {uiCtx}=await import("/static/reuse/ui-ctx.js");
+ const {guides}=await import("/static/gateways/registration/guides.js");
+ const {createI18n}=await import("/static/reuse/i18n.js");
+ const i18n=await createI18n({preferredLanguages:["en"],persistLocale:false,componentStringBaseUrls:["/static/gateways/registration/languages"]});
+ history.replaceState(null,"","/administration#registration");
+ uiCtx.capabilities.contribute("session:isAuthenticated",()=>true);
+ const api=uiCtx.capabilities.get("ui:tutorials");
+ const root=find("#app");
+ const results=[];
+ for(const [role,empty] of [["owner",false],["owner",true],["admin",false]]){
+    localStorage.setItem("cognis_role",role);
+    window.emptyCatalog=empty;
+    await mount("registration/admin-section");
+    const scope=document.createElement("section");
+    scope.id="registration";
+    scope.append(...root.childNodes);
+    root.append(scope);
+    const guide=guides[0];
+    const release=await api.mountPage({...guide,root,i18n,signal:lifetime.signal});
+    const session=await api.start(guide.owner+":policy");
+    await session.ready;
+    const ids=[];
+    for(let index=0;index<session.state().total;index++){
+        if(index) await session.next();
+        ids.push(session.state().stepId);
+    }
+    results.push(ids);
+    await session.cancel();
+    release();
+    lifetime.abort();
+ }
+ return results;
+ })()`);
+        assert.deepEqual(stages, [
+            [
+                "registration-access",
+                "invitation-permissions",
+                "apply-registration-rules",
+            ],
+            ["invitation-permissions", "apply-registration-rules"],
+            ["apply-registration-rules"],
+        ]);
         for (const leave of [
             "lifetime.abort()",
             "section.subComposerOptions.onUnmount()",

@@ -70,7 +70,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Notification (notify) | `src/gateways/notify/`        | `2.2.27` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.25` |
+| Registration          | `src/gateways/registration/`  | `1.2.26` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.27` |

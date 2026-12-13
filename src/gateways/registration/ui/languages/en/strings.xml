@@ -79,10 +79,12 @@
   <string name="gateway.registration.tutorial.invitations.invitation.history.title">Invitation History</string>
   <string name="gateway.registration.tutorial.invitations.invitation.history.body">Review invitation status and expiry; copy tokens only for the intended recipient and revoke unused invitations when needed.</string>
   <string name="gateway.registration.tutorial.policy.title">Registration Policy</string>
-  <string name="gateway.registration.tutorial.policy.registration.access.title">Registration Access</string>
-  <string name="gateway.registration.tutorial.policy.registration.access.body">Review public registration and invitation permissions before changing who can create accounts.</string>
-  <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Apply Registration Rules</string>
-  <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Save reviewed policy changes and check the invitation page for the resulting options.</string>
+  <string name="gateway.registration.tutorial.policy.registration.access.title">Choose registration methods</string>
+  <string name="gateway.registration.tutorial.policy.registration.access.body">Drag public registration or an SSO provider from Available to Active to allow new accounts. You can also focus a row and press Enter or Space. Move it back to stop new registrations through that method. Save your changes to apply them.</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.title">Invitation permissions</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Choose whether founding users and administrators can issue invitations. You can allow either group independently.</string>
+  <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Manage invitations</string>
+  <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Open Invite to review registration tokens and see which invitation options you can use.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Manage Issued Invitations</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Review each invitation’s recipient and status before copying or sharing it. Revoke invitations that should no longer be used.</string>
   <string name="gateway.registration.available">Available</string>

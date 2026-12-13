@@ -114,6 +114,10 @@ Setup guidance now recognizes saved SMTP credentials. Leaving a page stops debug
 
 Broadcasts adapt to the available width. Play and Pause control visibility. The trash button asks for confirmation before permanently deleting a broadcast and its responses.
 
+## Registration tutorial
+
+The guide explains how to activate registration methods and manage invitation permissions. It skips controls you cannot use.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -149,3 +153,4 @@ Broadcasts adapt to the available width. Play and Pause control visibility. The 
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
+- [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)

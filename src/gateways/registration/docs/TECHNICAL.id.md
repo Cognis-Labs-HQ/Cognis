@@ -56,6 +56,8 @@ Kredensial dari Auth hanya memberikan akses ke operasi onboarding yang dideklara
 
 ### Spesifikasi Teknis
 
+Panduan Kebijakan Pendaftaran menunjukkan cara pemilik memindahkan pendaftaran publik dan penyedia SSO antara Tersedia dan Aktif dengan menyeret baris atau menekan Enter atau Spasi. Tabel dilewati jika tidak ada metode yang tersedia. Pemilik juga meninjau izin mengundang. Administrator tanpa hak pemilik langsung menuju tautan undangan.
+
 | Halaman / bagian                    | Panduan               | Akses          |
 | ----------------------------------- | --------------------- | -------------- |
 | `/invite`                           | Panduan Undangan      | Pengguna masuk |
