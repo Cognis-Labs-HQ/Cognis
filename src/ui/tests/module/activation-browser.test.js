@@ -48,6 +48,12 @@ test(
             fileURLToPath(new URL("./fixtures/activation/", import.meta.url)),
             {
                 staticRoots: {
+                    "/static/gateways/notify/": fileURLToPath(
+                        new URL(
+                            "../../../gateways/notify/ui/",
+                            import.meta.url,
+                        ),
+                    ),
                     "/static/modules/fixture-sso/": fileURLToPath(
                         new URL("./fixtures/activation/", import.meta.url),
                     ),
@@ -59,6 +65,36 @@ test(
                     ),
                 },
                 apiResponses: {
+                    "/api/v1/ui/capability-providers": {
+                        data: [
+                            {
+                                scriptUrl: "/static/reuse/scoped-actions.js",
+                                providesCapabilities: ["ui:scopedActions"],
+                            },
+                            ...["auth", "notify"].map((gateway) => ({
+                                scriptUrl: `/static/gateways/${gateway}/adapter-client.js`,
+                                providesCapabilities: [
+                                    gateway + ":adapterClient",
+                                ],
+                            })),
+                        ],
+                    },
+                    "/api/v1/gateways/notify/adapters/smtp/config": {
+                        data: {
+                            host: "smtp.example.org",
+                            from: "admin@example.org",
+                            user: "",
+                            password: "",
+                        },
+                        envValues: { user: "mailer" },
+                        requiredFields: ["host", "from", "user", "password"],
+                        configuredSecretFields: ["password"],
+                    },
+                    "/api/v1/gateways/notify/adapters/incomplete/config": {
+                        data: { host: "smtp.example.org", password: "" },
+                        requiredFields: ["host", "password"],
+                        configuredSecretFields: [],
+                    },
                     "/api/v1/system/healthcheck": { ok: true },
                     "/api/v1/system/health": { data: null },
                     "/api/v1/ui/app-routes": { data: [] },
@@ -194,6 +230,13 @@ test(
         );
         assert.ok(toasts.includes("Module activated."));
         assert.doesNotMatch(toasts.join("\n"), /abort/i);
+        assert.equal(
+            await browser.evaluate(`(async()=>{
+            const {uiCtx}=await import("/static/reuse/ui-ctx.js");
+            return uiCtx.capabilities.get("notify:adapterClient").isConfigured({adapterId:"incomplete"});
+        })()`),
+            false,
+        );
         configured = true;
         await browser.evaluate(`(async()=>{
             const {uiCtx}=await import("/static/reuse/ui-ctx.js");
@@ -208,7 +251,9 @@ test(
         );
         await browser.evaluate(`(async()=>{
             const {presentActivationGuidance}=await import("/static/app/modules/activation-guidance.js");
-            await presentActivationGuidance(${JSON.stringify(moduleRecord)},{t:key=>key});
+            const moduleRecord=${JSON.stringify(moduleRecord)};
+            moduleRecord.ui.activationGuidance.steps[0].targets.push({kind:"adapter", gatewayId:"notify",adapterId:"smtp"});
+            await presentActivationGuidance(moduleRecord,{t:key=>key});
         })()`);
         assert.equal(
             await browser.evaluate(

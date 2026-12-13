@@ -43,6 +43,8 @@ Sender adapters own transport settings and diagnostic tests. Accounts select cat
 
 ## Behavior
 
+The admin client `notify:adapterClient.isConfigured({ adapterId, signal })` checks required fields against settings, environment values and confirmed secret names. Leaving the debug section stops delivery polling and suppresses late messages.
+
 ### Notification Gateway
 
 The gateway brokers notifications through optional sender adapters. It does not require an email transport. Adapters export `createNotificationSender()` and own their configuration, connections, queues and test delivery. In-app senders can remain available when email delivery is absent.

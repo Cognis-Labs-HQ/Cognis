@@ -11,6 +11,7 @@ export async function requestDelivery(request, path, options, assertCurrent) {
         options.signal?.throwIfAborted();
         assertCurrent?.();
         const response = await request(path, { ...options, headers, body });
+        options.signal?.throwIfAborted();
         assertCurrent?.();
         if (response.status !== 202) return response;
         const payload = await response.json();

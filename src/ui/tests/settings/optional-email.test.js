@@ -5,7 +5,7 @@ import test from "node:test";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import { escapeHtml } from "../../reuse/escape-html.js";
 
-for (const notifyState of ["absent", "failed", "available"]) {
+for (const notifyState of ["absent", "failed", "available", "unmounted"]) {
     test(`Settings account actions remain bound with Notify ${notifyState}`, async () => {
         const listeners = new Map(),
             requests = [],
@@ -85,7 +85,9 @@ for (const notifyState of ["absent", "failed", "available"]) {
                     window: { location: { replace() {} } },
                 },
             );
+        const lifetime = new AbortController();
         const preferences = initializeGeneralPreferences(root, {
+            signal: lifetime.signal,
             i18n: { t: (key) => key },
             username: "learner",
         });
@@ -96,6 +98,34 @@ for (const notifyState of ["absent", "failed", "available"]) {
             );
         else await preferences.init();
         assert.equal(section.hidden, notifyState === "absent");
+        if (notifyState === "unmounted") {
+            emailClient.trustedDomains = async () => [];
+            let called = false;
+            emailClient.request = async (path, options) => {
+                called = true;
+                assert.match(path, /\/resend$/);
+                assert.equal(options.signal, lifetime.signal);
+                // Simulate a response already being decoded as the page unmounts.
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => {
+                        lifetime.abort();
+                        return { data: { watchToken: "fixture" } };
+                    },
+                };
+            };
+            await listeners.get("click")({
+                target: new Element({
+                    resendVerification: "learner@example.org",
+                }),
+            });
+            assert.equal(called, true);
+            assert.equal(lifetime.signal.aborted, true);
+            assert.equal(popups.length, 0);
+            assert.equal(toasts.length, 0);
+            return;
+        }
         for (const action of ["archive", "deactivate", "delete"]) {
             await listeners.get("click")({
                 target: new Element({ accountAction: action }),

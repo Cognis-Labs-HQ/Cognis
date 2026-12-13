@@ -89,7 +89,8 @@ export function createButtonCooldowns(readSeconds = responseCooldownSeconds) {
             binding.pending = true;
             button.disabled = true;
             pending.get(key).then(() => {
-                if (bindings.get(button) === binding) bind(button, key, signal);
+                if (!signal?.aborted && bindings.get(button) === binding)
+                    bind(button, key, signal);
             });
         } else if (deadline > Date.now()) {
             binding.cancel = startButtonCountdown(

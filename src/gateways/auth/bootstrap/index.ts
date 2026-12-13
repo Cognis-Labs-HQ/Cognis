@@ -483,6 +483,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         public: true,
     });
     ctx.uiRegistry?.registerCapabilityProvider({
+        scriptUrl: "/static/gateways/auth/adapter-client.js",
+        providesCapabilities: ["auth:adapterClient"],
+        access: { minRole: "admin" },
+    });
+    ctx.uiRegistry?.registerCapabilityProvider({
         scriptUrl: "/static/gateways/auth/tutorials.js",
         providesCapabilities: ["auth:pageTutorials"],
         access: { minRole: "user" },

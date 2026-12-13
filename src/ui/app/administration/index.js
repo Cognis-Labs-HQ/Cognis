@@ -668,6 +668,7 @@ export async function mount(rootElement, { signal } = {}) {
         await Promise.all(
             sectionMetadata.map((section) =>
                 loadGatewaySection(section, {
+                    signal,
                     i18n,
                     extendI18n,
                     escapeHtml,

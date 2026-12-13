@@ -16,6 +16,8 @@ Configure `COGNIS_SMTP_HOST`, `COGNIS_SMTP_PORT` (587), `COGNIS_SMTP_FROM`, opti
 
 ## Behavior
 
+Settings and Users stop verification polling when the view closes or the email provider unloads. This does not recall mail already accepted by the server.
+
 The SMTP notification adapter delivers registered email actions and owns the code-length policy shared by email verification and Email Code TFA.
 
 ### Usage Examples

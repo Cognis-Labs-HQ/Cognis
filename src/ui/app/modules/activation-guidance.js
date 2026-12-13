@@ -40,11 +40,8 @@ export function normalizeActivationGuidance(value) {
 
 async function needsConfiguration({ gatewayId, adapterId }, signal) {
     try {
-        const response = await apiFetch(
-            `/api/v1/gateways/${encodeURIComponent(gatewayId)}/adapters/${encodeURIComponent(adapterId)}/config`,
-            { signal },
-        );
-        return !response.ok || (await response.json()).configured !== true;
+        const client = uiCtx.capabilities.get(`${gatewayId}:adapterClient`);
+        return (await client?.isConfigured({ adapterId, signal })) !== true;
     } catch (error) {
         if (!signal?.aborted)
             void uiCtx.capabilities.get("ui:log")?.(

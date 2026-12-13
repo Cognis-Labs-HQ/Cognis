@@ -390,11 +390,18 @@ async function runUserMenuAction(action, username) {
 
     if (action === "resend") {
         if (!emailDeliveryAvailable) return;
+        const signal = pageSignal;
         const emailClient = uiCtx.capabilities.get("notify:emailClient");
         if (!emailClient) return;
-        const emails = await emailClient.listUserEmails({
-            accountId: username,
-        });
+        const emails = await emailClient
+            .listUserEmails({
+                accountId: username,
+                signal,
+            })
+            .catch((error) => {
+                if (!signal?.aborted) throw error;
+            });
+        if (signal?.aborted) return;
         const unverifiedEmail =
             emails.find(
                 (emailEntry) => emailEntry.primary && !emailEntry.verified,
@@ -413,11 +420,12 @@ async function runUserMenuAction(action, username) {
                     emailClient.resendUserEmail({
                         accountId: username,
                         email: unverifiedEmail.email,
+                        signal,
                     }),
-                pageSignal,
+                signal,
             )
             .catch((error) => {
-                if (pageSignal?.aborted || error?.name === "AbortError") return;
+                if (signal?.aborted || error?.name === "AbortError") return;
                 void log("error", "users_verification_resend_failed", {
                     component: "users",
                     operation: "resendUserEmail",
@@ -425,7 +433,7 @@ async function runUserMenuAction(action, username) {
                 });
                 showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
             });
-        if (!res) return;
+        if (!res || signal?.aborted) return;
         showToast(
             res.status === 429
                 ? i18n.t("ui.reuse.delivery_wait")

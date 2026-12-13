@@ -37,6 +37,8 @@ Adapter pengirim memiliki pengaturan transportasi dan uji. Akun memilih pengirim
 
 ## Perilaku
 
+Klien admin `notify:adapterClient.isConfigured({ adapterId, signal })` memeriksa kolom wajib berdasarkan pengaturan, nilai lingkungan, dan nama rahasia yang sudah tersimpan. Saat bagian debug ditutup, pemeriksaan pengiriman berhenti dan pesan yang terlambat tidak ditampilkan.
+
 ### Gateway Notifikasi
 
 Gateway menyalurkan notifikasi melalui adapter pengirim opsional tanpa mewajibkan transport email. Adapter mengekspor `createNotificationSender()` dan mengelola konfigurasi, koneksi, antrean, serta pengiriman uji sendiri. Notifikasi dalam aplikasi tetap tersedia tanpa penyedia email.

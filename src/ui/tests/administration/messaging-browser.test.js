@@ -40,13 +40,18 @@ test(
  const {createAdminSection}=await import("/static/gateways/"+path+".js");
  const apiFetch=async (url,options={})=>{
  if(options.body) requests.push(JSON.parse(options.body));
+ if(url.endsWith("/send") && window.delay){
+    window.deliverySignal=options.signal;
+    return new Promise(resolve=>{window.completeDelivery=resolve;});
+ }
  if(url.endsWith("/send"))return new Response("{}",{status:window.sendStatus});
  const data=url.endsWith("/policy")?{publicRegistrationLabel:"public",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
  :url.endsWith("/users")?[{username:"Alice"}]:url.endsWith("/categories")?[{id:"test",label:"Test"}]
  :url.endsWith("/broadcasts")?[{id:"row",title:"Long".repeat(40),message:"Hello",enabled:true,targetRoles:["user"]}]:[];
  return Response.json({data,availableRoles:["user","admin","owner"]});
  };
- const section=createAdminSection({i18n:{t:key=>key.split(".").pop()},apiFetch,escapeHtml:String,showToast:message=>toasts.push(message)});
+ window.lifetime=new AbortController();
+ const section=createAdminSection({signal:lifetime.signal,i18n:{t:key=>key.split(".").pop()},apiFetch,escapeHtml:String,showToast:message=>toasts.push(message)});
  await section.dataReady;
  const root=find("#app");
  root.innerHTML=section.subComposerOptions.elements[0].render();
@@ -134,5 +139,27 @@ test(
             adminInvitesEnabled: false,
         });
         assert.equal(await browser.evaluate("section.isDirty()"), false);
+        for (const leave of [
+            "lifetime.abort()",
+            "section.subComposerOptions.onUnmount()",
+        ]) {
+            const result = await browser.evaluate(`(async()=>{
+            await mount("notify/admin-section");
+            find("[name=debugUser]").value="Alice";
+            find("[name=debugCategory]").value="test";
+            find("[name=debugSubject]").value="Topic";
+            find("[name=debugBody]").value="Delayed";
+            const before=toasts.length;
+            const count=requests.length;
+            window.delay=true;
+            find(".notif-debug-send").click();
+            ${leave};
+            window.delay=false;
+            completeDelivery(Response.json({data:{operationId:"fixture"}},{status:202}));
+            await new Promise(resolve=>setTimeout(resolve,0));
+            return [deliverySignal.aborted,requests.length-count,toasts.length-before,find("[name=debugBody]").value];
+          })()`);
+            assert.deepEqual(result, [true, 1, 0, "Delayed"]);
+        }
     },
 );

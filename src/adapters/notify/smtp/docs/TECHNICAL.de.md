@@ -16,6 +16,8 @@ Konfigurieren Sie `COGNIS_SMTP_HOST`, `COGNIS_SMTP_PORT` (587), `COGNIS_SMTP_FRO
 
 ## Verhalten
 
+Die Einstellungen und die Benutzerverwaltung beenden Bestätigungsabfragen, wenn die Ansicht geschlossen oder der E-Mail-Anbieter entladen wird. Bereits vom Server angenommene Nachrichten bleiben davon unberührt.
+
 Der SMTP-Benachrichtigungsadapter versendet registrierte E-Mail-Aktionen und verwaltet die gemeinsame Codelänge für E-Mail-Verifizierung und E-Mail-Code-TFA.
 
 ### Anwendungsbeispiele

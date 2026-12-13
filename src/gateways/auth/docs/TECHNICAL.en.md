@@ -85,6 +85,8 @@ Provider schemas configure external connections. COGNIS_ACCESS_TOKEN_TTL_SECONDS
 
 ## Behavior
 
+The admin client `auth:adapterClient.isConfigured({ adapterId, signal })` reports the authentication provider’s validated configuration status.
+
 ### Overview
 
 The Authentication Gateway is the single point of entry for all login and identity operations in Cognis. It decouples the rest of the platform from any specific credential provider by sitting between route handlers and the concrete auth adapters. Switching authentication providers — from local passwords to LDAP or SAML — requires only enabling the new adapter through the admin API; no route handler or core service changes.

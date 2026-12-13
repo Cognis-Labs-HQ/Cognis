@@ -42,7 +42,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 
 | Komponen              | Jalur                               | Versi    |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.15` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.16` |
 | Internal Notification | `src/adapters/notify/internal/`     | `0.5.42` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
@@ -78,10 +78,10 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Komponen              | Jalur                         | Versi    |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.43` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.44` |
 | Share                 | `src/gateways/share/`         | `1.9.35` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.28` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.25` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.26` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
 | Registration          | `src/gateways/registration/`  | `1.2.25` |

@@ -106,6 +106,10 @@ Die Anmeldung meldet, wenn ein geändertes Zeitlimit die Sitzung beendet hat. La
 
 Die Rollentabelle zeigt die Anzahl ausgewählter Rollen. Änderungen an Abhängigkeiten aktualisieren den Katalog bei geöffnetem Dialog. Das Deaktivieren verbundener Module löst keine wiederholten Tutorialwarnungen mehr aus. Die Moduldetails verlinken externe Einstellungen.
 
+## Adaptereinrichtung und E-Mail-Versand
+
+Der Einrichtungsdialog erkennt gespeicherte SMTP-Zugangsdaten. Beim Verlassen der Seite enden die Abfragen für Testversand und Bestätigung. Verspätete Antworten öffnen keine Dialoge und zeigen keine Meldungen auf der nächsten Seite.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -139,3 +143,4 @@ Die Rollentabelle zeigt die Anzahl ausgewählter Rollen. Änderungen an Abhängi
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
+- [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)

@@ -85,6 +85,8 @@ Skema penyedia mengatur koneksi eksternal. COGNIS_ACCESS_TOKEN_TTL_SECONDS menga
 
 ## Perilaku
 
+Klien admin `auth:adapterClient.isConfigured({ adapterId, signal })` melaporkan status konfigurasi yang divalidasi penyedia autentikasi.
+
 ### Ikhtisar
 
 Gateway Autentikasi adalah titik masuk tunggal untuk semua operasi login dan identitas di Cognis. Gateway ini memisahkan platform dari penyedia autentikasi tertentu dengan menempatkan dirinya di antara route handler dan adapter autentikasi konkret. Mengganti penyedia autentikasi — dari kata sandi lokal ke LDAP atau SAML — hanya membutuhkan pengaktifan adapter baru melalui API admin; tidak ada route handler atau layanan inti yang perlu diubah.

@@ -106,6 +106,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 ロール表に選択数を表示します。依存関係の操作はダイアログを開いたままカタログに反映されます。関連モジュールを無効にした際のチュートリアル警告の連続表示を防ぎました。モジュール詳細から別の画面の設定に直接移動できます。
 
+## アダプター設定とメール配信
+
+設定ガイドが保存済みの SMTP 認証情報を認識するようになりました。画面を離れるとデバッグ送信と確認メールの配信状況の取得を停止し、遅れて届いた応答による次の画面でのダイアログや通知の表示を防ぎます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -139,3 +143,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
+- [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)

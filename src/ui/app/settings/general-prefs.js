@@ -57,6 +57,7 @@ function initializeGeneralPreferences(
     }
 
     async function loadEmails() {
+        if (signal?.aborted) return;
         const res = await emailClient()?.request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
         );
@@ -83,13 +84,14 @@ function initializeGeneralPreferences(
                     `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
                     {
                         method: "POST",
+                        signal,
                         headers: { "content-type": "application/json" },
                         body: JSON.stringify({ email: address }),
                     },
                 ),
             signal,
         );
-        if (!res) return;
+        if (!res || signal?.aborted) return;
         if (res.status === 409) {
             const payload = await res.json().catch(() => ({}));
             throw new Error(payload?.error?.code ?? "already_verified");
@@ -128,11 +130,11 @@ function initializeGeneralPreferences(
             () =>
                 requireEmailClient().request(
                     `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/resend`,
-                    { method: "POST" },
+                    { method: "POST", signal },
                 ),
             signal,
         );
-        if (!res) return;
+        if (!res || signal?.aborted) return;
         if (res.status === 429) throw new Error("rate_limited");
         if (res.status === 503) throw new Error("email_delivery_unavailable");
         if (!res.ok) throw new Error("resend_failed");
@@ -172,6 +174,7 @@ function initializeGeneralPreferences(
     }
 
     function renderEmailList() {
+        if (signal?.aborted) return;
         const listElement = root.querySelector("#email-list");
         if (!listElement) return;
         if (!emails.length) {
@@ -206,10 +209,12 @@ function initializeGeneralPreferences(
     }
 
     async function openVerifyPopup(address, watchTokenValue) {
+        if (signal?.aborted) return;
         const escapedAddress = escapeHtml(address);
         let stopWatching = null;
 
         const action = await openPopup({
+            signal,
             title: i18n.t("ui.app.settings.emails_verify_title"),
             body: `
         <p class="email-verify-prompt">${i18n.t("ui.app.settings.emails_verify_prompt").replace("{email}", escapedAddress)}</p>
@@ -315,7 +320,9 @@ function initializeGeneralPreferences(
         let allowed;
         try {
             allowed = await isDomainAllowed(address);
+            if (signal?.aborted) return false;
         } catch (error) {
+            if (signal?.aborted) return false;
             void log("error", "email_domain_policy_failed", {
                 component: "settings",
                 operation: "loadEmailDomainPolicy",
@@ -491,7 +498,7 @@ function initializeGeneralPreferences(
                             resendAttribute,
                             target,
                         );
-                        if (!result) return;
+                        if (!result || signal?.aborted) return;
                         await openVerifyPopup(
                             resendAttribute,
                             result.watchToken,
@@ -555,7 +562,7 @@ function initializeGeneralPreferences(
                     if (!allowed) return;
                     try {
                         const result = await addEmail(address, target);
-                        if (!result) return;
+                        if (!result || signal?.aborted) return;
                         if (result.verificationEmailFailed) {
                             showStatus(
                                 i18n.t("ui.app.settings.emails_verify_failed"),
@@ -572,6 +579,7 @@ function initializeGeneralPreferences(
                                 address,
                                 result.watchToken,
                             );
+                            if (signal?.aborted) return;
                             if (action !== "verified") {
                                 try {
                                     await forceRemoveUnverifiedEmail(address);

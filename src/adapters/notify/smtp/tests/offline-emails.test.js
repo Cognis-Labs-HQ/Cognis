@@ -227,3 +227,42 @@ test("online verification polls before snapshot refresh and preserves cooldown h
     ]);
     assert.equal((await fixture.outbox.pending("notify.emails")).length, 0);
 });
+
+for (const origin of ["settings", "users", "provider"]) {
+    test(`resend polling stops on ${origin} disposal`, async (context) => {
+        const lifetime = new AbortController();
+        let posts = 0;
+        const fixture = createOfflineClientFixture(
+            async (path, options = {}) => {
+                if (options.method !== "POST")
+                    return Response.json({ data: [] });
+                posts++;
+                if (posts > 1) throw new Error("unexpected_continuation");
+                (origin === "provider" ? fixture.controller : lifetime).abort();
+                return Response.json(
+                    { data: { operationId: "fixture" } },
+                    { status: 202 },
+                );
+            },
+        );
+        context.after(() => fixture.controller.abort());
+        const module = clientFor(fixture);
+        module.mountProvider(fixture.ctx);
+        const client = fixture.ctx.capabilities.get("notify:emailClient");
+        const signal = lifetime.signal;
+        await assert.rejects(
+            origin === "users"
+                ? client.resendUserEmail({
+                      accountId: "other",
+                      email: "other@example.org",
+                      signal,
+                  })
+                : module.emailRequest(root + "/person%40example.org/resend", {
+                      method: "POST",
+                      signal,
+                  }),
+            { name: "AbortError" },
+        );
+        assert.equal(posts, 1);
+    });
+}

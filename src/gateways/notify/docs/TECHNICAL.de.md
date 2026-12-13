@@ -16,6 +16,8 @@ Senderadapter besitzen Transport und Tests. Konten wählen Kategoriekanäle in E
 
 ## Verhalten
 
+Der Administrationsclient `notify:adapterClient.isConfigured({ adapterId, signal })` prüft Pflichtfelder anhand der Einstellungen, Umgebungswerte und Namen gespeicherter Geheimnisse. Beim Verlassen des Debugbereichs enden die Zustellabfragen und verspätete Meldungen entfallen.
+
 ### Benachrichtigungen
 
 Das Gateway vermittelt Benachrichtigungen über optionale Sender-Adapter und setzt keinen E-Mail-Transport voraus. Adapter exportieren `createNotificationSender()` und verwalten Konfiguration, Verbindungen, Warteschlangen und Testzustellung selbst. Interne Benachrichtigungen bleiben ohne E-Mail-Dienst möglich.

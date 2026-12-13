@@ -32,6 +32,10 @@ function describeEmailRequest(path, method) {
 /** Own email snapshots and pending changes; verification remains an online server action. */
 export function mountProvider(ctx) {
     let domains;
+    const deliverySignal = (signal) =>
+        signal && ctx.signal
+            ? AbortSignal.any([signal, ctx.signal])
+            : (signal ?? ctx.signal);
     const request = registerOfflineHttpClient(ctx, {
         owner: "notify.emails",
         request: async (path, options = {}) => {
@@ -43,7 +47,7 @@ export function mountProvider(ctx) {
                 ? await requestDelivery(
                       apiFetch,
                       path,
-                      { ...options, signal: options.signal ?? ctx.signal },
+                      { ...options, signal: deliverySignal(options.signal) },
                       assertAccount,
                   )
                 : await apiFetch(path, options);
@@ -104,14 +108,14 @@ export function mountProvider(ctx) {
         listUserEmails: ({ accountId, signal }) =>
             loadUserEmails(accountId, { signal }),
         emailAvailable: () => isEmailDeliveryAvailable(apiFetch),
-        resendUserEmail: ({ accountId, email }) => {
+        resendUserEmail: ({ accountId, email, signal }) => {
             if (isOffline()) throw new Error("offline_operation_unavailable");
             return requestDelivery(
                 apiFetch,
                 `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails/${encodeURIComponent(email)}/resend`,
                 {
                     method: "POST",
-                    signal: ctx.signal,
+                    signal: deliverySignal(signal),
                 },
                 captureAccountGuard(),
             );

@@ -106,6 +106,10 @@ Change Password uses the same padding and rounded corners as the other Keyring b
 
 The role table shows the selected count. Dependency actions refresh the catalogue while the prompt remains open. Disabling related modules no longer causes repeated tutorial alerts. Module details link directly to external settings.
 
+## Adapter setup and email delivery
+
+Setup guidance now recognizes saved SMTP credentials. Leaving a page stops debug and verification polling so late responses cannot open dialogs or display notifications on the next page.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -139,3 +143,4 @@ The role table shows the selected count. Dependency actions refresh the catalogu
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
+- [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)

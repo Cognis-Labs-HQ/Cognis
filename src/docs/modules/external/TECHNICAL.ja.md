@@ -110,7 +110,7 @@ await reuse.loadStylesheets(["layout.css", "page-sections.css"]);
 
 ### 有効化後のガイダンス
 
-Cognis の別の場所に設定画面を提供するモジュールは、空のモジュール設定フォームを作成する代わりに `ui.activationGuidance` を宣言できます。この契約には、ローカライズされた `titleKey`、任意の `descriptionKey`、順序付きの `steps` を指定します。各ステップには、安定した `id`、ローカライズされた `labelKey`、任意の `descriptionKey` と `targets` があります。アダプター対象は `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`。有効化後、Cognis は各対象を一度だけ確認し、すべてが `configured: true` を返すと案内を省略します。残りの各対象にはアダプターへのリンクがあり、設定ボタンで最初の対象を開きます。 有効なモジュールの詳細には、宣言されたアダプターと登録済みの管理セクションへのリンクが表示されます。 ブラウザーの `ui:pageComposer:targetUrl` は `{ path, sectionId, targetIds }` を受け取ります。ローカルパスとセクション ID または順序付きの対象 ID を指定します。入力が無効な場合は `null` を返します。URL を `ui:navigate` に渡すとセクションと親の詳細を展開し、最後の対象までスクロールします。対象は `data-composer-target`、`data-collapsible-section`、`data-composer-element` または DOM ID で指定します。
+Cognis の別の場所に設定画面を提供するモジュールは、空のモジュール設定フォームを作成する代わりに `ui.activationGuidance` を宣言できます。この契約には、ローカライズされた `titleKey`、任意の `descriptionKey`、順序付きの `steps` を指定します。各ステップには、安定した `id`、ローカライズされた `labelKey`、任意の `descriptionKey` と `targets` があります。アダプター対象は `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`。有効化後、Cognis は各対象を一度だけ確認し、すべてのゲートウェイの `<gatewayId>:adapterClient` で `isConfigured({ adapterId, signal })` が true を返すと案内を省略します。残りの各対象にはアダプターへのリンクがあり、設定ボタンで最初の対象を開きます。 有効なモジュールの詳細には、宣言されたアダプターと登録済みの管理セクションへのリンクが表示されます。 ブラウザーの `ui:pageComposer:targetUrl` は `{ path, sectionId, targetIds }` を受け取ります。ローカルパスとセクション ID または順序付きの対象 ID を指定します。入力が無効な場合は `null` を返します。URL を `ui:navigate` に渡すとセクションと親の詳細を展開し、最後の対象までスクロールします。対象は `data-composer-target`、`data-collapsible-section`、`data-composer-element` または DOM ID で指定します。
 
 ### テンプレートからの開発
 
