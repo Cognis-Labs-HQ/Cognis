@@ -98,6 +98,10 @@ Die gewählte Ansicht wird sofort hervorgehoben. Bei längeren Ladezeiten ersche
 
 Die Anmeldung meldet, wenn ein geändertes Zeitlimit die Sitzung beendet hat. Lade die Sicherheitseinstellungen neu, um das aktuelle Limit zu sehen. Bei gesperrter Auswahl „Nie“ zeigt der Mauszeiger die Sperre an.
 
+## Einheitliche Schaltflächen im Schlüsselbund
+
+„Passwort ändern“ hat dieselben Innenabstände und abgerundeten Ecken wie die anderen Schaltflächen im Schlüsselbund und behält seine neutrale Farbe.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -129,3 +133,4 @@ Die Anmeldung meldet, wenn ein geändertes Zeitlimit die Sitzung beendet hat. La
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
+- [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)

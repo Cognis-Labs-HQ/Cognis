@@ -98,6 +98,10 @@ The reader highlights the selected view immediately. The shared loading wheel ap
 
 Login explains when a timeout change ended your session. Reload Security settings to see the latest limit. A locked Never selector shows the unavailable cursor.
 
+## Consistent Keyring buttons
+
+Change Password uses the same padding and rounded corners as the other Keyring buttons and keeps its neutral colour.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -129,3 +133,4 @@ Login explains when a timeout change ended your session. Reload Security setting
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
+- [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)

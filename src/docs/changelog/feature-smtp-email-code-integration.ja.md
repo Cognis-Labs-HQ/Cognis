@@ -98,6 +98,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 タイムアウトの変更でセッションが終了した場合、ログイン画面に理由が表示されます。最新の上限を確認するにはセキュリティ設定を再読み込みします。無期限に固定された選択欄では禁止カーソルが表示されます。
 
+## キーリングのボタンの形を統一
+
+「パスワードを変更」の色は中立色のまま、余白と角の丸みをキーリングの他のボタンに合わせました。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -129,3 +133,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
+- [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)

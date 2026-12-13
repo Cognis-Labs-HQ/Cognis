@@ -36,6 +36,8 @@ The required adapter uses the active `db:executor`. Administrators configure the
 
 ## Behavior
 
+Change Password uses the same padding and rounded corners as the other Keyring buttons and keeps its neutral colour.
+
 ### User Keyring Adapter
 
 Settings reads `keyring:readState` through its registered load/present flow before displaying vault state. The section initially shows loading, distinguishes unavailable metadata from a missing vault, and offers retry without creating a vault or prompting for a password. Bundled and directly loaded consumers share one lifetime-owned provider. Navigation, identity changes and locking dispose sensitive popup content and listeners.

@@ -98,6 +98,10 @@ Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika p
 
 Halaman masuk memberi tahu jika perubahan batas waktu mengakhiri sesi Anda. Muat ulang pengaturan keamanan untuk melihat batas terbaru. Kursor menunjukkan jika pilihan Tidak Pernah terkunci.
 
+## Tombol Keyring yang seragam
+
+Tombol Ubah Kata Sandi memakai jarak dalam dan sudut membulat yang sama dengan tombol Keyring lainnya serta tetap berwarna netral.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -129,3 +133,4 @@ Halaman masuk memberi tahu jika perubahan batas waktu mengakhiri sesi Anda. Muat
 - [9575c29](https://github.com/Cognis-Labs-HQ/Cognis/commit/9575c29ec13de355338014bcc0d2a3798912ff5f)
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
+- [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)

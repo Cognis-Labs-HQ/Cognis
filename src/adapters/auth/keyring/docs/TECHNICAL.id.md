@@ -36,6 +36,8 @@ Adapter wajib ini menggunakan `db:executor` aktif. Administrator mengatur ukuran
 
 ## Perilaku
 
+Tombol Ubah Kata Sandi memakai jarak dalam dan sudut membulat yang sama dengan tombol Keyring lainnya serta tetap berwarna netral.
+
 ### Adapter Keyring Pengguna
 
 Pengaturan membaca `keyring:readState` melalui alur terdaftar dengan tahap pemuatan dan penyajian sebelum menampilkan status brankas. Bagian ini awalnya menampilkan pemuatan, membedakan metadata yang tidak tersedia dari brankas yang tidak ada, dan menyediakan percobaan ulang tanpa membuat brankas atau meminta kata sandi. Konsumen bundel dan pemuatan langsung berbagi satu penyedia. Navigasi, perubahan identitas dan penguncian membersihkan isi popup sensitif serta pendengar kejadian.
