@@ -4,9 +4,7 @@
 
 ## Schnittstellen
 
-Die TFA-Methode liefert Einrichtung und Prüfung und registriert ihren Zweck über notify:registerEmailPurpose. Versand nutzt notify:sendEmail und notify:emailDeliveryPolicy.
-
-Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter Versand abgelehnt oder schlägt er fehl, bleibt der bisherige Code bis zum Ablauf gültig. Der Ersatzcode gilt erst nach erfolgreicher Zustellung.
+Die Zwei-Faktor-Authentifizierung per E-Mail registriert Einrichtung und Anmeldung getrennt über `notify:registerEmailPurpose`. Sie liest die Zustelleinstellungen über `notify:emailDeliveryPolicy` und sendet Codes über `notify:sendEmail`.
 
 ## Konfiguration
 
@@ -14,19 +12,11 @@ Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter V
 - Der SMTP-Anbieter muss `notify:emailDeliveryPolicy` in Version 1 sowie E-Mail-Verfügbarkeit und Zustellung über ctx bereitstellen. Fehlt der Anbieter oder ist er deaktiviert oder nicht konfiguriert, schlagen neue Codeanforderungen ausdrücklich fehl.
 - Das Benutzerkonto benötigt eine verifizierte primäre E-Mail-Adresse.
 
+Der [SMTP-Benachrichtigungsadapter](/docs/adapters/notify/smtp/technical) speichert die **Codelänge** (4–10 Stellen, Standard 6). Die Zwei-Faktor-Authentifizierung per E-Mail liest den Wert über ctx.
+
 ## Verhalten
 
-Die Methode E-Mail-Code sendet einmalige Einrichtungs- und Anmeldecodes über den SMTP-Sender des Benachrichtigungs-Gateways. Die Codelänge gehört zur Zustellrichtlinie dieses Senders; TFA liest sie über ctx.
-
-### Anwendungsbeispiele
-
-1. Konfigurieren und aktivieren Sie SMTP in der Administration unter dem Benachrichtigungs-Gateway. 2. Stellen Sie dort **Codelänge** beispielsweise auf 8 Ziffern und speichern Sie. Neue E-Mail-Verifizierungscodes sowie Einrichtungs- und Anmeldecodes für E-Mail-Code-TFA verwenden diesen Wert. 3. Aktivieren Sie E-Mail-Code-TFA in den Einstellungen und geben Sie den Code ein, der an die verifizierte primäre E-Mail-Adresse des Kontos gesendet wurde. Verwenden Sie bei der Anmeldung den Code der neuesten Anforderung. Erneutes Senden erzeugt einen Ersatzcode nach der aktuellen Richtlinie.
-
-#### Konfiguration und Speicherung
-
-Das Feld **Codelänge** des Benachrichtigungs-SMTP-Adapters ist die einzige bearbeitbare und gespeicherte Vorgabe für E-Mail-Verifizierung und E-Mail-Code-TFA. Der Standardwert beträgt 6 Ziffern; der Wert wird in eine ganze Zahl umgewandelt und auf 4–10 Ziffern begrenzt. TFA besitzt keine separate bearbeitbare oder gespeicherte Codelänge und stellt bei nicht verfügbarem Anbieter keine Ersatzrichtlinie bereit.
-
-#### Zustellrichtlinie und Codes
+Ein Ersatzcode gilt ab erfolgreicher Zustellung. Bei fehlgeschlagener Zustellung oder abgelehntem Versand bleibt der vorherige Code bis zum Ablauf gültig.
 
 Codelänge und Versandintervall stammen bei der Ausgabe aus der aktuellen `notify:emailDeliveryPolicy`. Gemeinsame Prüfhelfer erzeugen kryptografisch zufällige Ziffern. Eine geänderte Länge gilt für nachfolgende Codes, einschließlich Ersatzcodes beim erneuten Senden. Bereits ausgegebene Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind; eine Einstellungsänderung deutet sie nicht neu aus. Die Metadaten zur Eingabelänge beschreiben den ausgegebenen Code, nicht einen späteren Richtlinienwert.
 

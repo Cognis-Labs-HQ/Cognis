@@ -35,8 +35,6 @@ Rooms declare participants and encryption/access state. Templates and drafts are
 
 ## Behavior
 
-The Send button keeps its full label on one line. The message field fills the remaining space on phones and larger screens.
-
 ### Messages browser client
 
 New group rooms finish key generation and all member insertions before claiming an integration source. Any setup or binding failure deletes the partial room; cleanup failures are logged and propagated. Existing rooms and source exclusivity keep their current behavior.

@@ -36,8 +36,6 @@ Der erforderliche Adapter verwendet den aktiven `db:executor`. Administratoren k
 
 ## Verhalten
 
-„Passwort ändern“ hat dieselben Innenabstände und abgerundeten Ecken wie die anderen Schaltflächen im Schlüsselbund und behält seine neutrale Farbe.
-
 ### Benutzerschlüsselbund-Adapter
 
 Die Einstellungen lesen `keyring:readState` über den registrierten Ablauf mit Lade- und Darstellungsstufe, bevor der Tresorstatus angezeigt wird. Anfangs erscheint ein Ladezustand; nicht verfügbare Metadaten werden von einem fehlenden Tresor unterschieden. Ein erneuter Versuch erstellt keinen Tresor und fragt kein Passwort ab. Gebündelte und direkt geladene Verbraucher teilen einen Anbieter. Navigation, Identitätswechsel und Sperren entfernen sensible Dialoginhalte und Ereignisbehandler.

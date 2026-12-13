@@ -4,7 +4,7 @@ Antarmuka publik dan aturan operasional Notifikasi.
 
 ## Antarmuka
 
-Daftar siaran mengembalikan `availableRoles` dari `auth:listAccessRoles`. Semua Pengguna mengirim peran tersebut dalam `targetRoles`. Formulir notifikasi menghapus draf yang belum diubah setelah pengiriman berhasil. Semua Pengguna memilih atau mengosongkan semua baris tabel peran. Kotak centang menunjukkan pilihan sebagian. Hanya peran yang dicentang yang dikirim.
+Daftar siaran menyediakan peran dari `auth:listAccessRoles` sebagai `availableRoles`. Klien mengirim peran yang dicentang dalam `targetRoles`.
 
 Administrator dapat menggunakan `DELETE /api/v1/notify/broadcasts/:id` untuk menghapus siaran serta catatan konfirmasi dan penutupannya dalam satu transaksi. Penghapusan berulang mengembalikan HTTP 204.
 

@@ -2,125 +2,89 @@
 
 **Feature-Zweig:** feature-smtp-email-code-integration
 
-## Eine SMTP-Einstellung für E-Mail-Codes
+## SMTP-Bestätigungscodes
 
-Das Feld Codelänge des Benachrichtigungs-SMTP-Adapters steuert E-Mail-Verifizierung sowie Einrichtung und Anmeldung mit E-Mail-Code-TFA. Der übersetzte Informationshinweis erklärt die gemeinsame Richtlinie, den Standardwert von 6 Ziffern und den Bereich von 4–10 Ziffern. Verbraucher lesen die aktuelle SMTP-Richtlinie bei der Codeausgabe und speichern keine zweite Codelänge. Leere numerische Konfigurationsfelder behalten ihren vorhandenen Wert.
+- Die SMTP-Codelänge gilt für die E-Mail-Bestätigung sowie für Einrichtung und Anmeldung per E-Mail-Code. Der Standard beträgt 6 Stellen, zulässig sind 4 bis 10. Leere Zahlenfelder behalten den gespeicherten Wert.
 
-Mit der Eingabetaste im Feld „Testempfänger“ senden Sie eine Testnachricht mit den aktuellen Formularwerten, ohne die Einstellungen zu speichern. Das Feld nutzt den verfügbaren Platz neben der Testschaltfläche.
+- Die Schaltflächen zeigen die verbleibende Wartezeit an und werden automatisch wieder aktiv. Eine andere Testadresse kann sofort verwendet werden.
 
-Die Eingabe eines Testempfängers und der Versand einer Testmail ändern die Adaptereinstellungen nicht. Beim Schließen bleiben Änderungen an den Einstellungen geschützt.
+- Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter Versand abgelehnt oder schlägt er fehl, bleibt der bisherige Code bis zum Ablauf gültig. Der Ersatzcode gilt erst nach erfolgreicher Zustellung.
 
-## Nach Ablauf des Countdowns erneut senden
+- Eine Änderung der SMTP-Einstellung gilt für neu ausgegebene Codes, einschließlich Ersatzcodes beim erneuten Senden. Ausstehende Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind. Einrichtungs- und Anmeldefelder verwenden die Längenmetadaten des aktiven Codes. Die erforderliche E-Mail-Verifizierung akzeptiert den vollständigen ausstehenden Code ohne gesonderte feste Eingabebegrenzung.
 
-Die Schaltflächen zeigen die verbleibende Wartezeit an und werden automatisch wieder aktiv. Eine andere Testadresse kann sofort verwendet werden.
+- Codes erfordern einen eingerichteten und aktiven SMTP-Sender. Das Deaktivieren der Methode oder Stoppen des TFA-Gateways macht offene Codes ungültig.
 
-Lassen Sie die Einstellungen bei verzögerter Zustellung der Bestätigungs-E-Mail geöffnet. Nach der Zustellung erscheint die Codeeingabe. Auch Adaptertests, Debug-Nachrichten und Einladungen warten auf das ursprüngliche Ergebnis, ohne den Versand erneut auszulösen.
+## E-Mail-Tests und Zustellung
 
-Lassen Sie den Freigabedialog geöffnet, während SMTP die Zustellung erneut versucht. Anschließend bleiben nur Adressen mit fehlgeschlagener Zustellung für einen weiteren Versuch im Dialog. Das Schließen beendet die Abfragen. Bereits eingereichte Nachrichten werden weiter zugestellt.
+- Mit der Eingabetaste im Feld „Testempfänger“ senden Sie eine Testnachricht mit den aktuellen Formularwerten, ohne die Einstellungen zu speichern. Das Feld nutzt den verfügbaren Platz neben der Testschaltfläche.
 
-Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter Versand abgelehnt oder schlägt er fehl, bleibt der bisherige Code bis zum Ablauf gültig. Der Ersatzcode gilt erst nach erfolgreicher Zustellung.
+- Lassen Sie die Einstellungen bei verzögerter Zustellung der Bestätigungs-E-Mail geöffnet. Nach der Zustellung erscheint die Codeeingabe. Auch Adaptertests, Debug-Nachrichten und Einladungen warten auf das ursprüngliche Ergebnis, ohne den Versand erneut auszulösen.
 
-Lassen Sie die Einstellungen geöffnet, wenn SMTP den Versand während der Einrichtung der Zwei-Faktor-Authentifizierung wiederholt. Nach der Zustellung erscheint die Eingabeaufforderung ohne erneute Codeanforderung.
+- Bestätigung und Anmeldung verwenden das Ergebnis des ursprünglichen Versands. Bis zu zehn Minuten Zustellzeit zählen nicht zur fünfminütigen Anmeldefrist. Beim Neuladen einer laufenden Anmeldung bleibt die Codelänge ohne erneuten Versand erhalten.
 
-Lassen Sie die Anmeldemaske während erneuter Zustellversuche geöffnet. Nach der Zustellung liefert dieselbe Anfrage die Codelänge und die Wartezeit für den erneuten Versand. Fehlgeschlagene Freigabe-E-Mails werden einzeln ohne Empfängeradresse protokolliert.
+- Der Einrichtungsdialog erkennt gespeicherte SMTP-Zugangsdaten. Beim Verlassen der Seite enden die Abfragen für Testversand und Bestätigung. Verspätete Antworten öffnen keine Dialoge und zeigen keine Meldungen auf der nächsten Seite.
 
-Dauert die E-Mail-Zustellung länger als fünf Minuten, können Sie die Anmeldeseite neu laden, solange der verlängerte Anmeldeversuch gültig ist.
+## Freigabelinks
 
-Geht die Antwort beim Versand einer Freigabe verloren, rufen Sie das Ergebnis im selben Dialog erneut ab. Nach Ablauf der Frist leert der Dialog die Empfängerliste. Prüfen Sie vor dem erneuten Versand, wer den Link erhalten hat.
+- Der Freigabedialog behält fehlgeschlagene Empfänger für einen erneuten Versuch. Beim Schließen enden die Abfragen. Eingereihte Nachrichten bleiben in der Warteschlange. Das Protokoll nennt bei Fehlern die Position des Empfängers ohne E-Mail-Adresse.
 
-Wenn Sie die E-Mail-Verifizierung kurz vor Ablauf der Anmeldefrist wählen, bleibt die restliche Anmeldezeit während der Zustellung erhalten.
+- Geht die Antwort beim Versand einer Freigabe verloren, rufen Sie das Ergebnis im selben Dialog erneut ab. Nach Ablauf der Frist leert der Dialog die Empfängerliste. Prüfen Sie vor dem erneuten Versand, wer den Link erhalten hat.
 
-## Bestehende Codes behalten ihre Länge
+## Absenderkonfiguration und API
 
-Eine Änderung der SMTP-Einstellung gilt für neu ausgegebene Codes, einschließlich Ersatzcodes beim erneuten Senden. Ausstehende Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind. Einrichtungs- und Anmeldefelder verwenden die Längenmetadaten des aktiven Codes. Die erforderliche E-Mail-Verifizierung akzeptiert den vollständigen ausstehenden Code ohne gesonderte feste Eingabebegrenzung.
+- Die eigenständige Fähigkeit `notify:emailCodeLength` entfällt. Erweiterungen müssen `notify:emailDeliveryPolicy().codeLength` lesen; das Benachrichtigungs-Gateway und beide E-Mail-Adapter sind gemeinsam bereitzustellen. Die Anbieterkonfiguration wird vor der Laufzeitanwendung normalisiert und gespeichert. Bei fehlgeschlagener Anwendung wird der Anbieter deaktiviert und seine vorherige gespeicherte Konfiguration im deaktivierten Zustand zur Wiederherstellung durch einen Administrator zurückgesetzt. Die gewöhnliche SMTP-Authentifizierung und die Zustimmung zur E-Mail-Verifizierung bleiben unverändert.
 
-Beim Fortsetzen einer ausstehenden Anmeldung nach dem Neuladen der Seite bleibt die ursprüngliche Eingabelänge erhalten, ohne einen weiteren Code zu senden. Spätere Änderungen der Anbieterrichtlinie gelten für neu ausgegebene Codes; eine ältere Antwort kann eine neuere Anmeldeaufforderung nicht ersetzen.
+- Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Laden gespeicherter Einstellungen werden pro Sender nacheinander ausgeführt, einschließlich der Rücknahme fehlgeschlagener Speichervorgänge. Verschiedene Sender bleiben unabhängig. Das Ersetzen eines registrierten Senders während laufender Konfigurationsvorgänge schlägt ausdrücklich fehl und ist erst nach deren Abschluss möglich. Konfigurations-Listener laufen nach Freigabe der Transaktion und können daher auf eine weitere Änderung warten. Die Daten von `notify:onSenderConfigChange` enthalten keine Felder, die im Anbieterschema als `password` deklariert oder von `getConfiguredSecretFields()` aufgeführt werden, auch keine neu übermittelten Werte. Öffentliche normalisierte Felder und der Aktivierungszustand bleiben verfügbar; Listener dürfen sich nicht auf ungeschützte Zugangsdaten verlassen.
 
-## Nicht verfügbare Sender führen zu Fehlern
+## Registrierung und Rundsendungen
 
-Die Ausgabe von E-Mail-Verifizierungs- und E-Mail-Code-TFA-Codes erfordert einen verfügbaren und konfigurierten SMTP-Richtlinienanbieter. Fehlende oder deaktivierte Anbieter führen nicht stillschweigend zu einem Standardwert des Verbrauchers. Das Deaktivieren der SMTP-Methode oder des Gateways entfernt ausstehende Codes; die erneute Aktivierung beginnt mit einem frischen Zustand.
+- Eigentümer steuern die öffentliche Registrierung und jeden SSO-Anbieter getrennt. Die Einladungsseite stellt E-Mail und Token gleichwertig dar. Nach erfolgreichem Versand wird der Benachrichtigungsentwurf gelöscht.
 
-## Erweiterungsvertrag und sichere Konfiguration
+- Die Anleitung erklärt die Aktivierung von Registrierungswegen und die Vergabe von Einladungsrechten. Sie überspringt nicht verfügbare Bedienelemente.
 
-Die eigenständige Fähigkeit `notify:emailCodeLength` entfällt. Erweiterungen müssen `notify:emailDeliveryPolicy().codeLength` lesen; das Benachrichtigungs-Gateway und beide E-Mail-Adapter sind gemeinsam bereitzustellen. Die Anbieterkonfiguration wird vor der Laufzeitanwendung normalisiert und gespeichert. Bei fehlgeschlagener Anwendung wird der Anbieter deaktiviert und seine vorherige gespeicherte Konfiguration im deaktivierten Zustand zur Wiederherstellung durch einen Administrator zurückgesetzt. Die gewöhnliche SMTP-Authentifizierung und die Zustimmung zur E-Mail-Verifizierung bleiben unverändert.
+- Alle Benutzer wählt standardmäßig alle Rollen aus. Die Tabelle zeigt die Anzahl der ausgewählten Rollen.
 
-Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Laden gespeicherter Einstellungen werden pro Sender nacheinander ausgeführt, einschließlich der Rücknahme fehlgeschlagener Speichervorgänge. Verschiedene Sender bleiben unabhängig. Das Ersetzen eines registrierten Senders während laufender Konfigurationsvorgänge schlägt ausdrücklich fehl und ist erst nach deren Abschluss möglich. Konfigurations-Listener laufen nach Freigabe der Transaktion und können daher auf eine weitere Änderung warten. Die Daten von `notify:onSenderConfigChange` enthalten keine Felder, die im Anbieterschema als `password` deklariert oder von `getConfiguredSecretFields()` aufgeführt werden, auch keine neu übermittelten Werte. Öffentliche normalisierte Felder und der Aktivierungszustand bleiben verfügbar; Listener dürfen sich nicht auf ungeschützte Zugangsdaten verlassen.
+- Die Ansicht passt sich der verfügbaren Breite an. Wiedergabe und Pause steuern die Sichtbarkeit. Der Papierkorb löscht eine Rundsendung und ihre Antworten nach Bestätigung endgültig.
 
-## Schlüsselbund und Tutorial-Steuerung
+## Komponenten und Abhängigkeiten
 
-Die neutrale Schaltfläche zur Verwendung des Benutzerpassworts steht jetzt links. Mit der Eingabetaste richten Sie den Schlüsselbund mit dem eingegebenen Passwort ein. Im schwebenden Tutorial-Menü verwendet Überspringen den Stil von Abbrechen.
+- Die Verwaltung zeigt an, welche Adapter, Gateways und Module aktiviert oder deaktiviert wurden. Bei längeren Vorgängen wird der Fortschritt angezeigt. Bei einem Fehler nennt die Meldung die Komponente und die Steuerelemente werden aktualisiert.
 
-## Rückmeldung zum Komponentenstatus
+- Installationshinweise unterscheiden erforderliche und optionale Module. Beim Installieren und anschließenden Aktivieren erscheint der Dialog für dieselben Abhängigkeiten nur einmal. Bei gültiger Konfiguration entfällt der Einrichtungsdialog. Links öffnen die betreffende Komponente und scrollen dorthin. Ein Zahnrad kennzeichnet Zeilen mit Einstellungen. Beim erneuten Aufruf erscheint der Modulkatalog. Im Dialog zum Verwerfen ist Abbrechen hervorgehoben.
 
-Die Verwaltung zeigt an, welche Adapter, Gateways und Module aktiviert oder deaktiviert wurden. Bei längeren Vorgängen wird der Fortschritt angezeigt. Bei einem Fehler nennt die Meldung die Komponente und die Steuerelemente werden aktualisiert.
+- Änderungen an Abhängigkeiten aktualisieren den Katalog bei geöffnetem Dialog. Das Deaktivieren verbundener Module löst keine wiederholten Tutorialwarnungen mehr aus. Die Moduldetails verlinken externe Einstellungen.
 
-## Registrierung und Zielgruppen
+## Lernen und Wörterbuch
 
-Eigentümer können neue Konten für jeden SSO-Anbieter und die öffentliche Registrierung getrennt zulassen. Mitteilungen richten sich standardmäßig an alle Benutzer. Aktionen bleiben auf Mobilgeräten lesbar. Erfolgreicher Versand leert das Benachrichtigungsformular. E-Mail und Token sind gleichwertige Einladungsoptionen.
+- Benachrichtigungen und Bibliothekslinks berücksichtigen die Lernsprachen des Kontos. Veraltete Links führen zur Sprachauswahl. Die erste aktivierte Sprache schaltet Study sofort frei. Beim Aktivieren einer Komponente oder eines Moduls werden ungelesene Versionshinweise direkt auf der aktuellen Seite angezeigt.
 
-## Module einrichten und öffnen
+- Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der aktuellen Ebene verfügbar ist. Auf schreibgeschützten Ebenen wie dem Alphabet zeigt der letzte verfügbare Schritt „Abschließen“ an. Die Anleitung bleibt auf der aktuellen Ebene.
 
-Installationshinweise unterscheiden erforderliche und optionale Module. Beim Installieren und anschließenden Aktivieren erscheint der Dialog für dieselben Abhängigkeiten nur einmal. Bei gültiger Konfiguration entfällt der Einrichtungsdialog. Links öffnen die betreffende Komponente und scrollen dorthin. Ein Zahnrad kennzeichnet Zeilen mit Einstellungen. Beim erneuten Aufruf erscheint der Modulkatalog. Im Dialog zum Verwerfen ist Abbrechen hervorgehoben.
+- Die Plusschaltfläche bei den Lernkarten verwendet dasselbe Symbol wie im Kalender. Damit können Sie einen Stapel erstellen oder importieren.
 
-## Lernsprachen und neue Hinweise
+- Die Referenzen zeigen jedes Vorkommen in der Reihenfolge auf der Karte, auch bei wiederholten Buchstaben. Bei „test“ öffnen die erste und die letzte Schaltfläche dieselbe Karte für „t“.
 
-Benachrichtigungen und Bibliothekslinks berücksichtigen die Lernsprachen des Kontos. Veraltete Links führen zur Sprachauswahl. Die erste aktivierte Sprache schaltet Study sofort frei. Beim Aktivieren einer Komponente oder eines Moduls werden ungelesene Versionshinweise direkt auf der aktuellen Seite angezeigt.
+- Nach dem Erstellen einer Karte aus einem Wörterbucheintrag öffnet sich die Karte in Explore. Wer die Karte lesen darf, kann sie direkt im Suchergebnis öffnen. Für andere Bedeutungen lassen sich weiterhin Karten erstellen.
 
-## Explore-Anleitung auf jeder Ebene abschließen
+## Anmeldung und Schlüsselbund
 
-Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der aktuellen Ebene verfügbar ist. Auf schreibgeschützten Ebenen wie dem Alphabet zeigt der letzte verfügbare Schritt „Abschließen“ an. Die Anleitung bleibt auf der aktuellen Ebene.
+- Die Anmeldung meldet, wenn ein geändertes Zeitlimit die Sitzung beendet hat. Lade die Sicherheitseinstellungen neu, um das aktuelle Limit zu sehen. Bei gesperrter Auswahl „Nie“ zeigt der Mauszeiger die Sperre an.
 
-## Schaltfläche zum Hinzufügen von Lernkartenstapeln
+- Die neutrale Schaltfläche zur Verwendung des Benutzerpassworts steht links. Mit der Eingabetaste richten Sie den Schlüsselbund mit dem eingegebenen Passwort ein. Im schwebenden Tutorial-Menü verwendet Überspringen den Stil von Abbrechen.
 
-Die Plusschaltfläche bei den Lernkarten verwendet dasselbe Symbol wie im Kalender. Damit können Sie einen Stapel erstellen oder importieren.
+- „Passwort ändern“ hat dieselben Innenabstände und abgerundeten Ecken wie die anderen Schaltflächen im Schlüsselbund und behält seine neutrale Farbe.
 
-## Hinweise zum nächsten Schritt
+## Anleitungen, Nachrichten und Dokumentation
 
-Ein sanftes Pulsieren zeigt den nächsten Schritt in Anleitungen, beim Einrichten von Study, beim Erstellen von Karten und bei der Modulkonfiguration. Bei Lernkarten hebt es bei Bedarf die Antwortanzeige und danach die nächste Karte hervor. Bei reduzierter Bewegung entfällt der Effekt.
+- Ein sanftes Pulsieren zeigt den nächsten Schritt in Anleitungen, beim Einrichten von Study, beim Erstellen von Karten und bei der Modulkonfiguration. Bei Lernkarten hebt es bei Bedarf die Antwortanzeige und danach die nächste Karte hervor. Bei reduzierter Bewegung entfällt der Effekt.
 
-## Referenzen in Kartenreihenfolge
+- Die Beschriftung „Senden“ bleibt in einer Zeile. Das Nachrichtenfeld nutzt auf Smartphones und größeren Bildschirmen den übrigen Platz.
 
-Die Referenzen zeigen jedes Vorkommen in der Reihenfolge auf der Karte, auch bei wiederholten Buchstaben. Bei „test“ öffnen die erste und die letzte Schaltfläche dieselbe Karte für „t“.
-
-## Wörterbuchkarten in Explore öffnen
-
-Nach dem Erstellen einer Karte aus einem Wörterbucheintrag öffnet sich die Karte in Explore. Wer die Karte lesen darf, kann sie direkt im Suchergebnis öffnen. Für andere Bedeutungen lassen sich weiterhin Karten erstellen.
-
-## Einzeilige Schaltfläche „Senden“ in Nachrichten
-
-Die Beschriftung „Senden“ bleibt in einer Zeile. Das Nachrichtenfeld nutzt auf Smartphones und größeren Bildschirmen den übrigen Platz.
-
-## Direkte Rückmeldung in der Dokumentation
-
-Die gewählte Ansicht wird sofort hervorgehoben. Bei längeren Ladezeiten erscheint das gemeinsame Ladesymbol. Schlägt das Laden fehl, wird die weiterhin sichtbare Ansicht wieder markiert.
-
-## Hinweis bei geändertem Zeitlimit
-
-Die Anmeldung meldet, wenn ein geändertes Zeitlimit die Sitzung beendet hat. Lade die Sicherheitseinstellungen neu, um das aktuelle Limit zu sehen. Bei gesperrter Auswahl „Nie“ zeigt der Mauszeiger die Sperre an.
-
-## Einheitliche Schaltflächen im Schlüsselbund
-
-„Passwort ändern“ hat dieselben Innenabstände und abgerundeten Ecken wie die anderen Schaltflächen im Schlüsselbund und behält seine neutrale Farbe.
-
-## Zielrollen und Moduleinstellungen
-
-Die Rollentabelle zeigt die Anzahl ausgewählter Rollen. Änderungen an Abhängigkeiten aktualisieren den Katalog bei geöffnetem Dialog. Das Deaktivieren verbundener Module löst keine wiederholten Tutorialwarnungen mehr aus. Die Moduldetails verlinken externe Einstellungen.
-
-## Adaptereinrichtung und E-Mail-Versand
-
-Der Einrichtungsdialog erkennt gespeicherte SMTP-Zugangsdaten. Beim Verlassen der Seite enden die Abfragen für Testversand und Bestätigung. Verspätete Antworten öffnen keine Dialoge und zeigen keine Meldungen auf der nächsten Seite.
-
-## Rundsendungen auf kleinen Bildschirmen
-
-Die Ansicht passt sich der verfügbaren Breite an. Wiedergabe und Pause steuern die Sichtbarkeit. Der Papierkorb löscht eine Rundsendung und ihre Antworten nach Bestätigung endgültig.
-
-## Anleitung zur Registrierung
-
-Die Anleitung erklärt die Aktivierung von Registrierungswegen und die Vergabe von Einladungsrechten. Sie überspringt nicht verfügbare Bedienelemente.
+- Die gewählte Ansicht wird sofort hervorgehoben. Bei längeren Ladezeiten erscheint das gemeinsame Ladesymbol. Schlägt das Laden fehl, wird die weiterhin sichtbare Ansicht wieder markiert.
 
 ## Offline-Speicher
 
-Cognis entfernt bei Updates veraltete Pakete und speichert unveränderte Katalogdaten nicht erneut. Bei vollem Browserspeicher entfernt Cognis veraltete Moduldateien und begrenzt weitere Versuche. Beim Aktivieren des Offline-Modus in den Einstellungen fordert Cognis dauerhaften Speicher an, sofern der Browser dies unterstützt. Der Browser legt das Speicherlimit fest.
+- Cognis entfernt bei Updates veraltete Pakete und speichert unveränderte Katalogdaten nicht erneut. Bei vollem Browserspeicher entfernt Cognis veraltete Moduldateien und begrenzt weitere Versuche. Beim Aktivieren des Offline-Modus in den Einstellungen fordert Cognis dauerhaften Speicher an, sofern der Browser dies unterstützt. Der Browser legt das Speicherlimit fest.
 
 ## Änderungen
 
@@ -159,3 +123,4 @@ Cognis entfernt bei Updates veraltete Pakete und speichert unveränderte Katalog
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
+- [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)

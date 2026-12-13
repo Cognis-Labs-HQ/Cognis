@@ -2,125 +2,89 @@
 
 **Cabang Fitur:** feature-smtp-email-code-integration
 
-## Satu pengaturan SMTP untuk kode email
+## Kode verifikasi SMTP
 
-Bidang Panjang Kode pada SMTP Notifikasi mengatur verifikasi email serta penyiapan dan login TFA Kode Email. Tooltip informasi yang diterjemahkan menjelaskan kebijakan bersama, nilai bawaan 6 digit, dan rentang 4–10 digit. Konsumen membaca kebijakan SMTP terkini saat menerbitkan kode tanpa menyimpan pengaturan panjang kode kedua. Bidang konfigurasi numerik yang kosong mempertahankan nilai yang sudah ada.
+- Panjang kode SMTP berlaku untuk verifikasi email, penyiapan TFA Kode Email, dan login. Nilai bawaan 6 digit dengan rentang 4–10. Kolom angka yang kosong mempertahankan nilai tersimpan.
 
-Tekan Enter di kolom Penerima Uji untuk mengirim pesan uji dengan nilai formulir saat ini tanpa menyimpan pengaturan. Kolom ini mengisi ruang di samping tombol uji.
+- Tombol pengiriman email menampilkan sisa waktu tunggu dan aktif kembali secara otomatis. Anda dapat langsung menguji alamat lain dengan mengganti penerima uji.
 
-Memasukkan penerima uji atau mengirim email uji tidak mengubah pengaturan adaptor. Saat dialog ditutup, perubahan pengaturan tetap dilindungi.
+- Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang ditolak atau gagal, kode sebelumnya tetap berlaku hingga kedaluwarsa. Kode pengganti baru berlaku setelah pengiriman berhasil.
 
-## Kirim ulang setelah hitung mundur selesai
+- Perubahan pengaturan SMTP berlaku untuk kode yang baru diterbitkan, termasuk pengganti dari pengiriman ulang. Kode penyiapan dan login yang masih menunggu mempertahankan panjang saat diterbitkan sampai digunakan, diganti, atau kedaluwarsa. Masukan penyiapan dan login menggunakan metadata panjang tantangan aktif. Verifikasi email wajib menerima seluruh kode tertunda tanpa batas masukan tetap yang terpisah.
 
-Tombol pengiriman email menampilkan sisa waktu tunggu dan aktif kembali secara otomatis. Anda dapat langsung menguji alamat lain dengan mengganti penerima uji.
+- Penerbitan kode memerlukan pengirim SMTP yang sudah dikonfigurasi dan aktif. Menonaktifkan metode atau menghentikan gateway TFA membatalkan kode yang tertunda.
 
-Biarkan Pengaturan terbuka jika email verifikasi terlambat. Formulir kode muncul setelah email terkirim. Pengujian adaptor, pesan debug dan undangan email juga menunggu hasil awal tanpa mengirim ulang.
+## Pengujian dan pengiriman email
 
-Biarkan dialog berbagi terbuka selama SMTP mencoba mengirim ulang. Setelah pengiriman selesai, hanya alamat yang gagal yang tersisa untuk dicoba lagi. Menutup dialog menghentikan pemeriksaan status tanpa membatalkan email yang sudah diajukan.
+- Tekan Enter di kolom Penerima Uji untuk mengirim pesan uji dengan nilai formulir saat ini tanpa menyimpan pengaturan. Kolom ini mengisi ruang di samping tombol uji.
 
-Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang ditolak atau gagal, kode sebelumnya tetap berlaku hingga kedaluwarsa. Kode pengganti baru berlaku setelah pengiriman berhasil.
+- Biarkan Pengaturan terbuka jika email verifikasi terlambat. Formulir kode muncul setelah email terkirim. Pengujian adaptor, pesan debug dan undangan email juga menunggu hasil awal tanpa mengirim ulang.
 
-Biarkan Pengaturan terbuka jika SMTP mencoba mengirim ulang saat penyiapan autentikasi dua faktor. Setelah email terkirim, formulir verifikasi muncul tanpa meminta kode kedua.
+- Verifikasi dan login menggunakan hasil pengiriman awal. Batas login lima menit tidak mencakup hingga sepuluh menit waktu pengiriman. Memuat ulang login yang aktif memulihkan panjang kode tanpa mengirim kode baru.
 
-Biarkan layar login terbuka selama percobaan ulang pengiriman email. Setelah email terkirim, permintaan yang sama memberikan panjang kode dan hitung mundur pengiriman ulang. Operator dapat melihat setiap kegagalan pengiriman email berbagi tanpa alamat penerima.
+- Panduan penyiapan mengenali kredensial SMTP yang tersimpan. Saat pengguna meninggalkan halaman, pemeriksaan pengiriman debug dan verifikasi berhenti sehingga respons terlambat tidak membuka dialog atau menampilkan pesan di halaman berikutnya.
 
-Jika pengiriman email memerlukan lebih dari lima menit, Anda dapat memuat ulang halaman login selama percobaan login yang diperpanjang masih berlaku.
+## Tautan berbagi
 
-Jika respons email berbagi hilang, coba lagi di dialog yang sama untuk mengambil hasilnya. Jika hasil kedaluwarsa, dialog mengosongkan daftar penerima. Periksa siapa yang sudah menerima tautan sebelum mengirim ulang.
+- Dialog berbagi menyimpan penerima yang gagal untuk percobaan ulang. Menutup dialog menghentikan pemeriksaan hasil. Email yang dikirim tetap dalam antrean. Log mencatat posisi penerima yang gagal tanpa alamat email.
 
-Jika Anda memilih verifikasi email menjelang batas waktu login, sisa waktu login tetap tersedia selama menunggu pengiriman.
+- Jika respons email berbagi hilang, coba lagi di dialog yang sama untuk mengambil hasilnya. Jika hasil kedaluwarsa, dialog mengosongkan daftar penerima. Periksa siapa yang sudah menerima tautan sebelum mengirim ulang.
 
-## Tantangan yang ada mempertahankan panjangnya
+## Konfigurasi pengirim dan API
 
-Perubahan pengaturan SMTP berlaku untuk kode yang baru diterbitkan, termasuk pengganti dari pengiriman ulang. Kode penyiapan dan login yang masih menunggu mempertahankan panjang saat diterbitkan sampai digunakan, diganti, atau kedaluwarsa. Masukan penyiapan dan login menggunakan metadata panjang tantangan aktif. Verifikasi email wajib menerima seluruh kode tertunda tanpa batas masukan tetap yang terpisah.
+- Kapabilitas mandiri `notify:emailCodeLength` dihapus. Konsumen ekstensi harus membaca `notify:emailDeliveryPolicy().codeLength`; terapkan gateway Notifikasi dan kedua adapter email bersama-sama. Konfigurasi penyedia dinormalisasi dan disimpan sebelum diterapkan saat runtime. Kegagalan penerapan menonaktifkan penyedia dan memulihkan konfigurasi tersimpan sebelumnya dalam keadaan nonaktif untuk pemulihan oleh administrator. Autentikasi SMTP biasa dan persetujuan verifikasi email tidak berubah.
 
-Melanjutkan login tertunda setelah memuat ulang halaman mempertahankan panjang masukan saat kode diterbitkan tanpa mengirim kode lain. Perubahan kebijakan penyedia berikutnya berlaku untuk tantangan yang baru diterbitkan; respons lama tidak dapat menggantikan permintaan login yang lebih baru.
+- Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang konfigurasi tersimpan dijalankan berurutan per pengirim, termasuk pemulihan setelah penyimpanan gagal. Pengirim yang berbeda tetap independen. Penggantian pengirim terdaftar saat pekerjaan konfigurasi masih berlangsung gagal secara eksplisit; penggantian dapat dilakukan setelah pekerjaan selesai. Listener konfigurasi berjalan setelah transaksi dilepas sehingga dapat menunggu pembaruan berikutnya. Muatan `notify:onSenderConfigChange` mengecualikan semua bidang yang dideklarasikan sebagai `password` dalam skema penyedia atau dicantumkan oleh `getConfiguredSecretFields()`, termasuk nilai yang baru dikirim. Bidang publik yang dinormalisasi dan status aktivasi tetap tersedia; listener tidak boleh bergantung pada kredensial mentah.
 
-## Pengirim yang tidak tersedia gagal secara eksplisit
+## Pendaftaran dan siaran
 
-Penerbitan kode verifikasi email dan TFA Kode Email memerlukan pemilik kebijakan SMTP yang tersedia dan sudah dikonfigurasi. Pemilik yang tidak ada atau dinonaktifkan tidak diam-diam digantikan dengan nilai bawaan konsumen. Penonaktifan metode SMTP atau gateway menghapus tantangan tertunda; aktivasi ulang dimulai dengan status baru.
+- Pemilik mengatur pendaftaran publik dan setiap penyedia SSO secara terpisah. Halaman Undang menampilkan opsi email dan token secara setara. Pengiriman notifikasi yang berhasil menghapus draf yang dikirim.
 
-## Kontrak ekstensi dan konfigurasi aman
+- Panduan menjelaskan cara mengaktifkan metode pendaftaran dan mengatur izin mengundang. Kontrol yang tidak tersedia dilewati.
 
-Kapabilitas mandiri `notify:emailCodeLength` dihapus. Konsumen ekstensi harus membaca `notify:emailDeliveryPolicy().codeLength`; terapkan gateway Notifikasi dan kedua adapter email bersama-sama. Konfigurasi penyedia dinormalisasi dan disimpan sebelum diterapkan saat runtime. Kegagalan penerapan menonaktifkan penyedia dan memulihkan konfigurasi tersimpan sebelumnya dalam keadaan nonaktif untuk pemulihan oleh administrator. Autentikasi SMTP biasa dan persetujuan verifikasi email tidak berubah.
+- Semua Pengguna memilih semua peran secara bawaan. Tabel menampilkan jumlah peran yang dipilih.
 
-Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang konfigurasi tersimpan dijalankan berurutan per pengirim, termasuk pemulihan setelah penyimpanan gagal. Pengirim yang berbeda tetap independen. Penggantian pengirim terdaftar saat pekerjaan konfigurasi masih berlangsung gagal secara eksplisit; penggantian dapat dilakukan setelah pekerjaan selesai. Listener konfigurasi berjalan setelah transaksi dilepas sehingga dapat menunggu pembaruan berikutnya. Muatan `notify:onSenderConfigChange` mengecualikan semua bidang yang dideklarasikan sebagai `password` dalam skema penyedia atau dicantumkan oleh `getConfiguredSecretFields()`, termasuk nilai yang baru dikirim. Bidang publik yang dinormalisasi dan status aktivasi tetap tersedia; listener tidak boleh bergantung pada kredensial mentah.
+- Tampilan siaran menyesuaikan lebar yang tersedia. Ikon putar dan jeda mengatur visibilitas. Ikon tempat sampah meminta konfirmasi sebelum menghapus siaran dan tanggapan secara permanen.
 
-## Penyiapan gantungan kunci dan kontrol tutorial
+## Komponen dan dependensi
 
-Tombol untuk menggunakan kata sandi pengguna kini bergaya netral di sebelah kiri. Tekan Enter untuk menyiapkan gantungan kunci dengan kata sandi yang Anda masukkan. Tombol Lewati di menu tutorial mengambang menggunakan gaya tombol Batal.
+- Halaman administrasi menampilkan adaptor, gateway, dan modul yang diaktifkan atau dinonaktifkan. Perubahan yang memerlukan waktu lebih lama menampilkan indikator proses. Jika perubahan gagal, pesan menyebutkan komponen terkait dan kontrol dimuat ulang.
 
-## Pemberitahuan status komponen
+- Petunjuk pemasangan membedakan modul wajib dan opsional. Saat memasang lalu mengaktifkan modul, dialog hanya muncul sekali untuk dependensi yang sama. Panduan dilewati jika konfigurasi semua adaptor tujuan valid. Tautan membuka komponen tujuan dan menggulir ke barisnya. Ikon roda gigi menandai baris pengaturan. Kunjungan baru menampilkan katalog modul. Dialog pembuangan perubahan menyoroti Batal.
 
-Halaman administrasi menampilkan adaptor, gateway, dan modul yang diaktifkan atau dinonaktifkan. Perubahan yang memerlukan waktu lebih lama menampilkan indikator proses. Jika perubahan gagal, pesan menyebutkan komponen terkait dan kontrol dimuat ulang.
+- Tindakan dependensi memperbarui katalog saat dialog masih terbuka. Menonaktifkan modul terkait tidak lagi memicu peringatan tutorial berulang. Detail modul menautkan pengaturan eksternal.
 
-## Pilihan pendaftaran dan penerima siaran
+## Belajar dan kamus
 
-Pemilik dapat mengizinkan akun baru secara terpisah untuk setiap penyedia SSO dan pendaftaran publik. Siaran secara default menargetkan semua pengguna. Tombol tetap terbaca di ponsel. Formulir notifikasi dikosongkan setelah pengiriman berhasil. Kedua cara mengundang memiliki penekanan visual yang sama.
+- Notifikasi Study dan tautan Pustaka mengikuti pilihan bahasa belajar. Tautan lama untuk bahasa yang sudah ditinggalkan membuka pengaturan bahasa. Tombol Study langsung aktif saat bahasa pertama diaktifkan. Saat komponen atau modul diaktifkan, halaman saat ini memeriksa catatan rilis yang belum dibaca.
 
-## Pengaturan dan navigasi modul
+- Explore hanya menawarkan pembuatan kartu jika tombol tambah dapat digunakan di lapisan saat ini. Pada lapisan hanya baca seperti Alfabet, langkah terakhir menampilkan Selesai dan panduan tetap di lapisan tersebut.
 
-Petunjuk pemasangan membedakan modul wajib dan opsional. Saat memasang lalu mengaktifkan modul, dialog hanya muncul sekali untuk dependensi yang sama. Panduan dilewati jika konfigurasi semua adaptor tujuan valid. Tautan membuka komponen tujuan dan menggulir ke barisnya. Ikon roda gigi menandai baris pengaturan. Kunjungan baru menampilkan katalog modul. Dialog pembuangan perubahan menyoroti Batal.
+- Tombol tambah di Kartu Latihan menggunakan ikon yang sama dengan Kalender. Pilih tombol ini untuk membuat atau mengimpor set kartu.
 
-## Tautan Study dan pembaruan langsung
+- Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf yang berulang. Pada kata “test”, tombol pertama dan terakhir membuka kartu “t” yang sama.
 
-Notifikasi Study dan tautan Pustaka mengikuti pilihan bahasa belajar. Tautan lama untuk bahasa yang sudah ditinggalkan membuka pengaturan bahasa. Tombol Study langsung aktif saat bahasa pertama diaktifkan. Saat komponen atau modul diaktifkan, halaman saat ini memeriksa catatan rilis yang belum dibaca.
+- Kartu yang dibuat dari hasil kamus langsung terbuka di Explore. Pengguna dengan akses baca dapat membuka kartu itu langsung dari hasil yang sama. Kartu untuk arti lain tetap dapat dibuat.
 
-## Selesaikan panduan Explore di setiap lapisan
+## Login dan gantungan kunci
 
-Explore hanya menawarkan pembuatan kartu jika tombol tambah dapat digunakan di lapisan saat ini. Pada lapisan hanya baca seperti Alfabet, langkah terakhir menampilkan Selesai dan panduan tetap di lapisan tersebut.
+- Halaman masuk memberi tahu jika perubahan batas waktu mengakhiri sesi Anda. Muat ulang pengaturan keamanan untuk melihat batas terbaru. Kursor menunjukkan jika pilihan Tidak Pernah terkunci.
 
-## Tombol tambah di Kartu Latihan
+- Tombol untuk menggunakan kata sandi pengguna bergaya netral di sebelah kiri. Tekan Enter untuk menyiapkan gantungan kunci dengan kata sandi yang Anda masukkan. Tombol Lewati di menu tutorial mengambang menggunakan gaya tombol Batal.
 
-Tombol tambah di Kartu Latihan menggunakan ikon yang sama dengan Kalender. Pilih tombol ini untuk membuat atau mengimpor set kartu.
+- Tombol Ubah Kata Sandi memakai jarak dalam dan sudut membulat yang sama dengan tombol Keyring lainnya serta tetap berwarna netral.
 
-## Petunjuk langkah berikutnya
+## Tutorial, Pesan, dan Dokumentasi
 
-Denyut lembut menandai langkah berikutnya dalam panduan, pengaturan Study, pembuatan kartu, dan konfigurasi modul. Di Kartu Latihan, tombol untuk menampilkan jawaban atau beralih ke kartu berikutnya berdenyut saat diperlukan. Efek ini nonaktif jika pengurangan gerakan diaktifkan.
+- Denyut lembut menandai langkah berikutnya dalam panduan, pengaturan Study, pembuatan kartu, dan konfigurasi modul. Di Kartu Latihan, tombol untuk menampilkan jawaban atau beralih ke kartu berikutnya berdenyut saat diperlukan. Efek ini nonaktif jika pengurangan gerakan diaktifkan.
 
-## Referensi sesuai urutan kartu
+- Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di ponsel dan layar yang lebih besar.
 
-Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf yang berulang. Pada kata “test”, tombol pertama dan terakhir membuka kartu “t” yang sama.
-
-## Buka kartu kamus di Explore
-
-Kartu yang dibuat dari hasil kamus langsung terbuka di Explore. Pengguna dengan akses baca dapat membuka kartu itu langsung dari hasil yang sama. Kartu untuk arti lain tetap dapat dibuat.
-
-## Tombol Kirim dalam satu baris di Pesan
-
-Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di ponsel dan layar yang lebih besar.
-
-## Umpan balik langsung di Dokumentasi
-
-Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika permintaan memerlukan waktu lebih lama. Jika pemuatan gagal, pembaca kembali menyorot tampilan yang masih terlihat.
-
-## Penjelasan perubahan batas waktu saat masuk
-
-Halaman masuk memberi tahu jika perubahan batas waktu mengakhiri sesi Anda. Muat ulang pengaturan keamanan untuk melihat batas terbaru. Kursor menunjukkan jika pilihan Tidak Pernah terkunci.
-
-## Tombol Keyring yang seragam
-
-Tombol Ubah Kata Sandi memakai jarak dalam dan sudut membulat yang sama dengan tombol Keyring lainnya serta tetap berwarna netral.
-
-## Penerima siaran dan pengaturan modul
-
-Tabel peran menampilkan jumlah pilihan. Tindakan dependensi memperbarui katalog saat dialog masih terbuka. Menonaktifkan modul terkait tidak lagi memicu peringatan tutorial berulang. Detail modul menautkan pengaturan eksternal.
-
-## Penyiapan adaptor dan pengiriman email
-
-Panduan penyiapan mengenali kredensial SMTP yang tersimpan. Saat pengguna meninggalkan halaman, pemeriksaan pengiriman debug dan verifikasi berhenti sehingga respons terlambat tidak membuka dialog atau menampilkan pesan di halaman berikutnya.
-
-## Kontrol siaran di layar kecil
-
-Tampilan siaran menyesuaikan lebar yang tersedia. Ikon putar dan jeda mengatur visibilitas. Ikon tempat sampah meminta konfirmasi sebelum menghapus siaran dan tanggapan secara permanen.
-
-## Panduan pendaftaran
-
-Panduan menjelaskan cara mengaktifkan metode pendaftaran dan mengatur izin mengundang. Kontrol yang tidak tersedia dilewati.
+- Tampilan yang dipilih langsung disorot. Indikator pemuatan standar muncul jika permintaan memerlukan waktu lebih lama. Jika pemuatan gagal, pembaca kembali menyorot tampilan yang masih terlihat.
 
 ## Penyimpanan luring
 
-Cognis menghapus paket lama saat pembaruan dan melewati penulisan katalog yang tidak berubah. Saat penyimpanan peramban penuh, Cognis menghapus aset modul yang usang dan membatasi percobaan ulang. Saat Anda mengaktifkan mode luring di Pengaturan, Cognis meminta penyimpanan persisten jika tersedia. Peramban menentukan kuota.
+- Cognis menghapus paket lama saat pembaruan dan melewati penulisan katalog yang tidak berubah. Saat penyimpanan peramban penuh, Cognis menghapus aset modul yang usang dan membatasi percobaan ulang. Saat Anda mengaktifkan mode luring di Pengaturan, Cognis meminta penyimpanan persisten jika tersedia. Peramban menentukan kuota.
 
 ## Komit
 
@@ -159,3 +123,4 @@ Cognis menghapus paket lama saat pembaruan dan melewati penulisan katalog yang t
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
+- [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)

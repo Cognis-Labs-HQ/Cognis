@@ -4,6 +4,8 @@ Page Composer mengelola tata letak elemen, tampilan responsif, siklus hidup DOM,
 
 ## Antarmuka
 
+Kapabilitas peramban `ui:pageComposer:targetUrl` menerima `{ path, sectionId, targetIds }` dengan jalur lokal dan ID bagian atau daftar ID target berurutan. Masukan tidak valid menghasilkan `null`. Teruskan URL ke `ui:navigate` untuk membuka bagian, memperluas detail induk dan menggulir ke target terakhir. ID cocok dengan `data-composer-target`, `data-collapsible-section`, `data-composer-element` atau ID DOM.
+
 createPageComposer(root, options) membuat siklus halaman. Elemen memasok konten dan callback; init memasang shell dan refresh memperbarui deskriptor.
 
 Helper editor milik Composer menyediakan kontrak berikut. Header sumbernya memuat contoh pemanggilan; halaman biasanya menggunakannya melalui `createPageComposer`.
@@ -89,8 +91,6 @@ Saat `subPageNavigation: true`, hanya satu elemen yang terlihat pada satu waktu.
 Parkir DOM dinonaktifkan secara bawaan. Tetapkan `enableDomParking: true` pada page composer hanya ketika DOM media harus bertahan selama perenderan ulang composer. Saat aktif, kartu yang berisi iframe atau media lain diparkir dan dipulihkan sebagai DOM yang tetap utuh; fitur ini ditujukan untuk sematan berstatus seperti Jitsi Meet. Halaman biasa sebaiknya mengandalkan perenderan baru dan pemulihan status formulir sementara agar konten yang diperbarui tidak tertutup oleh pohon terparkir yang usang. `refresh(elements)` memperbarui definisi dan penempatan elemen sambil mempertahankan DOM kartu. Gunakan `refreshElements(ids)` untuk merender ulang konten yang berubah melalui Composer; perubahan tata letak saja mempertahankan kontrol dan draf.
 
 ### Persistensi
-
-Kapabilitas peramban `ui:pageComposer:targetUrl` menerima `{ path, sectionId, targetIds }` dengan jalur lokal dan ID bagian atau daftar ID target berurutan. Masukan tidak valid menghasilkan `null`. Teruskan URL ke `ui:navigate` untuk membuka bagian, memperluas detail induk dan menggulir ke target terakhir. ID cocok dengan `data-composer-target`, `data-collapsible-section`, `data-composer-element` atau ID DOM.
 
 Penulisan tata letak menggunakan `ui:pageComposer:saveLayout` dengan tahap `validate`, `persist`, dan `notify`. Penyimpanan bersamaan untuk kunci preferensi yang sama berbagi satu snapshot permintaan yang tidak berubah. Selesai dan pintasan tata letak menampilkan notifikasi sukses atau gagal yang dilokalkan. Atur Ulang hanya menyiapkan posisi dan visibilitas bawaan dalam draf; tidak menulis preferensi, menampilkan hasil penyimpanan, atau mengubah snapshot untuk pembatalan. Kesalahan HTTP dan sesi yang tidak tersedia tidak boleh dilaporkan berhasil. Kontrol pengeditan dinonaktifkan selama penyimpanan; kegagalan memulihkan perubahan tertunda dan mempertahankan editor untuk mencoba kembali. Pembatalan halaman membatalkan penyimpanan dan mencegah notifikasi terlambat. Diagnostik menggunakan `ui:log`.
 

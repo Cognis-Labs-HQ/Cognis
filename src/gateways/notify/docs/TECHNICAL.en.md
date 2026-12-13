@@ -4,7 +4,7 @@ The public interfaces and operational rules of Notifications.
 
 ## Interfaces
 
-The broadcast list returns `availableRoles` from `auth:listAccessRoles`. All Users sends those explicit roles in `targetRoles`. The notification form clears an unchanged draft after successful delivery. All Users selects or clears every row in the role table. A partial selection shows a mixed checkbox. Only checked roles are submitted.
+The broadcast list exposes the roles returned by `auth:listAccessRoles` as `availableRoles`. The client submits the checked roles in `targetRoles`.
 
 Administrators can call `DELETE /api/v1/notify/broadcasts/:id` to remove a broadcast and its acknowledgement and dismissal records in one transaction. Repeated deletion returns HTTP 204.
 

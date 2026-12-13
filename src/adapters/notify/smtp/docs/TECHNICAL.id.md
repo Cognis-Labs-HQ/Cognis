@@ -14,13 +14,15 @@ SMTP mendeklarasikan kontrak tujuan surel, pengiriman, kebijakan, dan pabrik tem
 
 Konfigurasikan `COGNIS_SMTP_HOST`, `COGNIS_SMTP_PORT` (587), `COGNIS_SMTP_FROM`, `COGNIS_SMTP_USER`/`COGNIS_SMTP_PASS` opsional serta `COGNIS_SMTP_SECURE` (`none`, `starttls` atau `tls`). Nama pengirim, host EHLO, kebijakan sertifikat/autentikasi dan panjang kode menggunakan pengaturan adapter yang ada. Pesan uji dapat membawa penggantian konfigurasi dalam antrean.
 
-## Perilaku
+**Panjang Kode** menentukan jumlah digit untuk verifikasi email, penyiapan TFA Kode Email, dan login. SMTP menyimpan bilangan bulat dari 4 hingga 10 (bawaan 6) dan membatasi nilai di luar rentang ke batas terdekat.
 
-Pengaturan dan Pengguna menghentikan pemeriksaan verifikasi saat tampilan ditutup atau penyedia email dinonaktifkan. Email yang sudah diterima server tetap diproses.
+## Perilaku
 
 Adapter notifikasi SMTP mengirim aksi email terdaftar dan mengelola kebijakan panjang kode bersama untuk verifikasi email dan TFA Kode Email.
 
-### Contoh Penggunaan
+Pengaturan dan Pengguna menghentikan pemeriksaan verifikasi saat tampilan ditutup atau penyedia email dinonaktifkan. Email yang sudah diterima server tetap diproses.
+
+### Pendaftaran tujuan email
 
 SMTP memiliki registrasi aksi, penyusunan pesan, dan antrean. Daftarkan `notify:registerEmailPurpose` dengan pengenal lokal dan fungsi aksi yang membangun pesan dari variabel. Gateway, adapter, dan modul eksternal hanya mendaftar dalam lingkup bootstrap masing-masing; pengenal menyertakan pemilik. Auth, Registration, TFA, dan Share memiliki isi pesannya sendiri. SMTP tidak memiliki daftar tujuan khusus aplikasi.
 
@@ -42,13 +44,13 @@ Kategori notifikasi memakai kemampuan `notify:registerCategory` yang sudah ada. 
 
 Penonaktifan gateway dan pelepasan modul menghapus aksi miliknya serta membatalkan pengiriman tertunda. Aktivasi ulang memulihkan antrean baru tanpa mengirim ulang email yang dibatalkan. Kategori bersama tetap aktif selama pemilik terdaftar lainnya masih aktif. Penonaktifan pengirim SMTP juga menutup sesi dan membatalkan pengiriman tertunda; aktivasi ulang hanya memulihkan registrasi yang masih ada.
 
-Jeda bawaan adalah lima belas detik per penerima yang dinormalisasi dalam setiap antrean. Antrean terpisah berjalan bersamaan. Hanya pengiriman berhasil yang memperbarui jeda. Riwayat menyimpan hingga 200 catatan selesai per antrean dalam memori. `sendEmail` mengembalikan tanda terima antrean yang sebenarnya; tanda terima antrean tidak menyatakan pengiriman SMTP telah berhasil.
+Setiap antrean menyimpan hingga 200 catatan selesai di memori. Hasil `notify:sendEmail` membedakan pesan dalam antrean dari pesan terkirim. Antrean independen berjalan paralel. Jeda berlaku per alamat penerima yang dinormalisasi dalam setiap antrean.
 
 Setiap tujuan pengiriman dapat memproses hingga empat pesan sekaligus. Urutan pesan biasa dipertahankan untuk tiap penerima. Dengan `interactive: true`, `notify:sendEmail` menunggu pengiriman SMTP dan menolak permintaan duplikat sebelum masuk antrean. Nilai `cooldownScope` yang stabil memisahkan sumber daya seperti tautan berbagi yang berbeda. Jeda 15 detik dimulai setelah pengiriman berhasil. Kegagalan langsung membebaskan slot. Antarmuka membaca waktu dalam detik dari `RateLimit-Reset` saat berhasil dan `Retry-After` untuk HTTP 429. Jika pengiriman masih berlangsung, pengguna dapat mencoba lagi setelah satu detik.
 
-Kontrak pengirim memakai `test(recipient, config)` umum dan hook bootstrap, kanal, serta siklus hidup opsional. Gateway memanggil `testSender(senderId, recipient, config)` tanpa metode khusus SMTP untuk pengujian, verifikasi, undangan, atau login. Fungsi bantu gateway khusus SMTP dan registrasi templat terpisah dihapus.
+Gateway memanggil metode pengirim `test(recipient, config)` melalui `testSender(senderId, recipient, config)`. Hook bootstrap, kanal, dan siklus hidup bersifat opsional.
 
-Di Administrasi, buka konfigurasi SMTP pada gateway Notifikasi dan ubah **Panjang Kode**. Ini adalah satu-satunya pengaturan panjang kode yang dapat diedit dan disimpan untuk verifikasi email serta penyiapan dan login TFA Kode Email. Nilai bawaan adalah 6 digit; nilai numerik dinormalisasi menjadi bilangan bulat dan dibatasi ke 4–10 digit. Tooltip informasi pada bidang menjelaskan penggunaan bersama ini.
+### Kebijakan kode verifikasi
 
 SMTP menyediakan nilai terkini beserta `minimumIntervalMs` melalui kontrak publik `notify:emailDeliveryPolicy` versi 1. Konsumen membaca kebijakan tersebut setiap kali menerbitkan kode baru. Perubahan yang disimpan berlaku untuk kode berikutnya, termasuk kode pengganti saat pengiriman ulang. Kode yang sudah diterbitkan mempertahankan panjang aslinya sampai digunakan, diganti, atau kedaluwarsa; perubahan pengaturan tidak menafsirkan ulang kode tersebut.
 

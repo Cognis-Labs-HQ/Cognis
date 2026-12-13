@@ -56,7 +56,7 @@ Der von Auth ausgestellte Nachweis berechtigt ausschließlich zu den deklarierte
 
 ### Technische Spezifikation
 
-Die Anleitung zu den Registrierungsregeln zeigt Eigentümern, wie sie die öffentliche Registrierung und SSO-Anbieter durch Ziehen oder mit der Eingabe- oder Leertaste zwischen „Verfügbar“ und „Aktiv“ verschieben. Ohne verfügbare Methoden entfallen die Tabellen. Eigentümer prüfen auch die Einladungsrechte. Administratoren ohne Eigentümerrechte gelangen direkt zum Einladungslink.
+Die Anleitung zu den Registrierungsregeln zeigt die Anbietertabellen nur Eigentümern mit mindestens einer verfügbaren Methode. Eigentümer können auch Einladungsrechte prüfen. Andere Administratoren beginnen beim Einladungslink.
 
 | Seite / Bereich                     | Anleitung            | Zugriff             |
 | ----------------------------------- | -------------------- | ------------------- |

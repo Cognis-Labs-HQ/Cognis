@@ -432,6 +432,8 @@ GitHub source-file links must use the repository default-branch alias `blob/HEAD
 
 Documentation describes the current supported behavior. Do not append journal entries, implementation chronology, per-review notes, bug-fix headings or duplicated paragraphs. Revise the relevant section instead; record release history only in the single branch changelog set.
 
+Before submitting documentation changes, read the full PR documentation diff in every locale alongside the surrounding headings. Check that each addition answers a reader’s question about the task or contract. Move procedures into Usage, link shared contracts to their owner, and group release notes by topic. Remove isolated descriptions of cosmetic fixes from reference pages.
+
 Every component declares exactly `documentation.readme`, `documentation.usage` and `documentation.technical` in its owning manifest. These point to `docs/README.en.md`, `docs/USAGE.en.md` and `docs/TECHNICAL.en.md`. Every language, including English, uses its locale suffix: `.en.md`, `.de.md`, `.id.md` and `.ja.md`. Manifest paths identify the English member of a localized document family; readers must choose titles and all views using the active UI language before configured fallbacks.
 
 - README is for non-technical readers: purpose, available tasks, access requirements, getting started and links to the other views. Do not include endpoints or implementation code.

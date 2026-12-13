@@ -4,6 +4,8 @@ Page Composer は、要素配置、画面幅に応じた表示、DOM のライ�
 
 ## インターフェース
 
+ブラウザーの `ui:pageComposer:targetUrl` は `{ path, sectionId, targetIds }` を受け取ります。ローカルパスとセクション ID または順序付きの対象 ID を指定します。入力が無効な場合は `null` を返します。URL を `ui:navigate` に渡すとセクションと親の詳細を展開し、最後の対象までスクロールします。対象は `data-composer-target`、`data-collapsible-section`、`data-composer-element` または DOM ID で指定します。
+
 createPageComposer(root, options) が画面の動作期間を作ります。要素が内容と描画を提供し、init で組み込み、refresh で記述を更新します。
 
 Composer 内部の編集用ヘルパーは次の契約を提供します。ソース冒頭に呼び出し例があり、ページは通常 `createPageComposer` を通じて利用します。
@@ -89,8 +91,6 @@ createPageComposer に elements、pageManifest、i18n、signal と配置設定�
 DOM パーキングは既定では無効です。メディア DOM を composer の再レンダリング後も維持する必要がある場合に限り、page composer に `enableDomParking: true` を指定してください。有効にすると、iframe などのメディアを含むカードは DOM をそのまま退避して復元します。これは Jitsi Meet のような状態を持つ埋め込み向けです。通常のページでは、新しいレンダリングと一時的なフォーム状態の復元を利用し、古い退避 DOM がユーザーの更新内容を隠さないようにしてください。`refresh(elements)`は既存のカードDOMを保持して要素定義と配置を更新します。内容を再生成する場合はComposerの`refreshElements(ids)`を使用します。配置だけの変更では操作部と下書きを保持します。
 
 ### 永続化
-
-ブラウザーの `ui:pageComposer:targetUrl` は `{ path, sectionId, targetIds }` を受け取ります。ローカルパスとセクション ID または順序付きの対象 ID を指定します。入力が無効な場合は `null` を返します。URL を `ui:navigate` に渡すとセクションと親の詳細を展開し、最後の対象までスクロールします。対象は `data-composer-target`、`data-collapsible-section`、`data-composer-element` または DOM ID で指定します。
 
 レイアウトの保存は `ui:pageComposer:saveLayout` の `validate`、`persist`、`notify` ステージを通ります。同じ設定キーへの同時保存は、変更されないリクエストのスナップショットを共有します。「完了」とレイアウトのショートカットは、翻訳済みの成功または失敗の通知を表示します。リセットは既定の配置と表示状態を下書きに反映するだけで、設定の保存、保存結果の通知、取り消し用スナップショットの変更は行いません。HTTPエラーやセッションがない場合は成功として扱いません。保存中は編集操作を無効にし、失敗時は保留中の配置を復元して編集画面を維持します。ページの終了時は保存を中断し、遅れて届く通知を抑止します。診断には `ui:log` を使用します。
 

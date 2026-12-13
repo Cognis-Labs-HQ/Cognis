@@ -4,7 +4,7 @@
 
 ## Schnittstellen
 
-Die Mitteilungsliste liefert `availableRoles` über `auth:listAccessRoles`. Alle Benutzer übermittelt diese Rollen in `targetRoles`. Nach erfolgreichem Versand wird ein unveränderter Entwurf geleert. Alle Benutzer markiert alle Zeilen der Rollentabelle oder hebt die Auswahl auf. Eine Teilauswahl ist am Kontrollkästchen erkennbar. Nur markierte Rollen werden übertragen.
+Die Liste der Rundsendungen liefert die Rollen aus `auth:listAccessRoles` als `availableRoles`. Der Client übermittelt die ausgewählten Rollen in `targetRoles`.
 
 Administratoren können mit `DELETE /api/v1/notify/broadcasts/:id` eine Rundsendung und alle Bestätigungs- und Ausblendungsvermerke in einer Transaktion entfernen. Wiederholtes Löschen gibt HTTP 204 zurück.
 

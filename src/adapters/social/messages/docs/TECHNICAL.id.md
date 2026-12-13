@@ -34,8 +34,6 @@ Ruang mendeklarasikan peserta dan keadaan enkripsi/akses. Templat serta draf ter
 
 ## Perilaku
 
-Label tombol Kirim tetap dalam satu baris. Kolom pesan mengisi sisa ruang di ponsel dan layar yang lebih besar.
-
 ### Klien browser Pesan
 
 Ruang grup baru menyelesaikan pembuatan kunci dan seluruh penambahan anggota sebelum mengikat sumber integrasi. Kegagalan inisialisasi atau pengikatan menghapus ruang parsial; kegagalan pembersihan dicatat dan diteruskan. Ruang yang sudah ada dan eksklusivitas sumber tetap berperilaku sama.

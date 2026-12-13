@@ -4,6 +4,8 @@ Page Composer manages element layout, responsive presentation, owned DOM lifetim
 
 ## Interfaces
 
+The browser capability `ui:pageComposer:targetUrl` accepts `{ path, sectionId, targetIds }`. Supply a local path and a section ID or an ordered list of target IDs. Invalid input returns `null`. Pass the URL to `ui:navigate` to open the section, expand enclosing details and scroll to the last target. IDs match `data-composer-target`, `data-collapsible-section`, `data-composer-element` or a DOM ID.
+
 createPageComposer(root, options) creates the page lifecycle. Elements supply content and owned render callbacks; init mounts the shared shell and refresh updates descriptors while preserving registered lifetimes.
 
 Composer-owned editor helpers expose the following contracts. Their source headers include call examples; pages normally consume them through `createPageComposer`.
@@ -139,8 +141,6 @@ slot.hidden = false;
 DOM parking is disabled by default. Set `enableDomParking: true` on the page composer only when media DOM must survive composer re-renders. When enabled, cards containing iframes or other media are parked and restored as intact DOM; this is intended for stateful embeds such as Jitsi Meet. Ordinary pages should rely on fresh rendering and transient form-state restoration so updated content is not hidden by a stale parked tree. `refresh(elements)` updates element definitions and placement while retaining existing card DOM. Use `refreshElements(ids)` to regenerate changed content through Composer; layout-only updates retain controls and drafts.
 
 ### Persistence
-
-The browser capability `ui:pageComposer:targetUrl` accepts `{ path, sectionId, targetIds }`. Supply a local path and a section ID or an ordered list of target IDs. Invalid input returns `null`. Pass the URL to `ui:navigate` to open the section, expand enclosing details and scroll to the last target. IDs match `data-composer-target`, `data-collapsible-section`, `data-composer-element` or a DOM ID.
 
 Layout writes run through `ui:pageComposer:saveLayout` with `validate`, `persist` and `notify` stages. Concurrent saves for the same preference key share one immutable request snapshot. Done and the layout shortcut show localized success or error toasts. Reset only stages default placements and visibility; it does not write preferences, emit save feedback or change the discard snapshot. HTTP errors and missing sessions cannot report success. While saving, editing controls are inert; a failed write restores the pending layout and keeps editing active for retry. Page cancellation aborts persistence and suppresses late feedback. Diagnostics use `ui:log`.
 

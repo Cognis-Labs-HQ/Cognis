@@ -2,125 +2,89 @@
 
 **Feature Branch:** feature-smtp-email-code-integration
 
-## One SMTP setting for email codes
+## SMTP verification codes
 
-The Notification SMTP Code Length field governs email verification and Email Code TFA setup and login. Its localized information tooltip explains the shared policy, the 6-digit default and the 4–10-digit range. Consumers read the current SMTP policy when issuing a code; they do not store a second code-length setting. Blank numeric configuration fields preserve their existing value.
+- SMTP stores one code length for email verification and Email Code TFA setup and login. The default is 6 digits, with a range of 4–10. Blank numeric fields keep their saved values.
 
-Press Enter in Test Recipient to send a test message using the current form values without saving the settings. The field fills the space beside the Test button.
+- Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately.
 
-Entering a test recipient or sending a test email leaves the adapter settings unchanged. Closing the dialog still protects any settings you edited.
+- Setup and login use separate delivery purposes. A rejected or failed resend leaves the previous unexpired code usable. The replacement takes effect only after successful delivery.
 
-## Send again when the countdown ends
+- Changing the SMTP setting affects newly issued codes, including replacements requested by resend. Pending setup and login challenges retain their issued length until used, replaced or expired, and setup and login inputs use the active challenge’s length metadata. Required-email verification accepts the complete pending code without a separate fixed input limit.
 
-Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately.
+- Issuing a code requires a configured, enabled SMTP sender. Disabling the method or stopping the TFA gateway invalidates pending codes.
 
-Keep Settings open while a verification email is delayed. The code prompt opens after delivery. Adapter tests, debug messages and email invitations also wait for the original result without sending a second request for delivery.
+## Email tests and delivery
 
-Keep the share dialog open while SMTP retries delivery. When delivery finishes, the dialog keeps only failed addresses for another attempt. Closing the dialog stops polling but does not cancel mail already submitted.
+- Press Enter in Test Recipient to send a test message using the current form values without saving the settings. The field fills the space beside the Test button.
 
-Setup and login use separate delivery purposes. A rejected or failed resend leaves the previous unexpired code usable. The replacement takes effect only after successful delivery.
+- Keep Settings open while a verification email is delayed. The code prompt opens after delivery. Adapter tests, debug messages and email invitations also wait for the original result without sending a second request for delivery.
 
-If SMTP retries delivery during two-factor setup, keep Settings open. The verification prompt appears after delivery without requesting a second code.
+- Verification and login prompts use the original delivery result. Up to ten minutes of delivery time are excluded from the five-minute login limit. Reloading an active login restores the issued code length without sending another code.
 
-Keep the login prompt open while email delivery retries. The same request supplies the code length and resend countdown after delivery. Operators can now see each failed share delivery separately without exposing recipient addresses.
+- Setup guidance recognizes saved SMTP credentials. Leaving a page stops debug and verification polling so late responses cannot open dialogs or display notifications on the next page.
 
-If email delivery takes more than five minutes, you can reload the login page while the extended login attempt is still valid.
+## Share invitations
 
-If a share email response is lost, retry in the same dialog to recover the result. If the result expires, the dialog clears the recipient list. Check who received the link before sending again.
+- The share dialog retains failed recipients for retry. Closing the dialog stops polling. Submitted mail remains queued. Delivery logs identify failed recipients by position without recording email addresses.
 
-Selecting email verification just before the login deadline preserves the remaining login time while delivery is pending.
+- If a share email response is lost, retry in the same dialog to recover the result. If the result expires, the dialog clears the recipient list. Check who received the link before sending again.
 
-## Existing challenges keep their length
+## Sender configuration and API
 
-Changing the SMTP setting affects newly issued codes, including replacements requested by resend. Pending setup and login challenges retain their issued length until used, replaced or expired, and setup and login inputs use the active challenge’s length metadata. Required-email verification accepts the complete pending code without a separate fixed input limit.
+- The standalone `notify:emailCodeLength` capability is removed. Extension consumers must read `notify:emailDeliveryPolicy().codeLength`; deploy the Notification gateway and both email adapters together. Provider configuration is normalized and persisted before runtime application. A failed application disables the provider and restores its previous saved configuration in the disabled state for administrator recovery. Ordinary SMTP authentication and email-verification consent are unchanged.
 
-Resuming a pending sign-in after a page reload preserves its issued input length without sending another code. A later provider-policy change applies to newly issued challenges; an older response cannot replace a newer sign-in prompt.
+- Configuration saves, patches, activation changes and persisted reloads are serialized per sender, including failed-save rollback. Different senders remain independent. Replacing a registered sender while its configuration work is pending fails explicitly; replacement can proceed once that work finishes. Configuration listeners run after the transaction is released, so they may await a subsequent update. The `notify:onSenderConfigChange` payload excludes all fields declared as `password` in the provider schema or listed by `getConfiguredSecretFields()`, including newly submitted values. Public normalized fields and activation state remain available; listeners must not rely on raw credentials.
 
-## Unavailable senders fail explicitly
+## Registration and broadcasts
 
-Email-verification and Email Code TFA issuance require an available, configured SMTP policy owner. Missing or disabled owners do not silently fall back to a consumer default. SMTP method disable and gateway shutdown clear pending challenges; re-enable starts with fresh state.
+- Owners set registration access separately for public signup and each SSO provider. The Invite page gives email and token actions equal emphasis. Successful notification sends clear the submitted draft.
 
-## Extension contract and safe configuration
+- The guide explains how to activate registration methods and manage invitation permissions. It skips controls you cannot use.
 
-The standalone `notify:emailCodeLength` capability is removed. Extension consumers must read `notify:emailDeliveryPolicy().codeLength`; deploy the Notification gateway and both email adapters together. Provider configuration is normalized and persisted before runtime application. A failed application disables the provider and restores its previous saved configuration in the disabled state for administrator recovery. Ordinary SMTP authentication and email-verification consent are unchanged.
+- All Users selects every role by default. The table shows the number selected.
 
-Configuration saves, patches, activation changes and persisted reloads are serialized per sender, including failed-save rollback. Different senders remain independent. Replacing a registered sender while its configuration work is pending fails explicitly; replacement can proceed once that work finishes. Configuration listeners run after the transaction is released, so they may await a subsequent update. The `notify:onSenderConfigChange` payload excludes all fields declared as `password` in the provider schema or listed by `getConfiguredSecretFields()`, including newly submitted values. Public normalized fields and activation state remain available; listeners must not rely on raw credentials.
+- Broadcasts adapt to the available width. Play and Pause control visibility. The trash button asks for confirmation before permanently deleting a broadcast and its responses.
 
-## Keyring setup and tutorial controls
+## Components and dependencies
 
-Use User Password is now a neutral button on the left. Press Enter in the keyring form to set up the keyring with the password you entered. Skip uses the cancel style in the floating tutorial menu.
+- Administration shows which adapters, gateways and modules were enabled or disabled. Slower changes show progress. If a change fails, the message identifies the component and the controls refresh.
 
-## Component status feedback
+- Installation hints distinguish required modules from optional additions. Installing and then enabling a module prompts once for the same dependencies. Activation skips setup when all targeted adapters report valid configuration. Links expand the relevant component and scroll to it. A gear identifies rows with settings. Fresh visits to Modules open the catalogue. The discard prompt highlights Cancel to keep edits.
 
-Administration now shows which adapters, gateways and modules were enabled or disabled. Slower changes show progress. If a change fails, the message identifies the component and the controls refresh.
+- Dependency actions refresh the catalogue while the prompt remains open. Disabling related modules no longer causes repeated tutorial alerts. Module details link directly to external settings.
 
-## Registration choices and broadcast audiences
+## Study and dictionary
 
-Owners can enable new accounts separately for each SSO provider and public registration. Broadcasts default to All Users and keep actions readable on phones. Successful notification sends clear the form. The invitation page gives email and token actions equal emphasis.
+- Study notifications and Library links respect language enrollment. Stale links lead to language setup. Enabling the first language activates Study immediately. Activating a component or module checks for unseen release notes on the current page.
 
-## Module setup and navigation
+- Explore only offers card creation when the current layer has a usable plus button. On read-only layers such as Alphabet, the last available step shows Finish and the guide stays on the current layer.
 
-Installation hints distinguish required modules from optional additions. Installing and then enabling a module prompts once for the same dependencies. Activation skips setup when all targeted adapters report valid configuration. Links expand the relevant component and scroll to it. A gear identifies rows with settings. Fresh visits to Modules open the catalogue. The discard prompt highlights Cancel to keep edits.
+- The plus button in Flashcards uses the same icon as Calendar. Select it to create or import a deck.
 
-## Study links and live updates
+- References show each occurrence in card order, including repeated letters. In “test”, the first and last buttons both open the same “t” card.
 
-Study notifications and Library links respect language enrollment. Stale links lead to language setup. Enabling the first language activates Study immediately. Activating a component or module checks for unseen release notes on the current page.
+- Creating a card from a dictionary result opens it in Explore. Anyone who can read the saved card can open it directly from the same result. Other meanings remain available for creation.
 
-## Finish the Explore tutorial on any layer
+## Login and keyring
 
-Explore only offers card creation when the current layer has a usable plus button. On read-only layers such as Alphabet, the last available step shows Finish and the guide stays on the current layer.
+- Login explains when a timeout change ended your session. Reload Security settings to see the latest limit. A disabled Never selector shows the unavailable cursor.
 
-## Flashcards add button
+- Use User Password is a neutral button on the left. Press Enter in the keyring form to set up the keyring with the password you entered. Skip uses the cancel style in the floating tutorial menu.
 
-The plus button in Flashcards uses the same icon as Calendar. Select it to create or import a deck.
+- Change Password uses the same padding and rounded corners as the other Keyring buttons and keeps its neutral colour.
 
-## Guided next steps
+## Tutorials, Messages and Docs
 
-A gentle pulse points to the next action in tutorials, Study setup, card creation and module configuration. In Flashcards it highlights Show Answer when needed and Next Card when you can advance. Reduced motion turns the pulse off.
+- A pulse points to the next action in tutorials, Study setup, card creation and module configuration. In Flashcards it highlights Show Answer when needed and Next Card when you can advance. Reduced motion turns the pulse off.
 
-## Dictionary references in card order
+- The Send button keeps its full label on one line. The message field fills the remaining space on phones and larger screens.
 
-References show each occurrence in card order, including repeated letters. In “test”, the first and last buttons both open the same “t” card.
-
-## Open dictionary cards in Explore
-
-Creating a card from a dictionary result opens it in Explore. Anyone who can read the saved card can open it directly from the same result. Other meanings remain available for creation.
-
-## Keep Send on one line in Messages
-
-The Send button keeps its full label on one line. The message field fills the remaining space on phones and larger screens.
-
-## Immediate feedback in Docs
-
-The reader highlights the selected view immediately. The shared loading wheel appears for slower requests. If loading fails, the reader restores the selection for the document still on screen.
-
-## Explain timeout changes at login
-
-Login explains when a timeout change ended your session. Reload Security settings to see the latest limit. A locked Never selector shows the unavailable cursor.
-
-## Consistent Keyring buttons
-
-Change Password uses the same padding and rounded corners as the other Keyring buttons and keeps its neutral colour.
-
-## Broadcast audiences and module settings
-
-The role table shows the selected count. Dependency actions refresh the catalogue while the prompt remains open. Disabling related modules no longer causes repeated tutorial alerts. Module details link directly to external settings.
-
-## Adapter setup and email delivery
-
-Setup guidance now recognizes saved SMTP credentials. Leaving a page stops debug and verification polling so late responses cannot open dialogs or display notifications on the next page.
-
-## Broadcast controls on smaller screens
-
-Broadcasts adapt to the available width. Play and Pause control visibility. The trash button asks for confirmation before permanently deleting a broadcast and its responses.
-
-## Registration tutorial
-
-The guide explains how to activate registration methods and manage invitation permissions. It skips controls you cannot use.
+- The reader highlights the selected view immediately. The shared loading wheel appears for slower requests. If loading fails, the reader restores the selection for the document still on screen.
 
 ## Offline storage
 
-Cognis now retires outdated bundles during upgrades and skips unchanged catalogue writes. When browser storage fills up, Cognis removes obsolete module assets and limits retries. Turning on offline mode in Settings requests persistent storage where supported. The browser sets the quota.
+- Cognis retires outdated bundles during upgrades and skips unchanged catalogue writes. When browser storage fills up, Cognis removes obsolete module assets and limits retries. Turning on offline mode in Settings requests persistent storage where supported. The browser sets the quota.
 
 ## Commits
 
@@ -159,3 +123,4 @@ Cognis now retires outdated bundles during upgrades and skips unchanged catalogu
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
+- [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)

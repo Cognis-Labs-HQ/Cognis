@@ -4,9 +4,7 @@ Antarmuka publik dan aturan operasional Verifikasi Email.
 
 ## Antarmuka
 
-Metode TFA menyediakan penyiapan dan verifikasi serta tujuan melalui notify:registerEmailPurpose. Pengiriman memakai notify:sendEmail dan notify:emailDeliveryPolicy.
-
-Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang ditolak atau gagal, kode sebelumnya tetap berlaku hingga kedaluwarsa. Kode pengganti baru berlaku setelah pengiriman berhasil.
+TFA Kode Email mendaftarkan tujuan terpisah untuk penyiapan dan login melalui `notify:registerEmailPurpose`. Adaptor membaca pengaturan pengiriman melalui `notify:emailDeliveryPolicy` dan mengirim kode melalui `notify:sendEmail`.
 
 ## Konfigurasi
 
@@ -14,19 +12,11 @@ Penyiapan dan login memakai tujuan pengiriman terpisah. Jika pengiriman ulang di
 - Pemilik SMTP harus menyediakan `notify:emailDeliveryPolicy` versi 1, ketersediaan email, dan pengiriman melalui ctx. Tantangan baru gagal secara eksplisit jika pemilik tidak tersedia, dinonaktifkan, atau belum dikonfigurasi.
 - Akun pengguna harus memiliki alamat email utama yang sudah diverifikasi.
 
+[Adaptor notifikasi SMTP](/docs/adapters/notify/smtp/technical) menyimpan **Panjang Kode** (4–10 digit, bawaan 6). TFA Kode Email membaca nilai ini melalui ctx.
+
 ## Perilaku
 
-Metode Kode Email mengirim kode sekali pakai untuk penyiapan dan login melalui pengirim SMTP gateway Notifikasi. Panjang kode dimiliki kebijakan pengiriman pengirim tersebut; TFA membacanya melalui ctx.
-
-### Contoh Penggunaan
-
-1. Di Administrasi, konfigurasikan dan aktifkan SMTP pada gateway Notifikasi. 2. Atur **Panjang Kode** di sana, misalnya menjadi 8 digit, lalu simpan. Kode verifikasi email baru serta kode penyiapan dan login TFA Kode Email menggunakan nilai tersebut. 3. Di Pengaturan, aktifkan TFA Kode Email dan masukkan kode yang dikirim ke alamat email utama akun yang sudah diverifikasi. Saat login, gunakan kode dari tantangan terbaru; pengiriman ulang menerbitkan kode pengganti berdasarkan kebijakan terkini.
-
-#### Konfigurasi dan Penyimpanan
-
-Bidang **Panjang Kode** pada SMTP Notifikasi adalah satu-satunya sumber pengaturan yang dapat diedit dan disimpan untuk verifikasi email dan TFA Kode Email. Nilai bawaan adalah 6 digit, dinormalisasi menjadi bilangan bulat dan dibatasi ke 4–10 digit. TFA tidak memiliki pengaturan panjang kode terpisah yang dapat diedit atau disimpan dan tidak menyediakan kebijakan pengganti ketika pemilik tidak tersedia.
-
-#### Kebijakan Pengiriman dan Tantangan
+Kode pengganti berlaku setelah berhasil dikirim. Jika pengiriman gagal atau ditolak, kode sebelumnya tetap berlaku hingga kedaluwarsa.
 
 Panjang kode dan jeda pengiriman berasal dari `notify:emailDeliveryPolicy` terkini saat kode diterbitkan. Fungsi verifikasi bersama menghasilkan digit acak kriptografis. Perubahan panjang yang disimpan berlaku untuk tantangan berikutnya, termasuk kode pengganti saat pengiriman ulang. Kode penyiapan dan login yang sudah diterbitkan mempertahankan panjang aslinya sampai digunakan, diganti, atau kedaluwarsa; perubahan pengaturan tidak menafsirkan ulang kode tersebut. Metadata panjang masukan menjelaskan tantangan yang diterbitkan, bukan nilai kebijakan yang berubah setelahnya.
 
