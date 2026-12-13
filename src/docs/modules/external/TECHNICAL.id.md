@@ -96,7 +96,7 @@ Modul yang harus memuat skrip runtime mendeklarasikan `ui:resourceLoader` dan me
 
 Aktivasi menjalankan pengujian yang disertakan dalam modul terpasang. Host produksi mempertahankan parser Prettier dari lockfile untuk pengujian modul lama yang mengimpornya.
 
-Manifes eksternal dapat menyatakan `hardDependencies` dan `softDependencies` sebagai daftar UUID atau ID modul. Dependensi keras tidak dianjurkan karena administrator harus memasang dan mengaktifkannya sebelum instalasi dapat dilanjutkan. Dependensi lunak dapat dipilih secara opsional pada dialog instalasi.
+Manifes eksternal dapat menyatakan `hardDependencies` dan `softDependencies` sebagai daftar UUID atau ID modul. Dependensi keras tidak dianjurkan karena administrator harus memasang dan mengaktifkannya sebelum instalasi dapat dilanjutkan. Jika hanya modul opsional yang belum tersedia, dialog muncul saat aktivasi. Jika modul wajib belum terpasang atau belum aktif, dialog pemasangan menampilkan kedua jenis modul. Aktivasi berikutnya di halaman yang sama melewati pilihan opsional yang sudah ditinjau dan memeriksa persyaratan baru atau yang belum terpenuhi.
 
 Modul yang dinonaktifkan tidak pernah mengimpor atau menjalankan bootstrap normalnya. Modul yang harus menyediakan konfigurasi saat nonaktif mendeklarasikan `entrypoints.disabledApi`; file terisolasi itu mengekspor `registerDisabledApiRoutes(ctx)` dan hanya boleh mendaftarkan rute yang ditandai `allowWhenDisabled` secara eksplisit. Entrypoint ini juga boleh mendaftarkan flow konfigurasi milik modul dan hook pada flow tersebut. Registrasi dihapus saat penyegaran atau penyiapan gagal; kapabilitas publik tetap tidak tersedia hingga modul diaktifkan.
 

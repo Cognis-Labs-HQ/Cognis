@@ -90,6 +90,7 @@ let marketplaceEtag;
 let marketplaceSourceRevision;
 const filters = createModuleFilters();
 let selectedModule = null;
+let reviewedDependencies = new Map();
 let discoverySequence = 0;
 let marketplaceRefreshPending = false;
 let refreshScreenshotCarousels = () => {};
@@ -324,6 +325,7 @@ async function ensureModuleDependenciesReady(module) {
         modules,
         i18n,
         installAndEnableDependency,
+        reviewedDependencies,
     );
     if (!dependencySelection) return false;
     for (const dependency of resolveInstallDependencies(
@@ -331,14 +333,7 @@ async function ensureModuleDependenciesReady(module) {
         modules,
         dependencySelection.soft,
     )) {
-        if (!dependency.installed) {
-            const installed = await runLifecycleAction(dependency, "install");
-            if (!installed) return false;
-        }
-        if (dependency.status !== "enabled") {
-            const enabled = await runLifecycleAction(dependency, "enable");
-            if (!enabled) return false;
-        }
+        if (!(await installAndEnableDependency(dependency))) return false;
     }
     return true;
 }
@@ -895,6 +890,7 @@ export async function mount(root, { signal } = {}) {
     pageMountController = replaceMountScope(pageMountController, signal);
     const mountSignal = pageMountController.signal;
     selectedModule = null;
+    reviewedDependencies = new Map();
     marketplaceEtag = undefined;
     marketplaceSourceRevision = undefined;
     const finishPageLoading = beginPageLoading();

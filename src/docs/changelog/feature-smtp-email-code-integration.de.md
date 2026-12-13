@@ -60,7 +60,7 @@ Eigentümer können neue Konten für jeden SSO-Anbieter und die öffentliche Reg
 
 ## Module einrichten und öffnen
 
-Installationshinweise unterscheiden erforderliche und optionale Module. Bei gültiger Konfiguration entfällt der Einrichtungsdialog. Links öffnen die betreffende Komponente und scrollen dorthin. Ein Zahnrad kennzeichnet Zeilen mit Einstellungen. Beim erneuten Aufruf erscheint der Modulkatalog. Im Dialog zum Verwerfen ist Abbrechen hervorgehoben.
+Installationshinweise unterscheiden erforderliche und optionale Module. Beim Installieren und anschließenden Aktivieren erscheint der Dialog für dieselben Abhängigkeiten nur einmal. Bei gültiger Konfiguration entfällt der Einrichtungsdialog. Links öffnen die betreffende Komponente und scrollen dorthin. Ein Zahnrad kennzeichnet Zeilen mit Einstellungen. Beim erneuten Aufruf erscheint der Modulkatalog. Im Dialog zum Verwerfen ist Abbrechen hervorgehoben.
 
 ## Änderungen
 
@@ -82,3 +82,4 @@ Installationshinweise unterscheiden erforderliche und optionale Module. Bei gül
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
+- [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)

@@ -131,18 +131,24 @@ export async function confirmModuleDependencies(
     modules,
     i18n,
     installDependency,
+    reviewedDependencies = new Map(),
 ) {
     const action = dependencyLifecycleAction(module);
     const hard = dependencyEntries(module, modules, "hard");
     const soft = dependencyEntries(module, modules, "soft");
-    if (
-        ![...hard, ...soft].length ||
-        areModuleDependenciesSatisfied(module, modules)
-    ) {
-        return { soft: [] };
-    }
-
     const initialActionState = actionState(hard, soft);
+    // A catalogue refresh replaces module objects between Install and Enable.
+    const reviewed = reviewedDependencies.get(module.uuid);
+    reviewedDependencies.delete(module.uuid);
+    if (
+        !initialActionState.disabled &&
+        (action === "install" ||
+            soft.every(
+                (entry) => isSatisfied(entry) || reviewed?.has(entry.reference),
+            ))
+    )
+        return { soft: [] };
+
     const message = dependencyMessage(module, modules, i18n);
     const result = await openPopup({
         title: i18n.t("ui.app.modules.dependencies_title"),
@@ -218,7 +224,15 @@ export async function confirmModuleDependencies(
                 );
         },
     });
-    return result === action ? { soft: [] } : null;
+    if (result !== action) return null;
+    if (action === "install") {
+        const skipped = soft
+            .filter((entry) => !isSatisfied(entry))
+            .map((entry) => entry.reference);
+        if (skipped.length)
+            reviewedDependencies.set(module.uuid, new Set(skipped));
+    }
+    return { soft: [] };
 }
 
 function updateDependencyAction(overlay, action, hard, soft) {
