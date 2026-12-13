@@ -14,18 +14,25 @@ import {
  * Administration page as its own section.
  *
  * Public exports:
- *   createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) — returns a
+ *   createAdminSection({ i18n, apiFetch, escapeHtml, showToast, openPopup, signal }) — returns a
  *     page-composer-compatible element definition with a dataReady promise.
  *
  * Usage:
  *   const mod = await import('/static/gateways/notify/broadcast-admin-section.js');
- *   const def = mod.createAdminSection({ i18n, apiFetch, escapeHtml, showToast });
+ *   const def = mod.createAdminSection({ i18n, apiFetch, escapeHtml, showToast, openPopup, signal });
  *   await def.dataReady;
  *
- * @param {{ i18n: object, apiFetch: Function, escapeHtml: Function, showToast: Function }} deps
+ * @param {{ i18n: object, apiFetch: Function, escapeHtml: Function, showToast: Function, openPopup: Function, signal?: AbortSignal }} deps
  * @returns {{ id: string, label: string, dataReady: Promise<void>, subComposerOptions: object }}
  */
-export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
+export function createAdminSection({
+    i18n,
+    apiFetch,
+    escapeHtml,
+    showToast,
+    openPopup,
+    signal,
+}) {
     const stylesheetReady = ensurePageStylesheet(
         "/static/gateways/notify/broadcast-admin.css",
     );
@@ -111,7 +118,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         if (!broadcastRows.length) {
             return `
         <tr>
-          <td colspan="9" class="notif-broadcast-empty-cell">${escapeHtml(i18n.t("gateway.notify.admin.broadcast_none"))}</td>
+          <td colspan="8" class="notif-broadcast-empty-cell">${escapeHtml(i18n.t("gateway.notify.admin.broadcast_none"))}</td>
         </tr>
       `;
         }
@@ -130,31 +137,30 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 const toggleLabel = broadcast.enabled
                     ? i18n.t("ui.reuse.disable")
                     : i18n.t("ui.reuse.enable");
-                const detailToggleLabel = i18n.t(
-                    "gateway.notify.admin.broadcast_expand_details",
-                );
+                const title = escapeHtml(broadcast.title ?? "");
+                const deleteLabel = escapeHtml(i18n.t("ui.reuse.delete"));
                 const detailsCell = broadcast.requireAcknowledgement
-                    ? '<span class="notif-broadcast-row-indicator" aria-hidden="true">▸</span>'
-                    : `<span class="notif-broadcast-static-indicator">${escapeHtml(i18n.t("gateway.notify.admin.broadcast_details_static"))}</span>`;
+                    ? `<button type="button" class="btn-neutral notif-broadcast-details" aria-expanded="false" aria-label="${escapeHtml(detailRowLabel(false))} · ${title}"><span class="notif-broadcast-row-indicator" aria-hidden="true">▸</span>${escapeHtml(i18n.t("ui.reuse.yes"))}</button>`
+                    : escapeHtml(i18n.t("ui.reuse.no"));
                 const expandableAttributes = broadcast.requireAcknowledgement
-                    ? ` data-expandable="true" tabindex="0" role="button" aria-expanded="false" aria-label="${escapeHtml(detailToggleLabel)}"`
+                    ? ' data-expandable="true"'
                     : "";
 
                 return `
           <tr class="notif-broadcast-row${broadcast.requireAcknowledgement ? " notif-broadcast-row--expandable" : ""}" data-broadcast-id="${escapeHtml(broadcast.id)}"${expandableAttributes}>
-            <td>${escapeHtml(broadcast.title ?? "")}</td>
+            <td>${title}</td>
             <td class="notif-broadcast-message-cell">${renderMarkdown(broadcast.message ?? "")}</td>
             <td>${escapeHtml(roleText)}</td>
             <td>${escapeHtml(renderScheduleText(broadcast))}</td>
             <td>${escapeHtml(broadcast.displayMode === "popup" ? i18n.t("gateway.notify.admin.broadcast_mode_popup") : i18n.t("gateway.notify.admin.broadcast_mode_bar"))}</td>
-            <td>${broadcast.requireAcknowledgement ? "✓" : "—"}</td>
+            <td>${detailsCell}</td>
             <td>
               <span class="state-pill ${broadcast.enabled ? "pill-active" : "pill-disabled"}">${escapeHtml(statusText)}</span>
             </td>
-            <td>
-              <button type="button" class="btn-animated notif-broadcast-toggle" data-broadcast-id="${escapeHtml(broadcast.id)}" data-toggle="${escapeHtml(toggleAction)}">${escapeHtml(toggleLabel)}</button>
-            </td>
-            <td class="notif-broadcast-row-details">${detailsCell}</td>
+            <td><div class="notif-broadcast-actions">
+              <button type="button" class="notif-broadcast-toggle ${broadcast.enabled ? "btn-cancel btn-pause" : "btn-confirm btn-play"}" data-broadcast-action="${toggleAction}" title="${escapeHtml(toggleLabel)}" aria-label="${escapeHtml(toggleLabel)} · ${title}"></button>
+              <button type="button" class="btn-cancel btn-trash notif-broadcast-delete" data-broadcast-action="delete" title="${deleteLabel}" aria-label="${deleteLabel} · ${title}"></button>
+            </div></td>
           </tr>
         `;
             })
@@ -247,7 +253,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 <th>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_table_ack"))}</th>
                 <th>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_table_status"))}</th>
                 <th>${escapeHtml(i18n.t("ui.reuse.actions"))}</th>
-                <th>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_table_details"))}</th>
               </tr>
             </thead>
             <tbody class="notif-broadcast-table-body">
@@ -369,8 +374,14 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             "notif-broadcast-row--expanded",
             isExpanded,
         );
-        broadcastRow.setAttribute("aria-expanded", String(isExpanded));
-        broadcastRow.setAttribute("aria-label", detailRowLabel(isExpanded));
+        const button = broadcastRow.querySelector(".notif-broadcast-details");
+        button.setAttribute("aria-expanded", String(isExpanded));
+        button.setAttribute(
+            "aria-label",
+            detailRowLabel(isExpanded) +
+                " · " +
+                broadcastRow.cells[0].textContent,
+        );
     }
 
     function collapseExpandedBroadcastRows(root, exceptBroadcastId = null) {
@@ -467,6 +478,10 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     async function refreshBroadcastTable(root) {
         broadcastRows = await loadBroadcasts();
+        renderTable(root);
+    }
+
+    function renderTable(root) {
         const tableBody = root.querySelector(".notif-broadcast-table-body");
         if (!(tableBody instanceof HTMLElement)) return;
         tableBody.innerHTML = renderBroadcastRows(broadcastRows);
@@ -504,6 +519,14 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
         try {
             const stateRows = await ensureAcknowledgementStateRows(broadcastId);
+            if (
+                signal?.aborted ||
+                !broadcastRow.isConnected ||
+                !broadcastRow.classList.contains(
+                    "notif-broadcast-row--expanded",
+                )
+            )
+                return;
             removeAcknowledgementDetailRow(broadcastRow);
             broadcastRow.insertAdjacentHTML(
                 "afterend",
@@ -511,7 +534,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
               <tr class="notif-broadcast-ack-row" data-parent-id="${escapeHtml(
                   broadcastId,
               )}">
-                <td colspan="9">
+                <td colspan="8">
                   ${renderAcknowledgementStatusDetails(targetUsers, stateRows)}
                 </td>
               </tr>
@@ -684,61 +707,110 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             const targetNode = event.target;
             if (!(targetNode instanceof Element)) return;
 
-            const toggleButton = targetNode.closest(".notif-broadcast-toggle");
-            if (toggleButton instanceof HTMLButtonElement) {
-                const broadcastId = String(
-                    toggleButton.dataset.broadcastId ?? "",
-                ).trim();
-                const toggleAction = String(
-                    toggleButton.dataset.toggle ?? "",
-                ).trim();
-                if (!broadcastId || !toggleAction) return;
-
-                const response = await apiFetch(
-                    `/api/v1/notify/broadcasts/${encodeURIComponent(broadcastId)}/${encodeURIComponent(toggleAction)}`,
-                    { method: "POST" },
+            const row = targetNode.closest(".notif-broadcast-row");
+            if (!row || signal?.aborted) return;
+            const button = targetNode.closest("[data-broadcast-action]");
+            if (button) {
+                await changeBroadcast(
+                    root,
+                    row,
+                    button.dataset.broadcastAction,
                 );
-                if (!response.ok) {
-                    showToast(
-                        i18n.t("gateway.notify.admin.broadcast_toggle_failed"),
-                        {
-                            variant: "error",
-                        },
-                    );
-                    return;
-                }
-
-                acknowledgementCache.delete(broadcastId);
-                collapseExpandedBroadcastRows(root);
-                await refreshBroadcastTable(root);
                 return;
             }
-
             if (
+                !row.dataset.expandable ||
                 targetNode.closest(
-                    "button, a, input, label, select, textarea, .notif-broadcast-ack-row",
+                    "a, input, label, select, textarea, button:not(.notif-broadcast-details)",
                 )
-            ) {
+            )
                 return;
-            }
-            const broadcastRow = targetNode.closest(
-                '.notif-broadcast-row[data-expandable="true"]',
-            );
-            if (!(broadcastRow instanceof HTMLTableRowElement)) return;
-            await toggleBroadcastDetailRow(root, broadcastRow);
+            await toggleBroadcastDetailRow(root, row);
         });
+    }
 
-        panel.addEventListener("keydown", async (event) => {
-            if (event.key !== "Enter" && event.key !== " ") return;
-            const targetNode = event.target;
-            if (!(targetNode instanceof Element)) return;
-            const broadcastRow = targetNode.closest(
-                '.notif-broadcast-row[data-expandable="true"]',
-            );
-            if (!(broadcastRow instanceof HTMLTableRowElement)) return;
-            event.preventDefault();
-            await toggleBroadcastDetailRow(root, broadcastRow);
+    const pending = new Set();
+    async function changeBroadcast(root, row, action) {
+        const id = row.dataset.broadcastId;
+        const broadcast = findBroadcastById(id);
+        if (
+            !broadcast ||
+            pending.has(id) ||
+            !["delete", "enable", "disable"].includes(action)
+        )
+            return;
+        const deleting = action === "delete";
+        pending.add(id);
+        const buttons = row.querySelectorAll("[data-broadcast-action]");
+        buttons.forEach((button) => {
+            button.disabled = true;
         });
+        try {
+            if (deleting) {
+                const result = await openPopup({
+                    signal,
+                    variant: "warning",
+                    title: i18n.t(
+                        "gateway.notify.admin.broadcast_delete_title",
+                    ),
+                    body: `<p><strong>${escapeHtml(broadcast.title)}</strong></p><p>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_delete_body"))}</p>`,
+                    actions: [
+                        {
+                            id: "cancel",
+                            label: i18n.t("ui.reuse.cancel"),
+                            variant: "neutral",
+                        },
+                        {
+                            id: "delete",
+                            label: i18n.t("ui.reuse.delete"),
+                            variant: "cancel",
+                        },
+                    ],
+                });
+                if (result !== "delete" || signal?.aborted || !row.isConnected)
+                    return;
+            }
+            const path = `/api/v1/notify/broadcasts/${encodeURIComponent(id)}`;
+            const response = await apiFetch(
+                deleting ? path : path + "/" + action,
+                { method: deleting ? "DELETE" : "POST", signal },
+            );
+            if (signal?.aborted) return;
+            if (!response.ok) throw new Error("broadcast_action_failed");
+            acknowledgementCache.delete(id);
+            if (deleting)
+                broadcastRows = broadcastRows.filter(
+                    (entry) => entry.id !== id,
+                );
+            else broadcast.enabled = action === "enable";
+            collapseExpandedBroadcastRows(root);
+            renderTable(root);
+            showToast(
+                i18n.t(
+                    deleting
+                        ? "gateway.notify.admin.broadcast_deleted"
+                        : action === "enable"
+                          ? "gateway.notify.admin.broadcast_enabled"
+                          : "gateway.notify.admin.broadcast_disabled",
+                ),
+                { variant: "success" },
+            );
+        } catch (error) {
+            if (signal?.aborted || error?.name === "AbortError") return;
+            showToast(
+                i18n.t(
+                    deleting
+                        ? "gateway.notify.admin.broadcast_delete_failed"
+                        : "gateway.notify.admin.broadcast_toggle_failed",
+                ),
+                { variant: "error" },
+            );
+        } finally {
+            pending.delete(id);
+            buttons.forEach((button) => {
+                button.disabled = false;
+            });
+        }
     }
 
     return {

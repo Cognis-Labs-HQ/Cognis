@@ -64,6 +64,9 @@ a.btn-neutral {
     color: var(--text);
 }
 
+.btn-play,
+.btn-pause,
+.btn-trash,
 .btn-add {
     flex-shrink: 0;
     width: 44px;
@@ -71,12 +74,25 @@ a.btn-neutral {
     padding: 0;
 }
 
+.btn-play::before,
+.btn-pause::before,
+.btn-trash::before,
 .btn-add::before {
     content: "";
     width: 20px;
     height: 20px;
     background: currentColor;
-    mask: url("/static/assets/reuse/add.svg") center / contain no-repeat;
+    mask: var(--button-icon, url("/static/assets/reuse/add.svg")) center /
+        contain no-repeat;
+}
+.btn-play {
+    --button-icon: url("/static/assets/reuse/play.svg");
+}
+.btn-pause {
+    --button-icon: url("/static/assets/reuse/pause.svg");
+}
+.btn-trash {
+    --button-icon: url("/static/assets/reuse/trash-light.svg");
 }
 
 .btn-close {

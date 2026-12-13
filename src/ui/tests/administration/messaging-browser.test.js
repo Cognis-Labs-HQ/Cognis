@@ -35,10 +35,16 @@ test(
  localStorage.setItem("cognis_role","owner");
  window.requests=[];
  window.toasts=[];
+ window.actions=[];
+ window.prompts=[];
  window.find=selector=>document.querySelector(selector);
- window.mount=async path=>{
+ window.mount=async (path,language="en")=>{
  const {createAdminSection}=await import("/static/gateways/"+path+".js");
  const apiFetch=async (url,options={})=>{
+ if(url.includes("/broadcasts/") && options.method){
+    actions.push([url,options.method]);
+    return new Response(null,{status:window.actionStatus??200});
+ }
  if(options.body) requests.push(JSON.parse(options.body));
  if(url.endsWith("/send") && window.delay){
     window.deliverySignal=options.signal;
@@ -47,11 +53,15 @@ test(
  if(url.endsWith("/send"))return new Response("{}",{status:window.sendStatus});
  const data=url.endsWith("/policy")?{publicRegistrationLabel:"public",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
  :url.endsWith("/users")?[{username:"Alice"}]:url.endsWith("/categories")?[{id:"test",label:"Test"}]
- :url.endsWith("/broadcasts")?[{id:"row",title:"Long".repeat(40),message:"Hello",enabled:true,targetRoles:["user"]}]:[];
+ :url.endsWith("/broadcasts")?[{id:"row",title:"Long".repeat(40),message:"Hello",enabled:true,requireAcknowledgement:true,targetRoles:["user","admin","owner"]}]:[];
  return Response.json({data,availableRoles:["user","admin","owner"]});
  };
  window.lifetime=new AbortController();
- const section=createAdminSection({signal:lifetime.signal,i18n:{t:key=>key.split(".").pop()},apiFetch,escapeHtml:String,showToast:message=>toasts.push(message)});
+ const i18n=path==="notify/broadcast-admin-section" ?
+ await (await import("/static/reuse/i18n.js")).createI18n({preferredLanguages:[language],persistLocale:false,componentStringBaseUrls:["/static/gateways/notify/languages"]})
+ : {t:key=>key.split(".").pop()};
+ window.strings=i18n;
+ const section=createAdminSection({signal:lifetime.signal,openPopup:async config=>{prompts.push(config);return window.choice;},i18n,apiFetch,escapeHtml:String,showToast:message=>toasts.push(message)});
  await section.dataReady;
  const root=find("#app");
  root.innerHTML=section.subComposerOptions.elements[0].render();
@@ -122,6 +132,66 @@ test(
         await browser.waitFor("requests.length===4");
         assert.deepEqual(await browser.evaluate("requests[3].targetRoles"), [
             "admin",
+        ]);
+        for (const language of ["de", "id", "ja", "en"]) {
+            await browser.evaluate(
+                `mount("notify/broadcast-admin-section","${language}")`,
+            );
+            for (const width of [320, 800, 1340, 1800]) {
+                assert.equal(
+                    await browser.evaluate(`(()=>{
+ const root=find("#app");
+ root.style.width="${width}px";
+ root.style.fontSize="18px";
+ const wrapper=find(".notif-broadcast-table-wrap");
+ const buttons=[...wrapper.querySelectorAll("[data-broadcast-action]")];
+ return wrapper.scrollWidth<=wrapper.clientWidth && buttons.length===2 &&
+ buttons.every(button=>button.clientWidth>=40 && button.title && button.getAttribute("aria-label") && getComputedStyle(button,"::before").maskImage.includes(".svg")) &&
+ getComputedStyle(wrapper.querySelector("th")).overflowWrap==="normal";
+ })()`),
+                    true,
+                    language + " broadcasts at " + width,
+                );
+            }
+        }
+        await browser.evaluate(
+            'find(".notif-broadcast-toggle.btn-cancel.btn-pause").click()',
+        );
+        await browser.waitFor(
+            'document.querySelector(".notif-broadcast-toggle.btn-confirm.btn-play")',
+        );
+        await browser.evaluate('find(".notif-broadcast-toggle").click()');
+        await browser.waitFor(
+            'document.querySelector(".notif-broadcast-toggle.btn-pause")',
+        );
+        await browser.evaluate(
+            'window.choice="cancel";find(".notif-broadcast-delete.btn-cancel.btn-trash").click()',
+        );
+        await browser.waitFor(
+            'prompts.length===1 && !find(".notif-broadcast-delete").disabled',
+        );
+        assert.equal(await browser.evaluate("actions.length"), 2);
+        await browser.evaluate(
+            'window.choice="delete";window.actionStatus=500;find(".notif-broadcast-delete").click()',
+        );
+        await browser.waitFor(
+            'toasts.at(-1)===strings.t("gateway.notify.admin.broadcast_delete_failed") && !find(".notif-broadcast-delete").disabled',
+        );
+        await browser.evaluate('find(".notif-broadcast-details").click()');
+        await browser.waitFor(
+            'document.querySelector(".notif-broadcast-ack-row")',
+        );
+        await browser.evaluate(
+            'window.actionStatus=204;find(".notif-broadcast-delete").click()',
+        );
+        await browser.waitFor(
+            'document.querySelector(".notif-broadcast-empty-cell") && !find(".notif-broadcast-ack-row")',
+        );
+        assert.deepEqual(await browser.evaluate("actions"), [
+            ["/api/v1/notify/broadcasts/row/disable", "POST"],
+            ["/api/v1/notify/broadcasts/row/enable", "POST"],
+            ["/api/v1/notify/broadcasts/row", "DELETE"],
+            ["/api/v1/notify/broadcasts/row", "DELETE"],
         ]);
         await browser.evaluate(`(async()=>{
  await mount("registration/admin-section");

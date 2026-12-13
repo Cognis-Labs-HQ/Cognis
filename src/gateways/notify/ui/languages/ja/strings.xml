@@ -32,13 +32,18 @@
   <string name="gateway.notify.admin.broadcast_error_partial_window">開始日と終了日の両方を入力するか、両方とも空のままにしてください。</string>
   <string name="gateway.notify.admin.broadcast_error_invalid_range">開始日時は終了日時より前である必要があります。</string>
   <string name="gateway.notify.admin.broadcast_error_invalid_redirect">リダイレクトURLはこのサイト内であるか、信頼済みドメインを使用する必要があります。</string>
+  <string name="gateway.notify.admin.broadcast_delete_title">一斉通知を削除しますか？</string>
+  <string name="gateway.notify.admin.broadcast_delete_body">一斉通知と、確認および非表示の記録が完全に削除されます。</string>
+  <string name="gateway.notify.admin.broadcast_deleted">一斉通知を削除しました。</string>
+  <string name="gateway.notify.admin.broadcast_delete_failed">一斉通知を削除できませんでした。</string>
+  <string name="gateway.notify.admin.broadcast_enabled">一斉通知を有効にしました。</string>
+  <string name="gateway.notify.admin.broadcast_disabled">一斉通知を無効にしました。</string>
   <string name="gateway.notify.admin.broadcast_toggle_failed">一斉通知の状態更新に失敗しました。</string>
   <string name="gateway.notify.admin.broadcast_none">一斉通知は設定されていません。</string>
   <string name="gateway.notify.admin.broadcast_expand_details">詳細を表示</string>
   <string name="gateway.notify.admin.broadcast_collapse_details">詳細を折りたたむ</string>
   <string name="gateway.notify.admin.broadcast_loading_details">詳細を読み込み中...</string>
   <string name="gateway.notify.admin.broadcast_details_failed">確認詳細の読み込みに失敗しました。</string>
-  <string name="gateway.notify.admin.broadcast_details_static">固定</string>
   <string name="gateway.notify.admin.broadcast_table_title">タイトル</string>
   <string name="gateway.notify.admin.broadcast_table_message">メッセージ</string>
   <string name="gateway.notify.admin.broadcast_table_roles">ロール</string>
@@ -46,7 +51,6 @@
   <string name="gateway.notify.admin.broadcast_table_mode">モード</string>
   <string name="gateway.notify.admin.broadcast_table_ack">確認必須</string>
   <string name="gateway.notify.admin.broadcast_table_status">状態</string>
-  <string name="gateway.notify.admin.broadcast_table_details">詳細</string>
   <string name="gateway.notify.admin.broadcast_ack_no_targets">選択したロールに一致するユーザーがいません。</string>
   <string name="gateway.notify.admin.broadcast_ack_user">ユーザー</string>
   <string name="gateway.notify.admin.broadcast_ack_state">状態</string>
@@ -71,6 +75,6 @@
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.title">対象者と内容</string>
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.body">掲載前に、お知らせの内容、対象者、表示期間を確認します。</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.title">公開の状態</string>
-  <string name="gateway.notify.tutorial.broadcasts.publication.state.body">編集や削除の前に既存のお知らせを確認します。公開すると他の利用者の画面に反映されます。</string>
+  <string name="gateway.notify.tutorial.broadcasts.publication.state.body">再生ボタンで一斉通知を有効にし、一時停止ボタンで無効にします。ごみ箱ボタンを押すと、一斉通知と応答履歴を削除する前に確認画面が表示されます。</string>
   <string name="gateway.notify.admin.broadcast_all_users">すべてのユーザー</string>
 </resources>

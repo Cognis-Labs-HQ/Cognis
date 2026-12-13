@@ -8,6 +8,8 @@ Masuk untuk preferensi pribadi; administrator mengatur penyedia dan siaran.
 
 ## Contoh
 
+Di Administrasi → Siaran, gunakan ikon putar untuk mengaktifkan siaran atau ikon jeda untuk menyembunyikannya tanpa menghapus tanggapan. Pilih Ya pada kolom konfirmasi wajib untuk melihat tanggapan. Untuk menghapus siaran dan riwayat tanggapan secara permanen, pilih ikon tempat sampah lalu konfirmasikan dengan Hapus.
+
 Pilih pengirim tersedia untuk kategori, simpan, lalu picu tindakan terkait; administrator dapat menguji tanpa mengaktifkan pengiriman rutin.
 
 ## Hasil yang Diharapkan

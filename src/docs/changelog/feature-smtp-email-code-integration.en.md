@@ -110,6 +110,10 @@ The role table shows the selected count. Dependency actions refresh the catalogu
 
 Setup guidance now recognizes saved SMTP credentials. Leaving a page stops debug and verification polling so late responses cannot open dialogs or display notifications on the next page.
 
+## Broadcast controls on smaller screens
+
+Broadcasts adapt to the available width. Play and Pause control visibility. The trash button asks for confirmation before permanently deleting a broadcast and its responses.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -144,3 +148,4 @@ Setup guidance now recognizes saved SMTP credentials. Leaving a page stops debug
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
+- [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)

@@ -6,6 +6,8 @@ The public interfaces and operational rules of Notifications.
 
 The broadcast list returns `availableRoles` from `auth:listAccessRoles`. All Users sends those explicit roles in `targetRoles`. The notification form clears an unchanged draft after successful delivery. All Users selects or clears every row in the role table. A partial selection shows a mixed checkbox. Only checked roles are submitted.
 
+Administrators can call `DELETE /api/v1/notify/broadcasts/:id` to remove a broadcast and its acknowledgement and dismissal records in one transaction. Repeated deletion returns HTTP 204.
+
 Provider tests and debug sends support `Prefer: respond-async`. After HTTP 202, POST the returned `operationId` to the same route with administrator access. The client omits message content and configuration from these polls. Failed tests emit `adapter_test_request_failed` for transport errors without logging form values. Cancellation does not raise an error.
 
 ### Usage Examples

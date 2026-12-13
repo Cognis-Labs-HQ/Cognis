@@ -110,6 +110,10 @@ Tabel peran menampilkan jumlah pilihan. Tindakan dependensi memperbarui katalog 
 
 Panduan penyiapan mengenali kredensial SMTP yang tersimpan. Saat pengguna meninggalkan halaman, pemeriksaan pengiriman debug dan verifikasi berhenti sehingga respons terlambat tidak membuka dialog atau menampilkan pesan di halaman berikutnya.
 
+## Kontrol siaran di layar kecil
+
+Tampilan siaran menyesuaikan lebar yang tersedia. Ikon putar dan jeda mengatur visibilitas. Ikon tempat sampah meminta konfirmasi sebelum menghapus siaran dan tanggapan secara permanen.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -144,3 +148,4 @@ Panduan penyiapan mengenali kredensial SMTP yang tersimpan. Saat pengguna mening
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
+- [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)

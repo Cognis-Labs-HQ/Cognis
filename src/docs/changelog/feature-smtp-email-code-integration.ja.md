@@ -110,6 +110,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 設定ガイドが保存済みの SMTP 認証情報を認識するようになりました。画面を離れるとデバッグ送信と確認メールの配信状況の取得を停止し、遅れて届いた応答による次の画面でのダイアログや通知の表示を防ぎます。
 
+## 小さな画面での一斉通知の操作
+
+一斉通知の一覧は表示幅に合わせて配置を調整します。再生と一時停止で表示を切り替えられます。ごみ箱ボタンでは確認後に通知と応答履歴を完全に削除します。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -144,3 +148,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
 - [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
+- [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)

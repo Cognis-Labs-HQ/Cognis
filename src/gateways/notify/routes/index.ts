@@ -43,6 +43,7 @@ export interface NotificationPreferenceRouteStore {
         createdBy: string;
     }): Promise<unknown>;
     listBroadcasts?(): Promise<unknown[]>;
+    deleteBroadcast?(id: string): Promise<void>;
     setBroadcastEnabled?(id: string, enabled: boolean): Promise<void>;
     getActiveBroadcastsForRole?(
         accountId: string,
@@ -500,6 +501,29 @@ export function createNotificationRoutes(
             });
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: createdBroadcast }));
+            return true;
+        }
+
+        const deleteBroadcastMatch = url.pathname.match(
+            /^\/api\/v1\/notify\/broadcasts\/([a-zA-Z0-9_-]+)$/,
+        );
+        if (deleteBroadcastMatch && req.method === "DELETE") {
+            if (!ctx.requireAuth(req, res, "admin")) return true;
+            if (!notificationStore?.deleteBroadcast) {
+                res.writeHead(503, { "content-type": "application/json" });
+                res.end(
+                    JSON.stringify({
+                        error: {
+                            code: "not_supported",
+                            message: "Broadcast store unavailable",
+                        },
+                    }),
+                );
+                return true;
+            }
+            await notificationStore.deleteBroadcast(deleteBroadcastMatch[1]);
+            res.writeHead(204);
+            res.end();
             return true;
         }
 
