@@ -86,7 +86,7 @@ export async function importGithubModule(repositoryUrl, versionTag) {
 }
 
 export async function toggleGateway(gatewayId, action) {
-    await apiFetch(
+    return apiFetch(
         `/api/v1/gateways/${encodeURIComponent(gatewayId)}/${action}`,
         { method: "POST" },
     );

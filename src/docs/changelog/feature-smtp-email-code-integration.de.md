@@ -50,6 +50,10 @@ Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Lad
 
 Die neutrale Schaltfläche zur Verwendung des Benutzerpassworts steht jetzt links. Mit der Eingabetaste richten Sie den Schlüsselbund mit dem eingegebenen Passwort ein. Im schwebenden Tutorial-Menü verwendet Überspringen den Stil von Abbrechen.
 
+## Rückmeldung zum Komponentenstatus
+
+Die Verwaltung zeigt an, welche Adapter, Gateways und Module aktiviert oder deaktiviert wurden. Bei längeren Vorgängen wird der Fortschritt angezeigt. Bei einem Fehler nennt die Meldung die Komponente und die Steuerelemente werden aktualisiert.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -67,3 +71,4 @@ Die neutrale Schaltfläche zur Verwendung des Benutzerpassworts steht jetzt link
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
+- [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)

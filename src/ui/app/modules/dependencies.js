@@ -179,7 +179,7 @@ export async function confirmModuleDependencies(
                                     (error instanceof Error
                                         ? error.message
                                         : String(error)),
-                                { type: "error" },
+                                { variant: "error" },
                             );
                         } finally {
                             finishLoading();

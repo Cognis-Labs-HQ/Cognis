@@ -452,10 +452,12 @@ async function runLifecycleAction(
         refreshMarketplace();
     }
     dispatchLifecycleRefresh(module, action);
-    showToast(i18n.t(`ui.app.modules.${action}_complete`), { type: "success" });
+    showToast(i18n.t(`ui.app.modules.${action}_complete`), {
+        variant: "success",
+    });
     if (module.restartRequired) {
         showToast(i18n.t("ui.app.modules.restart_required"), {
-            type: "warning",
+            variant: "warning",
         });
     }
     void loadKnownModules(false, signal).catch((error) =>
@@ -645,7 +647,7 @@ function bindInteractions(root, signal) {
                 );
                 refreshMarketplace();
             } catch (error) {
-                showToast(error.message, { type: "error" });
+                showToast(error.message, { variant: "error" });
             }
         },
         { signal },
@@ -699,7 +701,7 @@ function bindInteractions(root, signal) {
                     const refreshed = await refreshMarketplaceData(signal);
                     if (refreshed && !signal.aborted)
                         showToast(i18n.t("ui.app.modules.refresh_complete"), {
-                            type: "success",
+                            variant: "success",
                         });
                 } catch (error) {
                     reportMarketplaceLoadFailure(error, signal);
@@ -748,7 +750,7 @@ function bindInteractions(root, signal) {
                         module.status = "enabled";
                         refreshMarketplace();
                         showToast(i18n.t("ui.app.modules.preferences_saved"), {
-                            type: "success",
+                            variant: "success",
                         });
                     }
                 }
@@ -822,7 +824,7 @@ function bindInteractions(root, signal) {
                     );
                     if (completed === false && action === "install") {
                         showToast(i18n.t("ui.app.modules.install_cancelled"), {
-                            type: "info",
+                            variant: "info",
                         });
                     }
                 } catch (error) {
@@ -848,7 +850,7 @@ function bindInteractions(root, signal) {
                                   : error.code === "module_validation_failed"
                                     ? i18n.t("ui.app.modules.validation_failed")
                                     : error.message),
-                        { type: "error" },
+                        { variant: "error" },
                     );
                 } finally {
                     pendingModuleActions.delete(module.uuid);

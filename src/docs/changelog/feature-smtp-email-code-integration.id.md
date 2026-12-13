@@ -50,6 +50,10 @@ Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang 
 
 Tombol untuk menggunakan kata sandi pengguna kini bergaya netral di sebelah kiri. Tekan Enter untuk menyiapkan gantungan kunci dengan kata sandi yang Anda masukkan. Tombol Lewati di menu tutorial mengambang menggunakan gaya tombol Batal.
 
+## Pemberitahuan status komponen
+
+Halaman administrasi menampilkan adaptor, gateway, dan modul yang diaktifkan atau dinonaktifkan. Perubahan yang memerlukan waktu lebih lama menampilkan indikator proses. Jika perubahan gagal, pesan menyebutkan komponen terkait dan kontrol dimuat ulang.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -67,3 +71,4 @@ Tombol untuk menggunakan kata sandi pengguna kini bergaya netral di sebelah kiri
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
+- [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)

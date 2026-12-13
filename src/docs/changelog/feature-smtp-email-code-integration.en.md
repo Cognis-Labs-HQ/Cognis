@@ -50,6 +50,10 @@ Configuration saves, patches, activation changes and persisted reloads are seria
 
 Use User Password is now a neutral button on the left. Press Enter in the keyring form to set up the keyring with the password you entered. Skip uses the cancel style in the floating tutorial menu.
 
+## Component status feedback
+
+Administration now shows which adapters, gateways and modules were enabled or disabled. Slower changes show progress. If a change fails, the message identifies the component and the controls refresh.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -67,3 +71,4 @@ Use User Password is now a neutral button on the left. Press Enter in the keyrin
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
+- [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)

@@ -205,6 +205,11 @@
   <string name="ui.app.admin.toggle_module">Toggle module enabled state</string>
   <string name="ui.app.admin.toggle_gateway">Toggle gateway enabled state</string>
   <string name="ui.app.admin.toggle_adapter">Toggle adapter enabled state</string>
+  <string name="ui.app.admin.component_changing">Updating {{component}}…</string>
+  <string name="ui.app.admin.component_enabled">{{component}} enabled.</string>
+  <string name="ui.app.admin.component_disabled">{{component}} disabled.</string>
+  <string name="ui.app.admin.component_enable_failed">Could not enable {{component}}.</string>
+  <string name="ui.app.admin.component_disable_failed">Could not disable {{component}}.</string>
   <string name="ui.app.admin.setup_required">This component must first be set up before it can be enabled.</string>
   <string name="ui.app.admin.checking">Checking...</string>
   <string name="ui.app.admin.components">Components</string>
