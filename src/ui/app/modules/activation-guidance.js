@@ -117,6 +117,7 @@ export async function presentActivationGuidance(module, i18n, signal) {
         actions: [
             {
                 id: "configure",
+                prompt: pending.size > 0,
                 label: i18n.t("ui.app.modules.configure_adapters"),
                 variant: "confirm",
             },

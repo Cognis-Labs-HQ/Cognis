@@ -74,6 +74,10 @@ Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der a
 
 Die Plusschaltfläche bei den Lernkarten verwendet dasselbe Symbol wie im Kalender. Damit können Sie einen Stapel erstellen oder importieren.
 
+## Hinweise zum nächsten Schritt
+
+Ein sanftes Pulsieren zeigt den nächsten Schritt in Anleitungen, beim Einrichten von Study, beim Erstellen von Karten und bei der Modulkonfiguration. Bei Lernkarten hebt es bei Bedarf die Antwortanzeige und danach die nächste Karte hervor. Bei reduzierter Bewegung entfällt der Effekt.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -98,3 +102,4 @@ Die Plusschaltfläche bei den Lernkarten verwendet dasselbe Symbol wie im Kalend
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
+- [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)

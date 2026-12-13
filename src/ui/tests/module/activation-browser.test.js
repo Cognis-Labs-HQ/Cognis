@@ -145,6 +145,12 @@ test(
         await browser.waitFor(
             "document.querySelector('.popup-overlay--visible [data-popup-action=configure]')",
         );
+        assert.deepEqual(
+            await browser.evaluate(
+                `Array.from(document.querySelectorAll('.popup-overlay--visible .btn-prompt'),button=>button.dataset.popupAction)`,
+            ),
+            ["configure"],
+        );
         await browser.evaluate(
             "document.querySelector('.popup-overlay--visible [data-popup-action=configure]').click()",
         );

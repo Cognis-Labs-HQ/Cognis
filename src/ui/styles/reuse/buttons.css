@@ -107,6 +107,33 @@ a.btn-neutral {
     box-shadow: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .btn-prompt:enabled:not(
+            .btn-cancel,
+            .btn-no-animation,
+            .button-loading,
+            [aria-busy="true"],
+            [aria-disabled="true"],
+            [hidden],
+            [inert],
+            [inert] *
+        ) {
+        animation: var(--button-prompt-name, button-prompt-breathe) 2s
+            ease-in-out infinite;
+    }
+}
+
+@keyframes button-prompt-breathe {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    50% {
+        box-shadow: 0 0 0 7px
+            color-mix(in srgb, var(--accent-2, #46b69b) 30%, transparent);
+    }
+}
+
 .btn-no-animation {
     transition: none !important;
 }

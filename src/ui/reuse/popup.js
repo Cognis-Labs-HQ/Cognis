@@ -47,7 +47,7 @@ import { watchComposerPresentation } from "./page-composer/presentation.js";
  *              function. Rendered as innerHTML; callers must escape dynamic values.
  *   variant  — visual style hint: 'info' | 'warning' | 'danger' | 'confirm'.
  *              Defaults to 'info'.
- *   actions  — Array<{ id: string, label: string, variant?: 'confirm' | 'cancel' | 'neutral', disabled?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>.
+ *   actions  — Array<{ id: string, label: string, variant?: 'confirm' | 'cancel' | 'neutral', disabled?: boolean, prompt?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>.
  *              When omitted, a single green 'Done' (confirm) button is rendered. An empty array renders no footer actions.
  *   closeButtonVariant — Optional variant for the × header close button.
  *   mandatory — When true, hides the header close button and disables
@@ -92,7 +92,7 @@ import { watchComposerPresentation } from "./page-composer/presentation.js";
  *   headerActions?: Array<{ id: string, label: string, icon?: string | { light: string, dark?: string } }>,
  *   body: string | (() => string),
  *   variant?: 'info' | 'warning' | 'danger' | 'confirm',
- *   actions?: Array<{ id: string, label: string, variant?: string, disabled?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>,
+ *   actions?: Array<{ id: string, label: string, variant?: string, disabled?: boolean, prompt?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>,
  *   maxWidth?: string,
  *   surface?: "dialog" | "reader",
  *   onOpen?: (overlay: HTMLElement, dismiss: () => void, api: PopupApi) => void,
@@ -573,18 +573,21 @@ export async function openPopup({
                 ? "popup-close-btn btn-close btn-neutral"
                 : "popup-close-btn btn-close btn-cancel";
 
-        const actionButtons = effectiveActions
-            .map((action) => {
-                const buttonVariant = action.variant ?? "neutral";
-                const buttonClass =
-                    buttonVariant === "confirm"
-                        ? "btn-confirm btn-animated popup-action-btn"
-                        : buttonVariant === "cancel"
-                          ? "btn-cancel btn-animated popup-action-btn"
-                          : "popup-action-btn popup-action-btn--neutral btn-animated";
-                return `<button class="${buttonClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
-            })
-            .join("");
+        function renderActionButton(action) {
+            const buttonClass =
+                action.variant === "confirm"
+                    ? "btn-confirm btn-animated popup-action-btn"
+                    : action.variant === "cancel"
+                      ? "btn-cancel btn-animated popup-action-btn"
+                      : "popup-action-btn popup-action-btn--neutral btn-animated";
+            const prompt =
+                action.prompt === true && action.variant !== "cancel"
+                    ? " btn-prompt"
+                    : "";
+            return `<button class="${buttonClass}${prompt}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
+        }
+
+        const actionButtons = effectiveActions.map(renderActionButton).join("");
 
         overlay.innerHTML = `
       <div class="popup-dialog popup-dialog--${escapeHtml(variant)}${surface === "reader" ? " popup-dialog--reader" : ""}">
@@ -662,16 +665,7 @@ export async function openPopup({
             const pageActions = currentPage.actions ?? actions ?? [];
             if (footerElement) {
                 footerElement.innerHTML = pageActions
-                    .map((action) => {
-                        const buttonVariant = action.variant ?? "neutral";
-                        const buttonClass =
-                            buttonVariant === "confirm"
-                                ? "btn-confirm btn-animated popup-action-btn"
-                                : buttonVariant === "cancel"
-                                  ? "btn-cancel btn-animated popup-action-btn"
-                                  : "popup-action-btn popup-action-btn--neutral btn-animated";
-                        return `<button class="${buttonClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
-                    })
+                    .map(renderActionButton)
                     .join("");
                 bindActionButtons(footerElement);
             }

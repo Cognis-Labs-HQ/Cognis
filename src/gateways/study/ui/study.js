@@ -214,7 +214,7 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
                     <button
                         type="button"
                         id="study-start-btn"
-                        class="btn-confirm btn-animated study-start-btn"
+                        class="btn-confirm btn-animated btn-prompt study-start-btn"
                         ${selectedLanguages.size === 0 || isOffline() ? "disabled" : ""}
                     >
                         ${escapeHtml(i18n.t("gateway.study.start"))}

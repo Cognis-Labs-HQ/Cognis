@@ -244,7 +244,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         menu.element
             .querySelector('[data-action="next"]')
             .classList.toggle(
-                "tutorial-next-prompt",
+                "btn-prompt",
                 Boolean(step.highlightNext === true && (!waiting || missing)),
             );
         panel.append(progress, title, body);

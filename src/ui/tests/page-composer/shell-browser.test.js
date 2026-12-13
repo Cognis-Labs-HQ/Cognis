@@ -192,6 +192,18 @@ for (const language of ["en", "de", "id", "ja"]) {
                 ),
                 true,
             );
+            const cue = () =>
+                browser.evaluate(
+                    `Array.from(document.querySelectorAll(".tutorial-actions button")).filter(button=>getComputedStyle(button).animationName==="button-prompt-breathe").map(button=>button.dataset.action)`,
+                );
+            assert.deepEqual(await cue(), ["next"]);
+            await browser.command("Emulation.setEmulatedMedia", {
+                features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+            });
+            assert.deepEqual(await cue(), []);
+            await browser.command("Emulation.setEmulatedMedia", {
+                features: [],
+            });
             for (const [width, height] of [
                 [320, 568],
                 [390, 844],

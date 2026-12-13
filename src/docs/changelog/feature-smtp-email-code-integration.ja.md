@@ -74,6 +74,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 フラッシュカードのプラスボタンはカレンダーと同じアイコンを使います。ボタンを押すとデッキを作成またはインポートできます。
 
+## 次の操作の案内
+
+チュートリアル、学習の初期設定、カード作成、モジュール設定では、次に押すボタンがゆっくり光ります。フラッシュカードでは、必要に応じて答えを表示するボタンが光り、次に進めるときは次のカードのボタンが光ります。視差効果を減らす設定では動きません。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -98,3 +102,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
+- [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)

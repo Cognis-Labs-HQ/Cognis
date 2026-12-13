@@ -17,6 +17,7 @@
     "btn-confirm",
     "btn-neutral",
     "btn-no-animation",
+    "btn-prompt",
     "button-loading",
     "char-counter",
     "char-counter--at-limit",
