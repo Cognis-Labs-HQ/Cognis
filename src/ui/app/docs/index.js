@@ -217,7 +217,9 @@ export async function mount(root, { signal } = {}) {
     signal?.addEventListener("abort", stopLoading, { once: true });
 
     function selectView(view) {
-        for (const button of root.querySelectorAll("#doc [data-doc-view]"))
+        for (const button of root.querySelectorAll(
+            ".docs-view-button[data-doc-view]",
+        ))
             button.setAttribute(
                 "aria-pressed",
                 String(button.dataset.docView === view),
