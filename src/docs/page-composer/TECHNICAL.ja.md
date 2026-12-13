@@ -90,7 +90,7 @@ DOM パーキングは既定では無効です。メディア DOM を composer �
 
 ### 永続化
 
-ブラウザーの `ui:pageComposer:adapterUrl` は `{ gatewayId, adapterId }` を受け取り、コンポーネントの相対 URL を返します。無効な ID の場合は `null` を返します。URL を `ui:navigate` に渡すと、ゲートウェイとアダプターを展開して設定行にスクロールします。
+ブラウザーの `ui:pageComposer:targetUrl` は `{ path, sectionId, targetIds }` を受け取ります。ローカルパスとセクション ID または順序付きの対象 ID を指定します。入力が無効な場合は `null` を返します。URL を `ui:navigate` に渡すとセクションと親の詳細を展開し、最後の対象までスクロールします。対象は `data-composer-target`、`data-collapsible-section`、`data-composer-element` または DOM ID で指定します。
 
 レイアウトの保存は `ui:pageComposer:saveLayout` の `validate`、`persist`、`notify` ステージを通ります。同じ設定キーへの同時保存は、変更されないリクエストのスナップショットを共有します。「完了」とレイアウトのショートカットは、翻訳済みの成功または失敗の通知を表示します。リセットは既定の配置と表示状態を下書きに反映するだけで、設定の保存、保存結果の通知、取り消し用スナップショットの変更は行いません。HTTPエラーやセッションがない場合は成功として扱いません。保存中は編集操作を無効にし、失敗時は保留中の配置を復元して編集画面を維持します。ページの終了時は保存を中断し、遅れて届く通知を抑止します。診断には `ui:log` を使用します。
 

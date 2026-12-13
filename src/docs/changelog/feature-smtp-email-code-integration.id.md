@@ -102,6 +102,10 @@ Halaman masuk memberi tahu jika perubahan batas waktu mengakhiri sesi Anda. Muat
 
 Tombol Ubah Kata Sandi memakai jarak dalam dan sudut membulat yang sama dengan tombol Keyring lainnya serta tetap berwarna netral.
 
+## Penerima siaran dan pengaturan modul
+
+Tabel peran menampilkan jumlah pilihan. Tindakan dependensi memperbarui katalog saat dialog masih terbuka. Menonaktifkan modul terkait tidak lagi memicu peringatan tutorial berulang. Detail modul menautkan pengaturan eksternal.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -134,3 +138,4 @@ Tombol Ubah Kata Sandi memakai jarak dalam dan sudut membulat yang sama dengan t
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
+- [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)

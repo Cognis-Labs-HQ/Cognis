@@ -56,10 +56,18 @@ async function needsConfiguration({ gatewayId, adapterId }, signal) {
     }
 }
 
+function urlFor({ gatewayId, adapterId }) {
+    return uiCtx.capabilities.get("ui:pageComposer:targetUrl")({
+        path: "/administration",
+        sectionId: "components",
+        targetIds: [gatewayId + ":" + adapterId],
+    });
+}
+
 export async function presentActivationGuidance(module, i18n, signal) {
     const guidance = normalizeActivationGuidance(module.ui?.activationGuidance);
     if (!guidance) return;
-    const urlFor = uiCtx.capabilities.get("ui:pageComposer:adapterUrl");
+
     const targets = new Map();
     for (const step of guidance.steps) {
         for (const target of step.targets) targets.set(urlFor(target), target);
@@ -132,5 +140,83 @@ export async function presentActivationGuidance(module, i18n, signal) {
         await uiCtx.capabilities.get("ui:navigate")?.(
             destination ?? pending.values().next().value ?? "/administration",
         );
+    }
+}
+
+// Keep setup destinations accessible even when activation guidance is already satisfied.
+export async function mountConfigurationLinks(root, module, i18n, signal) {
+    const container = root?.querySelector(".module-configuration-links");
+    if (!container || !module.id || signal?.aborted) return;
+    const destinations = new Set();
+    function add(url, label) {
+        if (
+            !url ||
+            destinations.has(url) ||
+            signal?.aborted ||
+            !container.isConnected
+        )
+            return;
+        destinations.add(url);
+        const link = document.createElement("a");
+        link.href = url;
+        link.className = "btn-neutral";
+        link.textContent = label;
+        container.append(link);
+    }
+    const guidance = normalizeActivationGuidance(module.ui?.activationGuidance);
+    for (const step of guidance?.steps ?? []) {
+        for (const target of step.targets) {
+            add(
+                urlFor(target),
+                i18n.t("ui.reuse.settings") +
+                    " · " +
+                    target.gatewayId +
+                    " / " +
+                    target.adapterId,
+            );
+        }
+    }
+    try {
+        const response = await apiFetch("/api/v1/admin/sections", { signal });
+        if (!response.ok) return;
+        const { data } = await response.json();
+        for (const section of data) {
+            if (section.ownerId !== module.id) continue;
+            const url = uiCtx.capabilities.get("ui:pageComposer:targetUrl")({
+                path: "/administration",
+                sectionId: section.id,
+            });
+            if (!url || signal?.aborted || !container.isConnected) continue;
+            try {
+                const strings = await extendI18n(
+                    i18n,
+                    section.stringsBaseUrl ?? module.ui?.stringsBaseUrl,
+                );
+                add(
+                    url,
+                    i18n.t("ui.reuse.administration") +
+                        " · " +
+                        strings.t(section.label),
+                );
+            } catch (error) {
+                if (!signal?.aborted)
+                    void uiCtx.capabilities.get("ui:log")?.(
+                        "warn",
+                        "module_section_label_unavailable",
+                        {
+                            moduleId: module.id,
+                            sectionId: section.id,
+                            errorName: error?.name,
+                        },
+                    );
+            }
+        }
+    } catch (error) {
+        if (!signal?.aborted)
+            void uiCtx.capabilities.get("ui:log")?.(
+                "warn",
+                "module_configuration_links_unavailable",
+                { moduleId: module.id, errorName: error?.name },
+            );
     }
 }

@@ -6,9 +6,11 @@ import { serveBrowserFixture } from "../integration/fixture-server.js";
 
 const chromium = process.env.COGNIS_BROWSER_TESTS === "1" && findChromium();
 
-for (const required of [false, true]) {
+for (const scenario of ["optional", "mixed", "uninstalled"]) {
+    const required = scenario !== "optional";
+    const needsInstall = scenario === "uninstalled";
     test(
-        `Install then Enable prompts once at ${required ? "Install" : "Enable"} for ${required ? "mixed" : "optional"} dependencies`,
+        `Install then Enable prompts once at ${required ? "Install" : "Enable"} for ${scenario} dependencies`,
         { skip: !chromium && "Requires Chromium", timeout: 25000 },
         async (context) => {
             const dependency = {
@@ -16,8 +18,8 @@ for (const required of [false, true]) {
                 uuid: "ad89b9bf-6138-433c-b7f8-f7627261d68e",
                 name: "Calendar",
                 version: "1.0.0",
-                installed: true,
-                status: "disabled",
+                installed: !needsInstall,
+                status: needsInstall ? undefined : "disabled",
             };
             const item = {
                 id: "classroom",
@@ -46,10 +48,10 @@ for (const required of [false, true]) {
                         if (pathname === "/api/v1/modules/marketplace-state") {
                             send({
                                 sources: [],
-                                cached: [item],
-                                installed: item.installed
-                                    ? [dependency, item]
-                                    : [dependency],
+                                cached: [item, dependency],
+                                installed: [dependency, item].filter(
+                                    (entry) => entry.installed,
+                                ),
                             });
                         } else if (
                             pathname === "/api/v1/modules/install" &&
@@ -60,11 +62,14 @@ for (const required of [false, true]) {
                         } else if (
                             pathname === "/api/v1/modules/install/fixture"
                         ) {
-                            Object.assign(item, {
+                            const installing = dependency.installed
+                                ? item
+                                : dependency;
+                            Object.assign(installing, {
                                 installed: true,
                                 status: "disabled",
                             });
-                            send({ status: "succeeded", data: item });
+                            send({ status: "succeeded", data: installing });
                         } else if (
                             request.method === "POST" &&
                             [item, dependency].some(
@@ -97,34 +102,42 @@ for (const required of [false, true]) {
             uiCtx.capabilities.contribute("session:isAuthenticated",()=>true);
             const {initializeRouter,navigateTo}=await import("/static/reuse/app-router.js");
             initializeRouter(document.querySelector("#app"));
-            return navigateTo("/administration/modules/${item.uuid}");
+            return navigateTo("/administration/modules${required ? "" : "/" + item.uuid}");
         })()`);
             const click = async (selector) => {
                 const button = `document.querySelector('${selector}')`;
                 await browser.waitFor(button + "?.disabled === false");
                 await browser.evaluate(button + ".click()");
             };
-            await click("[data-module-install]");
+            await click(`[data-module-install="${item.uuid}"]`);
             if (required) {
                 await click(
                     ".popup-overlay--visible [data-install-dependency]",
+                );
+                await browser.waitFor(
+                    `document.querySelector('[data-module-disable="${dependency.uuid}"]') && !document.querySelector('[data-module-enable="${dependency.uuid}"]')`,
                 );
                 await click(
                     ".popup-overlay--visible [data-popup-action=install]",
                 );
             }
-            await click("[data-module-enable]");
+            await click(`[data-module-enable="${item.uuid}"]`);
             if (!required)
                 await click(
                     ".popup-overlay--visible [data-popup-action=enable]",
                 );
             await browser.waitFor(
-                'document.querySelector("[data-module-disable]")',
+                `document.querySelector('[data-module-disable="${item.uuid}"]')`,
             );
             assert.deepEqual(
                 actions,
                 required
-                    ? ["calendar", "install", "classroom"]
+                    ? [
+                          ...(needsInstall ? ["install"] : []),
+                          "calendar",
+                          "install",
+                          "classroom",
+                      ]
                     : ["install", "classroom"],
             );
         },

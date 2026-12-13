@@ -102,6 +102,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 「パスワードを変更」の色は中立色のまま、余白と角の丸みをキーリングの他のボタンに合わせました。
 
+## 配信対象とモジュール設定
+
+ロール表に選択数を表示します。依存関係の操作はダイアログを開いたままカタログに反映されます。関連モジュールを無効にした際のチュートリアル警告の連続表示を防ぎました。モジュール詳細から別の画面の設定に直接移動できます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -134,3 +138,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
+- [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)

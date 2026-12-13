@@ -1,4 +1,4 @@
-import { adapterUrl } from "../page-composer/adapter-url.js";
+import { targetUrl } from "../page-composer/target-url.js";
 import { createCapabilityRegistry } from "../capabilities.js";
 import { registerFloatingMenus } from "../floating-menu-queue.js";
 import { installPageReadiness } from "../page-readiness.js";
@@ -25,7 +25,7 @@ function loadUiCtxForTests() {
     return loadTestModule(
         new URL("../ui-ctx.js", import.meta.url),
         {
-            "./page-composer/adapter-url.js": { adapterUrl },
+            "./page-composer/target-url.js": { targetUrl },
             "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
             "./flow-contracts.js": context,
             "./tutorials/index.js": { installTutorials },
@@ -240,15 +240,31 @@ test("uiCtx installs executable floating-menu queue flows before page providers 
         assert.equal(uiCtx.flowExists(`ui:floatingMenu:${action}`), true);
 });
 
-test("page composer exposes safe component links for arbitrary adapter providers", () => {
+test("page composer exposes safe local links for sections and ordered targets", () => {
     const { uiCtx } = loadUiCtxForTests();
-    const link = uiCtx.capabilities.get("ui:pageComposer:adapterUrl");
+    const link = uiCtx.capabilities.get("ui:pageComposer:targetUrl");
     assert.equal(
-        link({ gatewayId: "example", adapterId: "external-login" }),
-        "/administration?gateway=example&adapter=external-login#components",
+        link({
+            path: "/administration",
+            sectionId: "components",
+            targetIds: ["example", "example:external-login"],
+        }),
+        "/administration?target=example&target=example%3Aexternal-login#components",
     );
     assert.equal(
-        link({ gatewayId: "auth", adapterId: "bad&target=other" }),
+        link({ path: "/admin", targetIds: ["bad&target=other"] }),
         null,
     );
+    assert.equal(
+        link({ path: "/settings", sectionId: "languages" }),
+        "/settings#languages",
+    );
+    for (const path of [
+        "//remote",
+        "/../other",
+        "https://other",
+        "/admin?unsafe",
+        "/a%2fb",
+    ])
+        assert.equal(link({ path, sectionId: "roles" }), null);
 });

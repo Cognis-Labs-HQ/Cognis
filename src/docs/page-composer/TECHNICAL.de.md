@@ -106,7 +106,7 @@ DOM-Parking ist standardmäßig deaktiviert. Setzen Sie `enableDomParking: true`
 
 ### Persistenz
 
-Die Browserfunktion `ui:pageComposer:adapterUrl` nimmt `{ gatewayId, adapterId }` entgegen und liefert eine relative Komponenten-URL oder bei ungültigen IDs `null`. Mit dieser URL öffnet `ui:navigate` Gateway und Adapter und scrollt zur Einstellungszeile.
+Die Browserfunktion `ui:pageComposer:targetUrl` erwartet `{ path, sectionId, targetIds }` mit lokalem Pfad und Abschnitts-ID oder geordneten Ziel-IDs. Ungültige Eingaben ergeben `null`. Mit der URL öffnet `ui:navigate` den Abschnitt, klappt übergeordnete Details auf und scrollt zum letzten Ziel. IDs entsprechen `data-composer-target`, `data-collapsible-section`, `data-composer-element` oder einer DOM-ID.
 
 Layout-Schreibvorgänge nutzen `ui:pageComposer:saveLayout` mit den Stufen `validate`, `persist` und `notify`. Gleichzeitige Speichervorgänge für denselben Einstellungsschlüssel teilen einen unveränderlichen Anfrage-Schnappschuss. Fertig und das Layout-Kürzel zeigen lokalisierte Erfolgs- oder Fehlermeldungen. Zurücksetzen stellt nur die Standardpositionen und Sichtbarkeit im Entwurf her. Es schreibt keine Einstellungen, zeigt keine Speichermeldung und verändert den Schnappschuss zum Verwerfen nicht. HTTP-Fehler und fehlende Sitzungen können keinen Erfolg melden. Während des Speicherns sind Bearbeitungsaktionen gesperrt; bei einem Fehler werden ausstehende Änderungen wiederhergestellt und der Editor bleibt für einen erneuten Versuch offen. Seitenabbruch beendet die Speicherung und unterdrückt spätere Meldungen. Diagnosen nutzen `ui:log`.
 

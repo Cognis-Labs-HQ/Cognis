@@ -299,3 +299,56 @@ test("failed completion reads defer automatic guides without a retry loop and pe
     assert.equal(session.state().firstTime, true);
     assert.equal(state.completionReads, 2);
 });
+
+test("provider removal during discovery leaves other tutorials available", async (context) => {
+    const state = pageHost(context);
+    const controller = new AbortController();
+    let dispose = false;
+    const owner = state.api.owner("transient", {
+        signal: controller.signal,
+        i18n: async () => {
+            if (dispose) controller.abort();
+            return { t: (key) => key };
+        },
+    });
+    await owner.register(play());
+    await state.owner().register(play());
+    dispose = true;
+    const available = await state.api.list();
+    assert.equal(available.length, 1);
+    assert.match(available[0].id, /^example:/);
+});
+
+test("repeated page mutations report one discovery error until recovery", async (context) => {
+    const state = pageHost(context);
+    let fail = true;
+    let mutate;
+    state.window.MutationObserver = class {
+        constructor(callback) {
+            mutate = callback;
+        }
+        observe() {}
+        disconnect() {}
+    };
+    await state.owner().register({
+        ...play(),
+        available: () => {
+            if (fail) throw Error("discovery");
+            return false;
+        },
+    });
+    state.page.connect();
+    await tick();
+    for (let i = 0; i < 4; i++) {
+        mutate();
+        await tick();
+    }
+    assert.equal(state.errors.length, 1);
+    fail = false;
+    mutate();
+    await tick();
+    fail = true;
+    mutate();
+    await tick();
+    assert.equal(state.errors.length, 2);
+});

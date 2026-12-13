@@ -140,7 +140,7 @@ DOM parking is disabled by default. Set `enableDomParking: true` on the page com
 
 ### Persistence
 
-The browser capability `ui:pageComposer:adapterUrl` accepts `{ gatewayId, adapterId }` and returns a relative Components URL or `null` for invalid IDs. Pass the URL to `ui:navigate` to expand the gateway and adapter and scroll to the settings row.
+The browser capability `ui:pageComposer:targetUrl` accepts `{ path, sectionId, targetIds }`. Supply a local path and a section ID or an ordered list of target IDs. Invalid input returns `null`. Pass the URL to `ui:navigate` to open the section, expand enclosing details and scroll to the last target. IDs match `data-composer-target`, `data-collapsible-section`, `data-composer-element` or a DOM ID.
 
 Layout writes run through `ui:pageComposer:saveLayout` with `validate`, `persist` and `notify` stages. Concurrent saves for the same preference key share one immutable request snapshot. Done and the layout shortcut show localized success or error toasts. Reset only stages default placements and visibility; it does not write preferences, emit save feedback or change the discard snapshot. HTTP errors and missing sessions cannot report success. While saving, editing controls are inert; a failed write restores the pending layout and keeps editing active for retry. Page cancellation aborts persistence and suppresses late feedback. Diagnostics use `ui:log`.
 

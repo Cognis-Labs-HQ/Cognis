@@ -1,4 +1,4 @@
-import { adapterUrl } from "../../../ui/reuse/page-composer/adapter-url.js";
+import { targetUrl } from "../../../ui/reuse/page-composer/target-url.js";
 import { createCapabilityRegistry } from "../../../ui/reuse/capabilities.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { registerFloatingMenus } from "../../../ui/reuse/floating-menu-queue.js";
@@ -43,7 +43,7 @@ function fixture() {
             "./offline-runtime.js": { registerOfflineRuntime },
             "./resources.js": { createReuseResources },
             "./top-banners.js": { createTopBanners },
-            "./page-composer/adapter-url.js": { adapterUrl },
+            "./page-composer/target-url.js": { targetUrl },
             "./sub-page-registry.js": {
                 createNestedPageRegistry: createNestedPageRegistry,
             },

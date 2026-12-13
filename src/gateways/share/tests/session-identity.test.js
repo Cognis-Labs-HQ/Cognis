@@ -1,4 +1,4 @@
-import { adapterUrl } from "../../../ui/reuse/page-composer/adapter-url.js";
+import { targetUrl } from "../../../ui/reuse/page-composer/target-url.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
@@ -59,7 +59,7 @@ function fixture({
             "./offline-runtime.js": { registerOfflineRuntime },
             "./resources.js": { createReuseResources },
             "./top-banners.js": { createTopBanners },
-            "./page-composer/adapter-url.js": { adapterUrl },
+            "./page-composer/target-url.js": { targetUrl },
             "./sub-page-registry.js": { createNestedPageRegistry },
         },
     );

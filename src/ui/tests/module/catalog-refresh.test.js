@@ -258,6 +258,8 @@ async function fixture(
             },
             "./activation.js": {
                 activateModule: unused,
+                dispatchLifecycleRefresh: () => {},
+                mountConfigurationLinks: () => {},
                 enableModuleWithIntegrityCheck: async () => {
                     operations.push("reenabled");
                     if (settings) await settings.enable;

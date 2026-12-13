@@ -102,6 +102,10 @@ Login explains when a timeout change ended your session. Reload Security setting
 
 Change Password uses the same padding and rounded corners as the other Keyring buttons and keeps its neutral colour.
 
+## Broadcast audiences and module settings
+
+The role table shows the selected count. Dependency actions refresh the catalogue while the prompt remains open. Disabling related modules no longer causes repeated tutorial alerts. Module details link directly to external settings.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -134,3 +138,4 @@ Change Password uses the same padding and rounded corners as the other Keyring b
 - [86278b5](https://github.com/Cognis-Labs-HQ/Cognis/commit/86278b5fee14b63009fab1bb8e9c7248ce60f336)
 - [a191f4d](https://github.com/Cognis-Labs-HQ/Cognis/commit/a191f4d1c0b28e935eaa977e66f482808a13c20c)
 - [0bff356](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bff3562c2eb9436f5f23cdc11578e3ba245208a)
+- [e875208](https://github.com/Cognis-Labs-HQ/Cognis/commit/e875208a4e89410b821e5ae98975e60f7f864c06)

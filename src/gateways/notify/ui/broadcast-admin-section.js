@@ -165,10 +165,10 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         const roleCheckboxes = availableRoles
             .map(
                 (role) => `
-          <label class="notif-checkbox-option">
-            <input type="checkbox" name="broadcastRoles" value="${escapeHtml(role)}" />
+          <tr><td><label class="notif-checkbox-option">
+            <input type="checkbox" name="broadcastRoles" checked value="${escapeHtml(role)}" />
             <span>${escapeHtml(getRoleLabel(i18n, role))}</span>
-          </label>
+          </label></td></tr>
         `,
             )
             .join("");
@@ -204,12 +204,14 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             <input name="broadcastRedirectUrl" type="url" placeholder="/dashboard" />
           </label>
           <div class="notif-debug-field notif-debug-field--full">
-            <p class="notif-broadcast-subheading">${i18n.t("gateway.notify.admin.broadcast_roles")}</p>
-            <div class="notif-broadcast-role-options">
+            <table class="notif-broadcast-role-options">
+              <caption>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_roles"))}</caption>
+              <thead><tr><th scope="col">
             <label class="notif-checkbox-option">
               <input type="checkbox" name="broadcastAll" checked />
               <span>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_all_users"))}</span>
-            </label>${roleCheckboxes}</div>
+            <span class="notif-role-count" aria-hidden="true"></span></label></th></tr></thead>
+            <tbody>${roleCheckboxes}</tbody></table>
           </div>
           <div class="notif-debug-field notif-debug-field--full">
             <label class="notif-broadcast-switch-field">
@@ -540,18 +542,27 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
         labelBroadcastCells(panel);
         const allUsers = panel.querySelector('[name="broadcastAll"]');
-        const roles = panel.querySelectorAll('[name="broadcastRoles"]');
+        const roles = Array.from(
+            panel.querySelectorAll('[name="broadcastRoles"]'),
+        );
+        const count = panel.querySelector(".notif-role-count");
+        function syncSelection() {
+            const selected = roles.filter((input) => input.checked).length;
+            allUsers.disabled = !roles.length;
+            allUsers.checked = selected > 0 && selected === roles.length;
+            allUsers.indeterminate = selected > 0 && selected < roles.length;
+            count.textContent = `${selected} / ${roles.length}`;
+        }
         allUsers.addEventListener("change", () => {
-            if (allUsers.checked)
-                roles.forEach((input) => {
-                    input.checked = false;
-                });
+            roles.forEach((input) => {
+                input.checked = allUsers.checked;
+            });
+            syncSelection();
         });
         roles.forEach((input) =>
-            input.addEventListener("change", () => {
-                if (input.checked) allUsers.checked = false;
-            }),
+            input.addEventListener("change", syncSelection),
         );
+        syncSelection();
         const createButton = panel.querySelector(".notif-broadcast-create");
         createButton?.addEventListener("click", async () => {
             const titleInput = panel.querySelector('[name="broadcastTitle"]');
@@ -604,15 +615,13 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 enabledInput instanceof HTMLInputElement
                     ? enabledInput.checked
                     : true;
-            const targetRoles = allUsers.checked
-                ? [...availableRoles]
-                : selectedRoleInputs
-                      .map((selectedRoleInput) =>
-                          selectedRoleInput instanceof HTMLInputElement
-                              ? selectedRoleInput.value
-                              : "",
-                      )
-                      .filter(Boolean);
+            const targetRoles = selectedRoleInputs
+                .map((selectedRoleInput) =>
+                    selectedRoleInput instanceof HTMLInputElement
+                        ? selectedRoleInput.value
+                        : "",
+                )
+                .filter(Boolean);
             const trustedDomains = await loadTrustedDomains(apiFetch);
 
             const validationMessage = getBroadcastCreateValidationError({

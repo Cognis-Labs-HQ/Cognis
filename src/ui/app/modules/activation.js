@@ -1,3 +1,4 @@
+export { mountConfigurationLinks } from "./activation-guidance.js";
 import { setModuleEnabled } from "./api.js";
 import { enableModuleWithIntegrityAcknowledgement } from "./integrity.js";
 import {
@@ -112,4 +113,19 @@ function assertSavedRequiredPreferences(module, values, message) {
     const validationError = new Error(message);
     validationError.code = "module_config_required";
     throw validationError;
+}
+
+export function dispatchLifecycleRefresh(module, action) {
+    window.dispatchEvent(
+        new CustomEvent("cognis:module-lifecycle-changed", {
+            detail: {
+                action,
+                moduleId: module.id,
+                moduleUuid: module.uuid,
+                status: module.status ?? "available",
+            },
+        }),
+    );
+    window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
+    window.dispatchEvent(new Event("cognis:navbar-refresh"));
 }

@@ -48,6 +48,9 @@ test(
             fileURLToPath(new URL("./fixtures/activation/", import.meta.url)),
             {
                 staticRoots: {
+                    "/static/modules/fixture-sso/": fileURLToPath(
+                        new URL("./fixtures/activation/", import.meta.url),
+                    ),
                     "/static/gateways/auth/": fileURLToPath(
                         new URL("../../../gateways/auth/ui/", import.meta.url),
                     ),
@@ -80,7 +83,17 @@ test(
                             },
                         ],
                     },
-                    "/api/v1/admin/sections": { data: [] },
+                    "/api/v1/admin/sections": {
+                        data: [
+                            {
+                                id: "fixture-admin",
+                                ownerId: "fixture-sso",
+                                label: "ui.reuse.settings",
+                                scriptUrl:
+                                    "/static/modules/fixture-sso/section.js",
+                            },
+                        ],
+                    },
                     "/api/v1/tutorials/completions": {
                         data: ["ui.marketplace:details"],
                     },
@@ -174,7 +187,7 @@ test(
         );
         assert.equal(
             await browser.evaluate("location.search+location.hash"),
-            "?gateway=auth&adapter=fixture-sso#components",
+            "?target=auth%3Afixture-sso#components",
         );
         const toasts = await browser.evaluate(
             `Array.from(document.querySelectorAll(".toast-message"), (element) => element.textContent)`,
@@ -202,6 +215,27 @@ test(
                 '!!document.querySelector(".popup-overlay--visible [data-popup-action=configure]")',
             ),
             false,
+        );
+        await browser.evaluate(
+            'document.querySelector(".module-store-card").click()',
+        );
+        await browser.waitFor(
+            'document.querySelector(".module-configuration-links a[href*=fixture-admin]")',
+        );
+        assert.deepEqual(
+            await browser.evaluate(
+                'Array.from(document.querySelectorAll(".module-configuration-links a"),link=>link.getAttribute("href"))',
+            ),
+            [
+                "/administration?target=auth%3Afixture-sso#components",
+                "/administration#fixture-admin",
+            ],
+        );
+        await browser.evaluate(
+            'document.querySelector(".module-configuration-links a[href*=fixture-admin]").click()',
+        );
+        await browser.waitFor(
+            'document.querySelector("[data-fixture-section]")',
         );
     },
 );

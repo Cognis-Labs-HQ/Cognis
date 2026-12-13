@@ -11,29 +11,47 @@
 }
 
 .notif-broadcast-role-options {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px 10px;
-}
-
-.notif-checkbox-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
+    width: min(100%, 34rem);
+    border-spacing: 0;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    font-size: 0.9em;
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: start;
 }
-
-.notif-checkbox-option input {
+.notif-broadcast-role-options caption {
+    text-align: start;
+    padding-bottom: 8px;
+    font-weight: 600;
+}
+.notif-broadcast-role-options :is(th, td) {
+    padding: 0;
+}
+.notif-broadcast-role-options th,
+.notif-broadcast-role-options tr:hover {
+    background: var(--surface-soft);
+}
+.notif-broadcast-role-options td {
+    border-top: 1px solid var(--border);
+}
+.notif-broadcast-role-options .notif-checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    min-height: 44px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.notif-checkbox-option input[type="checkbox"] {
     margin: 0;
+    width: 1rem;
+    flex: none;
 }
-
-.notif-checkbox-option--inline {
-    width: fit-content;
+.notif-role-count {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85em;
+    white-space: nowrap;
 }
 
 .notif-broadcast-toggle-label {

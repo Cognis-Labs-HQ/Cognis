@@ -37,6 +37,8 @@ import {
 } from "./api.js";
 import {
     activateModule,
+    dispatchLifecycleRefresh,
+    mountConfigurationLinks,
     enableModuleWithIntegrityCheck,
     modulePreferenceLabels,
 } from "./activation.js";
@@ -288,7 +290,7 @@ function renderModuleDetails(module) {
         advanced || settings
             ? `<div class="module-detail-header-actions">${advanced}${settings}</div>`
             : "";
-    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
+    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div><div class="module-configuration-links"></div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
 }
 
 function renderDetailActions(module) {
@@ -351,6 +353,9 @@ async function runLifecycleAction(
     ) {
         return false;
     }
+    if (signal?.aborted) return false;
+    // Dependency prompts can outlive the snapshot they opened with.
+    module = modules.find((entry) => entry.uuid === module.uuid) ?? module;
     if (action === "enable") {
         const result = await activateModule(module, i18n, signal);
         if (!result) return false;
@@ -446,6 +451,10 @@ async function runLifecycleAction(
         delete module.status;
     }
     if (!signal?.aborted) {
+        discoverySequence++;
+        modules = modules.map((entry) =>
+            entry.uuid === module.uuid ? module : entry,
+        );
         selectedModule =
             selectedModule?.uuid === module.uuid ? module : selectedModule;
         refreshMarketplace();
@@ -474,21 +483,6 @@ async function installAndEnableDependency(dependency) {
     return runLifecycleAction(dependency, "enable");
 }
 
-function dispatchLifecycleRefresh(module, action) {
-    window.dispatchEvent(
-        new CustomEvent("cognis:module-lifecycle-changed", {
-            detail: {
-                action,
-                moduleId: module.id,
-                moduleUuid: module.uuid,
-                status: module.status ?? "available",
-            },
-        }),
-    );
-    window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
-    window.dispatchEvent(new Event("cognis:navbar-refresh"));
-}
-
 function refreshMarketplace() {
     const scrollPosition = {
         left: window.scrollX,
@@ -505,6 +499,13 @@ function refreshMarketplace() {
             filters.categories.delete(category);
 
     composer?.refreshElements(["module-store"]);
+    if (selectedModule?.status === "enabled")
+        void mountConfigurationLinks(
+            pageRoot,
+            selectedModule,
+            i18n,
+            pageMountController?.signal,
+        );
     const sidebar = pageRoot?.querySelector("[data-module-sidebar]");
     if (sidebar) {
         const categories = [

@@ -148,5 +148,8 @@ export async function loadGatewaySection(
     if (sectionDefinition.dataReady) {
         await sectionDefinition.dataReady;
     }
-    return normalizeStructuredAdminSection(sectionDefinition);
+    return {
+        ...normalizeStructuredAdminSection(sectionDefinition),
+        registeredId: section.id,
+    };
 }

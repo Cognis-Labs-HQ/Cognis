@@ -61,31 +61,3 @@ export function bindDependencyLinks(root) {
         });
     });
 }
-
-export function revealAdapterTarget(root, signal, onReveal) {
-    const query = new URLSearchParams(window.location.search);
-    const gateway = query.get("gateway");
-    const adapter = query.get("adapter");
-    if (
-        !gateway ||
-        !adapter ||
-        (window.location.hash && window.location.hash !== "#components")
-    )
-        return;
-    const target = root.querySelector(
-        `details.adapter-inline-row[data-gateway-id="${CSS.escape(gateway)}"][data-adapter-id="${CSS.escape(adapter)}"]`,
-    );
-    if (!target) return;
-    for (let row = target; row; row = row.parentElement?.closest("details"))
-        row.open = true;
-    requestAnimationFrame(() => {
-        if (signal?.aborted || !target.isConnected) return;
-        onReveal();
-        target.querySelector("summary")?.focus({ preventScroll: true });
-        target.scrollIntoView({
-            block: "center",
-            inline: "nearest",
-            behavior: prefersReducedMotion() ? "instant" : "smooth",
-        });
-    });
-}

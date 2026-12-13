@@ -93,12 +93,26 @@ test(
             await browser.evaluate(`(()=>{
  const wrapper=find(".notif-broadcast-table-wrap");
  const button=find(".notif-broadcast-toggle");
- return wrapper.scrollWidth<=wrapper.clientWidth && button.scrollWidth<=button.clientWidth && getComputedStyle(find(".notif-broadcast-role-options")).flexDirection==="column";
+ return wrapper.scrollWidth<=wrapper.clientWidth && button.scrollWidth<=button.clientWidth && find("table.notif-broadcast-role-options").tBodies[0].rows.length===3;
  })()`),
             true,
         );
         await browser.evaluate(
-            'find("[value=admin]").click();find(".notif-broadcast-create").click()',
+            `(()=>{
+ const all=find("[name=broadcastAll]");
+ const roles=[...document.querySelectorAll("[name=broadcastRoles]")];
+ if (!all.checked || !roles.every(role=>role.checked)) throw Error("default");
+ roles[0].click();
+ if (!all.indeterminate || all.checked) throw Error("partial");
+ all.click();
+ if (!roles.every(role=>role.checked)) throw Error("select all");
+ all.click();
+ if (roles.some(role=>role.checked)) throw Error("clear");
+ roles.forEach(role=>role.click());
+ if (!all.checked || all.indeterminate) throw Error("individual");
+ all.click();
+ find("[value=admin]").click();find(".notif-broadcast-create").click();
+ })()`,
         );
         await browser.waitFor("requests.length===4");
         assert.deepEqual(await browser.evaluate("requests[3].targetRoles"), [
