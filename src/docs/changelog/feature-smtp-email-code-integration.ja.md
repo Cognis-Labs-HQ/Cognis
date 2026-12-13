@@ -118,6 +118,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 登録方法の有効化と招待権限の設定を説明し、利用できない項目はスキップします。
 
+## オフラインストレージ
+
+Cognis は更新時に古いバンドルを削除し、変更のないカタログの再書き込みを省きます。ブラウザーの空き容量がなくなると、不要なモジュールのファイルを削除し、再試行を制限します。設定でオフラインモードを有効にすると、対応するブラウザーに永続ストレージをリクエストします。容量の上限はブラウザーが決定します。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -154,3 +158,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
+- [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)

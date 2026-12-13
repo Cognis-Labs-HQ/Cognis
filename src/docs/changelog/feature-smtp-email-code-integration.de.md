@@ -118,6 +118,10 @@ Die Ansicht passt sich der verfügbaren Breite an. Wiedergabe und Pause steuern 
 
 Die Anleitung erklärt die Aktivierung von Registrierungswegen und die Vergabe von Einladungsrechten. Sie überspringt nicht verfügbare Bedienelemente.
 
+## Offline-Speicher
+
+Cognis entfernt bei Updates veraltete Pakete und speichert unveränderte Katalogdaten nicht erneut. Bei vollem Browserspeicher entfernt Cognis veraltete Moduldateien und begrenzt weitere Versuche. Beim Aktivieren des Offline-Modus in den Einstellungen fordert Cognis dauerhaften Speicher an, sofern der Browser dies unterstützt. Der Browser legt das Speicherlimit fest.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -154,3 +158,4 @@ Die Anleitung erklärt die Aktivierung von Registrierungswegen und die Vergabe v
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
+- [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)

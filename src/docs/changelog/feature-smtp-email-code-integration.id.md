@@ -118,6 +118,10 @@ Tampilan siaran menyesuaikan lebar yang tersedia. Ikon putar dan jeda mengatur v
 
 Panduan menjelaskan cara mengaktifkan metode pendaftaran dan mengatur izin mengundang. Kontrol yang tidak tersedia dilewati.
 
+## Penyimpanan luring
+
+Cognis menghapus paket lama saat pembaruan dan melewati penulisan katalog yang tidak berubah. Saat penyimpanan peramban penuh, Cognis menghapus aset modul yang usang dan membatasi percobaan ulang. Saat Anda mengaktifkan mode luring di Pengaturan, Cognis meminta penyimpanan persisten jika tersedia. Peramban menentukan kuota.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -154,3 +158,4 @@ Panduan menjelaskan cara mengaktifkan metode pendaftaran dan mengatur izin mengu
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
+- [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)

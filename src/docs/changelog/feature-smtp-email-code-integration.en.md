@@ -118,6 +118,10 @@ Broadcasts adapt to the available width. Play and Pause control visibility. The 
 
 The guide explains how to activate registration methods and manage invitation permissions. It skips controls you cannot use.
 
+## Offline storage
+
+Cognis now retires outdated bundles during upgrades and skips unchanged catalogue writes. When browser storage fills up, Cognis removes obsolete module assets and limits retries. Turning on offline mode in Settings requests persistent storage where supported. The browser sets the quota.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -154,3 +158,4 @@ The guide explains how to activate registration methods and manage invitation pe
 - [fbdcdee](https://github.com/Cognis-Labs-HQ/Cognis/commit/fbdcdee03f27cd29d230cdccca50e62058dac11f)
 - [7f36cc6](https://github.com/Cognis-Labs-HQ/Cognis/commit/7f36cc6e5d98c31046977824e7b97638f20226af)
 - [19d6da0](https://github.com/Cognis-Labs-HQ/Cognis/commit/19d6da03b4911c74389cc751088e6b01a7f29dee)
+- [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
