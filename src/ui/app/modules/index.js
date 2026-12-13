@@ -747,6 +747,8 @@ function bindInteractions(root, signal) {
                     }
                     if (didSave) {
                         module.status = "enabled";
+                        if (wasDisabled)
+                            dispatchLifecycleRefresh(module, "enable");
                         refreshMarketplace();
                         showToast(i18n.t("ui.app.modules.preferences_saved"), {
                             variant: "success",

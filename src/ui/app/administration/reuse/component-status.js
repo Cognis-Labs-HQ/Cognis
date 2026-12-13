@@ -45,6 +45,26 @@ export async function changeComponentStatus(
         ),
         { variant: "success" },
     );
+    globalThis.window?.dispatchEvent?.(
+        new CustomEvent(
+            kind === "module"
+                ? "cognis:module-lifecycle-changed"
+                : "cognis:component-lifecycle-changed",
+            {
+                detail: {
+                    kind,
+                    id,
+                    action,
+                    status: action === "enable" ? "enabled" : "disabled",
+                    ...(kind === "module" ? { moduleId: id } : {}),
+                },
+            },
+        ),
+    );
+    if (kind === "module")
+        globalThis.window?.dispatchEvent?.(
+            new Event("cognis:navbar-plugins-refresh"),
+        );
     return true;
 }
 

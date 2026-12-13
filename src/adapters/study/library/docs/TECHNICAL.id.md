@@ -179,7 +179,7 @@ Popup penyuntingan administrator membentuk kontrol dari skema bidang dan relasi 
 
 ### Pelacakan konten baru
 
-Pustaka menyimpan UUID entri yang telah dilihat untuk setiap akun. Pembaruan penyedia mempertahankan status ini dan hanya memberi tahu akun aktif tentang ID entri stabil yang baru diperkenalkan, bukan seluruh isi paket yang diperbarui. Entri global dari paket penyedia atau kontribusi pengguna dan administrator yang disetujui memicu notifikasi Pustaka bagi akun aktif. Entri yang belum ada dalam cache tampilan akun menampilkan pil **Baru** pada pratinjau. Hover atau membuka detail maupun editor, termasuk melalui tautan langsung dan relasi, mencatat status untuk akun tersebut. Penulisan berhasil langsung menghapus penanda pratinjau terkait dan mempertahankan status setelah pemuatan ulang.
+Pustaka menyimpan UUID entri yang telah dilihat untuk setiap akun. Pembaruan penyedia mempertahankan status ini dan hanya memberi tahu akun aktif tentang ID entri stabil yang baru diperkenalkan, bukan seluruh isi paket yang diperbarui. Entri global dari paket penyedia atau kontribusi pengguna dan administrator yang disetujui memicu notifikasi Pustaka bagi akun aktif yang mempelajari bahasa tersebut. Daftar dan tautan langsung memeriksa bahasa yang sedang diikuti. Entri yang belum ada dalam cache tampilan akun menampilkan pil **Baru** pada pratinjau. Hover atau membuka detail maupun editor, termasuk melalui tautan langsung dan relasi, mencatat status untuk akun tersebut. Penulisan berhasil langsung menghapus penanda pratinjau terkait dan mempertahankan status setelah pemuatan ulang.
 
 ### Kontribusi, permintaan visibilitas, dan pencarian
 

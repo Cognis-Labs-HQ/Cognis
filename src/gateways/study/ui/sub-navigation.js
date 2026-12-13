@@ -147,7 +147,8 @@ function bindStudyNestedNavigation(
                 state: {
                     studyLanguageCode:
                         link?.dataset.languageCode ??
-                        readSelectedStudyLanguageCode(),
+                        root.querySelector(ACTIVE_STUDY_LANGUAGE)?.dataset
+                            .languageCode,
                     studyLastPageUrl: currentPageUrl,
                 },
             });
@@ -218,8 +219,7 @@ function resolveRememberedStudyPageUrl(currentPath) {
  *   });
  *
  * @param {{ fallbackLanguageCode?: string }} options - Fallback language code
- * used when the current user has no saved Study language preferences and to
- * mark the current child page's language as active.
+ * used only when the account is enrolled and the provider is active.
  * @returns {Promise<{
  *   selectedLanguageCode: string | undefined,
  *   modules: Array<object>,
@@ -257,14 +257,7 @@ async function loadStudyNestedNavigationModel({
     const learningLanguages = learningLanguagesRaw
         .map((languageCode) => parseLanguageCode(languageCode))
         .filter((languageCode) => languageCatalogByCode.has(languageCode));
-    const activeLanguageCodes = Array.from(
-        new Set([
-            ...learningLanguages,
-            ...[requestedLanguageCode].filter((languageCode) =>
-                languageCatalogByCode.has(languageCode),
-            ),
-        ]),
-    );
+    const activeLanguageCodes = [...new Set(learningLanguages)];
 
     const selectedLanguageCode = activeLanguageCodes.includes(
         requestedLanguageCode,
@@ -284,9 +277,10 @@ async function loadStudyNestedNavigationModel({
     const hasExplore = spaRoutes.some(
         (route) => route.base === "/study/explore",
     );
-    const schemas = hasExplore
-        ? await readStudySnapshot(fetchLibrarySchemas, [])
-        : [];
+    const schemas =
+        hasExplore && selectedLanguageCode
+            ? await readStudySnapshot(fetchLibrarySchemas, [])
+            : [];
     signal?.throwIfAborted();
     if (hasExplore)
         modules.push({

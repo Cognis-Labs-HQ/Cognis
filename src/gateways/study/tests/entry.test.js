@@ -76,12 +76,12 @@ test("Study falls back to the first available enrolled language for invalid cook
     }
 });
 
-test("a remembered registered language can still be opened without enrollment", async (context) => {
+test("a remembered language cannot override enrollment", async (context) => {
     const fixture = await createEntryFixture(context);
     fixture.state.enrolled = ["fi"];
     fixture.state.cookie = "cognis_study_language=cy";
     await fixture.mount();
-    assert.equal(fixture.state.mounts.at(-1).language, "cy");
+    assert.equal(fixture.state.mounts.at(-1).language, "fi");
 });
 
 test("delayed provider data waits, then follows a newer selected language", async (context) => {

@@ -27,14 +27,26 @@ export async function mount(root, { signal } = {}) {
         ],
     });
     applyDocumentTitle(i18n, "gateway.study.library_label");
-    if (!isAdminScope()) {
-        await navigateTo("/study");
+    const requested = new URLSearchParams(window.location.search).get(
+        "language",
+    );
+    const model = await loadStudyNestedNavigationModel({
+        signal,
+        fallbackLanguageCode: requested ?? readSelectedStudyLanguageCode(),
+    });
+    signal?.throwIfAborted();
+    const languageCode = model.selectedLanguageCode;
+    if (
+        !languageCode ||
+        (requested && requested.toLowerCase() !== languageCode.toLowerCase())
+    ) {
+        await navigateTo("/study/settings", { replace: true });
         return;
     }
-    const model = await loadStudyNestedNavigationModel({
-        fallbackLanguageCode: readSelectedStudyLanguageCode(),
-    });
-    const languageCode = model.selectedLanguageCode;
+    if (!isAdminScope()) {
+        await navigateTo(model.explorePageUrl ?? "/study", { replace: true });
+        return;
+    }
     const { schemas, entries: loadedEntries } = await loadLibrary(
         languageCode,
         i18n,
@@ -89,6 +101,7 @@ export async function mount(root, { signal } = {}) {
         },
     });
     const composer = createPageComposer(root, {
+        signal,
         allowCustomization: false,
         contentScrolling: false,
         elements: [

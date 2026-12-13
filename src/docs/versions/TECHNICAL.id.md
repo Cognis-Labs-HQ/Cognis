@@ -64,8 +64,8 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
-| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.16` |
-| Library (Study)       | `src/adapters/study/library/`       | `4.1.36` |
+| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
+| Library (Study)       | `src/adapters/study/library/`       | `4.1.37` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
 | Adaptor Kartu Belajar | `src/adapters/study/flashcards/`    | `1.5.38` |
 | Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
@@ -87,7 +87,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Registration          | `src/gateways/registration/`  | `1.2.25` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.25` |
+| Study                 | `src/gateways/study/`         | `2.6.26` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.39` |
 
 ### Peralatan

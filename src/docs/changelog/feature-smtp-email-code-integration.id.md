@@ -62,6 +62,10 @@ Pemilik dapat mengizinkan akun baru secara terpisah untuk setiap penyedia SSO da
 
 Petunjuk pemasangan membedakan modul wajib dan opsional. Saat memasang lalu mengaktifkan modul, dialog hanya muncul sekali untuk dependensi yang sama. Panduan dilewati jika konfigurasi semua adaptor tujuan valid. Tautan membuka komponen tujuan dan menggulir ke barisnya. Ikon roda gigi menandai baris pengaturan. Kunjungan baru menampilkan katalog modul. Dialog pembuangan perubahan menyoroti Batal.
 
+## Tautan Study dan pembaruan langsung
+
+Notifikasi Study dan tautan Pustaka mengikuti pilihan bahasa belajar. Tautan lama untuk bahasa yang sudah ditinggalkan membuka pengaturan bahasa. Tombol Study langsung aktif saat bahasa pertama diaktifkan. Saat komponen atau modul diaktifkan, halaman saat ini memeriksa catatan rilis yang belum dibaca.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -83,3 +87,4 @@ Petunjuk pemasangan membedakan modul wajib dan opsional. Saat memasang lalu meng
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
+- [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)

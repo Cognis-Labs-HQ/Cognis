@@ -62,6 +62,10 @@ Owners can enable new accounts separately for each SSO provider and public regis
 
 Installation hints distinguish required modules from optional additions. Installing and then enabling a module prompts once for the same dependencies. Activation skips setup when all targeted adapters report valid configuration. Links expand the relevant component and scroll to it. A gear identifies rows with settings. Fresh visits to Modules open the catalogue. The discard prompt highlights Cancel to keep edits.
 
+## Study links and live updates
+
+Study notifications and Library links respect language enrollment. Stale links lead to language setup. Enabling the first language activates Study immediately. Activating a component or module checks for unseen release notes on the current page.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -83,3 +87,4 @@ Installation hints distinguish required modules from optional additions. Install
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
+- [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)

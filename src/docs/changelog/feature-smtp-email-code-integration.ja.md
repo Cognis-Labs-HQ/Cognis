@@ -62,6 +62,10 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 
 インストール時に必須と任意のモジュールを区別します。インストールして続けて有効にする際、同じ依存関係の確認は一度だけです。すべての対象の設定が有効な場合は案内を省略します。リンクから対象のコンポーネントを展開し、該当行へスクロールします。設定がある行には歯車が表示されます。モジュール画面を開き直すと一覧が表示されます。変更を破棄するダイアログではキャンセルを強調します。
 
+## 学習言語と変更履歴の即時反映
+
+学習通知とライブラリのリンクは学習登録に従います。登録を解除した言語のリンクからは言語設定が開きます。最初の言語を有効にすると、すぐに Study ボタンが使えます。コンポーネントやモジュールを有効にすると、そのページで未読のリリースノートを確認できます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -83,3 +87,4 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 - [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
+- [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)

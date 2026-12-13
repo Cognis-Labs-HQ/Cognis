@@ -134,7 +134,7 @@ The administrator edit popup derives controls from each layer's field and relati
 
 ### New-content tracking
 
-The Library stores viewed entry UUIDs per account. Provider updates preserve this state and notify enabled accounts only for newly introduced stable entry IDs, not for the pack's complete updated contents. Global entries introduced by provider pack ingestion or approved user and administrator contributions trigger a Study Library notification for enabled accounts. Entries absent from an account's viewed cache display a **New** pill in previews. Hovering a card or opening its details or editor, including through direct links and relationships, records it as viewed for that account. A successful write immediately removes matching preview markers and preserves the state across reloads.
+The Library stores viewed entry UUIDs per account. Provider updates preserve this state and notify enabled accounts only for newly introduced stable entry IDs, not for the pack's complete updated contents. Global entries introduced by provider pack ingestion or approved user and administrator contributions trigger a Study Library notification for enabled accounts learning that language. Library lists and direct entry links check current enrollment. Entries absent from an account's viewed cache display a **New** pill in previews. Hovering a card or opening its details or editor, including through direct links and relationships, records it as viewed for that account. A successful write immediately removes matching preview markers and preserves the state across reloads.
 
 ### Contributions, visibility requests, and search
 

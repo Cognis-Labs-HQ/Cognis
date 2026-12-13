@@ -338,6 +338,7 @@ function scheduleDeferredLoginSetup(i18n, signal) {
 }
 
 window.addEventListener("cognis:navbar-plugins-refresh", () => {
+    uiCtx.capabilities.get("router:invalidateRoutes")?.();
     invalidateUiProviders();
     invalidateNavbarPlugins();
     ensureNavbarPluginsLoaded()

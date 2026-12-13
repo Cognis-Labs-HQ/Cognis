@@ -44,7 +44,7 @@ export async function mountProvider(ctx) {
             const navbar = ctx.capabilities.get("ui:navbarLinks");
             if (!navbar) throw new Error("navbar_links_unavailable");
             const { i18n, languagesAvailable } = stage.data;
-            stage.data.releaseLink = navbar.contribute("study", {
+            stage.data.link = {
                 href: "/study",
                 label: i18n.t("ui.reuse.study"),
                 labelKey: "ui.reuse.study",
@@ -52,7 +52,11 @@ export async function mountProvider(ctx) {
                 title: languagesAvailable
                     ? ""
                     : i18n.t("gateway.study.no_languages"),
-            });
+            };
+            stage.data.releaseLink = navbar.contribute(
+                "study",
+                stage.data.link,
+            );
         },
     );
     const { data } = await ctx.runFlow(flowId);
@@ -63,6 +67,38 @@ export async function mountProvider(ctx) {
         data.releaseLink();
         throw error;
     }
+    let revision = 0;
+    const refresh = async () => {
+        const current = ++revision;
+        try {
+            // Let all lifecycle subscribers invalidate their cached navigation data.
+            await Promise.resolve();
+            if (ctx.signal.aborted || current !== revision) return;
+            const languages = await fetchStudyLanguages({ signal: ctx.signal });
+            if (ctx.signal.aborted || current !== revision) return;
+            data.link.disabled = !languages?.length;
+            data.link.title = data.link.disabled
+                ? data.i18n.t("gateway.study.no_languages")
+                : "";
+            ctx.capabilities.get("ui:navbarLinks")?.render();
+        } catch (error) {
+            if (!ctx.signal.aborted && current === revision)
+                ctx.capabilities.get("ui:log")?.(
+                    "warn",
+                    "study_navbar_refresh_failed",
+                    {
+                        component: "study-gateway",
+                        operation: "refreshNavigation",
+                        errorName: error?.name,
+                    },
+                );
+        }
+    };
+    globalThis.window?.addEventListener(
+        "cognis:module-lifecycle-changed",
+        refresh,
+        { signal: ctx.signal },
+    );
     globalThis.__studyGatewayAvailable = true;
     return () => {
         data.releaseLink();

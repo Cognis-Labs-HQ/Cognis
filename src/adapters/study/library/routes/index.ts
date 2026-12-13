@@ -53,6 +53,7 @@ export function createLibraryRoutes(
         message: string,
         meta?: Record<string, unknown>,
     ) => void | Promise<void>,
+    learningLanguages?: (accountId: string) => Promise<string[]>,
 ) {
     const ctx = resolveRouteContext(routeContext);
     return async (
@@ -66,6 +67,14 @@ export function createLibraryRoutes(
         const actor: LibraryActor = {
             accountId: claims.sub,
             role: claims.role,
+        };
+        const enrolledLanguages = async () => {
+            const languages = await learningLanguages?.(actor.accountId);
+            const enrolled = new Set(
+                languages?.map((language) => language.toLowerCase()),
+            );
+            return (entry: { language: string }) =>
+                enrolled.has(entry.language.toLowerCase());
         };
         try {
             if (
@@ -222,21 +231,21 @@ export function createLibraryRoutes(
                 url.pathname === "/api/v1/study/library/entries" &&
                 req.method === "GET"
             ) {
-                sendJson(res, 200, {
-                    data: await library.list(actor, locationFrom(url), {
-                        schemaId: url.searchParams.get("schemaId") ?? undefined,
-                        layer: url.searchParams.get("layer") ?? undefined,
-                        ...(url.searchParams.has("entryId")
-                            ? { entryIds: url.searchParams.getAll("entryId") }
-                            : {}),
-                        ...(url.searchParams.has("sourceRecordId")
-                            ? {
-                                  sourceRecordIds:
-                                      url.searchParams.getAll("sourceRecordId"),
-                              }
-                            : {}),
-                    }),
+                const allowed = await enrolledLanguages();
+                const entries = await library.list(actor, locationFrom(url), {
+                    schemaId: url.searchParams.get("schemaId") ?? undefined,
+                    layer: url.searchParams.get("layer") ?? undefined,
+                    ...(url.searchParams.has("entryId")
+                        ? { entryIds: url.searchParams.getAll("entryId") }
+                        : {}),
+                    ...(url.searchParams.has("sourceRecordId")
+                        ? {
+                              sourceRecordIds:
+                                  url.searchParams.getAll("sourceRecordId"),
+                          }
+                        : {}),
                 });
+                sendJson(res, 200, { data: entries.filter(allowed) });
                 return true;
             }
             if (
@@ -295,10 +304,14 @@ export function createLibraryRoutes(
                 /^\/api\/v1\/study\/library\/entries\/([^/]+)$/,
             );
             if (detailMatch && req.method === "GET") {
-                const entry = await library.read(
+                const candidate = await library.read(
                     actor,
                     decodeURIComponent(detailMatch[1]),
                 );
+                const entry =
+                    candidate && (await enrolledLanguages())(candidate)
+                        ? candidate
+                        : null;
                 sendJson(
                     res,
                     entry ? 200 : 404,

@@ -132,7 +132,7 @@ Die Laufzeiteinpassung reserviert die Stammkarte und jede bereits platzierte Kin
 
 ### Nachverfolgung neuer Inhalte
 
-Die Bibliothek speichert die UUIDs angesehener Einträge pro Konto. Anbieteraktualisierungen behalten diesen Status bei und benachrichtigen aktivierte Konten nur über neu eingeführte stabile Eintrags-IDs, nicht über den gesamten aktualisierten Paketinhalt. Globale Einträge aus Anbieterpaketen oder genehmigten Beiträgen von Benutzern und Administratoren lösen für aktivierte Konten eine Bibliotheksbenachrichtigung aus. Einträge außerhalb des angesehenen Caches zeigen in der Vorschau **Neu**. Überfahren oder Öffnen der Details beziehungsweise des Editors, auch über Direktlinks und Beziehungen, speichert den Status für dieses Konto. Erfolgreiches Speichern entfernt passende Vorschaumarkierungen sofort und erhält den Status beim Neuladen.
+Die Bibliothek speichert die UUIDs angesehener Einträge pro Konto. Anbieteraktualisierungen behalten diesen Status bei und benachrichtigen aktivierte Konten nur über neu eingeführte stabile Eintrags-IDs, nicht über den gesamten aktualisierten Paketinhalt. Globale Einträge aus Anbieterpaketen oder genehmigten Beiträgen von Benutzern und Administratoren lösen für aktivierte Konten, die diese Sprache lernen, eine Bibliotheksbenachrichtigung aus. Listen und Direktlinks prüfen die aktuelle Sprachanmeldung. Einträge außerhalb des angesehenen Caches zeigen in der Vorschau **Neu**. Überfahren oder Öffnen der Details beziehungsweise des Editors, auch über Direktlinks und Beziehungen, speichert den Status für dieses Konto. Erfolgreiches Speichern entfernt passende Vorschaumarkierungen sofort und erhält den Status beim Neuladen.
 
 ### Beiträge, Sichtbarkeitsanfragen und Suche
 
