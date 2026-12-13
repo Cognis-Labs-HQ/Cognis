@@ -228,7 +228,7 @@
   <string name="adapter.study.library.tutorial.explore.filter.and.select.title">コレクションを絞り込む</string>
   <string name="adapter.study.library.tutorial.explore.filter.and.select.body">言語と階層を選び、利用できるフィルターでカードを絞ります。カードを開いて読み、意味、関連項目を確認します。</string>
   <string name="adapter.study.library.tutorial.explore.practise.writing.title">書き取り練習を開く</string>
-  <string name="adapter.study.library.tutorial.explore.practise.writing.body">描画ボタンを押してこのカードの筆順を練習します。「次へ」で描画を省略できます。</string>
+  <string name="adapter.study.library.tutorial.explore.practise.writing.body">描画ボタンでこのカードの筆順を練習できます。描画せずに進むこともできます。</string>
   <string name="adapter.study.library.tutorial.explore.collect.and.request.title">カードの保存と修正提案</string>
   <string name="adapter.study.library.tutorial.explore.collect.and.request.body">役立つカードをお気に入りに保存します。不足する内容や修正を提案し、リクエストで状況を確認できます。</string>
   <string name="adapter.study.library.tutorial.search.compare.dictionary.matches.title">辞書の候補を比較する</string>
@@ -244,7 +244,7 @@
   <string name="adapter.study.library.tutorial.explore.drawing.tools.title">書き直す</string>
   <string name="adapter.study.library.tutorial.explore.drawing.tools.body">リセットで現在の練習を消してやり直せます。描画ウィンドウの「?」で案内を開き、閉じるボタンでコレクションに戻ります。</string>
   <string name="adapter.study.library.tutorial.explore.create.card.title">自分のカードを作る</string>
-  <string name="adapter.study.library.tutorial.explore.create.card.body">プラスボタンからこの言語の内容を作成できます。押してカード編集を見てみるか、「次へ」で後に回します。</string>
+  <string name="adapter.study.library.tutorial.explore.create.card.body">プラスボタンでこの階層のカードエディターを開きます。ガイドを終了するには「完了」を選びます。</string>
   <string name="adapter.study.library.tutorial.explore.choose.card.type.title">カードの種類を選ぶ</string>
   <string name="adapter.study.library.tutorial.explore.choose.card.type.body">単語や文など、追加したいカードの種類を選びます。この言語で扱う内容に応じた種類が並びます。</string>
   <string name="adapter.study.library.tutorial.explore.open.card.editor.title">編集画面へ進む</string>

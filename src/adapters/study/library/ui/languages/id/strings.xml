@@ -228,7 +228,7 @@
   <string name="adapter.study.library.tutorial.explore.filter.and.select.title">Persempit Koleksi</string>
   <string name="adapter.study.library.tutorial.explore.filter.and.select.body">Pilih bahasa dan lapisan, lalu gunakan filter untuk mempersempit kartu. Buka kartu untuk memeriksa bacaan, arti, dan hubungannya.</string>
   <string name="adapter.study.library.tutorial.explore.practise.writing.title">Buka Latihan Menulis</string>
-  <string name="adapter.study.library.tutorial.explore.practise.writing.body">Klik tombol menggambar untuk berlatih goresan kartu ini, atau tekan Berikutnya untuk melewatinya.</string>
+  <string name="adapter.study.library.tutorial.explore.practise.writing.body">Pilih tombol menggambar untuk berlatih goresan kartu ini. Anda juga dapat melanjutkan tanpa menggambar.</string>
   <string name="adapter.study.library.tutorial.explore.collect.and.request.title">Simpan Kartu Dan Usulkan Perubahan</string>
   <string name="adapter.study.library.tutorial.explore.collect.and.request.body">Favoritkan kartu yang berguna. Usulkan konten yang belum ada atau koreksi melalui kontribusi, lalu pantau statusnya di Permintaan.</string>
   <string name="adapter.study.library.tutorial.search.compare.dictionary.matches.title">Bandingkan Hasil Kamus</string>
@@ -244,7 +244,7 @@
   <string name="adapter.study.library.tutorial.explore.drawing.tools.title">Ulangi Percobaan</string>
   <string name="adapter.study.library.tutorial.explore.drawing.tools.body">Atur Ulang membersihkan percobaan saat ini. Gunakan tanda tanya pada jendela gambar untuk panduan dan tombol tutup untuk kembali ke koleksi.</string>
   <string name="adapter.study.library.tutorial.explore.create.card.title">Buat Kartu Sendiri</string>
-  <string name="adapter.study.library.tutorial.explore.create.card.body">Gunakan tombol tambah untuk membuat konten bahasa ini. Klik untuk menjelajahi editor kartu, atau tekan Berikutnya untuk membuatnya nanti.</string>
+  <string name="adapter.study.library.tutorial.explore.create.card.body">Gunakan tombol tambah untuk membuka editor kartu di lapisan ini atau pilih Selesai untuk mengakhiri panduan.</string>
   <string name="adapter.study.library.tutorial.explore.choose.card.type.title">Pilih Jenis Kartu</string>
   <string name="adapter.study.library.tutorial.explore.choose.card.type.body">Pilih jenis kartu yang ingin ditambahkan, seperti kata atau kalimat. Jenis yang tersedia mengikuti model konten bahasa ini.</string>
   <string name="adapter.study.library.tutorial.explore.open.card.editor.title">Lanjut Ke Editor</string>

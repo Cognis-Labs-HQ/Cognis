@@ -66,6 +66,10 @@ Installation hints distinguish required modules from optional additions. Install
 
 Study notifications and Library links respect language enrollment. Stale links lead to language setup. Enabling the first language activates Study immediately. Activating a component or module checks for unseen release notes on the current page.
 
+## Finish the Explore tutorial on any layer
+
+Explore only offers card creation when the current layer has a usable plus button. On read-only layers such as Alphabet, the last available step shows Finish and the guide stays on the current layer.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -88,3 +92,4 @@ Study notifications and Library links respect language enrollment. Stale links l
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
+- [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)

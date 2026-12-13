@@ -66,6 +66,10 @@ Installationshinweise unterscheiden erforderliche und optionale Module. Beim Ins
 
 Benachrichtigungen und Bibliothekslinks berücksichtigen die Lernsprachen des Kontos. Veraltete Links führen zur Sprachauswahl. Die erste aktivierte Sprache schaltet Study sofort frei. Beim Aktivieren einer Komponente oder eines Moduls werden ungelesene Versionshinweise direkt auf der aktuellen Seite angezeigt.
 
+## Explore-Anleitung auf jeder Ebene abschließen
+
+Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der aktuellen Ebene verfügbar ist. Auf schreibgeschützten Ebenen wie dem Alphabet zeigt der letzte verfügbare Schritt „Abschließen“ an. Die Anleitung bleibt auf der aktuellen Ebene.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -88,3 +92,4 @@ Benachrichtigungen und Bibliothekslinks berücksichtigen die Lernsprachen des Ko
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
+- [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)

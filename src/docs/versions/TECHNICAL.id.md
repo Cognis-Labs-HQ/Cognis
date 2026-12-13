@@ -65,7 +65,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
-| Library (Study)       | `src/adapters/study/library/`       | `4.1.37` |
+| Library (Study)       | `src/adapters/study/library/`       | `4.1.38` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
 | Adaptor Kartu Belajar | `src/adapters/study/flashcards/`    | `1.5.38` |
 | Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |

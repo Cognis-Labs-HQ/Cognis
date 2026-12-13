@@ -695,4 +695,6 @@ Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messa
 
 Explore beginnt mit Ebenenseitenleiste, Filtern und einem stabilen Favoritenbeispiel. Ein Klick auf die gewählte Karte öffnet den bedingten Detailzweig; Weiter überspringt ihn. Details und optionale Schreibaktionen werden im eigenen Dialog getrennt hervorgehoben; der Dialog schließt am Zweigende.
 
+Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der aktuellen Ebene verfügbar ist. Auf schreibgeschützten Ebenen wie dem Alphabet zeigt der letzte verfügbare Schritt „Abschließen“ an. Die Anleitung bleibt auf der aktuellen Ebene.
+
 Favoriten- und Detailschritte teilen einen stabilen Kartencontainer, auch auf Alphabetseiten und nach Umsortierung.

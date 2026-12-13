@@ -697,4 +697,6 @@ Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/t
 
 Explore dimulai dari menu lapisan, filter, dan contoh favorit yang stabil. Klik kartu pilihan membuka cabang detail bersyarat; Berikutnya melewatinya. Detail serta kontrol menulis opsional disorot terpisah dalam dialog milik fitur yang ditutup saat cabang berakhir.
 
+Explore hanya menawarkan pembuatan kartu jika tombol tambah dapat digunakan di lapisan saat ini. Pada lapisan hanya baca seperti Alfabet, langkah terakhir menampilkan Selesai dan panduan tetap di lapisan tersebut.
+
 Langkah favorit dan detail memakai satu wadah kartu yang stabil, termasuk di halaman Alfabet dan setelah pengurutan berubah.

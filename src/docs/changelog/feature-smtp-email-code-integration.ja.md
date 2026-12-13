@@ -66,6 +66,10 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 
 学習通知とライブラリのリンクは学習登録に従います。登録を解除した言語のリンクからは言語設定が開きます。最初の言語を有効にすると、すぐに Study ボタンが使えます。コンポーネントやモジュールを有効にすると、そのページで未読のリリースノートを確認できます。
 
+## どの階層でも Explore ガイドを完了できます
+
+Explore では、現在の階層でプラスボタンを使える場合にのみカード作成を案内します。アルファベットなどの読み取り専用の階層では、別の階層に移動せず、最後のステップに「完了」が表示されます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -88,3 +92,4 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 - [5c0e00e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5c0e00e966031910497237d8b7ce7a78293e0e3e)
 - [3cd1e06](https://github.com/Cognis-Labs-HQ/Cognis/commit/3cd1e06aa005f04177c972af93a7821235b7e7f8)
 - [a492521](https://github.com/Cognis-Labs-HQ/Cognis/commit/a4925210c0cb8c1de8b4407acfd8a651ddba3f5d)
+- [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)

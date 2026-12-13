@@ -704,4 +704,6 @@ See the [shared contract](/docs/adapters/social/messages/technical) for this beh
 
 Explore begins with the layers sidebar, filters and a stable favourite example. Clicking the selected card opens a conditional detail branch; Next skips it. Details and optional writing controls have distinct highlights inside the owned popup, which closes when the branch ends.
 
+Explore only offers card creation when the current layer has a usable plus button. On read-only layers such as Alphabet, the last available step shows Finish and the guide stays on the current layer.
+
 The favourite and detail steps share one stable card container, including on Alphabet pages and after grid reordering.
