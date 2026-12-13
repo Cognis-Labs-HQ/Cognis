@@ -22,7 +22,7 @@
 
 - Verification and login prompts use the original delivery result. Up to ten minutes of delivery time are excluded from the five-minute login limit. Reloading an active login restores the issued code length without sending another code.
 
-- Setup guidance recognizes saved SMTP credentials. Leaving a page stops debug and verification polling so late responses cannot open dialogs or display notifications on the next page.
+- Setup guidance recognizes saved SMTP credentials. Leaving a page stops debug and verification polling so late responses cannot open dialogs or display notifications on the next page. Closing the adapter editor or leaving Administration stops test polling and suppresses late test notifications.
 
 ## Share invitations
 
@@ -129,3 +129,4 @@ The Study language selector and settings use the interface language for names, t
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
 - [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
+- [83133bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/83133bb1a0944771e701263c2eaaf23fc98d55cd)

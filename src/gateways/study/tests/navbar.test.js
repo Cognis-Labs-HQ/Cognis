@@ -162,3 +162,33 @@ test("Study updates the mounted link when the first language starts or the last 
     assert.equal(state.renders(), 2);
     assert.equal(state.loads(), 3);
 });
+
+test("a failed lifecycle refresh reports the operation without replacing the last Study state", async (context) => {
+    const logs = [];
+    const log = (...args) => logs.push(args);
+    uiCtx.capabilities.contribute("ui:log", log);
+    context.after(() => uiCtx.capabilities.remove("ui:log", log));
+    const state = await fixture(context, { languages: [{ code: "ja" }] });
+    await state.lifecycle.reconcile([{ scriptUrl: "/study/navbar.js" }]);
+    for (const name of ["TimeoutError", "AbortError"]) {
+        state.context.apiFetch = async () => {
+            throw new DOMException("private", name);
+        };
+        state.context.window.dispatchEvent(
+            new Event("cognis:module-lifecycle-changed"),
+        );
+        await new Promise(setImmediate);
+    }
+    assert.equal(state.links.get("study").disabled, false);
+    assert.deepEqual(JSON.parse(JSON.stringify(logs)), [
+        [
+            "error",
+            "study_navbar_refresh_failed",
+            {
+                component: "study-gateway",
+                operation: "refreshNavigation",
+                errorName: "TimeoutError",
+            },
+        ],
+    ]);
+});

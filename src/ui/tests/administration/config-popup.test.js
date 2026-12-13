@@ -52,6 +52,9 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     testButton.click = () => testButton.dispatchEvent({ type: "click" });
     const content = new Element();
     const overlay = new Element();
+    const opened = Promise.withResolvers();
+    const closed = Promise.withResolvers();
+    let opening;
     let options;
     let persisted = { limit: 7, ...payload.data };
     form.querySelector = (selector) => {
@@ -114,6 +117,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             const patch = request.body && JSON.parse(request.body);
             if (url === "/example/test") {
                 requests.push({ url, method: request.method, patch });
+                if (payload.deliver) return payload.deliver(request);
                 if (payload.failure) throw payload.failure;
                 return Response.json(
                     { ok: true },
@@ -149,7 +153,9 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
                 field.checked = /\bchecked\b/.test(attributes);
                 fields.set(field.name, field);
             }
-            value.onOpen(overlay, () => {});
+            value.onOpen(overlay, closed.resolve);
+            opened.resolve();
+            return closed.promise;
         },
         showToast: (text, notice) => notices.push({ text, ...notice }),
     });
@@ -162,13 +168,20 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
         notices,
         logs,
         tooltips,
-        open: () =>
-            popup.openAdapterConfig("Example", {
+        open(signal) {
+            opening = popup.openAdapterConfig("Example", {
+                signal,
                 gatewayId: "notify",
                 adapterId: "smtp",
                 configUrl: "/example/config",
                 testUrl: "/example/test",
-            }),
+            });
+            return Promise.race([opened.promise, opening]);
+        },
+        close() {
+            closed.resolve();
+            return opening;
+        },
         body: () => options.body,
         action: (name) => options.onAction(name, overlay),
         persisted: () => persisted,
@@ -466,3 +479,48 @@ for (const name of ["TypeError", "TimeoutError", "AbortError"])
             ]);
         },
     );
+
+for (const exit of ["close", "unmount"]) {
+    test("adapter test stops pending continuations on " + exit, async () => {
+        const controller = new AbortController();
+        const pending = Promise.withResolvers();
+        const polling = Promise.withResolvers();
+        const accepted = () =>
+            Response.json(
+                { data: { operationId: "test-operation" } },
+                { status: 202 },
+            );
+        const host = fixture({
+            ...contract(),
+            supportsTest: true,
+            testSchema: [
+                {
+                    key: "destination",
+                    type: "email",
+                    label: "example.destination",
+                },
+            ],
+            deliver(request) {
+                if (!JSON.parse(request.body).operationId) return accepted();
+                polling.resolve(request.signal);
+                return pending.promise;
+            },
+        });
+        await host.open(exit === "unmount" ? controller.signal : undefined);
+        host.fields.get("destination").value = "test@example.org";
+        host.testButton.click();
+        const signal = await polling.promise;
+        assert.equal(signal.aborted, false);
+        if (exit === "unmount") controller.abort();
+        else await host.close();
+        assert.equal(signal.aborted, true);
+        pending.resolve(
+            exit === "close" ? accepted() : Response.json({ ok: true }),
+        );
+        await new Promise(setImmediate);
+        assert.equal(host.requests.length, 2);
+        assert.deepEqual(host.notices, []);
+        assert.deepEqual(host.logs, []);
+        await host.close();
+    });
+}

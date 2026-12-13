@@ -6,6 +6,7 @@ import { createI18n } from "/static/reuse/i18n.js";
 import { registerSearchIndexing } from "./search/index.js";
 
 export async function mountProvider(ctx) {
+    const log = ctx.capabilities.get("ui:log");
     const flowId = "study:navigation:mount";
     ctx.registerFlow(flowId, ["load", "render"]);
     ctx.extendFlow(
@@ -17,15 +18,13 @@ export async function mountProvider(ctx) {
             // Warm the lightweight hub preferences without blocking navigation on optional setup.
             void fetchStudyPreferences({ signal: ctx.signal }).catch(
                 (error) => {
-                    ctx.capabilities.get("ui:log")?.(
-                        "info",
-                        "Study preferences not yet available.",
-                        {
-                            component: "study-gateway",
-                            operation: "warmNavigation",
-                            errorName: error?.name,
-                        },
-                    );
+                    if (ctx.signal.aborted || error?.name === "AbortError")
+                        return;
+                    void log?.("error", "study_navigation_preferences_failed", {
+                        component: "study-gateway",
+                        operation: "warmNavigation",
+                        errorName: error?.name,
+                    });
                 },
             );
             stage.data.languagesAvailable =
@@ -82,16 +81,16 @@ export async function mountProvider(ctx) {
                 : "";
             ctx.capabilities.get("ui:navbarLinks")?.render();
         } catch (error) {
-            if (!ctx.signal.aborted && current === revision)
-                ctx.capabilities.get("ui:log")?.(
-                    "warn",
-                    "study_navbar_refresh_failed",
-                    {
-                        component: "study-gateway",
-                        operation: "refreshNavigation",
-                        errorName: error?.name,
-                    },
-                );
+            if (
+                !ctx.signal.aborted &&
+                current === revision &&
+                error?.name !== "AbortError"
+            )
+                void log?.("error", "study_navbar_refresh_failed", {
+                    component: "study-gateway",
+                    operation: "refreshNavigation",
+                    errorName: error?.name,
+                });
         }
     };
     globalThis.window?.addEventListener(

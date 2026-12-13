@@ -87,7 +87,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Registration          | `src/gateways/registration/`  | `1.2.26` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.28` |
+| Study                 | `src/gateways/study/`         | `2.6.29` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.40` |
 
 ### Peralatan

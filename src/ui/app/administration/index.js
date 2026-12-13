@@ -545,7 +545,7 @@ function bindAdapterToggles(controls) {
     });
 }
 
-function bindAdapterRows() {
+function bindAdapterRows(pageSignal) {
     root.querySelectorAll(
         ".adapter-inline-row[data-adapter-id][data-gateway-id]",
     ).forEach((row) => {
@@ -575,7 +575,9 @@ function bindAdapterRows() {
                 adapterId,
                 adapter.name ?? adapterId,
                 adapter,
+                pageSignal,
             );
+            if (pageSignal?.aborted) return;
             if (!openedSettings) {
                 row.open = !row.open;
             }
@@ -607,8 +609,11 @@ function bindStatusRerun() {
 }
 
 // prettier-ignore
-async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = null) {
-    const signal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
+async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride, pageSignal) {
+    const tutorialSignal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
+    const signal = pageSignal && tutorialSignal
+        ? AbortSignal.any([pageSignal, tutorialSignal])
+        : pageSignal ?? tutorialSignal;
     if (signal?.aborted) return false;
     const configUrl = resolveAdapterControlUrl(gatewayId, adapterId, "config", adapterOverride);
     const testUrl = resolveAdapterControlUrl(gatewayId, adapterId, "test", adapterOverride);
@@ -735,7 +740,7 @@ export async function mount(rootElement, { signal } = {}) {
                     );
                     bindGatewayToggles(moduleControlBindings);
                     bindAdapterToggles(moduleControlBindings);
-                    bindAdapterRows();
+                    bindAdapterRows(signal);
                     bindSummarySliderClicks(root);
                     bindDetailsToggleClicks(root);
                     bindDependencyLinks(root);

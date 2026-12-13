@@ -20,7 +20,7 @@ Konfigurasikan `COGNIS_SMTP_HOST`, `COGNIS_SMTP_PORT` (587), `COGNIS_SMTP_FROM`,
 
 Adapter notifikasi SMTP mengirim aksi email terdaftar dan mengelola kebijakan panjang kode bersama untuk verifikasi email dan TFA Kode Email.
 
-Pengaturan dan Pengguna menghentikan pemeriksaan verifikasi saat tampilan ditutup atau penyedia email dinonaktifkan. Email yang sudah diterima server tetap diproses.
+Pengaturan dan Pengguna menghentikan pemeriksaan verifikasi saat tampilan ditutup atau penyedia email dinonaktifkan. Menutup editor adaptor atau meninggalkan Administrasi menghentikan pemeriksaan pengiriman uji. Respons yang terlambat tidak memicu notifikasi. Email yang sudah diterima server tetap diproses.
 
 ### Pendaftaran tujuan email
 

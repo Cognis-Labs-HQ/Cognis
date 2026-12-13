@@ -22,7 +22,7 @@
 
 - Bestätigung und Anmeldung verwenden das Ergebnis des ursprünglichen Versands. Bis zu zehn Minuten Zustellzeit zählen nicht zur fünfminütigen Anmeldefrist. Beim Neuladen einer laufenden Anmeldung bleibt die Codelänge ohne erneuten Versand erhalten.
 
-- Der Einrichtungsdialog erkennt gespeicherte SMTP-Zugangsdaten. Beim Verlassen der Seite enden die Abfragen für Testversand und Bestätigung. Verspätete Antworten öffnen keine Dialoge und zeigen keine Meldungen auf der nächsten Seite.
+- Der Einrichtungsdialog erkennt gespeicherte SMTP-Zugangsdaten. Beim Verlassen der Seite enden die Abfragen für Testversand und Bestätigung. Verspätete Antworten öffnen keine Dialoge und zeigen keine Meldungen auf der nächsten Seite. Beim Schließen des Adapterdialogs oder Verlassen der Administration enden die Abfragen zum Testversand. Spätere Antworten lösen keine Meldung aus.
 
 ## Freigabelinks
 
@@ -129,3 +129,4 @@ Sprachauswahl und Einstellungen im Lernbereich verwenden die Anzeigesprache für
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
 - [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
+- [83133bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/83133bb1a0944771e701263c2eaaf23fc98d55cd)

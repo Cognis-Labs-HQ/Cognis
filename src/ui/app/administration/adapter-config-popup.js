@@ -476,7 +476,7 @@ export function createAdapterConfigPopup({
                     return true;
                 },
                 closeProtection: true,
-                onOpen: (overlay) => {
+                onOpen: (overlay, _dismiss, _api, requestSignal) => {
                     popupFormElement = overlay.querySelector(
                         ".provider-popup-form",
                     );
@@ -547,7 +547,11 @@ export function createAdapterConfigPopup({
                                 ),
                             ]);
                         const syncTest = () =>
-                            testCooldowns.bind(testButton, testKey(), signal);
+                            testCooldowns.bind(
+                                testButton,
+                                testKey(),
+                                requestSignal,
+                            );
                         testRow.addEventListener("input", syncTest);
                         syncTest();
                         testButton.addEventListener("click", async () => {
@@ -577,7 +581,7 @@ export function createAdapterConfigPopup({
                                     testKey(),
                                     () =>
                                         requestDelivery(apiFetch, testUrl, {
-                                            signal,
+                                            signal: requestSignal,
                                             method: "POST",
                                             headers: {
                                                 "content-type":
@@ -588,11 +592,11 @@ export function createAdapterConfigPopup({
                                                 config,
                                             }),
                                         }),
-                                    signal,
+                                    requestSignal,
                                 )
                                 .catch((error) => {
                                     if (
-                                        signal?.aborted ||
+                                        requestSignal.aborted ||
                                         error?.name === "AbortError"
                                     )
                                         return;
@@ -615,7 +619,10 @@ export function createAdapterConfigPopup({
                                     );
                                     return null;
                                 });
-                            if (testResponse === undefined || signal?.aborted)
+                            if (
+                                testResponse === undefined ||
+                                requestSignal.aborted
+                            )
                                 return;
                             showToast(
                                 testResponse?.status === 429

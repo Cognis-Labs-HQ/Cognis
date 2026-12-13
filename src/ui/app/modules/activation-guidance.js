@@ -38,17 +38,36 @@ export function normalizeActivationGuidance(value) {
     };
 }
 
+function logFailure(event, operation, identifiers, error, signal) {
+    if (signal?.aborted || error?.name === "AbortError") return;
+    const log = uiCtx.capabilities.get("ui:log");
+    void log?.("error", event, {
+        component: "module-marketplace",
+        operation,
+        ...identifiers,
+        errorName:
+            identifiers.status !== undefined
+                ? "HttpError"
+                : ["TypeError", "TimeoutError", "SyntaxError"].includes(
+                        error?.name,
+                    )
+                  ? error.name
+                  : "Error",
+    });
+}
+
 async function needsConfiguration({ gatewayId, adapterId }, signal) {
     try {
         const client = uiCtx.capabilities.get(`${gatewayId}:adapterClient`);
         return (await client?.isConfigured({ adapterId, signal })) !== true;
     } catch (error) {
-        if (!signal?.aborted)
-            void uiCtx.capabilities.get("ui:log")?.(
-                "warn",
-                "module_adapter_status_unavailable",
-                { gatewayId, adapterId, errorName: error?.name },
-            );
+        logFailure(
+            "module_adapter_status_unavailable",
+            "checkAdapterReadiness",
+            { gatewayId, adapterId },
+            error,
+            signal,
+        );
         return true;
     }
 }
@@ -175,7 +194,16 @@ export async function mountConfigurationLinks(root, module, i18n, signal) {
     }
     try {
         const response = await apiFetch("/api/v1/admin/sections", { signal });
-        if (!response.ok) return;
+        if (!response.ok) {
+            logFailure(
+                "module_configuration_links_unavailable",
+                "loadConfigurationLinks",
+                { moduleId: module.id, status: response.status },
+                undefined,
+                signal,
+            );
+            return;
+        }
         const { data } = await response.json();
         for (const section of data) {
             if (section.ownerId !== module.id) continue;
@@ -196,24 +224,22 @@ export async function mountConfigurationLinks(root, module, i18n, signal) {
                         strings.t(section.label),
                 );
             } catch (error) {
-                if (!signal?.aborted)
-                    void uiCtx.capabilities.get("ui:log")?.(
-                        "warn",
-                        "module_section_label_unavailable",
-                        {
-                            moduleId: module.id,
-                            sectionId: section.id,
-                            errorName: error?.name,
-                        },
-                    );
+                logFailure(
+                    "module_section_label_unavailable",
+                    "localizeSectionLabel",
+                    { moduleId: module.id, sectionId: section.id },
+                    error,
+                    signal,
+                );
             }
         }
     } catch (error) {
-        if (!signal?.aborted)
-            void uiCtx.capabilities.get("ui:log")?.(
-                "warn",
-                "module_configuration_links_unavailable",
-                { moduleId: module.id, errorName: error?.name },
-            );
+        logFailure(
+            "module_configuration_links_unavailable",
+            "loadConfigurationLinks",
+            { moduleId: module.id },
+            error,
+            signal,
+        );
     }
 }

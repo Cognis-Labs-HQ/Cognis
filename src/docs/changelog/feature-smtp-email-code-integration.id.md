@@ -22,7 +22,7 @@
 
 - Verifikasi dan login menggunakan hasil pengiriman awal. Batas login lima menit tidak mencakup hingga sepuluh menit waktu pengiriman. Memuat ulang login yang aktif memulihkan panjang kode tanpa mengirim kode baru.
 
-- Panduan penyiapan mengenali kredensial SMTP yang tersimpan. Saat pengguna meninggalkan halaman, pemeriksaan pengiriman debug dan verifikasi berhenti sehingga respons terlambat tidak membuka dialog atau menampilkan pesan di halaman berikutnya.
+- Panduan penyiapan mengenali kredensial SMTP yang tersimpan. Saat pengguna meninggalkan halaman, pemeriksaan pengiriman debug dan verifikasi berhenti sehingga respons terlambat tidak membuka dialog atau menampilkan pesan di halaman berikutnya. Menutup editor adaptor atau meninggalkan Administrasi menghentikan pemeriksaan pengiriman uji. Respons yang terlambat tidak memicu notifikasi.
 
 ## Tautan berbagi
 
@@ -129,3 +129,4 @@ Pemilih bahasa dan pengaturan Study menggunakan bahasa antarmuka untuk nama, ket
 - [e6ed019](https://github.com/Cognis-Labs-HQ/Cognis/commit/e6ed0190149f213dbb0c9b779849ac3610a71ef7)
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
 - [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
+- [83133bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/83133bb1a0944771e701263c2eaaf23fc98d55cd)
