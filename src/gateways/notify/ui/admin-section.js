@@ -1,3 +1,6 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
+const log = bindCapability("ui:log");
 import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 /**
  * Notification gateway admin debug section.
@@ -136,18 +139,31 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 return;
             }
 
-            const response = await sends.run(sendButton, key(), () =>
-                apiFetch("/api/v1/notify/send", {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({
-                        recipientUsername,
-                        category,
-                        subject,
-                        body,
+            const response = await sends
+                .run(sendButton, key(), () =>
+                    requestDelivery(apiFetch, "/api/v1/notify/send", {
+                        method: "POST",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({
+                            recipientUsername,
+                            category,
+                            subject,
+                            body,
+                        }),
                     }),
-                }),
-            );
+                )
+                .catch((error) => {
+                    if (error?.name === "AbortError") return;
+                    void log("error", "notify_debug_request_failed", {
+                        component: "notify-gateway",
+                        operation: "debugSend",
+                        errorName: error?.name,
+                    });
+                    showToast(
+                        i18n.t("gateway.notify.admin.debug_send_failed"),
+                        { variant: "error" },
+                    );
+                });
             if (!response) return;
             showToast(
                 response.status === 429

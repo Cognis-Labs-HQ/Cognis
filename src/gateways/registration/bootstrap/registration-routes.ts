@@ -1,3 +1,4 @@
+import { createDeliveryPoller } from "../../reuse/delivery-poll.js";
 import {
     deliveryHeaders,
     deliveryRetrySeconds,
@@ -26,6 +27,10 @@ export function createRegistrationRoutes(
     routeContext?: RouteContext,
 ) {
     const ctx = resolveRouteContext(routeContext);
+    const pollInvite = createDeliveryPoller<{
+        created: Awaited<ReturnType<CoreRegistrationGateway["issueInvite"]>>;
+        cooldown: number;
+    }>("registration-gateway", "issueInvite", log);
     const getInvitationPolicy = () =>
         typeof gateway.getInvitationPolicy === "function"
             ? gateway.getInvitationPolicy()
@@ -405,7 +410,11 @@ export function createRegistrationRoutes(
             const inviteeEmail = String(body.email ?? "")
                 .trim()
                 .toLowerCase();
-            if (deliverEmail && !inviteeEmail) {
+            if (
+                body.operationId === undefined &&
+                deliverEmail &&
+                !inviteeEmail
+            ) {
                 res.writeHead(400, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -417,67 +426,75 @@ export function createRegistrationRoutes(
                 );
                 return true;
             }
-            const trustedDomains = await getTrustedDomains();
-            if (inviteeEmail && trustedDomains.length > 0) {
-                const emailDomain = inviteeEmail.split("@")[1] ?? "";
-                const allowed = matchesTrustedDomain(
-                    emailDomain,
-                    trustedDomains,
-                );
-                if (!allowed) {
-                    res.writeHead(422, {
-                        "content-type": "application/json",
-                    });
-                    res.end(
-                        JSON.stringify({
-                            error: {
-                                code: "email_domain_not_allowed",
-                                message: "email_domain_not_allowed",
-                            },
-                        }),
-                    );
-                    return true;
-                }
-            }
-            const inviterDisplayName =
-                (await accountStore.getDisplayName(authenticatedClaims.sub)) ??
-                authenticatedClaims.sub;
             try {
-                const policy = deliverEmail
-                    ? ctx.getCapability<() => { minimumIntervalMs: number }>(
-                          "notify:emailDeliveryPolicy",
-                      )
-                    : undefined;
-                const cooldown = Math.ceil(
-                    (policy?.().minimumIntervalMs ?? 0) / 1000,
+                const result = await pollInvite(
+                    req,
+                    res,
+                    body,
+                    { accountId: authenticatedClaims.sub },
+                    async () => {
+                        const trustedDomains = await getTrustedDomains();
+                        if (inviteeEmail && trustedDomains.length > 0) {
+                            const emailDomain =
+                                inviteeEmail.split("@")[1] ?? "";
+                            const allowed = matchesTrustedDomain(
+                                emailDomain,
+                                trustedDomains,
+                            );
+                            if (!allowed) {
+                                throw new Error("email_domain_not_allowed");
+                            }
+                        }
+                        const inviterDisplayName =
+                            (await accountStore.getDisplayName(
+                                authenticatedClaims.sub,
+                            )) ?? authenticatedClaims.sub;
+                        const policy = deliverEmail
+                            ? ctx.getCapability<
+                                  () => { minimumIntervalMs: number }
+                              >("notify:emailDeliveryPolicy")
+                            : undefined;
+                        const cooldown = Math.ceil(
+                            (policy?.().minimumIntervalMs ?? 0) / 1000,
+                        );
+                        const created = await gateway.issueInvite({
+                            inviterAccountId: authenticatedClaims.sub,
+                            inviterDisplayName,
+                            inviteeEmail,
+                            inviterIsFounder: !isPrivilegedRole && isFounder,
+                            inviteBaseUrl: inviteBaseUrl(),
+                            deliverEmail,
+                        });
+                        log?.("info", "Issued registration invite.", {
+                            ...logMetadata,
+                            accountId: authenticatedClaims.sub,
+                            operation: "issueInvite",
+                            deliverEmail,
+                        });
+                        return { created, cooldown };
+                    },
                 );
-                const created = await gateway.issueInvite({
-                    inviterAccountId: authenticatedClaims.sub,
-                    inviterDisplayName,
-                    inviteeEmail,
-                    inviterIsFounder: !isPrivilegedRole && isFounder,
-                    inviteBaseUrl: inviteBaseUrl(),
-                    deliverEmail,
-                });
-                log?.("info", "Issued registration invite.", {
-                    ...logMetadata,
-                    accountId: authenticatedClaims.sub,
-                    inviteeEmail,
-                    tokenId: created.tokenId,
-                });
+                if (!result) return true;
+                const { created, cooldown } = result;
                 res.writeHead(201, deliveryHeaders(cooldown));
                 res.end(JSON.stringify({ data: created }));
             } catch (error) {
-                const code =
+                const reason =
                     error instanceof Error ? error.message : "invite_failed";
-                log?.("warn", "Registration invite issuance failed.", {
-                    ...logMetadata,
-                    accountId: authenticatedClaims.sub,
-                    inviteeEmail,
-                    code,
-                });
                 const retry = deliveryRetrySeconds(error);
-                const status = retry ? 429 : issueInviteErrorStatus(code);
+                const status = retry ? 429 : issueInviteErrorStatus(reason);
+                const code = retry
+                    ? "email_rate_limited"
+                    : status === 500
+                      ? "invite_failed"
+                      : reason;
+                log?.("error", "registration_invite_failed", {
+                    ...logMetadata,
+                    operation: "issueInvite",
+                    accountId: authenticatedClaims.sub,
+                    code,
+                    retryAfterSeconds: retry,
+                });
                 res.writeHead(status, deliveryHeaders(retry, true));
                 res.end(JSON.stringify({ error: { code, message: code } }));
             }

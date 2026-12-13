@@ -405,16 +405,26 @@ async function runUserMenuAction(action, username) {
             });
             return;
         }
-        const res = await resendCooldowns.run(
-            null,
-            username,
-            () =>
-                emailClient.resendUserEmail({
-                    accountId: username,
-                    email: unverifiedEmail.email,
-                }),
-            pageSignal,
-        );
+        const res = await resendCooldowns
+            .run(
+                null,
+                username,
+                () =>
+                    emailClient.resendUserEmail({
+                        accountId: username,
+                        email: unverifiedEmail.email,
+                    }),
+                pageSignal,
+            )
+            .catch((error) => {
+                if (pageSignal?.aborted || error?.name === "AbortError") return;
+                void log("error", "users_verification_resend_failed", {
+                    component: "users",
+                    operation: "resendUserEmail",
+                    errorName: error?.name,
+                });
+                showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
+            });
         if (!res) return;
         showToast(
             res.status === 429

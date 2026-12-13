@@ -4,6 +4,8 @@ The public interfaces and operational rules of Registration.
 
 ## Interfaces
 
+The invitation form uses `Prefer: respond-async` when sending email. After HTTP 202, it posts the returned `operationId` to the same endpoint. Only the original inviter can retrieve the result. Polling does not issue another token.
+
 `POST /api/v1/registration/check`
 
 Registration validates the proposed username before opening consent and tells the user when they need to choose a different one. The gateway runs the `registration:checkAccount` flow before signup continues. Extensions can return a rejection code from `authorizeRegistration` or `validateUsername`. A policy rejection skips the Auth username lookup and leaves invitations unused. The preflight flow is available while the Registration gateway is active.

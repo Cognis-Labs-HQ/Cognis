@@ -103,6 +103,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     ctx.routeRegistry.register(
         createNotificationRoutes(gateway, notificationStore, {
             getTrustedDomains,
+            log: ctx.log,
             routeContext,
         }),
         "notify",

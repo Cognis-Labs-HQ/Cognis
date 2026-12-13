@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Pengiriman Email.
 
 ## Antarmuka
 
+Penambahan alamat email, pengiriman ulang kode verifikasi dan pengujian adaptor mendukung `Prefer: respond-async`. Jika pengiriman melebihi sepuluh detik, HTTP 202 mengembalikan `data.operationId`. Kirim hanya `operationId` melalui POST ke titik akhir yang sama dengan akun semula. Respons akhir memuat hasil awal, token pemantauan jika tersedia dan header waktu tunggu. Operasi kedaluwarsa setelah 60 detik tanpa pemeriksaan. Entri yang selesai melepaskan isi pesan, lampiran dan konfigurasi.
+
 ### Kepemilikan Kontrak SMTP
 
 SMTP mendeklarasikan kontrak tujuan surel, pengiriman, kebijakan, dan pabrik templat selama bootstrap miliknya sendiri. Definisi runtime berada di `contracts/declarations.ts`; tipe aksi publik opsional berada di `contracts/action-delivery.ts`. Gateway notifikasi tidak mendeklarasikan API penyedia tersebut dan hanya menyimpan tipe pengirim serta bukti pengiriman umum. Adapter lain menggunakan mekanisme registrasi host yang sama tanpa menambah berkas Core.

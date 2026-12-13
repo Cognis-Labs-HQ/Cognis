@@ -288,8 +288,18 @@ function initializeGeneralPreferences(
                                     // used; stop polling silently and let the user enter the code manually
                                     // (fall through to manual code entry below).
                                 })
-                                .catch(() => {
-                                    // Network error — polling stopped, popup remains open for manual entry.
+                                .catch((error) => {
+                                    if (!signal?.aborted)
+                                        void log(
+                                            "error",
+                                            "email_verification_refresh_failed",
+                                            {
+                                                component: "settings",
+                                                operation:
+                                                    "refreshVerification",
+                                                errorName: error?.name,
+                                            },
+                                        );
                                 });
                         },
                     });
@@ -306,7 +316,8 @@ function initializeGeneralPreferences(
         try {
             allowed = await isDomainAllowed(address);
         } catch (error) {
-            void log("error", i18n.t("ui.app.settings.emails_add_failed"), {
+            void log("error", "email_domain_policy_failed", {
+                component: "settings",
                 operation: "loadEmailDomainPolicy",
                 errorName: error.name,
             });
@@ -488,6 +499,13 @@ function initializeGeneralPreferences(
                         await loadEmails();
                         renderEmailList();
                     } catch (error) {
+                        if (signal?.aborted || error?.name === "AbortError")
+                            return;
+                        void log("error", "email_resend_failed", {
+                            component: "settings",
+                            operation: "resendEmail",
+                            errorName: error?.name,
+                        });
                         const code =
                             error instanceof Error
                                 ? error.message
@@ -557,14 +575,31 @@ function initializeGeneralPreferences(
                             if (action !== "verified") {
                                 try {
                                     await forceRemoveUnverifiedEmail(address);
-                                } catch {
-                                    /* ignore */
+                                } catch (error) {
+                                    if (!signal?.aborted)
+                                        void log(
+                                            "error",
+                                            "email_cleanup_failed",
+                                            {
+                                                component: "settings",
+                                                operation:
+                                                    "removeUnverifiedEmail",
+                                                errorName: error?.name,
+                                            },
+                                        );
                                 }
                             }
                             await loadEmails();
                             renderEmailList();
                         }
                     } catch (error) {
+                        if (signal?.aborted || error?.name === "AbortError")
+                            return;
+                        void log("error", "email_add_failed", {
+                            component: "settings",
+                            operation: "addEmail",
+                            errorName: error?.name,
+                        });
                         const code =
                             error instanceof Error
                                 ? error.message

@@ -587,3 +587,60 @@ test("interactive requests reserve the recipient before rendering and release it
     assert.equal((await host.send(request)).status, "sent");
     assert.equal(host.delivered.length, 1);
 });
+
+test("an administrator can poll a delayed SMTP test without repeating the configuration", async (context) => {
+    const host = await fixture(context);
+    const route = host.routes.at(-1)!;
+    const auth = createAuthContext();
+    host.capabilities.contribute("auth:getAuthClaims", auth.getAuthClaims);
+    const token = issueAccessToken("admin", "admin", 60);
+    const other = issueAccessToken("other", "admin", 60);
+    const gate = Promise.withResolvers<void>();
+    let sends = 0;
+    host.sender.test = async (recipient) => {
+        assert.equal(recipient, "test@example.test");
+        sends++;
+        await gate.promise;
+    };
+    const request = async (
+        body: Record<string, unknown>,
+        credential = token,
+    ) => {
+        host.ctx.readJson = async () => body;
+        let payload = "";
+        const res = createResponse({
+            writeHead() {},
+            end(data: string) {
+                payload = data;
+            },
+        });
+        await route(
+            createRequest({
+                method: "POST",
+                headers: {
+                    prefer: "respond-async",
+                    authorization: "Bearer " + credential,
+                },
+            }),
+            res,
+            new URL(
+                "http://localhost/api/v1/gateways/notify/adapters/smtp/test",
+            ),
+        );
+        return { status: res.statusCode, ...JSON.parse(payload) };
+    };
+    context.mock.timers.enable({ apis: ["setTimeout"] });
+    const pending = request({
+        to: "test@example.test",
+        config: { password: "private" },
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    context.mock.timers.tick(10000);
+    const first = await pending;
+    assert.equal(first.status, 202);
+    assert.deepEqual(Object.keys(first.data), ["operationId"]);
+    assert.equal((await request(first.data, other)).status, 404);
+    gate.resolve();
+    assert.equal((await request(first.data)).data.sent, true);
+    assert.equal(sends, 1);
+});

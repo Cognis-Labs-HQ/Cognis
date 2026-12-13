@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Notifikasi.
 
 ## Antarmuka
 
+Pengujian penyedia dan pesan debug mendukung `Prefer: respond-async`. Setelah HTTP 202, kirim `operationId` yang diterima melalui POST ke rute yang sama dengan akses administrator. Permintaan lanjutan tidak menyertakan isi pesan atau konfigurasi. Kesalahan transportasi saat pengujian dicatat sebagai `adapter_test_request_failed` tanpa nilai formulir. Pembatalan tidak memicu kesalahan.
+
 ### Contoh Penggunaan
 
 Komponen memakai kapabilitas ctx, bukan menyimpan implementasi gateway:

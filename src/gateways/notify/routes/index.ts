@@ -1,3 +1,5 @@
+import { createDeliveryPoller } from "../../reuse/delivery-poll.js";
+import type { BootstrapLog } from "@cognis/core";
 import {
     deliveryHeaders,
     respondDeliveryLimit,
@@ -240,16 +242,27 @@ export function createNotificationRoutes(
     options?: {
         getTrustedDomains?: () => Promise<string[]>;
         routeContext?: RouteContext;
+        log?: BootstrapLog;
     },
 ) {
     const ctx = resolveRouteContext(options?.routeContext);
+    const log = options?.log;
+    const pollDebug = createDeliveryPoller<
+        Awaited<ReturnType<CoreNotificationGateway["dispatch"]>>
+    >("notify-gateway", "debugSend", log);
+    const pollTest = createDeliveryPoller<{ sent: boolean }>(
+        "notify-gateway",
+        "testSender",
+        log,
+    );
     return async (
         req: IncomingMessage,
         res: ServerResponse,
         url: URL,
     ): Promise<boolean> => {
         if (url.pathname === "/api/v1/notify/send" && req.method === "POST") {
-            if (!ctx.requireAuth(req, res, "admin")) return true;
+            const claims = ctx.requireAuth(req, res, "admin");
+            if (!claims) return true;
 
             const body = await readJson(req);
             const category = String(body.category ?? "");
@@ -262,10 +275,11 @@ export function createNotificationRoutes(
                     : undefined;
 
             if (
-                !category ||
-                !recipientUsername ||
-                !subject ||
-                !notificationBody
+                body.operationId === undefined &&
+                (!category ||
+                    !recipientUsername ||
+                    !subject ||
+                    !notificationBody)
             ) {
                 res.writeHead(400, { "content-type": "application/json" });
                 res.end(
@@ -280,16 +294,24 @@ export function createNotificationRoutes(
                 return true;
             }
 
-            const result = await gateway.dispatch({
-                interactive: true,
-                category,
-                recipientUsername,
-                recipientEmail,
-                subject,
-                body: notificationBody,
-                metadata: body.metadata as Record<string, unknown> | undefined,
-            });
-
+            const result = await pollDebug(
+                req,
+                res,
+                body,
+                { accountId: claims.sub },
+                () =>
+                    gateway.dispatch({
+                        interactive: true,
+                        category,
+                        recipientUsername,
+                        recipientEmail,
+                        subject,
+                        body: notificationBody,
+                        metadata: body.metadata as
+                            Record<string, unknown> | undefined,
+                    }),
+            );
+            if (!result) return true;
             const retry = Math.max(
                 0,
                 ...(result.errors ?? []).map(
@@ -679,7 +701,8 @@ export function createNotificationRoutes(
             /^\/api\/v1\/notify\/providers\/([^/]+)\/test$/,
         );
         if (providerTestMatch && req.method === "POST") {
-            if (!ctx.requireAuth(req, res, "admin")) return true;
+            const claims = ctx.requireAuth(req, res, "admin");
+            if (!claims) return true;
             const senderId = decodeURIComponent(providerTestMatch[1]);
             const body = await readJson(req);
             const recipient = String(body.to ?? "");
@@ -702,7 +725,21 @@ export function createNotificationRoutes(
                 return true;
             }
             try {
-                await gateway.testSender(senderId, recipient, overrideConfig);
+                const result = await pollTest(
+                    req,
+                    res,
+                    body,
+                    { accountId: claims.sub, senderId },
+                    async () => {
+                        await gateway.testSender(
+                            senderId,
+                            recipient,
+                            overrideConfig,
+                        );
+                        return { sent: true };
+                    },
+                );
+                if (!result) return true;
             } catch (error) {
                 if (respondDeliveryLimit(res, error)) return true;
                 throw error;

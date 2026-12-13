@@ -1,3 +1,6 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
+const log = bindCapability("ui:log");
 import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { guides } from "./guides.js";
 import { apiFetch } from "/static/reuse/api-client.js";
@@ -209,21 +212,49 @@ export async function mount(root, { signal } = {}) {
                 if (action !== "create") return;
                 try {
                     await reprompt.runWithReprompt(async () => {
-                        const response = await invites.run(
-                            null,
-                            inviteEmail.toLowerCase(),
-                            () =>
-                                createRegistrationToken(apiFetch, {
-                                    email: inviteEmail,
-                                    delivery: "email",
-                                }),
-                            signal,
-                        );
+                        const response = await invites
+                            .run(
+                                null,
+                                inviteEmail.toLowerCase(),
+                                () =>
+                                    createRegistrationToken(
+                                        (path, options) =>
+                                            requestDelivery(apiFetch, path, {
+                                                ...options,
+                                                signal,
+                                            }),
+                                        {
+                                            email: inviteEmail,
+                                            delivery: "email",
+                                        },
+                                    ),
+                                signal,
+                            )
+                            .catch((error) => {
+                                if (
+                                    signal?.aborted ||
+                                    error?.name === "AbortError"
+                                )
+                                    return;
+                                void log(
+                                    "error",
+                                    "registration_invite_request_failed",
+                                    {
+                                        component: "registration-gateway",
+                                        operation: "issueInvite",
+                                        errorName: error?.name,
+                                    },
+                                );
+                                showToast(
+                                    i18n.t(
+                                        "gateway.registration.invite_failed",
+                                    ),
+                                    { variant: "error" },
+                                );
+                            });
                         if (!response) return;
                         if (!response.ok) {
-                            const payload = await response
-                                .json()
-                                .catch(() => null);
+                            const payload = await response.json();
                             const code = String(
                                 payload?.error?.code ?? "invite_failed",
                             );

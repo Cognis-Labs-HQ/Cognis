@@ -4,6 +4,8 @@ The public interfaces and operational rules of Notifications.
 
 ## Interfaces
 
+Provider tests and debug sends support `Prefer: respond-async`. After HTTP 202, POST the returned `operationId` to the same route with administrator access. The client omits message content and configuration from these polls. Failed tests emit `adapter_test_request_failed` for transport errors without logging form values. Cancellation does not raise an error.
+
 ### Usage Examples
 
 Components use ctx capabilities rather than retaining the gateway implementation:

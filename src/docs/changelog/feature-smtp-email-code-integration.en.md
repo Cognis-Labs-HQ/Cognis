@@ -12,6 +12,8 @@ Press Enter in Test Recipient to send a test message using the current form valu
 
 Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately.
 
+Keep Settings open while a verification email is delayed. The code prompt opens after delivery. Adapter tests, debug messages and email invitations also wait for the original result without sending a second request for delivery.
+
 Keep the share dialog open while SMTP retries delivery. When delivery finishes, the dialog keeps only failed addresses for another attempt. Closing the dialog stops polling but does not cancel mail already submitted.
 
 Setup and login use separate delivery purposes. A rejected or failed resend leaves the previous unexpired code usable. The replacement takes effect only after successful delivery.
@@ -48,3 +50,4 @@ Configuration saves, patches, activation changes and persisted reloads are seria
 - [c064e7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c064e7ab313e85df07fad21f52d6951a8c27602b)
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
 - [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)
+- [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)

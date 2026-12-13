@@ -60,6 +60,7 @@ async function exerciseMountedLogin({
         "./continuation.js": continuationControls,
         "../guides.js": { loginContinuationGuide },
         "./submit.js": {
+            logResetFailure: ignoreFixtureCallback,
             showResetLinkOutcome: ignoreFixtureCallback,
             createLoginSubmitHandler: (options) => {
                 newestState = options.getState;

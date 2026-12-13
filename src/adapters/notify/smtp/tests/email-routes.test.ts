@@ -716,3 +716,82 @@ test("SSO email resends support code and link verification with namespaced accou
         "email_delivery_unavailable",
     );
 });
+
+for (const action of ["add", "resend"])
+    test(
+        "delayed verification " +
+            action +
+            " returns the original watch token without sending twice",
+        async (context) => {
+            context.mock.timers.enable({ apis: ["setTimeout"] });
+            const store = await makeNotificationStore();
+            const email = "alice@example.test";
+            if (action === "resend") await store.addUserEmail("alice", email);
+            let deliveries = 0;
+            const gate = Promise.withResolvers<void>();
+            const route = createUserEmailRoutes(
+                store,
+                new TfaCodeService(new InMemoryTfaStore()),
+                new VerifyTokenService(new InMemoryVerifyTokenStore()),
+                {
+                    purpose: EMAIL_PURPOSE,
+                    canSendVerificationEmail: () => true,
+                    sendEmail: async () => {
+                        deliveries++;
+                        await gate.promise;
+                    },
+                },
+            );
+            const token = issueAccessToken("alice", "user", 1200);
+            const admin = issueAccessToken("operator", "admin", 1200);
+            const root = "http://localhost/api/v1/notify/users/alice/emails";
+            const url =
+                action === "add"
+                    ? root
+                    : root + "/" + encodeURIComponent(email) + "/resend";
+            const request = async (
+                body: Record<string, unknown>,
+                auth = token,
+                path = url,
+            ) => {
+                const req = makeRequest("POST", body, auth);
+                req.headers.prefer = "respond-async";
+                const res = makeResponse();
+                await route(req, res, new URL(path));
+                return { status: res.status, ...JSON.parse(res.payload) };
+            };
+            let body: Record<string, unknown> =
+                action === "add" ? { email } : {};
+            for (let attempt = 0; attempt < 30; attempt++) {
+                const pending = request(body);
+                await new Promise<void>((resolve) => setImmediate(resolve));
+                context.mock.timers.tick(10000);
+                const response = await pending;
+                assert.equal(response.status, 202);
+                assert.equal(typeof response.data.operationId, "string");
+                assert.deepEqual(Object.keys(response.data), ["operationId"]);
+                body = response.data;
+            }
+            assert.equal((await request(body, admin)).status, 404);
+            assert.equal(
+                (
+                    await request(
+                        body,
+                        token,
+                        action === "add"
+                            ? root + "/" + encodeURIComponent(email) + "/resend"
+                            : root,
+                    )
+                ).status,
+                404,
+            );
+            gate.resolve();
+            const result = await request(body);
+            assert.equal(result.status, action === "add" ? 201 : 200);
+            assert.equal(result.data.pendingVerification, true);
+            assert.ok(result.data.watchToken);
+            assert.equal((await request(body)).status, 404);
+            assert.equal(deliveries, 1);
+            assert.equal((await store.getUserEmails("alice")).length, 1);
+        },
+    );

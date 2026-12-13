@@ -513,7 +513,16 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                           ])
                         : AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
                 });
-                const body = await response.json().catch(() => null);
+                const body = await response.json().catch((error) => {
+                    if (!signal?.aborted)
+                        void log("error", "tfa_challenge_response_invalid", {
+                            component: "tfa",
+                            operation: "resendCode",
+                            status: response.status,
+                            errorName: error?.name,
+                        });
+                    return null;
+                });
                 if (response.status !== 202) return { response, body };
                 const operationId = body?.data?.operationId;
                 if (typeof operationId !== "string" || !operationId)

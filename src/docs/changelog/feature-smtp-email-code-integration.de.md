@@ -12,6 +12,8 @@ Mit der Eingabetaste im Feld „Testempfänger“ senden Sie eine Testnachricht 
 
 Die Schaltflächen zeigen die verbleibende Wartezeit an und werden automatisch wieder aktiv. Eine andere Testadresse kann sofort verwendet werden.
 
+Lassen Sie die Einstellungen bei verzögerter Zustellung der Bestätigungs-E-Mail geöffnet. Nach der Zustellung erscheint die Codeeingabe. Auch Adaptertests, Debug-Nachrichten und Einladungen warten auf das ursprüngliche Ergebnis, ohne den Versand erneut auszulösen.
+
 Lassen Sie den Freigabedialog geöffnet, während SMTP die Zustellung erneut versucht. Anschließend bleiben nur Adressen mit fehlgeschlagener Zustellung für einen weiteren Versuch im Dialog. Das Schließen beendet die Abfragen. Bereits eingereichte Nachrichten werden weiter zugestellt.
 
 Einrichtung und Anmeldung verwenden getrennte Versandzwecke. Wird ein erneuter Versand abgelehnt oder schlägt er fehl, bleibt der bisherige Code bis zum Ablauf gültig. Der Ersatzcode gilt erst nach erfolgreicher Zustellung.
@@ -48,3 +50,4 @@ Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Lad
 - [c064e7a](https://github.com/Cognis-Labs-HQ/Cognis/commit/c064e7ab313e85df07fad21f52d6951a8c27602b)
 - [1f88ac1](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f88ac110afd8b920e5c67896199cad714fe59db)
 - [5306896](https://github.com/Cognis-Labs-HQ/Cognis/commit/5306896c4fe9c05b7a4af854ca9cce6d2a14c2c6)
+- [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)

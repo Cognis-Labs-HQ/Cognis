@@ -12,7 +12,11 @@ import {
     scopeLoginMount,
 } from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
-import { createLoginSubmitHandler, showResetLinkOutcome } from "./submit.js";
+import {
+    createLoginSubmitHandler,
+    showResetLinkOutcome,
+    logResetFailure,
+} from "./submit.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import {
     loadAuthFooterPlugins,
@@ -506,22 +510,20 @@ async function mountLoginPage(root, { signal }) {
         }
         enterPasswordResetMode();
         const backLink = document.querySelector("#login-link-back");
-        const emailInput = document.querySelector("#login-link-email");
-        emailInput?.focus();
+        document.querySelector("#login-link-email")?.focus();
         resetRequests.bind(
             document.querySelector("#login-link-submit"),
             "reset",
             signal,
         );
-        submitPasswordReset = async () => {
-            try {
-                await requestPasswordResetLink();
-            } catch {
+        submitPasswordReset = () =>
+            requestPasswordResetLink().catch((error) => {
+                if (signal?.aborted || error?.name === "AbortError") return;
+                logResetFailure(error);
                 showToast(i18n.t("ui.app.login.error.generic"), {
                     variant: "error",
                 });
-            }
-        };
+            });
         backLink?.addEventListener("click", () => {
             restoreLoginForm();
         });

@@ -1,3 +1,4 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
 import { createI18n } from "/static/reuse/i18n.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
@@ -99,7 +100,8 @@ async function verifyRequiredEmailLoop({ accountId, emailAddress, i18n }) {
 }
 
 async function addRequiredEmail({ accountId, emailAddress }) {
-    const response = await apiFetch(
+    const response = await requestDelivery(
+        apiFetch,
         `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails`,
         {
             method: "POST",
@@ -108,7 +110,7 @@ async function addRequiredEmail({ accountId, emailAddress }) {
         },
     );
     if (response.ok) {
-        const payload = await response.json().catch(() => null);
+        const payload = await response.json();
         if (payload?.data?.verificationEmailFailed)
             return { ok: false, code: "email_delivery_unavailable" };
         return { ok: true, code: null };
@@ -159,7 +161,8 @@ export function createRequiredEmailEnforcementClient() {
                         entry.primary === true && entry.verified !== true,
                 );
                 if (pendingPrimary?.email) {
-                    const response = await apiFetch(
+                    const response = await requestDelivery(
+                        apiFetch,
                         `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails/${encodeURIComponent(pendingPrimary.email)}/resend`,
                         { method: "POST" },
                     );

@@ -180,6 +180,7 @@ export async function bootstrapEmailIdentity(
             routeContext,
             codeLength,
             verification,
+            ctx.log,
         );
         ctx.registerRoute(
             async (req, res, url) =>

@@ -382,6 +382,7 @@ export class SmtpNotificationSender implements NotificationSender {
     private readonly environmentSnapshot: Record<string, string | undefined>;
     private readonly sleep: (ms: number) => Promise<void>;
     private deliveryEnabled = true;
+    private log?: NotifyAdapterBootstrapCtx["log"];
     private recipientTheme: (email: string) => Promise<"light" | "dark"> =
         async () => "light";
 
@@ -430,6 +431,7 @@ export class SmtpNotificationSender implements NotificationSender {
     }
 
     async bootstrap(ctx: NotifyAdapterBootstrapCtx): Promise<void> {
+        this.log = ctx.log;
         await bootstrapNotifyAdapter(ctx, this);
     }
 
@@ -484,6 +486,7 @@ export class SmtpNotificationSender implements NotificationSender {
                     );
                 },
                 purpose,
+                this.log,
             );
             this.queues.set(purpose, queue);
         };

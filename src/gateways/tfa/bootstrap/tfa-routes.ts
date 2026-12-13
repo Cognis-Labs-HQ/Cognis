@@ -515,6 +515,15 @@ export function createTfaRoutes(
                 const message =
                     error instanceof Error ? error.message : String(error);
                 const retry = deliveryRetrySeconds(error);
+                log?.("error", "tfa_setup_begin_failed", {
+                    component: "tfa-gateway",
+                    operation: "beginSetup",
+                    accountId: claims.sub,
+                    methodId,
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                    retryAfterSeconds: retry,
+                });
                 res.writeHead(retry ? 429 : 400, deliveryHeaders(retry, true));
                 res.end(
                     JSON.stringify({

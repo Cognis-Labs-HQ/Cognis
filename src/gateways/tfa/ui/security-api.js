@@ -29,7 +29,7 @@ export async function beginTfaSetup(apiFetch, methodId, signal) {
             body: JSON.stringify(request),
             signal,
         });
-        const payload = await response.json().catch(() => null);
+        const payload = await response.json();
         if (!response.ok) {
             return {
                 retryAfterSeconds: Number(response.headers?.get("Retry-After")),
@@ -39,7 +39,8 @@ export async function beginTfaSetup(apiFetch, methodId, signal) {
         }
         if (response.status !== 202) return payload?.data ?? null;
         const operationId = payload?.data?.operationId;
-        if (typeof operationId !== "string" || !operationId) return null;
+        if (typeof operationId !== "string" || !operationId)
+            throw new Error("invalid_delivery_operation");
         request = { operationId };
     }
 }

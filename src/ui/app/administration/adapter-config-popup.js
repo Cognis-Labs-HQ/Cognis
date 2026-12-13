@@ -1,3 +1,5 @@
+import { requestDelivery } from "../../reuse/delivery-request.js";
+import { bindCapability } from "../../reuse/capabilities.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { createAdapterSettingsPopup } from "./reuse/settings-popup.js";
 
@@ -33,6 +35,7 @@ export function createAdapterConfigPopup({
     openPopup,
     showToast,
 }) {
+    const log = bindCapability("ui:log");
     const testCooldowns = createButtonCooldowns();
     function renderGenericAdapterForm(descriptors, testSchema) {
         const field = (name, descriptor, test = false) => {
@@ -567,7 +570,8 @@ export function createAdapterConfigPopup({
                                     testButton,
                                     testKey(),
                                     () =>
-                                        apiFetch(testUrl, {
+                                        requestDelivery(apiFetch, testUrl, {
+                                            signal,
                                             method: "POST",
                                             headers: {
                                                 "content-type":
@@ -580,7 +584,31 @@ export function createAdapterConfigPopup({
                                         }),
                                     signal,
                                 )
-                                .catch(() => null);
+                                .catch((error) => {
+                                    if (
+                                        signal?.aborted ||
+                                        error?.name === "AbortError"
+                                    )
+                                        return;
+                                    void log(
+                                        "error",
+                                        "adapter_test_request_failed",
+                                        {
+                                            component: "administration",
+                                            operation: "testAdapter",
+                                            gatewayId,
+                                            adapterId,
+                                            errorName:
+                                                error?.name === "TimeoutError"
+                                                    ? "TimeoutError"
+                                                    : error?.name ===
+                                                        "TypeError"
+                                                      ? "TypeError"
+                                                      : "Error",
+                                        },
+                                    );
+                                    return null;
+                                });
                             if (testResponse === undefined || signal?.aborted)
                                 return;
                             showToast(

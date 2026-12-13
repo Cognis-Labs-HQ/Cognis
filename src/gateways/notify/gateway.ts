@@ -849,6 +849,15 @@ export class CoreNotificationGateway implements NotificationGateway {
                 dispatched.push(id);
             } catch (error) {
                 const retry = deliveryRetrySeconds(error);
+                const log = this.log;
+                log?.("error", "notification_dispatch_failed", {
+                    component: "notify-gateway",
+                    operation: "dispatch",
+                    senderId: id,
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                    retryAfterSeconds: retry,
+                });
                 errors.push({
                     ...(retry ? { retryAfterSeconds: retry } : {}),
                     senderId: id,

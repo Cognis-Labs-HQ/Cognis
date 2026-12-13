@@ -4,6 +4,8 @@ The public interfaces and operational rules of Email Delivery.
 
 ## Interfaces
 
+Adding an email address, resending a verification code and testing the adapter support `Prefer: respond-async`. If delivery takes more than ten seconds, HTTP 202 returns `data.operationId`. POST only `operationId` to the same endpoint using the same account. The final response carries the original outcome, watch token when applicable, and cooldown headers. Polling stops after 60 seconds of inactivity. Completed queue entries release message bodies, attachments and configuration.
+
 ### SMTP Contract Ownership
 
 SMTP declares its email-purpose, delivery, policy and factory contracts during its own bootstrap. Runtime definitions live in `contracts/declarations.ts`; optional public action types live in `contracts/action-delivery.ts`. The notification gateway does not declare these provider APIs. It retains generic sender and delivery-receipt types. Other adapters use the same host registration mechanism without adding Core files.

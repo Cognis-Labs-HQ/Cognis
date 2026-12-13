@@ -1,3 +1,4 @@
+import { requestDelivery } from "../../reuse/delivery-request.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -40,6 +41,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     const tooltips = [];
     const requests = [];
     const notices = [];
+    const logs = [];
     const form = new Element();
     const testRow = new Element();
     const testButton = new Element();
@@ -72,6 +74,13 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             import.meta.url,
         ),
         {
+            "../../reuse/delivery-request.js": { requestDelivery },
+            "../../reuse/capabilities.js": {
+                bindCapability:
+                    () =>
+                    (...args) =>
+                        logs.push(args),
+            },
             "../../reuse/button-countdown.js": { createButtonCooldowns },
             "./reuse/settings-popup.js": { createAdapterSettingsPopup },
             "../../reuse/i18n.js": { extendI18n },
@@ -104,6 +113,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             const patch = request.body && JSON.parse(request.body);
             if (url === "/example/test") {
                 requests.push({ url, method: request.method, patch });
+                if (payload.failure) throw payload.failure;
                 return Response.json(
                     { ok: true },
                     { headers: { "RateLimit-Reset": "15" } },
@@ -146,6 +156,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
         testButton,
         requests,
         notices,
+        logs,
         tooltips,
         open: () =>
             popup.openAdapterConfig("Example", {
@@ -371,3 +382,47 @@ test("Enter in a test field runs Test once and prevents the popup Save shortcut"
         },
     ]);
 });
+
+for (const name of ["TypeError", "TimeoutError", "AbortError"])
+    test(
+        "adapter test handles " + name + " without exposing form values",
+        async () => {
+            const payload = contract({ name: "private" });
+            payload.supportsTest = true;
+            payload.testSchema = [
+                {
+                    key: "destination",
+                    type: "email",
+                    label: "example.destination",
+                },
+            ];
+            payload.failure = Object.assign(new Error("private@example.test"), {
+                name,
+            });
+            const host = fixture(payload);
+            await host.open();
+            host.fields.get("destination").value = "private@example.test";
+            host.testButton.click();
+            await new Promise((resolve) => setImmediate(resolve));
+            assert.equal(host.testButton.disabled, false);
+            if (name === "AbortError") {
+                assert.equal(host.logs.length, 0);
+                assert.equal(host.notices.length, 0);
+                return;
+            }
+            assert.equal(host.notices.at(-1).variant, "error");
+            assert.deepEqual(JSON.parse(JSON.stringify(host.logs)), [
+                [
+                    "error",
+                    "adapter_test_request_failed",
+                    {
+                        component: "administration",
+                        operation: "testAdapter",
+                        gatewayId: "notify",
+                        adapterId: "smtp",
+                        errorName: name,
+                    },
+                ],
+            ]);
+        },
+    );

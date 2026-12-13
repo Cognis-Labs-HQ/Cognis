@@ -1,3 +1,4 @@
+import type { BootstrapLog } from "@cognis/core";
 import type { EmailPresentation } from "./email-templates.js";
 import { randomUUID } from "node:crypto";
 
@@ -112,6 +113,7 @@ export class SmtpNotificationQueue {
             payload: SmtpNotificationQueuePayload,
         ) => Promise<void>,
         readonly purpose: string,
+        private readonly log?: BootstrapLog,
     ) {}
 
     private listActiveQueue(): SmtpQueueEntry[] {
@@ -148,6 +150,12 @@ export class SmtpNotificationQueue {
     }
 
     private notifyWaiters(entry: SmtpQueueEntry): void {
+        // History needs only the public receipt, never the message or SMTP credentials.
+        entry.config = undefined;
+        entry.body = "";
+        entry.verifyUrl = undefined;
+        entry.attachments = undefined;
+        entry.presentation = undefined;
         const waiters = this.pendingWaiters.get(entry.notificationId);
         if (!waiters || waiters.length === 0) return;
         this.pendingWaiters.delete(entry.notificationId);
@@ -250,6 +258,14 @@ export class SmtpNotificationQueue {
             this.notifyWaiters(nextEntry);
         } catch (error) {
             if (this.closed) return;
+            const log = this.log;
+            log?.("error", "smtp_queue_delivery_failed", {
+                component: "notify-smtp",
+                operation: "deliver",
+                notificationId: nextEntry.notificationId,
+                purpose: this.purpose,
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
             const message =
                 error instanceof Error ? error.message : String(error);
             this.touchQueueEntry(nextEntry, {

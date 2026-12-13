@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Beim Hinzufügen einer E-Mail-Adresse, beim erneuten Versand eines Bestätigungscodes und beim Adaptertest wird `Prefer: respond-async` unterstützt. Dauert die Zustellung länger als zehn Sekunden, liefert HTTP 202 eine `data.operationId`. Senden Sie nur `operationId` mit demselben Konto per POST an denselben Endpunkt. Die letzte Antwort enthält das ursprüngliche Ergebnis, gegebenenfalls das Überwachungstoken und die Wartezeit im Header. Nach 60 Sekunden Inaktivität verfällt die Abfrage. Abgeschlossene Einträge geben Nachrichtentext, Anhänge und Konfiguration frei.
+
 ### Vertragsbesitz von SMTP
 
 SMTP deklariert seine Verträge für E-Mail-Zwecke, Zustellung, Richtlinien und Vorlagenfabriken im eigenen Bootstrap. Laufzeitdefinitionen liegen in `contracts/declarations.ts`, optionale öffentliche Aktionstypen in `contracts/action-delivery.ts`. Das Benachrichtigungs-Gateway deklariert diese Anbieter-APIs nicht; dort bleiben allgemeine Sender- und Zustellbelegtypen. Andere Adapter verwenden denselben Registrierungsmechanismus ohne zusätzliche Core-Dateien.

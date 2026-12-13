@@ -285,7 +285,17 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const setup = await setupCooldowns.run(
             button,
             methodId,
-            () => beginTfaSetup(apiFetch, methodId, signal).catch(() => null),
+            () =>
+                beginTfaSetup(apiFetch, methodId, signal).catch((error) => {
+                    if (signal?.aborted || error?.name === "AbortError") return;
+                    void log("error", "tfa_setup_request_failed", {
+                        component: "tfa",
+                        operation: "beginSetup",
+                        methodId,
+                        errorName: error?.name,
+                    });
+                    return null;
+                }),
             signal,
         );
         if (signal?.aborted || setup === undefined) return false;
@@ -328,7 +338,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const dismissal = createSetupDismissalGuard({
             signal,
             onError: (error) => {
-                void log("error", "[tfa] setup dismissal failed", {
+                void log("error", "tfa_setup_dismissal_failed", {
                     component: "tfa",
                     operation: "dismissSetup",
                     errorName: error?.name,
@@ -418,7 +428,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                     ));
                 } catch (error) {
                     cancellationFailed = true;
-                    void log("error", "[tfa] enrollment cancellation failed", {
+                    void log("error", "tfa_setup_cancellation_failed", {
                         component: "tfa",
                         operation: "cancelSetup",
                         errorName: error?.name,
@@ -427,11 +437,10 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             }
         }
         if (cancellationFailed) {
-            void log(
-                "error",
-                "[tfa] enrollment cancellation was not acknowledged",
-                { component: "tfa", operation: "cancelSetup" },
-            );
+            void log("error", "tfa_setup_cancellation_unconfirmed", {
+                component: "tfa",
+                operation: "cancelSetup",
+            });
             if (!signal?.aborted)
                 showToast(i18n.t("gateway.tfa.settings.setup_failed"), {
                     variant: "error",

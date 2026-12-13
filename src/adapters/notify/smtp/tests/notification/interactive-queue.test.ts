@@ -106,3 +106,36 @@ test("unrelated resources can reach the same person without delaying one another
         );
     }
 });
+
+test("failed background deliveries emit a structured event without message or transport secrets", async () => {
+    const events: unknown[][] = [];
+    const queue = new SmtpNotificationQueue(
+        new SmtpRateLimiter(15000),
+        async () => assert.fail("unexpected delay"),
+        async () => {
+            throw new Error("private credentials");
+        },
+        message.purpose,
+        (...args) => {
+            events.push(args);
+        },
+    );
+    const { notificationId } = queue.enqueue({
+        ...message,
+        config: { password: "private" },
+    });
+    await assert.rejects(queue.waitForResult(notificationId));
+    assert.deepEqual(events, [
+        [
+            "error",
+            "smtp_queue_delivery_failed",
+            {
+                component: "notify-smtp",
+                operation: "deliver",
+                purpose: message.purpose,
+                notificationId,
+                errorName: "Error",
+            },
+        ],
+    ]);
+});

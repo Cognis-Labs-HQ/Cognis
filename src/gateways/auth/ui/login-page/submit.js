@@ -126,12 +126,20 @@ export function createLoginSubmitHandler({
     };
 }
 
+export function logResetFailure(error) {
+    void log("error", "auth_reset_link_request_failed", {
+        component: "auth",
+        operation: "requestPasswordResetLink",
+        errorName: error?.name,
+    });
+}
+
 /** Report reset-request outcomes without disclosing account existence. */
 export async function showResetLinkOutcome(
     response,
     { i18n, showToast, buildSupportMessage },
 ) {
-    const body = await response.json().catch(() => null);
+    const body = response.status === 429 ? null : await response.json();
     if (response.status === 429 || body?.error?.code === "rate_limited") {
         showToast(i18n.t("ui.app.login.login_link.rate_limited"), {
             variant: "warning",

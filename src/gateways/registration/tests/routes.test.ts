@@ -477,3 +477,60 @@ test("signup username checks respect public and invite policy and do not redeem 
         "username_check_unavailable",
     );
 });
+
+test("polling an email invitation returns the same token and never creates another", async (context) => {
+    const gate = Promise.withResolvers<void>();
+    let invites = 0;
+    const route = createRegistrationRoutes(
+        {
+            isInviteEnabled: () => true,
+            issueInvite: async () => {
+                invites++;
+                await gate.promise;
+                return {
+                    tokenId: "one",
+                    inviteUrl: "private",
+                    expiresAt: "later",
+                    registrationToken: "secret",
+                };
+            },
+        } as unknown as Parameters<typeof createRegistrationRoutes>[0],
+        accountStore,
+    );
+    const request = async (
+        body: Record<string, unknown>,
+        token = adminToken,
+    ) => {
+        const req = Object.assign(
+            Readable.from([Buffer.from(JSON.stringify(body))]),
+            {
+                method: "POST",
+                headers: {
+                    authorization: "Bearer " + token,
+                    prefer: "respond-async",
+                },
+            },
+        );
+        const res = makeResponse();
+        await route(
+            req as unknown as Parameters<typeof route>[0],
+            res,
+            new URL("http://localhost/api/v1/registration/tokens"),
+        );
+        return { status: res.status, ...JSON.parse(res.payload) };
+    };
+    context.mock.timers.enable({ apis: ["setTimeout"] });
+    const pending = request({ email: "person@example.test" });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    context.mock.timers.tick(10000);
+    const first = await pending;
+    assert.equal(first.status, 202);
+    assert.deepEqual(Object.keys(first.data), ["operationId"]);
+    assert.equal((await request(first.data, founderToken)).status, 404);
+    gate.resolve();
+    const finished = await request(first.data);
+    assert.equal(finished.status, 201);
+    assert.equal(finished.data.tokenId, "one");
+    assert.equal((await request(first.data)).status, 404);
+    assert.equal(invites, 1);
+});

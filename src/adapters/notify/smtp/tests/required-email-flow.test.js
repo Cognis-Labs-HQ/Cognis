@@ -1,3 +1,4 @@
+import { requestDelivery } from "../../../../ui/reuse/delivery-request.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
@@ -14,6 +15,7 @@ function fixture({ codes, resendStatus = 200, cancel = false }) {
     const module = loadTestModule(
         new URL("../ui/login-required-email-flow.js", import.meta.url),
         {
+            "/static/reuse/delivery-request.js": { requestDelivery },
             "/static/reuse/i18n.js": {},
             "/static/reuse/escape-html.js": { escapeHtml: String },
             "/static/reuse/format-template.js": {
