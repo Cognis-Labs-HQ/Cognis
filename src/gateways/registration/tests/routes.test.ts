@@ -1,3 +1,7 @@
+import type { IncomingMessage } from "node:http";
+import { CoreRegistrationGateway } from "../gateway.js";
+import { PolicyExecutor } from "./reuse/policy-executor.js";
+import { authorizeAccountCreation } from "../bootstrap/account-creation-gate.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
@@ -533,4 +537,72 @@ test("polling an email invitation returns the same token and never creates anoth
     assert.equal(finished.data.tokenId, "one");
     assert.deepEqual((await request(first.data)).data, finished.data);
     assert.equal(invites, 1);
+});
+
+test("owners opt into individual SSO registrations independently of public signup", async () => {
+    const db = new PolicyExecutor();
+    const gateway = new CoreRegistrationGateway(db);
+    await gateway.ensureSchema();
+    const providers = [
+        { id: "first", name: "First", sso: true },
+        { id: "second", name: "Second", sso: true },
+        { id: "credential", name: "Credential", sso: false },
+    ];
+    const list = () => providers;
+    const route = createRegistrationRoutes(
+        gateway,
+        accountStore,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        list,
+    );
+    const owner = issueAccessToken("owner-user", "owner", 60);
+    async function policy(token: string, selected?: string[]) {
+        const request = Readable.from(
+            selected ? [JSON.stringify({ activeSsoProviders: selected })] : [],
+        );
+        Object.assign(request, {
+            method: selected ? "PUT" : "GET",
+            headers: {
+                authorization: "Bearer " + token,
+                "content-type": "application/json",
+            },
+        });
+        const response = makeResponse();
+        await route(
+            request as IncomingMessage,
+            response,
+            new URL("http://localhost/api/v1/registration/policy"),
+        );
+        return response;
+    }
+    const data = JSON.parse((await policy(adminToken)).payload).data;
+    assert.deepEqual(data.ssoProviders, providers.slice(0, 2));
+    assert.deepEqual(data.activeSsoProviders, []);
+    assert.equal((await policy(adminToken, ["first"])).status, 403);
+    assert.equal((await policy(owner, ["credential"])).status, 400);
+    assert.equal((await policy(owner, ["unknown"])).status, 400);
+    assert.equal((await policy(owner, ["first"])).status, 200);
+    const restored = new CoreRegistrationGateway(db);
+    await restored.ensureSchema();
+    const authorize = (providerId: string) =>
+        authorizeAccountCreation(restored, true, { providerId }, list);
+    assert.equal((await authorize("first")).authorized, true);
+    assert.equal((await authorize("second")).authorized, false);
+    assert.equal(
+        (
+            await authorizeAccountCreation(
+                restored,
+                false,
+                { providerId: "first" },
+                list,
+            )
+        ).authorized,
+        false,
+    );
+    providers.shift();
+    assert.equal((await authorize("first")).authorized, false);
+    assert.equal((await policy(owner, ["first"])).status, 400);
 });

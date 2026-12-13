@@ -7,7 +7,7 @@ import {
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson } from "../../../api/reuse/read-json.js";
 import { isTrustedHttpUrl } from "../../../api/reuse/security-settings.js";
-import { isAccessRole } from "@cognis/core";
+import { isAccessRole, listAccessRoles } from "@cognis/core";
 import {
     resolveRouteContext,
     type RouteContext,
@@ -240,6 +240,7 @@ export function createNotificationRoutes(
     gateway: CoreNotificationGateway,
     notificationStore?: NotificationPreferenceRouteStore,
     options?: {
+        listRoles?: typeof listAccessRoles;
         getTrustedDomains?: () => Promise<string[]>;
         routeContext?: RouteContext;
         log?: BootstrapLog;
@@ -416,7 +417,12 @@ export function createNotificationRoutes(
             }
             const broadcasts = await notificationStore.listBroadcasts();
             res.writeHead(200, { "content-type": "application/json" });
-            res.end(JSON.stringify({ data: broadcasts }));
+            res.end(
+                JSON.stringify({
+                    data: broadcasts,
+                    availableRoles: (options?.listRoles ?? listAccessRoles)(),
+                }),
+            );
             return true;
         }
 

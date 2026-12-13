@@ -30,7 +30,7 @@
   <string name="gateway.registration.invite.revoke_success">Invitation revoked.</string>
   <string name="gateway.registration.invite.revoke_failed">Failed to revoke invitation.</string>
   <string name="gateway.registration.invite.method">Method</string>
-  <string name="gateway.registration.public_registration_enabled">Allow Public Native Registration</string>
+  <string name="gateway.registration.public_registration_enabled">Allow Public Registration</string>
   <string name="ui.page.title.register">Cognis - Registration Invite</string>
   <string name="ui.app.register.form_title">Create your account</string>
   <string name="ui.app.register.page_subtitle">Create a new account to access Cognis.</string>
@@ -85,4 +85,6 @@
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Save reviewed policy changes and check the invitation page for the resulting options.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Manage Issued Invitations</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Review each invitation’s recipient and status before copying or sharing it. Revoke invitations that should no longer be used.</string>
+  <string name="gateway.registration.available">Available</string>
+  <string name="gateway.registration.active">Active</string>
 </resources>

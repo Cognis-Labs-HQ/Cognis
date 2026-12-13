@@ -54,6 +54,10 @@ Use User Password is now a neutral button on the left. Press Enter in the keyrin
 
 Administration now shows which adapters, gateways and modules were enabled or disabled. Slower changes show progress. If a change fails, the message identifies the component and the controls refresh.
 
+## Registration choices and broadcast audiences
+
+Owners can enable new accounts separately for each SSO provider and public registration. Broadcasts default to All Users and keep actions readable on phones. Successful notification sends clear the form. The invitation page gives email and token actions equal emphasis.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -72,3 +76,4 @@ Administration now shows which adapters, gateways and modules were enabled or di
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
+- [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)

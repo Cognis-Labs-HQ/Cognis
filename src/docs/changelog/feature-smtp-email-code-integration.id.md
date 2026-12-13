@@ -54,6 +54,10 @@ Tombol untuk menggunakan kata sandi pengguna kini bergaya netral di sebelah kiri
 
 Halaman administrasi menampilkan adaptor, gateway, dan modul yang diaktifkan atau dinonaktifkan. Perubahan yang memerlukan waktu lebih lama menampilkan indikator proses. Jika perubahan gagal, pesan menyebutkan komponen terkait dan kontrol dimuat ulang.
 
+## Pilihan pendaftaran dan penerima siaran
+
+Pemilik dapat mengizinkan akun baru secara terpisah untuk setiap penyedia SSO dan pendaftaran publik. Siaran secara default menargetkan semua pengguna. Tombol tetap terbaca di ponsel. Formulir notifikasi dikosongkan setelah pengiriman berhasil. Kedua cara mengundang memiliki penekanan visual yang sama.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -72,3 +76,4 @@ Halaman administrasi menampilkan adaptor, gateway, dan modul yang diaktifkan ata
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
+- [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)

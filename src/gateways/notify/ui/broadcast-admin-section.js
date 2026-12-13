@@ -37,10 +37,13 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         return Array.isArray(payload?.data) ? payload.data : [];
     }
 
+    let availableRoles = ACCESS_ROLES;
     async function loadBroadcasts() {
         const response = await apiFetch("/api/v1/notify/broadcasts");
         if (!response.ok) return [];
         const payload = await response.json();
+        if (Array.isArray(payload?.availableRoles))
+            availableRoles = payload.availableRoles;
         return Array.isArray(payload?.data) ? payload.data : [];
     }
 
@@ -159,14 +162,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     }
 
     function renderBroadcastContent(broadcastRows) {
-        const roleCheckboxes = ACCESS_ROLES.map(
-            (role) => `
+        const roleCheckboxes = availableRoles
+            .map(
+                (role) => `
           <label class="notif-checkbox-option">
             <input type="checkbox" name="broadcastRoles" value="${escapeHtml(role)}" />
             <span>${escapeHtml(getRoleLabel(i18n, role))}</span>
           </label>
         `,
-        ).join("");
+            )
+            .join("");
 
         return `
       <div class="notif-broadcast-panel">
@@ -200,7 +205,11 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
           </label>
           <div class="notif-debug-field notif-debug-field--full">
             <p class="notif-broadcast-subheading">${i18n.t("gateway.notify.admin.broadcast_roles")}</p>
-            <div class="notif-broadcast-role-options">${roleCheckboxes}</div>
+            <div class="notif-broadcast-role-options">
+            <label class="notif-checkbox-option">
+              <input type="checkbox" name="broadcastAll" checked />
+              <span>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_all_users"))}</span>
+            </label>${roleCheckboxes}</div>
           </div>
           <div class="notif-debug-field notif-debug-field--full">
             <label class="notif-broadcast-switch-field">
@@ -459,6 +468,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         const tableBody = root.querySelector(".notif-broadcast-table-body");
         if (!(tableBody instanceof HTMLElement)) return;
         tableBody.innerHTML = renderBroadcastRows(broadcastRows);
+        labelBroadcastCells(root);
     }
 
     async function ensureAcknowledgementStateRows(broadcastId) {
@@ -513,10 +523,35 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         }
     }
 
+    function labelBroadcastCells(panel) {
+        const headings = panel.querySelectorAll(
+            ".notif-broadcast-table > thead th",
+        );
+        panel.querySelectorAll(".notif-broadcast-row").forEach((row) => {
+            Array.from(row.cells).forEach((cell, index) => {
+                cell.dataset.label = headings[index].textContent;
+            });
+        });
+    }
+
     function bindBroadcastSection(root) {
         const panel = root.querySelector(".notif-broadcast-panel");
         if (!(panel instanceof HTMLElement)) return;
 
+        labelBroadcastCells(panel);
+        const allUsers = panel.querySelector('[name="broadcastAll"]');
+        const roles = panel.querySelectorAll('[name="broadcastRoles"]');
+        allUsers.addEventListener("change", () => {
+            if (allUsers.checked)
+                roles.forEach((input) => {
+                    input.checked = false;
+                });
+        });
+        roles.forEach((input) =>
+            input.addEventListener("change", () => {
+                if (input.checked) allUsers.checked = false;
+            }),
+        );
         const createButton = panel.querySelector(".notif-broadcast-create");
         createButton?.addEventListener("click", async () => {
             const titleInput = panel.querySelector('[name="broadcastTitle"]');
@@ -569,13 +604,15 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 enabledInput instanceof HTMLInputElement
                     ? enabledInput.checked
                     : true;
-            const targetRoles = selectedRoleInputs
-                .map((selectedRoleInput) =>
-                    selectedRoleInput instanceof HTMLInputElement
-                        ? selectedRoleInput.value
-                        : "",
-                )
-                .filter(Boolean);
+            const targetRoles = allUsers.checked
+                ? [...availableRoles]
+                : selectedRoleInputs
+                      .map((selectedRoleInput) =>
+                          selectedRoleInput instanceof HTMLInputElement
+                              ? selectedRoleInput.value
+                              : "",
+                      )
+                      .filter(Boolean);
             const trustedDomains = await loadTrustedDomains(apiFetch);
 
             const validationMessage = getBroadcastCreateValidationError({

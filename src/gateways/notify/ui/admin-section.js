@@ -76,11 +76,11 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
       <div class="notif-debug-fields">
         <label class="notif-debug-field">
           ${i18n.t("gateway.notify.admin.debug_target_user")}
-          <select name="debugUser" class="theme-select">${userOptions}</select>
+          <select name="debugUser" class="theme-select"><option value=""></option>${userOptions}</select>
         </label>
         <label class="notif-debug-field">
           ${i18n.t("gateway.notify.admin.debug_category")}
-          <select name="debugCategory" class="theme-select">${categoryOptions}</select>
+          <select name="debugCategory" class="theme-select"><option value=""></option>${categoryOptions}</select>
         </label>
         <label class="notif-debug-field notif-debug-field--full">
           ${i18n.t("ui.reuse.subject")}
@@ -139,6 +139,8 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 return;
             }
 
+            const fields = [recipient, categoryField, subjectInput, bodyInput];
+            const draft = fields.map((field) => field.value);
             const response = await sends
                 .run(sendButton, key(), () =>
                     requestDelivery(apiFetch, "/api/v1/notify/send", {
@@ -165,6 +167,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     );
                 });
             if (!response) return;
+            if (
+                response.ok &&
+                fields.every((field, index) => field.value === draft[index])
+            ) {
+                recipient.selectedIndex = 0;
+                categoryField.selectedIndex = 0;
+                subjectInput.value = "";
+                bodyInput.value = "";
+                sync();
+            }
             showToast(
                 response.status === 429
                     ? i18n.t("ui.reuse.delivery_wait")

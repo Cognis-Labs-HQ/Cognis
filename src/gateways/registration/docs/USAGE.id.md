@@ -4,6 +4,8 @@ Prosedur praktis untuk Pendaftaran.
 
 ## Prasyarat
 
+Di Administrasi → Pendaftaran, pindahkan opsi pendaftaran publik atau penyedia SSO dari Tersedia ke Aktif lalu simpan. Seret baris atau fokuskan lalu tekan Enter. Memindahkannya kembali menghentikan pendaftaran baru tanpa undangan. Akun lama tetap dapat masuk.
+
 Pemilik mengatur kebijakan; penerbitan bergantung pada peran dan penyedia.
 
 ## Contoh

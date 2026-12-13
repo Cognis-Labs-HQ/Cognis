@@ -258,8 +258,8 @@ test("offline language tables allow selected reordering, block membership change
         addEventListener() {}
         closest(selector) {
             if (
-                selector.includes("tr[data-lang-row]") &&
-                this.attributes.has("data-lang-row")
+                selector.includes("tr[data-transfer-id]") &&
+                this.attributes.has("data-transfer-id")
             )
                 return this;
             if (this.id && selector.includes(`#${this.id}`)) return this;
@@ -282,6 +282,11 @@ test("offline language tables allow selected reordering, block membership change
         loadTestModule(
             new URL("../../app/settings/language-prefs.js", import.meta.url),
             {
+                "../../reuse/transfer-tables.js": loadTestModule(
+                    new URL("../transfer-tables.js", import.meta.url),
+                    {},
+                    { document: { createElement: () => new Element() } },
+                ),
                 "../../reuse/offline-state.js": {
                     isOffline: () => disconnected,
                 },
@@ -307,7 +312,11 @@ test("offline language tables allow selected reordering, block membership change
     assert.equal(available.getAttribute("aria-disabled"), "true");
     assert.equal(available.children[0].getAttribute("draggable"), "false");
     assert.equal(preferred.children[0].getAttribute("draggable"), "true");
-    const drop = (language, target) =>
+    const drop = (language, target) => {
+        const source = [...preferred.children, ...available.children].find(
+            (row) => row.getAttribute("data-transfer-id") === language,
+        );
+        handlers.get("dragstart")({ target: source });
         handlers.get("drop")({
             target,
             clientX: 0,
@@ -315,6 +324,7 @@ test("offline language tables allow selected reordering, block membership change
             preventDefault() {},
             dataTransfer: { getData: () => language },
         });
+    };
     drop("de", preferred.children[0]);
     assert.deepEqual(Array.from(controller.getPriority()), ["de", "en"]);
     drop("ja", preferred.children[0]);

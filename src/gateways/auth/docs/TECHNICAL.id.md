@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Masuk.
 
 ## Antarmuka
 
+Kueri CTX `auth:listAccessRoles` mengembalikan peran akun yang didukung. `auth:listRegistrationProviders` mencantumkan adaptor masuk aktif beserta ID, nama, dan klasifikasi SSO. Penyedia dari `auth:registerProvider` mengikuti siklus hidup adaptor.
+
 ### Arsitektur
 
 Kelas utama adalah `CoreAuthGateway` di `src/gateways/auth/gateway.ts`. Kelas ini menyimpan peta adapter terdaftar, kumpulan ID adapter yang diaktifkan, dan referensi ke adapter lokal (yang disambungkan secara terpisah melalui `setLocalAdapter()`).

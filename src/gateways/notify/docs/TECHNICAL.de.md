@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Die Mitteilungsliste liefert `availableRoles` über `auth:listAccessRoles`. Alle Benutzer übermittelt diese Rollen in `targetRoles`. Nach erfolgreichem Versand wird ein unveränderter Entwurf geleert.
+
 Anbietertests und Debug-Nachrichten unterstützen `Prefer: respond-async`. Senden Sie nach HTTP 202 die erhaltene `operationId` mit Administratorrechten per POST an dieselbe Route. Diese Abfragen enthalten weder Nachrichteninhalt noch Konfiguration. Transportfehler beim Test werden als `adapter_test_request_failed` ohne Formularwerte protokolliert. Ein Abbruch erzeugt keinen Fehler.
 
 Benachrichtigungen wird über den zuständigen Funktionsdienst eingebunden; das Manifest nennt die Komponente und ihre Abhängigkeiten.

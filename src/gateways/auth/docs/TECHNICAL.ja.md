@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+CTX の `auth:listAccessRoles` は対応するロールを返します。`auth:listRegistrationProviders` は有効なログインアダプターの ID、名前、SSO 区分を返します。`auth:registerProvider` で追加したプロバイダーもアダプターの状態に従います。
+
 ### アーキテクチャ
 
 中心クラスは `src/gateways/auth/gateway.ts` の `CoreAuthGateway` です。登録されたアダプターのマップ、有効なアダプターIDのセット、ローカルアダプターへの参照（`setLocalAdapter()` で別途設定）を保持します。

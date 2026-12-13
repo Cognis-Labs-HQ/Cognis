@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Die CTX-Abfrage `auth:listAccessRoles` liefert alle Kontorollen. `auth:listRegistrationProviders` nennt aktive Anmeldeadapter mit ID, Name und SSO-Einstufung. Über `auth:registerProvider` eingetragene Anbieter folgen dem Lebenszyklus des Adapters.
+
 ### Architektur
 
 Die zentrale Klasse ist `CoreAuthGateway` in `src/gateways/auth/gateway.ts`. Sie hält eine Map registrierter Adapter, eine Menge aktivierter Adapter-IDs und eine Referenz auf den lokalen Adapter (der separat über `setLocalAdapter()` verkabelt wird).

@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+一斉配信の一覧は `auth:listAccessRoles` から取得した `availableRoles` を返します。全ユーザーを選ぶとこれらのロールを `targetRoles` に指定します。送信成功後、変更のない通知下書きを消去します。
+
 プロバイダーのテストとデバッグ送信は `Prefer: respond-async` に対応します。HTTP 202 の後、管理者権限で同じ経路に返された `operationId` を POST します。この問い合わせに本文や設定は含めません。テストの通信障害はフォームの値を含めず `adapter_test_request_failed` として記録します。キャンセルはエラーとして扱いません。
 
 ### 使用例

@@ -44,7 +44,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | SQLite Database       | `src/adapters/db/sqlite/`           | `0.3.32` |
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
-| Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
+| Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.7.65` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
@@ -64,13 +64,13 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.41` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.42` |
 | Share                 | `src/gateways/share/`         | `1.9.35` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.28` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.22` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.23` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.24` |
+| Registration          | `src/gateways/registration/`  | `1.2.25` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.25` |
@@ -80,7 +80,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 | Komponente   | Pfad        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.12` |
+| Core Package | `src/core/` | `0.6.13` |
 
 ### Werkzeuge
 

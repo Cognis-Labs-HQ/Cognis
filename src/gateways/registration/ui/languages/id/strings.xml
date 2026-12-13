@@ -30,7 +30,7 @@
   <string name="gateway.registration.invite.revoke_success">Undangan berhasil dibatalkan.</string>
   <string name="gateway.registration.invite.revoke_failed">Gagal membatalkan undangan.</string>
   <string name="gateway.registration.invite.method">Metode</string>
-  <string name="gateway.registration.public_registration_enabled">Izinkan Pendaftaran Akun Lokal Publik</string>
+  <string name="gateway.registration.public_registration_enabled">Izinkan Pendaftaran Publik</string>
   <string name="ui.page.title.register">Cognis - Undangan Registrasi</string>
   <string name="ui.app.register.form_title">Buat akun Anda</string>
   <string name="ui.app.register.page_subtitle">Buat akun baru untuk mengakses Cognis.</string>
@@ -85,4 +85,6 @@
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Simpan perubahan kebijakan yang ditinjau lalu periksa opsi pada halaman undangan.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Kelola Undangan Terkirim</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Periksa penerima dan status undangan sebelum menyalin atau membagikannya. Cabut undangan yang tidak boleh digunakan lagi.</string>
+  <string name="gateway.registration.available">Tersedia</string>
+  <string name="gateway.registration.active">Aktif</string>
 </resources>

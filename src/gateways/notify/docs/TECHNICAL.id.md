@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Notifikasi.
 
 ## Antarmuka
 
+Daftar siaran mengembalikan `availableRoles` dari `auth:listAccessRoles`. Semua Pengguna mengirim peran tersebut dalam `targetRoles`. Formulir notifikasi menghapus draf yang belum diubah setelah pengiriman berhasil.
+
 Pengujian penyedia dan pesan debug mendukung `Prefer: respond-async`. Setelah HTTP 202, kirim `operationId` yang diterima melalui POST ke rute yang sama dengan akses administrator. Permintaan lanjutan tidak menyertakan isi pesan atau konfigurasi. Kesalahan transportasi saat pengujian dicatat sebagai `adapter_test_request_failed` tanpa nilai formulir. Pembatalan tidak memicu kesalahan.
 
 ### Contoh Penggunaan

@@ -72,4 +72,5 @@
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.body">Review the announcement content, audience and display period before publishing.</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.title">Publication State</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.body">Inspect existing broadcasts before editing or removing them; publishing changes what other users see.</string>
+  <string name="gateway.notify.admin.broadcast_all_users">All Users</string>
 </resources>

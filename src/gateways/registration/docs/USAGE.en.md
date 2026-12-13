@@ -4,6 +4,8 @@ Practical procedures for Registration.
 
 ## Prerequisites
 
+In Administration → Registration, move Allow Public Registration or an enabled SSO provider from Available to Active and save. Drag the row or focus it and press Enter. Moving a provider back stops new uninvited registrations through it. Existing accounts can still sign in.
+
 Owners manage invitation policy; issuance depends on role and enabled providers.
 
 ## Examples

@@ -12,7 +12,8 @@
 
 .notif-broadcast-role-options {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px 10px;
 }
 
@@ -66,6 +67,7 @@ body[data-theme="dark"]
 .notif-broadcast-table-wrap {
     width: 100%;
     overflow-x: auto;
+    container-type: inline-size;
     border: 1px solid var(--border);
     border-radius: 12px;
 }
@@ -73,7 +75,7 @@ body[data-theme="dark"]
 .notif-broadcast-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 980px;
+    overflow-wrap: anywhere;
 }
 
 .notif-broadcast-table th,
@@ -148,4 +150,52 @@ body[data-theme="dark"]
 .notif-broadcast-ack-empty {
     margin: 0;
     color: var(--text-muted);
+}
+
+.notif-broadcast-row > td:nth-child(8),
+.notif-broadcast-toggle {
+    white-space: nowrap;
+    width: max-content;
+}
+
+@container (max-width: 64rem) {
+    .notif-broadcast-table > thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+
+    .notif-broadcast-table,
+    .notif-broadcast-table-body,
+    .notif-broadcast-table-body > tr,
+    .notif-broadcast-table-body > tr > td[colspan] {
+        display: block;
+    }
+
+    .notif-broadcast-row {
+        border-bottom: 2px solid var(--border);
+    }
+
+    .notif-broadcast-table .notif-broadcast-row > td {
+        display: grid;
+        grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+        gap: 8px;
+        width: auto;
+        white-space: normal;
+        text-align: left;
+    }
+
+    .notif-broadcast-row > td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        grid-row: 1;
+        grid-column: 1;
+    }
+
+    .notif-broadcast-row > td > * {
+        grid-column: 2;
+        max-width: 100%;
+    }
 }

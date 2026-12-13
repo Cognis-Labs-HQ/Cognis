@@ -111,8 +111,8 @@ export async function mount(root, { signal } = {}) {
           ${
               inviteState.inviteEnabled
                   ? inviteState.canInvite
-                      ? `<button id="invite-email-btn" class="btn-confirm btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.send_invite_email"))}</button>
-                         ${inviteState.canGenerateToken ? `<button id="invite-token-btn" class="btn-confirm btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.generate_registration_token"))}</button>` : ""}`
+                      ? `<button id="invite-email-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.send_invite_email"))}</button>
+                         ${inviteState.canGenerateToken ? `<button id="invite-token-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.generate_registration_token"))}</button>` : ""}`
                       : ""
                   : `<em>${escapeHtml(i18n.t("ui.app.register.closed"))}</em>`
           }

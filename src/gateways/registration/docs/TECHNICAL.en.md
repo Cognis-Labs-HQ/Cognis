@@ -4,6 +4,8 @@ The public interfaces and operational rules of Registration.
 
 ## Interfaces
 
+The gateway supplies Administration → Registration. `GET /api/v1/registration/policy` combines the enabled public adapter’s label with SSO options from `auth:listRegistrationProviders`. Only owners can update `activeSsoProviders` by PUT. It starts empty. `gateAccountCreation` checks the enabled provider for new identities and preserves invitation authorization.
+
 The invitation form uses `Prefer: respond-async` when sending email. After HTTP 202, it posts the returned `operationId` to the same endpoint. Only the original inviter can retrieve the result. Polling does not issue another token.
 
 `POST /api/v1/registration/check`

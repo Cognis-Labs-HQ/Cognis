@@ -72,4 +72,5 @@
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.body">Prüfen Sie Inhalt, Zielgruppe und Anzeigezeitraum vor der Veröffentlichung.</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.title">Veröffentlichungsstatus</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.body">Prüfen Sie Mitteilungen vor Bearbeitung oder Entfernung; Veröffentlichen ändert die Anzeige anderer Nutzer.</string>
+  <string name="gateway.notify.admin.broadcast_all_users">Alle Benutzer</string>
 </resources>

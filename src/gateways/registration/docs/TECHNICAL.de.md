@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Das Gateway stellt die Registrierungsverwaltung bereit. `GET /api/v1/registration/policy` kombiniert die Beschriftung des aktiven öffentlichen Adapters mit SSO-Optionen aus `auth:listRegistrationProviders`. Nur Eigentümer können die anfangs leere Liste `activeSsoProviders` per PUT ändern. `gateAccountCreation` prüft den aktiven Anbieter bei neuen Identitäten und berücksichtigt Einladungen.
+
 Das Einladungsformular verwendet beim E-Mail-Versand `Prefer: respond-async`. Nach HTTP 202 sendet es die erhaltene `operationId` per POST an denselben Endpunkt. Nur das einladende Konto kann das Ergebnis abrufen. Die Abfrage erzeugt kein weiteres Token.
 
 `POST /api/v1/registration/check`

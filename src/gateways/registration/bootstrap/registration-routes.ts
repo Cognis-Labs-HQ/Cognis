@@ -18,6 +18,8 @@ import {
     redeemInviteErrorStatus,
 } from "./helpers.js";
 
+export type RegistrationProvider = { id: string; name: string; sso: boolean };
+
 export function createRegistrationRoutes(
     gateway: CoreRegistrationGateway,
     accountStore: LocalAccountStore,
@@ -25,6 +27,7 @@ export function createRegistrationRoutes(
     isGatewayEnabled: () => boolean = () => true,
     log?: GatewayBootstrapContext["log"],
     routeContext?: RouteContext,
+    listProviders: () => RegistrationProvider[] = () => [],
 ) {
     const ctx = resolveRouteContext(routeContext);
     const pollInvite = createDeliveryPoller<{
@@ -99,7 +102,14 @@ export function createRegistrationRoutes(
             res.writeHead(200, { "content-type": "application/json" });
             res.end(
                 JSON.stringify({
-                    data: await getInvitationPolicy(),
+                    data: {
+                        ...(await getInvitationPolicy()),
+                        publicRegistrationLabel:
+                            gateway.publicRegistrationLabel(),
+                        ssoProviders: listProviders().filter(
+                            (provider) => provider.sso,
+                        ),
+                    },
                 }),
             );
             return true;
@@ -112,11 +122,47 @@ export function createRegistrationRoutes(
             const authenticatedClaims = ctx.requireAuth(req, res, "owner");
             if (!authenticatedClaims) return true;
             const body = await readJson(req);
+            const selected = body.activeSsoProviders;
+            const available = new Set(
+                listProviders()
+                    .filter((provider) => provider.sso)
+                    .map((provider) => provider.id),
+            );
+            if (
+                selected !== undefined &&
+                (!Array.isArray(selected) ||
+                    selected.some((id) => !available.has(id)))
+            ) {
+                res.writeHead(400, { "content-type": "application/json" });
+                res.end(
+                    JSON.stringify({
+                        error: { code: "invalid_registration_provider" },
+                    }),
+                );
+                return true;
+            }
+            const current = await gateway.getInvitationPolicy();
             await gateway.setInvitationPolicy({
+                activeSsoProviders: Array.isArray(selected)
+                    ? [
+                          ...current.activeSsoProviders.filter(
+                              (id) => !available.has(id),
+                          ),
+                          ...selected,
+                      ]
+                    : current.activeSsoProviders,
                 publicRegistrationEnabled:
-                    body.publicRegistrationEnabled === true,
-                founderInvitesEnabled: body.founderInvitesEnabled !== false,
-                adminInvitesEnabled: body.adminInvitesEnabled !== false,
+                    typeof body.publicRegistrationEnabled === "boolean"
+                        ? body.publicRegistrationEnabled
+                        : current.publicRegistrationEnabled,
+                founderInvitesEnabled:
+                    typeof body.founderInvitesEnabled === "boolean"
+                        ? body.founderInvitesEnabled
+                        : current.founderInvitesEnabled,
+                adminInvitesEnabled:
+                    typeof body.adminInvitesEnabled === "boolean"
+                        ? body.adminInvitesEnabled
+                        : current.adminInvitesEnabled,
             });
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: { saved: true } }));

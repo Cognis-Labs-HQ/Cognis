@@ -4,6 +4,8 @@ Praktische Abläufe für Registrierung.
 
 ## Voraussetzungen
 
+Unter Administration → Registrierung die öffentliche Registrierung oder einen aktivierten SSO-Anbieter von Verfügbar nach Aktiv verschieben und speichern. Die Zeile ziehen oder fokussieren und die Eingabetaste drücken. Das Zurückverschieben sperrt neue Registrierungen ohne Einladung. Bestehende Konten können sich weiter anmelden.
+
 Inhaber verwalten Einladungsrichtlinien; Ausstellung hängt von Rolle und Anbietern ab.
 
 ## Beispiele

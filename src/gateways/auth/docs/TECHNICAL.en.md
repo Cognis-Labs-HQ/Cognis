@@ -4,6 +4,8 @@ The public interfaces and operational rules of Sign In.
 
 ## Interfaces
 
+The CTX query `auth:listAccessRoles` returns the supported account roles. `auth:listRegistrationProviders` lists enabled login adapters with their ID, name and SSO classification. Providers contributed through `auth:registerProvider` follow the adapter lifecycle.
+
 ### Architecture
 
 The central class is `CoreAuthGateway` in `src/gateways/auth/gateway.ts`. It holds a map of registered adapters, a set of enabled adapter IDs, and a reference to the local adapter (which is wired separately via `setLocalAdapter()`).

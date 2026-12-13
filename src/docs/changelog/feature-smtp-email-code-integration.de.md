@@ -54,6 +54,10 @@ Die neutrale Schaltfläche zur Verwendung des Benutzerpassworts steht jetzt link
 
 Die Verwaltung zeigt an, welche Adapter, Gateways und Module aktiviert oder deaktiviert wurden. Bei längeren Vorgängen wird der Fortschritt angezeigt. Bei einem Fehler nennt die Meldung die Komponente und die Steuerelemente werden aktualisiert.
 
+## Registrierung und Zielgruppen
+
+Eigentümer können neue Konten für jeden SSO-Anbieter und die öffentliche Registrierung getrennt zulassen. Mitteilungen richten sich standardmäßig an alle Benutzer. Aktionen bleiben auf Mobilgeräten lesbar. Erfolgreicher Versand leert das Benachrichtigungsformular. E-Mail und Token sind gleichwertige Einladungsoptionen.
+
 ## Änderungen
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -72,3 +76,4 @@ Die Verwaltung zeigt an, welche Adapter, Gateways und Module aktiviert oder deak
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
+- [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)

@@ -72,4 +72,5 @@
   <string name="gateway.notify.tutorial.broadcasts.audience.and.content.body">掲載前に、お知らせの内容、対象者、表示期間を確認します。</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.title">公開の状態</string>
   <string name="gateway.notify.tutorial.broadcasts.publication.state.body">編集や削除の前に既存のお知らせを確認します。公開すると他の利用者の画面に反映されます。</string>
+  <string name="gateway.notify.admin.broadcast_all_users">すべてのユーザー</string>
 </resources>

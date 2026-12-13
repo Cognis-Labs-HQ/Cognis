@@ -54,6 +54,10 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 
 管理画面で有効または無効にしたアダプター、ゲートウェイ、モジュールの名前が表示されます。時間がかかる場合は処理中の表示が出ます。失敗した場合は対象の名前を通知し、操作欄を更新します。
 
+## 登録方法と配信対象
+
+所有者は公開登録と各 SSO プロバイダーの新規登録を個別に許可できます。一斉配信の初期対象は全ユーザーです。スマートフォンでも操作ボタンが読みやすくなります。通知の送信成功後にフォームをクリアします。招待メールとトークンのボタンは同じスタイルです。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -72,3 +76,4 @@ SMTP設定の変更は、再送による置き換えを含む、新しく発行�
 - [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)
 - [f932b5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/f932b5bd7f546dd575e0277aab7ba30906043c29)
 - [82753bd](https://github.com/Cognis-Labs-HQ/Cognis/commit/82753bd17d548a1bd5f37c55f3e75d0ca04e0d38)
+- [ed24ca5](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed24ca5e7e3cfe7d3e7d8325853efe02d2733d5e)

@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Pendaftaran.
 
 ## Antarmuka
 
+Gateway menyediakan halaman administrasi pendaftaran. `GET /api/v1/registration/policy` menggabungkan label adaptor publik aktif dengan opsi SSO dari `auth:listRegistrationProviders`. Hanya pemilik yang dapat mengubah daftar `activeSsoProviders` yang awalnya kosong melalui PUT. `gateAccountCreation` memeriksa penyedia aktif untuk identitas baru dan tetap menerima undangan.
+
 Formulir undangan menggunakan `Prefer: respond-async` untuk pengiriman email. Setelah HTTP 202, formulir mengirim `operationId` yang diterima melalui POST ke titik akhir yang sama. Hanya pengundang semula yang dapat mengambil hasilnya. Pemeriksaan status tidak menerbitkan token baru.
 
 `POST /api/v1/registration/check`

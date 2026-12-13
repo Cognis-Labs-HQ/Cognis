@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+ゲートウェイが登録管理画面を提供します。`GET /api/v1/registration/policy` は有効な公開登録アダプターのラベルと `auth:listRegistrationProviders` の SSO 選択肢を返します。初期値が空の `activeSsoProviders` を PUT で変更できるのは所有者だけです。`gateAccountCreation` は新規ユーザーのプロバイダーを確認し、招待による登録も受け付けます。
+
 招待フォームはメール送信時に `Prefer: respond-async` を使用します。HTTP 202 の後、返された `operationId` を同じエンドポイントに POST します。結果を取得できるのは元の招待者だけです。問い合わせによって新しいトークンが発行されることはありません。
 
 `POST /api/v1/registration/check`
