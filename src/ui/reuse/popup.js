@@ -352,6 +352,7 @@ export function createAnchoredPopup({
 function hasUnsavedFormChanges(overlayElement) {
     const fields = overlayElement.querySelectorAll("input, textarea, select");
     for (const field of fields) {
+        if (field.hasAttribute?.("data-form-dirty-ignore")) continue;
         if (field instanceof HTMLInputElement) {
             if (field.type === "checkbox" || field.type === "radio") {
                 if (field.checked !== field.defaultChecked) return true;

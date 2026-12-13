@@ -47,19 +47,32 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
     const pendingTfaLoginAttempts = new Map<string, PendingTfaLoginAttempt>();
     const deliveryWaits = new WeakMap<
         PendingTfaLoginAttempt,
-        { through: number; remaining: number }
+        { active: number; through: number; remaining: number }
     >();
     const pendingAccountCreationAttempts = new Map<
         string,
         PendingAccountCreationAttempt
     >();
 
+    // Apply elapsed time before every expiry check, including pruning triggered
+    // by another request. Overlapping polls spend the same ten-minute budget.
+    function isExpired(attempt: PendingTfaLoginAttempt, now: number) {
+        const wait = deliveryWaits.get(attempt);
+        if (wait?.active && now > wait.through) {
+            const credit = Math.min(now - wait.through, wait.remaining);
+            attempt.expiresAt += credit;
+            wait.remaining -= credit;
+            wait.through = now;
+        }
+        return attempt.expiresAt <= now;
+    }
+
     function pruneExpiredTfaLoginAttempts(now = Date.now()): void {
         for (const [
             loginAttemptId,
             entry,
         ] of pendingTfaLoginAttempts.entries()) {
-            if (entry.expiresAt <= now) {
+            if (isExpired(entry, now)) {
                 pendingTfaLoginAttempts.delete(loginAttemptId);
             }
         }
@@ -77,7 +90,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
         (id) => {
             const attempt = pendingTfaLoginAttempts.get(id);
             if (!attempt) return null;
-            if (attempt.expiresAt <= Date.now()) {
+            if (isExpired(attempt, Date.now())) {
                 pendingTfaLoginAttempts.delete(id);
                 return null;
             }
@@ -165,33 +178,34 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             pendingTfaLoginAttempts.set(pendingAttempt.id, pendingAttempt);
             return pendingAttempt;
         },
-        // Credit only time actually spent in pending server polls, once per
-        // interval. Two default greylisting retries can take ten minutes.
-        creditLoginDeliveryWait(id, startedAt, req) {
+        creditLoginDeliveryWait(id, req) {
             const now = Date.now();
             const attempt = pendingTfaLoginAttempts.get(id);
-            if (
-                !attempt ||
-                attempt.expiresAt <= now ||
-                !Number.isFinite(startedAt)
-            )
-                return;
+            if (!attempt || isExpired(attempt, now)) return;
             const wait = deliveryWaits.get(attempt) ?? {
-                through: 0,
+                active: 0,
+                through: now,
                 remaining: 10 * 60 * 1000,
             };
-            const elapsed = Math.max(
-                0,
-                now - Math.max(startedAt, wait.through),
-            );
-            const credit = Math.min(elapsed, wait.remaining);
-            attempt.expiresAt += credit;
-            deliveryWaits.set(attempt, {
-                through: now,
-                remaining: wait.remaining - credit,
-            });
-            if (credit > 0 && req)
+            if (!wait.remaining) return;
+            if (!wait.active) wait.through = now;
+            wait.active++;
+            deliveryWaits.set(attempt, wait);
+            const originalExpiry = attempt.expiresAt;
+            let finished = false;
+            return () => {
+                if (finished) return;
+                finished = true;
+                const expired = isExpired(attempt, Date.now());
+                wait.active--;
+                if (
+                    expired ||
+                    pendingTfaLoginAttempts.get(id) !== attempt ||
+                    attempt.expiresAt === originalExpiry
+                )
+                    return;
                 return loginContinuation.refreshCookie(req, id);
+            };
         },
         getAccessTokenTtlSeconds(): number {
             return 43_200;

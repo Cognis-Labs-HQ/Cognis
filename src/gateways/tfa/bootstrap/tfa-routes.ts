@@ -142,7 +142,17 @@ export function createTfaRoutes(
             }
             const accountId = pendingAttempt.accountId;
             const start = () => beginChallenge(accountId, methodId);
-            const startedAt = Date.now();
+            const contracts = capabilities
+                .get<Ctx>("system:ctx")
+                ?.getCapability<CapabilityContracts>("system:contracts");
+            let finishWait: (() => string | undefined) | undefined;
+            const beginWait = () => {
+                const capability = "auth:creditLoginDeliveryWait";
+                if (contracts?.describe(capability)?.version !== 2) return;
+                finishWait = contracts.resolve<
+                    (id: string, req: IncomingMessage) => typeof finishWait
+                >(capability, 2)(loginAttemptId, req);
+            };
             let challenge;
             try {
                 challenge =
@@ -151,9 +161,12 @@ export function createTfaRoutes(
                               { accountId, methodId, loginAttemptId, revision },
                               body.operationId,
                               start,
+                              beginWait,
                           )
                         : await start();
             } catch (error) {
+                const cookie = finishWait?.();
+                if (cookie) res.setHeader("set-cookie", cookie);
                 const missing =
                     error instanceof Error &&
                     error.message === "challenge_not_found";
@@ -178,6 +191,7 @@ export function createTfaRoutes(
                 );
                 return true;
             }
+            const cookie = finishWait?.();
             if (rejectExpiredAssurance(res, lifetime, revision)) return true;
             if (
                 getPendingLoginAttempt(loginAttemptId)?.accountId !== accountId
@@ -188,22 +202,8 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            const contracts = capabilities
-                .get<Ctx>("system:ctx")
-                ?.getCapability<CapabilityContracts>("system:contracts");
+            if (cookie) res.setHeader("set-cookie", cookie);
             if ("operationId" in challenge) {
-                const waitCapability = "auth:creditLoginDeliveryWait";
-                if (contracts?.describe(waitCapability)?.version === 1) {
-                    const creditWait = contracts.resolve<
-                        (
-                            id: string,
-                            startedAt: number,
-                            req: IncomingMessage,
-                        ) => string | undefined
-                    >(waitCapability, 1);
-                    const cookie = creditWait(loginAttemptId, startedAt, req);
-                    if (cookie) res.setHeader("set-cookie", cookie);
-                }
                 res.writeHead(202, {
                     ...deliveryHeaders(),
                     "cache-control": "no-store",

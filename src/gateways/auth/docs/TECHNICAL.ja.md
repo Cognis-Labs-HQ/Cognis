@@ -229,7 +229,7 @@ POST /api/v1/auth/onboarding/completeは完了またはキャンセル時に資�
 
 両方のルートは `Cache-Control: no-store` を設定し、Auth の `auth:loginContinuation` フローの `validateRequest` と `applyContinuation` を実行します。試行の有効期間は 5 分で、サーバーのメモリーに保持します。`cognis_login_attempt` Cookie は HttpOnly、SameSite=Lax で、適用範囲は `/api/v1/auth` です。Secure 属性には Auth のポリシーを適用します。取得処理は有効期限や送信状態を変えません。確認プロバイダーは `auth:updateLoginPresentation` で表示データを更新します。再読み込みでは確認画面と再送可能時刻が復元されます。
 
-ログインの制限時間 5 分から、配信待ち時間を最大 10 分まで除外します。TFA はサーバーが配信待ちを返した場合のみ `auth:creditLoginDeliveryWait` バージョン 1 を呼び出します。重複する時間は一度だけ数えます。期限切れまたは使用済みの試行は無効のままです。時間を延長した場合、Auth は一致する継続用 Cookie のみをログイン試行の残り有効時間に合わせて更新します。
+ログインの制限時間 5 分から、配信待ち時間を最大 10 分まで除外します。TFA はポーリング開始時に `auth:creditLoginDeliveryWait` バージョン 2 を呼び出し、応答時に待機を終了します。Auth は期限を確認する前に配信待ち時間を加算します。重複する時間は一度だけ数えます。期限切れまたは使用済みの試行は無効のままです。時間を延長した場合、Auth は一致する継続用 Cookie のみをログイン試行の残り有効時間に合わせて更新します。
 
 保留中のログインは要求の Cookie が指す試行を置き換えます。該当する Cookie を持たない独立した要求は別々の試行を作成します。ブラウザーが保持する Cookie が再開対象を決めます。GET と DELETE は Cookie を変更しません。有効期限切れ、アトミックな消費、一致する試行の取り消し、ログアウト、第1要素のみでのログイン成功、Auth のクリーンアップによって対象の試行が無効になります。
 

@@ -1,3 +1,4 @@
+import { createFormDirtyTracker } from "../../reuse/unsaved-changes.js";
 import { requestDelivery } from "../../reuse/delivery-request.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import assert from "node:assert/strict";
@@ -136,6 +137,8 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
                 field.type =
                     attributes.match(/\btype="([^"]*)"/)?.[1] ?? "text";
                 field.value = attributes.match(/\bvalue="([^"]*)"/)?.[1] ?? "";
+                field.hasAttribute = (name) =>
+                    attributes.split(/\s+/).includes(name);
                 field.testField = attributes.includes(
                     "data-provider-test-field",
                 );
@@ -152,6 +155,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     });
     return {
         fields,
+        form,
         testRow,
         testButton,
         requests,
@@ -333,6 +337,42 @@ test("test-field schema contributes the same neutral localized tooltip metadata"
         host.body(),
         /<label for="destination">translated:example.destination<\/label><span data-test-info-tooltip>/,
     );
+});
+
+test("test delivery leaves the editor clean and preserves real edits and reset intent", async (context) => {
+    context.mock.timers.enable({ apis: ["Date", "setInterval"], now: 1000 });
+    const payload = contract({ name: "saved" }, { name: "environment" });
+    payload.supportsTest = true;
+    payload.testSchema = [
+        { key: "destination", type: "email", label: "example.destination" },
+    ];
+    const host = fixture(payload);
+    await host.open();
+    const tracker = createFormDirtyTracker(
+        { querySelectorAll: () => [...host.fields.values()] },
+        { quiet: true },
+    );
+    context.after(() => tracker.destroy());
+    const target = host.fields.get("destination");
+    function typeRecipient(value) {
+        target.value = value;
+        host.form.dispatchEvent({ type: "input", target });
+        tracker.sync();
+    }
+    typeRecipient("test@example.org");
+    host.testButton.click();
+    await new Promise((resolve) => setImmediate(resolve));
+    tracker.sync();
+    assert.equal(tracker.isAnyDirty(), false);
+    assert.equal(host.requests.length, 1);
+    assert.equal(host.requests[0].url, "/example/test");
+    host.fields.get("name").value = "draft";
+    typeRecipient("another@example.org");
+    assert.equal(tracker.isAnyDirty(), true);
+    await host.action("reset");
+    typeRecipient("third@example.org");
+    await host.action("save");
+    assert.equal(host.requests.at(-1).method, "DELETE");
 });
 
 test("Enter in a test field runs Test once and prevents the popup Save shortcut", async (context) => {

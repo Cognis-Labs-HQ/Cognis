@@ -38,21 +38,27 @@ test("a selected login method survives both greylisting retries without duplicat
     const fixture = await delayedLogin();
     const request = fixture.requestBody;
     let credited = 0;
+    let waits = 0;
     await runBootstrapScope(fixture.root, "gateway:auth", async () => {
         fixture.root
             .requireCapability<CapabilityContracts>("system:contracts")
             .define("auth:creditLoginDeliveryWait", {
-                version: 1,
+                version: 2,
                 kind: "function",
                 description: "Test login delivery wait credit.",
             });
         fixture.root.contributePublicCapability(
             "auth:creditLoginDeliveryWait",
-            (id: string, startedAt: number, req: IncomingMessage) => {
+            (id: string, req: IncomingMessage) => {
+                waits++;
+                const startedAt = Date.now();
                 assert.equal(req.url, path);
                 assert.equal(id, request.loginAttemptId);
-                credited += Date.now() - startedAt;
-                return "test_continuation=bound; HttpOnly";
+                return () => {
+                    if (startedAt === Date.now()) return;
+                    credited += Date.now() - startedAt;
+                    return "test_continuation=bound; HttpOnly";
+                };
             },
         );
     });
@@ -95,6 +101,11 @@ test("a selected login method survives both greylisting retries without duplicat
     context.mock.timers.tick(5000);
     assert.deepEqual((await fixture.request(path, body)).body, completed.body);
     assert.equal(credited, 600_000);
+    assert.equal(
+        waits,
+        61,
+        "invalid and completed replays never start new waits",
+    );
     fixture.attempts.clear();
     assert.equal((await fixture.request(path, body)).status, 401);
     assert.equal(fixture.sends(), 1);

@@ -474,12 +474,14 @@ test("delivery waits credit overlapping intervals once, stop at ten minutes and 
         host.root.requireCapability<CapabilityContracts>("system:contracts");
     const credit = contracts.resolve<
         typeof host.runtime.creditLoginDeliveryWait
-    >("auth:creditLoginDeliveryWait", 1);
+    >("auth:creditLoginDeliveryWait", 2);
     const initialExpiry = attempt.expiresAt;
     for (let poll = 0; poll < 61; poll++) {
-        const startedAt = Date.now();
+        const finish = credit(attempt.id, req);
+        const overlap = credit(attempt.id, req);
         context.mock.timers.tick(10000);
-        const refreshed = credit(attempt.id, startedAt, req);
+        const refreshed = finish?.();
+        assert.equal(overlap?.(), refreshed);
         if (poll < 60) {
             assert.equal(
                 refreshed,
@@ -502,14 +504,14 @@ test("delivery waits credit overlapping intervals once, stop at ten minutes and 
                 assert.equal(host.deliveries(), 1);
             }
         } else assert.equal(refreshed, undefined);
-        assert.equal(credit(attempt.id, startedAt, req), undefined);
+        assert.equal(finish?.(), undefined);
         assert.equal(
             attempt.expiresAt,
             initialExpiry + Math.min(60, poll + 1) * 10000,
         );
     }
     context.mock.timers.tick(attempt.expiresAt - Date.now());
-    assert.equal(credit(attempt.id, Date.now() - 10000, req), undefined);
+    assert.equal(credit(attempt.id, req), undefined);
     assert.equal(host.runtime.getPendingTfaLoginAttempt(attempt.id), null);
 });
 
@@ -522,16 +524,54 @@ test("delivery credit never binds a missing, ambiguous or different continuation
     const attempt = host.attempts[0];
     for (const value of ["", second, first + "; " + second]) {
         req.headers.cookie = value;
-        const startedAt = Date.now();
+        const finish = host.runtime.creditLoginDeliveryWait(attempt.id, req);
+        assert.ok(finish);
         context.mock.timers.tick(10000);
-        assert.equal(
-            host.runtime.creditLoginDeliveryWait(attempt.id, startedAt, req),
-            undefined,
-        );
+        assert.equal(finish(), undefined);
     }
     req.headers.cookie = second;
     assert.equal(
         host.runtime.loginContinuation.resume(req)?.loginAttemptId,
         host.attempts[1].id,
     );
+});
+
+test("a poll started at 4:55 protects the last five seconds even during unrelated pruning", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    const req = new IncomingMessage(new Socket());
+    req.headers.cookie = cookie(await host.request());
+    const attempt = host.attempts[0];
+    context.mock.timers.tick(295000);
+    const finish = host.runtime.creditLoginDeliveryWait(attempt.id, req);
+    assert.ok(finish);
+    context.mock.timers.tick(7000);
+    host.runtime.getPendingTfaLoginAttempt("unrelated");
+    assert.equal(
+        host.runtime.loginContinuation.resume(req)?.loginAttemptId,
+        attempt.id,
+    );
+    context.mock.timers.tick(3000);
+    assert.match(finish() ?? "", /Max-Age=5(?:;|$)/);
+    assert.equal(attempt.expiresAt - Date.now(), 5000);
+    context.mock.timers.tick(5000);
+    assert.equal(
+        host.runtime.creditLoginDeliveryWait(attempt.id, req),
+        undefined,
+    );
+    assert.equal(host.runtime.getPendingTfaLoginAttempt(attempt.id), null);
+});
+
+test("finishing a delivery wait cannot restore a consumed login attempt", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    const req = new IncomingMessage(new Socket());
+    req.headers.cookie = cookie(await host.request());
+    const { id } = host.attempts[0];
+    const finish = host.runtime.creditLoginDeliveryWait(id, req);
+    assert.ok(finish);
+    assert.equal(host.runtime.consumePendingTfaLoginAttempt(id), true);
+    context.mock.timers.tick(10000);
+    assert.equal(finish(), undefined);
+    assert.equal(host.runtime.loginContinuation.resume(req), null);
 });

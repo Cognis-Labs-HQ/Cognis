@@ -8,6 +8,8 @@ Das Feld Codelänge des Benachrichtigungs-SMTP-Adapters steuert E-Mail-Verifizie
 
 Mit der Eingabetaste im Feld „Testempfänger“ senden Sie eine Testnachricht mit den aktuellen Formularwerten, ohne die Einstellungen zu speichern. Das Feld nutzt den verfügbaren Platz neben der Testschaltfläche.
 
+Die Eingabe eines Testempfängers und der Versand einer Testmail ändern die Adaptereinstellungen nicht. Beim Schließen bleiben Änderungen an den Einstellungen geschützt.
+
 ## Nach Ablauf des Countdowns erneut senden
 
 Die Schaltflächen zeigen die verbleibende Wartezeit an und werden automatisch wieder aktiv. Eine andere Testadresse kann sofort verwendet werden.
@@ -25,6 +27,8 @@ Lassen Sie die Anmeldemaske während erneuter Zustellversuche geöffnet. Nach de
 Dauert die E-Mail-Zustellung länger als fünf Minuten, können Sie die Anmeldeseite neu laden, solange der verlängerte Anmeldeversuch gültig ist.
 
 Geht die Antwort beim Versand einer Freigabe verloren, rufen Sie das Ergebnis im selben Dialog erneut ab. Nach Ablauf der Frist leert der Dialog die Empfängerliste. Prüfen Sie vor dem erneuten Versand, wer den Link erhalten hat.
+
+Wenn Sie die E-Mail-Verifizierung kurz vor Ablauf der Anmeldefrist wählen, bleibt die restliche Anmeldezeit während der Zustellung erhalten.
 
 ## Bestehende Codes behalten ihre Länge
 
@@ -57,3 +61,4 @@ Das Speichern und Ändern der Konfiguration, Aktivierungsänderungen und das Lad
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
 - [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
+- [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)

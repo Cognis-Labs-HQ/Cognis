@@ -44,7 +44,7 @@ export function createAdapterConfigPopup({
                 schemaLabel: label,
                 effectiveValue: value,
             } = descriptor;
-            const attributes = `id="${escapeHtml(name)}" name="${escapeHtml(name)}"${test ? " data-provider-test-field" : ""}`;
+            const attributes = `id="${escapeHtml(name)}" name="${escapeHtml(name)}"${test ? " data-provider-test-field data-form-dirty-ignore" : ""}`;
             let input;
             if (type === "select") {
                 input = `<select ${attributes} class="theme-select">${(
@@ -504,7 +504,13 @@ export function createAdapterConfigPopup({
                     updateRequiredHighlights();
                     syncToggle();
 
-                    popupFormElement.addEventListener("input", () => {
+                    popupFormElement.addEventListener("input", (event) => {
+                        if (
+                            event.target?.hasAttribute?.(
+                                "data-provider-test-field",
+                            )
+                        )
+                            return;
                         resetPending = false;
                         updateRequiredHighlights();
                         syncToggle();

@@ -8,6 +8,8 @@ The Notification SMTP Code Length field governs email verification and Email Cod
 
 Press Enter in Test Recipient to send a test message using the current form values without saving the settings. The field fills the space beside the Test button.
 
+Entering a test recipient or sending a test email leaves the adapter settings unchanged. Closing the dialog still protects any settings you edited.
+
 ## Send again when the countdown ends
 
 Email controls show the remaining wait and unlock automatically. Changing the test recipient lets you test another address immediately.
@@ -25,6 +27,8 @@ Keep the login prompt open while email delivery retries. The same request suppli
 If email delivery takes more than five minutes, you can reload the login page while the extended login attempt is still valid.
 
 If a share email response is lost, retry in the same dialog to recover the result. If the result expires, the dialog clears the recipient list. Check who received the link before sending again.
+
+Selecting email verification just before the login deadline preserves the remaining login time while delivery is pending.
 
 ## Existing challenges keep their length
 
@@ -57,3 +61,4 @@ Configuration saves, patches, activation changes and persisted reloads are seria
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
 - [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
+- [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)

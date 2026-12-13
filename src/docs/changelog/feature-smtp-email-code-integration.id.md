@@ -8,6 +8,8 @@ Bidang Panjang Kode pada SMTP Notifikasi mengatur verifikasi email serta penyiap
 
 Tekan Enter di kolom Penerima Uji untuk mengirim pesan uji dengan nilai formulir saat ini tanpa menyimpan pengaturan. Kolom ini mengisi ruang di samping tombol uji.
 
+Memasukkan penerima uji atau mengirim email uji tidak mengubah pengaturan adaptor. Saat dialog ditutup, perubahan pengaturan tetap dilindungi.
+
 ## Kirim ulang setelah hitung mundur selesai
 
 Tombol pengiriman email menampilkan sisa waktu tunggu dan aktif kembali secara otomatis. Anda dapat langsung menguji alamat lain dengan mengganti penerima uji.
@@ -25,6 +27,8 @@ Biarkan layar login terbuka selama percobaan ulang pengiriman email. Setelah ema
 Jika pengiriman email memerlukan lebih dari lima menit, Anda dapat memuat ulang halaman login selama percobaan login yang diperpanjang masih berlaku.
 
 Jika respons email berbagi hilang, coba lagi di dialog yang sama untuk mengambil hasilnya. Jika hasil kedaluwarsa, dialog mengosongkan daftar penerima. Periksa siapa yang sudah menerima tautan sebelum mengirim ulang.
+
+Jika Anda memilih verifikasi email menjelang batas waktu login, sisa waktu login tetap tersedia selama menunggu pengiriman.
 
 ## Tantangan yang ada mempertahankan panjangnya
 
@@ -57,3 +61,4 @@ Penyimpanan dan pembaruan konfigurasi, perubahan aktivasi, serta pemuatan ulang 
 - [45661d0](https://github.com/Cognis-Labs-HQ/Cognis/commit/45661d08bc55bd4d24a66aa3ca160cb185013590)
 - [2ef5a0b](https://github.com/Cognis-Labs-HQ/Cognis/commit/2ef5a0bd6a9d4a4f3ee9f862e0d5b28de1aa5d51)
 - [6923f93](https://github.com/Cognis-Labs-HQ/Cognis/commit/6923f9380b49a7aed139e90c78c1660b73f268b4)
+- [b0cddb7](https://github.com/Cognis-Labs-HQ/Cognis/commit/b0cddb76dd8adf27e8373ba786f9abe4db1cc220)

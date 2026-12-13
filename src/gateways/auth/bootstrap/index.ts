@@ -147,9 +147,8 @@ export interface AuthRouteBootstrapRuntime {
     ) => PendingTfaLoginAttempt;
     creditLoginDeliveryWait: (
         id: string,
-        startedAt: number,
-        req?: IncomingMessage,
-    ) => string | undefined;
+        req: IncomingMessage,
+    ) => (() => string | undefined) | undefined;
     getAccessTokenTtlSeconds: () => number;
     getPendingTfaLoginAttempt: (
         loginAttemptId: string,
