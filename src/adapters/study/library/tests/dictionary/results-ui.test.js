@@ -1,3 +1,4 @@
+import { resolveLookupReferences } from "../../ui/app/create-entry/lookup-references.js";
 import { guides } from "../../ui/app/guides.js";
 import { loadLibraryUiModule } from "../reuse/ui-module.ts";
 import {
@@ -11,9 +12,14 @@ import vm from "node:vm";
 
 const schema = {
     id: "test",
+    version: 1,
     layers: [
         {
             id: "words",
+            relationships: [
+                { id: "spelling", targetLayer: "letters" },
+                { id: "reading", targetLayer: "letters", grouped: true },
+            ],
             fields: [
                 {
                     id: "pronunciation",
@@ -21,10 +27,11 @@ const schema = {
                 },
             ],
         },
+        { id: "letters" },
     ],
 };
 
-async function searchPage(lookup, selectedIndex) {
+async function searchPage(lookup, selectedIndex, entries = []) {
     const target = { outerHTML: "" };
     let click;
     const root = {
@@ -62,8 +69,8 @@ async function searchPage(lookup, selectedIndex) {
         }),
         fetchLibrarySchemas: async () => [schema],
         searchLibraryDictionary: lookup,
-        loadDictionaryReferences: async () => [],
-        resolveLookupReferences: (suggestion) => ({ suggestion }),
+        loadDictionaryReferences: async () => entries,
+        resolveLookupReferences,
         escapeHtml: (text) => String(text),
         renderCardContents: (entry) => `<strong>${entry.label}</strong>`,
         layerForEntry: () => schema.layers[0],
@@ -86,6 +93,10 @@ async function searchPage(lookup, selectedIndex) {
         bindStudyNestedNavigation() {},
         mountWhenDirect: async () => {},
     });
+    context.relationSection = loadLibraryUiModule(
+        "app/presentation.js",
+        context,
+    ).relationSection;
     context.createStudyNestedNavigationSlot = () => ({ render: () => "" });
     const search = await importTestModule(
         new URL("../../ui/app/search/index.js", import.meta.url),
@@ -184,6 +195,61 @@ test("dictionary details separate meanings from absent pronunciation fields", as
     assert.equal((html.match(/Pronunciation:/g) || []).length, 0);
     assert.match(html, /<h3>greeting<\/h3>/);
     assert.doesNotMatch(html, /data-dictionary-result=/);
+});
+
+test("dictionary References link each spelling and grouped reading placement in card order", async () => {
+    const entries = ["e", "s", "t"].map((label) => ({
+        id: "card-" + label,
+        sourceRecordId: label,
+        schemaId: "test",
+        layer: "letters",
+        label,
+    }));
+    const result = { schemaId: "test", layer: "words", label: "test" };
+    const references = [...result.label].map((entryId, position) => ({
+        entryId,
+        position,
+        relation: "spelling",
+    }));
+    const links = (html) =>
+        Array.from(
+            html.matchAll(/data-library-entry="([^"]+)">([^<]+)<\/button>/g),
+            (match) => [match[1], match[2]],
+        );
+    const flat = await searchPage(
+        async () => ({
+            results: [{ ...result, references: references.toReversed() }],
+        }),
+        undefined,
+        entries,
+    );
+    const expected = [...result.label].map((letter) => [
+        "card-" + letter,
+        letter,
+    ]);
+    assert.deepEqual(links(flat), expected);
+    const grouped = await searchPage(
+        async () => ({
+            results: [
+                result,
+                {
+                    ...result,
+                    referenceGroups: {
+                        reading: [
+                            [{ entryId: "t" }, { entryId: "e" }],
+                            [
+                                { entryId: "t", position: 1 },
+                                { entryId: "s", position: 0 },
+                            ],
+                        ],
+                    },
+                },
+            ],
+        }),
+        1,
+        entries,
+    );
+    assert.deepEqual(links(grouped), expected);
 });
 
 test("failed searches render a retryable error state rather than successful results", async () => {

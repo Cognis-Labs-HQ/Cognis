@@ -32,6 +32,25 @@ import { openEntryPopup } from "../entry-popup.js";
 import { canCreateLayerEntries } from "../editability.js";
 import { openCreateEntryPopup } from "../create-entry/index.js";
 
+// Cards load once, but each placement needs its own link. Positions restart in each group.
+function dictionaryReferenceEntries(entry, entries) {
+    const byId = new Map(entries.map((card) => [card.id, card]));
+    const groups = [
+        entry.references ?? [],
+        ...Object.values(entry.referenceGroups ?? {}).flat(),
+    ];
+    return groups.flatMap((group) =>
+        group
+            .map(({ entryId, position }, index) => ({
+                card: byId.get(entryId),
+                position: position ?? index,
+            }))
+            .sort((left, right) => left.position - right.position)
+            .map(({ card }) => card)
+            .filter(Boolean),
+    );
+}
+
 let mountController = null;
 
 export async function mount(root, { signal: routerSignal } = {}) {
@@ -114,16 +133,9 @@ export async function mount(root, { signal: routerSignal } = {}) {
                       const result = results[selected],
                           entry = entryFor(result, selected),
                           layer = layerForEntry(schemas, entry);
-                      const relatedIds = new Set(
-                          [
-                              ...(entry.references ?? []),
-                              ...Object.values(
-                                  entry.referenceGroups ?? {},
-                              ).flat(2),
-                          ].map(({ entryId }) => entryId),
-                      );
-                      const related = entries.filter(({ id }) =>
-                          relatedIds.has(id),
+                      const related = dictionaryReferenceEntries(
+                          entry,
+                          entries,
                       );
                       const metadata = [
                           ...new Set([

@@ -78,6 +78,10 @@ Tombol tambah di Kartu Latihan menggunakan ikon yang sama dengan Kalender. Pilih
 
 Denyut lembut menandai langkah berikutnya dalam panduan, pengaturan Study, pembuatan kartu, dan konfigurasi modul. Di Kartu Latihan, tombol untuk menampilkan jawaban atau beralih ke kartu berikutnya berdenyut saat diperlukan. Efek ini nonaktif jika pengurangan gerakan diaktifkan.
 
+## Referensi sesuai urutan kartu
+
+Referensi menampilkan setiap kemunculan sesuai urutan pada kartu, termasuk huruf yang berulang. Pada kata “test”, tombol pertama dan terakhir membuka kartu “t” yang sama.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -103,3 +107,4 @@ Denyut lembut menandai langkah berikutnya dalam panduan, pengaturan Study, pembu
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
+- [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)

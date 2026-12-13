@@ -78,6 +78,10 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 
 チュートリアル、学習の初期設定、カード作成、モジュール設定では、次に押すボタンがゆっくり光ります。フラッシュカードでは、必要に応じて答えを表示するボタンが光り、次に進めるときは次のカードのボタンが光ります。視差効果を減らす設定では動きません。
 
+## 辞書の参照をカードの順に表示
+
+参照欄には、同じ文字が繰り返される場合もカードに現れる順にすべて表示されます。「test」の最初と最後のボタンは、同じ「t」のカードを開きます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -103,3 +107,4 @@ Explore では、現在の階層でプラスボタンを使える場合にのみ
 - [061b6a0](https://github.com/Cognis-Labs-HQ/Cognis/commit/061b6a026e9c19e104282a47a79f7616da3475e6)
 - [04a3346](https://github.com/Cognis-Labs-HQ/Cognis/commit/04a33468b5dcf9648bc2b9e9c4d603032d0e4854)
 - [c77c105](https://github.com/Cognis-Labs-HQ/Cognis/commit/c77c10599e4f666072787403255702edf17b700b)
+- [6478c88](https://github.com/Cognis-Labs-HQ/Cognis/commit/6478c881ac00e189c8c6a31ffeefe1bd4722becc)
