@@ -1,3 +1,7 @@
+import {
+    findDictionaryMatches,
+    verifiedDictionaryKey,
+} from "./store/dictionary.js";
 import { SerialOperations } from "../../../api/reuse/serial-operations.js";
 import { readSchemaJson, writeSchemaJson } from "./store/schema-storage.js";
 import {
@@ -81,6 +85,14 @@ export class LibraryStore {
         });
         const row = result.rows?.[0];
         return row ? JSON.parse(String(row.results_json)) : null;
+    }
+
+    async dictionaryMatches(
+        schemaId: string,
+        locations: LibraryLocation[],
+        results: LibraryDictionaryResult[],
+    ) {
+        return findDictionaryMatches(this.db, schemaId, locations, results);
     }
 
     async saveDictionaryCache(
@@ -749,6 +761,7 @@ export class LibraryStore {
         requestedId?: string,
     ): Promise<LibraryEntry> {
         const id = requestedId ?? randomUUID();
+        const dictionaryKey = await verifiedDictionaryKey(this, input);
         await this.db.transaction(async (transactionDatabase) => {
             await transactionDatabase.executeCommand({
                 option: "INSERT",
@@ -758,6 +771,7 @@ export class LibraryStore {
                     scope: location.scope,
                     scope_id: location.scopeId ?? location.scope,
                     schema_id: input.schemaId,
+                    dictionary_key: dictionaryKey,
                     schema_version: input.schemaVersion,
                     layer: input.layer,
                     language,
