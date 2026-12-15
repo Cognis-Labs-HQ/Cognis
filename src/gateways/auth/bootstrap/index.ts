@@ -146,6 +146,10 @@ export interface AuthRouteBootstrapRuntime {
     createPendingTfaLoginAttempt: (
         input: Omit<PendingTfaLoginAttempt, "id" | "expiresAt">,
     ) => PendingTfaLoginAttempt;
+    creditLoginDeliveryWait: (
+        id: string,
+        req: IncomingMessage,
+    ) => (() => string | undefined) | undefined;
     getAccessTokenTtlSeconds: () => number;
     getPendingTfaLoginAttempt: (
         loginAttemptId: string,
@@ -480,6 +484,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         scriptUrl: "/static/gateways/auth/onboarding-client.js",
         providesCapabilities: ["auth:registrationClient"],
         public: true,
+    });
+    ctx.uiRegistry?.registerCapabilityProvider({
+        scriptUrl: "/static/gateways/auth/adapter-client.js",
+        providesCapabilities: ["auth:adapterClient"],
+        access: { minRole: "admin" },
     });
     ctx.uiRegistry?.registerCapabilityProvider({
         scriptUrl: "/static/gateways/auth/tutorials.js",

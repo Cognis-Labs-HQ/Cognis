@@ -1,5 +1,9 @@
 import { uiCtx } from "../../reuse/ui-ctx.js";
 import { createToggleBindings } from "./reuse/toggle-bindings.js";
+import { changeComponentStatus } from "./reuse/component-status.js";
+import { bindCapability } from "../../reuse/capabilities.js";
+
+const log = bindCapability("ui:log");
 
 function refreshAdministrationComposer(getComposer, getElements) {
     getComposer()?.refresh(getElements());
@@ -174,14 +178,19 @@ export function bindModuleConfigureButtons(
                         moduleRecord,
                         isEnabled: moduleRecord?.status === "enabled",
                         setEnabled: async (enabled) => {
-                            const response = await toggleModule(
-                                moduleId,
-                                enabled ? "enable" : "disable",
+                            const action = enabled ? "enable" : "disable";
+                            const changed = await changeComponentStatus(
+                                { i18n, showToast, log },
+                                {
+                                    kind: "module",
+                                    id: moduleId,
+                                    name: moduleRecord?.name,
+                                    action,
+                                },
+                                () => toggleModule(moduleId, action),
                             );
-                            if (response.ok && enabled) {
-                                await reloadHealthStatus();
-                            }
-                            return response.ok;
+                            if (changed && enabled) await reloadHealthStatus();
+                            return changed;
                         },
                     });
                     if (didSave) {

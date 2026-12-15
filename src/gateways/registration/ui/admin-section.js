@@ -1,3 +1,4 @@
+import { createTransferTables } from "/static/reuse/transfer-tables.js";
 import { createFormBuilder } from "/static/reuse/form-builder.js";
 import { createFormDirtyTracker } from "/static/reuse/unsaved-changes.js";
 
@@ -8,7 +9,40 @@ export function createAdminSection({
     onDirtyChange,
 }) {
     let invitationPolicy = null;
-    let publicRegistrationEnabled = false;
+    let active = [];
+    let renderTables;
+    let tableScope;
+    const publicId = "registration:public";
+    function catalog() {
+        const options = (invitationPolicy?.ssoProviders ?? []).map(
+            (provider) => ({ id: "auth:" + provider.id, label: provider.name }),
+        );
+        if (invitationPolicy?.publicRegistrationLabel)
+            options.unshift({
+                id: publicId,
+                label: i18n.t(invitationPolicy.publicRegistrationLabel),
+            });
+        return options;
+    }
+    function savedSelection() {
+        return catalog()
+            .filter((item) =>
+                item.id === publicId
+                    ? invitationPolicy.publicRegistrationEnabled
+                    : invitationPolicy.activeSsoProviders?.includes(
+                          item.id.slice(5),
+                      ),
+            )
+            .map((item) => item.id);
+    }
+    function isDirty() {
+        const saved = savedSelection();
+        return (
+            policyTracker?.isAnyDirty() === true ||
+            saved.length !== active.length ||
+            saved.some((id) => !active.includes(id))
+        );
+    }
     let policyTracker = null;
     let policyForm = null;
     let policyFormBinding = null;
@@ -19,8 +53,7 @@ export function createAdminSection({
         async (response) => {
             if (response.ok) {
                 invitationPolicy = (await response.json())?.data ?? null;
-                publicRegistrationEnabled =
-                    invitationPolicy?.publicRegistrationEnabled === true;
+                active = savedSelection();
             }
         },
     );
@@ -44,14 +77,6 @@ export function createAdminSection({
                 formId: "registration-policy-form",
                 includeSubmitButton: false,
                 fields: [
-                    {
-                        name: "publicRegistrationEnabled",
-                        labelKey:
-                            "gateway.registration.public_registration_enabled",
-                        type: "radio",
-                        value: String(publicRegistrationEnabled),
-                        options: booleanOptions(publicRegistrationEnabled),
-                    },
                     {
                         name: "founderInvitesEnabled",
                         labelKey: "gateway.registration.allow_founder_invites",
@@ -82,8 +107,12 @@ export function createAdminSection({
     function readPolicyForm() {
         const values = policyFormBinding?.getValues() ?? {};
         return {
-            publicRegistrationEnabled:
-                values.publicRegistrationEnabled === "true",
+            publicRegistrationEnabled: invitationPolicy.publicRegistrationLabel
+                ? active.includes(publicId)
+                : undefined,
+            activeSsoProviders: active
+                .filter((id) => id !== publicId)
+                .map((id) => id.slice(5)),
             founderInvitesEnabled: values.founderInvitesEnabled === "true",
             adminInvitesEnabled: values.adminInvitesEnabled === "true",
         };
@@ -109,16 +138,31 @@ export function createAdminSection({
         policyTracker = createFormDirtyTracker(policyForm, { quiet: true });
         policyChangeHandler = () => {
             policyTracker.sync();
-            onDirtyChange?.("registration", policyTracker.isAnyDirty());
+            onDirtyChange?.("registration", isDirty());
         };
         policyForm.addEventListener("change", policyChangeHandler);
-        onDirtyChange?.("registration", false);
+        onDirtyChange?.("registration", isDirty());
     }
 
     function renderContent() {
         const policyFormHtml =
             isOwner && invitationPolicy ? createPolicyForm().render() : "";
         return `
+      ${
+          policyFormHtml && catalog().length
+              ? `<div class="settings-language-tables" data-registration-options>
+        ${["available", "active"]
+            .map((group) => {
+                const label = escapeHtml(
+                    i18n.t("gateway.registration." + group),
+                );
+                return `<div><div class="settings-language-heading-row components-section-heading"><h3>${label}</h3></div>
+            <table class="language-table" aria-label="${label}" id="registration-${group}"></table></div>`;
+            })
+            .join("")}
+      </div>`
+              : ""
+      }
       ${policyFormHtml}
       <div class="stack">
         <p>${escapeHtml(i18n.t("gateway.registration.invite.page_subtitle"))}</p>
@@ -133,9 +177,9 @@ export function createAdminSection({
         id: "registration",
         label: i18n.t("ui.reuse.registration"),
         dataReady,
-        isDirty: () => policyTracker?.isAnyDirty() === true,
+        isDirty,
         async save() {
-            if (!policyForm || !policyTracker?.isAnyDirty()) return;
+            if (!policyForm || !isDirty()) return;
             const nextPolicy = readPolicyForm();
             const response = await apiFetch("/api/v1/registration/policy", {
                 method: "PUT",
@@ -143,22 +187,20 @@ export function createAdminSection({
                 body: JSON.stringify({
                     publicRegistrationEnabled:
                         nextPolicy.publicRegistrationEnabled,
+                    activeSsoProviders: nextPolicy.activeSsoProviders,
                     founderInvitesEnabled: nextPolicy.founderInvitesEnabled,
                     adminInvitesEnabled: nextPolicy.adminInvitesEnabled,
                 }),
             });
             if (!response.ok)
                 throw new Error("registration_policy_save_failed");
-            publicRegistrationEnabled = nextPolicy.publicRegistrationEnabled;
-            invitationPolicy = nextPolicy;
+            invitationPolicy = { ...invitationPolicy, ...nextPolicy };
             resetPolicyTracker();
         },
         discard() {
             if (!policyForm || !invitationPolicy) return;
-            setRadioValue(
-                "publicRegistrationEnabled",
-                publicRegistrationEnabled,
-            );
+            active = savedSelection();
+            renderTables?.(catalog(), active);
             setRadioValue(
                 "founderInvitesEnabled",
                 invitationPolicy.founderInvitesEnabled === true,
@@ -182,6 +224,24 @@ export function createAdminSection({
                 },
             ],
             onRender: (root) => {
+                tableScope?.abort();
+                tableScope = new AbortController();
+                const container = root.querySelector(
+                    "[data-registration-options]",
+                );
+                renderTables =
+                    container &&
+                    createTransferTables(container, {
+                        availableId: "registration-available",
+                        activeId: "registration-active",
+                        signal: tableScope.signal,
+                        onChange(next) {
+                            active = next;
+                            renderTables(catalog(), active);
+                            onDirtyChange?.("registration", isDirty());
+                        },
+                    });
+                renderTables?.(catalog(), active);
                 policyForm = root.querySelector("#registration-policy-form");
                 resetPolicyTracker();
             },

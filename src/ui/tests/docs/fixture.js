@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import {
     copyFile,
@@ -172,6 +173,7 @@ export async function fixture(
     const i18n = loadTestModule(
         new URL("../../reuse/i18n.js", import.meta.url),
         {
+            "./capabilities.js": createDiagnosticFixture(),
             "./ui-language-state.js": {
                 activeUiLanguage: () => locale,
                 enabledUiLanguages: () => ["en", "de"],
@@ -192,6 +194,7 @@ export async function fixture(
         new URL("../../reuse/side-menu.js", import.meta.url),
         {
             "./escape-html.js": { escapeHtml },
+            "./capabilities.js": createDiagnosticFixture(),
             "./ui-ctx.js": { uiCtx: { capabilities: { contribute() {} } } },
         },
         sandbox,
@@ -201,6 +204,7 @@ export async function fixture(
         {
             "./api-client.js": { apiFetch: request },
             "./presentation.js": presentation,
+            "./capabilities.js": createDiagnosticFixture(),
             "./ui-language-state.js": {
                 activeUiLanguage: () => locale,
                 enabledUiLanguages: () => ["en", "de"],
@@ -211,6 +215,7 @@ export async function fixture(
     const globalSearch = loadTestModule(
         new URL("../../reuse/search-util/docs-index.js", import.meta.url),
         {
+            "../capabilities.js": createDiagnosticFixture(),
             "../ui-language-state.js": { activeUiLanguage: () => locale },
             "../i18n.js": i18n,
             "../docs-client.js": docsClient,
@@ -268,7 +273,10 @@ export async function fixture(
                     };
                 },
             },
-            "../../reuse/page-entry.js": { mountWhenDirect: async () => {} },
+            "../../reuse/page-entry.js": {
+                beginPageLoading: () => () => {},
+                mountWhenDirect: async () => {},
+            },
             "../../reuse/app-router.js": {
                 navigateTo: async () =>
                     assert.fail("Unexpected outside navigation"),
@@ -310,7 +318,7 @@ export async function fixture(
         xmlRequests,
         mount,
         globalSearch: async () =>
-            (await globalSearch.collectGlobalDocsSearchGroups()).flatMap(
+            (await globalSearch.collectGlobalDocumentsSearchGroups()).flatMap(
                 (group) => group.items,
             ),
         search: async () =>
