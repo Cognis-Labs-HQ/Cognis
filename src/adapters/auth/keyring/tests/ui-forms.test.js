@@ -42,7 +42,7 @@ test("account password setup reuses the authenticated credential", () => {
     );
     assert.match(
         keyringSource,
-        /id: "use-account-password"[\s\S]*?variant: "confirm"/,
+        /id: "use-account-password"[^}]*variant: "neutral"[\s\S]*id: "setup"[^}]*variant: "confirm"/,
     );
     assert.match(
         readFileSync(

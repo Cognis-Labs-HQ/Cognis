@@ -225,6 +225,13 @@ export async function fixture(
         return id;
     };
     window.clearInterval = (id) => state.timers.delete(id);
+    const savedTimers = {
+        setInterval: globalThis.setInterval,
+        clearInterval: globalThis.clearInterval,
+    };
+    globalThis.setInterval = window.setInterval;
+    globalThis.clearInterval = window.clearInterval;
+    context.after(() => Object.assign(globalThis, savedTimers));
     context.after(() => {
         Date.now = savedNow;
         globalThis.fetch = savedFetch;
@@ -306,7 +313,8 @@ export async function fixture(
         }
         if (path === "/api/v1/auth/login")
             return Response.json({ data: initialPrompt });
-        if (path === "/api/v1/tfa/login/resend") return state.respond(request);
+        if (path === "/api/v1/auth/tfa/login/resend")
+            return state.respond(request);
         assert.fail(`Unexpected synthetic transport request: ${path}`);
     };
     if (providerContract) {
@@ -353,7 +361,7 @@ export async function fixture(
         requests: state.requests,
         resendRequests: () =>
             state.requests.filter(
-                (entry) => entry.path === "/api/v1/tfa/login/resend",
+                (entry) => entry.path === "/api/v1/auth/tfa/login/resend",
             ),
         async click() {
             root.querySelector("#login-tfa-resend-action").click();

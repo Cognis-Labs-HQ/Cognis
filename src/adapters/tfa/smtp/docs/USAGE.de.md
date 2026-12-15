@@ -8,7 +8,9 @@ Dein Konto braucht eine bestätigte Hauptadresse und funktionierende Zustellung.
 
 ## Beispiele
 
-Fordere einen Einrichtungscode an, gib ihn ein und bestätige; nutze die Methode bei der Anmeldung.
+1. Konfiguriere und aktiviere SMTP in der Administration unter dem Benachrichtigungs-Gateway.
+2. Stelle dort **Codelänge** beispielsweise auf 8 Ziffern und speichere. Neue E-Mail-Verifizierungscodes sowie Einrichtungs- und Anmeldecodes für E-Mail-Code-TFA verwenden diesen Wert.
+3. Aktiviere E-Mail-Code-TFA in den Einstellungen und gib den Code ein, der an die verifizierte primäre E-Mail-Adresse des Kontos gesendet wurde. Verwende bei der Anmeldung den Code der neuesten Anforderung. Erneutes Senden erzeugt einen Ersatzcode nach der aktuellen Richtlinie.
 
 ## Erwartete Ergebnisse
 

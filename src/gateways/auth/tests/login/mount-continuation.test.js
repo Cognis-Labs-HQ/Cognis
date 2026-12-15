@@ -1,4 +1,5 @@
 import "./static-contracts.js";
+import * as countdown from "../../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
@@ -57,10 +58,13 @@ async function exerciseMountedLogin({
     const i18n = { t: (key) => key };
     const ignoreFixtureCallback = () => {};
     const imports = {
+        "/static/reuse/button-countdown.js": countdown,
         "/static/reuse/capabilities.js": createDiagnosticFixture(),
         "./continuation.js": continuationControls,
         "../guides.js": { loginContinuationGuide },
         "./submit.js": {
+            logResetFailure: ignoreFixtureCallback,
+            showResetLinkOutcome: ignoreFixtureCallback,
             createLoginSubmitHandler: (options) => {
                 newestState = options.getState;
                 return ignoreFixtureCallback;
@@ -120,6 +124,7 @@ async function exerciseMountedLogin({
                 capabilities: { get: ignoreFixtureCallback },
             },
         },
+        "./provider-layout.js": { observeProviderLayout() {} },
         "./integrations.js": {
             createLoginIntegrationLoader: () => ({
                 loadConfig: async () => ({ methods: [] }),

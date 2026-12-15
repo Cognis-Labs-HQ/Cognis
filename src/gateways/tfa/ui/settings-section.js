@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createSetupDismissalGuard } from "./setup-dismissal.js";
 import { apiFetch } from "/static/reuse/api-client.js";
@@ -51,7 +52,9 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
 
     const fetchTfaStatus = () => loadTfaStatus(apiFetch);
     const fetchRecoveryCodesStatus = () => loadRecoveryCodesStatus(apiFetch);
-    const beginSetup = (methodId) => beginTfaSetup(apiFetch, methodId);
+    const setupCooldowns = createButtonCooldowns(
+        (setup) => setup?.view?.retryAfterSeconds ?? setup?.retryAfterSeconds,
+    );
     const verifySetup = (methodId, setupId, verification) =>
         verifyTfaSetup(apiFetch, methodId, setupId, verification);
     const cancelSetup = (methodId, setupId) =>
@@ -64,12 +67,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         savePreferredTfaMethods(apiFetch, methodIds);
     const rotateCodes = () => rotateRecoveryCodes(apiFetch);
 
-    async function activateMethod(method) {
+    async function activateMethod(method, button) {
         if (!method?.id) return false;
         if (method?.configuredAt) {
             return enableMethod(method.id);
         }
-        return runTfaSetupFlow(method.id);
+        return runTfaSetupFlow(method.id, button);
     }
 
     function resolveTranslatedTfaErrorMessage(message) {
@@ -79,6 +82,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             invalid_recovery_code: "ui.app.login.tfa.error_invalid",
             code_required: "ui.app.login.tfa.error_invalid",
             recovery_code_required: "ui.app.login.tfa.error_invalid",
+            email_rate_limited: "ui.reuse.delivery_wait",
             email_delivery_unavailable:
                 "ui.app.settings.emails_verify_unavailable",
             primary_email_required: "ui.app.settings.notif_email_required_body",
@@ -259,9 +263,25 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         return nextPreferredMethodIds;
     }
 
-    async function runTfaSetupFlow(methodId) {
+    async function runTfaSetupFlow(methodId, button) {
         if (signal?.aborted) return false;
-        const setup = await beginSetup(methodId);
+        const setup = await setupCooldowns.run(
+            button,
+            methodId,
+            () =>
+                beginTfaSetup(apiFetch, methodId, signal).catch((error) => {
+                    if (signal?.aborted || error?.name === "AbortError") return;
+                    void log("error", "tfa_setup_request_failed", {
+                        component: "tfa",
+                        operation: "beginSetup",
+                        methodId,
+                        errorName: error?.name,
+                    });
+                    return null;
+                }),
+            signal,
+        );
+        if (signal?.aborted || setup === undefined) return false;
         if (!setup?.setupId) {
             showToast(resolveTranslatedTfaErrorMessage(setup?.errorMessage), {
                 variant: resolveTfaErrorToastVariant(setup?.errorMessage),
@@ -301,7 +321,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const dismissal = createSetupDismissalGuard({
             signal,
             onError: (error) => {
-                void log("error", "[tfa] setup dismissal failed", {
+                void log("error", "tfa_setup_dismissal_failed", {
                     component: "tfa",
                     operation: "dismissSetup",
                     errorName: error?.name,
@@ -391,7 +411,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                     ));
                 } catch (error) {
                     cancellationFailed = true;
-                    void log("error", "[tfa] enrollment cancellation failed", {
+                    void log("error", "tfa_setup_cancellation_failed", {
                         component: "tfa",
                         operation: "cancelSetup",
                         errorName: error?.name,
@@ -400,11 +420,10 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             }
         }
         if (cancellationFailed) {
-            void log(
-                "error",
-                "[tfa] enrollment cancellation was not acknowledged",
-                { component: "tfa", operation: "cancelSetup" },
-            );
+            void log("error", "tfa_setup_cancellation_unconfirmed", {
+                component: "tfa",
+                operation: "cancelSetup",
+            });
             if (!signal?.aborted)
                 showToast(i18n.t("gateway.tfa.settings.setup_failed"), {
                     variant: "error",
@@ -633,6 +652,17 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                         methodSelect = overlay.querySelector(
                             "#settings-required-tfa-method",
                         );
+                        const confirm = overlay.querySelector(
+                            '[data-popup-action="confirm"]',
+                        );
+                        const sync = () =>
+                            setupCooldowns.bind(
+                                confirm,
+                                methodSelect.value,
+                                signal,
+                            );
+                        methodSelect.addEventListener("change", sync);
+                        sync();
                     },
                 });
                 if (
@@ -667,13 +697,20 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             .querySelectorAll("#available-tfa-methods tr[data-tfa-method-row]")
             .forEach((row) => {
                 if (!(row instanceof HTMLTableRowElement)) return;
+                const control = row.querySelector?.("td");
+                setupCooldowns.bind(
+                    control,
+                    row.getAttribute("data-tfa-method-row"),
+                    signal,
+                );
                 row.onclick = async () => {
+                    if (control?.disabled) return;
                     const methodId = row.getAttribute("data-tfa-method-row");
                     if (!methodId) return;
                     const method = getAllUniqueMethods().find(
                         (entry) => entry.id === methodId,
                     );
-                    const activated = await activateMethod(method);
+                    const activated = await activateMethod(method, control);
                     if (!activated) return;
                     tfaStatus = await fetchTfaStatus();
                     savedPreferredIds = (tfaStatus?.enabledMethods ?? []).map(

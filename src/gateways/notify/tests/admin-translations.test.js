@@ -5,7 +5,7 @@ import { environment } from "./fixtures/administration.js";
 for (const [locale, labels] of Object.entries({
     en: ["Enabled", "Disabled"],
     de: ["Aktiviert", "Deaktiviert"],
-    id: ["Aktif", "Nonaktif"],
+    id: ["Diaktifkan", "Dinonaktifkan"],
     ja: ["有効", "無効"],
 })) {
     test(`Broadcast status renders actual ${locale} catalog labels`, async (context) => {

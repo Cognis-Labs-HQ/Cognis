@@ -4,6 +4,8 @@ Page Composer verwaltet Elementanordnung, responsive Darstellung, DOM-Lebenszykl
 
 ## Schnittstellen
 
+Die Browserfunktion `ui:pageComposer:targetUrl` erwartet `{ path, sectionId, targetIds }` mit lokalem Pfad und Abschnitts-ID oder geordneten Ziel-IDs. Ungültige Eingaben ergeben `null`. Mit der URL öffnet `ui:navigate` den Abschnitt, klappt übergeordnete Details auf und scrollt zum letzten Ziel. IDs entsprechen `data-composer-target`, `data-collapsible-section`, `data-composer-element` oder einer DOM-ID.
+
 createPageComposer(root, options) erzeugt den Seitenlebenszyklus. Elemente liefern Inhalt und Renderfunktionen; init bindet die Hülle ein und refresh aktualisiert Beschreibungen.
 
 Die editoreigenen Composer-Helfer stellen folgende Verträge bereit. Ihre Quelltextköpfe enthalten Aufrufbeispiele; Seiten verwenden sie normalerweise über `createPageComposer`.
@@ -201,8 +203,6 @@ Eine Speicherung gilt nur bei HTTP `200` mit JSON `data.saved === true` als best
 Fehlgeschlagene oder unbestätigte Speicherungen erhalten den geschützten Entwurf und zeigen in der zugehörigen Ansicht eine lokalisierte Toast-Meldung mit Handlungshinweisen. Nach Abschluss der Anfrage können Sie mit Fertig bewusst eine neue Anfrage senden oder den lokalen Entwurf verwerfen. Bei einem Anfrageabbruch oder einer verlorenen Antwort ist das Ergebnis auf dem Server unbekannt: Daraus folgt nicht, dass nichts geschrieben wurde. Verwerfen stellt die vorherige lokale Ausgangsbasis wieder her und macht einen möglichen Schreibvorgang auf dem Server nicht rückgängig. Diese Ausgangsbasis kann aus einem Standardlayout statt aus einem bestätigten Lesevorgang stammen. Fehlgeschlagene oder fehlerhafte anfängliche Lesevorgänge verwenden weiterhin die bisherige Ersatzdarstellung; diese belegt nicht den Serverzustand. Der Composer wiederholt Anfragen nicht automatisch und gleicht sie nicht durch erneutes Lesen ab. Eine reine Änderung der Ansichtsbreite speichert kein Layout.
 
 Ein erhaltener verschachtelter Editor kann die Speicherung bei inaktiver Unterseite abschließen, ohne dort verspätete Meldungen anzuzeigen oder die Steuerelemente einer anderen Unterseite zu verändern. Nach dem vollständigen Abbau des Composers verändert ein späterer Abschluss die entfernte Ansicht nicht mehr.
-
-Zusätzlich werden Formularentwürfe pro Benutzer, Seitenpfad und Composer-Schlüssel in `localStorage` gehalten. Dadurch bleiben Eingaben nach Seitenneuladen und responsiven Neu-Renderings erhalten. Die persistente Entwurfsspeicherung ist opt-in: Nur Felder, deren nächster Vorfahre `data-composer-include-form-memory="true"` trägt, werden in localStorage geschrieben. Felder ohne opt-in-Vorfahren werden dennoch im flüchtigen In-Memory-Snapshot erfasst, sodass sie responsive Neu-Renderings innerhalb derselben Sitzung überdauern, aber niemals in den persistenten Speicher geschrieben werden. Sensible Felder (`password`, `file`, `hidden` sowie Kennungen mit `password`/`secret`/`token`) sind unabhängig vom opt-in-Status stets von der persistierten Entwurfsspeicherung ausgeschlossen.
 
 ### Native Layout-Aktionen
 

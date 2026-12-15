@@ -129,6 +129,7 @@ export function createRouteScopedToast(showToast, signal) {
 
 export function showLoginReasonToast({ reason, i18n, showToast }) {
     const key = {
+        session_timeout_changed: "ui.app.login.reason.session_timeout_changed",
         session_expired: "ui.app.login.reason.session_expired",
         account_disabled: "ui.app.login.reason.account_disabled",
         session_unavailable: "ui.app.login.error.generic",
