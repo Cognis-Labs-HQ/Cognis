@@ -150,3 +150,35 @@ test("getActiveBroadcastsForRole falls back to the next newest applicable broadc
         ["Newest Popup", "Fallback Bar"],
     );
 });
+
+test("deleting a broadcast clears only its states and ignores late responses", async () => {
+    const store = await makeNotificationStore();
+    const create = (title: string) =>
+        store.createBroadcast({
+            title,
+            message: title,
+            displayMode: "bar",
+            targetRoles: ["user"],
+            startAt: null,
+            endAt: null,
+            requireAcknowledgement: true,
+            redirectUrl: null,
+            enabled: true,
+            createdBy: "admin",
+        });
+    const kept = await create("Keep");
+    const removed = await create("Remove");
+    await store.markBroadcastAcknowledged("alice", removed.id);
+    await store.markBroadcastDismissed("bob", removed.id);
+    await store.markBroadcastAcknowledged("alice", kept.id);
+    assert.equal((await store.listBroadcastStates(removed.id)).length, 2);
+    await store.deleteBroadcast(removed.id);
+    await store.deleteBroadcast(removed.id);
+    await store.markBroadcastAcknowledged("bob", removed.id);
+    assert.deepEqual(await store.listBroadcastStates(removed.id), []);
+    assert.equal((await store.listBroadcastStates(kept.id)).length, 1);
+    assert.deepEqual(
+        (await store.listBroadcasts()).map((entry) => entry.id),
+        [kept.id],
+    );
+});

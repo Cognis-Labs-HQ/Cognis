@@ -1,6 +1,9 @@
 import type { ProbeCache, ProbeCacheFactory } from "@cognis/core";
+import { canonicalJson } from "../content-pack.js";
 import { createHash } from "node:crypto";
 import type {
+    DictionarySource,
+    LibraryLocation,
     LibraryLookupProvider,
     LibraryLookupSuggestion,
     LibrarySchema,
@@ -9,6 +12,8 @@ import type {
 import type { LibraryStore } from "../store.js";
 
 export interface LibraryDictionaryResult extends LibraryLookupSuggestion {
+    dictionarySource?: DictionarySource;
+    existingEntryId?: string;
     schemaId: string;
     layer: string;
 }
@@ -17,7 +22,7 @@ export class LibraryDictionarySearch {
     private readonly cache?: ProbeCache<LibraryDictionaryResult[]>;
 
     constructor(
-        store: LibraryStore,
+        private readonly store: LibraryStore,
         factory?: ProbeCacheFactory,
         log?: NonNullable<Parameters<ProbeCacheFactory>[1]>["log"],
     ) {
@@ -70,6 +75,7 @@ export class LibraryDictionarySearch {
             layer: string,
             query: string,
         ) => Promise<LibraryLookupSuggestion[]>,
+        readable: LibraryLocation[] = [],
     ) {
         const query = String(rawQuery ?? "")
             .normalize("NFKC")
@@ -84,7 +90,7 @@ export class LibraryDictionarySearch {
         const key = createHash("sha256")
             .update(
                 JSON.stringify([
-                    "probe-cache:2",
+                    "probe-cache:3",
                     provider.id,
                     provider.cacheRevision,
                     schema.id,
@@ -104,19 +110,54 @@ export class LibraryDictionarySearch {
                                 provider.supports(schema, layer),
                         )
                         .map(async (layer) =>
-                            (await lookup(layer.id, query)).map((result) => ({
-                                ...result,
-                                schemaId: schema.id,
-                                layer: layer.id,
-                            })),
+                            (await lookup(layer.id, query)).map((result) => {
+                                const label = result.label || query;
+                                // Preserve distinct senses of a spelling independently of provider ranking.
+                                const { confidence, ...identity } = result;
+                                const resultKey = createHash("sha256")
+                                    .update(
+                                        canonicalJson([
+                                            provider.id,
+                                            schema.id,
+                                            layer.id,
+                                            { ...identity, label },
+                                        ]),
+                                    )
+                                    .digest("hex");
+                                return {
+                                    ...result,
+                                    confidence,
+                                    label,
+                                    schemaId: schema.id,
+                                    layer: layer.id,
+                                    dictionarySource: {
+                                        cacheKey: key,
+                                        resultKey,
+                                    },
+                                };
+                            }),
                         ),
                 )
             ).flat(),
         );
+        // The provider cache is shared. Resolve card visibility afresh for each viewer.
+        const matches =
+            readable.length && response.value.length
+                ? await this.store.dictionaryMatches(
+                      schema.id,
+                      readable,
+                      response.value,
+                  )
+                : new Map<string, string>();
         return {
             query,
             cached: response.cached,
-            results: response.value,
+            results: response.value.map((result) => ({
+                ...result,
+                existingEntryId: matches.get(
+                    result.dictionarySource?.resultKey ?? "",
+                ),
+            })),
             cachedAt: response.cachedAt,
         };
     }

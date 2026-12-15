@@ -33,7 +33,7 @@ for (const mode of [
             await settle();
             assert.equal(page.errors.length, 0);
             assert.equal(
-                page.toasts.filter((toast) => toast.options.type === "error")
+                page.toasts.filter((toast) => toast.options.variant === "error")
                     .length,
                 0,
             );
@@ -356,7 +356,7 @@ test("cancelled required configuration reconciles a lost rollback without repeat
         assert.equal(page.lifecycle[0].action, "disable");
         assert.equal(page.visible().action, "enable");
         assert.equal(
-            page.toasts.some((toast) => toast.options.type === "success"),
+            page.toasts.some((toast) => toast.options.variant === "success"),
             false,
         );
     } finally {

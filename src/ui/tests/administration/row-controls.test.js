@@ -7,6 +7,10 @@ import { createCapabilityRegistry } from "../../reuse/capabilities.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { installI18nEnvironment } from "../../../tooling/reuse/i18n-environment.js";
 import { adapterCompositeKey } from "../../app/administration/adapter-controls.js";
+import {
+    bindComponentToggle,
+    changeComponentStatus,
+} from "../../app/administration/reuse/component-status.js";
 import { isModuleEnabled } from "../../app/administration/toggle-flows.js";
 import { Control, localizedRows, rowFixture } from "./fixtures/rows.js";
 
@@ -170,6 +174,10 @@ test("pending power confirmation leaves disclosure available and cancellation re
             import.meta.url,
         ),
         {
+            "./reuse/component-status.js": {
+                bindComponentToggle,
+                changeComponentStatus,
+            },
             "../../reuse/capabilities.js": {
                 bindCapability: createCapabilityRegistry().bind,
             },

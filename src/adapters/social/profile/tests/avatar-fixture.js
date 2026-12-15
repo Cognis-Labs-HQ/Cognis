@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { readFileSync } from "node:fs";
 import { webcrypto } from "node:crypto";
 import { JSDOM } from "jsdom";
@@ -225,6 +226,7 @@ export function avatarFixture(context, { menu = false } = {}) {
     const navbar = loadTestModule(
         new URL("../../../../ui/layouts/navbar-avatar.js", import.meta.url),
         {
+            "../reuse/capabilities.js": createDiagnosticFixture(),
             "../reuse/ui-ctx.js": { uiCtx },
         },
         globals,

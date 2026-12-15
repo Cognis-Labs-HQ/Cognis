@@ -127,3 +127,5 @@ Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/t
 Panduan pengelolaan memakai wadah dek terpilih sebagai batas, termasuk kontrol edit, berbagi, dan ekspor. Panduan tetap tidak tersedia dalam daftar dek.
 
 Panduan latihan mencakup tugas dan umpan balik. Pilih membaca atau menulis melalui pemilih menu mengambang setelah panduan selesai; pemilih tersebut tidak tersedia saat panduan memakai menu.
+
+Setelah latihan membaca atau menulis, **Kartu Berikutnya** berdenyut saat tersedia. Jika kartu bacaan tidak memiliki pilihan jawaban, **Tampilkan Jawaban** berdenyut lebih dahulu. Saat panduan terbuka, hanya tombol panduan yang berdenyut. Pengaturan pengurangan gerakan menonaktifkan efek ini.

@@ -422,7 +422,7 @@ for (const expires of [false, true])
             );
             assert.ok(
                 server.requests.every(
-                    ({ pathname }) => pathname !== "/api/v1/tfa/login/resend",
+                    ({ pathname }) => !pathname.endsWith("/tfa/login/resend"),
                 ),
             );
             assert.equal(
