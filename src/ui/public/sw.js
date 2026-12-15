@@ -25,7 +25,7 @@ const IMMUTABLE_ASSET =
 async function offlineEnabled() {
     const cache = await caches.open(CONTROL_CACHE_NAME);
     const preference = await cache.match(PREFERENCE_URL);
-    if (preference && (await preference.json()).enabled === false) return false;
+    if (!preference || (await preference.json()).enabled !== true) return false;
     const requirements = await cache.match(REQUIREMENTS_URL);
     if (!requirements) return false;
     if (!(await requirements.json()).length) return true;
@@ -95,6 +95,67 @@ function routeAssets(route) {
     );
 }
 
+const QUOTA_RETRY_MS = 60_000;
+const blockedControls = new Map();
+let quotaLoggedUntil = 0;
+let assetWritesPausedUntil = 0;
+
+async function pruneModules(routes, generation) {
+    const cache = await caches.open(CACHE_NAME);
+    const allowed = new Set(routes.flatMap(routeAssets).map(assetKey));
+    let removed = false;
+    for (const request of await cache.keys()) {
+        if (generation !== catalogGeneration) break;
+        if (
+            new URL(request.url).pathname.startsWith("/static/modules/") &&
+            !allowed.has(request.url)
+        )
+            removed = (await cache.delete(request)) || removed;
+    }
+    return removed;
+}
+
+// Cache Storage can require space for a second copy even on replacement.
+// Keep reads available, and back off only the control that actually failed.
+async function writeControl(
+    cache,
+    key,
+    value,
+    routes,
+    generation = catalogGeneration,
+) {
+    const body = JSON.stringify(value);
+    const previous = await cache.match(key);
+    if (previous && (await previous.text()) === body) return;
+    const blocked = blockedControls.get(key);
+    const put = () => cache.put(key, Response.json(value));
+    try {
+        if (blocked && Date.now() < blocked.until) throw blocked.error;
+        try {
+            await put();
+        } catch (error) {
+            if (error?.name !== "QuotaExceededError") throw error;
+            if (!(await pruneModules(routes ?? (await catalog()), generation)))
+                throw error;
+            if (routes && generation !== catalogGeneration) return;
+            await put();
+        }
+        blockedControls.delete(key);
+    } catch (error) {
+        if (
+            error?.name === "QuotaExceededError" &&
+            (!blocked || Date.now() >= blocked.until)
+        )
+            blockedControls.set(key, {
+                error,
+                until: Date.now() + QUOTA_RETRY_MS,
+            });
+        // Missing requirements deny navigation if an updated guard cannot be saved.
+        if (key === REQUIREMENTS_URL) await cache.delete(REQUIREMENTS_URL);
+        throw error;
+    }
+}
+
 async function refreshCatalog(waitUntil) {
     const generation = ++catalogGeneration;
     const response = await fetchAvailable("/api/v1/ui/offline-routes", {
@@ -109,26 +170,18 @@ async function refreshCatalog(waitUntil) {
     );
     if (generation !== catalogGeneration) return [];
     const control = await caches.open(CONTROL_CACHE_NAME);
-    await control.put(REQUIREMENTS_URL, Response.json(payload.offlineGuards));
-    await control.put(
-        CATALOG_URL,
-        new Response(JSON.stringify(routes), {
-            headers: { "content-type": "application/json" },
-        }),
+    await writeControl(
+        control,
+        REQUIREMENTS_URL,
+        payload.offlineGuards,
+        routes,
+        generation,
     );
+    if (generation !== catalogGeneration) return [];
+    await writeControl(control, CATALOG_URL, routes, routes, generation);
+    if (generation !== catalogGeneration) return [];
     catalogPromise = Promise.resolve(routes);
-    const cleanup = (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const allowed = new Set(routes.flatMap(routeAssets).map(assetKey));
-        for (const request of await cache.keys()) {
-            if (generation !== catalogGeneration) return;
-            if (
-                new URL(request.url).pathname.startsWith("/static/modules/") &&
-                !allowed.has(request.url)
-            )
-                await cache.delete(request);
-        }
-    })();
+    const cleanup = pruneModules(routes, generation);
     if (waitUntil) waitUntil(cleanup);
     else await cleanup;
     return routes;
@@ -239,6 +292,10 @@ self.addEventListener("install", (event) => {
                     },
                 ),
             );
+            // A positive receipt lets opt-out work by deletion even at quota.
+            const control = await caches.open(CONTROL_CACHE_NAME);
+            if (!(await control.match(CATALOG_URL)))
+                await writeControl(control, PREFERENCE_URL, { enabled: true });
             await refreshCatalog();
         })(),
     );
@@ -270,6 +327,13 @@ async function preservePublicAssets() {
                         !allowedModules.has(assetKey(request)))
                 )
                     continue;
+                // Installation already populated every hashed output in this
+                // build. Copying retired bundles accumulates every past release.
+                if (
+                    IMMUTABLE_ASSET.test(url.pathname) &&
+                    !allowedModules.has(assetKey(request))
+                )
+                    continue;
                 if (await destination.match(request)) continue;
                 const response = await source.match(request);
                 if (cacheable(response))
@@ -289,7 +353,7 @@ self.addEventListener("activate", (event) => {
     );
 });
 
-let accessWrite = Promise.resolve();
+let policyWrite = Promise.resolve();
 
 self.addEventListener("message", (event) => {
     const reply = event.ports?.[0];
@@ -305,27 +369,24 @@ self.addEventListener("message", (event) => {
             if (!response) throw new Error("offline_requirements_unavailable");
             return response.json();
         }
-        if (event.data?.type === "COGNIS_OFFLINE_ACCESS") {
-            accessWrite = accessWrite
+        const access = event.data?.type === "COGNIS_OFFLINE_ACCESS";
+        if (access || event.data?.type === "COGNIS_OFFLINE_PREFERENCE") {
+            const key = access ? ACCESS_URL : PREFERENCE_URL;
+            const enabled = access
+                ? event.data.allowed === true
+                : event.data.enabled !== false;
+            policyWrite = policyWrite
                 .catch(() => {})
                 .then(async () => {
                     const cache = await caches.open(CONTROL_CACHE_NAME);
-                    await cache.put(
-                        ACCESS_URL,
-                        Response.json({ allowed: event.data.allowed === true }),
+                    if (!enabled) return cache.delete(key);
+                    await writeControl(
+                        cache,
+                        key,
+                        access ? { allowed: true } : { enabled: true },
                     );
                 });
-            await accessWrite;
-            return null;
-        }
-        if (event.data?.type === "COGNIS_OFFLINE_PREFERENCE") {
-            const cache = await caches.open(CONTROL_CACHE_NAME);
-            await cache.put(
-                PREFERENCE_URL,
-                new Response(
-                    JSON.stringify({ enabled: event.data.enabled !== false }),
-                ),
-            );
+            await policyWrite;
             return null;
         }
         if (event.data?.type === "COGNIS_OFFLINE_ROUTES") {
@@ -352,10 +413,10 @@ self.addEventListener("message", (event) => {
             const control = await caches.open(CONTROL_CACHE_NAME);
             await control.delete(CATALOG_URL);
             // Order revocation after any older policy write.
-            accessWrite = accessWrite
+            policyWrite = policyWrite
                 .catch(() => {})
                 .then(() => control.delete(ACCESS_URL));
-            await accessWrite;
+            await policyWrite;
             event.waitUntil(
                 (async () => {
                     const cache = await caches.open(CACHE_NAME);
@@ -382,12 +443,16 @@ self.addEventListener("message", (event) => {
         task
             .then((result) => reply?.postMessage({ result }))
             .catch(async (error) => {
+                reply?.postMessage({ error: "offline_catalog_unavailable" });
+                if (error?.name === "QuotaExceededError") {
+                    if (Date.now() < quotaLoggedUntil) return;
+                    quotaLoggedUntil = Date.now() + QUOTA_RETRY_MS;
+                }
                 await log("error", "offline_catalog_operation_failed", {
                     component: "core",
                     operation: "offlineCatalog",
                     errorName: error?.name,
                 });
-                reply?.postMessage({ error: "offline_catalog_unavailable" });
             }),
     );
 });
@@ -444,7 +509,7 @@ async function assetResponse(request, moduleAsset, event) {
         return fetch(request, { cache: "no-store" });
     const control = await caches.open(CONTROL_CACHE_NAME);
     const preference = await control.match(PREFERENCE_URL);
-    if (preference && (await preference.json()).enabled === false)
+    if (!preference || (await preference.json()).enabled !== true)
         return fetch(request);
     const generation = catalogGeneration;
     if (request.headers?.has("authorization")) return fetch(request);
@@ -485,6 +550,7 @@ async function assetResponse(request, moduleAsset, event) {
             if (mutableCatalog && cacheable(response))
                 await response.clone().arrayBuffer();
             if (
+                Date.now() >= assetWritesPausedUntil &&
                 cacheable(response) &&
                 (!moduleAsset ||
                     (generation === catalogGeneration &&
@@ -498,6 +564,10 @@ async function assetResponse(request, moduleAsset, event) {
                     response.clone(),
                     previousSnapshot,
                 ).catch((error) => {
+                    if (error?.name === "QuotaExceededError") {
+                        if (Date.now() < assetWritesPausedUntil) return;
+                        assetWritesPausedUntil = Date.now() + QUOTA_RETRY_MS;
+                    }
                     return log("error", "public_asset_cache_write_failed", {
                         component: "core",
                         operation: "cachePublicAsset",

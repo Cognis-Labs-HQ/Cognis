@@ -1,3 +1,9 @@
+import { createDeliveryPoller } from "../../../gateways/reuse/delivery-poll.js";
+import type { RouteContext } from "../../../api/reuse/route-context.js";
+import {
+    deliveryHeaders,
+    respondDeliveryLimit,
+} from "../../../gateways/reuse/delivery-retry.js";
 import { declareSmtpContracts } from "./contracts/declarations.js";
 import {
     registerBootstrapFlow,
@@ -14,6 +20,7 @@ export async function bootstrapNotifyAdapter(
     ctx: NotifyAdapterBootstrapCtx,
     sender: SmtpNotificationSender,
 ): Promise<void> {
+    const log = ctx.log;
     declareSmtpContracts(
         ctx.capabilities
             .require<Ctx>("system:ctx")
@@ -34,7 +41,7 @@ export async function bootstrapNotifyAdapter(
                 ? "dark"
                 : "light";
         } catch (error) {
-            ctx.log?.("warn", "smtp_recipient_theme_unavailable", {
+            log?.("error", "smtp_recipient_theme_unavailable", {
                 component: "notify-smtp",
                 operation: "resolveRecipientTheme",
                 errorName: error instanceof Error ? error.name : undefined,
@@ -77,6 +84,11 @@ export async function bootstrapNotifyAdapter(
     sender.test = async (emailAddress, config) => {
         await root.flow.run("smtp:testEmail", { to: emailAddress, config });
     };
+    const pollTest = createDeliveryPoller<{ sent: boolean }>(
+        "notify-smtp",
+        "sendTestEmail",
+        log,
+    );
     ctx.registerRoute(async (req, res, url) => {
         if (
             url.pathname !== "/api/v1/gateways/notify/adapters/smtp/test" ||
@@ -92,19 +104,35 @@ export async function bootstrapNotifyAdapter(
                 ? (body.config as Record<string, unknown>)
                 : undefined;
         try {
-            await ctx.capabilities.require<
-                (
-                    id: string,
-                    recipient: string,
-                    config?: Record<string, unknown>,
-                ) => Promise<void>
-            >("notify:testSender")(
-                sender.senderId,
-                String(body.to ?? "").trim(),
-                config,
+            const response = await pollTest(
+                req,
+                res,
+                body,
+                {
+                    accountId:
+                        ctx.capabilities.get<RouteContext["getAuthClaims"]>(
+                            "auth:getAuthClaims",
+                        )?.(req)?.sub ?? "",
+                },
+                async () => {
+                    await ctx.capabilities.require<
+                        (
+                            id: string,
+                            recipient: string,
+                            config?: Record<string, unknown>,
+                        ) => Promise<void>
+                    >("notify:testSender")(
+                        sender.senderId,
+                        String(body.to ?? "").trim(),
+                        config,
+                    );
+                    return { sent: true };
+                },
             );
+            if (!response) return true;
         } catch (error) {
-            ctx.log?.("error", "smtp_test_failed", {
+            if (respondDeliveryLimit(res, error)) return true;
+            log?.("error", "smtp_test_failed", {
                 component: "notify-smtp",
                 operation: "sendTestEmail",
                 errorName: error instanceof Error ? error.name : "UnknownError",
@@ -121,7 +149,7 @@ export async function bootstrapNotifyAdapter(
             );
             return true;
         }
-        res.writeHead(200, { "content-type": "application/json" });
+        res.writeHead(200, deliveryHeaders(sender.cooldownSeconds));
         res.end(JSON.stringify({ data: { sent: true } }));
         return true;
     }, "notify");

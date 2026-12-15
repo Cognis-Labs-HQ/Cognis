@@ -10,7 +10,7 @@ import {
 import { applyDocumentTitle, createI18n } from "../../reuse/i18n.js";
 import { loadMarkdownDocumentHtml } from "../../reuse/markdown-document.js";
 import { createPageComposer } from "../../reuse/page-composer/index.js";
-import { mountWhenDirect } from "../../reuse/page-entry.js";
+import { beginPageLoading, mountWhenDirect } from "../../reuse/page-entry.js";
 import { navigateTo } from "../../reuse/app-router.js";
 import { registerSearchIndex } from "../../reuse/search-util/popup.js";
 import { createSideMenu } from "../../reuse/side-menu.js";
@@ -202,14 +202,37 @@ export async function mount(root, { signal } = {}) {
 
     let activeHtml = null;
     let activeVersionBar = "";
-    let activeViews = "";
+    let pendingView;
+    let finishLoading;
     let activeSelection = { slug: "", version: "latest", view: "info" };
     let requestSequence = 0;
     const documentsSearchContent = new Map();
 
+    function stopLoading() {
+        finishLoading?.();
+        finishLoading = undefined;
+        pendingView = undefined;
+    }
+
+    signal?.addEventListener("abort", stopLoading, { once: true });
+
+    function selectView(view) {
+        for (const button of root.querySelectorAll(
+            ".docs-view-button[data-doc-view]",
+        ))
+            button.setAttribute(
+                "aria-pressed",
+                String(button.dataset.docView === view),
+            );
+    }
+
     function renderActiveDocument() {
         const documentElement = root.querySelector("#doc");
         if (!documentElement || activeHtml === null) return;
+        const activeViews = renderDocumentViews(
+            i18n,
+            pendingView ?? activeSelection.view,
+        );
         documentElement.innerHTML = `${activeVersionBar}${activeViews}<div data-doc-content>${activeHtml}</div>`;
     }
 
@@ -226,8 +249,12 @@ export async function mount(root, { signal } = {}) {
         const item = navigationDocuments.find(
             (document) => document.slug === slug,
         );
-        if (!item) return;
+        if (!item || signal?.aborted) return;
         const sequence = ++requestSequence;
+        pendingView = view;
+        selectView(view);
+        // Overlapping requests share one wheel until the latest selection settles.
+        finishLoading ??= beginPageLoading();
         let html;
         try {
             html = await loadMarkdownDocumentHtml(
@@ -236,6 +263,7 @@ export async function mount(root, { signal } = {}) {
             );
         } catch (error) {
             if (signal?.aborted || sequence !== requestSequence) return;
+            selectView(activeSelection.view);
             reportClientError({
                 component: "docs",
                 operation: "load_document",
@@ -246,6 +274,8 @@ export async function mount(root, { signal } = {}) {
             });
             showToast(i18n.t("ui.app.docs.load_error"), { variant: "error" });
             return;
+        } finally {
+            if (sequence === requestSequence) stopLoading();
         }
         // If the page was navigated away from while the fetch was in flight,
         // bail out before touching the DOM or history (fall through to nothing).
@@ -253,7 +283,6 @@ export async function mount(root, { signal } = {}) {
         activeHtml = html;
         activeSelection = { slug, version, view };
         activeVersionBar = renderVersionBar(i18n, item, version, view);
-        activeViews = renderDocumentViews(i18n, view);
         if (version === "latest" || version === item.version)
             documentsSearchContent.delete(slug);
         renderActiveDocument();

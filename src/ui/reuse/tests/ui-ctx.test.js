@@ -1,3 +1,4 @@
+import { targetUrl } from "../page-composer/target-url.js";
 import { createCapabilityRegistry } from "../capabilities.js";
 import { registerFloatingMenus } from "../floating-menu-queue.js";
 import { installPageReadiness } from "../page-readiness.js";
@@ -24,6 +25,7 @@ function loadUiCtxForTests() {
     return loadTestModule(
         new URL("../ui-ctx.js", import.meta.url),
         {
+            "./page-composer/target-url.js": { targetUrl },
             "./capabilities.js": { uiCapabilities: createCapabilityRegistry() },
             "./flow-contracts.js": context,
             "./tutorials/index.js": { installTutorials },
@@ -236,4 +238,33 @@ test("uiCtx installs executable floating-menu queue flows before page providers 
     assert.equal(element.hidden, true);
     for (const action of ["request", "present", "dismiss", "release"])
         assert.equal(uiCtx.flowExists(`ui:floatingMenu:${action}`), true);
+});
+
+test("page composer exposes safe local links for sections and ordered targets", () => {
+    const { uiCtx } = loadUiCtxForTests();
+    const link = uiCtx.capabilities.get("ui:pageComposer:targetUrl");
+    assert.equal(
+        link({
+            path: "/administration",
+            sectionId: "components",
+            targetIds: ["example", "example:external-login"],
+        }),
+        "/administration?target=example&target=example%3Aexternal-login#components",
+    );
+    assert.equal(
+        link({ path: "/admin", targetIds: ["bad&target=other"] }),
+        null,
+    );
+    assert.equal(
+        link({ path: "/settings", sectionId: "languages" }),
+        "/settings#languages",
+    );
+    for (const path of [
+        "//remote",
+        "/../other",
+        "https://other",
+        "/admin?unsafe",
+        "/a%2fb",
+    ])
+        assert.equal(link({ path, sectionId: "roles" }), null);
 });

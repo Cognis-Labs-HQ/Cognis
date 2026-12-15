@@ -183,20 +183,26 @@ export async function registerSmtpActions(
             );
         },
     );
-    const send: SendEmailAction = async (input) =>
-        (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
-            ReturnType<SendEmailAction>
-        >;
+    const send: SendEmailAction = (input) =>
+        sender.runEmailRequest(
+            input,
+            async () =>
+                (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
+                    ReturnType<SendEmailAction>
+                >,
+        );
     const deliver: DeliverEmailAction = async ({
         signal,
         expiresAt,
         ...input
     }) => {
         assertDeliveryLifetime({ signal, expiresAt });
-        const result = await root.flow.run(sendFlow, {
-            ...input,
-            lifetime: { signal, expiresAt },
-        });
+        const result = await sender.runEmailRequest(input, () =>
+            root.flow.run(sendFlow, {
+                ...input,
+                lifetime: { signal, expiresAt },
+            }),
+        );
         const receipt = result.data.receipt as { notificationId: string };
         return sender.trackEmail(input.purpose, receipt.notificationId);
     };

@@ -27,6 +27,7 @@
  * ```
  */
 
+import { targetUrl } from "./page-composer/target-url.js";
 import { uiCapabilities } from "./capabilities.js";
 import { registerFloatingMenus } from "./floating-menu-queue.js";
 import { installPageReadiness } from "./page-readiness.js";
@@ -161,6 +162,7 @@ const UI_CTX_KEY = Symbol.for("cognis.uiCtx");
 export const uiCtx =
     globalThis[UI_CTX_KEY] ?? (globalThis[UI_CTX_KEY] = createFlowEngine());
 
+uiCtx.capabilities.contribute("ui:pageComposer:targetUrl", targetUrl);
 uiCtx.capabilities.contribute("ui:reuse", createReuseResources());
 if (!uiCtx.capabilities.get("ui:broadcast"))
     uiCtx.capabilities.contribute("ui:broadcast", createTopBanners());

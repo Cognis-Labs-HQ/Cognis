@@ -4,6 +4,10 @@ Antarmuka publik dan aturan operasional Pendaftaran.
 
 ## Antarmuka
 
+Gateway menyediakan halaman administrasi pendaftaran. `GET /api/v1/registration/policy` menggabungkan label adaptor publik aktif dengan opsi SSO dari `auth:listRegistrationProviders`. Hanya pemilik yang dapat mengubah daftar `activeSsoProviders` yang awalnya kosong melalui PUT. `gateAccountCreation` memeriksa penyedia aktif untuk identitas baru dan tetap menerima undangan.
+
+Formulir undangan menggunakan `Prefer: respond-async` untuk pengiriman email. Setelah HTTP 202, formulir mengirim `operationId` yang diterima melalui POST ke titik akhir yang sama. Hanya pengundang semula yang dapat mengambil hasilnya. Pemeriksaan status tidak menerbitkan token baru.
+
 `POST /api/v1/registration/check`
 
 Pendaftaran memeriksa nama pengguna sebelum membuka dialog persetujuan dan meminta pengguna memilih nama lain jika sudah dipakai. Gateway menjalankan alur `registration:checkAccount` sebelum pendaftaran dilanjutkan. Ekstensi dapat mengembalikan kode penolakan dari `authorizeRegistration` atau `validateUsername`. Penolakan berdasarkan kebijakan melewati pemeriksaan nama pengguna oleh Auth dan membiarkan undangan tetap belum digunakan. Alur pemeriksaan tersedia selama gateway Pendaftaran aktif.
@@ -51,6 +55,8 @@ Kredensial dari Auth hanya memberikan akses ke operasi onboarding yang dideklara
 ## Referensi
 
 ### Spesifikasi Teknis
+
+Tutorial Kebijakan Pendaftaran menampilkan tabel penyedia hanya bagi pemilik dengan setidaknya satu metode tersedia. Pemilik juga dapat meninjau izin undangan. Administrator lain mulai dari tautan Undang.
 
 | Halaman / bagian                    | Panduan               | Akses          |
 | ----------------------------------- | --------------------- | -------------- |
