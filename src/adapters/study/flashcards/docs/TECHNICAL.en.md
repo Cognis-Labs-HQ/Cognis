@@ -123,3 +123,5 @@ See the [shared contract](/docs/adapters/social/messages/technical) for this beh
 The management guide uses the selected deck container as its boundary, including the edit, share and export controls. It remains unavailable in the deck list.
 
 The practice guide covers the task and feedback. Choose reading or writing with the normal floating-menu selector after the guide finishes; it is not available while the tutorial owns that menu.
+
+After a reading or writing attempt, **Next Card** pulses when it becomes available. If a reading card has no answer choices, **Show Answer** pulses first. Only the tutorial controls pulse while a guide is open. Reduced motion turns off these cues.

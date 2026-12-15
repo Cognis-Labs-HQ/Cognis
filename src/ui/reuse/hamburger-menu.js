@@ -13,7 +13,7 @@
  *   });
  *
  * @param {HTMLButtonElement} button
- * @param {{ items: Array<{ id: string, label: string, variant?: 'default'|'danger', disabled?: boolean, title?: string }> }} options
+ * @param {{ items: Array<{ id: string, label: string, variant?: 'default'|'danger', disabled?: boolean, title?: string, onMount?: (item: HTMLButtonElement) => void }> }} options
  * @returns {Promise<string|null>}
  */
 let stylesheetReady = null;
@@ -133,12 +133,15 @@ export async function openHamburgerMenu(button, { items }) {
             }
         }
 
-        menu.querySelectorAll(".hamburger-menu-item").forEach((itemButton) => {
-            itemButton.addEventListener("click", () => {
-                const actionId = itemButton.getAttribute("data-action-id");
-                cleanup(actionId);
-            });
-        });
+        menu.querySelectorAll(".hamburger-menu-item").forEach(
+            (itemButton, index) => {
+                menuItems[index]?.onMount?.(itemButton);
+                itemButton.addEventListener("click", () => {
+                    const actionId = itemButton.getAttribute("data-action-id");
+                    cleanup(actionId);
+                });
+            },
+        );
 
         document.addEventListener("click", onOutsideClick, true);
         document.addEventListener("keydown", onKeyDown, true);

@@ -124,10 +124,7 @@ function initializeLanguagePreferences(
                 );
         }
 
-        languagePriority = sanitizeLanguagePriority(
-            languagePriority,
-            getSupportedLanguageCodes(),
-        );
+        languagePriority = sanitizeLanguagePriority(languagePriority);
         if (JSON.stringify(languagePriority) === previousPriority) return;
         pendingMode = "manual";
         log("language_draft_changed", {

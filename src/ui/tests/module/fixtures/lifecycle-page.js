@@ -115,6 +115,14 @@ export async function fixture({
             : persisted,
         version: "1.0.0",
         updateAvailable,
+        ...(updateAvailable
+            ? {
+                  installedVersion: "1.0.0",
+                  defaultBranch: "main",
+                  selectedBranch: "main",
+                  branches: [{ name: "main", version: "1.0.1" }],
+              }
+            : {}),
         restartRequired,
         categories: [],
         tags: [],
@@ -438,6 +446,7 @@ export async function fixture({
                             "src/ui/reuse/api-client.js",
                             "src/ui/reuse/presentation.js",
                             "src/ui/reuse/escape-html.js",
+                            "src/ui/reuse/capabilities.js",
                             "src/ui/reuse/button-loading.js",
                             "src/ui/reuse/mount-scope.js",
                         ].includes(relative),

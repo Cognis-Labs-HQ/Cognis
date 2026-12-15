@@ -76,6 +76,11 @@ test("auth security preferences present login timeout as a subsection", () => {
         /<h3 class="components-section-heading">\$\{escapeHtml\(i18n\.t\("gateway\.auth\.security\.session_timeout_label"\)\)\}<\/h3>/,
     );
     assert.match(SOURCE, /settings-login-session-timeout-unit/);
+    assert.doesNotMatch(SOURCE, /settings-login-session-timeout-reset/);
+    assert.match(
+        STYLES,
+        /#settings-login-session-timeout-unit:disabled\s*\{\s*cursor: not-allowed/,
+    );
     assert.match(SOURCE, /components-section settings-auth-password-reset/);
 });
 
@@ -83,22 +88,9 @@ test("auth security preferences register timeout changes by dirty key", () => {
     assert.match(SOURCE, /LOGIN_SESSION_TIMEOUT_DIRTY_KEY/);
     assert.match(
         SOURCE,
-        /markDirty\?\.\(\s*LOGIN_SESSION_TIMEOUT_DIRTY_KEY,\s*usesDefaultSessionTimeout !== originalUsesDefaultSessionTimeout \|\|\s*getTimeoutMinutes\(\) !== originalSessionTimeoutMinutes,/,
+        /markDirty\?\.\(\s*LOGIN_SESSION_TIMEOUT_DIRTY_KEY,\s*getTimeoutMinutes\(\) !== originalSessionTimeoutMinutes,/,
     );
     assert.match(SOURCE, /syncLoginSessionTimeoutDirtyState/);
-});
-
-test("auth security preferences can reset to the administration default", () => {
-    assert.match(SOURCE, /settings-login-session-timeout-reset/);
-    assert.match(SOURCE, /<svg viewBox="0 0 24 24"/);
-    assert.match(SOURCE, /usesDefaultSessionTimeout = true/);
-    assert.match(SOURCE, /\{ useDefault: true \}/);
-    assert.match(SOURCE, /latestTimeout\.maximumMinutes/);
-    assert.match(SOURCE, /resetLoginSessionTimeoutToGlobal/);
-    assert.match(
-        SOURCE,
-        /aria-label="\$\{escapeHtml\(i18n\.t\("gateway\.auth\.security\.session_timeout_reset"\)\)\}">/,
-    );
 });
 
 test("auth security preferences show a non-selectable Never default", () => {

@@ -5,6 +5,7 @@ import {
 } from "../../api/reuse/access-token-http.js";
 import {
     getAccessTokenTtlSeconds,
+    lookupAccessToken,
     verifyAccessToken,
     type AccessRole,
 } from "./access-tokens.js";
@@ -157,6 +158,15 @@ export function canAccessUserData(
     targetUsername: string,
 ): boolean {
     return claims.sub === targetUsername || hasMinRole(claims.role, "admin");
+}
+
+export function sessionDenialCode(req: IncomingMessage) {
+    const token = extractBearerToken(req) ?? extractCookieToken(req);
+    const stored = token ? lookupAccessToken(token) : null;
+    return stored?.revoked &&
+        stored.revocationReason === "session_timeout_changed"
+        ? "session_timeout_changed"
+        : "unauthorized";
 }
 
 function assessCredential(

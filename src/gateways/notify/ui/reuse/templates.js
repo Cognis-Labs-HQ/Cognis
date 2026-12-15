@@ -19,3 +19,56 @@ export async function loadAdminTemplates(names) {
     );
     return Object.fromEntries(entries);
 }
+
+/** Label narrow table cells with the corresponding column heading. */
+export function labelBroadcastCells(panel) {
+    const headings = panel.querySelectorAll(
+        ".notif-broadcast-table > thead th",
+    );
+    panel.querySelectorAll(".notif-broadcast-row").forEach((row) => {
+        Array.from(row.cells).forEach((cell, index) => {
+            cell.dataset.label = headings[index].textContent;
+        });
+    });
+}
+/** Bind the aggregate checkbox to the mounted role table. */
+export function bindRoles(panel, binding) {
+    const allUsers = panel.querySelector('[name="broadcastAll"]');
+    const roles = Array.from(panel.querySelectorAll('[name="broadcastRoles"]'));
+    const count = panel.querySelector(".notif-role-count");
+    function syncSelection() {
+        const selected = roles.filter((input) => input.checked).length;
+        allUsers.disabled = !roles.length;
+        allUsers.checked = selected > 0 && selected === roles.length;
+        allUsers.indeterminate = selected > 0 && selected < roles.length;
+        count.textContent = `${selected} / ${roles.length}`;
+    }
+    allUsers.addEventListener(
+        "change",
+        () => {
+            roles.forEach((input) => {
+                input.checked = allUsers.checked;
+            });
+            syncSelection();
+        },
+        { signal: binding.signal },
+    );
+    roles.forEach((input) =>
+        input.addEventListener("change", syncSelection, {
+            signal: binding.signal,
+        }),
+    );
+    syncSelection();
+    return syncSelection;
+}
+
+/** Remove only the disclosure row paired with a broadcast. */
+export function removeAcknowledgementDetailRow(broadcastRow) {
+    const nextRow = broadcastRow.nextElementSibling;
+    if (
+        nextRow instanceof HTMLTableRowElement &&
+        nextRow.classList.contains("notif-broadcast-ack-row")
+    ) {
+        nextRow.remove();
+    }
+}

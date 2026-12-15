@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Masuk.
 
 ## Antarmuka
 
+Kueri CTX `auth:listAccessRoles` mengembalikan peran akun yang didukung. `auth:listRegistrationProviders` mencantumkan adaptor masuk aktif beserta ID, nama, dan klasifikasi SSO. Penyedia dari `auth:registerProvider` mengikuti siklus hidup adaptor.
+
 ### Arsitektur
 
 Kelas utama adalah `CoreAuthGateway` di `src/gateways/auth/gateway.ts`. Kelas ini menyimpan peta adapter terdaftar, kumpulan ID adapter yang diaktifkan, dan referensi ke adapter lokal (yang disambungkan secara terpisah melalui `setLocalAdapter()`).
@@ -83,6 +85,8 @@ Skema penyedia mengatur koneksi eksternal. COGNIS_ACCESS_TOKEN_TTL_SECONDS menga
 
 ## Perilaku
 
+Klien admin `auth:adapterClient.isConfigured({ adapterId, signal })` melaporkan status konfigurasi yang divalidasi penyedia autentikasi.
+
 ### Ikhtisar
 
 Gateway Autentikasi adalah titik masuk tunggal untuk semua operasi login dan identitas di Cognis. Gateway ini memisahkan platform dari penyedia autentikasi tertentu dengan menempatkan dirinya di antara route handler dan adapter autentikasi konkret. Mengganti penyedia autentikasi — dari kata sandi lokal ke LDAP atau SAML — hanya membutuhkan pengaktifan adapter baru melalui API admin; tidak ada route handler atau layanan inti yang perlu diubah.
@@ -121,6 +125,8 @@ Perubahan sumber autentikasi menjalankan alur `reconcile-auth-sources` setelah p
 Pembatalan konfirmasi kata sandi hanya berjalan untuk sesi akun penuh yang terautentikasi. Penyiapan halaman anonim dan tamu Share dapat mengunci atau mengganti status keyring tanpa mengirim permintaan khusus akun `DELETE /api/v1/auth/verify`.
 
 Untuk akses halaman HTML, `getCookieSession` mengembalikan `sub`, `role`, `providerId`, dan `setupPending` dari kuki sesi yang valid. Fungsi mengembalikan `null` jika kuki tidak ada atau token gagal divalidasi. Identitas halaman tidak memuat `ttlSeconds`. Untuk menetapkan batas waktu sesi khusus, kirim bilangan bulat JSON `timeoutMinutes` ke `PUT /api/v1/auth/login-session-timeout`. Rentangnya mulai dari 1 hingga batas maksimum yang dikonfigurasi. Nilai maksimum 0 menonaktifkan batas waktu khusus.
+
+Rute batas waktu menandai sesi masuk yang dicabut karena perubahan ini dengan `session_timeout_changed`. Pengalihan kuki dan pemeriksaan identitas sesi memakai alasan ini untuk menampilkan pesan kesalahan saat masuk. Durasi yang lebih panjang berlaku saat masuk berikutnya. Memuat ulang pengaturan mempertahankan durasi pribadi yang lebih pendek.
 
 ### Penyedia profil eksternal
 
@@ -232,6 +238,8 @@ Respons dengan `loginIntegrationId` dan `loginUrl: "/login"` menunjuk penyedia v
 | `DELETE /api/v1/auth/login-attempt` | Hanya menerima JSON `{loginAttemptId}`. Membatalkan percobaan yang cocok dengan cookie dan mengembalikan `204`. Badan permintaan yang tidak valid menghasilkan `400`. |
 
 Kedua rute menetapkan `Cache-Control: no-store` dan menjalankan alur Auth `auth:loginContinuation` melalui tahap `validateRequest` dan `applyContinuation`. Percobaan tersimpan di memori server selama lima menit. Cookie `cognis_login_attempt` bersifat HttpOnly dan SameSite=Lax dengan cakupan `/api/v1/auth`. Auth menerapkan kebijakan atribut Secure. Pembacaan mempertahankan batas waktu dan status pengiriman. Penyedia verifikasi memperbarui data tampilan lewat `auth:updateLoginPresentation`. Pemuatan ulang memulihkan data verifikasi dan tenggat pengiriman ulang.
+
+Batas login lima menit mengecualikan hingga sepuluh menit waktu tunggu pengiriman. TFA memanggil `auth:creditLoginDeliveryWait` versi 2 saat permintaan aktif dimulai dan mengakhiri waktu tunggu saat permintaan selesai. Auth memperhitungkan waktu tunggu sebelum memeriksa kedaluwarsa. Waktu yang tumpang tindih dihitung sekali. Percobaan yang kedaluwarsa atau sudah digunakan tetap tidak valid. Saat waktu tambahan diberikan, Auth hanya memperbarui kuki yang sesuai untuk sisa masa berlaku percobaan login.
 
 Proses masuk yang tertunda menggantikan percobaan dalam cookie permintaan. Permintaan independen tanpa cookie tersebut membuat percobaan terpisah. Cookie yang disimpan browser menentukan percobaan yang dilanjutkan. GET dan DELETE tidak mengubah cookie. Kedaluwarsa, pemakaian atomik, pembatalan yang cocok, keluar, proses masuk yang berhasil dengan faktor utama saja, serta pembersihan Auth menonaktifkan percobaan terkait.
 

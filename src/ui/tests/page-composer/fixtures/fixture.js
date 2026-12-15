@@ -189,6 +189,7 @@ try {
         steps: ["first", "second", "third"].map((id) => ({
             id,
             target: "responsive.fixture:form",
+            highlightNext: true,
             titleKey: "ui.reuse.settings",
             bodyKey: "ui.app.settings.page_subtitle",
             effects: { callout: true, spotlight: true, arrow: true },

@@ -3,6 +3,7 @@
   <string name="adapter.study.library.viewed_save_error">Die Karte konnte nicht als angesehen gespeichert werden. Zum erneuten Versuch nochmals öffnen.</string>
   <string name="gateway.study.library_search_placeholder">Alle Ebenen durchsuchen</string>
   <string name="gateway.study.library_search_clear">Suche löschen</string>
+  <string name="gateway.study.library_open_explore">In Explore öffnen</string>
   <string name="gateway.study.library_create">Karte erstellen</string>
   <string name="gateway.study.library_create_typed">{type}-Karte erstellen</string>
   <string name="gateway.study.library_create_error">Die Bibliothekskarte konnte nicht erstellt werden. Prüfe den eingegebenen Inhalt und versuche es erneut.</string>
@@ -212,7 +213,7 @@
   <string name="adapter.study.library.tutorial.search.search.results.title">Suchergebnisse</string>
   <string name="adapter.study.library.tutorial.search.search.results.body">Prüfen Sie Wörterbuchtreffer mit Sprache, Lesungen und Bedeutungen.</string>
   <string name="adapter.study.library.tutorial.search.inspect.before.importing.title">Vor dem Import prüfen</string>
-  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Öffnen Sie ein Ergebnis, um Lesungen und Bedeutungen zu vergleichen, bevor Sie es in Ihre Sammlung importieren.</string>
+  <string name="adapter.study.library.tutorial.search.inspect.before.importing.body">Wählen Sie einen neuen Treffer aus, um Lesungen und Bedeutungen vor dem Erstellen zu prüfen. Verfügbare Karten öffnen sich direkt in Explore.</string>
   <string name="adapter.study.library.tutorial.requests.title">Bibliotheksanfragen</string>
   <string name="adapter.study.library.tutorial.requests.request.status.title">Anfragestatus</string>
   <string name="adapter.study.library.tutorial.requests.request.status.body">Filtern Sie Anfragen und prüfen Sie den Bearbeitungsstand vor einer weiteren Änderung.</string>
@@ -228,7 +229,7 @@
   <string name="adapter.study.library.tutorial.explore.filter.and.select.title">Sammlung eingrenzen</string>
   <string name="adapter.study.library.tutorial.explore.filter.and.select.body">Wählen Sie Sprache und Ebene und grenzen Sie Karten über verfügbare Filter ein. Öffnen Sie eine Karte für Lesungen, Bedeutungen und Beziehungen.</string>
   <string name="adapter.study.library.tutorial.explore.practise.writing.title">Schreibübung Öffnen</string>
-  <string name="adapter.study.library.tutorial.explore.practise.writing.body">Klicken Sie auf die Zeichenschaltfläche, um die Striche dieser Karte zu üben, oder überspringen Sie die Übung mit Weiter.</string>
+  <string name="adapter.study.library.tutorial.explore.practise.writing.body">Mit der Zeichenschaltfläche üben Sie die Striche dieser Karte. Sie können auch ohne Zeichnen fortfahren.</string>
   <string name="adapter.study.library.tutorial.explore.collect.and.request.title">Karten merken und ändern</string>
   <string name="adapter.study.library.tutorial.explore.collect.and.request.body">Merken Sie nützliche Karten als Favoriten. Schlagen Sie fehlende Inhalte oder Korrekturen vor und verfolgen Sie den Status unter Anfragen.</string>
   <string name="adapter.study.library.tutorial.search.compare.dictionary.matches.title">Wörterbuchtreffer vergleichen</string>
@@ -244,7 +245,7 @@
   <string name="adapter.study.library.tutorial.explore.drawing.tools.title">Versuch Zurücksetzen</string>
   <string name="adapter.study.library.tutorial.explore.drawing.tools.body">Zurücksetzen leert den aktuellen Versuch. Das Fragezeichen im Zeichenfenster öffnet Hinweise; über Schließen gelangen Sie zur Sammlung zurück.</string>
   <string name="adapter.study.library.tutorial.explore.create.card.title">Eigene Karte Erstellen</string>
-  <string name="adapter.study.library.tutorial.explore.create.card.body">Mit der Plusaktion erstellen Sie Inhalte für diese Sprache. Klicken Sie darauf, um den Editor kennenzulernen, oder verschieben Sie dies mit Weiter.</string>
+  <string name="adapter.study.library.tutorial.explore.create.card.body">Öffnen Sie mit der Plusschaltfläche den Karteneditor für diese Ebene oder wählen Sie „Abschließen“, um die Anleitung zu beenden.</string>
   <string name="adapter.study.library.tutorial.explore.choose.card.type.title">Kartentyp Auswählen</string>
   <string name="adapter.study.library.tutorial.explore.choose.card.type.body">Wählen Sie den gewünschten Kartentyp, etwa Wort oder Satz. Die verfügbaren Typen gehören zum Inhaltsmodell dieser Sprache.</string>
   <string name="adapter.study.library.tutorial.explore.open.card.editor.title">Zum Editor Weitergehen</string>

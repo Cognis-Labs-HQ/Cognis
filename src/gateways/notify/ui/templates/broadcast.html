@@ -40,8 +40,31 @@
             />
         </label>
         <div class="notif-debug-field notif-debug-field--full">
-            <p class="notif-broadcast-subheading">{broadcast_roles_label}</p>
-            <div class="notif-broadcast-role-options">{role_checkboxes}</div>
+            <table class="notif-broadcast-role-options">
+                <caption>
+                    {broadcast_roles_label}
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            <label class="notif-checkbox-option">
+                                <input
+                                    type="checkbox"
+                                    name="broadcastAll"
+                                    checked />
+                                <span>{all_users_label}</span>
+                                <span
+                                    class="notif-role-count"
+                                    aria-hidden="true"
+                                ></span
+                            ></label>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {role_checkboxes}
+                </tbody>
+            </table>
         </div>
         <div class="notif-debug-field notif-debug-field--full">
             <label class="notif-broadcast-switch-field">
@@ -92,7 +115,6 @@
                     <th>{broadcast_table_ack_label}</th>
                     <th>{broadcast_table_status_label}</th>
                     <th>{actions_label}</th>
-                    <th>{broadcast_table_details_label}</th>
                 </tr>
             </thead>
             <tbody class="notif-broadcast-table-body">
