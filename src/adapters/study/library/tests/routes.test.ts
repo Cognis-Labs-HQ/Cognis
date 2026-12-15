@@ -509,3 +509,44 @@ test("Library rejects oversized JSON before invoking a mutation", async () => {
     );
     assert.equal(writes, 0);
 });
+
+test("Library list and direct links check current language enrollment even for admins", async () => {
+    const entries = [
+        { language: "ja", id: "a" },
+        { language: "fi", id: "b" },
+    ];
+    const languages = ["JA"];
+    const route = createLibraryRoutes(
+        {
+            list: async () => entries,
+            read: async (_: unknown, id: string) =>
+                entries.find((entry) => entry.id === id),
+        } as never,
+        createAuthContext(
+            new Map([["token", { sub: "alice", role: "admin" }]]),
+        ) as never,
+        undefined,
+        async (account) => {
+            assert.equal(account, "alice");
+            return languages;
+        },
+    );
+    async function get(path = "") {
+        const response = new ResponseRecorder();
+        await route(
+            new RequestRecorder({ method: "GET", token: "token" }) as never,
+            response as never,
+            new URL("http://localhost/api/v1/study/library/entries" + path),
+        );
+        return {
+            status: response.statusCode,
+            data: JSON.parse(response.payload).data,
+        };
+    }
+    assert.deepEqual((await get()).data, [entries[0]]);
+    assert.equal((await get("/b")).status, 404);
+    assert.equal((await get("/a")).status, 200);
+    languages.pop();
+    assert.equal((await get("/a")).status, 404);
+    assert.deepEqual((await get()).data, []);
+});

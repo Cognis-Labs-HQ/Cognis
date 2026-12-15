@@ -160,6 +160,7 @@ test("shipped Study manifests express UUID dependencies for practice and reward 
             manifests.library.uuid,
             manifests.progress.uuid,
         ]);
+    assert.ok(manifests.library.requires.includes(manifests.classes.uuid));
     assert.deepEqual(manifests.leaderboard.requires, [manifests.progress.uuid]);
     for (const manifest of Object.values(manifests)) {
         assert.equal(manifest.gateway, "study");

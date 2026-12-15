@@ -136,6 +136,10 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         purpose: string;
         variables: Record<string, string>;
     }) => {
+        if (emailInput.recipientEmail === "busy@example.com")
+            throw Object.assign(new Error("email_rate_limited"), {
+                retryAfterSeconds: 7,
+            });
         assert.equal(emailInput.purpose, "gateway:share:shareLinks");
         assert.ok(emailActions.get(emailInput.purpose));
         shareEmailRecipients.push(emailInput.recipientEmail);
@@ -554,6 +558,16 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         "guest@example.com",
         "guest@example.com",
     ]);
+
+    const partial = await dispatchJson(
+        "POST",
+        adminToken,
+        `/api/v1/share/tokens/${encodeURIComponent(createResponse.body.data.id)}/email`,
+        { recipients: ["busy@example.com", "ready@example.com"] },
+    );
+    assert.equal(partial.statusCode, 429);
+    assert.deepEqual(partial.body.error.failedRecipients, ["busy@example.com"]);
+    assert.equal(shareEmailRecipients.at(-1), "ready@example.com");
 
     const listResponse = await dispatchJson(
         "GET",

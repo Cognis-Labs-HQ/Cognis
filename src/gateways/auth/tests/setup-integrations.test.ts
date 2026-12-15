@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CapabilityStore } from "@cognis/core";
 import { CoreAuthGateway } from "../gateway.js";
-import { issueAccessToken } from "../access-tokens.js";
+import {
+    issueAccessToken,
+    revokeAccessTokensForSubject,
+} from "../access-tokens.js";
 import { createSessionRoutes } from "../bootstrap/routes/session.js";
 import { createAuthRouteBootstrapRuntime } from "../bootstrap/route-runtime.js";
 import { loadLocalAccountStore } from "../bootstrap/local-account.js";
@@ -141,6 +144,18 @@ test("identity introspection exposes only verified metadata and preserves limite
             setupPending: true,
         },
     });
+    revokeAccessTokensForSubject("share:ordinary", "session_timeout_changed");
+    const revoked = makeResponse();
+    await route(
+        request,
+        revoked as unknown as import("node:http").ServerResponse,
+        new URL("http://localhost/api/v1/auth/session-identity"),
+        { component: "gateway:auth", method: "GET", path: request.url },
+    );
+    assert.equal(revoked.status, 401);
+    assert.deepEqual(JSON.parse(revoked.payload), {
+        error: { code: "session_timeout_changed" },
+    });
     const denied = makeResponse();
     request.headers.authorization = "Bearer invalid-synthetic-credential";
     await route(
@@ -150,4 +165,5 @@ test("identity introspection exposes only verified metadata and preserves limite
         { component: "gateway:auth", method: "GET", path: request.url },
     );
     assert.equal(denied.status, 401);
+    assert.equal(JSON.parse(denied.payload).error.code, "unauthorized");
 });

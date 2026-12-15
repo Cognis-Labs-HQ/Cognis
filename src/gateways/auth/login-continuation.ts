@@ -25,6 +25,7 @@ export interface LoginContinuation {
         req: IncomingMessage,
         result: LoginFlowSessionResult,
     ): { cookie: string; data: LoginContinuationData };
+    refreshCookie(req: IncomingMessage, attemptId: string): string | undefined;
     resume(req: IncomingMessage): LoginContinuationData | null;
     cancel(req: IncomingMessage, expectedAttemptId: string): void;
     clear(req: IncomingMessage): void;
@@ -45,6 +46,18 @@ function readAttemptId(req: IncomingMessage): string | null {
     if (matches.length !== 1) return null;
     const value = matches[0].slice(COOKIE_NAME.length + 1);
     return isLoginAttemptId(value) ? value : null;
+}
+
+function continuationCookie(
+    req: IncomingMessage,
+    attempt: PendingTfaLoginAttempt,
+): string {
+    const seconds = Math.max(
+        0,
+        Math.floor((attempt.expiresAt - Date.now()) / 1000),
+    );
+    const secure = shouldSetSecureCookie(req) ? "; Secure" : "";
+    return `${COOKIE_NAME}=${attempt.id}; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure}`;
 }
 
 export function createLoginContinuation(
@@ -106,15 +119,20 @@ export function createLoginContinuation(
             const previousId = readAttemptId(req);
             if (previousId && previousId !== attempt.id) clear(req);
             presentations.set(attempt.id, data);
-            const seconds = Math.max(
-                0,
-                Math.floor((attempt.expiresAt - Date.now()) / 1000),
-            );
-            const secure = shouldSetSecureCookie(req) ? "; Secure" : "";
             return {
-                cookie: `${COOKIE_NAME}=${attempt.id}; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure}`,
+                cookie: continuationCookie(req, attempt),
                 data: structuredClone(data),
             };
+        },
+        refreshCookie(req, attemptId) {
+            // A different tab may have bound a newer login in this browser.
+            if (
+                readAttemptId(req) !== attemptId ||
+                !presentations.has(attemptId)
+            )
+                return;
+            const attempt = getAttempt(attemptId);
+            if (attempt) return continuationCookie(req, attempt);
         },
         updatePresentation(attemptId, integrationId, update) {
             prune();

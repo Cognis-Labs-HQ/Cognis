@@ -95,7 +95,12 @@
   <string name="ui.app.modules.required">Required</string>
   <string name="ui.app.modules.dependencies_title">Module dependencies</string>
   <string name="ui.app.modules.optional">Optional</string>
-  <string name="ui.app.modules.dependencies_message">{{module}} module has the following dependencies. Installation cannot proceed until all required dependencies are installed. Choosing not to install optional dependencies may degrade user experience.</string>
+  <string name="ui.app.modules.dependencies_message">{{module}} needs the required modules installed and enabled. You can skip optional modules.</string>
+  <string name="ui.app.modules.dependencies_required">Install and enable the required modules to continue with {{module}}.</string>
+  <string name="ui.app.modules.dependencies_optional">You can continue with {{module}} now. The remaining modules are optional and can be added later.</string>
+  <string name="ui.app.modules.required_hint">Required to continue</string>
+  <string name="ui.app.modules.optional_hint">Optional. You can add this module later.</string>
+  <string name="ui.app.modules.dependencies_ready">All dependencies are enabled.</string>
   <string name="ui.app.modules.hard_dependency_blocked">Install and enable every required dependency before continuing.</string>
   <string name="ui.app.modules.configure_adapters">Configure Adapters</string>
   <string name="ui.app.modules.configure_later">Later</string>

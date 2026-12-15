@@ -295,13 +295,13 @@ export async function fixture(options = {}) {
             identifier: url.href,
         });
         modules.set(identifier, module);
-        await module.link((child, referring) =>
-            moduleFor(child, referring.identifier),
-        );
         return module;
     }
     const plugin = await moduleFor(
         new URL("src/adapters/notify/internal/ui/navbar-plugin.js", root).href,
+    );
+    await plugin.link((child, referring) =>
+        moduleFor(child, referring.identifier),
     );
     await plugin.evaluate();
     const mounting = plugin.namespace.mountProvider(uiCtx);

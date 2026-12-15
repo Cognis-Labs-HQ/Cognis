@@ -264,6 +264,18 @@ test("auth gateway exposes provider registration to modules", async () => {
         getLoginMethods().some((method) => method.id === "module-provider"),
     );
     const systemCtx = capabilities.require<Ctx>(CTX_CAPABILITY);
+    const listProviders = systemCtx.requireCapability<
+        () => Array<{ id: string; sso: boolean }>
+    >("auth:listRegistrationProviders");
+    assert.ok(
+        listProviders().some(
+            (provider) => provider.id === "module-provider" && provider.sso,
+        ),
+    );
+    assert.deepEqual(
+        systemCtx.requireCapability<() => string[]>("auth:listAccessRoles")(),
+        ["user", "teacher", "moderator", "admin", "owner"],
+    );
     const loginUiResult = await systemCtx.flow.run("construct-login-ui");
     assert.deepEqual(loginUiResult.stageResults["augment-methods"], [
         {
@@ -290,6 +302,9 @@ test("auth gateway exposes provider registration to modules", async () => {
         },
     ]);
     unregisterProvider();
+    assert.ok(
+        !listProviders().some((provider) => provider.id === "module-provider"),
+    );
     assert.ok(
         getLoginMethods().every((method) => method.id !== "module-provider"),
     );

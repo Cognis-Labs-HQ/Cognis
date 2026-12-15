@@ -588,3 +588,157 @@ for (const cache of ["reload", "no-cache"]) {
         );
     });
 }
+
+test("upgrades retire old hashed bundles and retain current assets", async () => {
+    const fixture = workerFixture();
+    const prior = await fixture.caches.open("cognis-offline-previous");
+    const retired = "/assets/chunks/page-XXXXXXXX.js";
+    await prior.put(retired, new Response("retired"));
+    await fixture.lifecycle("install");
+    await fixture.lifecycle("activate");
+    fixture.unavailable = true;
+    await assert.rejects(fixture.request(retired), /server_unreachable/);
+    assert.equal(
+        await (await fixture.request("/assets/entry-ABCDEFGH.js")).text(),
+        "public asset",
+    );
+});
+
+function limitStorage(fixture, full) {
+    const open = fixture.caches.open;
+    let attempts = 0;
+    fixture.caches.open = async (name) => {
+        const cache = await open(name);
+        const put = cache.put;
+        cache.put = async (request, response) => {
+            attempts++;
+            if (await full())
+                throw new DOMException("full", "QuotaExceededError");
+            await put(request, response);
+        };
+        return cache;
+    };
+    return () => attempts;
+}
+
+test("unchanged controls need no free space and revocation works at quota", async () => {
+    const fixture = workerFixture();
+    fixture.guards = ["guard"];
+    await fixture.lifecycle("install");
+    await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: true });
+    await fixture.message("COGNIS_OFFLINE_PREFERENCE", { enabled: true });
+    const attempts = limitStorage(fixture, () => true);
+    await fixture.message("COGNIS_REFRESH_OFFLINE_ROUTES");
+    await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: true });
+    await fixture.message("COGNIS_OFFLINE_PREFERENCE", { enabled: true });
+    await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: false });
+    assert.equal(attempts(), 0);
+    assert.equal(fixture.messages.length, 0);
+    fixture.unavailable = true;
+    await assert.rejects(
+        fixture.request("/private", "navigate"),
+        /server_unreachable/,
+    );
+});
+
+test("catalogue quota recovery reclaims obsolete module revisions before retrying", async () => {
+    const fixture = workerFixture();
+    const route = (revision) => ({
+        public: true,
+        scriptUrl: "/static/modules/demo/page.js?revision=" + revision,
+        offline: { assets: [] },
+    });
+    fixture.routes = [route(1), route(2)];
+    await fixture.lifecycle("install");
+    await fixture.request(route(1).scriptUrl);
+    await fixture.request(route(2).scriptUrl);
+    const cache = await fixture.caches.open(
+        (await fixture.caches.keys()).find(
+            (name) => !name.endsWith("-control"),
+        ),
+    );
+    assert.ok(await cache.match(route(1).scriptUrl));
+    const attempts = limitStorage(
+        fixture,
+        async () => !!(await cache.match(route(1).scriptUrl)),
+    );
+    fixture.routes = [route(2)];
+    assert.equal(
+        (await fixture.message("COGNIS_REFRESH_OFFLINE_ROUTES")).result.length,
+        1,
+    );
+    assert.equal(attempts(), 2);
+    assert.ok(await cache.match(route(2).scriptUrl));
+    assert.equal(fixture.messages.length, 0);
+});
+
+test("persistent quota failures back off, acknowledge every request and recover", async () => {
+    const fixture = workerFixture();
+    await fixture.lifecycle("install");
+    let full = true;
+    const attempts = limitStorage(fixture, () => full);
+    fixture.guards = ["guard"];
+    for (let i = 0; i < 10; i++)
+        assert.equal(
+            (await fixture.message("COGNIS_REFRESH_OFFLINE_ROUTES")).error,
+            "offline_catalog_unavailable",
+        );
+    assert.equal(attempts(), 1);
+    assert.equal(
+        fixture.messages.filter(
+            (message) =>
+                message.entry?.message === "offline_catalog_operation_failed",
+        ).length,
+        1,
+    );
+    fixture.unavailable = true;
+    await assert.rejects(
+        fixture.request("/private", "navigate"),
+        /server_unreachable/,
+    );
+    fixture.unavailable = false;
+    full = false;
+    fixture.advance(60_001);
+    assert.ok((await fixture.message("COGNIS_REFRESH_OFFLINE_ROUTES")).result);
+    assert.equal(attempts(), 2);
+});
+
+test("opting out at quota survives a catalogue refresh and blocks cached assets", async () => {
+    const fixture = workerFixture();
+    await fixture.lifecycle("install");
+    const attempts = limitStorage(fixture, () => true);
+    assert.equal(
+        (await fixture.message("COGNIS_OFFLINE_PREFERENCE", { enabled: false }))
+            .result,
+        null,
+    );
+    await fixture.message("COGNIS_REFRESH_OFFLINE_ROUTES");
+    assert.equal(attempts(), 0);
+    fixture.unavailable = true;
+    await assert.rejects(
+        fixture.request("/assets/entry-ABCDEFGH.js"),
+        /server_unreachable/,
+    );
+});
+
+test("full asset storage keeps serving online resources and resumes caching later", async () => {
+    const fixture = workerFixture();
+    await fixture.lifecycle("install");
+    let full = true;
+    const attempts = limitStorage(fixture, () => full);
+    for (const path of ["/static/a.css", "/static/b.css"])
+        assert.equal(
+            await (await fixture.request(path)).text(),
+            "public asset",
+        );
+    assert.equal(attempts(), 1);
+    full = false;
+    fixture.advance(60_001);
+    await fixture.request("/static/b.css");
+    assert.equal(attempts(), 2);
+    fixture.unavailable = true;
+    assert.equal(
+        await (await fixture.request("/static/b.css")).text(),
+        "public asset",
+    );
+});
