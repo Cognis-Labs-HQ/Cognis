@@ -1,4 +1,11 @@
-import { loadAdminTemplates } from "./reuse/templates.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
+const log = bindCapability("ui:log");
+import {
+    removeAcknowledgementDetailRow,
+    labelBroadcastCells,
+    bindRoles,
+    loadAdminTemplates,
+} from "./reuse/templates.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { createAdminDraft } from "./reuse/admin-draft.js";
 import { ACCESS_ROLES, getRoleLabel } from "/static/reuse/access-role.js";
@@ -21,20 +28,26 @@ export function createAdminSection({
     escapeHtml,
     showToast,
     onDirtyChange,
+    openPopup,
+    signal: pageSignal,
 }) {
     const draft = createAdminDraft({
         id: "broadcasts",
         onDirtyChange,
         submitSelector:
-            ".notif-broadcast-create, .notif-broadcast-toggle, .notif-broadcast-refresh",
+            ".notif-broadcast-create, [data-broadcast-action], .notif-broadcast-refresh",
     });
+    pageSignal?.addEventListener("abort", draft.unmount, { once: true });
+    let availableRoles = ACCESS_ROLES;
     let detailIntent = null;
     const stylesheetReady = ensurePageStylesheet(
         "/static/gateways/notify/broadcast-admin.css",
     );
 
     async function loadUsers() {
-        const response = await apiFetch("/api/v1/users");
+        const response = await apiFetch("/api/v1/users", {
+            signal: pageSignal,
+        });
         if (!response.ok) return [];
         const payload = await response.json();
         return Array.isArray(payload?.data) ? payload.data : [];
@@ -48,6 +61,8 @@ export function createAdminSection({
         const payload = await response.json();
         if (!Array.isArray(payload?.data))
             throw new Error("broadcast_list_invalid");
+        if (Array.isArray(payload.availableRoles))
+            availableRoles = payload.availableRoles;
         return payload.data;
     }
 
@@ -118,7 +133,7 @@ export function createAdminSection({
         if (!broadcastRows.length) {
             return `
         <tr>
-          <td colspan="9" class="notif-broadcast-empty-cell">${escapeHtml(i18n.t("gateway.notify.admin.broadcast_none"))}</td>
+          <td colspan="8" class="notif-broadcast-empty-cell">${escapeHtml(i18n.t("gateway.notify.admin.broadcast_none"))}</td>
         </tr>
       `;
         }
@@ -137,31 +152,30 @@ export function createAdminSection({
                 const toggleLabel = broadcast.enabled
                     ? i18n.t("ui.reuse.disable")
                     : i18n.t("ui.reuse.enable");
-                const detailToggleLabel = i18n.t(
-                    "gateway.notify.admin.broadcast_expand_details",
-                );
+                const title = escapeHtml(broadcast.title ?? "");
+                const deleteLabel = escapeHtml(i18n.t("ui.reuse.delete"));
                 const detailsCell = broadcast.requireAcknowledgement
-                    ? '<span class="notif-broadcast-row-indicator" aria-hidden="true">▸</span>'
-                    : `<span class="notif-broadcast-static-indicator">${escapeHtml(i18n.t("gateway.notify.admin.broadcast_details_static"))}</span>`;
+                    ? `<button type="button" class="btn-neutral notif-broadcast-details" aria-expanded="false" aria-label="${escapeHtml(detailRowLabel(false))} · ${title}"><span class="notif-broadcast-row-indicator" aria-hidden="true">▸</span>${escapeHtml(i18n.t("ui.reuse.yes"))}</button>`
+                    : escapeHtml(i18n.t("ui.reuse.no"));
                 const expandableAttributes = broadcast.requireAcknowledgement
-                    ? ` data-expandable="true" tabindex="0" role="button" aria-expanded="false" aria-label="${escapeHtml(detailToggleLabel)}"`
+                    ? ' data-expandable="true"'
                     : "";
 
                 return `
           <tr class="notif-broadcast-row${broadcast.requireAcknowledgement ? " notif-broadcast-row--expandable" : ""}" data-broadcast-id="${escapeHtml(broadcast.id)}"${expandableAttributes}>
-            <td>${escapeHtml(broadcast.title ?? "")}</td>
+            <td>${title}</td>
             <td class="notif-broadcast-message-cell">${renderMarkdown(broadcast.message ?? "")}</td>
             <td>${escapeHtml(roleText)}</td>
             <td>${escapeHtml(renderScheduleText(broadcast))}</td>
             <td>${escapeHtml(broadcast.displayMode === "popup" ? i18n.t("gateway.notify.admin.broadcast_mode_popup") : i18n.t("gateway.notify.admin.broadcast_mode_bar"))}</td>
-            <td>${broadcast.requireAcknowledgement ? "✓" : "—"}</td>
+            <td>${detailsCell}</td>
             <td>
               <span class="state-pill ${broadcast.enabled ? "pill-active" : "pill-disabled"}">${escapeHtml(statusText)}</span>
             </td>
-            <td>
-              <button type="button" class="${broadcast.enabled ? "btn-cancel" : "btn-confirm"} btn-animated notif-broadcast-toggle" data-broadcast-id="${escapeHtml(broadcast.id)}" data-toggle="${escapeHtml(toggleAction)}">${escapeHtml(toggleLabel)}</button>
-            </td>
-            <td class="notif-broadcast-row-details">${detailsCell}</td>
+            <td><div class="notif-broadcast-actions">
+              <button type="button" class="notif-broadcast-toggle ${broadcast.enabled ? "btn-cancel btn-pause" : "btn-confirm btn-play"}" data-broadcast-action="${toggleAction}" title="${escapeHtml(toggleLabel)}" aria-label="${escapeHtml(toggleLabel)} · ${title}"></button>
+              <button type="button" class="btn-cancel btn-trash notif-broadcast-delete" data-broadcast-action="delete" title="${deleteLabel}" aria-label="${deleteLabel} · ${title}"></button>
+            </div></td>
           </tr>
         `;
             })
@@ -170,14 +184,16 @@ export function createAdminSection({
 
     function renderBroadcastContent(broadcastRows) {
         if (!draft.active()) return "";
-        const roleCheckboxes = ACCESS_ROLES.map(
-            (role) => `
-          <label class="notif-checkbox-option">
-            <input type="checkbox" name="broadcastRoles" value="${escapeHtml(role)}" />
+        const roleCheckboxes = availableRoles
+            .map(
+                (role) => `
+          <tr><td><label class="notif-checkbox-option">
+            <input type="checkbox" name="broadcastRoles" checked value="${escapeHtml(role)}" />
             <span>${escapeHtml(getRoleLabel(i18n, role))}</span>
-          </label>
+          </label></td></tr>
         `,
-        ).join("");
+            )
+            .join("");
 
         return formatTemplate(templates.broadcast, {
             broadcast_title_label: escapeHtml(
@@ -208,6 +224,9 @@ export function createAdminSection({
                 i18n.t("gateway.notify.admin.broadcast_roles"),
             ),
             role_checkboxes: roleCheckboxes,
+            all_users_label: escapeHtml(
+                i18n.t("gateway.notify.admin.broadcast_all_users"),
+            ),
             broadcast_require_ack_label: escapeHtml(
                 i18n.t("gateway.notify.admin.broadcast_require_ack"),
             ),
@@ -239,9 +258,6 @@ export function createAdminSection({
                 i18n.t("gateway.notify.admin.broadcast_table_status"),
             ),
             actions_label: escapeHtml(i18n.t("ui.reuse.actions")),
-            broadcast_table_details_label: escapeHtml(
-                i18n.t("gateway.notify.admin.broadcast_table_details"),
-            ),
             broadcast_rows: renderBroadcastRows(broadcastRows),
             refresh_label: escapeHtml(i18n.t("ui.reuse.refresh")),
         });
@@ -255,7 +271,7 @@ export function createAdminSection({
     const dataReady = Promise.all([
         stylesheetReady,
         loadUsers(),
-        loadBroadcasts(),
+        loadBroadcasts(pageSignal),
         loadAdminTemplates(["broadcast", "acknowledgement"]),
     ]).then(([, loadedUserRows, loadedBroadcastRows, loadedTemplates]) => {
         if (!draft.active()) return;
@@ -338,16 +354,6 @@ export function createAdminSection({
         });
     }
 
-    function removeAcknowledgementDetailRow(broadcastRow) {
-        const nextRow = broadcastRow.nextElementSibling;
-        if (
-            nextRow instanceof HTMLTableRowElement &&
-            nextRow.classList.contains("notif-broadcast-ack-row")
-        ) {
-            nextRow.remove();
-        }
-    }
-
     function detailRowLabel(isExpanded) {
         return isExpanded
             ? i18n.t("gateway.notify.admin.broadcast_collapse_details")
@@ -359,8 +365,14 @@ export function createAdminSection({
             "notif-broadcast-row--expanded",
             isExpanded,
         );
-        broadcastRow.setAttribute("aria-expanded", String(isExpanded));
-        broadcastRow.setAttribute("aria-label", detailRowLabel(isExpanded));
+        const button = broadcastRow.querySelector(".notif-broadcast-details");
+        button.setAttribute("aria-expanded", String(isExpanded));
+        button.setAttribute(
+            "aria-label",
+            detailRowLabel(isExpanded) +
+                " · " +
+                broadcastRow.cells[0].textContent,
+        );
     }
 
     function collapseExpandedBroadcastRows(root, exceptBroadcastId = null) {
@@ -478,6 +490,7 @@ export function createAdminSection({
         acknowledgementCache.clear();
         broadcastRows = nextRows;
         tableBody.innerHTML = content;
+        labelBroadcastCells(operation.binding.panel);
     }
 
     function ensureAcknowledgementStateRows(broadcastId, binding) {
@@ -523,7 +536,9 @@ export function createAdminSection({
             detailIntent === intent &&
             draft.current(binding) &&
             binding.panel.contains(broadcastRow) &&
-            broadcastRow.getAttribute("aria-expanded") === "true";
+            broadcastRow
+                .querySelector(".notif-broadcast-details")
+                .getAttribute("aria-expanded") === "true";
         let stateRows;
         try {
             stateRows = await ensureAcknowledgementStateRows(
@@ -548,7 +563,7 @@ export function createAdminSection({
             "afterend",
             `
             <tr class="notif-broadcast-ack-row" data-parent-id="${escapeHtml(broadcastId)}">
-                <td colspan="9">${renderAcknowledgementStatusDetails(targetUsers, stateRows)}</td>
+                <td colspan="8">${renderAcknowledgementStatusDetails(targetUsers, stateRows)}</td>
             </tr>
         `,
         );
@@ -562,6 +577,8 @@ export function createAdminSection({
         detailIntent = null;
         acknowledgementCache.clear();
 
+        labelBroadcastCells(panel);
+        const syncSelection = bindRoles(panel, binding);
         panel.querySelector(".notif-broadcast-refresh")?.addEventListener(
             "click",
             async () => {
@@ -738,6 +755,7 @@ export function createAdminSection({
                         return;
                     }
                     draft.accept(operation);
+                    syncSelection();
                     draft.log("info", "created");
                     showToast(
                         i18n.t("gateway.notify.admin.broadcast_created"),
@@ -757,68 +775,26 @@ export function createAdminSection({
                 const targetNode = event.target;
                 if (!(targetNode instanceof Element)) return;
 
-                const toggleButton = targetNode.closest(
-                    ".notif-broadcast-toggle",
-                );
-                if (toggleButton instanceof HTMLButtonElement) {
-                    const broadcastId = String(
-                        toggleButton.dataset.broadcastId ?? "",
-                    ).trim();
-                    const toggleAction = String(
-                        toggleButton.dataset.toggle ?? "",
-                    ).trim();
-                    if (!broadcastId || !toggleAction) return;
-
+                const button = targetNode.closest("[data-broadcast-action]");
+                if (button) {
+                    const row = button.closest(".notif-broadcast-row");
+                    if (!row) return;
                     const operation = draft.begin(binding);
                     if (!operation) return;
                     try {
-                        let response;
-                        try {
-                            draft.log("info", "toggle_started", {
-                                broadcastId,
-                            });
-                            response = await apiFetch(
-                                `/api/v1/notify/broadcasts/${encodeURIComponent(broadcastId)}/${encodeURIComponent(toggleAction)}`,
-                                { method: "POST", signal: operation.signal },
-                            );
-                        } catch {
-                            if (!draft.owns(operation)) return;
-                            draft.log("error", "toggle_failed", {
-                                broadcastId,
-                            });
-                            showToast(
-                                i18n.t(
-                                    "gateway.notify.admin.broadcast_toggle_failed",
-                                ),
-                                { variant: "error" },
-                            );
-                            return;
-                        }
-                        if (!draft.owns(operation)) return;
-                        if (!response.ok) {
-                            draft.log("error", "toggle_failed", {
-                                broadcastId,
-                                status: response.status,
-                            });
-                            showToast(
-                                i18n.t(
-                                    "gateway.notify.admin.broadcast_toggle_failed",
-                                ),
-                                { variant: "error" },
-                            );
-                            return;
-                        }
-                        draft.log("info", "toggled", { broadcastId });
-                        await refreshBroadcastTable(operation);
+                        await changeBroadcast(
+                            row,
+                            button.dataset.broadcastAction,
+                            operation,
+                        );
                     } finally {
                         draft.finish(operation);
                     }
                     return;
                 }
-
                 if (
                     targetNode.closest(
-                        "button, a, input, label, select, textarea, .notif-broadcast-ack-row",
+                        "button:not(.notif-broadcast-details), a, input, label, select, textarea, .notif-broadcast-ack-row",
                     )
                 ) {
                     return;
@@ -855,6 +831,90 @@ export function createAdminSection({
         );
     }
 
+    async function changeBroadcast(row, action, operation) {
+        const { signal } = operation;
+        const id = row.dataset.broadcastId;
+        const broadcast = findBroadcastById(id);
+        if (!broadcast || !["delete", "enable", "disable"].includes(action))
+            return;
+        const deleting = action === "delete";
+        try {
+            if (deleting) {
+                const result = await openPopup({
+                    signal,
+                    variant: "warning",
+                    title: i18n.t(
+                        "gateway.notify.admin.broadcast_delete_title",
+                    ),
+                    body: `<p><strong>${escapeHtml(broadcast.title)}</strong></p><p>${escapeHtml(i18n.t("gateway.notify.admin.broadcast_delete_body"))}</p>`,
+                    actions: [
+                        {
+                            id: "cancel",
+                            label: i18n.t("ui.reuse.cancel"),
+                            variant: "neutral",
+                        },
+                        {
+                            id: "delete",
+                            label: i18n.t("ui.reuse.delete"),
+                            variant: "cancel",
+                        },
+                    ],
+                });
+                if (
+                    result !== "delete" ||
+                    !draft.owns(operation) ||
+                    !row.isConnected
+                )
+                    return;
+            }
+            const path = `/api/v1/notify/broadcasts/${encodeURIComponent(id)}`;
+            const response = await apiFetch(
+                deleting ? path : path + "/" + action,
+                { method: deleting ? "DELETE" : "POST", signal },
+            );
+            if (!draft.owns(operation)) return;
+            if (!response.ok) throw new Error("broadcast_action_failed");
+            acknowledgementCache.delete(id);
+            if (deleting)
+                broadcastRows = broadcastRows.filter(
+                    (entry) => entry.id !== id,
+                );
+            else broadcast.enabled = action === "enable";
+            const root = operation.binding.panel;
+            detailIntent = null;
+            collapseExpandedBroadcastRows(root);
+            const tableBody = root.querySelector(".notif-broadcast-table-body");
+            tableBody.innerHTML = renderBroadcastRows(broadcastRows);
+            labelBroadcastCells(root);
+            showToast(
+                i18n.t(
+                    deleting
+                        ? "gateway.notify.admin.broadcast_deleted"
+                        : action === "enable"
+                          ? "gateway.notify.admin.broadcast_enabled"
+                          : "gateway.notify.admin.broadcast_disabled",
+                ),
+                { variant: "success" },
+            );
+        } catch (error) {
+            if (!draft.owns(operation) || error?.name === "AbortError") return;
+            void log("error", "broadcast_action_failed", {
+                component: "notify-gateway",
+                operation: "changeBroadcast",
+                broadcastId: id,
+                action,
+                errorName: error?.name,
+            });
+            showToast(
+                i18n.t(
+                    deleting
+                        ? "gateway.notify.admin.broadcast_delete_failed"
+                        : "gateway.notify.admin.broadcast_toggle_failed",
+                ),
+                { variant: "error" },
+            );
+        }
+    }
     return {
         id: "broadcasts",
         label: i18n.t("gateway.notify.admin.broadcast_label"),

@@ -57,7 +57,7 @@ export function renderPopupActions(actions) {
                 : "neutral";
             const neutralClass =
                 variant === "neutral" ? " popup-action-btn--neutral" : "";
-            return `<button class="btn-${variant} btn-animated popup-action-btn${neutralClass}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
+            return `<button class="btn-${variant} btn-animated popup-action-btn${neutralClass}${action.prompt === true && variant !== "cancel" ? " btn-prompt" : ""}" data-popup-action="${escapeHtml(action.id)}" type="button"${action.disabled ? " disabled" : ""}>${renderActionContent(action)}</button>`;
         })
         .join("");
 }

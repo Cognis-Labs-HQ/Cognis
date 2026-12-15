@@ -235,9 +235,9 @@ test("a late old completion cannot change a new Settings mount or its controls",
         '<section class="components-section"><ul id="email-list"></ul></section>';
     const nextLifetime = new AbortController();
     context.after(() => nextLifetime.abort());
-    const { initGeneralPrefs } =
+    const { initializeGeneralPreferences } =
         await import("../../../app/settings/general-prefs.js");
-    const next = initGeneralPrefs(state.root, {
+    const next = initializeGeneralPreferences(state.root, {
         i18n: state.i18n,
         username: localStorage.getItem("cognis_account"),
         signal: nextLifetime.signal,

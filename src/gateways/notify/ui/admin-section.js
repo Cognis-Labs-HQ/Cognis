@@ -1,3 +1,5 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { loadAdminTemplates } from "./reuse/templates.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { createAdminDraft } from "./reuse/admin-draft.js";
@@ -13,12 +15,15 @@ export function createAdminSection({
     escapeHtml,
     showToast,
     onDirtyChange,
+    signal: pageSignal,
 }) {
     const draft = createAdminDraft({
         id: "notifications",
         onDirtyChange,
         submitSelector: ".notif-debug-send",
     });
+    const sends = createButtonCooldowns();
+    pageSignal?.addEventListener("abort", draft.unmount, { once: true });
     async function loadCategories() {
         const response = await apiFetch("/api/v1/notify/categories");
         if (!response.ok) return [];
@@ -105,6 +110,16 @@ export function createAdminSection({
         const sendButton = panel.querySelector(".notif-debug-send");
         if (!(sendButton instanceof HTMLButtonElement)) return;
 
+        const recipient = panel.querySelector('[name="debugUser"]');
+        const categoryField = panel.querySelector('[name="debugCategory"]');
+        const key = () =>
+            JSON.stringify([recipient.value, categoryField.value]);
+        const sync = () => sends.bind(sendButton, key(), binding.signal);
+        categoryField?.addEventListener("change", sync, {
+            signal: binding.signal,
+        });
+        recipient?.addEventListener("change", sync, { signal: binding.signal });
+        if (recipient && categoryField) sync();
         sendButton.addEventListener(
             "click",
             async () => {
@@ -151,17 +166,37 @@ export function createAdminSection({
                     let response;
                     try {
                         draft.log("info", "send_started");
-                        response = await apiFetch("/api/v1/notify/send", {
-                            method: "POST",
-                            headers: { "content-type": "application/json" },
-                            signal: operation.signal,
-                            body: JSON.stringify({
-                                recipientUsername,
-                                category,
-                                subject,
-                                body,
-                            }),
-                        });
+                        response = await sends.run(
+                            sendButton,
+                            key(),
+                            () =>
+                                requestDelivery(
+                                    apiFetch,
+                                    "/api/v1/notify/send",
+                                    {
+                                        method: "POST",
+                                        headers: {
+                                            "content-type": "application/json",
+                                        },
+                                        signal: operation.signal,
+                                        body: JSON.stringify({
+                                            recipientUsername,
+                                            category,
+                                            subject,
+                                            body,
+                                        }),
+                                    },
+                                    () => {
+                                        if (!draft.owns(operation))
+                                            throw new DOMException(
+                                                "",
+                                                "AbortError",
+                                            );
+                                    },
+                                ),
+                            operation.signal,
+                        );
+                        if (!response) return;
                     } catch {
                         if (!draft.owns(operation)) return;
                         draft.log("error", "send_failed");
@@ -188,6 +223,7 @@ export function createAdminSection({
                     );
                 } finally {
                     draft.finish(operation);
+                    if (draft.current(binding)) sync();
                 }
             },
             { signal: binding.signal },

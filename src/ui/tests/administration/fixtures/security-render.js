@@ -10,6 +10,7 @@ const actualFiles = new Set([
     "src/ui/app/administration/render-components.js",
     "src/ui/reuse/collapsible-section-composer.js",
     "src/ui/reuse/escape-html.js",
+    "src/ui/reuse/capabilities.js",
     "src/ui/reuse/info-tooltip.js",
     "src/ui/reuse/duration-input.js",
     "src/ui/reuse/trusted-domains.js",
@@ -203,7 +204,7 @@ export async function securityRenderFixture(
     const securityRoot = window.document.querySelector("#security");
     const security = (
         await entry("src/ui/app/administration/security.js")
-    ).initSecuritySection(securityRoot, { i18n });
+    ).initializeSecuritySection(securityRoot, { i18n });
     const render = () => {
         securityRoot.innerHTML = security.renderContent();
     };

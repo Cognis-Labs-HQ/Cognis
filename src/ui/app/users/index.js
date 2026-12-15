@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
 import { guides } from "./guides.js";
@@ -28,6 +29,7 @@ let i18n = null;
 let reprompt = null;
 let users = [];
 let emailDeliveryAvailable = false;
+let resendCooldowns;
 let composer = null;
 let elements = [];
 let leadingControlsHtml = "";
@@ -388,11 +390,18 @@ async function runUserMenuAction(action, username) {
 
     if (action === "resend") {
         if (!emailDeliveryAvailable) return;
+        const signal = pageSignal;
         const emailClient = uiCtx.capabilities.get("notify:emailClient");
         if (!emailClient) return;
-        const emails = await emailClient.listUserEmails({
-            accountId: username,
-        });
+        const emails = await emailClient
+            .listUserEmails({
+                accountId: username,
+                signal,
+            })
+            .catch((error) => {
+                if (!signal?.aborted) throw error;
+            });
+        if (signal?.aborted) return;
         const unverifiedEmail =
             emails.find(
                 (emailEntry) => emailEntry.primary && !emailEntry.verified,
@@ -403,16 +412,34 @@ async function runUserMenuAction(action, username) {
             });
             return;
         }
-        const res = await uiCtx.capabilities
-            .get("notify:emailClient")
-            ?.resendUserEmail({
-                accountId: username,
-                email: unverifiedEmail.email,
+        const res = await resendCooldowns
+            .run(
+                null,
+                username,
+                () =>
+                    emailClient.resendUserEmail({
+                        accountId: username,
+                        email: unverifiedEmail.email,
+                        signal,
+                    }),
+                signal,
+            )
+            .catch((error) => {
+                if (signal?.aborted || error?.name === "AbortError") return;
+                void log("error", "users_verification_resend_failed", {
+                    component: "users",
+                    operation: "resendUserEmail",
+                    errorName: error?.name,
+                });
+                showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
             });
+        if (!res || signal?.aborted) return;
         showToast(
-            res?.ok
-                ? i18n.t("ui.app.users.verification_resent")
-                : i18n.t("ui.reuse.save_failed"),
+            res.status === 429
+                ? i18n.t("ui.reuse.delivery_wait")
+                : res.ok
+                  ? i18n.t("ui.app.users.verification_resent")
+                  : i18n.t("ui.reuse.save_failed"),
             { variant: res?.ok ? "success" : "error" },
         );
         return;
@@ -625,6 +652,12 @@ function bindUsersInteractions() {
                     ? [
                           {
                               id: "resend",
+                              onMount: (item) =>
+                                  resendCooldowns.bind(
+                                      item,
+                                      username,
+                                      pageSignal,
+                                  ),
                               label: i18n.t("ui.app.users.resend_verification"),
                           },
                       ]
@@ -686,6 +719,7 @@ export async function mount(rootElement, { signal } = {}) {
     reprompt = createRepromptGuard({ i18n });
     users = [];
     emailDeliveryAvailable = false;
+    resendCooldowns = createButtonCooldowns();
     leadingControlsHtml = "";
 
     await refreshData();

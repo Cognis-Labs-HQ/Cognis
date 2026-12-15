@@ -4,6 +4,8 @@ Page Composer は、要素配置、画面幅に応じた表示、DOM のライ�
 
 ## インターフェース
 
+ブラウザーの `ui:pageComposer:targetUrl` は `{ path, sectionId, targetIds }` を受け取ります。ローカルパスとセクション ID または順序付きの対象 ID を指定します。入力が無効な場合は `null` を返します。URL を `ui:navigate` に渡すとセクションと親の詳細を展開し、最後の対象までスクロールします。対象は `data-composer-target`、`data-collapsible-section`、`data-composer-element` または DOM ID で指定します。
+
 createPageComposer(root, options) が画面の動作期間を作ります。要素が内容と描画を提供し、init で組み込み、refresh で記述を更新します。
 
 Composer 内部の編集用ヘルパーは次の契約を提供します。ソース冒頭に呼び出し例があり、ページは通常 `createPageComposer` を通じて利用します。

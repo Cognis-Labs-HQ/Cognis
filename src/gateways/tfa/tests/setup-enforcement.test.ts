@@ -110,7 +110,7 @@ test("login issues setup-pending token when global TFA setup is required", async
     );
     await runBootstrapScope(systemCtx, "gateway:tfa", () =>
         bootstrapTfa({
-            adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
+            adaptersRoot: path.join(import.meta.dirname, "fixtures"),
             routeRegistry,
             gatewayRegistry,
             capabilities,
