@@ -9,6 +9,7 @@ test("a directly opened Explore card path opens the requested preview without hi
     const layer = { id: "words", navigationSlug: "vocabulary" };
     const entry = { id: "requested-card", schemaId: "ja", layer: "words" };
     const opened = [];
+    const redirects = [];
     const fetched = [];
     const navigationSlot = {
         id: "study-subnav",
@@ -21,6 +22,7 @@ test("a directly opened Explore card path opens the requested preview without hi
                 pathname: "/study/explore/ja/vocabulary/requested-card",
             },
         },
+        navigateTo: async (path) => redirects.push(path),
         history: { state: null },
         document: { documentElement: { lang: "en" } },
         createI18n: async () => ({ t: (key) => key }),
@@ -140,4 +142,9 @@ test("a directly opened Explore card path opens the requested preview without hi
     assert.deepEqual(fetched, [entry.id]);
     assert.equal(opened[0][1], entry);
     assert.equal(opened[0][5], "ja");
+    context.window.location.pathname =
+        "/study/explore/fi/vocabulary/other-card";
+    await context.mountLayer({});
+    assert.deepEqual(redirects, ["/study/settings"]);
+    assert.deepEqual(fetched, [entry.id]);
 });

@@ -86,7 +86,11 @@ function loadTokenStore(now = Date.now()) {
                         rejectedHashes.add(entryHash);
                     seenHashes.add(entryHash);
                 }
-                const parsedEntry = parseTokenStoreEntry(entry, now);
+                const parsedEntry = parseTokenStoreEntry(
+                    entry,
+                    now,
+                    store === revokedTokenStore,
+                );
                 if (!parsedEntry) {
                     if (entryHash) rejectedHashes.add(entryHash);
                     rejected += 1;
@@ -181,6 +185,7 @@ export function lookupAccessToken(token: string): {
     role: AccessRole;
     providerId: string;
     revoked: boolean;
+    revocationReason?: AccessTokenRecord["revocationReason"];
     setupPending: boolean;
     purpose: "session" | "password-reset" | "share" | "onboarding";
 } | null {
@@ -191,6 +196,9 @@ export function lookupAccessToken(token: string): {
         role: stored.record.role,
         providerId: stored.record.providerId,
         revoked: stored.revoked,
+        ...(stored.revoked && stored.record.revocationReason
+            ? { revocationReason: stored.record.revocationReason }
+            : {}),
         setupPending: stored.record.setupPending === true,
         purpose: stored.record.purpose ?? "session",
     };
@@ -308,11 +316,19 @@ export function revokeAccessToken(rawToken: string): boolean {
     return true;
 }
 
-export function revokeAccessTokensForSubject(subject: string): number {
+export function revokeAccessTokensForSubject(
+    subject: string,
+    reason?: AccessTokenRecord["revocationReason"],
+): number {
     pendingOnboardingIssuance.delete(subject);
     let removed = 0;
     for (const [tokenHash, record] of tokenStore.entries()) {
         if (record.subject !== subject) continue;
+        if (
+            reason === "session_timeout_changed" &&
+            record.purpose === "session"
+        )
+            record.revocationReason = reason;
         tokenStore.delete(tokenHash);
         revokedTokenStore.set(tokenHash, record);
         verifiedAtByToken.delete(tokenHash);

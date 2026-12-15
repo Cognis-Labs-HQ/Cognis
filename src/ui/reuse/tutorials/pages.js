@@ -232,6 +232,23 @@ export async function mountTutorialProvider(
             ),
         ].sort(),
     );
+    // A disabled provider's assets may disappear before its registrations are
+    // removed. Keep validated strings only for this provider lifetime and locale.
+    let current;
+    async function localize() {
+        const language = document.documentElement.lang;
+        if (current && current.language === language) return current.strings;
+        const { createI18n, extendI18n } = await ctx.capabilities
+            .get("ui:reuse")
+            .importModule("i18n.js");
+        const base = await createI18n({
+            persistLocale: false,
+            preferredLanguages: [language],
+        });
+        const strings = await extendI18n(base, stringsBaseUrls, { revision });
+        current = { language, strings };
+        return strings;
+    }
     const release = [];
     const dispose = () => {
         for (const cleanup of release.splice(0).reverse()) cleanup();
@@ -243,17 +260,7 @@ export async function mountTutorialProvider(
                     ...contribution,
                     root: document.body,
                     signal: ctx.signal,
-                    i18n: async () => {
-                        const { createI18n, extendI18n } =
-                            await ctx.capabilities
-                                .get("ui:reuse")
-                                .importModule("i18n.js");
-                        const base = await createI18n({
-                            persistLocale: false,
-                            preferredLanguages: [document.documentElement.lang],
-                        });
-                        return extendI18n(base, stringsBaseUrls, { revision });
-                    },
+                    i18n: localize,
                 }),
             );
         }

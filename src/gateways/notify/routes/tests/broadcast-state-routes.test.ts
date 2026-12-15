@@ -100,3 +100,29 @@ test("POST /api/v1/notify/broadcasts/:id/dismiss marks broadcast state", async (
     assert.equal(dismissedBy, "alice");
     assert.equal(dismissedId, "broadcast-9");
 });
+
+test("only administrators can delete broadcasts", async () => {
+    const deleted: string[] = [];
+    const route = createNotificationRoutes(
+        new CoreNotificationGateway(new VolatileNotificationPreferenceStore()),
+        {
+            async getUserNotificationPreferences() {
+                return [];
+            },
+            async saveUserNotificationPreferences() {},
+            async deleteBroadcast(id) {
+                deleted.push(id);
+            },
+        },
+    );
+    for (const role of ["user", "admin"] as const) {
+        const response = makeResponse();
+        await route(
+            requestWithBody("DELETE", {}, issueAccessToken("alice", role, 60)),
+            response,
+            new URL("http://localhost/api/v1/notify/broadcasts/broadcast-9"),
+        );
+        assert.equal(response.status, role === "admin" ? 204 : 403);
+    }
+    assert.deepEqual(deleted, ["broadcast-9"]);
+});

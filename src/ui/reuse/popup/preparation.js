@@ -11,15 +11,6 @@ const CACHED_STYLESHEET_ID = "popup-cached-styles";
 const ATTEMPT_MS = 5_000;
 const CACHE_MS = 1_000;
 
-function log(operation, error) {
-    console.error("[popup] Failed to prepare stylesheet", {
-        component: "ui.popup",
-        operation,
-        href: POPUP_STYLESHEET_URL,
-        errorName: error?.name,
-    });
-}
-
 function boundedAttempt(work, milliseconds) {
     let active = true;
     let cleanup = () => {};
@@ -52,6 +43,15 @@ function boundedAttempt(work, milliseconds) {
  * @returns {{ensureStylesheet: Function, primeStylesheet: Function, reportFailure: Function}} Resource owner.
  */
 export function popupPreparation(ctx) {
+    function log(operation, error) {
+        ctx.capabilities.get("ui:log")?.("error", "popup_stylesheet_failed", {
+            component: "ui.popup",
+            operation,
+            href: POPUP_STYLESHEET_URL,
+            errorName: error?.name,
+        });
+    }
+
     const existing = ctx.capabilities.get("ui:popupPreparation");
     if (existing) return existing;
     let stylesheetReady = null;
@@ -188,11 +188,7 @@ export function popupPreparation(ctx) {
             if (installedStylesheet) installedStylesheet.textContent = text;
         }, ATTEMPT_MS)
             .catch((error) => {
-                const log = console.error.bind(console);
-                log(
-                    `[popup] Failed to refresh stylesheet cache for "${POPUP_STYLESHEET_URL}":`,
-                    error,
-                );
+                log("refreshStylesheetCache", error);
             })
             .finally(() => {
                 stylesheetRefresh = null;

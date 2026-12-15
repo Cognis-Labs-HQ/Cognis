@@ -13,7 +13,7 @@
  *   });
  *
  * @param {HTMLButtonElement} button
- * @param {{ items: Array<{ id: string, label: string, variant?: 'default'|'danger', disabled?: boolean, title?: string }>, signal?: AbortSignal }} options
+ * @param {{ items: Array<{ id: string, label: string, variant?: 'default'|'danger', disabled?: boolean, title?: string, onMount?: (item: HTMLButtonElement) => void }>, signal?: AbortSignal }} options
  * @returns {Promise<string|null>}
  */
 import { uiCtx } from "./ui-ctx.js";
@@ -213,16 +213,16 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
         await lease.ready;
         if (!current()) return;
         const rect = button.getBoundingClientRect();
-        const parentRect =
+        const parentRectangle =
             button.parentElement?.getBoundingClientRect() ?? null;
         const viewportPadding = 14;
         const isMobile = window.matchMedia("(max-width: 640px)").matches;
-        const maxMobileWidth = parentRect
+        const maxMobileWidth = parentRectangle
             ? Math.max(
                   0,
                   Math.floor(
                       Math.min(
-                          parentRect.width,
+                          parentRectangle.width,
                           window.innerWidth - viewportPadding * 2,
                       ),
                   ),
@@ -234,11 +234,11 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
             menu.style.maxWidth = `${maxMobileWidth}px`;
         }
         menu.style.top = `${rect.bottom + window.scrollY + 4}px`;
-        const parentLeft = parentRect
-            ? parentRect.left + window.scrollX
+        const parentLeft = parentRectangle
+            ? parentRectangle.left + window.scrollX
             : viewportPadding + window.scrollX;
-        const parentRight = parentRect
-            ? parentRect.right + window.scrollX
+        const parentRight = parentRectangle
+            ? parentRectangle.right + window.scrollX
             : rect.right + window.scrollX;
         const rightEdge = Math.min(
             rect.right + window.scrollX,
@@ -258,16 +258,19 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
                     `<button type="button" tabindex="-1" class="hamburger-menu-item ${item.variant === "danger" ? "hamburger-menu-item--danger" : ""}" data-action-id="${String(item.id)}" role="menuitem"${item.disabled ? " disabled" : ""}${item.title ? ` title="${String(item.title)}"` : ""}>${String(item.label)}</button>`,
             )
             .join("");
-        menu.querySelectorAll(".hamburger-menu-item").forEach((itemButton) => {
-            itemButton.addEventListener("click", () => {
-                if (!current() || menu.hidden || !menu.isConnected) {
-                    close();
-                    return;
-                }
-                if (itemButton.disabled) return;
-                close(itemButton.getAttribute("data-action-id"), true);
-            });
-        });
+        menu.querySelectorAll(".hamburger-menu-item").forEach(
+            (itemButton, index) => {
+                menuItems[index]?.onMount?.(itemButton);
+                itemButton.addEventListener("click", () => {
+                    if (!current() || menu.hidden || !menu.isConnected) {
+                        close();
+                        return;
+                    }
+                    if (itemButton.disabled) return;
+                    close(itemButton.getAttribute("data-action-id"), true);
+                });
+            },
+        );
         document.body.append(menu);
         if (!(await lease.present(menu)) || !current() || menu.hidden) {
             close();

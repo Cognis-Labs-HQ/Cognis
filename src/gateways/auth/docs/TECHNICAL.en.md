@@ -4,6 +4,8 @@ The public interfaces and operational rules of Sign In.
 
 ## Interfaces
 
+The CTX query `auth:listAccessRoles` returns the supported account roles. `auth:listRegistrationProviders` lists enabled login adapters with their ID, name and SSO classification. Providers contributed through `auth:registerProvider` follow the adapter lifecycle.
+
 ### Architecture
 
 The central class is `CoreAuthGateway` in `src/gateways/auth/gateway.ts`. It holds a map of registered adapters, a set of enabled adapter IDs, and a reference to the local adapter (which is wired separately via `setLocalAdapter()`).
@@ -83,6 +85,8 @@ Provider schemas configure external connections. COGNIS_ACCESS_TOKEN_TTL_SECONDS
 
 ## Behavior
 
+The admin client `auth:adapterClient.isConfigured({ adapterId, signal })` reports the authentication provider’s validated configuration status.
+
 ### Overview
 
 The Authentication Gateway is the single point of entry for all login and identity operations in Cognis. It decouples the rest of the platform from any specific credential provider by sitting between route handlers and the concrete auth adapters. Switching authentication providers — from local passwords to LDAP or SAML — requires only enabling the new adapter through the admin API; no route handler or core service changes.
@@ -121,6 +125,8 @@ Authentication source changes run the `reconcile-auth-sources` flow after persis
 Password-confirmation invalidation runs only for an authenticated full-account session. Anonymous and Share guest page setup can lock or replace keyring state without sending an account-only `DELETE /api/v1/auth/verify` request.
 
 For HTML page access, `getCookieSession` returns `sub`, `role`, `providerId` and `setupPending` from a valid session cookie. It returns `null` when the cookie is absent or the token fails validation. The page identity projection carries no `ttlSeconds`. To set a custom session timeout, send a JSON integer `timeoutMinutes` to `PUT /api/v1/auth/login-session-timeout`. The accepted range starts at 1 and ends at the configured maximum. A maximum of 0 disables custom timeouts.
+
+The timeout route marks revoked login sessions with `session_timeout_changed`. Cookie redirects and session identity checks use this reason to show a login error. Longer durations apply at the next login. Reloading settings reads the current limit and preserves a shorter personal preference.
 
 ### External profile providers
 
@@ -232,6 +238,8 @@ A response with `loginIntegrationId` and `loginUrl: "/login"` identifies the reg
 | `DELETE /api/v1/auth/login-attempt` | Accepts only JSON `{loginAttemptId}`. Cancels the exact attempt identified by the cookie and returns `204`. Invalid bodies return `400`. |
 
 Both routes set `Cache-Control: no-store` and run the Auth-owned `auth:loginContinuation` flow through `validateRequest` and `applyContinuation`. The five-minute attempt lives in server memory. The `cognis_login_attempt` cookie is HttpOnly, SameSite=Lax and scoped to `/api/v1/auth`. Auth applies its Secure-cookie policy. Reads leave the expiry and delivery state intact. The assurance provider supplies presentation updates through `auth:updateLoginPresentation`, so a reload restores the issued prompt and its resend deadline.
+
+The five-minute login budget excludes up to ten minutes spent waiting for delivery. TFA calls `auth:creditLoginDeliveryWait` version 2 when a live poll starts and finishes the wait when it returns. Auth accounts for elapsed delivery time before checking expiry. Overlapping waits count once. Expired and consumed attempts stay invalid. When a poll earns time, Auth renews only the matching continuation cookie for the remaining lifetime of the attempt.
 
 A pending sign-in supersedes the attempt identified by its incoming cookie. Independent requests without such a cookie create separate attempts. The cookie retained by the browser selects the continuation. GET and DELETE leave the cookie untouched. Expiry, atomic consumption, matching cancellation, logout, a successful primary-only login, and Auth cleanup invalidate the applicable attempt.
 
