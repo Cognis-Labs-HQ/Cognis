@@ -90,6 +90,7 @@ export async function chooseCreateLayer({
             },
             {
                 id: "continue",
+                prompt: true,
                 label: i18n.t("ui.reuse.next"),
                 variant: "confirm",
             },

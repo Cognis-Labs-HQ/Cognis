@@ -424,8 +424,7 @@
 }
 
 .messages-composer-input {
-    width: 100%;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     resize: vertical;
     min-width: 0;
     min-height: 2.5rem;
@@ -457,6 +456,8 @@
 }
 
 .messages-composer-send {
+    flex: none;
+    white-space: nowrap;
     padding: 0.5rem 1.25rem;
     border: none;
     border-radius: 0.25rem;
@@ -517,7 +518,6 @@
 }
 [data-composer-layout="compact"] .messages-composer-send {
     padding: 0.45rem 0.75rem;
-    white-space: nowrap;
 }
 [data-composer-layout="compact"] .messages-message-wrap {
     max-width: calc(100% - 2.3rem);

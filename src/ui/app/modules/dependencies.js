@@ -69,6 +69,26 @@ export function moduleDependencyActionState(module, modules) {
     );
 }
 
+export function dependencyMessage(module, modules, i18n) {
+    const missing = (kind) =>
+        dependencyEntries(module, modules, kind).some(
+            (entry) => !isSatisfied(entry),
+        );
+    const required = missing("hard");
+    const optional = missing("soft");
+    if (!required && !optional) return "";
+    const key = required
+        ? optional
+            ? "dependencies_message"
+            : "dependencies_required"
+        : "dependencies_optional";
+    return i18n
+        .t("ui.app.modules." + key)
+        .replace("{{module}}", () =>
+            String(module.localizedPresentation?.name ?? module.name),
+        );
+}
+
 function renderDependencyCard(entry, i18n) {
     const dependency = entry.module;
     const name =
@@ -79,18 +99,25 @@ function renderDependencyCard(entry, i18n) {
         entry.kind === "hard"
             ? "ui.app.modules.required"
             : "ui.app.modules.optional";
+    const hint = escapeHtml(
+        i18n.t(
+            entry.kind === "hard"
+                ? "ui.app.modules.required_hint"
+                : "ui.app.modules.optional_hint",
+        ),
+    );
     const details = dependency
-        ? `<a class="btn-neutral module-dependency-details" href="/administration/modules/${encodeURIComponent(dependency.uuid)}" aria-label="${escapeHtml(`${i18n.t("ui.reuse.details")}: ${name}`)}"><span class="module-icon module-icon-forward" aria-hidden="true"></span></a>`
+        ? `<a class="btn-neutral module-dependency-details" title="${escapeHtml(i18n.t("ui.reuse.details"))}" href="/administration/modules/${encodeURIComponent(dependency.uuid)}" aria-label="${escapeHtml(`${i18n.t("ui.reuse.details")}: ${name}`)}"><span class="module-icon module-icon-forward" aria-hidden="true"></span></a>`
         : "";
     const download =
         dependency && !isSatisfied(entry)
-            ? `<button class="btn-confirm module-dependency-download" type="button" data-install-dependency="${escapeHtml(entry.reference)}" aria-label="${escapeHtml(`${i18n.t(`ui.reuse.${dependencyLifecycleAction(dependency)}`)}: ${name}`)}"><span class="module-dependency-action-icon ${dependency.installed ? "module-dependency-action-icon--play" : "module-dependency-action-icon--download"}" aria-hidden="true"></span></button>`
+            ? `<button class="btn-confirm module-dependency-download" title="${escapeHtml(i18n.t(`ui.reuse.${dependencyLifecycleAction(dependency)}`))} • ${hint}" type="button" data-install-dependency="${escapeHtml(entry.reference)}" aria-label="${escapeHtml(`${i18n.t(`ui.reuse.${dependencyLifecycleAction(dependency)}`)}: ${name}`)}"><span class="module-dependency-action-icon ${dependency.installed ? "module-dependency-action-icon--play" : "module-dependency-action-icon--download"}" aria-hidden="true"></span></button>`
             : "";
     return `<article class="module-dependency-card${isSatisfied(entry) ? " is-satisfied" : ""}">
       <div class="module-dependency-card-copy">
         <h3>${escapeHtml(name)}</h3>
         <div class="module-dependency-pills">
-          <span class="state-pill ${entry.kind === "hard" ? "pill-disabled" : "pill-available"}">${escapeHtml(i18n.t(kindKey))}</span>
+          <span title="${hint}" class="state-pill ${entry.kind === "hard" ? "pill-disabled" : "pill-available"}">${escapeHtml(i18n.t(kindKey))}</span>
           ${dependency?.recommended ? `<span class="state-pill pill-active">${escapeHtml(i18n.t("ui.app.modules.recommended"))}</span>` : ""}
         </div>
       </div>
@@ -104,26 +131,29 @@ export async function confirmModuleDependencies(
     modules,
     i18n,
     installDependency,
+    reviewedDependencies = new Map(),
 ) {
     const action = dependencyLifecycleAction(module);
     const hard = dependencyEntries(module, modules, "hard");
     const soft = dependencyEntries(module, modules, "soft");
-    if (
-        ![...hard, ...soft].length ||
-        areModuleDependenciesSatisfied(module, modules)
-    ) {
-        return { soft: [] };
-    }
-
     const initialActionState = actionState(hard, soft);
-    const moduleName = module.localizedPresentation?.name ?? module.name;
-    const message = i18n
-        .t("ui.app.modules.dependencies_message")
-        .replace("{{module}}", String(moduleName));
+    // A catalogue refresh replaces module objects between Install and Enable.
+    const reviewed = reviewedDependencies.get(module.uuid);
+    reviewedDependencies.delete(module.uuid);
+    if (
+        !initialActionState.disabled &&
+        (action === "install" ||
+            soft.every(
+                (entry) => isSatisfied(entry) || reviewed?.has(entry.reference),
+            ))
+    )
+        return { soft: [] };
+
+    const message = dependencyMessage(module, modules, i18n);
     const result = await openPopup({
         title: i18n.t("ui.app.modules.dependencies_title"),
         body: `<div class="module-dependency-list">
-          <p>${escapeHtml(message)}</p>
+          <p data-dependency-message>${escapeHtml(message)}</p>
           ${[...hard, ...soft].map((entry) => renderDependencyCard(entry, i18n)).join("")}
           <p class="module-dependency-warning" data-dependency-warning${initialActionState.disabled ? "" : " hidden"}>${escapeHtml(i18n.t("ui.app.modules.hard_dependency_blocked"))}</p>
         </div>`,
@@ -170,6 +200,12 @@ export async function confirmModuleDependencies(
                             button.remove();
                             card?.classList.add("is-satisfied");
                             updateDependencyAction(overlay, action, hard, soft);
+                            const summary = overlay.querySelector(
+                                "[data-dependency-message]",
+                            );
+                            summary.textContent =
+                                dependencyMessage(module, modules, i18n) ||
+                                i18n.t("ui.app.modules.dependencies_ready");
                         } catch (error) {
                             showToast(
                                 resolveModuleDependencyErrorMessage(
@@ -179,7 +215,7 @@ export async function confirmModuleDependencies(
                                     (error instanceof Error
                                         ? error.message
                                         : String(error)),
-                                { type: "error" },
+                                { variant: "error" },
                             );
                         } finally {
                             finishLoading();
@@ -188,7 +224,15 @@ export async function confirmModuleDependencies(
                 );
         },
     });
-    return result === action ? { soft: [] } : null;
+    if (result !== action) return null;
+    if (action === "install") {
+        const skipped = soft
+            .filter((entry) => !isSatisfied(entry))
+            .map((entry) => entry.reference);
+        if (skipped.length)
+            reviewedDependencies.set(module.uuid, new Set(skipped));
+    }
+    return { soft: [] };
 }
 
 function updateDependencyAction(overlay, action, hard, soft) {

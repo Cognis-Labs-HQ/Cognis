@@ -1,3 +1,7 @@
+#settings-login-session-timeout-unit:disabled {
+    cursor: not-allowed;
+}
+
 #settings-login-session-timeout-countdown {
     transition: color 160ms ease;
 }
