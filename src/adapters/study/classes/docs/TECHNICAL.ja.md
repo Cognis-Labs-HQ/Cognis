@@ -12,6 +12,8 @@
 
 `GET /api/v1/study/preferences`
 
+アカウントの学習言語と各言語の登録アカウント ID を取得する機能は `study:classes:access` です。
+
 `PUT /api/v1/study/preferences`
 
 `POST /api/v1/study/teacher-requests`

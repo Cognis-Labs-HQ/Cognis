@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+CTX の `auth:listAccessRoles` は対応するロールを返します。`auth:listRegistrationProviders` は有効なログインアダプターの ID、名前、SSO 区分を返します。`auth:registerProvider` で追加したプロバイダーもアダプターの状態に従います。
+
 ### アーキテクチャ
 
 中心クラスは `src/gateways/auth/gateway.ts` の `CoreAuthGateway` です。登録されたアダプターのマップ、有効なアダプターIDのセット、ローカルアダプターへの参照（`setLocalAdapter()` で別途設定）を保持します。
@@ -81,6 +83,8 @@ export class CoreAuthGateway {
 
 ## 動作
 
+管理者用クライアント `auth:adapterClient.isConfigured({ adapterId, signal })` は、認証プロバイダーが検証した設定状態を返します。
+
 ### 概要
 
 認証ゲートウェイは、Cognisにおけるすべてのログインおよびアイデンティティ操作の単一のエントリポイントです。ルートハンドラーと具体的な認証アダプターの間に位置することで、プラットフォームの残りの部分を特定の認証プロバイダーから切り離します。認証プロバイダーの切り替え（ローカルパスワードからLDAPやSAMLへ）は、管理者APIで新しいアダプターを有効にするだけで済みます。ルートハンドラーやコアサービスの変更は不要です。
@@ -121,6 +125,8 @@ export class CoreAuthGateway {
 パスワード確認の無効化は、認証済みの完全なアカウントセッションでのみ実行されます。匿名ページや Share ゲストページの初期化では、アカウント専用の `DELETE /api/v1/auth/verify` 要求を送らずにキーリング状態をロックまたは置換できます。
 
 HTML ページへのアクセス時に、`getCookieSession` は有効なセッション Cookie から `sub`、`role`、`providerId`、`setupPending` を返します。Cookie がない場合やトークンの検証に失敗した場合は `null` を返します。ページの識別情報に `ttlSeconds` は含まれません。個別のセッションタイムアウトを設定するには、`PUT /api/v1/auth/login-session-timeout` に `timeoutMinutes` を JSON の整数として送信します。範囲は 1 から設定済みの上限までです。上限が 0 の場合は個別設定が無効になります。
+
+タイムアウト設定の変更で失効したログインセッションには `session_timeout_changed` が記録されます。Cookie によるリダイレクトとセッションの本人確認では、この理由を使ってログインエラーを表示します。延長は次回ログイン時に適用されます。設定を再読み込みしても、上限より短い個人設定は維持されます。
 
 ### 外部プロフィールプロバイダー
 
@@ -228,6 +234,8 @@ POST /api/v1/auth/onboarding/completeは完了またはキャンセル時に資�
 | `DELETE /api/v1/auth/login-attempt` | JSON の `{loginAttemptId}` のみを受け付けます。Cookie と一致する試行だけを取り消し、`204` を返します。本文の形式が不正な場合は `400` を返します。 |
 
 両方のルートは `Cache-Control: no-store` を設定し、Auth の `auth:loginContinuation` フローの `validateRequest` と `applyContinuation` を実行します。試行の有効期間は 5 分で、サーバーのメモリーに保持します。`cognis_login_attempt` Cookie は HttpOnly、SameSite=Lax で、適用範囲は `/api/v1/auth` です。Secure 属性には Auth のポリシーを適用します。取得処理は有効期限や送信状態を変えません。確認プロバイダーは `auth:updateLoginPresentation` で表示データを更新します。再読み込みでは確認画面と再送可能時刻が復元されます。
+
+ログインの制限時間 5 分から、配信待ち時間を最大 10 分まで除外します。TFA はポーリング開始時に `auth:creditLoginDeliveryWait` バージョン 2 を呼び出し、応答時に待機を終了します。Auth は期限を確認する前に配信待ち時間を加算します。重複する時間は一度だけ数えます。期限切れまたは使用済みの試行は無効のままです。時間を延長した場合、Auth は一致する継続用 Cookie のみをログイン試行の残り有効時間に合わせて更新します。
 
 保留中のログインは要求の Cookie が指す試行を置き換えます。該当する Cookie を持たない独立した要求は別々の試行を作成します。ブラウザーが保持する Cookie が再開対象を決めます。GET と DELETE は Cookie を変更しません。有効期限切れ、アトミックな消費、一致する試行の取り消し、ログアウト、第1要素のみでのログイン成功、Auth のクリーンアップによって対象の試行が無効になります。
 

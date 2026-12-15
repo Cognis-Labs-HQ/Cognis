@@ -41,13 +41,14 @@ export async function activateModule(
     module,
     i18n,
     {
+        signal,
         isCurrent = () => true,
         isVisible = () => true,
         onAcknowledgedState,
         beforeEnable,
     } = {},
 ) {
-    const options = { isCurrent, isVisible, beforeEnable };
+    const options = { signal, isCurrent, isVisible, beforeEnable };
     const check = () => {
         if (!isCurrent()) throw new Error("module_authority_changed");
     };
@@ -191,7 +192,9 @@ async function showActivationGuidance(module, i18n, owner) {
             },
         );
         showToast(i18n.t("ui.app.modules.guidance_unavailable"), {
-            type: "warning",
+            variant: "warning",
         });
     }
 }
+
+export { mountConfigurationLinks } from "./activation-guidance.js";

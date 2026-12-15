@@ -35,28 +35,50 @@ export function createPageTutorials({
     // Completion follows the stable owner/tutorial ID, never content or package revisions.
     const key = (actor, id) =>
         `cognis_tutorial:${encodeURIComponent(actor)}:${id}`;
+    let failedRevision;
+    let repeat = false;
     function schedule() {
         if (queued || signal.aborted) return;
+        if (pending) {
+            repeat = true;
+            return;
+        }
         queued = true;
         queueMicrotask(() => {
             queued = false;
-            void api.refreshPage().catch(report);
+            const revision = epoch;
+            void api.refreshPage().catch((error) => {
+                if (
+                    signal.aborted ||
+                    revision !== epoch ||
+                    failedRevision === revision ||
+                    error?.name === "AbortError" ||
+                    error?.message === "tutorial_unavailable"
+                )
+                    return;
+                // A toast itself mutates the observed page. Report a continuous failure once.
+                failedRevision = revision;
+                report(error);
+            });
         });
     }
-    let repeat = false;
     async function refresh() {
         if (signal.aborted || navigating) return;
         if (pending) {
             repeat = true;
             return pending;
         }
-        pending = update().finally(() => {
-            pending = undefined;
-            if (repeat) {
-                repeat = false;
-                schedule();
-            }
-        });
+        pending = update()
+            .then(() => {
+                failedRevision = undefined;
+            })
+            .finally(() => {
+                pending = undefined;
+                if (repeat) {
+                    repeat = false;
+                    schedule();
+                }
+            });
         return pending;
     }
     async function update() {
@@ -225,7 +247,7 @@ export function createPageTutorials({
         menu.element.classList.add("tutorial-actions");
         for (const choice of menu.element.querySelectorAll("button"))
             if (choice.dataset.action !== "cancel")
-                choice.classList.add("tutorial-next-prompt");
+                choice.classList.add("btn-prompt");
         const chooser = menu;
         if (
             !(await chooser.ready) ||

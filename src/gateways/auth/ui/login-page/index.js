@@ -1,3 +1,5 @@
+import { observeProviderLayout } from "./provider-layout.js";
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { loginContinuationGuide } from "../guides.js";
 import {
     bindLoginContinuationControls,
@@ -11,7 +13,11 @@ import {
     scopeLoginMount,
 } from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
-import { createLoginSubmitHandler } from "./submit.js";
+import {
+    createLoginSubmitHandler,
+    showResetLinkOutcome,
+    logResetFailure,
+} from "./submit.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import {
     loadAuthFooterPlugins,
@@ -303,43 +309,13 @@ async function mountLoginPage(root, { signal }) {
                 });
                 toggleContainer.appendChild(overflowButton);
 
-                const fitCredentialProviderButtons = () => {
-                    const minimumButtonWidth = 96;
-                    const gap = 10;
-                    const availableSlots = Math.max(
-                        1,
-                        Math.floor(
-                            (toggleContainer.clientWidth + gap) /
-                                (minimumButtonWidth + gap),
-                        ),
-                    );
-                    const needsOverflow =
-                        credentialProviders.length > availableSlots;
-                    const visibleIds = new Set(
-                        credentialProviders
-                            .slice(
-                                0,
-                                needsOverflow
-                                    ? Math.max(1, availableSlots - 1)
-                                    : credentialProviders.length,
-                            )
-                            .map((method) => method.id),
-                    );
-                    const selectedId = providerInput?.value;
-                    if (selectedId && !visibleIds.has(selectedId)) {
-                        const lastVisibleId = [...visibleIds].at(-1);
-                        if (lastVisibleId !== "local")
-                            visibleIds.delete(lastVisibleId);
-                        visibleIds.add(selectedId);
-                    }
-                    methodButtons.forEach((button, methodId) => {
-                        button.hidden = !visibleIds.has(methodId);
-                    });
-                    overflowButton.hidden = !needsOverflow;
-                };
-                fitCredentialProviderButtons();
-                new ResizeObserver(fitCredentialProviderButtons).observe(
+                observeProviderLayout(
                     toggleContainer,
+                    credentialProviders,
+                    providerInput,
+                    methodButtons,
+                    overflowButton,
+                    signal,
                 );
             }
             const preferredProviderId = localStorage.getItem(
@@ -504,6 +480,7 @@ async function mountLoginPage(root, { signal }) {
         document.querySelector("#login-username")?.focus();
     }
 
+    const resetRequests = createButtonCooldowns();
     function switchToLoginLinkEmailForm() {
         if (
             !replaceCredentialFieldsContent(`
@@ -527,17 +504,20 @@ async function mountLoginPage(root, { signal }) {
         }
         enterPasswordResetMode();
         const backLink = document.querySelector("#login-link-back");
-        const emailInput = document.querySelector("#login-link-email");
-        emailInput?.focus();
-        submitPasswordReset = async () => {
-            try {
-                await requestPasswordResetLink();
-            } catch {
+        document.querySelector("#login-link-email")?.focus();
+        resetRequests.bind(
+            document.querySelector("#login-link-submit"),
+            "reset",
+            signal,
+        );
+        submitPasswordReset = () =>
+            requestPasswordResetLink().catch((error) => {
+                if (signal?.aborted || error?.name === "AbortError") return;
+                logResetFailure(error);
                 showToast(i18n.t("ui.app.login.error.generic"), {
                     variant: "error",
                 });
-            }
-        };
+            });
         backLink?.addEventListener("click", () => {
             restoreLoginForm();
         });
@@ -608,33 +588,24 @@ async function mountLoginPage(root, { signal }) {
             emailElement?.focus();
             return;
         }
-        const response = await fetch("/api/v1/auth/request-login-link", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ email }),
+        const response = await resetRequests.run(
+            document.querySelector("#login-link-submit"),
+            "reset",
+            () =>
+                fetch("/api/v1/auth/request-login-link", {
+                    signal,
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ email }),
+                }),
+            signal,
+        );
+        if (!response) return;
+        await showResetLinkOutcome(response, {
+            i18n,
+            showToast,
+            buildSupportMessage,
         });
-        const body = await response.json().catch(() => null);
-        if (response.status === 429 || body?.error?.code === "rate_limited") {
-            showToast(i18n.t("ui.app.login.login_link.rate_limited"), {
-                variant: "warning",
-            });
-            return;
-        }
-        if (response.ok && body?.data?.outcome === "email_sent") {
-            showToast(i18n.t("ui.app.login.login_link.sent"), {
-                variant: "success",
-                permanent: true,
-            });
-            return;
-        }
-        if (response.ok && body?.data?.outcome === "contact_support") {
-            showToast(buildSupportMessage(body.data.contactEmail), {
-                variant: "info",
-                permanent: true,
-            });
-            return;
-        }
-        showToast(i18n.t("ui.app.login.error.generic"), { variant: "error" });
     }
 
     function showPasswordResetLinkInvalid() {

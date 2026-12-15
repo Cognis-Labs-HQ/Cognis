@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
@@ -171,6 +172,7 @@ for (const boundary of ["flush", "post-flush-pending"]) {
         const { deliverOrQueue } = loadTestModule(
             new URL("../offline-delivery.js", import.meta.url),
             {
+                "./capabilities.js": createDiagnosticFixture(),
                 "./offline-identity.js":
                     fixture.imports["/static/reuse/offline-identity.js"],
                 "./offline-state.js": {

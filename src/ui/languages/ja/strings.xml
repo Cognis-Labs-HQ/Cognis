@@ -209,6 +209,11 @@
   <string name="ui.app.admin.toggle_module">モジュールの有効状態を切り替え</string>
   <string name="ui.app.admin.toggle_gateway">ゲートウェイの有効状態を切り替え</string>
   <string name="ui.app.admin.toggle_adapter">アダプターの有効状態を切り替え</string>
+  <string name="ui.app.admin.component_changing">{{component}} を更新しています…</string>
+  <string name="ui.app.admin.component_enabled">{{component}} を有効にしました。</string>
+  <string name="ui.app.admin.component_disabled">{{component}} を無効にしました。</string>
+  <string name="ui.app.admin.component_enable_failed">{{component}} を有効にできませんでした。</string>
+  <string name="ui.app.admin.component_disable_failed">{{component}} を無効にできませんでした。</string>
   <string name="ui.app.admin.setup_required">このコンポーネントを有効にする前に、まずセットアップする必要があります。</string>
   <string name="ui.app.admin.checking">確認中...</string>
   <string name="ui.app.admin.components">コンポーネント</string>
@@ -441,6 +446,7 @@
   <string name="ui.app.settings.emails_verify_submit">確認</string>
   <string name="ui.app.settings.emails_verify_invalid">コードが無効または期限切れです。もう一度お試しください。</string>
   <string name="ui.app.settings.emails_verify_failed">確認に失敗しました。もう一度お試しください。</string>
+  <string name="ui.reuse.delivery_wait">カウントダウンが終わってから再送信してください。</string>
   <string name="ui.app.settings.emails_verify_rate_limited">確認メールが最近送信されました。別のリクエストを行う前にしばらくお待ちください。</string>
   <string name="ui.app.settings.emails_remove_primary_body">これはプライマリメールアドレスです。このアドレスを削除する前に、別のメールをプライマリとして設定してください。</string>
   <string name="ui.app.settings.notif_email_required_body">メール通知を有効にするには、確認済みのプライマリメールアドレスが必要です。まず一般設定でメールアドレスを追加して確認してください。</string>
