@@ -5,6 +5,7 @@
  * @param {object} options Page lifetime, popup and feedback contracts.
  * @returns {{bind: Function, clear: Function}} Control binding and teardown operations.
  */
+import { reportComponentChange } from "./component-status.js";
 import { createAdministrationActionFlows } from "../action-flows.js";
 
 export function createToggleBindings({
@@ -70,35 +71,71 @@ export function createToggleBindings({
                                 requireSuccess: true,
                             }),
                     });
-                const mutate = (action, ...args) =>
-                    actions.run("mutation", {
-                        check,
-                        submit: () => {
-                            operation.uncertain = true;
-                            log?.("info", "component_toggle_submitted", {
-                                component: "administration",
-                                control: key,
-                            });
-                            return action(...args, {
-                                signal: controller.signal,
-                            });
-                        },
-                        acknowledge: (response) => {
-                            if (!response.ok) {
-                                operation.rejected = true;
-                                operation.uncertain =
-                                    response.status >= 500 ||
-                                    response.status === 408;
-                                throw new Error("component_toggle_rejected");
-                            }
-                            operation.accepted = true;
-                            operation.uncertain = false;
-                            log?.("info", "component_toggle_accepted", {
-                                component: "administration",
-                                control: key,
-                            });
-                        },
-                    });
+                const mutate = async (action, ...args) => {
+                    const adapter = args.length > 2;
+                    const kind = adapter
+                        ? "adapter"
+                        : key.startsWith("module:") && key.slice(7) === args[0]
+                          ? "module"
+                          : "gateway";
+                    const id = adapter ? args[1] : args[0];
+                    const name = adapter ? (args[3]?.name ?? id) : id;
+                    let dismiss;
+                    const timer = setTimeout(() => {
+                        if (!controller.signal.aborted && isCurrent())
+                            dismiss = showToast(
+                                getI18n()
+                                    .t("ui.app.admin.component_changing")
+                                    .replace("{{component}}", () => name),
+                                { variant: "info", permanent: true },
+                            );
+                    }, 400);
+                    try {
+                        return await actions.run("mutation", {
+                            check,
+                            submit: () => {
+                                operation.uncertain = true;
+                                log?.("info", "component_toggle_submitted", {
+                                    component: "administration",
+                                    control: key,
+                                });
+                                return action(...args, {
+                                    signal: controller.signal,
+                                });
+                            },
+                            acknowledge: (response) => {
+                                if (!response.ok) {
+                                    operation.rejected = true;
+                                    operation.uncertain =
+                                        response.status >= 500 ||
+                                        response.status === 408;
+                                    throw new Error(
+                                        "component_toggle_rejected",
+                                    );
+                                }
+                                operation.accepted = true;
+                                if (!controller.signal.aborted && isCurrent())
+                                    reportComponentChange(
+                                        { i18n: getI18n(), showToast },
+                                        {
+                                            kind,
+                                            id,
+                                            name,
+                                            action: adapter ? args[2] : args[1],
+                                        },
+                                    );
+                                operation.uncertain = false;
+                                log?.("info", "component_toggle_accepted", {
+                                    component: "administration",
+                                    control: key,
+                                });
+                            },
+                        });
+                    } finally {
+                        clearTimeout(timer);
+                        dismiss?.();
+                    }
+                };
                 let completed = false;
                 try {
                     await callback({

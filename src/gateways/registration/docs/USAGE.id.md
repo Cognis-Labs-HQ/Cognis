@@ -8,7 +8,9 @@ Pemilik mengatur kebijakan; penerbitan bergantung pada peran dan penyedia.
 
 ## Contoh
 
-Tinjau kebijakan, terbitkan undangan yang diizinkan, lalu tukarkan dengan alamat tujuan; formulir publik hanya berlaku bila pendaftaran publik aktif.
+Di Administrasi → Pendaftaran, pindahkan opsi pendaftaran publik atau penyedia SSO dari Tersedia ke Aktif lalu simpan. Seret baris atau fokuskan lalu tekan Enter atau Spasi. Memindahkannya kembali menghentikan pendaftaran baru tanpa undangan. Akun lama tetap dapat masuk.
+
+Periksa izin undangan Anda dan buat undangan. Penerima harus menggunakan alamat yang diundang untuk menukarkannya.
 
 Pemanggil pendaftaran publik memperoleh kapabilitas terdaftar. Hasilnya memuat username, enabled, dan peran dari penyedia:
 

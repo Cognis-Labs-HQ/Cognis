@@ -169,6 +169,7 @@ async function openLocalizedShareLinksPopup(options) {
             emailSent:
                 options.labels?.emailSent ||
                 i18n.t("adapter.share.link.email.sent"),
+            emailUnknown: i18n.t("adapter.share.link.email.unknown"),
             emailFailed:
                 options.labels?.emailFailed ||
                 i18n.t("adapter.share.link.email.failed"),

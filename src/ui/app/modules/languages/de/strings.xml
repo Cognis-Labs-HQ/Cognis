@@ -95,7 +95,12 @@
   <string name="ui.app.modules.required">Erforderlich</string>
   <string name="ui.app.modules.dependencies_title">Modulabhängigkeiten</string>
   <string name="ui.app.modules.optional">Optional</string>
-  <string name="ui.app.modules.dependencies_message">Das Modul {{module}} hat die folgenden Abhängigkeiten. Die Installation kann erst fortgesetzt werden, wenn alle erforderlichen Abhängigkeiten installiert sind. Wenn optionale Abhängigkeiten nicht installiert werden, kann die Benutzererfahrung beeinträchtigt werden.</string>
+  <string name="ui.app.modules.dependencies_message">Für {{module}} müssen die erforderlichen Module installiert und aktiviert sein. Optionale Module können Sie überspringen.</string>
+  <string name="ui.app.modules.dependencies_required">Installieren und aktivieren Sie die erforderlichen Module, um mit {{module}} fortzufahren.</string>
+  <string name="ui.app.modules.dependencies_optional">Sie können mit {{module}} fortfahren. Die übrigen Module sind optional und können später hinzugefügt werden.</string>
+  <string name="ui.app.modules.required_hint">Zum Fortfahren erforderlich</string>
+  <string name="ui.app.modules.optional_hint">Optional. Dieses Modul kann später hinzugefügt werden.</string>
+  <string name="ui.app.modules.dependencies_ready">Alle Abhängigkeiten sind aktiviert.</string>
   <string name="ui.app.modules.hard_dependency_blocked">Installieren und aktivieren Sie alle erforderlichen Abhängigkeiten, bevor Sie fortfahren.</string>
   <string name="ui.app.modules.configure_adapters">Adapter konfigurieren</string>
   <string name="ui.app.modules.configure_later">Später</string>

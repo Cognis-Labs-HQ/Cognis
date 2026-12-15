@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { JSDOM } from "jsdom";
 import { readFileSync } from "node:fs";
 import {
@@ -66,7 +67,7 @@ export async function settingsFixture(
     const pageStyles = realStyles
         ? loadTestModule(
               new URL("../../reuse/page-styles.js", import.meta.url),
-              {},
+              { "./capabilities.js": createDiagnosticFixture() },
               { ...globals, URL },
           )
         : { ensurePageStylesheet: async () => {} };
@@ -100,6 +101,7 @@ export async function settingsFixture(
         isDirty: () => false,
     });
     const values = {
+        bindCapability: createDiagnosticFixture().bindCapability,
         initMessageStylePrefs: (...args) => {
             const preferences = messagePrefs.initMessageStylePrefs(...args);
             state.messagePrefs = preferences;
@@ -124,7 +126,9 @@ export async function settingsFixture(
         applyDocumentTitle() {},
         createI18n: async () => state.translation,
         extendI18n: async () => i18n,
+        hasLanguagePriorityChanged: () => false,
         readLanguagePriorityMode: () => "auto",
+        resolveLanguagePriorityMode: () => "auto",
         readPreferredLanguages: () => ["en"],
         setPreferredLanguages() {},
         applyTheme() {},
@@ -132,16 +136,16 @@ export async function settingsFixture(
         getStoredTheme: () => "light",
         toFontFamilyValue: (value) => value,
         DEFAULT_FONT_SIZE: 16,
-        initFontPrefs: () => ({
+        initializeFontPreferences: () => ({
             ...neutralPrefs(),
             getFont: () => "system",
             getFontSize: () => 16,
         }),
-        initLanguagePrefs: neutralPrefs,
-        initCheckboxPrefs: neutralPrefs,
-        initGeneralPrefs: neutralPrefs,
-        initDateTimePrefs: neutralPrefs,
-        initReleaseChangelogPrefs: neutralPrefs,
+        initializeLanguagePreferences: neutralPrefs,
+        initializeCheckboxPreferences: neutralPrefs,
+        initializeGeneralPreferences: neutralPrefs,
+        initializeDateTimePreferences: neutralPrefs,
+        initializeReleaseChangelogPreferences: neutralPrefs,
         shouldShowReleaseChangelog: () => true,
         applyTimeFormatToLocalStorage() {},
         applyTimezoneToLocalStorage() {},
@@ -150,7 +154,7 @@ export async function settingsFixture(
             state.discard = actions.onDiscard;
             return { markDirty: (key, dirty) => state.dirty.set(key, dirty) };
         },
-        initAdvancedPrefs: neutralPrefs,
+        initializeAdvancedPreferences: neutralPrefs,
         loadEditorAcknowledgement: async () => false,
         saveEditorAcknowledgement() {},
         registerSearchIndex() {},

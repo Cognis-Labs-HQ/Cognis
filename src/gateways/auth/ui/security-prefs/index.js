@@ -27,8 +27,6 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
     let subsectionInstances = null;
     let sessionTimeout = null;
     let originalSessionTimeoutMinutes = null;
-    let usesDefaultSessionTimeout = true;
-    let originalUsesDefaultSessionTimeout = true;
     let sessionCountdownTimer = null;
 
     async function loadCapability() {
@@ -49,19 +47,13 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         capability = payload.data ?? null;
     }
 
-    async function fetchSessionTimeout() {
-        const response = await apiFetch("/api/v1/auth/login-session-timeout");
-        if (!response.ok) return null;
-        const payload = await response.json();
-        return payload.data ?? null;
-    }
-
     async function loadSessionTimeout() {
-        sessionTimeout = await fetchSessionTimeout();
+        const response = await apiFetch("/api/v1/auth/login-session-timeout");
+        if (!response.ok) return;
+        const payload = await response.json();
+        sessionTimeout = payload.data ?? null;
         if (!sessionTimeout) return;
         originalSessionTimeoutMinutes = sessionTimeout.timeoutMinutes;
-        usesDefaultSessionTimeout = sessionTimeout.usesDefault === true;
-        originalUsesDefaultSessionTimeout = usesDefaultSessionTimeout;
     }
 
     function getTimeoutMinutes() {
@@ -83,8 +75,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
     function syncLoginSessionTimeoutDirtyState() {
         markDirty?.(
             LOGIN_SESSION_TIMEOUT_DIRTY_KEY,
-            usesDefaultSessionTimeout !== originalUsesDefaultSessionTimeout ||
-                getTimeoutMinutes() !== originalSessionTimeoutMinutes,
+            getTimeoutMinutes() !== originalSessionTimeoutMinutes,
         );
     }
 
@@ -122,30 +113,6 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         }
     }
 
-    async function resetLoginSessionTimeoutToGlobal() {
-        try {
-            const latestTimeout = await fetchSessionTimeout();
-            if (!latestTimeout) throw new Error("session_timeout_load_failed");
-            sessionTimeout = {
-                ...latestTimeout,
-                timeoutMinutes: latestTimeout.maximumMinutes,
-                usesDefault: true,
-            };
-            usesDefaultSessionTimeout = true;
-            rerender();
-            syncLoginSessionTimeoutDirtyState();
-        } catch (error) {
-            void log("error", "[security] Failed to load the global timeout.", {
-                operation: "resetLoginSessionTimeoutToGlobal",
-                error,
-            });
-            showToast(
-                i18n.t("gateway.auth.security.session_timeout_reset_failed"),
-                { variant: "error" },
-            );
-        }
-    }
-
     function setLoginSessionTimeoutValue(minutes) {
         const input = settingsRoot.querySelector(
             "#settings-login-session-timeout",
@@ -159,6 +126,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         ) {
             return;
         }
+        if (unit.disabled) return;
         const duration = splitDurationMinutes(minutes || 1);
         input.value = String(duration.value);
         unit.value = duration.unit;
@@ -263,9 +231,6 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                           .join("")
             }
           </select>
-          <button id="settings-login-session-timeout-reset" class="btn-neutral" type="button" title="${escapeHtml(i18n.t("gateway.auth.security.session_timeout_reset"))}" aria-label="${escapeHtml(i18n.t("gateway.auth.security.session_timeout_reset"))}">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 5a7 7 0 1 1-6.32 4H8L4.5 5.5 1 9h2.6A9 9 0 1 0 12 3v2Z" /></svg>
-          </button>
           ${!timeoutDisabled && hasSessionExpiry ? `<span id="settings-login-session-timeout-countdown" class="structured-content__text" aria-live="off"></span>` : ""}
           ${timeoutDisabled ? `<p class="structured-content__text">${escapeHtml(i18n.t("gateway.auth.security.session_timeout_disabled"))}</p>` : ""}
         </div>
@@ -303,20 +268,16 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const timeoutInput = settingsRoot.querySelector(
             "#settings-login-session-timeout",
         );
-        const markCustomTimeout = () => {
-            usesDefaultSessionTimeout = false;
-            syncLoginSessionTimeoutDirtyState();
-        };
-        timeoutInput?.addEventListener("input", markCustomTimeout);
+        timeoutInput?.addEventListener(
+            "input",
+            syncLoginSessionTimeoutDirtyState,
+        );
         settingsRoot
             .querySelector("#settings-login-session-timeout-unit")
             ?.addEventListener("change", () => {
                 syncLoginSessionTimeoutLimit();
-                markCustomTimeout();
+                syncLoginSessionTimeoutDirtyState();
             });
-        settingsRoot
-            .querySelector("#settings-login-session-timeout-reset")
-            ?.addEventListener("click", resetLoginSessionTimeoutToGlobal);
     }
 
     async function loadSubsections() {
@@ -401,9 +362,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             );
             const timeoutDirty =
                 input instanceof HTMLInputElement &&
-                (usesDefaultSessionTimeout !==
-                    originalUsesDefaultSessionTimeout ||
-                    getTimeoutMinutes() !== originalSessionTimeoutMinutes);
+                getTimeoutMinutes() !== originalSessionTimeoutMinutes;
             return (
                 timeoutDirty ||
                 (subsectionInstances ?? []).some((section) =>
@@ -417,20 +376,16 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             );
             if (
                 input instanceof HTMLInputElement &&
-                (usesDefaultSessionTimeout !==
-                    originalUsesDefaultSessionTimeout ||
-                    getTimeoutMinutes() !== originalSessionTimeoutMinutes)
+                getTimeoutMinutes() !== originalSessionTimeoutMinutes
             ) {
                 const response = await apiFetch(
                     "/api/v1/auth/login-session-timeout",
                     {
                         method: "PUT",
                         headers: { "content-type": "application/json" },
-                        body: JSON.stringify(
-                            usesDefaultSessionTimeout
-                                ? { useDefault: true }
-                                : { timeoutMinutes: getTimeoutMinutes() },
-                        ),
+                        body: JSON.stringify({
+                            timeoutMinutes: getTimeoutMinutes(),
+                        }),
                     },
                 );
                 if (!response.ok) throw new Error("save_failed");
@@ -456,7 +411,6 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             );
             if (input instanceof HTMLInputElement) {
                 originalSessionTimeoutMinutes = getTimeoutMinutes();
-                originalUsesDefaultSessionTimeout = usesDefaultSessionTimeout;
                 syncLoginSessionTimeoutDirtyState();
             }
             for (const section of subsectionInstances ?? []) {
@@ -468,7 +422,6 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 "#settings-login-session-timeout",
             );
             if (input instanceof HTMLInputElement) {
-                usesDefaultSessionTimeout = originalUsesDefaultSessionTimeout;
                 setLoginSessionTimeoutValue(originalSessionTimeoutMinutes);
                 syncLoginSessionTimeoutDirtyState();
             }

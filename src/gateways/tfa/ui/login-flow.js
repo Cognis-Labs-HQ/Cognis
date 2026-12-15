@@ -1,3 +1,7 @@
+import {
+    startButtonCountdown,
+    responseCooldownSeconds,
+} from "/static/reuse/button-countdown.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { redirectToRequiredTfaSetup } from "/static/reuse/auth-setup-route.js";
 import { extendI18n } from "/static/reuse/i18n.js";
@@ -273,7 +277,7 @@ export async function createTfaLoginClient({
                     )
                     .map((method) => [method.id, method.challenge]),
             );
-            let countdownTimer = null;
+            let stopCountdown;
             let resendLocked = false;
             let deliveryToastShownOnce = false;
             let invalidResendLinkTypeWarned = false;
@@ -350,14 +354,8 @@ export async function createTfaLoginClient({
                 return resendLink;
             };
 
-            const stopCountdown = () => {
-                if (countdownTimer != null) {
-                    window.clearInterval(countdownTimer);
-                    countdownTimer = null;
-                }
-            };
             stopActivePrompt = () => {
-                stopCountdown();
+                stopCountdown?.();
                 for (const removeObserver of pendingObservers) removeObserver();
                 pendingObservers.clear();
                 if (ownedResendLink?.onclick === ownedResendHandler)
@@ -391,7 +389,7 @@ export async function createTfaLoginClient({
                     method,
                     root.querySelector("#login-tfa-code"),
                 );
-                stopCountdown();
+                stopCountdown?.();
                 const resendLink = getResendActionLink();
                 if (!resendLink) {
                     return;
@@ -404,49 +402,47 @@ export async function createTfaLoginClient({
                     syncDisabledResendState();
                     return;
                 }
-                const updateCountdown = () => {
-                    if (!resendLink.isConnected || !isAccountCurrent()) {
-                        stopCountdown();
-                        return;
-                    }
-                    if (pendingMethodIds.has(method.id)) {
-                        resendLocked = true;
-                        syncDisabledResendState();
-                        resendLink.textContent = i18n.t(
-                            "ui.app.login.tfa.resend_pending",
-                        );
-                        return;
-                    }
-                    const remainingSeconds = resendAt
-                        ? Math.max(Math.ceil((resendAt - Date.now()) / 1000), 0)
-                        : 0;
-                    if (remainingSeconds > 0) {
-                        showDeliveryToastOnce({
-                            skipDeliveryToast,
-                            deliveryStatus: method?.challenge?.deliveryStatus,
-                        });
-                        resendLocked = true;
-                        syncDisabledResendState();
-                        resendLink.textContent = i18n
-                            .t("ui.app.login.tfa.resend_rate_limited")
-                            .replace("{seconds}", String(remainingSeconds));
-                        return;
-                    }
-                    stopCountdown();
-                    resendLocked = false;
+                if (pendingMethodIds.has(method.id)) {
+                    resendLocked = true;
                     syncDisabledResendState();
                     resendLink.textContent = i18n.t(
-                        "ui.app.login.tfa.resend_action",
+                        "ui.app.login.tfa.resend_pending",
                     );
-                };
-                updateCountdown();
-                if (
-                    resendAt != null &&
-                    resendAt > Date.now() &&
-                    !pendingMethodIds.has(method.id)
-                ) {
-                    countdownTimer = window.setInterval(updateCountdown, 1000);
+                    return;
                 }
+                resendLink.textContent = i18n.t(
+                    "ui.app.login.tfa.resend_action",
+                );
+                if (!resendAt || resendAt <= Date.now()) {
+                    resendLocked = false;
+                    syncDisabledResendState();
+                    return;
+                }
+                // Resolve relative delays once so switching tabs cannot restart a cooldown.
+                challengeStateByMethodId.set(method.id, {
+                    ...method.challenge,
+                    resendAvailableAt: new Date(resendAt).toISOString(),
+                });
+                if (method.challenge?.message !== "email_rate_limited")
+                    showDeliveryToastOnce({
+                        skipDeliveryToast,
+                        deliveryStatus: method.challenge?.deliveryStatus,
+                    });
+                stopCountdown = startButtonCountdown(
+                    resendLink,
+                    (resendAt - Date.now()) / 1000,
+                    {
+                        signal: promptSignal,
+                        format: (seconds) =>
+                            i18n
+                                .t("ui.app.login.tfa.resend_rate_limited")
+                                .replace("{seconds}", String(seconds)),
+                        setDisabled: (locked) => {
+                            resendLocked = locked;
+                            syncDisabledResendState();
+                        },
+                    },
+                );
             };
 
             const resolveMethod = (methodId) => {
@@ -599,9 +595,13 @@ export async function createTfaLoginClient({
                         retainChallenge(methodId, {
                             ...resolvedMethod.challenge,
                             message: body?.error?.code,
+                            maxLength:
+                                body?.error?.maxLength ??
+                                resolvedMethod.challenge?.maxLength,
                             retryAfterSeconds:
                                 body?.error?.retryAfterSeconds ??
-                                body?.error?.details?.retryAfterSeconds,
+                                body?.error?.details?.retryAfterSeconds ??
+                                responseCooldownSeconds(response),
                             resendAvailableAt:
                                 body?.error?.resendAvailableAt ??
                                 body?.error?.details?.resendAvailableAt,
@@ -670,19 +670,36 @@ export async function createTfaLoginClient({
         },
 
         async resendCode(payload, { signal } = {}) {
-            const response = await fetch("/api/v1/tfa/login/resend", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify(payload),
-                signal: signal
-                    ? AbortSignal.any([
-                          signal,
-                          AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
-                      ])
-                    : AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
-            });
-            const body = await response.json();
-            return { response, body };
+            let request = { ...payload, poll: true };
+            while (true) {
+                const response = await fetch("/api/v1/auth/tfa/login/resend", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify(request),
+                    signal: signal
+                        ? AbortSignal.any([
+                              signal,
+                              AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
+                          ])
+                        : AbortSignal.timeout(CHALLENGE_REQUEST_TIMEOUT_MS),
+                });
+                const body = await response.json().catch((error) => {
+                    if (!signal?.aborted)
+                        void log("error", "tfa_challenge_response_invalid", {
+                            component: "tfa",
+                            operation: "resendCode",
+                            status: response.status,
+                            errorName: error?.name,
+                        });
+                    return null;
+                });
+                if (response.status !== 202) return { response, body };
+                const operationId = body?.data?.operationId;
+                if (typeof operationId !== "string" || !operationId)
+                    throw new Error("challenge_not_found");
+                signal?.throwIfAborted();
+                request = { ...payload, operationId };
+            }
         },
         async verifyCode(payload) {
             const response = await fetch("/api/v1/tfa/login/verify", {

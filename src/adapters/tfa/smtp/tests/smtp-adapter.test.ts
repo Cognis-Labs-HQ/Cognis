@@ -284,3 +284,35 @@ for (const ending of ["cancel", "expiry"])
             false,
         );
     });
+test("rate-limited resend preserves the live code and input length after policy changes", async () => {
+    let calls = 0;
+    let length = 10;
+    let pendingCode = "";
+    const host = createDeliveryFixture({
+        getEmailDeliveryPolicy: () => ({
+            codeLength: length,
+            minimumIntervalMs: 0,
+        }),
+        deliverVerificationEmail: async (_, code) => {
+            if (calls++)
+                throw Object.assign(new Error("email_rate_limited"), {
+                    retryAfterSeconds: 4,
+                });
+            pendingCode = code;
+            const receipt = {
+                notificationId: "first",
+                status: "sent" as const,
+                createdAt: "",
+                updatedAt: "",
+            };
+            return { receipt, completion: Promise.resolve(receipt) };
+        },
+    });
+    assert.equal((await host.begin()).maxLength, 10);
+    length = 4;
+    const result = await host.begin();
+    assert.equal(result.rateLimited, true);
+    assert.equal(result.retryAfterSeconds, 4);
+    assert.equal(result.maxLength, 10);
+    assert.equal((await host.verify(pendingCode)).verified, true);
+});

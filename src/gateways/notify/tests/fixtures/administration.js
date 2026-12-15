@@ -106,6 +106,7 @@ export async function environment(kind = "notifications", options = {}) {
                 text = text.replace(
                     new RegExp(
                         `<string name="${key.replaceAll(".", "\\.")}"[^>]*>[^<]*<\\/string>`,
+                        "g",
                     ),
                     "",
                 );
@@ -149,7 +150,15 @@ export async function environment(kind = "notifications", options = {}) {
     const uiModule = (file, imports = {}) =>
         loadTestModule(
             new URL(`../../../../ui/reuse/${file}.js`, import.meta.url),
-            imports,
+            {
+                "./capabilities.js": {
+                    bindCapability:
+                        () =>
+                        (...args) =>
+                            logs.push(args),
+                },
+                ...imports,
+            },
             globals,
         );
     const languageState = uiModule("ui-language-state");
@@ -185,6 +194,9 @@ export async function environment(kind = "notifications", options = {}) {
         globals,
     );
     const imports = {
+        "/static/reuse/button-countdown.js": uiModule("button-countdown"),
+        "/static/reuse/delivery-request.js": uiModule("delivery-request"),
+        "/static/reuse/capabilities.js": uiModule("capabilities"),
         "./reuse/admin-draft.js": lifecycle,
         "./reuse/templates.js": loadTestModule(
             new URL("../../ui/reuse/templates.js", import.meta.url),
@@ -255,6 +267,8 @@ export async function environment(kind = "notifications", options = {}) {
             ),
         fill() {
             if (kind === "notifications") {
+                edit("debugUser", "synthetic-user");
+                edit("debugCategory", "system");
                 edit("debugSubject", "Synthetic title");
                 edit("debugBody", "Synthetic message");
             } else {

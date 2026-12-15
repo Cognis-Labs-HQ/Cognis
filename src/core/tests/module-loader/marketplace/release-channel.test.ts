@@ -281,7 +281,8 @@ test("refresh preserves a surviving explicit selection independently of the inst
     const [module] = await state.service.discover(undefined, true);
     assert.equal(module.selectedBranch, "stable");
     assert.equal(module.installedBranch, "preview");
-    assert.equal(module.name, "module.preview.name");
+    assert.equal(module.name, "module.analytics.name");
+    assert.equal(module.version, "2.1.0");
     assert.deepEqual(await state.readProvenance(), state.provenance);
 });
 
