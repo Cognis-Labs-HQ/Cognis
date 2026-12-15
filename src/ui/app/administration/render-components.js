@@ -204,6 +204,16 @@ function renderInlineAdapters(
             const adapterId = resolveAdapterId(adapter);
             const isActive = isAdapterEnabled(adapter);
             const isLocked = Boolean(adapter.locked);
+            const configurable =
+                adapter.hasSettings ||
+                adapter.configPopupScriptUrl ||
+                (Array.isArray(adapter.schema) &&
+                    adapter.schema.some(
+                        (field) =>
+                            typeof field?.key === "string" &&
+                            field.key.trim() &&
+                            field.key !== "enabled",
+                    ));
             return {
                 id: `${gatewayId}:${adapterId}`,
                 className: "module-row adapter-inline-row",
@@ -211,8 +221,8 @@ function renderInlineAdapters(
                 controlsClassName:
                     "module-row-controls adapter-inline-controls",
                 contentClassName: "module-meta adapter-inline-meta",
-                attributesHtml: `data-adapter-id="${escapeHtml(adapterId)}" data-gateway-id="${escapeHtml(gatewayId)}"${Array.isArray(adapter.schema) && adapter.schema.some((field) => typeof field?.key === "string" && field.key.trim() && field.key !== "enabled") ? " data-tutorial-configurable" : ""}`,
-                titleHtml: `<span class="adapter-inline-name"><strong>${escapeHtml(adapter.name ?? adapterId)}</strong></span>`,
+                attributesHtml: `data-adapter-id="${escapeHtml(adapterId)}" data-gateway-id="${escapeHtml(gatewayId)}"${configurable ? " data-tutorial-configurable data-settings-popup" : ""}`,
+                titleHtml: `<span class="adapter-inline-name"${configurable ? ` title="${escapeHtml(i18n.t("ui.reuse.settings"))}"` : ""}><strong>${escapeHtml(adapter.name ?? adapterId)}</strong></span>`,
                 controlsHtml: `
               <span class="state-pill ${isActive ? "pill-active" : "pill-disabled"}">${isActive ? i18n.t("ui.app.admin.state.active") : i18n.t("ui.app.admin.state.disabled")}</span>
               ${renderHealthLight(resolveComponentHealth(healthStatus, "adapter", `${gatewayId}:${adapterId}`) ?? resolveComponentHealth(healthStatus, "adapter", adapterId) ?? (isActive ? { status: "ok" } : null), isActive, escapeHtml, i18n)}

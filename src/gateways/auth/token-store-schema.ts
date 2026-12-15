@@ -1,6 +1,7 @@
 import type { AccessRole } from "@cognis/core";
 
 export interface AccessTokenRecord {
+    revocationReason?: "session_timeout_changed";
     subject: string;
     role: AccessRole;
     providerId: string;
@@ -42,6 +43,7 @@ export function parseTokenStoreEnvelope(value: unknown): {
 export function parseTokenStoreEntry(
     value: unknown,
     now: number,
+    revoked = false,
 ): [string, AccessTokenRecord] | null {
     if (!Array.isArray(value) || value.length !== 2) return null;
     const [tokenHash, record] = value;
@@ -51,8 +53,16 @@ export function parseTokenStoreEntry(
         !isObject(record)
     )
         return null;
+    const hasReason = Object.hasOwn(record, "revocationReason");
     if (
-        Object.keys(record).length !== recordKeys.length ||
+        hasReason &&
+        (!revoked ||
+            record.purpose !== "session" ||
+            record.revocationReason !== "session_timeout_changed")
+    )
+        return null;
+    if (
+        Object.keys(record).length !== recordKeys.length + Number(hasReason) ||
         recordKeys.some((key) => !Object.hasOwn(record, key))
     )
         return null;
@@ -120,6 +130,9 @@ export function parseTokenStoreEntry(
     return [
         tokenHash,
         {
+            ...(hasReason
+                ? { revocationReason: "session_timeout_changed" as const }
+                : {}),
             subject,
             role,
             providerId,

@@ -30,6 +30,7 @@ test("Library schema declares scoped lookup indexes and bounded asset keys", asy
     assert.deepEqual(entries.indexes, [
         { columns: ["scope_id", "schema_id", "layer"] },
         { columns: ["scope_id", "source_record_id"] },
+        { columns: ["scope_id", "dictionary_key"] },
     ]);
     assert.deepEqual(
         entries.columns.find(({ name }) => name === "label"),
