@@ -30,7 +30,7 @@
   <string name="gateway.registration.invite.revoke_success">Undangan berhasil dibatalkan.</string>
   <string name="gateway.registration.invite.revoke_failed">Gagal membatalkan undangan.</string>
   <string name="gateway.registration.invite.method">Metode</string>
-  <string name="gateway.registration.public_registration_enabled">Izinkan Pendaftaran Akun Lokal Publik</string>
+  <string name="gateway.registration.public_registration_enabled">Izinkan Pendaftaran Publik</string>
   <string name="ui.page.title.register">Cognis - Undangan Registrasi</string>
   <string name="ui.app.register.form_title">Buat akun Anda</string>
   <string name="ui.app.register.page_subtitle">Buat akun baru untuk mengakses Cognis.</string>
@@ -79,10 +79,14 @@
   <string name="gateway.registration.tutorial.invitations.invitation.history.title">Riwayat Undangan</string>
   <string name="gateway.registration.tutorial.invitations.invitation.history.body">Periksa status dan kedaluwarsa; salin token hanya untuk penerima yang dituju dan cabut undangan tak terpakai jika perlu.</string>
   <string name="gateway.registration.tutorial.policy.title">Kebijakan Pendaftaran</string>
-  <string name="gateway.registration.tutorial.policy.registration.access.title">Akses Pendaftaran</string>
-  <string name="gateway.registration.tutorial.policy.registration.access.body">Tinjau pendaftaran publik dan izin undangan sebelum mengubah siapa yang dapat membuat akun.</string>
-  <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Terapkan Aturan Pendaftaran</string>
-  <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Simpan perubahan kebijakan yang ditinjau lalu periksa opsi pada halaman undangan.</string>
+  <string name="gateway.registration.tutorial.policy.registration.access.title">Pilih metode pendaftaran</string>
+  <string name="gateway.registration.tutorial.policy.registration.access.body">Seret pendaftaran publik atau penyedia SSO dari Tersedia ke Aktif untuk mengizinkan akun baru. Anda juga dapat memfokuskan baris lalu menekan Enter atau Spasi. Pindahkan kembali untuk menghentikan pendaftaran baru melalui metode tersebut. Simpan perubahan untuk menerapkannya.</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.title">Izin mengundang</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Tentukan secara terpisah apakah pengguna pendiri dan administrator boleh mengirim undangan.</string>
+  <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Kelola undangan</string>
+  <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Buka Undang untuk meninjau token pendaftaran dan melihat opsi undangan yang dapat Anda gunakan.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Kelola Undangan Terkirim</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Periksa penerima dan status undangan sebelum menyalin atau membagikannya. Cabut undangan yang tidak boleh digunakan lagi.</string>
+  <string name="gateway.registration.available">Tersedia</string>
+  <string name="gateway.registration.active">Aktif</string>
 </resources>

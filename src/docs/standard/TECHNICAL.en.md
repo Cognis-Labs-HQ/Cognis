@@ -39,7 +39,11 @@ Application JavaScript and TypeScript, inline browser scripts and event handlers
 
 Run `node --import tsx --test src/tooling/tests/logging/*.test.js` to check the repository and the detector cases. The check includes installed external modules, supports `COGNIS_EXTERNAL_MODULES_ROOT`, and reports file/line violations. It rejects aliases, computed access and `node:console` imports without a baseline exemption.
 
+### Document views
+
 A new topic opens Info. Info, Usage and Technical are three views of one component version. The server reads all source files before atomically publishing a bundle; a missing view or partial translation rejects publication. Switching views retains the selected version, and historical bundles remain readable after component removal.
+
+While a view loads, its tab is selected and the reader displays a loading indicator for delayed requests. If the request fails, the selection reverts to the displayed document.
 
 Document bodies, navigation titles and search prioritize the active UI language, then configured fallbacks and English. This selection applies consistently to Info, Usage and Technical, including archived versions.
 

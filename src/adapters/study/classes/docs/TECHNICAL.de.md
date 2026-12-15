@@ -12,6 +12,8 @@
 
 `GET /api/v1/study/preferences`
 
+Die Lernsprachen eines Kontos und die angemeldeten Konto-IDs je Sprache liefert `study:classes:access`.
+
 `PUT /api/v1/study/preferences`
 
 `POST /api/v1/study/teacher-requests`

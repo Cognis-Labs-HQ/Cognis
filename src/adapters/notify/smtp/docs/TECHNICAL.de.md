@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Beim Hinzufügen einer E-Mail-Adresse, beim erneuten Versand eines Bestätigungscodes und beim Adaptertest wird `Prefer: respond-async` unterstützt. Dauert die Zustellung länger als zehn Sekunden, liefert HTTP 202 eine `data.operationId`. Senden Sie nur `operationId` mit demselben Konto per POST an denselben Endpunkt. Die letzte Antwort enthält das ursprüngliche Ergebnis, gegebenenfalls das Überwachungstoken und die Wartezeit im Header. Nach 60 Sekunden Inaktivität verfällt die Abfrage. Abgeschlossene Einträge geben Nachrichtentext, Anhänge und Konfiguration frei.
+
 ### Vertragsbesitz von SMTP
 
 SMTP deklariert seine Verträge für E-Mail-Zwecke, Zustellung, Richtlinien und Vorlagenfabriken im eigenen Bootstrap. Laufzeitdefinitionen liegen in `contracts/declarations.ts`, optionale öffentliche Aktionstypen in `contracts/action-delivery.ts`. Das Benachrichtigungs-Gateway deklariert diese Anbieter-APIs nicht; dort bleiben allgemeine Sender- und Zustellbelegtypen. Andere Adapter verwenden denselben Registrierungsmechanismus ohne zusätzliche Core-Dateien.
@@ -12,11 +14,15 @@ SMTP deklariert seine Verträge für E-Mail-Zwecke, Zustellung, Richtlinien und 
 
 Konfigurieren Sie `COGNIS_SMTP_HOST`, `COGNIS_SMTP_PORT` (587), `COGNIS_SMTP_FROM`, optional `COGNIS_SMTP_USER`/`COGNIS_SMTP_PASS` sowie `COGNIS_SMTP_SECURE` (`none`, `starttls` oder `tls`). Absendername, EHLO-Host, Zertifikats- und Anmelderichtlinien sowie Codelänge verwenden die bestehenden Adaptereinstellungen. Testnachrichten können eine abweichende Konfiguration in ihrer Warteschlange mitführen.
 
+**Codelänge** bestimmt die Stellenzahl für die E-Mail-Bestätigung sowie für Einrichtung und Anmeldung per E-Mail-Code. SMTP speichert eine ganze Zahl von 4 bis 10 (Standard 6) und begrenzt Werte außerhalb des Bereichs auf die nächste Grenze.
+
 ## Verhalten
 
 Der SMTP-Benachrichtigungsadapter versendet registrierte E-Mail-Aktionen und verwaltet die gemeinsame Codelänge für E-Mail-Verifizierung und E-Mail-Code-TFA.
 
-### Anwendungsbeispiele
+Die Einstellungen und die Benutzerverwaltung beenden Bestätigungsabfragen, wenn die Ansicht geschlossen oder der E-Mail-Anbieter entladen wird. Beim Schließen des Adapterdialogs oder Verlassen der Administration enden die Abfragen zum Testversand. Spätere Antworten lösen keine Meldung aus. Bereits vom Server angenommene Nachrichten bleiben davon unberührt.
+
+### Registrierung von Versandzwecken
 
 SMTP verwaltet die Registrierung von Aktionen, deren Darstellung und Warteschlangen. `notify:registerEmailPurpose` erhält eine lokale Kennung und eine Aktionsfunktion, die aus Variablen eine Nachricht erstellt. Gateways, Adapter und externe Module registrieren nur innerhalb ihres eigenen Bootstraps; Kennungen enthalten den Besitzer. Auth, Registration, TFA und Share besitzen ihre Nachrichteninhalte. SMTP führt keine Liste anwendungsspezifischer Zwecke.
 
@@ -38,11 +44,13 @@ Benachrichtigungskategorien verwenden weiterhin `notify:registerCategory`. SMTP 
 
 Beim Deaktivieren eines Gateways oder Entfernen eines Moduls werden dessen Aktionen und ausstehende Zustellungen beendet. Die erneute Aktivierung stellt frische Warteschlangen her, ohne abgebrochene E-Mails zu wiederholen. Gemeinsam genutzte Kategorien bleiben aktiv, solange ein weiterer Besitzer aktiv ist. Das Deaktivieren des SMTP-Senders schließt auch Verbindungen und bricht ausstehende Zustellungen ab; die Aktivierung stellt nur noch bestehende Registrierungen wieder her.
 
-Die Standardpause beträgt fünfzehn Sekunden je normalisiertem Empfänger und Warteschlange. Unabhängige Warteschlangen laufen gleichzeitig. Nur erfolgreiche Zustellungen setzen die Pause fort. Im Arbeitsspeicher bleiben je Warteschlange bis zu 200 abgeschlossene Einträge erhalten. `sendEmail` gibt den tatsächlichen Warteschlangeneintrag zurück; das Einreihen bestätigt keine SMTP-Zustellung.
+Jede Warteschlange speichert bis zu 200 abgeschlossene Einträge im Arbeitsspeicher. Die Rückgabe von `notify:sendEmail` unterscheidet eingereihte und zugestellte Nachrichten. Unabhängige Warteschlangen laufen parallel. Die Wartezeit gilt je normalisierter Adresse und Warteschlange.
 
-Der Sendervertrag verwendet `test(recipient, config)` und optionale Bootstrap-, Kanal- und Lebenszyklus-Hooks. Das Gateway ruft `testSender(senderId, recipient, config)` auf und enthält keine SMTP-spezifischen Test-, Verifizierungs-, Einladungs- oder Anmeldemethoden. Die bisherigen speziellen Gateway-Hilfsmethoden und die separate Vorlagenregistrierung entfallen.
+Pro Zweck können bis zu vier Nachrichten gleichzeitig versendet werden. Reguläre Nachrichten bleiben je Empfänger in der ursprünglichen Reihenfolge. Mit `interactive: true` wartet `notify:sendEmail` auf die SMTP-Zustellung und weist doppelte Anfragen vor dem Einreihen ab. Ein stabiler Wert für `cooldownScope` trennt unabhängige Ressourcen wie verschiedene Freigaben. Die Wartezeit von 15 Sekunden beginnt bei erfolgreicher Zustellung. Fehler geben den Platz sofort frei. Die Oberfläche liest die Sekunden bei Erfolg aus `RateLimit-Reset` und bei HTTP 429 aus `Retry-After`. Bei laufender Zustellung ist nach einer Sekunde eine erneute Prüfung möglich.
 
-Öffnen Sie in der Administration die SMTP-Konfiguration des Benachrichtigungs-Gateways und bearbeiten Sie **Codelänge**. Dies ist die einzige bearbeitbare und gespeicherte Einstellung für die Codelänge bei E-Mail-Verifizierung sowie Einrichtung und Anmeldung mit E-Mail-Code-TFA. Der Standardwert beträgt 6 Ziffern; numerische Werte werden in eine ganze Zahl umgewandelt und auf 4–10 Ziffern begrenzt. Der Informationshinweis am Feld erklärt diesen gemeinsamen Geltungsbereich.
+Das Gateway ruft über `testSender(senderId, recipient, config)` die Sendermethode `test(recipient, config)` auf. Hooks für Bootstrap, Kanäle und Lebenszyklus sind optional.
+
+### Richtlinie für Bestätigungscodes
 
 SMTP stellt den aktuellen Wert zusammen mit `minimumIntervalMs` über seinen öffentlichen Vertrag `notify:emailDeliveryPolicy` in Version 1 bereit. Verbraucher lesen die Richtlinie bei jeder neuen Codeausgabe. Eine gespeicherte Änderung gilt für nachfolgende Codes, einschließlich Ersatzcodes beim erneuten Senden. Bereits ausgegebene Codes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind; eine Änderung deutet sie nicht neu aus.
 

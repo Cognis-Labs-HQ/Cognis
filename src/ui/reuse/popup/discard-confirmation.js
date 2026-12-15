@@ -12,9 +12,13 @@ export async function confirmPopupDiscard(i18n, signal) {
             {
                 id: "discard",
                 label: i18n.t("ui.reuse.discard"),
+                variant: "cancel",
+            },
+            {
+                id: "keep",
+                label: i18n.t("ui.reuse.cancel"),
                 variant: "confirm",
             },
-            { id: "keep", label: i18n.t("ui.reuse.cancel"), variant: "cancel" },
         ],
     });
     return decision === "discard";
