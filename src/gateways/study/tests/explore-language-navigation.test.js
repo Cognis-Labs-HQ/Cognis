@@ -358,6 +358,18 @@ test("disabled Study language links cannot bypass the router through their state
     listeners.get("click")(event);
     assert.equal(navigated.length, 1);
     assert.equal(navigated[0][0], "/study/explore/ja/kanji");
+    context.window.location.pathname = "/study/library";
+    root.querySelector = () => ({ dataset: { languageCode: "fi" } });
+    event.target.closest = (selector) =>
+        selector === "a[data-study-settings]"
+            ? {
+                  getAttribute: (name) =>
+                      name === "href" ? "/study/settings" : null,
+              }
+            : null;
+    listeners.get("click")(event);
+    assert.equal(navigated[1][0], "/study/settings");
+    assert.equal(navigated[1][1].state.studyLanguageCode, "fi");
     scope.abort();
 });
 

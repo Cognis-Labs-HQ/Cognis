@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { installI18nEnvironment } from "../../../reuse/tests/fixtures/i18n-environment.js";
+import { installI18nEnvironment } from "../../../../tooling/reuse/i18n-environment.js";
 
 const keys = [
     "remove_failed",

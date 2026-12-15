@@ -34,9 +34,18 @@ for (const language of ["en", "de", "id", "ja"]) {
             const labels = locales[language];
             const heading = (view, version, slug = "example") =>
                 JSON.stringify(`${labels[slug]} ${labels[view]} ${version}`);
+            const usage = Promise.withResolvers();
+            context.after(() => usage.resolve());
             const server = await serveBrowserFixture(directory, {
                 async apiHandler(_request, response, url) {
                     if (!Object.hasOwn(responses, url.pathname)) return false;
+                    if (url.pathname === "/api/v1/docs/2.0.0/example/usage")
+                        await usage.promise;
+                    if (url.pathname === "/api/v1/docs/2.0.0/other/technical") {
+                        response.writeHead(404);
+                        response.end("{}");
+                        return true;
+                    }
                     const selected =
                         (url.searchParams.get("langs") ?? "en")
                             .split(",")
@@ -99,12 +108,25 @@ for (const language of ["en", "de", "id", "ja"]) {
                 ),
             );
             for (const view of ["usage", "technical"]) {
-                await browser.callFunction(
-                    'function(view) { document.querySelector(`[data-doc-view="${view}"]`).click(); }',
+                const pressed = await browser.callFunction(
+                    `function(view) {
+                        document.querySelector('[data-doc-view="' + view + '"]').click();
+                        return Array.from(document.querySelectorAll('[data-doc-view][aria-pressed="true"]'), button => button.dataset.docView);
+                    }`,
                     [view],
                 );
+                assert.deepEqual(pressed, [view]);
+                if (view === "usage") {
+                    await browser.waitFor(
+                        `Boolean(document.querySelector('.page-loading-overlay[data-overlay-visible="true"] .page-loading-overlay__spinner'))`,
+                    );
+                    usage.resolve();
+                }
                 await browser.waitFor(
                     `document.querySelector('#doc h1')?.textContent === ${JSON.stringify(`${labels.example} ${labels[view]} 2.0.0`)}`,
+                );
+                await browser.waitFor(
+                    'document.body.dataset.pageReady === "true"',
                 );
                 assert.equal(
                     await browser.evaluate(
@@ -176,6 +198,17 @@ for (const language of ["en", "de", "id", "ja"]) {
             );
             await browser.waitFor(
                 `document.querySelector("#doc h1")?.textContent === ${heading("info", "2.0.0", "other")}`,
+            );
+            await browser.evaluate(
+                'document.querySelector("[data-doc-view=technical]").click()',
+            );
+            await browser.waitFor(`document.body.dataset.pageReady === "true" &&
+                document.querySelector('[data-doc-view="info"]').getAttribute('aria-pressed') === "true"`);
+            assert.equal(
+                await browser.evaluate(
+                    'document.querySelector("#doc h1").textContent',
+                ),
+                JSON.parse(heading("info", "2.0.0", "other")),
             );
             await browser.evaluate("history.back()");
             await browser.waitFor(

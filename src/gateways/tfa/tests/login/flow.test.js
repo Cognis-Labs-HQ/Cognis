@@ -105,6 +105,27 @@ function fixture() {
         new URL("../../ui/login-flow.js", import.meta.url),
         {
             "/static/reuse/offline-identity.js": { captureAccountGuard },
+            "/static/reuse/button-countdown.js": loadTestModule(
+                new URL(
+                    "../../../../ui/reuse/button-countdown.js",
+                    import.meta.url,
+                ),
+                {},
+                {
+                    Date: class extends Date {
+                        static now() {
+                            return clock;
+                        }
+                    },
+                    setInterval(handler) {
+                        timers.set(++timerId, handler);
+                        return timerId;
+                    },
+                    clearInterval(id) {
+                        timers.delete(id);
+                    },
+                },
+            ),
             "/static/reuse/capabilities.js": {
                 bindCapability: () => (_level, message, metadata) =>
                     warnings.push([message, metadata]),
@@ -276,7 +297,8 @@ test("resend refreshes the selected challenge length and retains it across provi
     );
     await host.resend().click();
     assert.deepEqual(host.requests[0], {
-        url: "/api/v1/tfa/login/resend",
+        url: "/api/v1/auth/tfa/login/resend",
+        poll: true,
         loginAttemptId: "attempt",
         methodId: "first",
     });
@@ -502,7 +524,8 @@ for (const deadlineSeconds of [-1, 0, 30, 60]) {
         await host.resend().click();
         assert.deepEqual(host.requests, [
             {
-                url: "/api/v1/tfa/login/resend",
+                url: "/api/v1/auth/tfa/login/resend",
+                poll: true,
                 loginAttemptId: "attempt",
                 methodId: "first",
             },
@@ -670,4 +693,32 @@ test("the published assurance client submits the provider-owned form fields", as
             code: "123456",
         },
     ]);
+});
+
+test("resend polls one login operation and applies its final length and cooldown", async () => {
+    const host = fixture();
+    await open(host);
+    host.respond((request) =>
+        request.operationId
+            ? Response.json({
+                  data: { challenge: { maxLength: 8, retryAfterSeconds: 9 } },
+              })
+            : Response.json(
+                  { data: { operationId: "pending" } },
+                  { status: 202 },
+              ),
+    );
+    await host.resend().click();
+    assert.equal(host.requests.length, 2);
+    assert.deepEqual(host.requests[1], {
+        url: "/api/v1/auth/tfa/login/resend",
+        loginAttemptId: "attempt",
+        methodId: "first",
+        operationId: "pending",
+    });
+    assert.equal(host.code().getAttribute("maxlength"), "8");
+    host.advance(8);
+    assert.equal(host.resend().getAttribute("aria-disabled"), "true");
+    host.advance(1);
+    assert.equal(host.resend().getAttribute("aria-disabled"), "false");
 });

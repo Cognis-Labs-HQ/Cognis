@@ -6,11 +6,13 @@ import { createNotificationMessages } from "./reuse/notification-messages.js";
 import { runOperation } from "./reuse/operation.js";
 
 export function createContentNotifiers({
+    enrolledAccounts,
     accounts,
     dispatch,
     flow,
     log,
 }: ReturnType<typeof createNotificationDelivery> & {
+    enrolledAccounts: (language: string) => Promise<Set<string>>;
     flow: FlowApi;
     log?: (
         level: string,
@@ -22,6 +24,7 @@ export function createContentNotifiers({
     const deliver = async (
         kind: "content" | "deletion",
         recipients: Map<string, Record<string, string>>,
+        language?: string,
     ): Promise<void> => {
         try {
             await runOperation(
@@ -42,7 +45,9 @@ export function createContentNotifiers({
                                         category: "study",
                                         recipientUsername,
                                         ...localizedText.en,
-                                        actionUrl: "/study/library",
+                                        actionUrl: language
+                                            ? `/study/library?language=${encodeURIComponent(language)}`
+                                            : "/study/library",
                                         metadata: { localizedText },
                                     });
                                 },
@@ -78,13 +83,18 @@ export function createContentNotifiers({
     return {
         newContent: async ({
             entryCount,
+            language,
         }: {
             entryCount: number;
             language?: string;
         }): Promise<void> => {
             try {
+                if (!language || !entryCount) return;
+                const enrolled = await enrolledAccounts(language);
+                if (!enrolled.size) return;
                 const recipients = (await accounts.list()).filter(
-                    ({ enabled }) => enabled,
+                    ({ enabled, accountId }) =>
+                        enabled && enrolled.has(accountId),
                 );
                 await deliver(
                     "content",
@@ -94,6 +104,7 @@ export function createContentNotifiers({
                             { count: String(entryCount) },
                         ]),
                     ),
+                    language,
                 );
             } catch (error) {
                 await log?.(
