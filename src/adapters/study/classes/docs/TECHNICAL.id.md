@@ -12,6 +12,8 @@ Antarmuka publik dan aturan operasional Kelas.
 
 `GET /api/v1/study/preferences`
 
+Bahasa yang dipelajari akun dan ID akun yang mengikuti setiap bahasa tersedia melalui `study:classes:access`.
+
 `PUT /api/v1/study/preferences`
 
 `POST /api/v1/study/teacher-requests`

@@ -33,7 +33,7 @@ test("release notes participate in page readiness until dismissed and are checke
                 },
             },
         },
-        { localStorage: storage, AbortSignal },
+        { localStorage: storage, AbortSignal, AbortController, window },
     );
     const dispose = registerReleaseChangelogReadiness(uiCtx, { i18n: {} });
     context.after(dispose);
@@ -55,4 +55,24 @@ test("release notes participate in page readiness until dismissed and are checke
     await mounted();
     await tick();
     assert.equal(checks, 2);
+    const change = (kind, action) =>
+        window.dispatchEvent(
+            new CustomEvent("cognis:" + kind + "-lifecycle-changed", {
+                detail: { action },
+            }),
+        );
+    change("module", "install");
+    change("component", "disable");
+    await tick();
+    assert.equal(checks, 2);
+    change("module", "enable");
+    await tick();
+    assert.equal(checks, 3);
+    change("component", "enable");
+    await tick();
+    assert.equal(checks, 4);
+    dispose();
+    change("module", "enable");
+    await tick();
+    assert.equal(checks, 4);
 });

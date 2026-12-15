@@ -16,6 +16,8 @@ export function createAdapter(dependencies: {
         id: "public",
         name: "Public Registration",
         defaultEnabled: false,
+        registrationLabelKey:
+            "gateway.registration.public_registration_enabled",
         authTypingMessages: [
             {
                 id: "registration-register-today",

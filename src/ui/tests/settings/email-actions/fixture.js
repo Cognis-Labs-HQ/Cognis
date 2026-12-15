@@ -83,10 +83,10 @@ const { uiCtx } = await import("../../../reuse/ui-ctx.js");
 const { registerScopedUiActions } =
     await import("../../../reuse/scoped-actions.js");
 const { mountProvider } =
-    await import("../../../../gateways/notify/ui/email-client.js");
+    await import("../../../../adapters/notify/smtp/ui/email-client.js");
 const { createI18n } = await import("../../../reuse/i18n.js");
 const { configureToastDismissLabel } = await import("../../../reuse/toast.js");
-const { initGeneralPrefs } =
+const { initializeGeneralPreferences } =
     await import("../../../app/settings/general-prefs.js");
 
 export const initialEmails = [
@@ -210,7 +210,7 @@ export async function fixture(
     });
     configureToastDismissLabel(i18n.t("ui.reuse.close"));
     let renders = 0;
-    const prefs = initGeneralPrefs(root, {
+    const prefs = initializeGeneralPreferences(root, {
         i18n,
         username: account,
         signal: controller.signal,

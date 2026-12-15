@@ -206,7 +206,7 @@ export async function confirmationPage(
         [
             "app/administration/security.js",
             {
-                initSecuritySection: () => ({
+                initializeSecuritySection: () => ({
                     isDirty: () => false,
                     discard() {},
                     renderContent: () => "",
@@ -233,6 +233,8 @@ export async function confirmationPage(
         ],
     ]);
     const sandbox = vm.createContext({
+        setTimeout,
+        clearTimeout,
         window,
         document,
         console,
