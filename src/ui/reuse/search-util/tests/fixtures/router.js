@@ -1,6 +1,6 @@
 export const navigation = { calls: [], result: false, initializations: 0 };
 
-export function initRouter() {
+export function initializeRouter() {
     navigation.initializations += 1;
 }
 

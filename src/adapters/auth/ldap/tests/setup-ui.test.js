@@ -235,7 +235,17 @@ test("login source selector precedes credential fields", () => {
         /setAttribute\("aria-pressed", String\(active\)\)/,
     );
     assert.match(loginSource, /auth-provider-overflow-btn/);
-    assert.match(loginSource, /new ResizeObserver/);
+    assert.match(loginSource, /observeProviderLayout\(/);
+    assert.match(
+        readFileSync(
+            new URL(
+                "../../../../gateways/auth/ui/login-page/provider-layout.js",
+                import.meta.url,
+            ),
+            "utf8",
+        ),
+        /new ResizeObserver/,
+    );
     assert.match(loginSource, /auth-provider-overflow-list/);
     assert.match(
         loginSource,
