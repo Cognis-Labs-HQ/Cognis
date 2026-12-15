@@ -12,7 +12,11 @@ async function fixture(
     const links = new Map();
     let searchRegistered = false;
     let loads = 0;
+    let renders = 0;
     const navbar = {
+        render() {
+            renders++;
+        },
         contribute(id, link) {
             assert.equal(links.has(id), false);
             links.set(id, link);
@@ -24,6 +28,7 @@ async function fixture(
         uiCtx.capabilities.remove("ui:navbarLinks", navbar),
     );
     const context = vm.createContext({
+        window: new EventTarget(),
         apiFetch: async (url, { signal }) => {
             assert.equal(url, "/api/v1/study/registered-languages");
             assert.equal(signal.aborted, false);
@@ -81,6 +86,7 @@ async function fixture(
         context,
         lifecycle,
         loads: () => loads,
+        renders: () => renders,
         searchRegistered: () => searchRegistered,
     };
 }
@@ -129,4 +135,60 @@ test("a failed registered-language read refuses to publish a misleading navigati
         /study_navigation_languages_unavailable/,
     );
     assert.equal(state.links.size, 0);
+});
+
+test("Study updates the mounted link when the first language starts or the last stops", async (testContext) => {
+    const languages = [];
+    const state = await fixture(testContext, { languages });
+    await state.lifecycle.reconcile([{ scriptUrl: "/study/navbar.js" }]);
+    const link = state.links.get("study");
+    const refresh = async () => {
+        state.context.window.dispatchEvent(
+            new Event("cognis:module-lifecycle-changed"),
+        );
+        await new Promise(setImmediate);
+    };
+    assert.equal(link.disabled, true);
+    languages.push({ code: "ja" });
+    await refresh();
+    assert.equal(link.disabled, false);
+    assert.equal(link.title, "");
+    languages.pop();
+    await refresh();
+    assert.equal(link.disabled, true);
+    assert.equal(link.title, "Keine Sprachen");
+    await state.lifecycle.reconcile([]);
+    await refresh();
+    assert.equal(state.renders(), 2);
+    assert.equal(state.loads(), 3);
+});
+
+test("a failed lifecycle refresh reports the operation without replacing the last Study state", async (context) => {
+    const logs = [];
+    const log = (...args) => logs.push(args);
+    uiCtx.capabilities.contribute("ui:log", log);
+    context.after(() => uiCtx.capabilities.remove("ui:log", log));
+    const state = await fixture(context, { languages: [{ code: "ja" }] });
+    await state.lifecycle.reconcile([{ scriptUrl: "/study/navbar.js" }]);
+    for (const name of ["TimeoutError", "AbortError"]) {
+        state.context.apiFetch = async () => {
+            throw new DOMException("private", name);
+        };
+        state.context.window.dispatchEvent(
+            new Event("cognis:module-lifecycle-changed"),
+        );
+        await new Promise(setImmediate);
+    }
+    assert.equal(state.links.get("study").disabled, false);
+    assert.deepEqual(JSON.parse(JSON.stringify(logs)), [
+        [
+            "error",
+            "study_navbar_refresh_failed",
+            {
+                component: "study-gateway",
+                operation: "refreshNavigation",
+                errorName: "TimeoutError",
+            },
+        ],
+    ]);
 });
