@@ -20,6 +20,7 @@ export interface SmtpTfaAdapterContext {
         recipient: string,
         code: string,
         lifetime: { signal: AbortSignal; expiresAt: number },
+        scope: "login" | "setup",
     ) => Promise<VerificationDelivery>;
     getPrimaryEmail?: (accountId: string) => Promise<string | null>;
     log?: (

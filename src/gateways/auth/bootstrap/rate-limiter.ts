@@ -18,13 +18,16 @@ export class MemoryRateLimiter {
         }
     }
 
+    remainingMs(key: string): number {
+        const last = this.lastSeenAt.get(key.trim());
+        return last === undefined
+            ? 0
+            : Math.max(0, last + this.minIntervalMs - this.now());
+    }
+
     isThrottled(key: string): boolean {
         this.pruneExpiredEntries();
-        const normalizedKey = key.trim();
-        if (!normalizedKey) return false;
-        const lastSeenAt = this.lastSeenAt.get(normalizedKey);
-        if (lastSeenAt === undefined) return false;
-        return this.now() - lastSeenAt < this.minIntervalMs;
+        return this.remainingMs(key) > 0;
     }
 
     record(key: string): void {

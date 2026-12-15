@@ -8,7 +8,9 @@ Your account needs a verified primary email and working email delivery.
 
 ## Examples
 
-Request a setup code, enter the received code and confirm; use the enabled method when sign-in asks for verification.
+1. In Administration, configure and enable SMTP under the Notification gateway.
+2. Set **Code Length** there, for example to 8 digits, and save. New email-verification codes and Email Code TFA setup and login codes use that value.
+3. In Settings, enable Email Code TFA and enter the code sent to the account’s verified primary email address. During login, enter the code from the latest challenge; resend issues a replacement using the current policy.
 
 ## Expected Results
 

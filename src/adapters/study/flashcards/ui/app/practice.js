@@ -84,13 +84,14 @@ export function mountPractice(
         const currentRevision = ++revision;
         drawing?.close();
         const activeMode = mode;
+        const canReveal = !grade && activeMode === "reading" && !choices.length;
         const task = previewing
             ? ""
             : activeMode === "writing" && pattern
               ? "<div data-practice-drawing></div>"
               : activeMode === "reading" && choices.length
                 ? `<div class="study-reading-choices">${choices.map((choice, index) => `<div><button type="button" class="btn-neutral ${pronunciationClass(choice.text)}" data-reading-choice="${index}">${escapeHtml(choice.text)}</button></div>`).join("")}</div>`
-                : `<p>${label("unavailable")}</p>${activeMode === "reading" ? `<button type="button" class="btn-neutral" data-practice-reveal>${label("show_answer")}</button>` : ""}`;
+                : `<p>${label("unavailable")}</p>${canReveal ? `<button type="button" class="btn-neutral btn-prompt" data-practice-reveal>${label("show_answer")}</button>` : ""}`;
         const answer = renderFlashcard(detail, schemas, language, entryAction);
         const writing = activeMode === "writing";
         const navigation = formatTemplate(templates["practice-navigation"], {
@@ -142,8 +143,9 @@ export function mountPractice(
         });
         target.querySelector("[data-practice-answer]").hidden =
             writing || (!previewing && grade !== "again");
-        target.querySelector("[data-practice-next]").disabled =
-            !grade && available.includes(activeMode);
+        const nextButton = target.querySelector("[data-practice-next]");
+        nextButton.disabled = !grade && available.includes(activeMode);
+        if (!canReveal) nextButton.classList.add("btn-prompt");
         target.querySelector("[data-practice-previous]").disabled = !onPrevious;
         if (grade === "again" && !writing) revealAnswer();
         if (!previewing && writing && pattern) {
@@ -246,8 +248,11 @@ export function mountPractice(
                         target.querySelector("[data-practice-reveal]").hidden =
                             true;
                         revealAnswer();
-                        target.querySelector("[data-practice-next]").disabled =
-                            false;
+                        const nextButton = target.querySelector(
+                            "[data-practice-next]",
+                        );
+                        nextButton.classList.add("btn-prompt");
+                        nextButton.disabled = false;
                     },
                     controller.signal,
                 );

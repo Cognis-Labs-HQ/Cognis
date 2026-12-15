@@ -117,6 +117,11 @@ for (const exists of [true, false])
             host.container.innerHTML,
             exists ? /settings-keyring-toggle/ : /settings-keyring-create/,
         );
+        if (exists)
+            assert.match(
+                host.container.innerHTML,
+                /id="settings-keyring-change-password"[^>]*class="btn-neutral" disabled/,
+            );
         assert.deepEqual(host.notices, []);
         host.controller.abort();
     });

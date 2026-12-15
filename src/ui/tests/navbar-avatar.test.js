@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
@@ -17,7 +18,10 @@ function fixture(context) {
     window.localStorage.setItem("cognis_access_token", "synthetic-alice");
     const host = loadTestModule(
         new URL("../layouts/navbar-avatar.js", import.meta.url),
-        { "../reuse/ui-ctx.js": { uiCtx } },
+        {
+            "../reuse/ui-ctx.js": { uiCtx },
+            "../reuse/capabilities.js": createDiagnosticFixture(errors),
+        },
         {
             window,
             document,
