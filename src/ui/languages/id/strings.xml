@@ -207,6 +207,11 @@
   <string name="ui.app.admin.toggle_module">Alihkan status modul</string>
   <string name="ui.app.admin.toggle_gateway">Alihkan status gateway</string>
   <string name="ui.app.admin.toggle_adapter">Alihkan status adaptor</string>
+  <string name="ui.app.admin.component_changing">Memperbarui {{component}}…</string>
+  <string name="ui.app.admin.component_enabled">{{component}} diaktifkan.</string>
+  <string name="ui.app.admin.component_disabled">{{component}} dinonaktifkan.</string>
+  <string name="ui.app.admin.component_enable_failed">Tidak dapat mengaktifkan {{component}}.</string>
+  <string name="ui.app.admin.component_disable_failed">Tidak dapat menonaktifkan {{component}}.</string>
   <string name="ui.app.admin.setup_required">Komponen ini harus disiapkan terlebih dahulu sebelum dapat diaktifkan.</string>
   <string name="ui.app.admin.checking">Memeriksa...</string>
   <string name="ui.app.admin.components">Komponen</string>
@@ -429,6 +434,7 @@
   <string name="ui.app.settings.emails_verify_submit">Verifikasi</string>
   <string name="ui.app.settings.emails_verify_invalid">Kode tidak valid atau sudah kedaluwarsa. Coba lagi.</string>
   <string name="ui.app.settings.emails_verify_failed">Verifikasi gagal. Coba lagi.</string>
+  <string name="ui.reuse.delivery_wait">Tunggu hingga hitung mundur selesai sebelum mengirim lagi.</string>
   <string name="ui.app.settings.emails_verify_rate_limited">Email verifikasi baru saja dikirim. Tunggu sebelum meminta yang lain.</string>
   <string name="ui.app.settings.emails_remove_primary_body">Ini adalah alamat email utama Anda. Tetapkan email lain sebagai utama sebelum menghapus yang ini.</string>
   <string name="ui.app.settings.notif_email_required_body">Anda memerlukan alamat email utama yang terverifikasi untuk mengaktifkan notifikasi email. Tambahkan dan verifikasi alamat email di pengaturan umum Anda terlebih dahulu.</string>

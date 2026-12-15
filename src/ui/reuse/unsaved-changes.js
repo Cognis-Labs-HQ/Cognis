@@ -154,6 +154,7 @@ export function createUnsavedChangesBar(
 /**
  * CSS selector for user-editable data fields.
  *
+ * Transient controls can opt out with data-form-dirty-ignore.
  * Hidden inputs can opt in with data-form-dirty-track for custom editor state.
  * Other hidden and action-style inputs are excluded because they do not represent
  * direct popup content edits and would otherwise create false-positive dirty
@@ -242,7 +243,7 @@ export function createFormDirtyTracker(
 
     const trackedFields = Array.from(
         rootElement.querySelectorAll(TRACKED_FIELD_SELECTOR),
-    );
+    ).filter((field) => !field.hasAttribute?.("data-form-dirty-ignore"));
     const initialFieldValues = new Map(
         trackedFields.map((field, index) => [
             getTrackedFieldId(field, index),

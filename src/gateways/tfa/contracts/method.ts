@@ -16,6 +16,7 @@ export interface TfaConfigField {
 }
 
 export interface TfaMethodSetupView {
+    retryAfterSeconds?: number;
     prompt: string;
     fields?: Array<{
         key: string;
@@ -77,6 +78,7 @@ export interface TfaMethodAdapter {
         state: Record<string, unknown>;
     }): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
