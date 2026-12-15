@@ -39,7 +39,11 @@ JavaScript und TypeScript der Anwendung sowie eingebettete Browserskripte und Er
 
 Mit `node --import tsx --test src/tooling/tests/logging/*.test.js` werden das Repository und die Erkennungsfälle geprüft. Die Prüfung umfasst installierte externe Module, berücksichtigt `COGNIS_EXTERNAL_MODULES_ROOT` und meldet Datei und Zeile. Aliase, berechnete Zugriffe und `node:console`-Importe sind ohne Bestandsschutz verboten.
 
+### Dokumentansichten
+
 Ein neues Thema öffnet Info. Info, Anwendung und Technik gehören zu einer Komponentenversion. Der Server liest alle Quelldateien vor der atomaren Veröffentlichung; fehlende Ansichten oder unvollständige Übersetzungen verhindern sie. Ansichtswechsel behalten die Version; historische Pakete bleiben nach dem Entfernen der Komponente lesbar.
+
+Beim Laden ist die angeforderte Ansicht ausgewählt. Bei längeren Anfragen erscheint eine Ladeanzeige. Schlägt die Anfrage fehl, entspricht die Auswahl wieder dem angezeigten Dokument.
 
 Inhalte, Navigationstitel und Suche bevorzugen die aktive UI-Sprache, danach konfigurierte Ausweichsprachen und Englisch. Dies gilt einheitlich für Info, Nutzung und Technik sowie archivierte Versionen.
 

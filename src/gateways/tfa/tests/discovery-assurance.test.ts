@@ -23,7 +23,10 @@ for (const metadata of ["missing", "malformed"]) {
             await mkdir(adapterRoot);
             for (const file of ["provider.js", "package.json"]) {
                 await copyFile(
-                    new URL(`./fixtures/discovery/${file}`, import.meta.url),
+                    new URL(
+                        `./fixtures/tfa/discovery/${file}`,
+                        import.meta.url,
+                    ),
                     path.join(adapterRoot, file),
                 );
             }

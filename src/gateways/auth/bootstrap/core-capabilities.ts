@@ -1,6 +1,8 @@
+import { getEnabledLoginMethods } from "./flow-registrations.js";
 import { validateUsername } from "../reuse/account-store.js";
 import { readCredentialClaims } from "../guard.js";
 import {
+    listAccessRoles,
     requireBootstrapScope,
     type CapabilityContracts,
     type Ctx,
@@ -30,6 +32,33 @@ export async function registerAuthBootstrapHook({
     const root = ctx.capabilities.require<Ctx>("system:ctx");
     const contracts =
         root.requireCapability<CapabilityContracts>("system:contracts");
+    contracts.define("auth:listAccessRoles", {
+        version: 1,
+        kind: "function",
+        description: "List all supported account roles.",
+    });
+    contracts.define("auth:listRegistrationProviders", {
+        version: 1,
+        kind: "function",
+        description:
+            "List enabled login providers and their SSO registration eligibility.",
+    });
+    function listRegistrationProviders() {
+        const providers = new Map<
+            string,
+            { id: string; name: string; sso: boolean }
+        >();
+        for (const method of getEnabledLoginMethods({ authGateway })) {
+            if (!providers.has(method.adapterId) || !method.credential) {
+                providers.set(method.adapterId, {
+                    id: method.adapterId,
+                    name: method.name,
+                    sso: !method.credential,
+                });
+            }
+        }
+        return [...providers.values()];
+    }
     contracts.define("auth:readCredentialClaims", {
         version: 1,
         kind: "function",
@@ -54,36 +83,26 @@ export async function registerAuthBootstrapHook({
             ? "username_taken"
             : null;
     };
-    const publishUsernameCheck = () => {
-        if (
-            root.hasCapability(usernameCheckCapability) ||
-            ctx.capabilities.has(usernameCheckCapability)
-        )
-            throw new Error("registration_username_check_capability_conflict");
-        root.contributePublicCapability(
-            usernameCheckCapability,
-            checkRegistrationUsername,
-        );
-        ctx.capabilities.contribute(
-            usernameCheckCapability,
-            checkRegistrationUsername,
-        );
-    };
-    publishUsernameCheck();
-    const unpublishUsernameCheck = () => {
-        if (
-            root.getCapability(usernameCheckCapability) ===
-            checkRegistrationUsername
-        )
-            root.removeCapability(usernameCheckCapability);
-        if (
-            ctx.capabilities.get(usernameCheckCapability) ===
-            checkRegistrationUsername
-        )
-            ctx.capabilities.remove(usernameCheckCapability);
-    };
-    unpublishUsernameCheck.reactivate = publishUsernameCheck;
-    requireBootstrapScope(root).registerDisposer(unpublishUsernameCheck);
+    for (const [key, query] of [
+        [usernameCheckCapability, checkRegistrationUsername],
+        ["auth:listAccessRoles", listAccessRoles],
+        ["auth:listRegistrationProviders", listRegistrationProviders],
+    ] as const) {
+        const publish = () => {
+            if (root.hasCapability(key) || ctx.capabilities.has(key))
+                throw new Error("auth_query_capability_conflict");
+            root.contributePublicCapability(key, query);
+            ctx.capabilities.contribute(key, query);
+        };
+        publish();
+        const unpublish = () => {
+            if (root.getCapability(key) === query) root.removeCapability(key);
+            if (ctx.capabilities.get(key) === query)
+                ctx.capabilities.remove(key);
+        };
+        unpublish.reactivate = publish;
+        requireBootstrapScope(root).registerDisposer(unpublish);
+    }
     ctx.capabilities.contribute(
         "auth:registerExternalProfileProvider",
         (providerId: string, resolver: ExternalProfileResolver) =>

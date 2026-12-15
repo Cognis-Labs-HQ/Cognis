@@ -9,6 +9,7 @@ import type {
     LibraryEntryFilters,
     LibraryFormContribution,
     LibraryLocation,
+    DictionaryQuery,
     LibraryLookupProvider,
     LibraryLookupSuggestion,
     LibraryMetadata,
@@ -100,11 +101,10 @@ export interface LibraryCapability {
         schemaId: string;
         layers: string[];
     }>;
-    searchDictionary(input: {
-        providerId: string;
-        schemaId: string;
-        query: string;
-    }): Promise<{
+    searchDictionary(
+        input: DictionaryQuery,
+        actor?: LibraryActor,
+    ): Promise<{
         query: string;
         cached: boolean;
         cachedAt: string;
