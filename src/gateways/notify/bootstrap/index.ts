@@ -1,4 +1,5 @@
 import { readGatewayManifestVersion } from "../../reuse/manifest-version.js";
+import { listAccessRoles } from "@cognis/core";
 import path from "node:path";
 import { readJson, type GatewayBootstrapContext } from "../../shared.js";
 import { CoreNotificationGateway } from "../gateway.js";
@@ -102,7 +103,14 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
 
     ctx.routeRegistry.register(
         createNotificationRoutes(gateway, notificationStore, {
+            listRoles: () =>
+                (
+                    ctx.capabilities.get<typeof listAccessRoles>(
+                        "auth:listAccessRoles",
+                    ) ?? listAccessRoles
+                )(),
             getTrustedDomains,
+            log: ctx.log,
             routeContext,
         }),
         "notify",
@@ -121,6 +129,11 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     });
 
     ctx.routeRegistry.registerPrefix("/api/v1/notify", "notify");
+    ctx.uiRegistry?.registerCapabilityProvider({
+        scriptUrl: "/static/gateways/notify/adapter-client.js",
+        providesCapabilities: ["notify:adapterClient"],
+        access: { minRole: "admin" },
+    });
     ctx.uiRegistry?.registerCapabilityProvider({
         scriptUrl: "/static/gateways/notify/tutorials.js",
         providesCapabilities: ["notify:pageTutorials"],

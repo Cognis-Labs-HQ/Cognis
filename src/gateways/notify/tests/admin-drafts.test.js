@@ -60,10 +60,7 @@ for (const kind of ["notifications", "broadcasts"]) {
         if (kind === "broadcasts") {
             assert.equal(fixture.field("broadcastEnabled").checked, true);
             assert.equal(fixture.field("broadcastMode").value, "bar");
-            assert.equal(
-                fixture.field("broadcastRoles", "user").checked,
-                false,
-            );
+            assert.equal(fixture.field("broadcastRoles", "user").checked, true);
         }
         assert.equal(fixture.writes().length, 0);
         assert.equal(

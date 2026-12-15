@@ -868,6 +868,18 @@ export async function mount(root, { signal } = {}) {
                 throw new Error("offline_language_settings_readonly");
             }
             await savePreferences(preferences);
+            // Persistent storage can provide a larger quota on supporting browsers.
+            if (
+                loadedPreferences?.offlineEnabled === false &&
+                preferences.offlineEnabled === true
+            )
+                void globalThis.navigator?.storage?.persist?.().catch((error) =>
+                    log("error", "offline_storage_persistence_unavailable", {
+                        component: "core",
+                        operation: "requestPersistentStorage",
+                        errorName: error?.name,
+                    }),
+                );
             loadedPreferences = preferences;
             const appliedMode = preferences.mode ?? mode;
             persistTheme(appliedMode);

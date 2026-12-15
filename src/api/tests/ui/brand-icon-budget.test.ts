@@ -151,6 +151,7 @@ test("service worker installation retains install icons within its precache imag
             caches: {
                 keys: async () => [],
                 open: async () => ({
+                    match: async () => undefined,
                     put: async () => {},
                     keys: async () => [],
                 }),
