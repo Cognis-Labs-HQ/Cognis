@@ -274,6 +274,7 @@ export async function composerFixture({
         ResizeObserver,
         structuredClone,
         URL,
+        URLSearchParams,
         Response,
         Headers,
         crypto: window.crypto,

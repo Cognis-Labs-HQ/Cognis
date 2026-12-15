@@ -16,6 +16,11 @@ export function createAdapterSettingsPopup(
         if (signal?.aborted) return null;
         active = true;
         const lifetime = new AbortController();
+        // Requests end with the editor or its caller. Keep the surface alive
+        // until close protection has actually allowed dismissal.
+        const requestSignal = signal
+            ? AbortSignal.any([signal, lifetime.signal])
+            : lifetime.signal;
         let surface;
         let dismissSurface;
         let initialized = false;
@@ -51,7 +56,7 @@ export function createAdapterSettingsPopup(
                             return;
                         }
                     }
-                    options.onOpen?.(overlay, dismiss, api);
+                    options.onOpen?.(overlay, dismiss, api, requestSignal);
                 },
             });
         } finally {

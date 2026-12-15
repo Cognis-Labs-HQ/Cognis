@@ -118,10 +118,11 @@ test("popup stylesheet priming reports cache refresh failures", async () => {
     }
 
     assert.equal(loggedErrors.length, 1);
-    assert.match(loggedErrors[0].message, /Failed to refresh stylesheet cache/);
-    assert.match(loggedErrors[0].message, /\/static\/styles\/popup\.css/);
+    assert.equal(loggedErrors[0].message, "popup_stylesheet_failed");
+    assert.equal(loggedErrors[0].meta.operation, "refreshStylesheetCache");
+    assert.equal(loggedErrors[0].meta.href, "/static/styles/popup.css");
     assert.equal(loggedErrors[0].level, "error");
-    assert.equal(loggedErrors[0].meta.name, "Error");
+    assert.equal(loggedErrors[0].meta.errorName, "Error");
 });
 
 test("popup stylesheet priming stores the actual CSS response", async () => {

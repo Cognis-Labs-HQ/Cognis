@@ -297,6 +297,7 @@ test("direct source editor opening resolves the same credential catalog", async 
 
 test("a cached older catalog cannot hide current credential help from a fresh page resolver", async (context) => {
     const worker = workerFixture();
+    await worker.message("COGNIS_OFFLINE_PREFERENCE", { enabled: true });
     const path = `${catalogBase}/en/strings.xml`;
     worker.serve(
         (url) =>

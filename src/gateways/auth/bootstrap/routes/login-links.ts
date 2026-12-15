@@ -1,3 +1,4 @@
+import { deliveryHeaders } from "../../../reuse/delivery-retry.js";
 import { randomInt } from "node:crypto";
 import { readJson, type GatewayBootstrapContext } from "../../../shared.js";
 import { resolveExternalBaseUrl } from "../../../../api/reuse/url-parts.js";
@@ -78,9 +79,20 @@ export function createLoginLinkRoutes({
                 payload: unknown,
             ) => {
                 await waitForPasswordResetResponseFloor(requestStartedAt);
-                res.writeHead(statusCode, {
-                    "content-type": "application/json",
-                });
+                const retry = Math.ceil(
+                    Math.max(
+                        oneTimeLoginAccountRateLimiter.remainingMs(
+                            emailRateLimitKey,
+                        ),
+                        oneTimeLoginIpRateLimiter.remainingMs(
+                            addressRateLimitKey,
+                        ),
+                    ) / 1000,
+                );
+                res.writeHead(
+                    statusCode,
+                    deliveryHeaders(retry, statusCode === 429),
+                );
                 res.end(JSON.stringify(payload));
                 return true;
             };
@@ -88,6 +100,9 @@ export function createLoginLinkRoutes({
             const email = String(body.email ?? "")
                 .trim()
                 .toLowerCase();
+            const requestAddress = resolveRequestAddress(req);
+            const addressRateLimitKey = `address:${requestAddress}`;
+            const emailRateLimitKey = `email:${email}`;
             if (!email) {
                 return respondWithPasswordResetEnvelope(400, {
                     error: {
@@ -96,9 +111,6 @@ export function createLoginLinkRoutes({
                     },
                 });
             }
-            const requestAddress = resolveRequestAddress(req);
-            const addressRateLimitKey = `address:${requestAddress}`;
-            const emailRateLimitKey = `email:${email}`;
             if (
                 oneTimeLoginAccountRateLimiter.isThrottled(emailRateLimitKey) ||
                 oneTimeLoginIpRateLimiter.isThrottled(addressRateLimitKey)

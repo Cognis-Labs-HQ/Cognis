@@ -7,7 +7,7 @@ import { RouteRegistry } from "../../../../api/reuse/route-registry.ts";
 import {
     bootstrapAuthTestHost,
     createAuthTestContext,
-    makeInMemoryDb,
+    makeInMemoryDatabase,
 } from "../auth-gateway-test-helpers.ts";
 
 const sourceRoot = new URL("../../../../", import.meta.url);
@@ -38,7 +38,7 @@ export async function securityFixture(
     } = {},
 ) {
     const capabilities = new CapabilityStore();
-    const flow = createAuthTestContext(capabilities, makeInMemoryDb());
+    const flow = createAuthTestContext(capabilities, makeInMemoryDatabase());
     await bootstrapAuthTestHost({
         adaptersRoot: "/nonexistent",
         routeRegistry: new RouteRegistry(),

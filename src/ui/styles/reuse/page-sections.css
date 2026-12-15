@@ -80,19 +80,34 @@
 
 .provider-test-row {
     display: flex;
-    gap: 8px;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    align-items: flex-end;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
 }
 
+.provider-test-row > .provider-popup-field {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
 .provider-test-input {
-    flex: 1;
+    min-width: 0;
 }
 
 .provider-test-btn {
     flex-shrink: 0;
+    margin-inline-start: auto;
+    padding-block: 7px;
+    line-height: normal;
+}
+
+@media (max-width: 640px), (any-pointer: coarse) {
+    .provider-test-input {
+        min-height: 44px;
+    }
 }
 
 .provider-field-title {
@@ -656,13 +671,11 @@ body:not([data-theme="light"]) .markdown-code-inline code {
         grid-template-columns: 1fr;
     }
 
-    .provider-test-row,
     .security-field-row,
     .notif-debug-actions {
         flex-wrap: wrap;
     }
 
-    .provider-test-input,
     .security-domains-input {
         min-width: 0;
         width: 100%;

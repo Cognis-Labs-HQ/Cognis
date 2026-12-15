@@ -29,7 +29,9 @@ for (const nested of [false, true]) {
         fixture.done();
         await settle();
         const actions = [
-            ...fixture.document.querySelectorAll(".composer-panel-actions > *"),
+            ...fixture.document.querySelectorAll(
+                ".composer-panel-actions button",
+            ),
         ];
         assert.equal(actions.length, 3);
         assert.ok(actions.every((control) => control.matches(":disabled")));
@@ -80,7 +82,7 @@ for (const nested of [false, true]) {
         fixture.done();
         await settle();
         for (const control of fixture.document.querySelectorAll(
-            ".composer-panel-actions > *",
+            ".composer-panel-actions button",
         )) {
             assert.equal(control.getAttribute("aria-disabled"), "true");
             assert.equal(control.tabIndex, -1);

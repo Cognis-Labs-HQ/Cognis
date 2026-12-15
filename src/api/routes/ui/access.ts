@@ -44,7 +44,10 @@ export async function resolveLoginRedirectLocation(
     }
 
     if (!session || !tokenInfo || tokenInfo.revoked) {
-        return "/login?reason=session_expired";
+        return tokenInfo?.revoked &&
+            tokenInfo.revocationReason === "session_timeout_changed"
+            ? "/login?reason=session_timeout_changed"
+            : "/login?reason=session_expired";
     }
     if (!accountStore || typeof accountStore.getInfo !== "function") return "";
     const info = await accountStore.getInfo(session.sub).catch((error) => {
