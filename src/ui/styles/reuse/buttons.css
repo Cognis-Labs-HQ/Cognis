@@ -64,6 +64,37 @@ a.btn-neutral {
     color: var(--text);
 }
 
+.btn-play,
+.btn-pause,
+.btn-trash,
+.btn-add {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+
+.btn-play::before,
+.btn-pause::before,
+.btn-trash::before,
+.btn-add::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    mask: var(--button-icon, url("/static/assets/reuse/add.svg")) center /
+        contain no-repeat;
+}
+.btn-play {
+    --button-icon: url("/static/assets/reuse/play.svg");
+}
+.btn-pause {
+    --button-icon: url("/static/assets/reuse/pause.svg");
+}
+.btn-trash {
+    --button-icon: url("/static/assets/reuse/trash-light.svg");
+}
+
 .btn-close {
     opacity: 0.68;
 }
@@ -90,6 +121,33 @@ a.btn-neutral {
 .btn-animated:active:not(:disabled) {
     transform: translateY(0);
     box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn-prompt:enabled:not(
+            .btn-cancel,
+            .btn-no-animation,
+            .button-loading,
+            [aria-busy="true"],
+            [aria-disabled="true"],
+            [hidden],
+            [inert],
+            [inert] *
+        ) {
+        animation: var(--button-prompt-name, button-prompt-breathe) 2s
+            ease-in-out infinite;
+    }
+}
+
+@keyframes button-prompt-breathe {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+    50% {
+        box-shadow: 0 0 0 7px
+            color-mix(in srgb, var(--accent-2, #46b69b) 30%, transparent);
+    }
 }
 
 .btn-no-animation {

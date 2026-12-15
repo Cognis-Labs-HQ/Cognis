@@ -73,7 +73,7 @@ export const guides = [
                         highlightNext: true,
                         id: "publication-state",
                         when: ({ targetAvailable }) => targetAvailable,
-                        selector: ".notif-broadcast-toggle:not(:disabled)",
+                        selector: ".notif-broadcast-actions",
                         targetMatch: "first",
                         titleKey:
                             "gateway.notify.tutorial.broadcasts.publication.state.title",

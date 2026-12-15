@@ -147,7 +147,8 @@ function bindStudyNestedNavigation(
                 state: {
                     studyLanguageCode:
                         link?.dataset.languageCode ??
-                        readSelectedStudyLanguageCode(),
+                        root.querySelector(ACTIVE_STUDY_LANGUAGE)?.dataset
+                            .languageCode,
                     studyLastPageUrl: currentPageUrl,
                 },
             });
@@ -218,8 +219,7 @@ function resolveRememberedStudyPageUrl(currentPath) {
  *   });
  *
  * @param {{ fallbackLanguageCode?: string }} options - Fallback language code
- * used when the current user has no saved Study language preferences and to
- * mark the current child page's language as active.
+ * used only when the account is enrolled and the provider is active.
  * @returns {Promise<{
  *   selectedLanguageCode: string | undefined,
  *   modules: Array<object>,
@@ -247,24 +247,14 @@ async function loadStudyNestedNavigationModel({
         languageCatalogByCode.set(languageCode, {
             code: languageCode,
             flag: String(registeredLanguage?.flag ?? "").trim(),
-            name: resolveLanguageLabel(
-                languageCode,
-                String(registeredLanguage?.name ?? "").trim(),
-            ),
+            name: String(registeredLanguage?.name ?? "").trim(),
         });
     }
 
     const learningLanguages = learningLanguagesRaw
         .map((languageCode) => parseLanguageCode(languageCode))
         .filter((languageCode) => languageCatalogByCode.has(languageCode));
-    const activeLanguageCodes = Array.from(
-        new Set([
-            ...learningLanguages,
-            ...[requestedLanguageCode].filter((languageCode) =>
-                languageCatalogByCode.has(languageCode),
-            ),
-        ]),
-    );
+    const activeLanguageCodes = [...new Set(learningLanguages)];
 
     const selectedLanguageCode = activeLanguageCodes.includes(
         requestedLanguageCode,
@@ -284,9 +274,10 @@ async function loadStudyNestedNavigationModel({
     const hasExplore = spaRoutes.some(
         (route) => route.base === "/study/explore",
     );
-    const schemas = hasExplore
-        ? await readStudySnapshot(fetchLibrarySchemas, [])
-        : [];
+    const schemas =
+        hasExplore && selectedLanguageCode
+            ? await readStudySnapshot(fetchLibrarySchemas, [])
+            : [];
     signal?.throwIfAborted();
     if (hasExplore)
         modules.push({
@@ -489,10 +480,11 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
     const languageOptions = (model.learningLanguages ?? [])
         .map((languageCode) => {
             const language = model.languageCatalogByCode.get(languageCode) ?? {
-                code: languageCode,
                 flag: "",
-                name: resolveLanguageLabel(languageCode),
             };
+            const label = escapeHtml(
+                resolveLanguageLabel(languageCode, language.name, i18n.locale),
+            );
             const activeClass =
                 currentPath !== "/study/settings" &&
                 languageCode === model.selectedLanguageCode
@@ -505,15 +497,15 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
                     <a class="dropdown-item btn-no-animation${activeClass}"
                         href="${escapeHtml(languageHubUrl)}"
                         data-language-code="${escapeHtml(languageCode)}"
-                        aria-label="${escapeHtml(language.name)}"
-                        title="${escapeHtml(language.name)}"
+                        aria-label="${label}"
+                        title="${label}"
                         data-language-has-flag="${Boolean(language.flag?.trim())}"
                         ${model.enrolledLanguages?.includes(languageCode) ? "data-study-enrolled" : ""}
                         data-search-category="Pages"
-                        data-search-label="${escapeHtml(language.name)}"
+                        data-search-label="${label}"
                         data-search-description="${escapeHtml(i18n.t("ui.reuse.study"))}">
                         <span class="study-language-flag" aria-hidden="true">${escapeHtml(language.flag)}</span>
-                        <span class="study-language-name" aria-hidden="true">${escapeHtml(language.name)}</span>
+                        <span class="study-language-name" aria-hidden="true">${label}</span>
                         <span class="study-language-code" aria-hidden="true">${escapeHtml(languageCode.toUpperCase())}</span>
                     </a>
                 </li>

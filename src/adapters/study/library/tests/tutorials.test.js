@@ -3,10 +3,8 @@ import assert from "node:assert/strict";
 import { tutorialHost } from "../../../../ui/reuse/tutorials/tests/fixtures/host.js";
 import { registerScopedUiActions } from "../../../../ui/reuse/scoped-actions.js";
 import { mountTutorialProvider } from "../../../../ui/reuse/tutorials/pages.js";
-import { exploreLayers } from "../../../../gateways/study/ui/reuse/explore.js";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { exploreWalkthrough } from "../ui/tutorials/walkthrough.js";
-import { canCreateLayerEntries } from "../ui/app/editability.js";
 import { guides } from "../ui/app/guides.js";
 
 function fixture(context, { visible } = {}) {
@@ -23,6 +21,7 @@ function fixture(context, { visible } = {}) {
     const element = host.element();
     const query = (selector) =>
         !visible || visible.has(selector) ? [element] : [];
+    element.querySelectorAll = query;
     document.querySelector = (selector) => query(selector)[0] ?? null;
     document.querySelectorAll = query;
     document.body = {
@@ -66,11 +65,6 @@ function fixture(context, { visible } = {}) {
         {
             "./walkthrough.js": { exploreWalkthrough },
             "../app/guides.js": { guides },
-            "/static/gateways/study/library-client.js": {
-                fetchLibrarySchemas: async () => [],
-            },
-            "/static/gateways/study/reuse/explore.js": { exploreLayers },
-            "../app/editability.js": { canCreateLayerEntries },
         },
         { window, document, AbortSignal },
     );
@@ -232,4 +226,68 @@ test("opening lifetimes follow the branch without changing ordinary page opening
     page.abort();
     assert.equal(current.aborted, true);
     assert.ok(host.events.includes("study.library:tutorials:bindOpening"));
+});
+
+test("language guides keep Finish on the last available Alphabet step and recheck creation on replay", async (context) => {
+    const visible = new Set([".library-layer-navigation", ".library-filters"]);
+    const host = fixture(context, { visible });
+    await host.mount();
+    await host.register("en");
+    const id = "module.study-language-en:introduction";
+    await host.list("/study/explore/en/alphabet");
+    const session = await host.api.start(id, { firstTime: true });
+    await session.ready;
+    assert.equal(session.state().total, 2);
+    await host.rendered.at(-1).actions.restart();
+    assert.equal(session.state().stepId, "browse-a-layer");
+    await session.next();
+    assert.equal(session.state().stepId, "filter-and-select");
+    await session.back();
+    assert.equal(session.state().stepId, "browse-a-layer");
+    await session.next();
+    const last = host.rendered.at(-1);
+    assert.equal(last.index, last.total - 1);
+    assert.equal(last.disposed, false);
+    assert.equal(host.window.location.pathname, "/study/explore/en/alphabet");
+    await last.actions.next();
+    assert.equal((await session.finished).status, "completed");
+
+    visible.add("[data-library-create-entry]");
+    await host.list("/study/explore/en/words");
+    const replay = await host.api.start(id);
+    await replay.ready;
+    assert.equal(replay.state().total, 3);
+    await replay.next();
+    await replay.next();
+    assert.equal(replay.state().stepId, "create-card");
+    await replay.next();
+    assert.equal((await replay.finished).status, "completed");
+});
+
+test("populated Alphabet stays on card details until the learner finishes or opens the card", async (context) => {
+    const visible = new Set([".library-layer-navigation", ".library-filters"]);
+    for (const step of exploreWalkthrough()) {
+        if (step.targetScope) {
+            visible.add(step.targetScope);
+            visible.add(step.selector);
+        }
+    }
+    const host = fixture(context, { visible });
+    await host.mount();
+    await host.register("en");
+    await host.list("/study/explore/en/alphabet");
+    const session = await host.api.start(
+        "module.study-language-en:introduction",
+    );
+    await session.ready;
+    await session.next();
+    await session.next();
+    assert.equal(session.state().stepId, "favourites-and-contributions");
+    await session.next();
+    const last = host.rendered.at(-1);
+    assert.equal(session.state().stepId, "details-and-relationships");
+    assert.equal(last.index, last.total - 1);
+    assert.equal(last.disposed, false);
+    await last.actions.next();
+    assert.equal((await session.finished).status, "completed");
 });
