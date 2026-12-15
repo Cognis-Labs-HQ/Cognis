@@ -35,7 +35,7 @@ export async function mount(root, { signal } = {}) {
     ]);
     applyDocumentTitle(i18n, "gateway.study.library_requests");
     const [preview, favourites] = await Promise.all([
-        loadLibrary(undefined, i18n),
+        loadLibrary(undefined, i18n, { signal, allLanguages: true }),
         loadFavourites({ signal }),
     ]);
     preview.profiles = await loadRequestProfiles(requests);

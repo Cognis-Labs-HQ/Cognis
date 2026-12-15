@@ -8,7 +8,7 @@ Administratoren benötigen SMTP-Zugang und eine erlaubte Absenderadresse.
 
 ## Beispiele
 
-Gib Host, Port, Verschlüsselung und Absender ein; sende vor regulärer Zustellung eine Testmail.
+Öffne unter Administration → Benachrichtigungen die SMTP-Einstellungen. Gib Host, Port, Verschlüsselung und Absender an. Lege die **Codelänge** für die E-Mail-Bestätigung und die Zwei-Faktor-Anmeldung per E-Mail fest. Gib einen Testempfänger ein und drücke die Eingabetaste. Der Test verwendet die Formularwerte. Übernimm diese mit **Einstellungen speichern**.
 
 ```sh
 cognisctl email:list --help

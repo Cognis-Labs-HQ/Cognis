@@ -2,7 +2,7 @@
  * Shared language utilities for the Study gateway and language modules.
  *
  * Public exports:
- * - `resolveLanguageLabel(languageCode, fallbackName)` Returns a human-readable display name for a BCP-47 language code.
+ * - `resolveLanguageLabel(languageCode, fallbackName, locale)` Returns a human-readable display name for a BCP-47 language code.
  * - `isAdminScope()` Returns true when the local session has admin or owner privilege.
  * - `isTeacherScope()` Returns true when the local session role is teacher.
  * - `isStudentScope()` Returns true when the local session role allows student enrolment.
@@ -17,6 +17,7 @@
  *
  * @param {string} languageCode BCP-47 language code (e.g. 'en', 'ja').
  * @param {string} [fallbackName] Returned when the display name cannot be resolved.
+ * @param {string} [locale] Active interface locale.
  * @returns {string} Human-readable language label, or `fallbackName` / `languageCode` as fallback.
  */
 
@@ -26,9 +27,14 @@ export {
     isStudentScope,
 } from "/static/reuse/access-role.js";
 
-export function resolveLanguageLabel(languageCode, fallbackName = "") {
+export function resolveLanguageLabel(
+    languageCode,
+    fallbackName = "",
+    locale = globalThis.document?.documentElement?.lang,
+) {
     try {
-        const displayName = new Intl.DisplayNames(["en"], {
+        const displayName = new Intl.DisplayNames(locale || "en", {
+            fallback: "none",
             type: "language",
         }).of(languageCode);
         if (typeof displayName === "string" && displayName.trim()) {
