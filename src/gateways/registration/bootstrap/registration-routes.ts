@@ -1,3 +1,8 @@
+import { createDeliveryPoller } from "../../reuse/delivery-poll.js";
+import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../reuse/delivery-retry.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson, type GatewayBootstrapContext } from "../../shared.js";
 import type { LocalAccountStore } from "@cognis/core";
@@ -13,6 +18,8 @@ import {
     redeemInviteErrorStatus,
 } from "./helpers.js";
 
+export type RegistrationProvider = { id: string; name: string; sso: boolean };
+
 export function createRegistrationRoutes(
     gateway: CoreRegistrationGateway,
     accountStore: LocalAccountStore,
@@ -20,8 +27,13 @@ export function createRegistrationRoutes(
     isGatewayEnabled: () => boolean = () => true,
     log?: GatewayBootstrapContext["log"],
     routeContext?: RouteContext,
+    listProviders: () => RegistrationProvider[] = () => [],
 ) {
     const ctx = resolveRouteContext(routeContext);
+    const pollInvite = createDeliveryPoller<{
+        created: Awaited<ReturnType<CoreRegistrationGateway["issueInvite"]>>;
+        cooldown: number;
+    }>("registration-gateway", "issueInvite", log);
     const getInvitationPolicy = () =>
         typeof gateway.getInvitationPolicy === "function"
             ? gateway.getInvitationPolicy()
@@ -90,7 +102,14 @@ export function createRegistrationRoutes(
             res.writeHead(200, { "content-type": "application/json" });
             res.end(
                 JSON.stringify({
-                    data: await getInvitationPolicy(),
+                    data: {
+                        ...(await getInvitationPolicy()),
+                        publicRegistrationLabel:
+                            gateway.publicRegistrationLabel(),
+                        ssoProviders: listProviders().filter(
+                            (provider) => provider.sso,
+                        ),
+                    },
                 }),
             );
             return true;
@@ -103,11 +122,47 @@ export function createRegistrationRoutes(
             const authenticatedClaims = ctx.requireAuth(req, res, "owner");
             if (!authenticatedClaims) return true;
             const body = await readJson(req);
+            const selected = body.activeSsoProviders;
+            const available = new Set(
+                listProviders()
+                    .filter((provider) => provider.sso)
+                    .map((provider) => provider.id),
+            );
+            if (
+                selected !== undefined &&
+                (!Array.isArray(selected) ||
+                    selected.some((id) => !available.has(id)))
+            ) {
+                res.writeHead(400, { "content-type": "application/json" });
+                res.end(
+                    JSON.stringify({
+                        error: { code: "invalid_registration_provider" },
+                    }),
+                );
+                return true;
+            }
+            const current = await gateway.getInvitationPolicy();
             await gateway.setInvitationPolicy({
+                activeSsoProviders: Array.isArray(selected)
+                    ? [
+                          ...current.activeSsoProviders.filter(
+                              (id) => !available.has(id),
+                          ),
+                          ...selected,
+                      ]
+                    : current.activeSsoProviders,
                 publicRegistrationEnabled:
-                    body.publicRegistrationEnabled === true,
-                founderInvitesEnabled: body.founderInvitesEnabled !== false,
-                adminInvitesEnabled: body.adminInvitesEnabled !== false,
+                    typeof body.publicRegistrationEnabled === "boolean"
+                        ? body.publicRegistrationEnabled
+                        : current.publicRegistrationEnabled,
+                founderInvitesEnabled:
+                    typeof body.founderInvitesEnabled === "boolean"
+                        ? body.founderInvitesEnabled
+                        : current.founderInvitesEnabled,
+                adminInvitesEnabled:
+                    typeof body.adminInvitesEnabled === "boolean"
+                        ? body.adminInvitesEnabled
+                        : current.adminInvitesEnabled,
             });
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: { saved: true } }));
@@ -401,7 +456,11 @@ export function createRegistrationRoutes(
             const inviteeEmail = String(body.email ?? "")
                 .trim()
                 .toLowerCase();
-            if (deliverEmail && !inviteeEmail) {
+            if (
+                body.operationId === undefined &&
+                deliverEmail &&
+                !inviteeEmail
+            ) {
                 res.writeHead(400, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -413,61 +472,76 @@ export function createRegistrationRoutes(
                 );
                 return true;
             }
-            const trustedDomains = await getTrustedDomains();
-            if (inviteeEmail && trustedDomains.length > 0) {
-                const emailDomain = inviteeEmail.split("@")[1] ?? "";
-                const allowed = matchesTrustedDomain(
-                    emailDomain,
-                    trustedDomains,
-                );
-                if (!allowed) {
-                    res.writeHead(422, {
-                        "content-type": "application/json",
-                    });
-                    res.end(
-                        JSON.stringify({
-                            error: {
-                                code: "email_domain_not_allowed",
-                                message: "email_domain_not_allowed",
-                            },
-                        }),
-                    );
-                    return true;
-                }
-            }
-            const inviterDisplayName =
-                (await accountStore.getDisplayName(authenticatedClaims.sub)) ??
-                authenticatedClaims.sub;
             try {
-                const created = await gateway.issueInvite({
-                    inviterAccountId: authenticatedClaims.sub,
-                    inviterDisplayName,
-                    inviteeEmail,
-                    inviterIsFounder: !isPrivilegedRole && isFounder,
-                    inviteBaseUrl: inviteBaseUrl(),
-                    deliverEmail,
-                });
-                log?.("info", "Issued registration invite.", {
-                    ...logMetadata,
-                    accountId: authenticatedClaims.sub,
-                    inviteeEmail,
-                    tokenId: created.tokenId,
-                });
-                res.writeHead(201, { "content-type": "application/json" });
+                const result = await pollInvite(
+                    req,
+                    res,
+                    body,
+                    { accountId: authenticatedClaims.sub },
+                    async () => {
+                        const trustedDomains = await getTrustedDomains();
+                        if (inviteeEmail && trustedDomains.length > 0) {
+                            const emailDomain =
+                                inviteeEmail.split("@")[1] ?? "";
+                            const allowed = matchesTrustedDomain(
+                                emailDomain,
+                                trustedDomains,
+                            );
+                            if (!allowed) {
+                                throw new Error("email_domain_not_allowed");
+                            }
+                        }
+                        const inviterDisplayName =
+                            (await accountStore.getDisplayName(
+                                authenticatedClaims.sub,
+                            )) ?? authenticatedClaims.sub;
+                        const policy = deliverEmail
+                            ? ctx.getCapability<
+                                  () => { minimumIntervalMs: number }
+                              >("notify:emailDeliveryPolicy")
+                            : undefined;
+                        const cooldown = Math.ceil(
+                            (policy?.().minimumIntervalMs ?? 0) / 1000,
+                        );
+                        const created = await gateway.issueInvite({
+                            inviterAccountId: authenticatedClaims.sub,
+                            inviterDisplayName,
+                            inviteeEmail,
+                            inviterIsFounder: !isPrivilegedRole && isFounder,
+                            inviteBaseUrl: inviteBaseUrl(),
+                            deliverEmail,
+                        });
+                        log?.("info", "Issued registration invite.", {
+                            ...logMetadata,
+                            accountId: authenticatedClaims.sub,
+                            operation: "issueInvite",
+                            deliverEmail,
+                        });
+                        return { created, cooldown };
+                    },
+                );
+                if (!result) return true;
+                const { created, cooldown } = result;
+                res.writeHead(201, deliveryHeaders(cooldown));
                 res.end(JSON.stringify({ data: created }));
             } catch (error) {
-                const code =
+                const reason =
                     error instanceof Error ? error.message : "invite_failed";
-                log?.("warn", "Registration invite issuance failed.", {
+                const retry = deliveryRetrySeconds(error);
+                const status = retry ? 429 : issueInviteErrorStatus(reason);
+                const code = retry
+                    ? "email_rate_limited"
+                    : status === 500
+                      ? "invite_failed"
+                      : reason;
+                log?.("error", "registration_invite_failed", {
                     ...logMetadata,
+                    operation: "issueInvite",
                     accountId: authenticatedClaims.sub,
-                    inviteeEmail,
                     code,
+                    retryAfterSeconds: retry,
                 });
-                const status = issueInviteErrorStatus(code);
-                res.writeHead(status, {
-                    "content-type": "application/json",
-                });
+                res.writeHead(status, deliveryHeaders(retry, true));
                 res.end(JSON.stringify({ error: { code, message: code } }));
             }
             return true;

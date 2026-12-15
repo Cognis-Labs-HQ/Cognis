@@ -46,7 +46,12 @@ for (const failure of ["http", "network", "malformed", "invalid-json"]) {
             2,
         );
         assert.equal(table.innerHTML, originalContent);
-        assert.equal(selected.getAttribute("aria-expanded"), "true");
+        assert.equal(
+            selected
+                .querySelector(".notif-broadcast-details")
+                .getAttribute("aria-expanded"),
+            "true",
+        );
         assert.equal(
             fixture.root.querySelector(".notif-broadcast-ack-row").dataset
                 .parentId,
@@ -140,6 +145,7 @@ test("Broadcast successful refresh commits new rows and invalidates pending old 
     assert.equal(
         table
             .querySelector(".notif-broadcast-row")
+            .querySelector(".notif-broadcast-details")
             .getAttribute("aria-expanded"),
         "false",
     );
@@ -200,7 +206,7 @@ for (const failure of ["http", "network"]) {
         fixture.root.querySelector(".notif-broadcast-toggle").click();
         await settle();
         assert.equal(fixture.writes().length, 2);
-        assert.equal(fixture.notices.length, 1);
+        assert.equal(fixture.notices.length, 2);
     });
 }
 

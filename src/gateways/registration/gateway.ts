@@ -85,6 +85,7 @@ export interface RegistrationGatewayAdapter {
     defaultEnabled?: boolean;
     locked?: boolean;
     invite?: RegistrationInviteAdapter;
+    registrationLabelKey?: string;
     public?: RegistrationPublicAdapter;
     authTypingMessages?: RegistrationTypingMessage[];
     registrationUi?: {
@@ -115,6 +116,17 @@ export class CoreRegistrationGateway {
     private inviteAdapterId: string | null = null;
     private publicAdapterId: string | null = null;
     private publicRegistrationEnabled = true;
+    private activeSsoProviders = new Set<string>();
+
+    publicRegistrationLabel() {
+        return this.publicAdapterId && this.isAccountCreationEnabled()
+            ? this.adapters.get(this.publicAdapterId)?.registrationLabelKey
+            : undefined;
+    }
+
+    allowsSsoRegistration(providerId: string) {
+        return this.activeSsoProviders.has(providerId);
+    }
 
     constructor(private readonly db: DatabaseExecutor) {}
 
@@ -134,6 +146,10 @@ export class CoreRegistrationGateway {
         await this.db.ensureTable({
             name: "registration_policy",
             columns: [
+                {
+                    name: "active_sso_providers_json",
+                    type: "text",
+                },
                 {
                     name: "public_registration_enabled",
                     type: "boolean",
@@ -159,6 +175,7 @@ export class CoreRegistrationGateway {
     }
 
     async getInvitationPolicy(): Promise<{
+        activeSsoProviders: string[];
         publicRegistrationEnabled: boolean;
         founderInvitesEnabled: boolean;
         adminInvitesEnabled: boolean;
@@ -167,6 +184,7 @@ export class CoreRegistrationGateway {
             option: "SELECT",
             table: "registration_policy",
             columns: [
+                "active_sso_providers_json",
                 "public_registration_enabled",
                 "founder_invites_enabled",
                 "admin_invites_enabled",
@@ -174,12 +192,21 @@ export class CoreRegistrationGateway {
             where: [{ column: "id", value: "default" }],
         });
         const row = result.rows?.[0];
+        const providers: unknown = JSON.parse(
+            String(row?.active_sso_providers_json ?? "[]"),
+        );
+        this.activeSsoProviders = new Set(
+            Array.isArray(providers)
+                ? providers.filter((id) => typeof id === "string")
+                : [],
+        );
         this.publicRegistrationEnabled =
             row?.public_registration_enabled === undefined
                 ? true
                 : row.public_registration_enabled === true ||
                   Number(row.public_registration_enabled) === 1;
         return {
+            activeSsoProviders: [...this.activeSsoProviders],
             publicRegistrationEnabled: this.publicRegistrationEnabled,
             founderInvitesEnabled:
                 row?.founder_invites_enabled === undefined
@@ -195,10 +222,14 @@ export class CoreRegistrationGateway {
     }
 
     async setInvitationPolicy(input: {
+        activeSsoProviders?: string[];
         publicRegistrationEnabled?: boolean;
         founderInvitesEnabled: boolean;
         adminInvitesEnabled: boolean;
     }): Promise<void> {
+        const providers = new Set(
+            input.activeSsoProviders ?? this.activeSsoProviders,
+        );
         const publicRegistrationEnabled =
             input.publicRegistrationEnabled ?? this.publicRegistrationEnabled;
         await this.db.executeCommand({
@@ -206,6 +237,7 @@ export class CoreRegistrationGateway {
             table: "registration_policy",
             values: {
                 id: "default",
+                active_sso_providers_json: JSON.stringify([...providers]),
                 public_registration_enabled: publicRegistrationEnabled,
                 founder_invites_enabled: input.founderInvitesEnabled,
                 admin_invites_enabled: input.adminInvitesEnabled,
@@ -214,12 +246,14 @@ export class CoreRegistrationGateway {
                 action: "update",
                 target: ["id"],
                 update: {
+                    active_sso_providers_json: JSON.stringify([...providers]),
                     public_registration_enabled: publicRegistrationEnabled,
                     founder_invites_enabled: input.founderInvitesEnabled,
                     admin_invites_enabled: input.adminInvitesEnabled,
                 },
             },
         });
+        this.activeSsoProviders = providers;
         this.publicRegistrationEnabled = publicRegistrationEnabled;
     }
 

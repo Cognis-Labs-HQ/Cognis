@@ -48,9 +48,12 @@ export function createSecurityRoutes({
 }: SecurityRouteDependencies): AuthGatewayRouteHandler {
     function revokeUserSessions(accountId: string): number {
         return (
-            capabilities.get<(subject: string) => number>(
-                "auth:revokeAccessTokensForSubject",
-            )?.(accountId) ?? 0
+            capabilities.get<
+                (subject: string, reason: "session_timeout_changed") => number
+            >("auth:revokeAccessTokensForSubject")?.(
+                accountId,
+                "session_timeout_changed",
+            ) ?? 0
         );
     }
 

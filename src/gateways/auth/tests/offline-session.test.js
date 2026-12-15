@@ -1,3 +1,4 @@
+import { targetUrl } from "../../../ui/reuse/page-composer/target-url.js";
 import { createCapabilityRegistry } from "../../../ui/reuse/capabilities.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { registerFloatingMenus } from "../../../ui/reuse/floating-menu-queue.js";
@@ -42,6 +43,7 @@ function fixture() {
             "./offline-runtime.js": { registerOfflineRuntime },
             "./resources.js": { createReuseResources },
             "./top-banners.js": { createTopBanners },
+            "./page-composer/target-url.js": { targetUrl },
             "./sub-page-registry.js": {
                 createNestedPageRegistry: createNestedPageRegistry,
             },
@@ -126,6 +128,7 @@ function fixture() {
     return {
         uiCtx,
         values,
+        window,
         deferRequest(url) {
             const entered = Promise.withResolvers();
             const response = Promise.withResolvers();
@@ -487,4 +490,27 @@ test("superseded alternate authentication cannot enforce setup or return the for
         state.uiCtx.capabilities.get("session:getOfflineIdentity")().account,
         "new-account",
     );
+});
+
+test("API revalidation redirects timeout revocations to the login explanation", async () => {
+    const state = fixture();
+    const deferred = state.deferRequest("/api/v1/auth/session-identity");
+    const navigation = Promise.withResolvers();
+    state.window.location.replace = navigation.resolve;
+    state.window.dispatchEvent(
+        new CustomEvent("cognis:api-access-denied", {
+            detail: { status: 401 },
+        }),
+    );
+    await deferred.entered;
+    deferred.resolve({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: { code: "session_timeout_changed" } }),
+    });
+    assert.equal(
+        await navigation.promise,
+        "/login?reason=session_timeout_changed",
+    );
+    assert.equal(state.values.has("cognis_access_token"), false);
 });

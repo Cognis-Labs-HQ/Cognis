@@ -51,17 +51,34 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
         loginLifetimes.cancel(id);
         return pendingTfaLoginAttempts.delete(id);
     }
+    const deliveryWaits = new WeakMap<
+        PendingTfaLoginAttempt,
+        { active: number; through: number; remaining: number; credited: number }
+    >();
     const pendingAccountCreationAttempts = new Map<
         string,
         PendingAccountCreationAttempt
     >();
+
+    // Apply elapsed time before every expiry check, including pruning triggered
+    // by another request. Overlapping polls spend the same ten-minute budget.
+    function isExpired(attempt: PendingTfaLoginAttempt, now: number) {
+        const wait = deliveryWaits.get(attempt);
+        if (wait?.active && now > wait.through) {
+            const credit = Math.min(now - wait.through, wait.remaining);
+            wait.credited += credit;
+            wait.remaining -= credit;
+            wait.through = now;
+        }
+        return attempt.expiresAt <= now;
+    }
 
     function pruneExpiredTfaLoginAttempts(now = Date.now()): void {
         for (const [
             loginAttemptId,
             entry,
         ] of pendingTfaLoginAttempts.entries()) {
-            if (entry.expiresAt <= now) {
+            if (isExpired(entry, now)) {
                 clearLoginAttempt(loginAttemptId);
             }
         }
@@ -79,7 +96,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
         (id) => {
             const attempt = pendingTfaLoginAttempts.get(id);
             if (!attempt) return null;
-            if (attempt.expiresAt <= Date.now()) {
+            if (isExpired(attempt, Date.now())) {
                 clearLoginAttempt(id);
                 return null;
             }
@@ -164,20 +181,59 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             input: Omit<PendingTfaLoginAttempt, "id" | "expiresAt">,
         ): PendingTfaLoginAttempt {
             pruneExpiredTfaLoginAttempts();
+            const initialExpiry = Date.now() + TFA_LOGIN_ATTEMPT_TTL_MS;
             const pendingAttempt: PendingTfaLoginAttempt = {
                 ...input,
                 id: `tfa_login_${randomBytes(TFA_LOGIN_ATTEMPT_ID_BYTES).toString("base64url")}`,
-                expiresAt: Date.now() + TFA_LOGIN_ATTEMPT_TTL_MS,
+                get expiresAt() {
+                    return (
+                        initialExpiry +
+                        (deliveryWaits.get(pendingAttempt)?.credited ?? 0)
+                    );
+                },
             };
             Object.freeze(pendingAttempt);
             pendingTfaLoginAttempts.set(pendingAttempt.id, pendingAttempt);
             loginLifetimes.create(
                 pendingAttempt.id,
                 pendingAttempt.accountId,
-                pendingAttempt.expiresAt,
+                () => {
+                    isExpired(pendingAttempt, Date.now());
+                    return pendingAttempt.expiresAt;
+                },
                 () => clearLoginAttempt(pendingAttempt.id),
             );
             return pendingAttempt;
+        },
+        creditLoginDeliveryWait(id, req) {
+            const now = Date.now();
+            const attempt = pendingTfaLoginAttempts.get(id);
+            if (!attempt || isExpired(attempt, now)) return;
+            const wait = deliveryWaits.get(attempt) ?? {
+                active: 0,
+                through: now,
+                remaining: 10 * 60 * 1000,
+                credited: 0,
+            };
+            if (!wait.remaining) return;
+            if (!wait.active) wait.through = now;
+            wait.active++;
+            deliveryWaits.set(attempt, wait);
+            const originalExpiry = attempt.expiresAt;
+            let finished = false;
+            return () => {
+                if (finished) return;
+                finished = true;
+                const expired = isExpired(attempt, Date.now());
+                wait.active--;
+                if (
+                    expired ||
+                    pendingTfaLoginAttempts.get(id) !== attempt ||
+                    attempt.expiresAt === originalExpiry
+                )
+                    return;
+                return loginContinuation.refreshCookie(req, id);
+            };
         },
         getAccessTokenTtlSeconds(): number {
             return 43_200;

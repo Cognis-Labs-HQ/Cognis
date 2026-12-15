@@ -8,7 +8,7 @@ Administrator memerlukan akses SMTP dan alamat pengirim yang disetujui.
 
 ## Contoh
 
-Masukkan host, port, enkripsi, dan pengirim; kirim email uji sebelum mengaktifkan pengiriman rutin.
+Di Administrasi → Notifikasi, buka SMTP. Masukkan host, port, enkripsi, dan pengirim. Atur **Panjang Kode** untuk verifikasi email dan TFA Kode Email. Masukkan alamat di **Penerima Uji** dan tekan Enter. Pengujian menggunakan nilai formulir. Pilih **Simpan Pengaturan** untuk menerapkannya.
 
 ```sh
 cognisctl email:list --help
