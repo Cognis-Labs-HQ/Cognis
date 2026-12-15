@@ -638,6 +638,7 @@ export class CoreTfaGateway {
         lifetime: TfaChallengeLifetime,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -666,28 +667,10 @@ export class CoreTfaGateway {
         return challenge;
     }
 
-    private buildLoginMethodChallengeMetadata(challenge: {
-        message?: string;
-        retryAfterSeconds?: number;
-        resendAvailableAt?: string;
-        maxLength?: number;
-        deliveryStatus?: "queued" | "sent";
-    }):
-        | {
-              message?: string;
-              retryAfterSeconds?: number;
-              resendAvailableAt?: string;
-              maxLength?: number;
-              deliveryStatus?: "queued" | "sent";
-          }
-        | undefined {
-        const metadata: {
-            message?: string;
-            retryAfterSeconds?: number;
-            resendAvailableAt?: string;
-            maxLength?: number;
-            deliveryStatus?: "queued" | "sent";
-        } = {};
+    private buildLoginMethodChallengeMetadata(
+        challenge: NonNullable<TfaLoginMethod["challenge"]>,
+    ): TfaLoginMethod["challenge"] {
+        const metadata: NonNullable<TfaLoginMethod["challenge"]> = {};
         if (challenge.deliveryStatus)
             metadata.deliveryStatus = challenge.deliveryStatus;
         if (challenge.message) {
@@ -711,6 +694,7 @@ export class CoreTfaGateway {
         lifetime: TfaChallengeLifetime,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -785,7 +769,10 @@ export class CoreTfaGateway {
                     async (method): Promise<TfaLoginMethod | null> => {
                         assertLiveChallenge(admission.lifetime);
                         const adapter = this.adapters.get(method.methodId)!;
-                        if (!initiateChallenge) {
+                        if (
+                            !initiateChallenge ||
+                            adapter.loginUi?.challengeOnSelect
+                        ) {
                             return {
                                 id: adapter.id,
                                 name: adapter.name,

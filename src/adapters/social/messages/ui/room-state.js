@@ -1,3 +1,7 @@
+import {
+    handleProfileAvatarError,
+    hydrateProfileAvatars,
+} from "./runtime-bridges.js";
 import { createBackgroundRefresh } from "./reuse/background-refresh.js";
 import { createRoomLeaveAction } from "./room-leave.js";
 import { createTypingState } from "./typing-state.js";

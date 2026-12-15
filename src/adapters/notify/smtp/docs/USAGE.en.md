@@ -8,7 +8,7 @@ Administrators need SMTP access and an approved sender address.
 
 ## Examples
 
-Enter host, port, encryption and sender details; send a test email before enabling routine delivery.
+Open SMTP under Administration → Notifications. Enter the host, port, encryption mode and sender details. Set **Code Length** for email verification and Email Code TFA. Enter an address in **Test Recipient** and press Enter. The test uses the form values. Select **Save Settings** to apply them.
 
 ```sh
 cognisctl email:list --help
