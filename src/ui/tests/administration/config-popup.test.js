@@ -1,3 +1,6 @@
+import { createFormDirtyTracker } from "../../reuse/unsaved-changes.js";
+import { requestDelivery } from "../../reuse/delivery-request.js";
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -39,16 +42,34 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     const tooltips = [];
     const requests = [];
     const notices = [];
+    const logs = [];
     const form = new Element();
+    const testRow = new Element();
+    const testButton = new Element();
+    testButton.textContent = "Test";
+    testRow.querySelector = (selector) =>
+        selector === ".provider-test-btn" ? testButton : null;
+    testButton.click = () => testButton.dispatchEvent({ type: "click" });
     const content = new Element();
     const overlay = new Element();
+    const opened = Promise.withResolvers();
+    const closed = Promise.withResolvers();
+    let opening;
     let options;
     let persisted = { limit: 7, ...payload.data };
-    form.querySelector = (selector) =>
-        selector === ".provider-enable-toggle"
+    form.querySelector = (selector) => {
+        if (selector === ".provider-test-row")
+            return payload.supportsTest ? testRow : null;
+        return selector === ".provider-enable-toggle"
             ? fields.get("enabled")
             : (fields.get(selector.match(/^\[name="(.*)"\]$/)?.[1]) ?? null);
-    form.querySelectorAll = () => [...fields.values()];
+    };
+    form.querySelectorAll = (selector) =>
+        [...fields.values()].filter((field) =>
+            selector === "[data-provider-test-field]"
+                ? field.testField
+                : !field.testField,
+        );
     overlay.querySelector = (selector) =>
         selector === ".popup-body" ? content : form;
     const { createAdapterConfigPopup } = loadTestModule(
@@ -57,6 +78,14 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             import.meta.url,
         ),
         {
+            "../../reuse/delivery-request.js": { requestDelivery },
+            "../../reuse/capabilities.js": {
+                bindCapability:
+                    () =>
+                    (...args) =>
+                        logs.push(args),
+            },
+            "../../reuse/button-countdown.js": { createButtonCooldowns },
             "./reuse/settings-popup.js": { createAdapterSettingsPopup },
             "../../reuse/i18n.js": { extendI18n },
             "../../reuse/info-tooltip.js": {
@@ -82,10 +111,19 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     const popup = createAdapterConfigPopup({
         i18n,
         escapeHtml,
-        apiFetch: async (_url, request) => {
+        apiFetch: async (url, request) => {
             if (!request?.method || request.method === "GET")
                 return Response.json(payload);
             const patch = request.body && JSON.parse(request.body);
+            if (url === "/example/test") {
+                requests.push({ url, method: request.method, patch });
+                if (payload.deliver) return payload.deliver(request);
+                if (payload.failure) throw payload.failure;
+                return Response.json(
+                    { ok: true },
+                    { headers: { "RateLimit-Reset": "15" } },
+                );
+            }
             requests.push({ method: request.method, patch });
             persisted =
                 request.method === "DELETE"
@@ -103,24 +141,47 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
                 field.type =
                     attributes.match(/\btype="([^"]*)"/)?.[1] ?? "text";
                 field.value = attributes.match(/\bvalue="([^"]*)"/)?.[1] ?? "";
+                field.hasAttribute = (name) =>
+                    attributes.split(/\s+/).includes(name);
+                field.testField = attributes.includes(
+                    "data-provider-test-field",
+                );
+                field.matches = (selector) =>
+                    selector === "input[data-provider-test-field]" &&
+                    field.testField;
+                field.reportValidity = () => true;
                 field.checked = /\bchecked\b/.test(attributes);
                 fields.set(field.name, field);
             }
-            value.onOpen(overlay, () => {});
+            value.onOpen(overlay, closed.resolve);
+            opened.resolve();
+            return closed.promise;
         },
         showToast: (text, notice) => notices.push({ text, ...notice }),
     });
     return {
         fields,
+        form,
+        testRow,
+        testButton,
         requests,
         notices,
+        logs,
         tooltips,
-        open: () =>
-            popup.openAdapterConfig("Example", {
+        open(signal) {
+            opening = popup.openAdapterConfig("Example", {
+                signal,
                 gatewayId: "notify",
                 adapterId: "smtp",
                 configUrl: "/example/config",
-            }),
+                testUrl: "/example/test",
+            });
+            return Promise.race([opened.promise, opening]);
+        },
+        close() {
+            closed.resolve();
+            return opening;
+        },
         body: () => options.body,
         action: (name) => options.onAction(name, overlay),
         persisted: () => persisted,
@@ -290,3 +351,176 @@ test("test-field schema contributes the same neutral localized tooltip metadata"
         /<label for="destination">translated:example.destination<\/label><span data-test-info-tooltip>/,
     );
 });
+
+test("test delivery leaves the editor clean and preserves real edits and reset intent", async (context) => {
+    context.mock.timers.enable({ apis: ["Date", "setInterval"], now: 1000 });
+    const payload = contract({ name: "saved" }, { name: "environment" });
+    payload.supportsTest = true;
+    payload.testSchema = [
+        { key: "destination", type: "email", label: "example.destination" },
+    ];
+    const host = fixture(payload);
+    await host.open();
+    const tracker = createFormDirtyTracker(
+        { querySelectorAll: () => [...host.fields.values()] },
+        { quiet: true },
+    );
+    context.after(() => tracker.destroy());
+    const target = host.fields.get("destination");
+    function typeRecipient(value) {
+        target.value = value;
+        host.form.dispatchEvent({ type: "input", target });
+        tracker.sync();
+    }
+    typeRecipient("test@example.org");
+    host.testButton.click();
+    await new Promise((resolve) => setImmediate(resolve));
+    tracker.sync();
+    assert.equal(tracker.isAnyDirty(), false);
+    assert.equal(host.requests.length, 1);
+    assert.equal(host.requests[0].url, "/example/test");
+    host.fields.get("name").value = "draft";
+    typeRecipient("another@example.org");
+    assert.equal(tracker.isAnyDirty(), true);
+    await host.action("reset");
+    typeRecipient("third@example.org");
+    await host.action("save");
+    assert.equal(host.requests.at(-1).method, "DELETE");
+});
+
+test("Enter in a test field runs Test once and prevents the popup Save shortcut", async (context) => {
+    context.mock.timers.enable({ apis: ["Date", "setInterval"], now: 1000 });
+    const payload = contract({ name: "saved" });
+    payload.supportsTest = true;
+    payload.testSchema = [
+        { key: "destination", type: "email", label: "example.destination" },
+    ];
+    const host = fixture(payload);
+    await host.open();
+    host.fields.get("name").value = "draft";
+    const target = host.fields.get("destination");
+    target.value = "test@example.org";
+    const enter = new Event("keydown", { cancelable: true, bubbles: true });
+    Object.defineProperty(enter, "target", { value: target });
+    enter.key = "Enter";
+    host.testRow.dispatchEvent(enter);
+    assert.equal(enter.defaultPrevented, true);
+    assert.equal(enter.cancelBubble, true);
+    assert.equal(host.persisted().name, "saved");
+    enter.repeat = true;
+    host.testRow.dispatchEvent(enter);
+    assert.equal(host.testButton.disabled, true);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(host.testButton.textContent, "Test (15s)");
+    enter.repeat = false;
+    host.testRow.dispatchEvent(enter);
+    const original = target.value;
+    target.value = "another@example.org";
+    host.testRow.dispatchEvent({ type: "input" });
+    assert.equal(host.testButton.disabled, false);
+    target.value = original;
+    host.testRow.dispatchEvent({ type: "input" });
+    assert.equal(host.testButton.disabled, true);
+    context.mock.timers.tick(15000);
+    assert.equal(host.testButton.disabled, false);
+    assert.equal(host.testButton.textContent, "Test");
+    assert.deepEqual(host.requests, [
+        {
+            url: "/example/test",
+            method: "POST",
+            patch: {
+                destination: target.value,
+                config: { enabled: false, name: "draft" },
+            },
+        },
+    ]);
+});
+
+for (const name of ["TypeError", "TimeoutError", "AbortError"])
+    test(
+        "adapter test handles " + name + " without exposing form values",
+        async () => {
+            const payload = contract({ name: "private" });
+            payload.supportsTest = true;
+            payload.testSchema = [
+                {
+                    key: "destination",
+                    type: "email",
+                    label: "example.destination",
+                },
+            ];
+            payload.failure = Object.assign(new Error("private@example.test"), {
+                name,
+            });
+            const host = fixture(payload);
+            await host.open();
+            host.fields.get("destination").value = "private@example.test";
+            host.testButton.click();
+            await new Promise((resolve) => setImmediate(resolve));
+            assert.equal(host.testButton.disabled, false);
+            if (name === "AbortError") {
+                assert.equal(host.logs.length, 0);
+                assert.equal(host.notices.length, 0);
+                return;
+            }
+            assert.equal(host.notices.at(-1).variant, "error");
+            assert.deepEqual(JSON.parse(JSON.stringify(host.logs)), [
+                [
+                    "error",
+                    "adapter_test_request_failed",
+                    {
+                        component: "administration",
+                        operation: "testAdapter",
+                        gatewayId: "notify",
+                        adapterId: "smtp",
+                        errorName: name,
+                    },
+                ],
+            ]);
+        },
+    );
+
+for (const exit of ["close", "unmount"]) {
+    test("adapter test stops pending continuations on " + exit, async () => {
+        const controller = new AbortController();
+        const pending = Promise.withResolvers();
+        const polling = Promise.withResolvers();
+        const accepted = () =>
+            Response.json(
+                { data: { operationId: "test-operation" } },
+                { status: 202 },
+            );
+        const host = fixture({
+            ...contract(),
+            supportsTest: true,
+            testSchema: [
+                {
+                    key: "destination",
+                    type: "email",
+                    label: "example.destination",
+                },
+            ],
+            deliver(request) {
+                if (!JSON.parse(request.body).operationId) return accepted();
+                polling.resolve(request.signal);
+                return pending.promise;
+            },
+        });
+        await host.open(exit === "unmount" ? controller.signal : undefined);
+        host.fields.get("destination").value = "test@example.org";
+        host.testButton.click();
+        const signal = await polling.promise;
+        assert.equal(signal.aborted, false);
+        if (exit === "unmount") controller.abort();
+        else await host.close();
+        assert.equal(signal.aborted, true);
+        pending.resolve(
+            exit === "close" ? accepted() : Response.json({ ok: true }),
+        );
+        await new Promise(setImmediate);
+        assert.equal(host.requests.length, 2);
+        assert.deepEqual(host.notices, []);
+        assert.deepEqual(host.logs, []);
+        await host.close();
+    });
+}

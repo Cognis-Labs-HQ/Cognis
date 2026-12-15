@@ -18,7 +18,7 @@ const expected = {
         title: "Synthetic title",
         message: "Synthetic message",
         displayMode: "bar",
-        targetRoles: ["user"],
+        targetRoles: ["user", "teacher", "moderator", "admin", "owner"],
         startAt: null,
         endAt: null,
         requireAcknowledgement: false,
