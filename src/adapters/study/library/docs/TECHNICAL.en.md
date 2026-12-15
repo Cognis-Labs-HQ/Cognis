@@ -52,6 +52,8 @@ Content records may declare a namespaced `class` value such as `lexical:noun` or
 
 ## Configuration
 
+Library requires the Classes adapter to check language enrollment for lists and direct links.
+
 Language providers supply versioned schemas, constructors and content packs. Metadata filters and presentation derive from those declarations; visibility, review and edit rights are resource-specific.
 
 ## Behavior
@@ -134,7 +136,7 @@ The administrator edit popup derives controls from each layer's field and relati
 
 ### New-content tracking
 
-The Library stores viewed entry UUIDs per account. Provider updates preserve this state and notify enabled accounts only for newly introduced stable entry IDs, not for the pack's complete updated contents. Global entries introduced by provider pack ingestion or approved user and administrator contributions trigger a Study Library notification for enabled accounts. Entries absent from an account's viewed cache display a **New** pill in previews. Hovering a card or opening its details or editor, including through direct links and relationships, records it as viewed for that account. A successful write immediately removes matching preview markers and preserves the state across reloads.
+The Library stores viewed entry UUIDs per account. Provider updates preserve this state and notify enabled accounts only for newly introduced stable entry IDs, not for the pack's complete updated contents. Global entries introduced by provider pack ingestion or approved user and administrator contributions trigger a Study Library notification for enabled accounts learning that language. Library lists and direct entry links check current enrollment. Entries absent from an account's viewed cache display a **New** pill in previews. Hovering a card or opening its details or editor, including through direct links and relationships, records it as viewed for that account. A successful write immediately removes matching preview markers and preserves the state across reloads.
 
 ### Contributions, visibility requests, and search
 
@@ -424,6 +426,10 @@ Administrators and owners relocate personal cards directly into authorized share
 
 Dictionary results render after reference hydration succeeds. Preview resolution requests only referenced entry IDs or provider record IDs and the atomic characters needed for pronunciations; the complete carousel library loads when opening a composer or navigating a linked card. Entry lists hydrate references in one batch rather than querying each card. Request lists read source existence only after authorization and use saved downstream context for completed request previews. Hidden fields use the same visibility selector in search and review previews. Cache writes remove expired dictionary results and retain up to 1,024 queries, evicting the earliest expiry first. Approved relocations invoke the same registered move flow as direct relocations, inside the decision transaction.
 
+The reference list preserves the order and multiplicity of the source characters. For `test`, the sequence is `t`, `e`, `s`, `t`. Both occurrences of `t` link to the same card.
+
+Creation verifies the selected provider result against the dictionary cache and stores its fingerprint. Each search checks visible cards separately so cached results never share private card links.
+
 Search also invokes the registered search flow on cache hits, so extension hooks apply consistently.
 
 Study navigation requests only pending review items; the Requests page retains complete status history.
@@ -703,5 +709,7 @@ See the [shared contract](/docs/adapters/social/messages/technical) for this beh
 `scope` bounds targets and discovery. Optional `visibleWhen` requires a unique visible element without restricting targets to its descendants; targets still stay inside the component root. Library Administration uses this for its browser visibility while highlighting sidebar search. Invalid selectors fail registration and roll back the owner.
 
 Explore begins with the layers sidebar, filters and a stable favourite example. Clicking the selected card opens a conditional detail branch; Next skips it. Details and optional writing controls have distinct highlights inside the owned popup, which closes when the branch ends.
+
+Explore only offers card creation when the current layer has a usable plus button. On read-only layers such as Alphabet, the last available step shows Finish and the guide stays on the current layer.
 
 The favourite and detail steps share one stable card container, including on Alphabet pages and after grid reordering.

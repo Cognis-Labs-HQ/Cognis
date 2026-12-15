@@ -607,7 +607,7 @@ body[data-theme="light"] .library-create-action {
     padding-bottom: 0.6rem;
 }
 
-.library-dictionary-cards > button {
+.library-dictionary-cards > :is(button, a) {
     flex: 0 0 14rem;
     scroll-snap-align: start;
 }

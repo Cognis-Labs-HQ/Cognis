@@ -68,6 +68,7 @@ import type {
     LibraryEntryInput,
     LibraryEntryFilters,
     LibraryLocation,
+    DictionaryQuery,
     LibraryLookupProvider,
     LibraryLookupSuggestion,
     LibraryFormContribution,
@@ -608,11 +609,7 @@ export class LibraryService implements LibraryCapability {
         );
     }
 
-    async searchDictionary(input: {
-        providerId: string;
-        schemaId: string;
-        query: string;
-    }) {
+    async searchDictionary(input: DictionaryQuery, actor?: LibraryActor) {
         const provider = this.lookupProviders.get(input.providerId);
         if (!provider) throw new Error("lookup_provider_not_found");
         const schema = this.schema(input.schemaId);
@@ -627,6 +624,9 @@ export class LibraryService implements LibraryCapability {
                     throw new Error("invalid_query");
             },
             search: async () => {
+                const locations = actor
+                    ? await this.locations(actor, schema.language)
+                    : null;
                 result = await this.dictionary.search(
                     provider,
                     schema,
@@ -637,6 +637,7 @@ export class LibraryService implements LibraryCapability {
                             layer,
                             label,
                         }),
+                    locations?.readable,
                 );
             },
         });

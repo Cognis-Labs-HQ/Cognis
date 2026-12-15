@@ -1,3 +1,4 @@
+import { deliveryRetrySeconds } from "../reuse/delivery-retry.js";
 import type { BootstrapLog } from "@cognis/core";
 import { bootstrapAdapter } from "../reuse/adapter-bootstrap.js";
 import { readdir, readFile } from "node:fs/promises";
@@ -247,6 +248,12 @@ export class CoreNotificationGateway implements NotificationGateway {
                     (typeof sender.isConfigured === "function"
                         ? sender.isConfigured()
                         : typeof sender.getConfig === "function"),
+                ...(sender.getConfig &&
+                sender
+                    .getConfigSchema?.()
+                    .some((field) => field.key !== "enabled")
+                    ? { hasSettings: true }
+                    : {}),
                 supportsTest: typeof sender.test === "function",
                 requiresVerifiedEmail: sender.requiresVerifiedEmail === true,
                 ...(alwaysOn ? { alwaysOn: true } : {}),
@@ -618,6 +625,15 @@ export class CoreNotificationGateway implements NotificationGateway {
         };
     }
 
+    getCooldownSeconds(senderIds: string[]): number {
+        return Math.max(
+            0,
+            ...senderIds.map(
+                (id) => this.senders.get(id)?.cooldownSeconds ?? 0,
+            ),
+        );
+    }
+
     hasSender(senderId: string): boolean {
         return this.senders.has(senderId);
     }
@@ -838,7 +854,18 @@ export class CoreNotificationGateway implements NotificationGateway {
                 }
                 dispatched.push(id);
             } catch (error) {
+                const retry = deliveryRetrySeconds(error);
+                const log = this.log;
+                log?.("error", "notification_dispatch_failed", {
+                    component: "notify-gateway",
+                    operation: "dispatch",
+                    senderId: id,
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                    retryAfterSeconds: retry,
+                });
                 errors.push({
+                    ...(retry ? { retryAfterSeconds: retry } : {}),
                     senderId: id,
                     error:
                         error instanceof Error ? error.message : String(error),

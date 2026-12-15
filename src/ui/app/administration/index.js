@@ -160,6 +160,14 @@ function getAdministrationControlBindings() {
             escapeHtml,
             toggleModule,
             toggleGateway,
+            log: (...args) => uiCtx.capabilities.get("ui:log")?.(...args),
+            reconcile: async () => {
+                await Promise.all([
+                    reloadModules(),
+                    reloadGatewaysAndAdapters(),
+                ]);
+                await composer.refresh(elements);
+            },
             importGithubModule,
             reloadModules,
             reloadGateways,
@@ -168,7 +176,7 @@ function getAdministrationControlBindings() {
     });
 }
 
-function bindAdapterRows() {
+function bindAdapterRows(pageSignal) {
     root.querySelectorAll(
         ".adapter-inline-row[data-adapter-id][data-gateway-id]",
     ).forEach((row) => {
@@ -198,7 +206,9 @@ function bindAdapterRows() {
                 adapterId,
                 adapter.name ?? adapterId,
                 adapter,
+                pageSignal,
             );
+            if (pageSignal?.aborted) return;
             if (!openedSettings) {
                 row.open = !row.open;
             }
@@ -230,8 +240,11 @@ function bindStatusRerun() {
 }
 
 // prettier-ignore
-async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = null) {
-    const signal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
+async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride, pageSignal) {
+    const tutorialSignal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
+    const signal = pageSignal && tutorialSignal
+        ? AbortSignal.any([pageSignal, tutorialSignal])
+        : pageSignal ?? tutorialSignal;
     if (signal?.aborted) return false;
     const configUrl = resolveAdapterControlUrl(gatewayId, adapterId, "config", adapterOverride);
     const testUrl = resolveAdapterControlUrl(gatewayId, adapterId, "test", adapterOverride);
@@ -324,6 +337,7 @@ export async function mount(rootElement, { signal } = {}) {
         await Promise.all(
             sectionMetadata.map((section) =>
                 loadGatewaySection(section, {
+                    signal,
                     i18n,
                     extendI18n,
                     escapeHtml,
@@ -452,7 +466,7 @@ export async function mount(rootElement, { signal } = {}) {
                         moduleControlBindings,
                     );
                     componentToggles.bind();
-                    bindAdapterRows();
+                    bindAdapterRows(signal);
                     bindSummarySliderClicks(root);
                     bindDetailsToggleClicks(root);
                     bindDependencyLinks(root);
@@ -527,6 +541,7 @@ export async function mount(rootElement, { signal } = {}) {
         ...baseElements,
         ...topLevelGatewaySections.map((sec) => ({
             id: sec.id,
+            registeredId: sec.registeredId,
             label: sec.label,
             subComposerOptions: {
                 ...sec.subComposerOptions,
