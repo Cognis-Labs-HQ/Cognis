@@ -1,3 +1,4 @@
+import { deliveryRetrySeconds } from "../../../gateways/reuse/delivery-retry.js";
 import {
     MIN_VERIFICATION_CODE_LENGTH,
     MAX_VERIFICATION_CODE_LENGTH,
@@ -70,6 +71,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
     readonly name = "Email Code";
 
     private active = true;
+    private readonly pending = new Map<string, symbol>();
     private readonly challenges = new Map<string, CodeChallenge>();
     private readonly loginChallengeLastSentAt = new Map<string, number>();
 
@@ -102,6 +104,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         this.active = ctx.isEnabled();
         const clearChallenges = () => {
             this.active = false;
+            this.pending.clear();
             this.challenges.clear();
             this.loginChallengeLastSentAt.clear();
         };
@@ -120,20 +123,22 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             "notify:registerEmailPurpose",
         );
         if (register) {
-            const purpose = await register("loginCode", (variables) => ({
+            const message = (variables: Record<string, string>) => ({
                 subject: "Your Cognis verification code",
                 body: `Your verification code is ${variables.code}.`,
-            }));
+            });
+            const loginPurpose = await register("loginCode", message);
+            const setupPurpose = await register("setupCode", message);
             const send = async (
+                purpose: string,
                 recipient: string,
                 code: string,
-                _verifyUrl?: string,
-                _theme?: string,
             ) => {
                 const deliver =
                     ctx.capabilities.get<SendEmailAction>("notify:sendEmail");
                 if (!deliver) throw new Error("email_delivery_unavailable");
                 return deliver({
+                    interactive: true,
                     purpose,
                     recipientEmail: recipient,
                     variables: { code },
@@ -143,10 +148,11 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 ctx.capabilities.get<() => boolean>(
                     "notify:emailAvailable",
                 )?.() === true;
-            this.context.sendVerificationEmail = async (...args) => {
-                await send(...args);
+            this.context.sendVerificationEmail = async (recipient, code) => {
+                await send(setupPurpose, recipient, code);
             };
-            this.context.queueVerificationEmail = send;
+            this.context.queueVerificationEmail = (recipient, code) =>
+                send(loginPurpose, recipient, code);
         }
         this.context.getPrimaryEmail = async (accountId) =>
             (await ctx.capabilities.get<(id: string) => Promise<string | null>>(
@@ -197,28 +203,36 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         }
     }
 
-    private issueCode(key: string): string {
+    // Keep the last delivered code usable until its replacement succeeds.
+    private async deliverCode<T>(
+        key: string,
+        deliver: (code: string) => Promise<T>,
+        accepted: (receipt: T) => boolean,
+    ) {
+        if (this.pending.has(key))
+            throw Object.assign(new Error("email_rate_limited"), {
+                retryAfterSeconds: 1,
+            });
         this.cleanupExpiredChallenges();
         const code = generateNumericVerificationCode(
             this.readDeliveryPolicy().codeLength,
             this.getLiveChallenge(key)?.code,
         );
-        this.challenges.set(key, {
-            code,
-            expiresAt: Date.now() + CODE_EXPIRY_MS,
-        });
-        return code;
-    }
-
-    private rollbackChallenge(
-        key: string,
-        challenge: CodeChallenge | null,
-    ): void {
-        if (challenge) {
-            this.challenges.set(key, challenge);
-            return;
+        const attempt = Symbol();
+        this.pending.set(key, attempt);
+        try {
+            const receipt = await deliver(code);
+            if (!this.active || this.pending.get(key) !== attempt)
+                throw new Error("email_delivery_unavailable");
+            if (accepted(receipt))
+                this.challenges.set(key, {
+                    code,
+                    expiresAt: Date.now() + CODE_EXPIRY_MS,
+                });
+            return { code, receipt };
+        } finally {
+            if (this.pending.get(key) === attempt) this.pending.delete(key);
         }
-        this.challenges.delete(key);
     }
 
     private verifyCode(key: string, code: string): boolean {
@@ -226,6 +240,8 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         if (!challenge || challenge.code !== code) {
             return false;
         }
+        // A late resend must not create another valid code after verification.
+        this.pending.delete(key);
         this.challenges.delete(key);
         return true;
     }
@@ -239,19 +255,11 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
     ): Promise<string> {
         this.assertEmailCodeAvailable();
         const key = challengeKey(scope, input.accountId);
-        const previousChallenge = this.getLiveChallenge(key);
-        const code = this.issueCode(key);
-        try {
-            await this.context.sendVerificationEmail?.(input.email, code);
-        } catch (error) {
-            if (this.getLiveChallenge(key)?.code === code) {
-                this.rollbackChallenge(key, previousChallenge);
-            }
-            throw error;
-        }
-        if (!this.active || this.getLiveChallenge(key)?.code !== code) {
-            throw new Error("email_delivery_unavailable");
-        }
+        const { code } = await this.deliverCode(
+            key,
+            (code) => this.context.sendVerificationEmail!(input.email, code),
+            () => true,
+        );
         return code;
     }
 
@@ -306,6 +314,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         pendingPayload: Record<string, unknown>;
         view: {
             prompt: string;
+            retryAfterSeconds: number;
             fields: Array<{
                 key: string;
                 label: string;
@@ -332,6 +341,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             },
             view: {
                 prompt: "adapter.tfa.smtp.setup_prompt",
+                retryAfterSeconds: Math.ceil(this.deliveryIntervalMs / 1000),
                 fields: [
                     {
                         key: "code",
@@ -391,6 +401,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         state: Record<string, unknown>;
     }): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -416,44 +427,33 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         try {
             const cooldownIntervalMs = this.deliveryIntervalMs;
             if (typeof this.context.queueVerificationEmail === "function") {
-                const challengeSentAt = Date.now();
                 const key = challengeKey("login", input.accountId);
-                const previousChallenge = this.getLiveChallenge(key);
-                const code = this.issueCode(key);
-                let queued;
-                try {
-                    queued = await this.context.queueVerificationEmail(
-                        email,
-                        code,
-                    );
-                    if (
-                        typeof queued?.notificationId !== "string" ||
-                        !queued.notificationId.trim()
-                    )
-                        throw new Error("smtp_notification_id_missing");
-                } catch (error) {
-                    if (this.getLiveChallenge(key)?.code === code) {
-                        this.rollbackChallenge(key, previousChallenge);
-                    }
-                    throw error;
-                }
-                if (!this.active || this.getLiveChallenge(key)?.code !== code) {
-                    throw new Error("email_delivery_unavailable");
-                }
-                if (
-                    queued.status === "waiting_rate_limit" ||
-                    queued.status === "failed"
-                ) {
-                    this.rollbackChallenge(key, previousChallenge);
-                }
+                const { code, receipt: queued } = await this.deliverCode(
+                    key,
+                    async (code) => {
+                        const receipt = await this.context
+                            .queueVerificationEmail!(email, code);
+                        if (
+                            typeof receipt?.notificationId !== "string" ||
+                            !receipt.notificationId.trim()
+                        )
+                            throw new Error("smtp_notification_id_missing");
+                        return receipt;
+                    },
+                    (receipt) =>
+                        receipt.status !== "waiting_rate_limit" &&
+                        receipt.status !== "failed",
+                );
+                const challengeSentAt = Date.now();
                 if (queued.status === "waiting_rate_limit") {
                     const retryMetadata = this.extractRetryMetadata(
                         queued.availableAt,
                     );
                     return {
                         ready: true,
+                        rateLimited: true,
                         message: "email_rate_limited",
-                        maxLength: previousChallenge?.code.length,
+                        maxLength: this.getLiveChallenge(key)?.code.length,
                         retryAfterSeconds: retryMetadata.retryAfterSeconds,
                         resendAvailableAt: retryMetadata.resendAvailableAt,
                     };
@@ -504,12 +504,13 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 const now = Date.now();
                 const lastSentAt =
                     this.loginChallengeLastSentAt.get(input.accountId) ?? now;
-                const retryMs = Math.max(
-                    this.deliveryIntervalMs - (now - lastSentAt),
-                    0,
-                );
+                const retry = deliveryRetrySeconds(error);
+                const retryMs = retry
+                    ? retry * 1000
+                    : Math.max(this.deliveryIntervalMs - (now - lastSentAt), 0);
                 return {
                     ready: true,
+                    rateLimited: true,
                     message: "email_rate_limited",
                     maxLength: this.getLiveChallenge(
                         challengeKey("login", input.accountId),

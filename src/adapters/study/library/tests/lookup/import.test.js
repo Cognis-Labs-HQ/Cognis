@@ -197,12 +197,14 @@ test("dictionary results directly import definitions, source fields, readings, g
         detail: {
             providerId: "provider",
             suggestion: {
+                dictionarySource: { resultKey: "sense" },
                 label: "テスト",
                 fields: { pronunciation: ["てすと"] },
             },
         },
         target: { closest: () => button },
     });
+    assert.equal(draft.dictionarySource.resultKey, "sense");
     assert.deepEqual(
         Array.from(form.compositionOrder),
         characters.map(({ id }) => id),

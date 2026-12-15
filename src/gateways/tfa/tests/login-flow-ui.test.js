@@ -102,6 +102,27 @@ function fixture() {
     const module = loadTestModule(
         new URL("../ui/login-flow.js", import.meta.url),
         {
+            "/static/reuse/button-countdown.js": loadTestModule(
+                new URL(
+                    "../../../ui/reuse/button-countdown.js",
+                    import.meta.url,
+                ),
+                {},
+                {
+                    Date: class extends Date {
+                        static now() {
+                            return clock;
+                        }
+                    },
+                    setInterval(handler) {
+                        timers.set(++timerId, handler);
+                        return timerId;
+                    },
+                    clearInterval(id) {
+                        timers.delete(id);
+                    },
+                },
+            ),
             "/static/reuse/capabilities.js": {
                 bindCapability:
                     () =>
@@ -127,15 +148,7 @@ function fixture() {
             HTMLInputElement: Input,
             HTMLAnchorElement: Anchor,
             document: { createElement: () => new Anchor() },
-            window: {
-                setInterval(handler) {
-                    timers.set(++timerId, handler);
-                    return timerId;
-                },
-                clearInterval(id) {
-                    timers.delete(id);
-                },
-            },
+
             Date: class extends Date {
                 static now() {
                     return clock;
@@ -263,7 +276,8 @@ test("resend refreshes the selected challenge length and retains it across provi
     );
     await host.resend().click();
     assert.deepEqual(host.requests[0], {
-        url: "/api/v1/tfa/login/resend",
+        url: "/api/v1/auth/tfa/login/resend",
+        poll: true,
         loginAttemptId: "attempt",
         methodId: "first",
     });
@@ -482,7 +496,8 @@ for (const deadlineSeconds of [-1, 0, 30, 60]) {
         await host.resend().click();
         assert.deepEqual(host.requests, [
             {
-                url: "/api/v1/tfa/login/resend",
+                url: "/api/v1/auth/tfa/login/resend",
+                poll: true,
                 loginAttemptId: "attempt",
                 methodId: "first",
             },
@@ -575,3 +590,31 @@ for (const resendAvailableAt of [
         assert.equal(host.warnings.length, 0);
     });
 }
+
+test("resend polls one login operation and applies its final length and cooldown", async () => {
+    const host = fixture();
+    await open(host);
+    host.respond((request) =>
+        request.operationId
+            ? Response.json({
+                  data: { challenge: { maxLength: 8, retryAfterSeconds: 9 } },
+              })
+            : Response.json(
+                  { data: { operationId: "pending" } },
+                  { status: 202 },
+              ),
+    );
+    await host.resend().click();
+    assert.equal(host.requests.length, 2);
+    assert.deepEqual(host.requests[1], {
+        url: "/api/v1/auth/tfa/login/resend",
+        loginAttemptId: "attempt",
+        methodId: "first",
+        operationId: "pending",
+    });
+    assert.equal(host.code().getAttribute("maxlength"), "8");
+    host.advance(8);
+    assert.equal(host.resend().getAttribute("aria-disabled"), "true");
+    host.advance(1);
+    assert.equal(host.resend().getAttribute("aria-disabled"), "false");
+});
