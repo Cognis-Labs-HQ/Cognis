@@ -67,8 +67,10 @@ test("provider localization refreshes an earlier worker-cached gateway catalog, 
     };
     globalThis.document = state.document;
     globalThis.window = state.window;
+    let imports = 0;
     state.ctx.capabilities.contribute("ui:reuse", {
         importModule: async (path) => {
+            imports++;
             assert.equal(path, "i18n.js");
             return i18n;
         },
@@ -108,6 +110,12 @@ test("provider localization refreshes an earlier worker-cached gateway catalog, 
                 path.startsWith(baseUrl) && options.cache === "reload",
         ),
     );
+    assert.equal(imports, 1);
+    state.document.documentElement.lang = "en";
+    assert.equal((await state.api.list())[0].title, "Guide");
+    state.document.documentElement.lang = "de";
+    assert.equal((await state.api.list())[0].title, "Anleitung");
+    assert.equal(imports, 3);
     dispose();
     const count = environment.requests.length;
     const onlineFetch = globalThis.fetch;

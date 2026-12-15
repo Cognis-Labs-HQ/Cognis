@@ -42,6 +42,7 @@ import { mountViewportLayout } from "./viewport-layout.js";
 
 import { apiFetch, configureConnectionRecoveryPrompt } from "../api-client.js";
 import { renderDashboardLayout } from "../../layouts/dashboard-layout.js";
+import { revealPageTargets } from "./target-url.js";
 import { prefersReducedMotion } from "../motion.js";
 import { showToast, configureToastDismissLabel } from "../toast.js";
 import { createFormDraftManager } from "./form-draft.js";
@@ -739,13 +740,12 @@ export function createPageComposer(
 
         if (nestedPageNavigation) {
             const hashId = window.location.hash.slice(1);
-            const validIds = elements.map(
-                (candidateElement) => candidateElement.id,
-            );
             activeNestedPageId =
-                hashId && validIds.includes(hashId)
-                    ? hashId
-                    : (validIds[0] ?? null);
+                elements.find((element) => element.id === hashId)?.id ??
+                elements.find((element) => element.registeredId === hashId)
+                    ?.id ??
+                elements[0]?.id ??
+                null;
             if (activeNestedPageId) applyPageOverrides(activeNestedPageId);
         }
 
@@ -869,6 +869,11 @@ export function createPageComposer(
             pathname: window.location.pathname,
             signal,
         });
+        revealPageTargets(
+            root,
+            tutorialLifetime.signal,
+            prefersReducedMotion(),
+        );
     }
 
     function refresh(newElements) {

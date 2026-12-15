@@ -14,6 +14,8 @@ const policy = {
     requireSpecial: 1,
 };
 const sharedModules = new Set([
+    "capabilities.js",
+    "ui-ctx.js",
     "form-builder.js",
     "secret-visibility-toggle.js",
     "escape-html.js",
@@ -118,42 +120,57 @@ export async function registrationFixture({ locale = "en", edits = [] } = {}) {
         },
         "/static/reuse/toast.js": { showToast: () => unexpected("toast") },
         "/static/reuse/popup.js": { openPopup: () => unexpected("popup") },
-        "/static/gateways/auth/onboarding-client.js": {
-            createOnboardingClient: () => unexpected("onboarding"),
-            registerPublicAccount: () => unexpected("register"),
+        "/static/reuse/ui-provider-loader.js": {
+            ensureUiProvidersLoaded: async () => {},
         },
-        "/static/gateways/auth/login-client.js": {
-            getPendingAccountCreation: async () => null,
-            loadRegistrationConfig: async () => ({
-                registrationsEnabled: true,
-                requiredFields: [],
-                integrations: [],
-            }),
-        },
-        "/static/gateways/auth/countdown.js": {
-            formatCountdownClock: () => unexpected("countdown"),
-        },
-        "/static/gateways/auth/password-policy.js": {
-            DEFAULT_PASSWORD_POLICY: policy,
-            normalizePasswordPolicy: (value) => ({ ...value }),
-            countPatternMatches: (value, pattern) =>
-                (value.match(pattern) ?? []).length,
-        },
-        "/static/gateways/auth/reuse/bind-confirm-password-revalidation.js": {
-            bindConfirmPasswordRevalidation({
-                form,
-                formController,
-                passwordFieldName,
-                confirmFieldName,
-                signal,
-            }) {
-                form.elements
-                    .namedItem(passwordFieldName)
-                    .addEventListener(
-                        "input",
-                        () => formController.validateField(confirmFieldName),
-                        { signal },
-                    );
+        "/static/reuse/ui-ctx.js": {
+            uiCtx: {
+                capabilities: {
+                    get: (name) =>
+                        name === "auth:registrationClient"
+                            ? {
+                                  stringsBaseUrl:
+                                      "/static/gateways/auth/languages",
+                                  loadPasswordPolicy: async () => policy,
+                                  createOnboardingClient: () =>
+                                      unexpected("onboarding"),
+                                  registerPublicAccount: () =>
+                                      unexpected("register"),
+                                  getPendingAccountCreation: async () => null,
+                                  loadRegistrationConfig: async () => ({
+                                      registrationsEnabled: true,
+                                      requiredFields: [],
+                                      integrations: [],
+                                  }),
+                                  formatCountdownClock: () =>
+                                      unexpected("countdown"),
+                                  DEFAULT_PASSWORD_POLICY: policy,
+                                  normalizePasswordPolicy: (value) => ({
+                                      ...value,
+                                  }),
+                                  countPatternMatches: (value, pattern) =>
+                                      (value.match(pattern) ?? []).length,
+                                  bindConfirmPasswordRevalidation({
+                                      form,
+                                      formController,
+                                      passwordFieldName,
+                                      confirmFieldName,
+                                      signal,
+                                  }) {
+                                      form.elements
+                                          .namedItem(passwordFieldName)
+                                          .addEventListener(
+                                              "input",
+                                              () =>
+                                                  formController.validateField(
+                                                      confirmFieldName,
+                                                  ),
+                                              { signal },
+                                          );
+                                  },
+                              }
+                            : undefined,
+                },
             },
         },
     };

@@ -19,7 +19,10 @@ import {
 } from "../../../api/reuse/security-settings.js";
 import type { RouteContext } from "../../../api/reuse/route-context.js";
 import { CoreRegistrationGateway } from "../gateway.js";
-import { createRegistrationRoutes } from "./registration-routes.js";
+import {
+    createRegistrationRoutes,
+    type RegistrationProvider,
+} from "./registration-routes.js";
 import {
     registerRegistrationPreflight,
     REGISTRATION_PREFLIGHT_FLOW,
@@ -71,6 +74,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
               if (!send) throw new Error("email_delivery_unavailable");
               await send({
                   purpose: invitePurpose,
+                  interactive: true,
                   recipientEmail: recipient,
                   variables: { inviterDisplayName, inviteUrl },
               });
@@ -158,6 +162,10 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         return ctx.gatewayRegistry.get("registration")?.status !== "disabled";
     }
 
+    const listProviders = () =>
+        ctx.capabilities.get<() => RegistrationProvider[]>(
+            "auth:listRegistrationProviders",
+        )?.() ?? [];
     const preflight = registerRegistrationPreflight({
         ctx,
         gateway,
@@ -184,6 +192,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             isGatewayEnabled,
             ctx.log,
             routeContext,
+            listProviders,
         ),
         "registration",
     );
@@ -208,6 +217,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     ctx.uiRegistry?.registerAdminSection({
         id: "registration",
         label: "Registration",
+        isEnabled: isGatewayEnabled,
         scriptUrl: "/static/gateways/registration/admin-section.js",
         stringsBaseUrl: "/static/gateways/registration/languages",
     });
@@ -280,10 +290,12 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
                     gateway,
                     isGatewayEnabled(),
                     (stageContext.input ?? {}) as {
+                        providerId?: string;
                         accountId?: string;
                         email?: string;
                         registrationToken?: string;
                     },
+                    listProviders,
                 ),
         );
     }

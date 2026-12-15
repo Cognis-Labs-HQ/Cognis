@@ -198,6 +198,8 @@ export interface StudyAdapterBootstrapCtx {
 
 /** Caller-neutral access check supplied by the Classes adapter. */
 export interface StudyClassAccessCapability {
+    learningLanguages?(accountId: string): Promise<string[]>;
+    enrolledAccounts?(language: string): Promise<Set<string>>;
     canRead(
         classId: string,
         accountId: string,
