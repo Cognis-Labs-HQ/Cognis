@@ -124,7 +124,7 @@ test("configured method popup uses non-secret prompt when no QR data exists", ()
 test("tfa activation only enables methods that were previously configured", () => {
     assert.match(SOURCE, /if \(method\?\.configuredAt\)/);
     assert.match(SOURCE, /return enableMethod\(method\.id\);/);
-    assert.match(SOURCE, /return runTfaSetupFlow\(method\.id\);/);
+    assert.match(SOURCE, /return runTfaSetupFlow\(method\.id, button\);/);
 });
 
 test("tfa save removes failed activation methods from preferred targets", () => {
@@ -145,7 +145,7 @@ test("available TFA rows use configuration-aware activation", () => {
     assert.match(SOURCE, /const method = getAllUniqueMethods\(\)\.find/);
     assert.match(
         SOURCE,
-        /const activated = await activateMethod\(method\);\s*if \(!activated\) return;/,
+        /const activated = await activateMethod\(method, control\);\s*if \(!activated\) return;/,
     );
 });
 

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
     areModuleDependenciesSatisfied,
     dependencyLifecycleAction,
+    dependencyMessage,
     moduleDependencyActionState,
     moduleActionNeedsDependencies,
     resolveModuleDependencyErrorMessage,
@@ -194,4 +195,33 @@ test("every enabling action runs dependency preflight at queue and execution", a
         /moduleActionNeedsDependencies\(module, action\)/g,
     );
     assert.equal(preflightChecks?.length, 2);
+});
+
+test("dependency guidance distinguishes optional, required, mixed and ready states", () => {
+    const translate = { t: (key) => key };
+    const ready = (module) => ({
+        ...module,
+        installed: true,
+        status: "enabled",
+    });
+    assert.equal(
+        dependencyMessage(requesting, [], translate),
+        "ui.app.modules.dependencies_message",
+    );
+    assert.equal(
+        dependencyMessage(requesting, [ready(required)], translate),
+        "ui.app.modules.dependencies_optional",
+    );
+    assert.equal(
+        dependencyMessage(requesting, [ready(optional)], translate),
+        "ui.app.modules.dependencies_required",
+    );
+    assert.equal(
+        dependencyMessage(
+            requesting,
+            [ready(required), ready(optional)],
+            translate,
+        ),
+        "",
+    );
 });

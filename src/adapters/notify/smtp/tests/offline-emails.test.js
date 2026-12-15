@@ -1,3 +1,4 @@
+import { requestDelivery } from "../../../../ui/reuse/delivery-request.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isEmailDeliveryAvailable } from "../ui/email-delivery.js";
@@ -8,6 +9,7 @@ function clientFor(fixture) {
     return loadTestModule(
         new URL("../ui/email-client.js", import.meta.url),
         {
+            "/static/reuse/delivery-request.js": { requestDelivery },
             ...fixture.imports,
             "./email-delivery.js": {
                 isEmailDeliveryAvailable: async () => true,
@@ -173,3 +175,94 @@ test("an unavailable email provider does not block the rest of the page", async 
         assert.equal(available, false);
     }
 });
+
+test("online verification polls before snapshot refresh and preserves cooldown headers", async (context) => {
+    const calls = [];
+    const fixture = createOfflineClientFixture(async (path, options = {}) => {
+        if (!options.method || options.method === "GET") {
+            calls.push("refresh");
+            return Response.json({ data: [] });
+        }
+        assert.equal(options.headers.prefer, "respond-async");
+        const body = options.body ? JSON.parse(options.body) : {};
+        calls.push(body);
+        if (!body.operationId)
+            return Response.json(
+                { data: { operationId: "handle" } },
+                { status: 202 },
+            );
+        if (path.endsWith("/resend"))
+            return Response.json(
+                { error: { code: "rate_limited" } },
+                { status: 429, headers: { "Retry-After": "9" } },
+            );
+        return Response.json(
+            { data: { pendingVerification: true, watchToken: "token" } },
+            { status: 201, headers: { "RateLimit-Reset": "15" } },
+        );
+    });
+    context.after(() => fixture.controller.abort());
+    const client = clientFor(fixture);
+    client.mountProvider(fixture.ctx);
+    const email = "person@example.test";
+    const added = await client.emailRequest(root, {
+        method: "POST",
+        body: JSON.stringify({ email }),
+    });
+    assert.equal(added.status, 201);
+    assert.equal(added.headers.get("RateLimit-Reset"), "15");
+    assert.equal((await added.json()).data.watchToken, "token");
+    const retry = await client.emailRequest(
+        root + "/" + encodeURIComponent(email) + "/resend",
+        { method: "POST" },
+    );
+    assert.equal(retry.status, 429);
+    assert.equal(retry.headers.get("Retry-After"), "9");
+    assert.deepEqual(calls, [
+        { email },
+        { operationId: "handle" },
+        "refresh",
+        {},
+        { operationId: "handle" },
+    ]);
+    assert.equal((await fixture.outbox.pending("notify.emails")).length, 0);
+});
+
+for (const origin of ["settings", "users", "provider"]) {
+    test(`resend polling stops on ${origin} disposal`, async (context) => {
+        const lifetime = new AbortController();
+        let posts = 0;
+        const fixture = createOfflineClientFixture(
+            async (path, options = {}) => {
+                if (options.method !== "POST")
+                    return Response.json({ data: [] });
+                posts++;
+                if (posts > 1) throw new Error("unexpected_continuation");
+                (origin === "provider" ? fixture.controller : lifetime).abort();
+                return Response.json(
+                    { data: { operationId: "fixture" } },
+                    { status: 202 },
+                );
+            },
+        );
+        context.after(() => fixture.controller.abort());
+        const module = clientFor(fixture);
+        module.mountProvider(fixture.ctx);
+        const client = fixture.ctx.capabilities.get("notify:emailClient");
+        const signal = lifetime.signal;
+        await assert.rejects(
+            origin === "users"
+                ? client.resendUserEmail({
+                      accountId: "other",
+                      email: "other@example.org",
+                      signal,
+                  })
+                : module.emailRequest(root + "/person%40example.org/resend", {
+                      method: "POST",
+                      signal,
+                  }),
+            { name: "AbortError" },
+        );
+        assert.equal(posts, 1);
+    });
+}

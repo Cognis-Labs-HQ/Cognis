@@ -214,7 +214,7 @@ test("adapter config form updates required title markers when requirements chang
     assert.match(source, /input\.toggleAttribute\("required", requiresInput\)/);
     assert.match(
         source,
-        /popupFormElement\.addEventListener\("input", \(\) => \{[\s\S]*updateRequiredHighlights\(\)/m,
+        /popupFormElement\.addEventListener\("input", \(event\) => \{[\s\S]*updateRequiredHighlights\(\)/m,
     );
     assert.match(
         styles,

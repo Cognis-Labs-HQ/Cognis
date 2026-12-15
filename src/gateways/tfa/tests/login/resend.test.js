@@ -199,6 +199,7 @@ test("cancelling a pending resend and reopening does not let the old completion 
     await host.click();
     assert.deepEqual(host.resendRequests().at(-1).body, {
         loginAttemptId: "new-synthetic-attempt",
+        poll: true,
         methodId: "email",
     });
     await host.advance(30_000);

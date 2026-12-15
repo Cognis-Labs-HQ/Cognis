@@ -45,6 +45,7 @@ export const createSelectedBranchResolver =
         );
 
 export function renderLifecycleActions({
+    hint = "",
     module,
     i18n,
     pendingAction,
@@ -94,6 +95,6 @@ export function renderLifecycleActions({
         const labelKey = isPending
             ? pendingLabelKey
             : `ui.${["upgrade", "downgrade"].includes(updateDirection) ? "app.modules" : "reuse"}.${updateDirection}`;
-        return `<button type="button" class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
+        return `<button type="button"${hint && ["enable", "install"].includes(action) ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
     }
 }
