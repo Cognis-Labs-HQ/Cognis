@@ -4,6 +4,12 @@ The public interfaces and operational rules of Notifications.
 
 ## Interfaces
 
+The broadcast list exposes the roles returned by `auth:listAccessRoles` as `availableRoles`. The client submits the checked roles in `targetRoles`.
+
+Administrators can call `DELETE /api/v1/notify/broadcasts/:id` to remove a broadcast and its acknowledgement and dismissal records in one transaction. Repeated deletion returns HTTP 204.
+
+Provider tests and debug sends support `Prefer: respond-async`. After HTTP 202, POST the returned `operationId` to the same route with administrator access. The client omits message content and configuration from these polls. Failed tests emit `adapter_test_request_failed` for transport errors without logging form values. Cancellation does not raise an error.
+
 ### Usage Examples
 
 Components use ctx capabilities rather than retaining the gateway implementation:
@@ -38,6 +44,8 @@ Adapter contract registration follows [the shared gateway bootstrap contract](/d
 Sender adapters own transport settings and diagnostic tests. Accounts select category senders in Settings; always-on senders remain active independently of those selections.
 
 ## Behavior
+
+The admin client `notify:adapterClient.isConfigured({ adapterId, signal })` checks required fields against settings, environment values and confirmed secret names. Leaving the debug section stops delivery polling and suppresses late messages.
 
 ### Notification Gateway
 

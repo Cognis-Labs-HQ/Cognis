@@ -53,7 +53,22 @@ Read this file before changing Cognis or its modules. Apply these preferences pr
 - Batch delete has one confirmation. Downgrading shared visibility requires confirmation/review and complete cascade handling; notify affected users in the Study category. Success creates/requests show a toast.
 - Browse pages show all visible items, concise empty states, sort/favourite controls and clean selected-detail results. Keep preview favourites clear of child hints, toast successful favourite changes, and use Escape to exit multi-selection. Show one contextual favourite control during study. Deck exports are available only to their creator or an administrator. Flashcards own their adapter, use Cognis sharing, and permit provider starter decks.
 
+### Guided actions and forms
+
+- Use the shared `btn-prompt` class from `src/ui/styles/reuse/buttons.css` for the enabled action that advances a guided task. For popup footer actions set `prompt: true`. Keep button consequence styling independent. Transfer the pulse when the task changes, as with Show Answer and Next Card. Tutorial chooser alternatives may pulse together. Keep ordinary navigation, answer choices, optional actions, destructive confirmations, Skip and Cancel quiet. Respect reduced motion and test disabled, busy and active states in the browser.
+- Use the shared `btn-confirm btn-add` SVG button for icon-only create actions with a localized accessible name. Keep secondary alternatives such as Use User Password on the left and neutral. Enter must invoke the intended primary action. Use `btn-cancel` for Discard and tutorial Skip, `btn-confirm` for keeping edits in the discard dialog and `btn-neutral` for invite email and token actions.
+- Scope Enter and validation to the active form or test section. SMTP Test Recipient triggers Test, never Save Settings. Exclude transient test input and sends from dirty tracking. Let fields grow and align buttons with inputs. Verify compact widths, vertical role lists and usable table actions. Clear notification drafts only after successful submission.
+- Enforce SMTP throttling at the API and expose cooldowns through the shared `button-countdown.js` helper. Prevent duplicate in-flight requests and unbounded queues. Report rejection and retry timing explicitly. Keep one sender’s activity from silently blocking other users.
+
+### Administration and live activation
+
+- Report success and failure for every component status change, including dependencies and cascades. Refresh affected navigation, routes and unseen changelogs immediately after activation. The first available Study language must enable Study without a reload. Fresh visits to Modules start at the catalogue.
+- Distinguish required and optional dependencies in metadata, tooltips and prompts. Show dependency guidance once on enable across an install and enable sequence. Declare required terms-of-service dependencies consistently across SSO providers. Reuse valid saved SSO configuration and open setup only for missing or invalid values. Refresh the live catalogue by UUID as each dependency action completes. Use `ui:pageComposer:targetUrl` with a local path, section ID and optional ordered target IDs for external module settings and other links that expand and scroll to elements. Give clickable settings an accessible, motion-aware cue.
+- Registration owns the Available and Active lists. Public and SSO providers contribute choices via ctx. Gate new-account creation on the active provider without blocking existing logins. Use All Users as a select-all checkbox over the current ctx roles in the broadcast table. Reflect partial selections and submit only checked roles. CLI password changes should invalidate sessions through the shared credential validity mechanism.
+
 ### Tutorial coverage and maintenance
+
+- Treat tutorial provider removal during discovery as normal teardown. Avoid repeated error toasts from mutation-driven refreshes.
 
 Every UI-facing component must have a component-owned, page- or URL-bound tutorial explaining user goals, useful actions and expected outcomes. Cover user and administrator surfaces, optional controls and empty states with appropriate audience restrictions, conditions and dependencies. Review existing tutorials for every new feature or UI change and update affected steps, targets, branches, translations and coverage documentation in the same change. Set each step’s `highlightNext` flag explicitly: true for explanations requiring Next/Finish, false for interaction- or wait-driven progression. Keep copy user-first, avoid implementation details and irrelevant reassurance, and verify real progression, replay, restart, accessibility and lifecycle cleanup through public contracts.
 
@@ -417,6 +432,8 @@ GitHub source-file links must use the repository default-branch alias `blob/HEAD
 
 Documentation describes the current supported behavior. Do not append journal entries, implementation chronology, per-review notes, bug-fix headings or duplicated paragraphs. Revise the relevant section instead; record release history only in the single branch changelog set.
 
+Before submitting documentation changes, read the full PR documentation diff in every locale alongside the surrounding headings. Check that each addition answers a reader’s question about the task or contract. Move procedures into Usage, link shared contracts to their owner, and group release notes by topic. Remove isolated descriptions of cosmetic fixes from reference pages.
+
 Every component declares exactly `documentation.readme`, `documentation.usage` and `documentation.technical` in its owning manifest. These point to `docs/README.en.md`, `docs/USAGE.en.md` and `docs/TECHNICAL.en.md`. Every language, including English, uses its locale suffix: `.en.md`, `.de.md`, `.id.md` and `.ja.md`. Manifest paths identify the English member of a localized document family; readers must choose titles and all views using the active UI language before configured fallbacks.
 
 - README is for non-technical readers: purpose, available tasks, access requirements, getting started and links to the other views. Do not include endpoints or implementation code.
@@ -730,7 +747,7 @@ Hardcoded English user-facing strings are forbidden under all circumstances, inc
 
 ### Study Tutorial Responsibilities
 
-Keep Study overview guides focused on navigation and general features. Language guides must explore real module content through the public study:libraryTutorials contract, replacing the generic guide on the matching enrolled language view. Registration and discovery never navigate; only an explicit launch may enter content. Preserve an active layer, use stable card examples, attach drawing/editor surfaces to branch lifetimes, and test Next-skipping, Back, Restart, enrollment and provider removal without automatically saving cards.
+Keep Study overview guides focused on navigation and general features. Language guides must explore real module content through the public study:libraryTutorials contract, replacing the generic guide on the matching enrolled language view. Registration and discovery never navigate; only an explicit launch may enter content. Send new Library content notifications only to enabled accounts learning the language. Check enrollment again for remembered languages, deep links and Library reads. Keep language settings reachable from stale links. Preserve the active layer and omit unavailable card creation steps through targetAvailable so the last eligible step offers Finish. Use stable card examples, attach drawing/editor surfaces to branch lifetimes, and test Next-skipping, Back, Restart, enrollment and provider removal without automatically saving cards.
 
 Row-specific tutorial actions must use owner-authorized target availability conditions. Verify the displayed count in empty search, requests and administration lists through an actual tutorial session, rather than registration or source assertions alone.
 

@@ -1,3 +1,4 @@
+import type { RegistrationProvider } from "./registration-routes.js";
 import type { CoreRegistrationGateway } from "../gateway.js";
 
 export async function authorizeAccountCreation(
@@ -6,15 +7,32 @@ export async function authorizeAccountCreation(
         | "isAccountCreationEnabled"
         | "resolveInvite"
         | "consumeExternalAccountToken"
-    >,
+    > &
+        Partial<Pick<CoreRegistrationGateway, "allowsSsoRegistration">>,
     gatewayEnabled: boolean,
     input: {
+        providerId?: string;
         accountId?: string;
         email?: string;
         registrationToken?: string;
     },
+    listProviders: () => RegistrationProvider[] = () => [],
 ) {
-    if (gatewayEnabled && gateway.isAccountCreationEnabled()) {
+    const provider = listProviders().find(
+        (entry) => entry.id === input.providerId,
+    );
+    if (
+        gatewayEnabled &&
+        provider?.sso &&
+        gateway.allowsSsoRegistration?.(provider.id)
+    ) {
+        return { authorized: true, source: "sso" };
+    }
+    if (
+        gatewayEnabled &&
+        (!input.providerId || provider?.sso === false) &&
+        gateway.isAccountCreationEnabled()
+    ) {
         return { authorized: true, source: "public" };
     }
     const accountId = String(input.accountId ?? "").trim();

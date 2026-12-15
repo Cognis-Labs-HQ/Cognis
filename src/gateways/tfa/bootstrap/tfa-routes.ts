@@ -1,3 +1,8 @@
+import { createOperationPoller } from "../../reuse/operation-poller.js";
+import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../reuse/delivery-retry.js";
 import type { ApplyEnforcementPolicy } from "./enforcement-policy.js";
 import type { RouteLifetime } from "./route-lifetime.js";
 import {
@@ -25,12 +30,41 @@ function resolveTargetAccountId(
     return hasMinRole(claims.role, "admin") ? requestedAccountId : null;
 }
 
+// Browser polls must carry the Auth-scoped continuation cookie.
+export const loginChallengePath = "/api/v1/auth/tfa/login/resend";
+
 export function createTfaRoutes(
     gateway: CoreTfaGateway,
     capabilities: GatewayBootstrapContext["capabilities"],
     log?: GatewayBootstrapContext["log"],
     lifetime?: Pick<RouteLifetime, "capture" | "isCurrent">,
 ) {
+    const pollSetup =
+        createOperationPoller<
+            Awaited<ReturnType<CoreTfaGateway["beginMethodSetup"]>>
+        >("setup_not_found");
+    async function beginChallenge(accountId: string, methodId: string) {
+        const challenge = await gateway.beginLoginChallenge(
+            accountId,
+            methodId,
+        );
+        const deadline = new Date(
+            Date.now() + (challenge.retryAfterSeconds ?? 0) * 1000,
+        );
+        return {
+            ...challenge,
+            resendAvailableAt:
+                challenge.resendAvailableAt ??
+                (challenge.retryAfterSeconds &&
+                Number.isFinite(deadline.getTime())
+                    ? deadline.toISOString()
+                    : undefined),
+            published: false,
+        };
+    }
+    const pollLogin = createOperationPoller<
+        Awaited<ReturnType<typeof beginChallenge>>
+    >("challenge_not_found");
     const requireAuth = capabilities.require<
         (
             req: IncomingMessage,
@@ -57,7 +91,8 @@ export function createTfaRoutes(
         };
 
         if (
-            url.pathname === "/api/v1/tfa/login/resend" &&
+            (url.pathname === loginChallengePath ||
+                url.pathname === "/api/v1/tfa/login/resend") &&
             req.method === "POST"
         ) {
             const body = await readJson(req);
@@ -105,10 +140,77 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            const challenge = await gateway.beginLoginChallenge(
-                pendingAttempt.accountId,
-                methodId,
-            );
+            const accountId = pendingAttempt.accountId;
+            const start = () => beginChallenge(accountId, methodId);
+            const contracts = capabilities
+                .get<Ctx>("system:ctx")
+                ?.getCapability<CapabilityContracts>("system:contracts");
+            let finishWait: (() => string | undefined) | undefined;
+            const beginWait = () => {
+                const capability = "auth:creditLoginDeliveryWait";
+                if (contracts?.describe(capability)?.version !== 2) return;
+                finishWait = contracts.resolve<
+                    (id: string, req: IncomingMessage) => typeof finishWait
+                >(capability, 2)(loginAttemptId, req);
+            };
+            let challenge;
+            try {
+                challenge =
+                    body.poll === true || body.operationId !== undefined
+                        ? await pollLogin(
+                              { accountId, methodId, loginAttemptId, revision },
+                              body.operationId,
+                              start,
+                              beginWait,
+                          )
+                        : await start();
+            } catch (error) {
+                const cookie = finishWait?.();
+                if (cookie) res.setHeader("set-cookie", cookie);
+                const missing =
+                    error instanceof Error &&
+                    error.message === "challenge_not_found";
+                log?.("error", "tfa_login_challenge_poll_failed", {
+                    component: "tfa-gateway",
+                    operation: "poll_login_challenge",
+                    accountId,
+                    methodId,
+                    failure: missing
+                        ? "challenge_not_found"
+                        : "challenge_unavailable",
+                });
+                res.writeHead(missing ? 404 : 503, deliveryHeaders());
+                res.end(
+                    JSON.stringify({
+                        error: {
+                            code: missing
+                                ? "challenge_not_found"
+                                : "tfa_method_unavailable",
+                        },
+                    }),
+                );
+                return true;
+            }
+            const cookie = finishWait?.();
+            if (rejectExpiredAssurance(res, lifetime, revision)) return true;
+            if (
+                getPendingLoginAttempt(loginAttemptId)?.accountId !== accountId
+            ) {
+                res.writeHead(401, deliveryHeaders());
+                res.end(
+                    JSON.stringify({ error: { code: "tfa_attempt_expired" } }),
+                );
+                return true;
+            }
+            if (cookie) res.setHeader("set-cookie", cookie);
+            if ("operationId" in challenge) {
+                res.writeHead(202, {
+                    ...deliveryHeaders(),
+                    "cache-control": "no-store",
+                });
+                res.end(JSON.stringify({ data: challenge }));
+                return true;
+            }
             if (!challenge.ready) {
                 const unavailableCode =
                     challenge.message === "method_not_configured"
@@ -127,24 +229,18 @@ export function createTfaRoutes(
             }
             const { maxLength, message, retryAfterSeconds, resendAvailableAt } =
                 challenge;
-            const deadline = new Date(
-                Date.now() + (retryAfterSeconds ?? 0) * 1000,
-            );
             const presentation = {
                 ...(maxLength != null ? { maxLength } : {}),
                 ...(message ? { message } : {}),
                 ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
-                ...(resendAvailableAt
-                    ? { resendAvailableAt }
-                    : retryAfterSeconds && Number.isFinite(deadline.getTime())
-                      ? { resendAvailableAt: deadline.toISOString() }
-                      : {}),
+                ...(resendAvailableAt ? { resendAvailableAt } : {}),
             };
-            const contracts = capabilities
-                .get<Ctx>("system:ctx")
-                ?.getCapability<CapabilityContracts>("system:contracts");
             const presentationCapability = "auth:updateLoginPresentation";
-            if (contracts?.describe(presentationCapability)?.version === 1) {
+            // Replaying an older response must not overwrite a newer challenge.
+            if (
+                !challenge.published &&
+                contracts?.describe(presentationCapability)?.version === 1
+            ) {
                 const publish = contracts.resolve<
                     (
                         attemptId: string,
@@ -162,8 +258,18 @@ export function createTfaRoutes(
                             : method,
                     ),
                 );
+                challenge.published = true;
             }
-            res.writeHead(200, { "content-type": "application/json" });
+            if (challenge.rateLimited) {
+                res.writeHead(429, deliveryHeaders(retryAfterSeconds, true));
+                res.end(
+                    JSON.stringify({
+                        error: { code: message, ...presentation },
+                    }),
+                );
+                return true;
+            }
+            res.writeHead(200, deliveryHeaders(retryAfterSeconds));
             res.end(JSON.stringify({ data: { challenge: presentation } }));
             return true;
         }
@@ -408,17 +514,45 @@ export function createTfaRoutes(
             const displayName =
                 String(body.displayName ?? claims.sub).trim() || claims.sub;
             try {
-                const setup = await gateway.beginMethodSetup({
-                    accountId: claims.sub,
-                    displayName,
-                    methodId,
-                });
-                res.writeHead(200, { "content-type": "application/json" });
+                const start = () =>
+                    gateway.beginMethodSetup({
+                        accountId: claims.sub,
+                        displayName,
+                        methodId,
+                    });
+                const setup =
+                    body.poll === true || body.operationId !== undefined
+                        ? await pollSetup(
+                              { accountId: claims.sub, methodId, revision },
+                              body.operationId,
+                              start,
+                          )
+                        : await start();
+                if (rejectExpiredAssurance(res, lifetime, revision))
+                    return true;
+                if ("operationId" in setup) {
+                    res.writeHead(202, deliveryHeaders());
+                } else {
+                    res.writeHead(
+                        200,
+                        deliveryHeaders(setup.view.retryAfterSeconds),
+                    );
+                }
                 res.end(JSON.stringify({ data: setup }));
             } catch (error) {
                 const message =
                     error instanceof Error ? error.message : String(error);
-                res.writeHead(400, { "content-type": "application/json" });
+                const retry = deliveryRetrySeconds(error);
+                log?.("error", "tfa_setup_begin_failed", {
+                    component: "tfa-gateway",
+                    operation: "beginSetup",
+                    accountId: claims.sub,
+                    methodId,
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                    retryAfterSeconds: retry,
+                });
+                res.writeHead(retry ? 429 : 400, deliveryHeaders(retry, true));
                 res.end(
                     JSON.stringify({
                         error: {

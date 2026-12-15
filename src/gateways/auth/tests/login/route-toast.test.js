@@ -83,3 +83,19 @@ for (const reason of ["session_unavailable", "tfa_unavailable"]) {
         assert.equal(message, "translated:ui.app.login.error.generic");
     });
 }
+
+test("a changed timeout explains the invalidated session at login", () => {
+    let toast;
+    showLoginReasonToast({
+        reason: "session_timeout_changed",
+        i18n: { t: (key) => key },
+        showToast: (message, options) => {
+            toast = { message, ...options };
+        },
+    });
+    assert.deepEqual(toast, {
+        message: "ui.app.login.reason.session_timeout_changed",
+        variant: "error",
+        permanent: true,
+    });
+});

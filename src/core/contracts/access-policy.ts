@@ -21,6 +21,10 @@ const ACCESS_ROLES: readonly AccessRole[] = [
     "owner",
 ];
 
+export function listAccessRoles(): AccessRole[] {
+    return [...ACCESS_ROLES];
+}
+
 export function isAccessRole(value: unknown): value is AccessRole {
     return (
         typeof value === "string" && ACCESS_ROLES.includes(value as AccessRole)

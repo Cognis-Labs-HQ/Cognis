@@ -170,10 +170,14 @@ export async function registerSmtpActions(
             );
         },
     );
-    const send: SendEmailAction = async (input) =>
-        (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
-            ReturnType<SendEmailAction>
-        >;
+    const send: SendEmailAction = (input) =>
+        sender.runEmailRequest(
+            input,
+            async () =>
+                (await root.flow.run(sendFlow, input)).data.receipt as Awaited<
+                    ReturnType<SendEmailAction>
+                >,
+        );
     contributeEmailCapability(
         ctx,
         "notify:registerEmailPurpose",

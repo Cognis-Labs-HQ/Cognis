@@ -27,6 +27,18 @@ test(
                 );
             },
             verifyViewport: async (browser, width) => {
+                const sendFits = await browser.evaluate(`(() => {
+                    const button = document.querySelector('.messages-composer-send');
+                    const label = document.createRange();
+                    label.selectNodeContents(button);
+                    return label.getClientRects().length === 1 &&
+                        button.scrollWidth <= button.clientWidth &&
+                        button.parentElement.scrollWidth <= button.parentElement.clientWidth;
+                })()`);
+                assert.ok(
+                    sendFits,
+                    "Send fits on one line inside the composer",
+                );
                 const sidebarTheme = await browser.evaluate(`(() => {
                     const room = getComputedStyle(document.querySelector('.messages-room-select'));
                     const action = getComputedStyle(document.querySelector('.messages-new-btn'));

@@ -1,3 +1,7 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
+const log = bindCapability("ui:log");
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 /**
  * Notification gateway admin debug section.
  *
@@ -6,27 +10,38 @@
  * via the UIRegistry mechanism.
  *
  * Public exports:
- *   createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) — returns a
+ *   createAdminSection({ i18n, apiFetch, escapeHtml, showToast, signal }) — returns a
  *     page-composer-compatible element definition with a dataReady promise.
  *
  * Usage:
  *   const mod = await import('/static/gateways/notify/admin-section.js');
- *   const def = mod.createAdminSection({ i18n, apiFetch, escapeHtml, showToast });
+ *   const def = mod.createAdminSection({ i18n, apiFetch, escapeHtml, showToast, signal });
  *   await def.dataReady;
  *
- * @param {{ i18n: object, apiFetch: Function, escapeHtml: Function, showToast: Function }} deps
+ * @param {{ i18n: object, apiFetch: Function, escapeHtml: Function, showToast: Function, signal?: AbortSignal }} deps
  * @returns {{ id: string, label: string, dataReady: Promise<void>, subComposerOptions: object }}
  */
-export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
+export function createAdminSection({
+    i18n,
+    apiFetch,
+    escapeHtml,
+    showToast,
+    signal: pageSignal,
+}) {
+    const sends = createButtonCooldowns();
     async function loadCategories() {
-        const response = await apiFetch("/api/v1/notify/categories");
+        const response = await apiFetch("/api/v1/notify/categories", {
+            signal: pageSignal,
+        });
         if (!response.ok) return [];
         const payload = await response.json();
         return payload.data ?? [];
     }
 
     async function loadUsers() {
-        const response = await apiFetch("/api/v1/users");
+        const response = await apiFetch("/api/v1/users", {
+            signal: pageSignal,
+        });
         if (!response.ok) return [];
         const payload = await response.json();
         return payload.data ?? [];
@@ -71,11 +86,11 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
       <div class="notif-debug-fields">
         <label class="notif-debug-field">
           ${i18n.t("gateway.notify.admin.debug_target_user")}
-          <select name="debugUser" class="theme-select">${userOptions}</select>
+          <select name="debugUser" class="theme-select"><option value=""></option>${userOptions}</select>
         </label>
         <label class="notif-debug-field">
           ${i18n.t("gateway.notify.admin.debug_category")}
-          <select name="debugCategory" class="theme-select">${categoryOptions}</select>
+          <select name="debugCategory" class="theme-select"><option value=""></option>${categoryOptions}</select>
         </label>
         <label class="notif-debug-field notif-debug-field--full">
           ${i18n.t("ui.reuse.subject")}
@@ -93,26 +108,43 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
   `;
     }
 
+    let view;
     function bindNotificationsDebug(root) {
         const panel = root.querySelector(".notif-debug-panel");
-        if (!panel) return;
+        if (view?.panel === panel && !view.controller.signal.aborted) return;
+        view?.controller.abort();
+        if (!panel || pageSignal?.aborted) return;
+        const controller = new AbortController();
+        view = { panel, controller };
+        const signal = pageSignal
+            ? AbortSignal.any([pageSignal, controller.signal])
+            : controller.signal;
+        const assertCurrent = () => {
+            if (!panel.isConnected) controller.abort();
+            signal.throwIfAborted();
+        };
 
         const sendButton = panel.querySelector(".notif-debug-send");
         if (!(sendButton instanceof HTMLButtonElement)) return;
 
-        sendButton.addEventListener("click", async () => {
-            const userSelect = panel.querySelector('[name="debugUser"]');
-            const categorySelect = panel.querySelector(
-                '[name="debugCategory"]',
-            );
+        const recipient = panel.querySelector('[name="debugUser"]');
+        const categoryField = panel.querySelector('[name="debugCategory"]');
+        const key = () =>
+            JSON.stringify([recipient.value, categoryField?.value]);
+        const sync = () => sends.bind(sendButton, key(), signal);
+        categoryField?.addEventListener("change", sync, { signal });
+        recipient?.addEventListener("change", sync, { signal });
+        if (recipient) sync();
+        sendButton.addEventListener("click", sendDebug, { signal });
+        async function sendDebug() {
             const subjectInput = panel.querySelector('[name="debugSubject"]');
             const bodyInput = panel.querySelector('[name="debugBody"]');
 
             const recipientUsername =
-                userSelect instanceof HTMLSelectElement ? userSelect.value : "";
+                recipient instanceof HTMLSelectElement ? recipient.value : "";
             const category =
-                categorySelect instanceof HTMLSelectElement
-                    ? categorySelect.value
+                categoryField instanceof HTMLSelectElement
+                    ? categoryField.value
                     : "";
             const subject =
                 subjectInput instanceof HTMLInputElement
@@ -130,24 +162,70 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                 return;
             }
 
-            const response = await apiFetch("/api/v1/notify/send", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                    recipientUsername,
-                    category,
-                    subject,
-                    body,
-                }),
-            });
-
+            const fields = [recipient, categoryField, subjectInput, bodyInput];
+            const draft = fields.map((field) => field.value);
+            const response = await sends
+                .run(
+                    sendButton,
+                    key(),
+                    () =>
+                        requestDelivery(
+                            apiFetch,
+                            "/api/v1/notify/send",
+                            {
+                                signal,
+                                method: "POST",
+                                headers: {
+                                    "content-type": "application/json",
+                                },
+                                body: JSON.stringify({
+                                    recipientUsername,
+                                    category,
+                                    subject,
+                                    body,
+                                }),
+                            },
+                            assertCurrent,
+                        ),
+                    signal,
+                )
+                .catch((error) => {
+                    if (
+                        signal.aborted ||
+                        !panel.isConnected ||
+                        error?.name === "AbortError"
+                    )
+                        return;
+                    void log("error", "notify_debug_request_failed", {
+                        component: "notify-gateway",
+                        operation: "debugSend",
+                        errorName: error?.name,
+                    });
+                    showToast(
+                        i18n.t("gateway.notify.admin.debug_send_failed"),
+                        { variant: "error" },
+                    );
+                });
+            if (!response || signal.aborted || !panel.isConnected) return;
+            if (
+                response.ok &&
+                fields.every((field, index) => field.value === draft[index])
+            ) {
+                recipient.selectedIndex = 0;
+                categoryField.selectedIndex = 0;
+                subjectInput.value = "";
+                bodyInput.value = "";
+                sync();
+            }
             showToast(
-                response.ok
-                    ? i18n.t("gateway.notify.admin.debug_sent")
-                    : i18n.t("gateway.notify.admin.debug_send_failed"),
+                response.status === 429
+                    ? i18n.t("ui.reuse.delivery_wait")
+                    : response.ok
+                      ? i18n.t("gateway.notify.admin.debug_sent")
+                      : i18n.t("gateway.notify.admin.debug_send_failed"),
                 { variant: response.ok ? "success" : "error" },
             );
-        });
+        }
     }
 
     return {
@@ -166,6 +244,10 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     render: () => renderNotificationsDebugContent(),
                 },
             ],
+            onUnmount: () => {
+                view?.controller.abort();
+                view = undefined;
+            },
             onRender: (rootElement) => {
                 bindNotificationsDebug(rootElement);
             },
