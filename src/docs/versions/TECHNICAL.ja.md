@@ -8,7 +8,7 @@
 
 | コンポーネント | パス        | バージョン |
 | -------------- | ----------- | ---------- |
-| Core Package   | `src/core/` | `0.6.14`   |
+| Core Package   | `src/core/` | `0.6.15`   |
 
 ### API
 
@@ -42,32 +42,32 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 
 | コンポーネント             | パス                                | バージョン |
 | -------------------------- | ----------------------------------- | ---------- |
-| SMTP Notification          | `src/adapters/notify/smtp/`         | `0.5.13`   |
+| SMTP Notification          | `src/adapters/notify/smtp/`         | `0.5.17`   |
 | Internal Notification      | `src/adapters/notify/internal/`     | `0.5.43`   |
 | Local File Storage         | `src/adapters/file/local/`          | `0.1.30`   |
 | File Quota                 | `src/adapters/file/quota/`          | `1.0.28`   |
 | Local Auth                 | `src/adapters/auth/local/`          | `0.4.6`    |
-| User Keyring               | `src/adapters/auth/keyring/`        | `2.1.11`   |
+| User Keyring               | `src/adapters/auth/keyring/`        | `2.1.13`   |
 | LDAP Auth                  | `src/adapters/auth/ldap/`           | `0.5.42`   |
 | OIDC Auth                  | `src/adapters/auth/oidc/`           | `0.1.27`   |
 | SAML Auth                  | `src/adapters/auth/saml/`           | `0.1.27`   |
-| SMTP TFA                   | `src/adapters/tfa/smtp/`            | `1.1.11`   |
+| SMTP TFA                   | `src/adapters/tfa/smtp/`            | `1.1.14`   |
 | TOTP TFA                   | `src/adapters/tfa/totp/`            | `1.0.32`   |
 | PostgreSQL Database        | `src/adapters/db/postgres/`         | `0.5.32`   |
 | MariaDB Database           | `src/adapters/db/mariadb/`          | `0.5.37`   |
 | SQLite Database            | `src/adapters/db/sqlite/`           | `0.3.32`   |
 | Memory Database            | `src/adapters/db/memory/`           | `0.1.27`   |
 | Registration Token         | `src/adapters/registration/token/`  | `0.1.46`   |
-| Public Registration        | `src/adapters/registration/public/` | `0.1.27`   |
+| Public Registration        | `src/adapters/registration/public/` | `0.1.28`   |
 | Profile (Social)           | `src/adapters/social/profile/`      | `3.0.28`   |
-| Messages (Social)          | `src/adapters/social/messages/`     | `2.7.67`   |
-| Calls (Social)             | `src/adapters/social/call/`         | `0.5.41`   |
-| Link Share                 | `src/adapters/share/link/`          | `1.1.46`   |
+| Messages (Social)          | `src/adapters/social/messages/`     | `2.7.69`   |
+| Calls (Social)             | `src/adapters/social/call/`         | `0.5.42`   |
+| Link Share                 | `src/adapters/share/link/`          | `1.1.49`   |
 | User Share                 | `src/adapters/share/user/`          | `1.1.22`   |
-| Classes (Study)            | `src/adapters/study/classes/`       | `1.4.17`   |
-| Library (Study)            | `src/adapters/study/library/`       | `4.1.36`   |
+| Classes (Study)            | `src/adapters/study/classes/`       | `1.4.18`   |
+| Library (Study)            | `src/adapters/study/library/`       | `4.1.42`   |
 | Drawing (Study)            | `src/adapters/study/drawing/`       | `1.1.5`    |
-| フラッシュカードアダプター | `src/adapters/study/flashcards/`    | `1.5.38`   |
+| フラッシュカードアダプター | `src/adapters/study/flashcards/`    | `1.5.40`   |
 | Progress (Study)           | `src/adapters/study/progress/`      | `1.3.7`    |
 | Leaderboard (Study)        | `src/adapters/study/leaderboard/`   | `1.2.15`   |
 | Console Logging            | `src/adapters/logging/console/`     | `1.1.4`    |
@@ -78,17 +78,17 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | コンポーネント        | パス                          | バージョン |
 | --------------------- | ----------------------------- | ---------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`    |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.39`   |
-| Share                 | `src/gateways/share/`         | `1.9.31`   |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.22`   |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.21`   |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.48`   |
+| Share                 | `src/gateways/share/`         | `1.9.35`   |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31`   |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.29`   |
 | Social                | `src/gateways/social/`        | `1.4.10`   |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11`   |
-| Registration          | `src/gateways/registration/`  | `1.2.22`   |
+| Registration          | `src/gateways/registration/`  | `1.2.27`   |
 | Logging               | `src/gateways/logging/`       | `1.5.27`   |
 | Observability         | `src/gateways/observability/` | `1.0.10`   |
-| Study                 | `src/gateways/study/`         | `2.6.25`   |
-| Calendar              | `src/gateways/calendar/`      | `1.7.40`   |
+| Study                 | `src/gateways/study/`         | `2.6.30`   |
+| Calendar              | `src/gateways/calendar/`      | `1.7.41`   |
 
 ### ツール
 

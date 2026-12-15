@@ -2,6 +2,7 @@ import {
     createDeliveryLifetime,
     type DeliveryLifetime,
 } from "./delivery-lifetime.js";
+import type { BootstrapLog } from "@cognis/core";
 import type { EmailPresentation } from "./email-templates.js";
 import { randomUUID } from "node:crypto";
 
@@ -20,13 +21,13 @@ export class SmtpRateLimiter {
     }
 
     nextAvailableAt(recipient: string): number {
-        const last = this.lastSent.get(recipient.trim().toLowerCase());
+        const last = this.lastSent.get(recipientKey(recipient));
         if (last === undefined) return this.now();
         return last + this.intervalMs;
     }
 
     isThrottled(recipient: string): boolean {
-        const lastSentAt = this.lastSent.get(recipient.trim().toLowerCase());
+        const lastSentAt = this.lastSent.get(recipientKey(recipient));
         return (
             lastSentAt !== undefined &&
             this.now() < lastSentAt + this.intervalMs
@@ -34,7 +35,10 @@ export class SmtpRateLimiter {
     }
 
     record(recipient: string, sentAt: number = this.now()): void {
-        this.lastSent.set(recipient.trim().toLowerCase(), sentAt);
+        for (const [key, previous] of this.lastSent) {
+            if (previous + this.intervalMs <= sentAt) this.lastSent.delete(key);
+        }
+        this.lastSent.set(recipientKey(recipient), sentAt);
     }
 }
 
@@ -42,6 +46,7 @@ type SmtpQueueStatus =
     "queued" | "waiting_rate_limit" | "sending" | "sent" | "failed";
 
 interface SmtpQueueEntry extends NotificationSenderQueueEntry {
+    rateKey: string;
     subject: string;
     purpose: string;
     status: SmtpQueueStatus;
@@ -56,7 +61,6 @@ interface SmtpQueueEntry extends NotificationSenderQueueEntry {
     presentation?: EmailPresentation;
     verifyUrl?: string;
     verifyButtonLabel?: string;
-    nextAttemptAt: number;
     config?: Record<string, unknown>;
     attachments?: import("./mime-attachments.js").MimeAttachment[];
 }
@@ -64,10 +68,27 @@ interface SmtpQueueEntry extends NotificationSenderQueueEntry {
 // Keep a bounded in-memory history so admins can inspect recent outcomes
 // without allowing long-running processes to grow this cache unbounded.
 const SMTP_QUEUE_HISTORY_LIMIT = 200;
+const MAX_CONCURRENT_DELIVERIES = 4;
+
+export class SmtpRetryError extends Error {
+    constructor(readonly retryAfterSeconds: number) {
+        super("email_rate_limited");
+    }
+}
+
+function recipientKey(email: string): string {
+    return email.trim().toLowerCase();
+}
+
+function deliveryKey(email: string, scope?: string) {
+    const recipient = recipientKey(email);
+    return scope ? JSON.stringify([recipient, scope]) : recipient;
+}
 
 export interface SmtpNotificationQueuePayload {
     signal?: AbortSignal;
     expiresAt?: number;
+    cooldownScope?: string;
     purpose: string;
     recipientEmail: string;
     subject: string;
@@ -91,15 +112,9 @@ export class SmtpNotificationQueue {
             reject: (error: Error) => void;
         }>
     >();
-    private queueDraining = false;
+    private readonly preparing = new Set<string>();
     private closed = false;
-    private sleepingUntil: number | null = null;
-    private wakeDrainSleep: {
-        sleepId: number;
-        resolve: () => void;
-    } | null = null;
-
-    private nextSleepId = 0;
+    private wakeAt: number | null = null;
 
     constructor(
         private readonly rateLimiter: SmtpRateLimiter,
@@ -108,29 +123,8 @@ export class SmtpNotificationQueue {
             payload: SmtpNotificationQueuePayload,
         ) => Promise<void>,
         readonly purpose: string,
+        private readonly log?: BootstrapLog,
     ) {}
-
-    private getRecipientNextAttemptAt(recipientEmail: string): number {
-        const now = Date.now();
-        let nextAttemptAt = Math.max(
-            now,
-            this.rateLimiter.nextAvailableAt(recipientEmail),
-        );
-        for (const queued of this.queueById.values()) {
-            if (
-                queued.recipientEmail.trim().toLowerCase() !==
-                recipientEmail.trim().toLowerCase()
-            )
-                continue;
-            if (queued.status === "sent" || queued.status === "failed")
-                continue;
-            nextAttemptAt = Math.max(
-                nextAttemptAt,
-                queued.nextAttemptAt + this.rateLimiter.intervalMs,
-            );
-        }
-        return nextAttemptAt;
-    }
 
     private listActiveQueue(): SmtpQueueEntry[] {
         return Array.from(this.queueById.values()).filter(
@@ -166,6 +160,13 @@ export class SmtpNotificationQueue {
     }
 
     private notifyWaiters(entry: SmtpQueueEntry): void {
+        // History needs only the public receipt, never the message or SMTP credentials.
+        entry.disposeLifetime?.();
+        entry.config = undefined;
+        entry.body = "";
+        entry.verifyUrl = undefined;
+        entry.attachments = undefined;
+        entry.presentation = undefined;
         const waiters = this.pendingWaiters.get(entry.notificationId);
         if (!waiters || waiters.length === 0) return;
         this.pendingWaiters.delete(entry.notificationId);
@@ -191,7 +192,7 @@ export class SmtpNotificationQueue {
         entry.cancelDelivery?.(error);
         entry.disposeLifetime?.();
         this.notifyWaiters(entry);
-        this.wakeDrainSleep?.resolve();
+        this.drain();
         this.pruneQueueHistory();
     }
 
@@ -211,120 +212,155 @@ export class SmtpNotificationQueue {
         }
     }
 
-    private async ensureQueueDrained(): Promise<void> {
-        if (this.queueDraining) return;
-        this.queueDraining = true;
-        try {
-            while (true) {
-                const activeQueue = this.listActiveQueue();
-                for (const entry of activeQueue) {
-                    entry.nextAttemptAt = Math.max(
-                        entry.nextAttemptAt,
-                        this.rateLimiter.nextAvailableAt(entry.recipientEmail),
-                    );
-                }
-                activeQueue.sort(
-                    (first, second) =>
-                        first.nextAttemptAt - second.nextAttemptAt,
-                );
-                const nextEntry = activeQueue[0];
-                if (!nextEntry) break;
-                const now = Date.now();
-                if (
-                    nextEntry.expiresAt !== undefined &&
-                    now >= nextEntry.expiresAt
-                ) {
-                    this.cancelEntry(
-                        nextEntry,
-                        new Error("smtp_delivery_expired"),
-                    );
-                    continue;
-                }
-                if (nextEntry.nextAttemptAt > now) {
-                    this.touchQueueEntry(nextEntry, {
-                        status: "waiting_rate_limit",
-                        availableAt: new Date(
-                            nextEntry.nextAttemptAt,
-                        ).toISOString(),
-                    });
-                    await this.sleepWithWake(
-                        nextEntry.nextAttemptAt - now,
-                        nextEntry.nextAttemptAt,
-                    );
-                    continue;
-                }
-                this.touchQueueEntry(nextEntry, {
-                    status: "sending",
-                    availableAt: undefined,
-                    error: undefined,
+    // Only the oldest pending entry per recipient can compete for a slot.
+    // Recompute from actual successes so a failed attempt never costs a cooldown.
+    private drain(): void {
+        if (this.closed) return;
+        const active = this.listActiveQueue();
+        const recipients = new Set<string>();
+        let slots =
+            MAX_CONCURRENT_DELIVERIES -
+            active.filter((entry) => entry.status === "sending").length;
+        let earliest = Infinity;
+        const now = Date.now();
+        for (const entry of active) {
+            const key = entry.rateKey;
+            if (recipients.has(key)) continue;
+            recipients.add(key);
+            if (entry.status === "sending") continue;
+            const available = this.rateLimiter.nextAvailableAt(key);
+            if (available > Date.now()) {
+                earliest = Math.min(earliest, available);
+                this.touchQueueEntry(entry, {
+                    status: "waiting_rate_limit",
+                    availableAt: new Date(available).toISOString(),
                 });
-                try {
-                    await this.sendCallback({
-                        signal: nextEntry.signal,
-                        expiresAt: nextEntry.expiresAt,
-                        purpose: nextEntry.purpose,
-                        recipientEmail: nextEntry.recipientEmail,
-                        subject: nextEntry.subject,
-                        body: nextEntry.body,
-                        theme: nextEntry.theme,
-                        presentation: nextEntry.presentation,
-                        verifyUrl: nextEntry.verifyUrl,
-                        verifyButtonLabel: nextEntry.verifyButtonLabel,
-                        recipientUsername: nextEntry.recipientUsername,
-                        category: nextEntry.category,
-                        config: nextEntry.config,
-                        attachments: nextEntry.attachments,
-                    });
-                    if (this.closed || nextEntry.status === "failed") continue;
-                    this.rateLimiter.record(
-                        nextEntry.recipientEmail,
-                        Date.now(),
-                    );
-                    this.touchQueueEntry(nextEntry, {
-                        status: "sent",
-                        availableAt: undefined,
-                        error: undefined,
-                    });
-                    nextEntry.disposeLifetime?.();
-                    this.notifyWaiters(nextEntry);
-                } catch (error) {
-                    if (nextEntry.status === "failed") continue;
-                    const message =
-                        error instanceof Error ? error.message : String(error);
-                    this.touchQueueEntry(nextEntry, {
-                        status: "failed",
-                        availableAt: undefined,
-                        error: message,
-                        failure:
-                            error instanceof Error ? error : new Error(message),
-                    });
-                    nextEntry.disposeLifetime?.();
-                    this.notifyWaiters(nextEntry);
-                }
-                this.pruneQueueHistory();
+                continue;
             }
-        } finally {
-            this.queueDraining = false;
-            if (this.listActiveQueue().length > 0) {
-                void this.ensureQueueDrained();
-            }
+            if (slots <= 0) break;
+            slots--;
+            this.touchQueueEntry(entry, {
+                status: "sending",
+                availableAt: undefined,
+            });
+            void this.deliver(entry);
+        }
+        if (
+            Number.isFinite(earliest) &&
+            (this.wakeAt === null || earliest < this.wakeAt)
+        ) {
+            this.wakeAt = earliest;
+            void this.sleep(Math.max(0, earliest - now)).then(() => {
+                if (this.wakeAt !== earliest) return;
+                this.wakeAt = null;
+                this.drain();
+            });
         }
     }
 
-    enqueue(input: SmtpNotificationQueuePayload): { notificationId: string } {
+    private async deliver(nextEntry: SmtpQueueEntry): Promise<void> {
+        try {
+            await this.sendCallback({
+                purpose: nextEntry.purpose,
+                recipientEmail: nextEntry.recipientEmail,
+                subject: nextEntry.subject,
+                body: nextEntry.body,
+                theme: nextEntry.theme,
+                presentation: nextEntry.presentation,
+                verifyUrl: nextEntry.verifyUrl,
+                verifyButtonLabel: nextEntry.verifyButtonLabel,
+                recipientUsername: nextEntry.recipientUsername,
+                category: nextEntry.category,
+                config: nextEntry.config,
+                attachments: nextEntry.attachments,
+                signal: nextEntry.signal,
+            });
+            if (this.closed || nextEntry.status !== "sending") return;
+            this.rateLimiter.record(nextEntry.rateKey);
+            this.touchQueueEntry(nextEntry, {
+                status: "sent",
+                availableAt: undefined,
+                error: undefined,
+            });
+            this.notifyWaiters(nextEntry);
+        } catch (error) {
+            if (this.closed || nextEntry.status !== "sending") return;
+            const log = this.log;
+            log?.("error", "smtp_queue_delivery_failed", {
+                component: "notify-smtp",
+                operation: "deliver",
+                notificationId: nextEntry.notificationId,
+                purpose: this.purpose,
+                errorName: error instanceof Error ? error.name : "UnknownError",
+            });
+            const message =
+                error instanceof Error ? error.message : String(error);
+            this.touchQueueEntry(nextEntry, {
+                status: "failed",
+                availableAt: undefined,
+                error: message,
+                failure: error instanceof Error ? error : new Error(message),
+            });
+            this.notifyWaiters(nextEntry);
+        }
+
+        this.pruneQueueHistory();
+        this.drain();
+    }
+
+    // Reserve before asynchronous rendering. Recheck the queue at insertion,
+    // since a background notification can arrive during preparation.
+    async runInteractive<T>(
+        recipientEmail: string,
+        scope: string | undefined,
+        operation: () => Promise<T>,
+    ): Promise<T> {
+        if (this.closed) throw new Error("smtp_purpose_disposed");
+        const key = deliveryKey(recipientEmail, scope);
+        this.assertAvailable(key);
+        if (this.preparing.has(key)) throw new SmtpRetryError(1);
+        this.preparing.add(key);
+        try {
+            return await operation();
+        } finally {
+            this.preparing.delete(key);
+        }
+    }
+
+    private assertAvailable(key: string) {
+        const remaining = this.rateLimiter.nextAvailableAt(key) - Date.now();
+        if (remaining > 0)
+            throw new SmtpRetryError(Math.ceil(remaining / 1000));
+        // An in-flight delivery has no known completion time.
+        if (this.listActiveQueue().some((entry) => entry.rateKey === key))
+            throw new SmtpRetryError(1);
+    }
+
+    enqueue(
+        input: SmtpNotificationQueuePayload,
+        rejectIfBusy = false,
+    ): { notificationId: string } {
         if (this.closed) throw new Error("smtp_purpose_disposed");
         if (input.purpose !== this.purpose)
             throw new Error("smtp_purpose_mismatch");
+        const key = deliveryKey(input.recipientEmail, input.cooldownScope);
+        if (rejectIfBusy) this.assertAvailable(key);
+        const pending =
+            !rejectIfBusy &&
+            this.listActiveQueue().some((entry) => entry.rateKey === key);
+        const available = this.rateLimiter.nextAvailableAt(key);
+        const now = Date.now();
+        const nextAttemptAt = pending
+            ? Math.max(available, now + this.rateLimiter.intervalMs)
+            : available;
         const lifetime =
             input.signal !== undefined || input.expiresAt !== undefined
                 ? createDeliveryLifetime(input as DeliveryLifetime)
                 : undefined;
-        const nextAttemptAt = this.getRecipientNextAttemptAt(
-            input.recipientEmail,
-        );
         const nowIso = new Date().toISOString();
         const notificationId = randomUUID();
         const entry: SmtpQueueEntry = {
+            rateKey: key,
             notificationId,
             signal: lifetime?.signal,
             expiresAt: input.expiresAt,
@@ -348,7 +384,6 @@ export class SmtpNotificationQueue {
             updatedAt: nowIso,
             status:
                 nextAttemptAt > Date.now() ? "waiting_rate_limit" : "queued",
-            nextAttemptAt,
             ...(nextAttemptAt > Date.now()
                 ? { availableAt: new Date(nextAttemptAt).toISOString() }
                 : {}),
@@ -359,50 +394,13 @@ export class SmtpNotificationQueue {
             () => this.cancelEntry(entry, lifetime.signal.reason as Error),
             { once: true },
         );
-        this.wakeSleepingDrainer(nextAttemptAt);
-        void this.ensureQueueDrained();
+        this.drain();
         return { notificationId };
-    }
-
-    private wakeSleepingDrainer(nextAttemptAt: number): void {
-        if (
-            !this.queueDraining ||
-            this.sleepingUntil === null ||
-            nextAttemptAt >= this.sleepingUntil
-        ) {
-            return;
-        }
-
-        this.sleepingUntil = null;
-        const wake = this.wakeDrainSleep;
-        if (!wake) return;
-        this.wakeDrainSleep = null;
-        wake.resolve();
-    }
-
-    private async sleepWithWake(
-        delayMs: number,
-        sleepingUntil: number,
-    ): Promise<void> {
-        const sleepId = this.nextSleepId++;
-        this.sleepingUntil = sleepingUntil;
-        const wakePromise = new Promise<void>((resolve) => {
-            this.wakeDrainSleep = { sleepId, resolve };
-        });
-        await Promise.race([this.sleep(delayMs), wakePromise]);
-        if (this.wakeDrainSleep?.sleepId === sleepId) {
-            this.wakeDrainSleep = null;
-            this.sleepingUntil = null;
-            return;
-        }
-        if (this.sleepingUntil === sleepingUntil) {
-            this.sleepingUntil = null;
-        }
     }
 
     close(): void {
         this.closed = true;
-        this.wakeDrainSleep?.resolve();
+        this.wakeAt = null;
         for (const entry of this.listActiveQueue())
             this.cancelEntry(entry, new Error("smtp_purpose_disposed"));
     }
@@ -414,6 +412,14 @@ export class SmtpNotificationQueue {
             () => this.snapshotQueueEntry(entry),
             () => this.snapshotQueueEntry(entry),
         );
+    }
+
+    async waitForDelivery(notificationId: string): Promise<void> {
+        try {
+            await this.waitForResult(notificationId);
+        } catch (cause) {
+            throw new Error("email_delivery_unavailable", { cause });
+        }
     }
 
     async waitForResult(notificationId: string): Promise<void> {

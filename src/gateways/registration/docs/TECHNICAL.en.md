@@ -4,6 +4,10 @@ The public interfaces and operational rules of Registration.
 
 ## Interfaces
 
+The gateway supplies Administration → Registration. `GET /api/v1/registration/policy` combines the enabled public adapter’s label with SSO options from `auth:listRegistrationProviders`. Only owners can update `activeSsoProviders` by PUT. It starts empty. `gateAccountCreation` checks the enabled provider for new identities and preserves invitation authorization.
+
+The invitation form uses `Prefer: respond-async` when sending email. After HTTP 202, it posts the returned `operationId` to the same endpoint. Only the original inviter can retrieve the result. Polling does not issue another token.
+
 `POST /api/v1/registration/check`
 
 Registration validates the proposed username before opening consent and tells the user when they need to choose a different one. The gateway runs the `registration:checkAccount` flow before signup continues. Extensions can return a rejection code from `authorizeRegistration` or `validateUsername`. A policy rejection skips the Auth username lookup and leaves invitations unused. The preflight flow is available while the Registration gateway is active.
@@ -55,6 +59,8 @@ The Auth-issued credential grants only the declared onboarding operations for th
 ## Reference
 
 ### Technical Specification
+
+The Registration Policy tutorial targets the provider tables only for owners with at least one available method. Owners can also review invitation permissions. Other administrators start at the Invite link.
 
 | Page / surface                      | Guide               | Access         |
 | ----------------------------------- | ------------------- | -------------- |

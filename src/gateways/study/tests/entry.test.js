@@ -76,12 +76,12 @@ test("Study falls back to the first available enrolled language for invalid cook
     }
 });
 
-test("a remembered registered language can still be opened without enrollment", async (context) => {
+test("a remembered language cannot override enrollment", async (context) => {
     const fixture = await createEntryFixture(context);
     fixture.state.enrolled = ["fi"];
     fixture.state.cookie = "cognis_study_language=cy";
     await fixture.mount();
-    assert.equal(fixture.state.mounts.at(-1).language, "cy");
+    assert.equal(fixture.state.mounts.at(-1).language, "fi");
 });
 
 test("delayed provider data waits, then follows a newer selected language", async (context) => {
@@ -285,4 +285,37 @@ test("provider disposal wins over an overlapping account change without stale fe
     await pending;
     assert.equal(fixture.state.mounts.length, 0);
     assert.equal(fixture.state.toasts.length, 0);
+});
+
+test("Study navigation resolves labels, tooltips and search text in the current UI locale on each render", async (context) => {
+    const { subnav } = await createEntryFixture(context);
+    const model = {
+        learningLanguages: ["ja", "en", "x-example"],
+        languageCatalogByCode: new Map([
+            ["ja", { name: "Japanese" }],
+            ["en", { name: "English" }],
+            ["x-example", { name: "Custom & Local" }],
+        ]),
+    };
+    for (const [locale, names] of Object.entries({
+        ja: ["日本語", "英語"],
+        de: ["Japanisch", "Englisch"],
+        id: ["Jepang", "Inggris"],
+        en: ["Japanese", "English"],
+    })) {
+        const html = subnav.renderStudyNestedNavigation({
+            model,
+            currentPath: "/study/library",
+            i18n: { locale, t: (key) => key },
+        });
+        for (const name of [...names, "Custom &amp; Local"]) {
+            for (const attribute of [
+                "aria-label",
+                "title",
+                "data-search-label",
+            ])
+                assert.ok(html.includes(`${attribute}="${name}"`), name);
+            assert.ok(html.includes(`>${name}</span>`));
+        }
+    }
 });

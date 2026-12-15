@@ -26,6 +26,8 @@ Inhaltsdatensätze können einen Namensraumwert `class` wie `lexical:noun` oder 
 
 ## Konfiguration
 
+Die Bibliothek benötigt den Adapter Classes, um die Sprachbelegung für Listen und Direktlinks zu prüfen.
+
 Sprachanbieter liefern versionierte Schemas, Konstruktoren und Inhaltspakete. Filter und Darstellung folgen den Deklarationen; Rechte gelten je Inhalt.
 
 ## Verhalten
@@ -132,7 +134,7 @@ Die Laufzeiteinpassung reserviert die Stammkarte und jede bereits platzierte Kin
 
 ### Nachverfolgung neuer Inhalte
 
-Die Bibliothek speichert die UUIDs angesehener Einträge pro Konto. Anbieteraktualisierungen behalten diesen Status bei und benachrichtigen aktivierte Konten nur über neu eingeführte stabile Eintrags-IDs, nicht über den gesamten aktualisierten Paketinhalt. Globale Einträge aus Anbieterpaketen oder genehmigten Beiträgen von Benutzern und Administratoren lösen für aktivierte Konten eine Bibliotheksbenachrichtigung aus. Einträge außerhalb des angesehenen Caches zeigen in der Vorschau **Neu**. Überfahren oder Öffnen der Details beziehungsweise des Editors, auch über Direktlinks und Beziehungen, speichert den Status für dieses Konto. Erfolgreiches Speichern entfernt passende Vorschaumarkierungen sofort und erhält den Status beim Neuladen.
+Die Bibliothek speichert die UUIDs angesehener Einträge pro Konto. Anbieteraktualisierungen behalten diesen Status bei und benachrichtigen aktivierte Konten nur über neu eingeführte stabile Eintrags-IDs, nicht über den gesamten aktualisierten Paketinhalt. Globale Einträge aus Anbieterpaketen oder genehmigten Beiträgen von Benutzern und Administratoren lösen für aktivierte Konten, die diese Sprache lernen, eine Bibliotheksbenachrichtigung aus. Listen und Direktlinks prüfen die aktuelle Sprachanmeldung. Einträge außerhalb des angesehenen Caches zeigen in der Vorschau **Neu**. Überfahren oder Öffnen der Details beziehungsweise des Editors, auch über Direktlinks und Beziehungen, speichert den Status für dieses Konto. Erfolgreiches Speichern entfernt passende Vorschaumarkierungen sofort und erhält den Status beim Neuladen.
 
 ### Beiträge, Sichtbarkeitsanfragen und Suche
 
@@ -429,6 +431,10 @@ Administratoren und Eigentümer verschieben persönliche Karten direkt in berech
 
 Wörterbuchergebnisse erscheinen nach erfolgreichem Laden der Referenzen. Vorschauen laden nur referenzierte Eintrags- oder Anbieter-IDs sowie die für Aussprachen benötigten Zeichen. Die vollständige Karussellbibliothek wird beim Öffnen des Editors oder einer verknüpften Karte geladen. Eintragslisten laden Referenzen gemeinsam statt pro Karte. Anfragen verwenden vorhandene Zeilen und lesen keine Quellen für unberechtigte oder abgeschlossene Anfragen. Suche und Prüfung verwenden denselben Sichtbarkeitsfilter für versteckte Felder. Beim Schreiben werden abgelaufene Wörterbuchergebnisse entfernt. Der Cache behält bis zu 1.024 Abfragen und entfernt zuerst die mit der frühesten Ablaufzeit. Genehmigte Verschiebungen rufen innerhalb der Entscheidungstransaktion denselben registrierten Ablauf wie direkte Verschiebungen auf.
 
+Die Referenzliste enthält alle Zeichen in ihrer ursprünglichen Reihenfolge. Für `test` lautet die Folge `t`, `e`, `s`, `t`. Beide Vorkommen von `t` verweisen auf dieselbe Karte.
+
+Beim Erstellen prüft Cognis das ausgewählte Ergebnis anhand des Wörterbuchcaches und speichert seinen Fingerabdruck. Jede Suche prüft die Sichtbarkeit der Karten separat, damit private Links nicht im gemeinsamen Cache landen.
+
 Auch Cachetreffer rufen den registrierten Suchablauf auf, sodass Erweiterungshooks einheitlich greifen.
 
 Die Studiennavigation fordert nur offene Prüfungen an; die Anfrageseite behält den vollständigen Statusverlauf.
@@ -694,5 +700,7 @@ Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messa
 `scope` begrenzt Ziele und Erkennung. Das optionale `visibleWhen` verlangt ein eindeutig sichtbares Element, ohne Ziele auf dessen Nachfahren zu beschränken; sie bleiben innerhalb der Komponente. Die Bibliotheksverwaltung prüft damit ihren Browser und erklärt die Suche in der Seitenleiste. Ungültige Selektoren brechen die Registrierung ab und räumen den Anbieter auf.
 
 Explore beginnt mit Ebenenseitenleiste, Filtern und einem stabilen Favoritenbeispiel. Ein Klick auf die gewählte Karte öffnet den bedingten Detailzweig; Weiter überspringt ihn. Details und optionale Schreibaktionen werden im eigenen Dialog getrennt hervorgehoben; der Dialog schließt am Zweigende.
+
+Explore bietet die Kartenerstellung nur an, wenn die Plusschaltfläche auf der aktuellen Ebene verfügbar ist. Auf schreibgeschützten Ebenen wie dem Alphabet zeigt der letzte verfügbare Schritt „Abschließen“ an. Die Anleitung bleibt auf der aktuellen Ebene.
 
 Favoriten- und Detailschritte teilen einen stabilen Kartencontainer, auch auf Alphabetseiten und nach Umsortierung.

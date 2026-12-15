@@ -167,6 +167,17 @@ export function createRoomFixture() {
             createAnchoredPopup: () => ({ hide() {}, destroy() {} }),
         },
         "/static/reuse/toast.js": { showToast: (text) => toasts.push(text) },
+        "/static/reuse/capabilities.js": {
+            bindCapability:
+                () =>
+                (level, ...args) => {
+                    if (level === "error") errors.push(args);
+                },
+        },
+        "./runtime-bridges.js": {
+            handleProfileAvatarError() {},
+            hydrateProfileAvatars: async () => {},
+        },
         "/static/reuse/ui-ctx.js": {
             uiCtx: {
                 capabilities: {

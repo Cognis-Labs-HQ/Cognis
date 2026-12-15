@@ -4,6 +4,10 @@
 
 ## Schnittstellen
 
+Das Gateway stellt die Registrierungsverwaltung bereit. `GET /api/v1/registration/policy` kombiniert die Beschriftung des aktiven öffentlichen Adapters mit SSO-Optionen aus `auth:listRegistrationProviders`. Nur Eigentümer können die anfangs leere Liste `activeSsoProviders` per PUT ändern. `gateAccountCreation` prüft den aktiven Anbieter bei neuen Identitäten und berücksichtigt Einladungen.
+
+Das Einladungsformular verwendet beim E-Mail-Versand `Prefer: respond-async`. Nach HTTP 202 sendet es die erhaltene `operationId` per POST an denselben Endpunkt. Nur das einladende Konto kann das Ergebnis abrufen. Die Abfrage erzeugt kein weiteres Token.
+
 `POST /api/v1/registration/check`
 
 Die Registrierung prüft den gewünschten Benutzernamen vor dem Einwilligungsdialog und weist darauf hin, wenn ein anderer Name nötig ist. Das Gateway führt vor der weiteren Registrierung den Ablauf `registration:checkAccount` aus. Erweiterungen können in `authorizeRegistration` oder `validateUsername` einen Ablehnungscode zurückgeben. Eine Ablehnung nach Richtlinie überspringt die Prüfung des Benutzernamens durch Auth und lässt Einladungen ungenutzt. Der Prüfablauf ist verfügbar, solange das Registrierungs-Gateway aktiv ist.
@@ -55,6 +59,8 @@ Der von Auth ausgestellte Nachweis berechtigt ausschließlich zu den deklarierte
 ## Referenz
 
 ### Technische Spezifikation
+
+Die Anleitung zu den Registrierungsregeln zeigt die Anbietertabellen nur Eigentümern mit mindestens einer verfügbaren Methode. Eigentümer können auch Einladungsrechte prüfen. Andere Administratoren beginnen beim Einladungslink.
 
 | Seite / Bereich                     | Anleitung            | Zugriff             |
 | ----------------------------------- | -------------------- | ------------------- |

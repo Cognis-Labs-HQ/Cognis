@@ -44,9 +44,12 @@ export interface RouteContext {
         role: AccessRole;
     } | null;
     setPageSecurityHeaders(res: ServerResponse): void;
-    lookupAccessToken(
-        token: string,
-    ): { sub: string; role: AccessRole; revoked: boolean } | null;
+    lookupAccessToken(token: string): {
+        sub: string;
+        role: AccessRole;
+        revoked: boolean;
+        revocationReason?: "session_timeout_changed";
+    } | null;
     revokeAccessTokensForSubject(subject: string): number;
     getCapability<T>(capabilityId: string): T | undefined;
     requireCapability<T>(capabilityId: string): T;
