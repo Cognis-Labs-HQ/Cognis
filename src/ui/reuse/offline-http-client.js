@@ -62,6 +62,12 @@ export function registerOfflineHttpClient(
             headers: { "content-type": operation.contentType },
             body,
         });
+        // Preserve delivery timing when rebuilding a response across the scoped action.
+        const headers = {};
+        for (const name of ["Retry-After", "RateLimit-Reset"]) {
+            const value = response.headers?.get?.(name);
+            if (value) headers[name] = value;
+        }
         if (!response.ok) {
             let payload;
             try {
@@ -81,10 +87,11 @@ export function registerOfflineHttpClient(
             }
             throw Object.assign(
                 new Error(payload.error?.code ?? "delivery_failed"),
-                { status: response.status, payload },
+                { status: response.status, payload, headers },
             );
         }
         const result = {
+            headers,
             status: response.status,
             payload: response.status === 204 ? null : await response.json(),
         };
@@ -234,7 +241,10 @@ export function registerOfflineHttpClient(
             if (!result?.queued)
                 return result.status === 204
                     ? new Response(null, { status: 204 })
-                    : Response.json(result.payload, { status: result.status });
+                    : Response.json(result.payload, {
+                          status: result.status,
+                          headers: result.headers,
+                      });
             void recordQueuedActivity(ctx, {
                 id: body?.operationId ?? id,
                 type: owner,
@@ -270,6 +280,7 @@ export function registerOfflineHttpClient(
             else if (error.status && error.payload)
                 response = Response.json(error.payload, {
                     status: error.status,
+                    headers: error.headers,
                 });
             else throw error;
         }

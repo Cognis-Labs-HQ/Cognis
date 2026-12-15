@@ -86,7 +86,7 @@ export async function importGithubModule(repositoryUrl, versionTag) {
 }
 
 export async function toggleGateway(gatewayId, action) {
-    await apiFetch(
+    return apiFetch(
         `/api/v1/gateways/${encodeURIComponent(gatewayId)}/${action}`,
         { method: "POST" },
     );
@@ -125,16 +125,25 @@ export async function loadAdminSections() {
  * Loads and initializes a gateway-contributed administration section module.
  *
  * @param {{ scriptUrl: string, stringsBaseUrl?: string }} section
- * @param {{ i18n: object, extendI18n: (baseI18n: object, stringsBaseUrl?: string) => Promise<object>, escapeHtml: (value: string) => string, openPopup: (...args: unknown[]) => Promise<unknown>, showToast: (...args: unknown[]) => void, onDirtyChange?: (sectionId: string, dirty: boolean) => void }} deps
+ * @param {{ signal?: AbortSignal, i18n: object, extendI18n: (baseI18n: object, stringsBaseUrl?: string) => Promise<object>, escapeHtml: (value: string) => string, openPopup: (...args: unknown[]) => Promise<unknown>, showToast: (...args: unknown[]) => void, onDirtyChange?: (sectionId: string, dirty: boolean) => void }} deps
  * @returns {Promise<object | null>}
  */
 export async function loadGatewaySection(
     section,
-    { i18n, extendI18n, escapeHtml, openPopup, showToast, onDirtyChange },
+    {
+        signal,
+        i18n,
+        extendI18n,
+        escapeHtml,
+        openPopup,
+        showToast,
+        onDirtyChange,
+    },
 ) {
     const sectionDefinition = await loadDynamicContribution(section, {
         exportName: "createAdminSection",
         buildArgs: async (descriptor) => ({
+            signal,
             i18n: await extendI18n(i18n, descriptor.stringsBaseUrl),
             apiFetch,
             escapeHtml,
@@ -148,5 +157,8 @@ export async function loadGatewaySection(
     if (sectionDefinition.dataReady) {
         await sectionDefinition.dataReady;
     }
-    return normalizeStructuredAdminSection(sectionDefinition);
+    return {
+        ...normalizeStructuredAdminSection(sectionDefinition),
+        registeredId: section.id,
+    };
 }

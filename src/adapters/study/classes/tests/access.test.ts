@@ -18,6 +18,13 @@ test("registered class access uses current memberships and the class teacher wit
         executeCommand: async (command) => {
             commands.push(command.table);
             if (command.option !== "SELECT") return { rows: [] };
+            if (command.table === "study_user_preferences")
+                return {
+                    rows: [
+                        { account_id: "learner", learning_languages: '["ja"]' },
+                        { account_id: "other", learning_languages: '["fi"]' },
+                    ],
+                };
             const rows =
                 command.table === "study_classes" &&
                 command.where?.some(
@@ -91,7 +98,14 @@ test("registered class access uses current memberships and the class teacher wit
     }
     enrolled = false;
     assert.equal(await access.canRead("class", "learner", "user"), false);
+    assert.deepEqual(await access.learningLanguages?.("learner"), ["ja"]);
+    assert.deepEqual(
+        await access.enrolledAccounts?.("JA"),
+        new Set(["learner"]),
+    );
     enabled = false;
+    assert.deepEqual(await access.learningLanguages?.("learner"), []);
+    assert.deepEqual(await access.enrolledAccounts?.("ja"), new Set());
     assert.equal(await access.canRead("class", "teacher", "teacher"), false);
     assert.equal(await access.canWrite("class", "admin", "admin"), false);
     assert.deepEqual(await access.listReadable?.("learner", "user"), []);

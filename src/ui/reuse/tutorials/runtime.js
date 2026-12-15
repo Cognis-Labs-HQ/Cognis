@@ -333,9 +333,17 @@ export function registerTutorials(
     operations.list = action("list", async ({ page }) => {
         const available = [];
         for (const record of plays.values()) {
-            if (!allowed(record)) continue;
             if (page && !matchesPage(record, page)) continue;
-            const i18n = await translationResolver(record);
+            if (!allowed(record)) continue;
+            let i18n;
+            try {
+                i18n = await translationResolver(record);
+            } catch (error) {
+                // Removing a provider can abort an in-flight locale load.
+                if (record.signal.aborted || plays.get(record.id) !== record)
+                    continue;
+                throw error;
+            }
             if (plays.get(record.id) !== record || !allowed(record)) continue;
             const automatic =
                 typeof record.play.automatic === "function"

@@ -323,6 +323,7 @@ export function bindLookupProviders(
                 ? label
                 : (suggestion.label ?? label);
             draft.label = form.elements.label.value;
+            draft.dictionarySource = imported?.suggestion.dictionarySource;
             button.hidden = true;
             button.dataset.libraryLookupApplied = form.libraryLookupLabel;
             showToast(i18n.t("gateway.study.library_lookup_applied"), {

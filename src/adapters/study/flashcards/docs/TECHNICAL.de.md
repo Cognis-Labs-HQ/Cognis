@@ -131,3 +131,5 @@ Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messa
 Die Verwaltungsanleitung verwendet den ausgewählten Stapel als Grenze und umfasst Bearbeiten, Teilen und Exportieren. In der Stapelliste bleibt sie nicht verfügbar.
 
 Die Übungsanleitung behandelt Aufgabe und Rückmeldung. Lesen oder Schreiben wählen Sie nach Abschluss über das normale schwebende Menü; während der Anleitung steht dessen Auswahl nicht bereit.
+
+Nach einer Lese- oder Schreibaufgabe pulsiert **Nächste Karte**, sobald die Schaltfläche verfügbar ist. Bei Lesekarten ohne Antwortmöglichkeiten pulsiert zuerst **Antwort zeigen**. Während einer Anleitung pulsieren nur deren Steuerelemente. Bei reduzierter Bewegung entfallen diese Effekte.

@@ -18,6 +18,12 @@ Shareable manifests declare renderer and guest API scopes. Each share records pe
 
 ## Behavior
 
+With `poll: true`, the share email endpoint returns HTTP 202 and `data.operationId` if the batch is still pending after ten seconds. POST only `operationId` to the same endpoint to continue. Each request checks the authenticated owner and share. The final response reports the sent count or `error.failedRecipients`. The server discards the in-memory operation after 60 seconds without a poll. Requests without either field remain synchronous.
+
+After the first final response, the same owner can retrieve that result for 60 seconds using the same operation ID. Retries share one delivery and never extend this deadline.
+
+Each rejected share email produces a `share_email_delivery_failed` error with the share ID, recipient index, failure category and optional retry delay. The separate information event counts successes and failures. Neither event includes the address or provider message.
+
 Share runs `share:loadContent` after verifying the link and checking resource access. It returns outstanding requirements before asking for a link password. It issues guest credentials and returns content only after all requirements and password checks succeed. The `checkRequirements` stage receives `{ shareId, viewer, responses }`. Each hook returns `{ status: "allowed" }` or `{ status: "required", requirement: { id, challenge } }`. A failed check blocks the owner’s `load` stage. With no hooks the flow proceeds. An outstanding requirement returns HTTP 202 with `data.requirements` and no resource payload.
 
 Share owns the content-loading flow. A failed bootstrap removes it, and re-enabling the gateway restores the flow with its active requirement hooks.

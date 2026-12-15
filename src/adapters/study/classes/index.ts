@@ -7,6 +7,7 @@ import type {
     StudyAdapterBootstrapCtx,
 } from "../../../gateways/study/gateway.js";
 import type { DatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
+import { enrolledAccounts } from "./store/preferences.js";
 import { DatabaseClassesStore } from "./store/index.js";
 import type { ClassesRouteOptions } from "./routes/index.js";
 import { createClassesRoutes } from "./routes/index.js";
@@ -313,6 +314,15 @@ export async function bootstrapStudyAdapter(
     );
 
     ctx.capabilities.contribute("study:classes:access", {
+        async learningLanguages(accountId: string) {
+            if (!ctx.isAdapterEnabled()) return [];
+            return (await store.getStudyPreferences(accountId))
+                .learningLanguages;
+        },
+        async enrolledAccounts(language: string) {
+            if (!ctx.isAdapterEnabled()) return new Set<string>();
+            return enrolledAccounts(databaseExecutor, language);
+        },
         async canRead(classId: string, accountId: string, role: string) {
             if (!ctx.isAdapterEnabled()) return false;
             const classRow = await store.getClassById(classId);

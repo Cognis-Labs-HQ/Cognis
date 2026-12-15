@@ -258,6 +258,8 @@ async function fixture(
             },
             "./activation.js": {
                 activateModule: unused,
+                dispatchLifecycleRefresh: () => {},
+                mountConfigurationLinks: () => {},
                 enableModuleWithIntegrityCheck: async () => {
                     operations.push("reenabled");
                     if (settings) await settings.enable;
@@ -291,6 +293,7 @@ async function fixture(
                     assert.ok(Array.isArray(modules)),
             },
             "./dependencies.js": {
+                dependencyMessage: () => "",
                 confirmModuleDependencies: unused,
                 resolveInstallDependencies: unused,
                 resolveModuleDependencyErrorMessage: () => null,
@@ -383,12 +386,12 @@ test("a Japanese update can redraw safely while another module's catalog transla
     assert.deepEqual(state.errors, []);
     assert.ok(
         state.messages.some(
-            ({ type, message }) =>
-                type === "success" && message === "Module upgraded.",
+            ({ variant, message }) =>
+                variant === "success" && message === "Module upgraded.",
         ),
     );
     assert.equal(
-        state.messages.some(({ type }) => type === "error"),
+        state.messages.some(({ variant }) => variant === "error"),
         false,
     );
     assert.match(state.sidebar.outerHTML, /Speech/);
@@ -406,7 +409,7 @@ test("refresh reports a failed source and preserves its cached catalog", async (
     await state.clickButton({ id: "module-source-refresh" });
     assert.deepEqual(state.messages, [
         {
-            type: "warning",
+            variant: "warning",
             message:
                 "Could not refresh Fixture. Saved module information was kept.",
         },
