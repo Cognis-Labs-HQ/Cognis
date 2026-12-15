@@ -93,3 +93,37 @@ test("concurrent identity reads coalesce and logout prevents a late read from re
     assert.equal(await second, null);
     assert.equal(client.get(), null);
 });
+
+test("malformed denial logs only metadata and preserves session expiry", async () => {
+    const logs = [];
+    let response = new Response("private response", { status: 401 });
+    const client = createSessionIdentityClient(
+        async () => response,
+        () => "private token",
+        (...args) => logs.push(args),
+    );
+    assert.deepEqual(await client.verifyResult(), {
+        identity: null,
+        reason: "session_expired",
+    });
+    response = Response.json(
+        { error: { code: "session_timeout_changed" } },
+        { status: 401 },
+    );
+    assert.deepEqual(await client.verifyResult(), {
+        identity: null,
+        reason: "session_timeout_changed",
+    });
+    assert.deepEqual(logs, [
+        [
+            "error",
+            "session_identity_denial_parse_failed",
+            {
+                component: "auth-gateway",
+                operation: "verifyResult",
+                status: 401,
+                errorName: "SyntaxError",
+            },
+        ],
+    ]);
+});

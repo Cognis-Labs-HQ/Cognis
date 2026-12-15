@@ -9,7 +9,7 @@ import { showToast } from "/static/reuse/toast.js";
  * @param {{ signal?: AbortSignal }} options Owning page lifetime.
  * @returns {Promise<string|null>} Trimmed recipient, or null on dismissal.
  */
-export async function requestInvitationEmail(i18n, { signal } = {}) {
+export async function requestInvitationEmail(i18n, { signal, cooldowns } = {}) {
     if (signal?.aborted) return null;
     const requiredMessage = i18n.t(
         "gateway.registration.invite.email_required",
@@ -63,7 +63,16 @@ export async function requestInvitationEmail(i18n, { signal } = {}) {
                 emailInput = form.elements.namedItem(fieldName);
                 emailInput.addEventListener(
                     "input",
-                    () => dismissFeedback?.(),
+                    () => {
+                        dismissFeedback?.();
+                        cooldowns?.bind(
+                            overlay.querySelector(
+                                '[data-popup-action="create"]',
+                            ),
+                            emailInput.value.trim().toLowerCase(),
+                            formLifetime.signal,
+                        );
+                    },
                     { signal: formLifetime.signal },
                 );
             },

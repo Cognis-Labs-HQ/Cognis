@@ -193,7 +193,7 @@ export function reportModuleStateReadFailure(error, owner) {
         name: error?.name,
     });
     showToast(owner.i18n.t("ui.app.modules.state_refresh_failed"), {
-        type: "warning",
+        variant: "warning",
     });
 }
 
@@ -219,7 +219,7 @@ export function reportModuleActionFailure(error, module, action, owner) {
             owner.i18n.t(
                 `ui.app.modules.${messages[error.code] ?? "lifecycle_failed"}`,
             ),
-        { type: "error" },
+        { variant: "error" },
     );
 }
 
@@ -293,7 +293,7 @@ export function moduleActivationReady(module, owner) {
                     : "ui.app.modules.setup_unconfirmed",
             ),
             {
-                type: "warning",
+                variant: "warning",
             },
         );
     return false;

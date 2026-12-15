@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -40,6 +41,7 @@ async function resolver(context, locale, omitted = []) {
     const { createI18n } = loadTestModule(
         new URL("../../../../ui/reuse/i18n.js", import.meta.url),
         {
+            "./capabilities.js": createDiagnosticFixture(),
             "./ui-language-state.js": {
                 activeUiLanguage: () => undefined,
                 enabledUiLanguages: () => [locale],

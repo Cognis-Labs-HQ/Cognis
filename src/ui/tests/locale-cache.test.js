@@ -6,6 +6,7 @@ const catalogPath = "/static/app/modules/languages/en/strings.xml";
 
 async function cachedCatalog(options) {
     const worker = workerFixture(options);
+    await worker.message("COGNIS_OFFLINE_PREFERENCE", { enabled: true });
     worker.serve(() => new Response("previous catalog"));
     await worker.request(catalogPath);
     return worker;
@@ -279,6 +280,7 @@ for (const status of [401, 403, 404]) {
 
 test("content-hashed locale bundles retain immutable cache-first behavior", async () => {
     const worker = workerFixture();
+    await worker.message("COGNIS_OFFLINE_PREFERENCE", { enabled: true });
     const path = "/assets/locale-ABCDEF12.xml";
     worker.serve(() => new Response("immutable catalog"));
     await worker.request(path);
