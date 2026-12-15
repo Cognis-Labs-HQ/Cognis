@@ -95,7 +95,12 @@
   <string name="ui.app.modules.required">Wajib</string>
   <string name="ui.app.modules.dependencies_title">Dependensi modul</string>
   <string name="ui.app.modules.optional">Opsional</string>
-  <string name="ui.app.modules.dependencies_message">Modul {{module}} memiliki dependensi berikut. Instalasi tidak dapat dilanjutkan sampai semua dependensi wajib terpasang. Memilih untuk tidak memasang dependensi opsional dapat menurunkan pengalaman pengguna.</string>
+  <string name="ui.app.modules.dependencies_message">{{module}} memerlukan modul wajib yang terpasang dan aktif. Modul opsional dapat dilewati.</string>
+  <string name="ui.app.modules.dependencies_required">Pasang dan aktifkan modul wajib untuk melanjutkan dengan {{module}}.</string>
+  <string name="ui.app.modules.dependencies_optional">Anda dapat melanjutkan dengan {{module}} sekarang. Modul lainnya opsional dan dapat ditambahkan nanti.</string>
+  <string name="ui.app.modules.required_hint">Wajib untuk melanjutkan</string>
+  <string name="ui.app.modules.optional_hint">Opsional. Modul ini dapat ditambahkan nanti.</string>
+  <string name="ui.app.modules.dependencies_ready">Semua dependensi aktif.</string>
   <string name="ui.app.modules.hard_dependency_blocked">Pasang dan aktifkan setiap dependensi wajib sebelum melanjutkan.</string>
   <string name="ui.app.modules.configure_adapters">Konfigurasikan Adaptor</string>
   <string name="ui.app.modules.configure_later">Nanti</string>

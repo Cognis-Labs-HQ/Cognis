@@ -4,34 +4,27 @@ The public interfaces and operational rules of Email Verification.
 
 ## Interfaces
 
-The TFA method supplies setup and verification handlers and registers its own notification purpose through notify:registerEmailPurpose. Sending uses notify:sendEmail and notify:emailDeliveryPolicy.
+Email Code TFA registers separate setup and login purposes through `notify:registerEmailPurpose`. It uses `notify:emailDeliveryPolicy` to read the delivery settings and `notify:sendEmail` to send codes.
 
 ## Configuration
 
-### Configuration
+- The Notification gateway’s SMTP sender must be configured and enabled.
+- The SMTP owner must provide `notify:emailDeliveryPolicy` version 1, email availability and delivery through ctx. An absent, disabled or unconfigured owner causes new challenges to fail explicitly.
+- The user account must have a verified primary email address.
 
-Configure code length in the email delivery provider; this method reads its current policy.
+The [SMTP notification adapter](/docs/adapters/notify/smtp/technical) stores **Code Length** (4–10 digits, default 6). Email Code TFA reads this setting through ctx.
 
 ## Behavior
 
-### Overview
+A replacement code takes effect on successful delivery. If delivery fails or the resend is rejected, the previous code remains valid until it expires.
 
-The adapter registers its own code-message action during bootstrap through `notify:registerEmailPurpose` and sends through `notify:sendEmail`. Registration, code content and sender synchronization belong to this adapter. TFA Gateway provides only neutral adapter lifecycle hooks. Gateway disable cancels the owned SMTP queue; re-enable restores its registration.
+Code length and resend interval come from the current `notify:emailDeliveryPolicy` at issuance. Shared verification helpers generate cryptographically random digits. Saving a different length applies to subsequent challenges, including replacement codes issued by resend. Already-issued setup and login codes retain their original length until used, replaced or expired; a settings change does not reinterpret them. Input-length metadata describes the issued challenge, not a later policy value.
 
-### Requirements
+Challenge codes are stored in process memory. Restarting the app or disabling the method invalidates pending setup and login codes. Multi-instance deployments must pin requests to the same instance throughout a challenge window.
 
-- Notification gateway must expose verification-email delivery.
-- SMTP sender must be configured and enabled in Notification gateway administration.
-- User account must have a verified primary email address.
+### Registration and Lifecycle
 
-### Runtime behavior
-
-- Challenge codes are stored in process memory. Restarting the app invalidates pending setup/login codes.
-- In multi-instance deployments, this adapter should only be used when requests are pinned to the same instance during a challenge window.
-
-### Delivery Policy
-
-Code length and resend interval are read from `notify:emailDeliveryPolicy`. The adapter has no separate code-length setting. Shared verification helpers generate cryptographically random digits; login presentation and language resources are declared by this method.
+The adapter registers its code-message action during bootstrap through `notify:registerEmailPurpose` and sends through `notify:sendEmail`. It owns registration, message content and challenge state; the TFA gateway supplies neutral adapter lifecycle hooks. Disabling the gateway cancels its SMTP queue and pending challenges. Re-enabling creates a fresh registration without restoring old challenges. Login presentation and language resources belong to this method.
 
 ## Security
 

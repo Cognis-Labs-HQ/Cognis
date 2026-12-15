@@ -1,3 +1,5 @@
+import { MemoryDatabase } from "../reuse/database.js";
+import { LibraryStore } from "../../store.js";
 import { createLibraryFlow } from "../reuse/flows.js";
 import { createProbeCache } from "@cognis/core";
 import assert from "node:assert/strict";
@@ -134,4 +136,65 @@ test("dictionary search invokes its registered flow for fresh and cached queries
     await library.searchDictionary(input);
     await library.searchDictionary(input);
     assert.equal(flows.filter((id) => id === "study:library:search").length, 2);
+});
+
+test("shared dictionary cache resolves each sense against the current viewer's cards", async () => {
+    const store = new LibraryStore(new MemoryDatabase());
+    await store.ensureSchema();
+    const dictionary = new LibraryDictionarySearch(store, createProbeCache);
+    const lookup = async () =>
+        ["first", "second"].map((word) => ({
+            provider: provider.id,
+            provenance: "dictionary",
+            confidence: 1,
+            label: "test",
+            definitions: [{ translations: { en: word } }],
+        }));
+    const shared = { scope: "global" as const };
+    const personal = (scopeId: string) => ({ scope: "user" as const, scopeId });
+    const search = (user: string) =>
+        dictionary.search(provider, schema(1), "test", lookup, [
+            shared,
+            personal(user),
+        ]);
+    const first = await search("alice");
+    const input = {
+        schemaId: "test-language",
+        schemaVersion: 1,
+        layer: "units",
+        label: "test",
+    };
+    const privateCard = await store.create(
+        personal("alice"),
+        { ...input, dictionarySource: first.results[0].dictionarySource },
+        "x-test",
+        "alice",
+    );
+    const published = await store.create(
+        shared,
+        { ...input, dictionarySource: first.results[1].dictionarySource },
+        "x-test",
+        "alice",
+    );
+    const invalid = await store.create(
+        shared,
+        {
+            ...input,
+            label: "other",
+            dictionarySource: first.results[0].dictionarySource,
+        },
+        "x-test",
+        "alice",
+    );
+    assert.ok(!invalid.dictionaryKey);
+    assert.deepEqual(
+        (await search("alice")).results.map((result) => result.existingEntryId),
+        [privateCard.id, published.id],
+    );
+    const second = await search("bob");
+    assert.equal(second.cached, true);
+    assert.deepEqual(
+        second.results.map((result) => result.existingEntryId),
+        [undefined, published.id],
+    );
 });

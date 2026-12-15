@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Pengiriman Email.
 
 ## Antarmuka
 
+Penambahan alamat email, pengiriman ulang kode verifikasi dan pengujian adaptor mendukung `Prefer: respond-async`. Jika pengiriman melebihi sepuluh detik, HTTP 202 mengembalikan `data.operationId`. Kirim hanya `operationId` melalui POST ke titik akhir yang sama dengan akun semula. Respons akhir memuat hasil awal, token pemantauan jika tersedia dan header waktu tunggu. Operasi kedaluwarsa setelah 60 detik tanpa pemeriksaan. Entri yang selesai melepaskan isi pesan, lampiran dan konfigurasi.
+
 ### Kepemilikan Kontrak SMTP
 
 SMTP mendeklarasikan kontrak tujuan surel, pengiriman, kebijakan, dan pabrik templat selama bootstrap miliknya sendiri. Definisi runtime berada di `contracts/declarations.ts`; tipe aksi publik opsional berada di `contracts/action-delivery.ts`. Gateway notifikasi tidak mendeklarasikan API penyedia tersebut dan hanya menyimpan tipe pengirim serta bukti pengiriman umum. Adapter lain menggunakan mekanisme registrasi host yang sama tanpa menambah berkas Core.
@@ -12,9 +14,15 @@ SMTP mendeklarasikan kontrak tujuan surel, pengiriman, kebijakan, dan pabrik tem
 
 Konfigurasikan `COGNIS_SMTP_HOST`, `COGNIS_SMTP_PORT` (587), `COGNIS_SMTP_FROM`, `COGNIS_SMTP_USER`/`COGNIS_SMTP_PASS` opsional serta `COGNIS_SMTP_SECURE` (`none`, `starttls` atau `tls`). Nama pengirim, host EHLO, kebijakan sertifikat/autentikasi dan panjang kode menggunakan pengaturan adapter yang ada. Pesan uji dapat membawa penggantian konfigurasi dalam antrean.
 
+**Panjang Kode** menentukan jumlah digit untuk verifikasi email, penyiapan TFA Kode Email, dan login. SMTP menyimpan bilangan bulat dari 4 hingga 10 (bawaan 6) dan membatasi nilai di luar rentang ke batas terdekat.
+
 ## Perilaku
 
-### Bootstrap dan Kanal
+Adapter notifikasi SMTP mengirim aksi email terdaftar dan mengelola kebijakan panjang kode bersama untuk verifikasi email dan TFA Kode Email.
+
+Pengaturan dan Pengguna menghentikan pemeriksaan verifikasi saat tampilan ditutup atau penyedia email dinonaktifkan. Menutup editor adaptor atau meninggalkan Administrasi menghentikan pemeriksaan pengiriman uji. Respons yang terlambat tidak memicu notifikasi. Email yang sudah diterima server tetap diproses.
+
+### Pendaftaran tujuan email
 
 SMTP memiliki registrasi aksi, penyusunan pesan, dan antrean. Daftarkan `notify:registerEmailPurpose` dengan pengenal lokal dan fungsi aksi yang membangun pesan dari variabel. Gateway, adapter, dan modul eksternal hanya mendaftar dalam lingkup bootstrap masing-masing; pengenal menyertakan pemilik. Auth, Registration, TFA, dan Share memiliki isi pesannya sendiri. SMTP tidak memiliki daftar tujuan khusus aplikasi.
 
@@ -28,15 +36,27 @@ const sendEmail = ctx.getCapability("notify:sendEmail");
 await sendEmail({ purpose, recipientEmail, variables });
 ```
 
+### Bootstrap dan Kanal
+
 Setiap panggilan `notify:sendEmail` menyertakan tujuan yang sudah terdaftar dan variabel. `templateId` tidak digunakan lagi. Tujuan yang hilang atau tidak dikenal ditolak; aksi asinkron diperiksa kembali sebelum masuk antrean. Registrasi ditutup saat bootstrap selesai, gagal, atau melewati batas waktu. Hook penyelesaian gateway berjalan dengan pemilik yang sama setelah penyedia selesai melakukan bootstrap.
 
 Kategori notifikasi memakai kemampuan `notify:registerCategory` yang sudah ada. SMTP membuat antrean saat registrasi dan mengembalikan fungsi pengiriman terikat kepada gateway. Gateway tetap netral terhadap pengirim. Pengiriman tidak membuat atau menebak tujuan; pengiriman SMTP langsung memerlukan tujuan terdaftar yang dinyatakan secara eksplisit.
 
 Penonaktifan gateway dan pelepasan modul menghapus aksi miliknya serta membatalkan pengiriman tertunda. Aktivasi ulang memulihkan antrean baru tanpa mengirim ulang email yang dibatalkan. Kategori bersama tetap aktif selama pemilik terdaftar lainnya masih aktif. Penonaktifan pengirim SMTP juga menutup sesi dan membatalkan pengiriman tertunda; aktivasi ulang hanya memulihkan registrasi yang masih ada.
 
-Jeda bawaan adalah lima belas detik per penerima yang dinormalisasi dalam setiap antrean. Antrean terpisah berjalan bersamaan. Hanya pengiriman berhasil yang memperbarui jeda. Riwayat menyimpan hingga 200 catatan selesai per antrean dalam memori. `sendEmail` mengembalikan tanda terima antrean yang sebenarnya; tanda terima antrean tidak menyatakan pengiriman SMTP telah berhasil.
+Setiap antrean menyimpan hingga 200 catatan selesai di memori. Hasil `notify:sendEmail` membedakan pesan dalam antrean dari pesan terkirim. Antrean independen berjalan paralel. Jeda berlaku per alamat penerima yang dinormalisasi dalam setiap antrean.
 
-Kontrak pengirim memakai `test(recipient, config)` umum dan hook bootstrap, kanal, serta siklus hidup opsional. Gateway memanggil `testSender(senderId, recipient, config)` tanpa metode khusus SMTP untuk pengujian, verifikasi, undangan, atau login. Fungsi bantu gateway khusus SMTP dan registrasi templat terpisah dihapus.
+Setiap tujuan pengiriman dapat memproses hingga empat pesan sekaligus. Urutan pesan biasa dipertahankan untuk tiap penerima. Dengan `interactive: true`, `notify:sendEmail` menunggu pengiriman SMTP dan menolak permintaan duplikat sebelum masuk antrean. Nilai `cooldownScope` yang stabil memisahkan sumber daya seperti tautan berbagi yang berbeda. Jeda 15 detik dimulai setelah pengiriman berhasil. Kegagalan langsung membebaskan slot. Antarmuka membaca waktu dalam detik dari `RateLimit-Reset` saat berhasil dan `Retry-After` untuk HTTP 429. Jika pengiriman masih berlangsung, pengguna dapat mencoba lagi setelah satu detik.
+
+Gateway memanggil metode pengirim `test(recipient, config)` melalui `testSender(senderId, recipient, config)`. Hook bootstrap, kanal, dan siklus hidup bersifat opsional.
+
+### Kebijakan kode verifikasi
+
+SMTP menyediakan nilai terkini beserta `minimumIntervalMs` melalui kontrak publik `notify:emailDeliveryPolicy` versi 1. Konsumen membaca kebijakan tersebut setiap kali menerbitkan kode baru. Perubahan yang disimpan berlaku untuk kode berikutnya, termasuk kode pengganti saat pengiriman ulang. Kode yang sudah diterbitkan mempertahankan panjang aslinya sampai digunakan, diganti, atau kedaluwarsa; perubahan pengaturan tidak menafsirkan ulang kode tersebut.
+
+Ekstensi memperoleh panjang dari `notify:emailDeliveryPolicy().codeLength`. Terapkan gateway Notifikasi bersama adapter SMTP dan TFA Kode Email agar konsumen dan pemilik kebijakan memakai kontrak yang sama.
+
+Jika pemilik kebijakan SMTP tidak tersedia, dinonaktifkan, atau belum dikonfigurasi, permintaan kode baru untuk verifikasi email dan TFA Kode Email gagal secara eksplisit. Konsumen tidak menggunakan nilai bawaan panjang kode sendiri.
 
 ### Pabrik dan Tema Penerima
 
@@ -76,19 +96,19 @@ export async function registerReport(ctx, heading) {
 }
 ```
 
-### Teks Surel yang Terbaca
+#### Teks Surel yang Terbaca
 
 Isi surel memakai wadah blok, bukan paragraf yang membungkus blok hasil render. Paragraf, kode, item daftar, dan sel tabel menetapkan warna tema secara eksplisit. Teks footer mode gelap dan tautan mode terang memiliki kontras yang terbaca.
 
-### Berbagi dan Pengujian Andal
+#### Berbagi dan Pengujian Andal
 
 Pengujian konfigurasi SMTP dapat berjalan ketika pengirim dinonaktifkan tanpa mengaktifkan pengiriman biasa. Pengujian memakai antrean diagnostik khusus milik bootstrap dan alur bertahap; penonaktifan gateway membatalkan antrean tersebut. Penggantian kata sandi kosong mempertahankan kata sandi tersimpan yang disembunyikan. Log diagnostik memuat kode kesalahan transportasi dan respons protokol yang aman tanpa kredensial atau teks respons server.
 
-### Peninjauan dan Siklus Hidup
+#### Peninjauan dan Siklus Hidup
 
 Pembentukan koneksi SMTP dan negosiasi TLS masing-masing memiliki batas tiga puluh detik. Koneksi yang macet dihancurkan agar permintaan diagnostik tidak terus tertunda. TLS langsung dan STARTTLS memakai nama host yang dikonfigurasi untuk identitas TLS dan SNI nama DNS; alamat IP tidak dikirim sebagai nama SNI.
 
-### Kontrak Pengiriman Bertipe
+#### Kontrak Pengiriman Bertipe
 
 Entri antrean SMTP mempertahankan subjek wajibnya selama pengiriman dan percobaan ulang. Opsi koneksi TLS membawa sinyal pembatalan untuk TLS langsung dan STARTTLS; kebijakan sertifikat, batas waktu, dan pembersihan koneksi tidak berubah.
 

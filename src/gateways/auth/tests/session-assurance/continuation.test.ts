@@ -1,3 +1,5 @@
+import { IncomingMessage } from "node:http";
+import { Socket } from "node:net";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -104,6 +106,35 @@ test("registered TFA login retains its issued metadata while no-TFA login commit
         null,
     );
     revokeAccessTokensForSubject("assurance-user");
+});
+
+test("continuation preserves issued input metadata across provider policy changes without redelivery", async () => {
+    const providerMethods = structuredClone(methods);
+    const host = await fixture(providerMethods);
+    const pending = await host.request();
+    const issued = JSON.parse(pending.payload).data;
+    const originalExpiry = host.attempts[0].expiresAt;
+    const headers = { cookie: cookie(pending) };
+    assert.equal(issued.methods[0].challenge.maxLength, 8);
+    providerMethods[0].challenge.maxLength = 4;
+    for (let i = 0; i < 2; i++) {
+        const resumed = await host.request(
+            {},
+            { path, method: "GET", headers },
+        );
+        const presentation = JSON.parse(resumed.payload).data;
+        assert.deepEqual(presentation.methods, issued.methods);
+        assert.equal(presentation.loginAttemptId, issued.loginAttemptId);
+        assert.equal(host.deliveries(), 1);
+        assert.equal(host.attempts[0].expiresAt, originalExpiry);
+        assert.equal(host.state.activations, 0);
+        presentation.methods[0].challenge.maxLength = 10;
+    }
+    const next = await host.request({}, { headers });
+    const replacement = JSON.parse(next.payload).data;
+    assert.equal(replacement.methods[0].challenge.maxLength, 4);
+    assert.notEqual(replacement.loginAttemptId, issued.loginAttemptId);
+    assert.equal(host.deliveries(), 2);
 });
 
 test("resuming after client-triggered delivery retains the live method challenge", async () => {
@@ -429,4 +460,118 @@ test("independent first-time tabs keep distinct account attempts bound to their 
     );
     assert.ok(host.runtime.getPendingTfaLoginAttempt(host.attempts[1].id));
     assert.equal(host.state.activations, 0);
+});
+
+test("delivery waits credit overlapping intervals once, stop at ten minutes and cannot revive expired attempts", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    const initial = await host.request();
+    const req = new IncomingMessage(new Socket());
+    req.headers.cookie = cookie(initial);
+    req.headers["x-forwarded-proto"] = "https";
+    const attempt = host.attempts[0];
+    const contracts =
+        host.root.requireCapability<CapabilityContracts>("system:contracts");
+    const credit = contracts.resolve<
+        typeof host.runtime.creditLoginDeliveryWait
+    >("auth:creditLoginDeliveryWait", 2);
+    const initialExpiry = attempt.expiresAt;
+    for (let poll = 0; poll < 61; poll++) {
+        const finish = credit(attempt.id, req);
+        const overlap = credit(attempt.id, req);
+        context.mock.timers.tick(10000);
+        const refreshed = finish?.();
+        assert.equal(overlap?.(), refreshed);
+        if (poll < 60) {
+            assert.equal(
+                refreshed,
+                `${cookie(initial)}; Path=/api/v1/auth; HttpOnly; SameSite=Lax; Max-Age=300; Secure`,
+            );
+            if (poll === 30) {
+                assert.ok(Date.now() > initialExpiry);
+                const resumed = await host.request(
+                    {},
+                    {
+                        path,
+                        method: "GET",
+                        headers: { cookie: refreshed.split(";")[0] },
+                    },
+                );
+                assert.deepEqual(
+                    JSON.parse(resumed.payload).data,
+                    JSON.parse(initial.payload).data,
+                );
+                assert.equal(host.deliveries(), 1);
+            }
+        } else assert.equal(refreshed, undefined);
+        assert.equal(finish?.(), undefined);
+        assert.equal(
+            attempt.expiresAt,
+            initialExpiry + Math.min(60, poll + 1) * 10000,
+        );
+    }
+    context.mock.timers.tick(attempt.expiresAt - Date.now());
+    assert.equal(credit(attempt.id, req), undefined);
+    assert.equal(host.runtime.getPendingTfaLoginAttempt(attempt.id), null);
+});
+
+test("delivery credit never binds a missing, ambiguous or different continuation", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    const first = cookie(await host.request());
+    const second = cookie(await host.request());
+    const req = new IncomingMessage(new Socket());
+    const attempt = host.attempts[0];
+    for (const value of ["", second, first + "; " + second]) {
+        req.headers.cookie = value;
+        const finish = host.runtime.creditLoginDeliveryWait(attempt.id, req);
+        assert.ok(finish);
+        context.mock.timers.tick(10000);
+        assert.equal(finish(), undefined);
+    }
+    req.headers.cookie = second;
+    assert.equal(
+        host.runtime.loginContinuation.resume(req)?.loginAttemptId,
+        host.attempts[1].id,
+    );
+});
+
+test("a poll started at 4:55 protects the last five seconds even during unrelated pruning", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    const req = new IncomingMessage(new Socket());
+    req.headers.cookie = cookie(await host.request());
+    const attempt = host.attempts[0];
+    context.mock.timers.tick(295000);
+    const finish = host.runtime.creditLoginDeliveryWait(attempt.id, req);
+    assert.ok(finish);
+    context.mock.timers.tick(7000);
+    host.runtime.getPendingTfaLoginAttempt("unrelated");
+    assert.equal(
+        host.runtime.loginContinuation.resume(req)?.loginAttemptId,
+        attempt.id,
+    );
+    context.mock.timers.tick(3000);
+    assert.match(finish() ?? "", /Max-Age=5(?:;|$)/);
+    assert.equal(attempt.expiresAt - Date.now(), 5000);
+    context.mock.timers.tick(5000);
+    assert.equal(
+        host.runtime.creditLoginDeliveryWait(attempt.id, req),
+        undefined,
+    );
+    assert.equal(host.runtime.getPendingTfaLoginAttempt(attempt.id), null);
+});
+
+test("finishing a delivery wait cannot restore a consumed login attempt", async (context) => {
+    context.mock.timers.enable({ apis: ["Date"], now: 1800000000000 });
+    const host = await fixture();
+    const req = new IncomingMessage(new Socket());
+    req.headers.cookie = cookie(await host.request());
+    const { id } = host.attempts[0];
+    const finish = host.runtime.creditLoginDeliveryWait(id, req);
+    assert.ok(finish);
+    assert.equal(host.runtime.consumePendingTfaLoginAttempt(id), true);
+    context.mock.timers.tick(10000);
+    assert.equal(finish(), undefined);
+    assert.equal(host.runtime.loginContinuation.resume(req), null);
 });

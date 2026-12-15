@@ -125,3 +125,40 @@ export function createLoginSubmitHandler({
         }
     };
 }
+
+export function logResetFailure(error) {
+    void log("error", "auth_reset_link_request_failed", {
+        component: "auth",
+        operation: "requestPasswordResetLink",
+        errorName: error?.name,
+    });
+}
+
+/** Report reset-request outcomes without disclosing account existence. */
+export async function showResetLinkOutcome(
+    response,
+    { i18n, showToast, buildSupportMessage },
+) {
+    const body = response.status === 429 ? null : await response.json();
+    if (response.status === 429 || body?.error?.code === "rate_limited") {
+        showToast(i18n.t("ui.app.login.login_link.rate_limited"), {
+            variant: "warning",
+        });
+        return;
+    }
+    if (response.ok && body?.data?.outcome === "email_sent") {
+        showToast(i18n.t("ui.app.login.login_link.sent"), {
+            variant: "success",
+            permanent: true,
+        });
+        return;
+    }
+    if (response.ok && body?.data?.outcome === "contact_support") {
+        showToast(buildSupportMessage(body.data.contactEmail), {
+            variant: "info",
+            permanent: true,
+        });
+        return;
+    }
+    showToast(i18n.t("ui.app.login.error.generic"), { variant: "error" });
+}

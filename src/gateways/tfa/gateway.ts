@@ -93,6 +93,7 @@ export interface TfaLoginMethod {
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
+        maxLength?: number;
     };
 }
 
@@ -651,9 +652,11 @@ export class CoreTfaGateway {
         state: Record<string, unknown>,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
+        maxLength?: number;
     }> {
         const adapter = this.adapters.get(methodId);
         if (!adapter || !this.isAdapterEnabled(methodId)) {
@@ -688,17 +691,20 @@ export class CoreTfaGateway {
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
+        maxLength?: number;
     }):
         | {
               message?: string;
               retryAfterSeconds?: number;
               resendAvailableAt?: string;
+              maxLength?: number;
           }
         | undefined {
         const metadata: {
             message?: string;
             retryAfterSeconds?: number;
             resendAvailableAt?: string;
+            maxLength?: number;
         } = {};
         if (challenge.message) {
             metadata.message = challenge.message;
@@ -709,6 +715,9 @@ export class CoreTfaGateway {
         if (challenge.resendAvailableAt) {
             metadata.resendAvailableAt = challenge.resendAvailableAt;
         }
+        if (Number.isInteger(challenge.maxLength) && challenge.maxLength! > 0) {
+            metadata.maxLength = challenge.maxLength;
+        }
         return Object.keys(metadata).length > 0 ? metadata : undefined;
     }
 
@@ -717,9 +726,11 @@ export class CoreTfaGateway {
         methodId: string,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
+        maxLength?: number;
     }> {
         const log = this.options.log;
         const methods = await this.store.listUserMethods(accountId);
@@ -765,7 +776,12 @@ export class CoreTfaGateway {
             candidateMethods.map(
                 async (method): Promise<TfaLoginMethod | null> => {
                     const adapter = this.adapters.get(method.methodId)!;
-                    if (!initiateChallenge) {
+                    // Methods that deliver on selection use the pollable login route
+                    // even when they are the only available factor.
+                    if (
+                        !initiateChallenge ||
+                        adapter.loginUi?.challengeOnSelect
+                    ) {
                         return {
                             id: adapter.id,
                             name: adapter.name,

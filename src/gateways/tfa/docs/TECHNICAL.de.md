@@ -32,7 +32,9 @@ Das Gateway registriert diese Capabilities über `ctx.capabilities`:
 
 Diese Oberfläche ist der unterstützte Integrationspunkt. Andere Komponenten dürfen keine TFA-Adapter-Interna direkt importieren.
 
-`tfa:getLoginMethods(accountId)` bereitet eine Challenge nur bei genau einer verfügbaren Methode ohne unbenutzte Wiederherstellungscodes vor. Andernfalls fordert die Login-Oberfläche über `POST /api/v1/tfa/login/resend` eine Challenge für die anfänglich gewählte Methode mit `challengeOnSelect` sowie für spätere Auswahlen ohne bestehende Challenge an. Vorbereitete Challenges werden wiederverwendet. Zustellfehler erscheinen lokalisiert; Protokolle erfassen Methode, Konto, Bereitschaft und Fehlergrund ohne Codes oder E-Mail-Inhalte.
+Methoden mit `challengeOnSelect` verwenden auch bei nur einer verfügbaren Methode `POST /api/v1/auth/tfa/login/resend`. Der Client sendet `poll: true` und fragt nach HTTP 202 mit der erhaltenen `operationId`, demselben Anmeldeversuch und derselben Methode erneut an. Jede Abfrage wartet bis zu zehn Sekunden. Nach 60 Sekunden Inaktivität verwirft der Server den Vorgang. Die abschließende Antwort enthält die Challenge und den Zeitpunkt für den erneuten Versand. Für Clients ohne Auth-Cookie bleibt der ursprüngliche Endpunkt `/api/v1/tfa/login/resend` verfügbar.
+
+Nach der ersten abschließenden Antwort kann derselbe Eigentümer das Ergebnis 60 Sekunden lang mit derselben Vorgangs-ID abrufen. Wiederholte Abfragen lösen keinen weiteren Versand aus und verlängern die Frist nicht.
 
 ### API-Routen
 
@@ -50,6 +52,8 @@ Diese Oberfläche ist der unterstützte Integrationspunkt. Andere Komponenten d�
 | `POST`  | `/api/v1/tfa/recovery-codes/rotate`    | Recovery-Codes ersetzen                  | Bearer |
 | `POST`  | `/api/v1/tfa/admin/users/:id/reset`    | TFA-Zustand eines Nutzers zurücksetzen   | Admin  |
 | `GET`   | `/api/v1/gateways/tfa/adapters`        | Registrierte Adapter auflisten           | Admin  |
+
+Die Einstellungen senden `{"poll":true}` an `setup/begin`. Nach 10 Sekunden liefert eine noch laufende Anfrage HTTP 202 mit `data.operationId`. Die Einstellungen senden diese Kennung als `operationId` an denselben Endpunkt, bis die Einrichtung oder ein Fehler zurückgegeben wird. Jede Abfrage erfordert das ursprüngliche Konto und dieselbe Methode. Der Server verwirft den im Arbeitsspeicher gehaltenen Vorgang nach 60 Sekunden ohne Abfrage. Ohne beide Felder bleibt die Einrichtung synchron.
 
 Status-, Methoden-, Einstellungs- und Wiederherstellungscode-Routen mit dem Abfrageparameter `accountId` verwenden standardmäßig das authentifizierte Konto (`sub`). Ein nicht leerer Wert für `accountId` erfordert die authentifizierte Rolle (`AccessRole`) `admin` oder `owner`. Aufrufer mit einer niedrigeren Rolle erhalten HTTP 403.
 
@@ -101,6 +105,8 @@ Nach bestätigtem Abbruch der Einrichtung wird die Navigation erneut an die übr
 ### Methodendarstellung
 
 Jede Methode liefert `stringsBaseUrl` und `loginUi` mit `placeholderKey`, `supportsResend` und `challengeOnSelect`. Die Anmeldeoberfläche verwendet diese Metadaten statt Verzweigungen nach Anbieterkennungen. Konfigurationsbeschriftungen sind Übersetzungsschlüssel des Anbieters.
+
+Antworten für Anmeldecodes können `maxLength` enthalten: eine positive ganze Zahl für die Länge des ausgegebenen Codes. Das Gateway reicht diese Metadaten auch bei erneutem Senden an die Anmeldeoberfläche weiter. Solange der Code aktiv ist, dürfen Verbraucher die Angabe nicht durch eine neuere Anbietereinstellung ersetzen. Ein Ersatzcode liefert seine eigene Länge. Diese Darstellungsmetadaten erzeugen keine Codelängeneinstellung des Gateways.
 
 Die Vertragsregistrierung von Adaptern folgt dem [gemeinsamen Gateway-Bootstrap-Vertrag](/docs/gateways).
 

@@ -8,7 +8,7 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 | Komponen     | Jalur       | Versi    |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.12` |
+| Core Package | `src/core/` | `0.6.13` |
 
 ### API
 
@@ -42,32 +42,32 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 
 | Komponen              | Jalur                               | Versi    |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.11` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.16` |
 | Internal Notification | `src/adapters/notify/internal/`     | `0.5.42` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
-| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.10` |
+| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.12` |
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
-| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.9`  |
+| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.13` |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.32` |
 | PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.32` |
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
 | SQLite Database       | `src/adapters/db/sqlite/`           | `0.3.32` |
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
-| Public Registration   | `src/adapters/registration/public/` | `0.1.27` |
+| Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.27` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.64` |
-| Calls (Social)        | `src/adapters/social/call/`         | `0.5.40` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.46` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.66` |
+| Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.49` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
-| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.16` |
-| Library (Study)       | `src/adapters/study/library/`       | `4.1.36` |
+| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
+| Library (Study)       | `src/adapters/study/library/`       | `4.1.42` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
-| Adaptor Kartu Belajar | `src/adapters/study/flashcards/`    | `1.5.38` |
+| Adaptor Kartu Belajar | `src/adapters/study/flashcards/`    | `1.5.40` |
 | Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
 | Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.15` |
 | Console Logging       | `src/adapters/logging/console/`     | `1.1.4`  |
@@ -78,17 +78,17 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Komponen              | Jalur                         | Versi    |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.36` |
-| Share                 | `src/gateways/share/`         | `1.9.31` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.19` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.19` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.45` |
+| Share                 | `src/gateways/share/`         | `1.9.35` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.28` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.28` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.21` |
+| Registration          | `src/gateways/registration/`  | `1.2.26` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.25` |
-| Calendar              | `src/gateways/calendar/`      | `1.7.39` |
+| Study                 | `src/gateways/study/`         | `2.6.30` |
+| Calendar              | `src/gateways/calendar/`      | `1.7.40` |
 
 ### Peralatan
 

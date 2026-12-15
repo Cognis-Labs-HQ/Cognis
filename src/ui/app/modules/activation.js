@@ -1,3 +1,4 @@
+export { mountConfigurationLinks } from "./activation-guidance.js";
 import { setModuleEnabled } from "./api.js";
 import { enableModuleWithIntegrityAcknowledgement } from "./integrity.js";
 import {
@@ -31,7 +32,7 @@ export function enableModuleWithIntegrityCheck(moduleId, i18n) {
     });
 }
 
-export async function activateModule(module, i18n) {
+export async function activateModule(module, i18n, signal) {
     const requiredMessage = i18n.t("ui.app.modules.config_required");
     const configRouteAvailable = await prepareRequiredModulePreferences(
         module,
@@ -48,7 +49,7 @@ export async function activateModule(module, i18n) {
                 requiredMessage,
             );
             if (configuredAfterEnable) {
-                await presentActivationGuidance(module, i18n);
+                await presentActivationGuidance(module, i18n, signal);
                 return result;
             }
         } catch (configError) {
@@ -75,11 +76,11 @@ export async function activateModule(module, i18n) {
             await setModuleEnabled(module.id, false);
             throw setupError;
         }
-        await presentActivationGuidance(module, i18n);
+        await presentActivationGuidance(module, i18n, signal);
         return result;
     }
     const result = await enableModuleWithIntegrityCheck(module.id, i18n);
-    if (result) await presentActivationGuidance(module, i18n);
+    if (result) await presentActivationGuidance(module, i18n, signal);
     return result;
 }
 
@@ -112,4 +113,19 @@ function assertSavedRequiredPreferences(module, values, message) {
     const validationError = new Error(message);
     validationError.code = "module_config_required";
     throw validationError;
+}
+
+export function dispatchLifecycleRefresh(module, action) {
+    window.dispatchEvent(
+        new CustomEvent("cognis:module-lifecycle-changed", {
+            detail: {
+                action,
+                moduleId: module.id,
+                moduleUuid: module.uuid,
+                status: module.status ?? "available",
+            },
+        }),
+    );
+    window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
+    window.dispatchEvent(new Event("cognis:navbar-refresh"));
 }

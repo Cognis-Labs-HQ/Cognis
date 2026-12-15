@@ -4,34 +4,27 @@
 
 ## Schnittstellen
 
-Die TFA-Methode liefert Einrichtung und Prüfung und registriert ihren Zweck über notify:registerEmailPurpose. Versand nutzt notify:sendEmail und notify:emailDeliveryPolicy.
+Die Zwei-Faktor-Authentifizierung per E-Mail registriert Einrichtung und Anmeldung getrennt über `notify:registerEmailPurpose`. Sie liest die Zustelleinstellungen über `notify:emailDeliveryPolicy` und sendet Codes über `notify:sendEmail`.
 
 ## Konfiguration
 
-### Konfiguration
+- Der SMTP-Sender des Benachrichtigungs-Gateways muss konfiguriert und aktiviert sein.
+- Der SMTP-Anbieter muss `notify:emailDeliveryPolicy` in Version 1 sowie E-Mail-Verfügbarkeit und Zustellung über ctx bereitstellen. Fehlt der Anbieter oder ist er deaktiviert oder nicht konfiguriert, schlagen neue Codeanforderungen ausdrücklich fehl.
+- Das Benutzerkonto benötigt eine verifizierte primäre E-Mail-Adresse.
 
-Die Codelänge wird beim E-Mail-Zustellanbieter konfiguriert; diese Methode liest dessen aktuelle Richtlinie.
+Der [SMTP-Benachrichtigungsadapter](/docs/adapters/notify/smtp/technical) speichert die **Codelänge** (4–10 Stellen, Standard 6). Die Zwei-Faktor-Authentifizierung per E-Mail liest den Wert über ctx.
 
 ## Verhalten
 
-### Überblick
+Ein Ersatzcode gilt ab erfolgreicher Zustellung. Bei fehlgeschlagener Zustellung oder abgelehntem Versand bleibt der vorherige Code bis zum Ablauf gültig.
 
-Der Adapter registriert seine eigene Code-Nachrichtenaktion beim Bootstrap über `notify:registerEmailPurpose` und sendet über `notify:sendEmail`. Registrierung, Nachrichteninhalt und Senderabgleich gehören diesem Adapter. Das TFA-Gateway stellt nur neutrale Adapter-Lebenszyklus-Hooks bereit. Beim Deaktivieren des Gateways wird die eigene SMTP-Warteschlange beendet; die Aktivierung stellt die Registrierung wieder her.
+Codelänge und Versandintervall stammen bei der Ausgabe aus der aktuellen `notify:emailDeliveryPolicy`. Gemeinsame Prüfhelfer erzeugen kryptografisch zufällige Ziffern. Eine geänderte Länge gilt für nachfolgende Codes, einschließlich Ersatzcodes beim erneuten Senden. Bereits ausgegebene Einrichtungs- und Anmeldecodes behalten ihre ursprüngliche Länge, bis sie verwendet, ersetzt oder abgelaufen sind; eine Einstellungsänderung deutet sie nicht neu aus. Die Metadaten zur Eingabelänge beschreiben den ausgegebenen Code, nicht einen späteren Richtlinienwert.
 
-### Voraussetzungen
+Codes werden im Prozessspeicher gespeichert. Ein Neustart der App oder das Deaktivieren der Methode macht ausstehende Einrichtungs- und Anmeldecodes ungültig. Bei mehreren Instanzen müssen Anfragen während des gesamten Gültigkeitszeitraums an dieselbe Instanz gebunden bleiben.
 
-- Das Notification-Gateway muss den Versand von Verifizierungs-E-Mails bereitstellen.
-- Der SMTP-Sender muss in der Administration des Notification-Gateways konfiguriert und aktiviert sein.
-- Das Benutzerkonto muss eine verifizierte primäre E-Mail-Adresse haben.
+### Registrierung und Lebenszyklus
 
-### Laufzeitverhalten
-
-- Challenge-Codes werden im Prozessspeicher gespeichert. Ein Neustart der App macht ausstehende Setup-/Login-Codes ungültig.
-- In Multi-Instanz-Deployments sollte dieser Adapter nur verwendet werden, wenn Anfragen während eines Challenge-Fensters an dieselbe Instanz gebunden bleiben.
-
-### Zustellrichtlinie
-
-Codelänge und Versandintervall stammen aus `notify:emailDeliveryPolicy`. Der Adapter hat keine eigene Einstellung für die Codelänge. Gemeinsame Prüfhelfer erzeugen kryptografisch zufällige Ziffern; Darstellung und Sprachressourcen liefert diese Methode.
+Der Adapter registriert seine Code-Nachrichtenaktion beim Bootstrap über `notify:registerEmailPurpose` und sendet über `notify:sendEmail`. Er verwaltet Registrierung, Nachrichteninhalt und Codezustand; das TFA-Gateway stellt neutrale Adapter-Lebenszyklus-Hooks bereit. Das Deaktivieren des Gateways beendet seine SMTP-Warteschlange und ausstehende Codes. Die erneute Aktivierung erstellt eine neue Registrierung, ohne alte Codes wiederherzustellen. Darstellung und Sprachressourcen der Anmeldung gehören dieser Methode.
 
 ## Sicherheit
 

@@ -1,3 +1,7 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
+const log = bindCapability("ui:log");
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { guides } from "./guides.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import {
@@ -107,8 +111,8 @@ export async function mount(root, { signal } = {}) {
           ${
               inviteState.inviteEnabled
                   ? inviteState.canInvite
-                      ? `<button id="invite-email-btn" class="btn-confirm btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.send_invite_email"))}</button>
-                         ${inviteState.canGenerateToken ? `<button id="invite-token-btn" class="btn-confirm btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.generate_registration_token"))}</button>` : ""}`
+                      ? `<button id="invite-email-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.send_invite_email"))}</button>
+                         ${inviteState.canGenerateToken ? `<button id="invite-token-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.generate_registration_token"))}</button>` : ""}`
                       : ""
                   : `<em>${escapeHtml(i18n.t("ui.app.register.closed"))}</em>`
           }
@@ -151,6 +155,7 @@ export async function mount(root, { signal } = {}) {
 
     await composer.init();
 
+    const invites = createButtonCooldowns();
     const pageInteractionController = new AbortController();
     signal?.addEventListener("abort", () => pageInteractionController.abort(), {
         once: true,
@@ -182,6 +187,19 @@ export async function mount(root, { signal } = {}) {
                             variant: "confirm",
                         },
                     ],
+                    onOpen: (overlay) => {
+                        const input = overlay.querySelector("#invite-email");
+                        const button = overlay.querySelector(
+                            '[data-popup-action="create"]',
+                        );
+                        input.addEventListener("input", () =>
+                            invites.bind(
+                                button,
+                                input.value.trim().toLowerCase(),
+                                signal,
+                            ),
+                        );
+                    },
                     onAction: (actionId, overlay) => {
                         if (actionId !== "create") return true;
                         inviteEmail =
@@ -194,25 +212,59 @@ export async function mount(root, { signal } = {}) {
                 if (action !== "create") return;
                 try {
                     await reprompt.runWithReprompt(async () => {
-                        const response = await createRegistrationToken(
-                            apiFetch,
-                            {
-                                email: inviteEmail,
-                                delivery: "email",
-                            },
-                        );
+                        const response = await invites
+                            .run(
+                                null,
+                                inviteEmail.toLowerCase(),
+                                () =>
+                                    createRegistrationToken(
+                                        (path, options) =>
+                                            requestDelivery(apiFetch, path, {
+                                                ...options,
+                                                signal,
+                                            }),
+                                        {
+                                            email: inviteEmail,
+                                            delivery: "email",
+                                        },
+                                    ),
+                                signal,
+                            )
+                            .catch((error) => {
+                                if (
+                                    signal?.aborted ||
+                                    error?.name === "AbortError"
+                                )
+                                    return;
+                                void log(
+                                    "error",
+                                    "registration_invite_request_failed",
+                                    {
+                                        component: "registration-gateway",
+                                        operation: "issueInvite",
+                                        errorName: error?.name,
+                                    },
+                                );
+                                showToast(
+                                    i18n.t(
+                                        "gateway.registration.invite_failed",
+                                    ),
+                                    { variant: "error" },
+                                );
+                            });
+                        if (!response) return;
                         if (!response.ok) {
-                            const payload = await response
-                                .json()
-                                .catch(() => null);
+                            const payload = await response.json();
                             const code = String(
                                 payload?.error?.code ?? "invite_failed",
                             );
                             showToast(
                                 i18n.t(
-                                    code === "email_domain_not_allowed"
-                                        ? "gateway.registration.invite.email_domain_not_allowed"
-                                        : "gateway.registration.invite_failed",
+                                    code === "email_rate_limited"
+                                        ? "ui.reuse.delivery_wait"
+                                        : code === "email_domain_not_allowed"
+                                          ? "gateway.registration.invite.email_domain_not_allowed"
+                                          : "gateway.registration.invite_failed",
                                 ),
                                 { variant: "error" },
                             );

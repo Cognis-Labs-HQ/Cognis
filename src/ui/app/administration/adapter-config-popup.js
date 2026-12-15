@@ -1,6 +1,10 @@
+import { requestDelivery } from "../../reuse/delivery-request.js";
+import { bindCapability } from "../../reuse/capabilities.js";
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { createAdapterSettingsPopup } from "./reuse/settings-popup.js";
 
 import { extendI18n } from "../../reuse/i18n.js";
+import { renderInfoTooltip } from "../../reuse/info-tooltip.js";
 import {
     markPopupFieldInvalid,
     resolveFieldErrorId,
@@ -31,6 +35,8 @@ export function createAdapterConfigPopup({
     openPopup,
     showToast,
 }) {
+    const log = bindCapability("ui:log");
+    const testCooldowns = createButtonCooldowns();
     function renderGenericAdapterForm(descriptors, testSchema) {
         const field = (name, descriptor, test = false) => {
             const {
@@ -38,7 +44,7 @@ export function createAdapterConfigPopup({
                 schemaLabel: label,
                 effectiveValue: value,
             } = descriptor;
-            const attributes = `id="${escapeHtml(name)}" name="${escapeHtml(name)}"${test ? " data-provider-test-field" : ""}`;
+            const attributes = `id="${escapeHtml(name)}" name="${escapeHtml(name)}"${test ? " data-provider-test-field data-form-dirty-ignore" : ""}`;
             let input;
             if (type === "select") {
                 input = `<select ${attributes} class="theme-select">${(
@@ -67,8 +73,13 @@ export function createAdapterConfigPopup({
                     type === "password" ? "" : escapeHtml(value ?? "");
                 input = `<input ${attributes} class="${test ? "provider-test-input" : "provider-config-input"}" type="${type}" value="${inputValue}" />`;
             }
-            const wrapper = type === "boolean" ? "div" : "label";
-            return `<${wrapper} class="provider-popup-field" data-provider-field="${escapeHtml(name)}"><span class="provider-field-title">${escapeHtml(label)}<span class="provider-required-flag" data-provider-required="${escapeHtml(name)}" aria-hidden="true" hidden>*</span>${descriptor.envConflict ? `<span class="provider-field-env-warning" title="${escapeHtml(i18n.t("ui.app.admin.notif.field_env_conflict"))}">⚠</span>` : ""}</span>${input}</${wrapper}>`;
+            const info = descriptor.infoKey
+                ? renderInfoTooltip(
+                      i18n.t(descriptor.infoKey),
+                      i18n.t("ui.reuse.more_information"),
+                  )
+                : "";
+            return `<div class="provider-popup-field" data-provider-field="${escapeHtml(name)}"><span class="provider-field-title"><label for="${escapeHtml(name)}">${escapeHtml(label)}</label>${info}<span class="provider-required-flag" data-provider-required="${escapeHtml(name)}" aria-hidden="true" hidden>*</span>${descriptor.envConflict ? `<span class="provider-field-env-warning" title="${escapeHtml(i18n.t("ui.app.admin.notif.field_env_conflict"))}">⚠</span>` : ""}</span>${input}</div>`;
         };
         return `<div class="provider-popup-form">
             <div class="provider-popup-toggle-row"><span class="provider-popup-toggle-label">${i18n.t("ui.app.admin.state.active")}</span><label class="switch provider-popup-switch"><input id="enabled" type="checkbox" name="enabled" class="provider-enable-toggle" disabled /><span class="slider"></span></label></div>
@@ -76,7 +87,7 @@ export function createAdapterConfigPopup({
                 .filter(([name]) => name !== "enabled")
                 .map(([name, descriptor]) => field(name, descriptor))
                 .join("")}</div>
-            ${testSchema === null ? "" : `<div class="provider-test-row">${testSchema.map((entry) => field(entry.key, { schemaType: entry.type, schemaLabel: i18n.t(entry.label), effectiveValue: "" }, true)).join("")}<button class="btn-animated provider-test-btn" type="button">${i18n.t("ui.reuse.test")}</button></div>`}
+            ${testSchema === null ? "" : `<div class="provider-test-row">${testSchema.map((entry) => field(entry.key, { schemaType: entry.type, schemaLabel: i18n.t(entry.label), infoKey: entry.infoKey, effectiveValue: "" }, true)).join("")}<button class="btn-neutral btn-animated provider-test-btn" type="button">${i18n.t("ui.reuse.test")}</button></div>`}
         </div>`;
     }
 
@@ -98,6 +109,9 @@ export function createAdapterConfigPopup({
                         field.type === "password" &&
                         field.value === ""
                     ) {
+                        return;
+                    }
+                    if (field.type === "number" && field.value.trim() === "") {
                         return;
                     }
                     config[field.name] =
@@ -250,6 +264,7 @@ export function createAdapterConfigPopup({
                     required: requiredFields.includes(field),
                     schemaType: schemaEntry?.type ?? null,
                     schemaLabel: i18n.t(schemaEntry.label),
+                    infoKey: schemaEntry.infoKey,
                     schemaOptions: schemaEntry?.options ?? null,
                     visibleWhen: schemaEntry?.visibleWhen,
                     requiredWhen: schemaEntry?.requiredWhen,
@@ -461,7 +476,7 @@ export function createAdapterConfigPopup({
                     return true;
                 },
                 closeProtection: true,
-                onOpen: (overlay) => {
+                onOpen: (overlay, _dismiss, _api, requestSignal) => {
                     popupFormElement = overlay.querySelector(
                         ".provider-popup-form",
                     );
@@ -489,21 +504,57 @@ export function createAdapterConfigPopup({
                     updateRequiredHighlights();
                     syncToggle();
 
-                    popupFormElement.addEventListener("input", () => {
+                    popupFormElement.addEventListener("input", (event) => {
+                        if (
+                            event.target?.hasAttribute?.(
+                                "data-provider-test-field",
+                            )
+                        )
+                            return;
                         resetPending = false;
                         updateRequiredHighlights();
                         syncToggle();
                     });
 
+                    const testRow =
+                        popupFormElement.querySelector(".provider-test-row");
                     const testButton =
-                        popupFormElement.querySelector(".provider-test-btn");
+                        testRow?.querySelector(".provider-test-btn");
+                    testRow?.addEventListener("keydown", (event) => {
+                        if (event.key !== "Enter") return;
+                        event.stopPropagation();
+                        if (
+                            event.isComposing ||
+                            !event.target.matches(
+                                "input[data-provider-test-field]",
+                            )
+                        )
+                            return;
+                        event.preventDefault();
+                        if (!event.repeat) testButton?.click();
+                    });
                     if (testButton && testUrl) {
-                        testButton.addEventListener("click", async () => {
-                            const testFields = [
-                                ...popupFormElement.querySelectorAll(
-                                    "[data-provider-test-field]",
+                        const testFields = [
+                            ...popupFormElement.querySelectorAll(
+                                "[data-provider-test-field]",
+                            ),
+                        ];
+                        const testKey = () =>
+                            JSON.stringify([
+                                testUrl,
+                                ...testFields.map((field) =>
+                                    field.value.trim().toLowerCase(),
                                 ),
-                            ];
+                            ]);
+                        const syncTest = () =>
+                            testCooldowns.bind(
+                                testButton,
+                                testKey(),
+                                requestSignal,
+                            );
+                        testRow.addEventListener("input", syncTest);
+                        syncTest();
+                        testButton.addEventListener("click", async () => {
                             if (
                                 testFields.some(
                                     (field) =>
@@ -524,19 +575,65 @@ export function createAdapterConfigPopup({
                                     omitBlankPasswords: true,
                                 },
                             );
-                            const testResponse = await apiFetch(testUrl, {
-                                method: "POST",
-                                headers: {
-                                    "content-type": "application/json",
-                                },
-                                body: JSON.stringify({ ...testValues, config }),
-                            });
+                            const testResponse = await testCooldowns
+                                .run(
+                                    testButton,
+                                    testKey(),
+                                    () =>
+                                        requestDelivery(apiFetch, testUrl, {
+                                            signal: requestSignal,
+                                            method: "POST",
+                                            headers: {
+                                                "content-type":
+                                                    "application/json",
+                                            },
+                                            body: JSON.stringify({
+                                                ...testValues,
+                                                config,
+                                            }),
+                                        }),
+                                    requestSignal,
+                                )
+                                .catch((error) => {
+                                    if (
+                                        requestSignal.aborted ||
+                                        error?.name === "AbortError"
+                                    )
+                                        return;
+                                    void log(
+                                        "error",
+                                        "adapter_test_request_failed",
+                                        {
+                                            component: "administration",
+                                            operation: "testAdapter",
+                                            gatewayId,
+                                            adapterId,
+                                            errorName:
+                                                error?.name === "TimeoutError"
+                                                    ? "TimeoutError"
+                                                    : error?.name ===
+                                                        "TypeError"
+                                                      ? "TypeError"
+                                                      : "Error",
+                                        },
+                                    );
+                                    return null;
+                                });
+                            if (
+                                testResponse === undefined ||
+                                requestSignal.aborted
+                            )
+                                return;
                             showToast(
-                                testResponse.ok
-                                    ? i18n.t("ui.app.admin.notif.test_sent")
-                                    : i18n.t("ui.app.admin.notif.test_failed"),
+                                testResponse?.status === 429
+                                    ? i18n.t("ui.reuse.delivery_wait")
+                                    : testResponse?.ok
+                                      ? i18n.t("ui.app.admin.notif.test_sent")
+                                      : i18n.t(
+                                            "ui.app.admin.notif.test_failed",
+                                        ),
                                 {
-                                    variant: testResponse.ok
+                                    variant: testResponse?.ok
                                         ? "success"
                                         : "error",
                                 },

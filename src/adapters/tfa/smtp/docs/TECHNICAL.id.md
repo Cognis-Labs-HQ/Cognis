@@ -4,34 +4,27 @@ Antarmuka publik dan aturan operasional Verifikasi Email.
 
 ## Antarmuka
 
-Metode TFA menyediakan penyiapan dan verifikasi serta tujuan melalui notify:registerEmailPurpose. Pengiriman memakai notify:sendEmail dan notify:emailDeliveryPolicy.
+TFA Kode Email mendaftarkan tujuan terpisah untuk penyiapan dan login melalui `notify:registerEmailPurpose`. Adaptor membaca pengaturan pengiriman melalui `notify:emailDeliveryPolicy` dan mengirim kode melalui `notify:sendEmail`.
 
 ## Konfigurasi
 
-### Konfigurasi
+- Pengirim SMTP gateway Notifikasi harus dikonfigurasi dan diaktifkan.
+- Pemilik SMTP harus menyediakan `notify:emailDeliveryPolicy` versi 1, ketersediaan email, dan pengiriman melalui ctx. Tantangan baru gagal secara eksplisit jika pemilik tidak tersedia, dinonaktifkan, atau belum dikonfigurasi.
+- Akun pengguna harus memiliki alamat email utama yang sudah diverifikasi.
 
-Atur panjang kode pada penyedia pengiriman surel; metode ini membaca kebijakan terkininya.
+[Adaptor notifikasi SMTP](/docs/adapters/notify/smtp/technical) menyimpan **Panjang Kode** (4–10 digit, bawaan 6). TFA Kode Email membaca nilai ini melalui ctx.
 
 ## Perilaku
 
-### Ringkasan
+Kode pengganti berlaku setelah berhasil dikirim. Jika pengiriman gagal atau ditolak, kode sebelumnya tetap berlaku hingga kedaluwarsa.
 
-Adapter mendaftarkan aksi pesan kodenya sendiri saat bootstrap melalui `notify:registerEmailPurpose` dan mengirim melalui `notify:sendEmail`. Registrasi, isi kode, dan sinkronisasi pengirim dimiliki adapter ini. Gateway TFA hanya menyediakan hook siklus hidup adapter yang netral. Penonaktifan gateway membatalkan antrean SMTP miliknya; aktivasi ulang memulihkan registrasinya.
+Panjang kode dan jeda pengiriman berasal dari `notify:emailDeliveryPolicy` terkini saat kode diterbitkan. Fungsi verifikasi bersama menghasilkan digit acak kriptografis. Perubahan panjang yang disimpan berlaku untuk tantangan berikutnya, termasuk kode pengganti saat pengiriman ulang. Kode penyiapan dan login yang sudah diterbitkan mempertahankan panjang aslinya sampai digunakan, diganti, atau kedaluwarsa; perubahan pengaturan tidak menafsirkan ulang kode tersebut. Metadata panjang masukan menjelaskan tantangan yang diterbitkan, bukan nilai kebijakan yang berubah setelahnya.
 
-### Persyaratan
+Kode tantangan disimpan dalam memori proses. Memulai ulang aplikasi atau menonaktifkan metode membatalkan kode penyiapan dan login yang masih menunggu. Deployment dengan beberapa instans harus mengarahkan permintaan ke instans yang sama selama masa berlaku tantangan.
 
-- Gateway Notification harus menyediakan pengiriman email verifikasi.
-- Pengirim SMTP harus dikonfigurasi dan diaktifkan di administrasi gateway Notification.
-- Akun pengguna harus memiliki email utama yang sudah terverifikasi.
+### Registrasi dan Siklus Hidup
 
-### Perilaku runtime
-
-- Kode challenge disimpan di memori proses. Restart aplikasi akan membatalkan kode setup/login yang masih menunggu.
-- Pada deployment multi-instance, adapter ini sebaiknya dipakai hanya jika request selama jendela challenge diarahkan ke instance yang sama.
-
-### Kebijakan Pengiriman
-
-Panjang kode dan jeda pengiriman dibaca dari `notify:emailDeliveryPolicy`. Adapter tidak memiliki pengaturan panjang kode terpisah. Fungsi verifikasi bersama menghasilkan digit acak kriptografis; metode ini mendeklarasikan tampilan dan sumber bahasanya.
+Adapter mendaftarkan aksi pesan kodenya saat bootstrap melalui `notify:registerEmailPurpose` dan mengirim melalui `notify:sendEmail`. Adapter memiliki registrasi, isi pesan, dan status tantangan; gateway TFA menyediakan hook siklus hidup adapter yang netral. Penonaktifan gateway membatalkan antrean SMTP dan tantangan tertundanya. Aktivasi ulang membuat registrasi baru tanpa memulihkan tantangan lama. Tampilan login dan sumber bahasa dimiliki metode ini.
 
 ## Keamanan
 
