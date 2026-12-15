@@ -281,3 +281,19 @@ test("/sw.js is served unauthenticated with root scope header", async () => {
     assert.match(recorder.body, /addEventListener\(['"]install['"]/);
     assert.match(recorder.body, /addEventListener\(['"]fetch['"]/);
 });
+
+test("page reload explains a session revoked by a timeout change", async () => {
+    const token = issueAccessToken("timeout-user", "user", 60);
+    revokeAccessTokensForSubject("timeout-user", "session_timeout_changed");
+    const recorder = createResponseRecorder();
+    await createUiRoutes()(
+        { headers: { cookie: `cognis_access_token=${token}` } } as any,
+        recorder.res as any,
+        new URL("http://localhost/dashboard"),
+    );
+    assert.equal(recorder.status, 302);
+    assert.equal(
+        recorder.headers.location,
+        "/login?reason=session_timeout_changed",
+    );
+});

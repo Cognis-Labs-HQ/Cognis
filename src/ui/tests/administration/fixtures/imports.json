@@ -54,6 +54,7 @@
         "adapterCompositeKey",
         "resolveAdapterControlUrl"
     ],
+    "./reuse/component-status.js": ["bindComponentToggle"],
     "./control-bindings.js": ["createAdministrationControlBindings"],
     "./reloaders.js": ["createAdministrationReloaders"],
     "./runtime-toggles.js": ["syncRuntimeToggleControls"],

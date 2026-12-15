@@ -129,11 +129,6 @@ export async function requestKeyringSetup(
         title: i18n.t("adapter.auth.keyring.setup_title"),
         body: `<div class="stack"><p>${escapeHtml(i18n.t("adapter.auth.keyring.setup_message"))}</p>${formBuilder.render()}</div>`,
         actions: [
-            {
-                id: "setup",
-                label: i18n.t("adapter.auth.keyring.setup_action"),
-                variant: "confirm",
-            },
             ...(accountPassword
                 ? [
                       {
@@ -141,10 +136,15 @@ export async function requestKeyringSetup(
                           label: i18n.t(
                               "adapter.auth.keyring.setup_use_account_password",
                           ),
-                          variant: "confirm",
+                          variant: "neutral",
                       },
                   ]
                 : []),
+            {
+                id: "setup",
+                label: i18n.t("adapter.auth.keyring.setup_action"),
+                variant: "confirm",
+            },
         ],
         onOpen(overlay, dismiss) {
             if (signal?.aborted) {
@@ -152,6 +152,13 @@ export async function requestKeyringSetup(
                 return;
             }
             signal?.addEventListener("abort", dismiss, { once: true });
+            const reusePassword = overlay.querySelector(
+                '[data-popup-action="use-account-password"]',
+            );
+            if (reusePassword) {
+                reusePassword.classList.add("btn-neutral");
+                reusePassword.style.marginInlineEnd = "auto";
+            }
             const formElement = overlay.querySelector("#keyring-setup-form");
             if (formElement instanceof HTMLFormElement) {
                 formController = formBuilder.attach(formElement);

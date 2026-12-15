@@ -338,6 +338,7 @@ function scheduleDeferredLoginSetup(i18n, signal) {
 }
 
 window.addEventListener("cognis:navbar-plugins-refresh", () => {
+    uiCtx.capabilities.get("router:invalidateRoutes")?.();
     invalidateUiProviders();
     invalidateNavbarPlugins();
     ensureNavbarPluginsLoaded()
@@ -661,6 +662,7 @@ export async function renderDashboardLayout(root, slots = {}) {
     if (!showFooter) root.querySelector(".global-footer")?.remove();
 
     applyStaticTranslations(i18n, root);
+    uiCtx.capabilities.get("ui:navbarLinks")?.render?.(i18n);
     mountFooterLinks(root.querySelector(".app-shell"), { i18n });
     if (
         enableAccountEnhancements &&

@@ -35,7 +35,9 @@ for (const activation of ["click", "Enter", " "]) {
                 );
             await settle();
             assert.equal(
-                target.getAttribute("aria-expanded"),
+                target
+                    .querySelector(".notif-broadcast-details")
+                    .getAttribute("aria-expanded"),
                 String(expanded),
             );
             assert.equal(
@@ -43,10 +45,14 @@ for (const activation of ["click", "Enter", " "]) {
                 expanded,
             );
             assert.equal(
-                target.getAttribute("aria-label"),
+                target
+                    .querySelector(".notif-broadcast-details")
+                    .getAttribute("aria-label"),
                 fixture.i18n.t(
                     `gateway.notify.admin.broadcast_${expanded ? "collapse" : "expand"}_details`,
-                ),
+                ) +
+                    " · " +
+                    target.cells[0].textContent,
             );
             assert.deepEqual(details(fixture), expanded ? ["A"] : []);
         }
@@ -67,7 +73,12 @@ test("Broadcast collapse before read settlement stays collapsed and explicit re-
     row(fixture, "A").click();
     pending.resolve(response([]));
     await settle();
-    assert.equal(row(fixture, "A").getAttribute("aria-expanded"), "false");
+    assert.equal(
+        row(fixture, "A")
+            .querySelector(".notif-broadcast-details")
+            .getAttribute("aria-expanded"),
+        "false",
+    );
     assert.deepEqual(details(fixture), []);
     row(fixture, "A").click();
     await settle();
@@ -94,8 +105,18 @@ for (const staleOutcome of ["success", "rejection"]) {
         else first.reject(new TypeError("Synthetic stale read failure"));
         await settle();
         assert.deepEqual(details(fixture), ["B"]);
-        assert.equal(row(fixture, "A").getAttribute("aria-expanded"), "false");
-        assert.equal(row(fixture, "B").getAttribute("aria-expanded"), "true");
+        assert.equal(
+            row(fixture, "A")
+                .querySelector(".notif-broadcast-details")
+                .getAttribute("aria-expanded"),
+            "false",
+        );
+        assert.equal(
+            row(fixture, "B")
+                .querySelector(".notif-broadcast-details")
+                .getAttribute("aria-expanded"),
+            "true",
+        );
         assert.equal(fixture.notices.length, 0);
     });
 }
@@ -117,7 +138,12 @@ test("Broadcast A to B to A coalesces the pending A read and paints only current
     second.resolve(response([]));
     await settle();
     assert.deepEqual(details(fixture), ["A"]);
-    assert.equal(row(fixture, "B").getAttribute("aria-expanded"), "false");
+    assert.equal(
+        row(fixture, "B")
+            .querySelector(".notif-broadcast-details")
+            .getAttribute("aria-expanded"),
+        "false",
+    );
     assert.equal(fixture.notices.length, 0);
 });
 
@@ -135,7 +161,12 @@ for (const failure of ["http", "network", "malformed"]) {
         });
         row(fixture, "A").click();
         await settle();
-        assert.equal(row(fixture, "A").getAttribute("aria-expanded"), "false");
+        assert.equal(
+            row(fixture, "A")
+                .querySelector(".notif-broadcast-details")
+                .getAttribute("aria-expanded"),
+            "false",
+        );
         assert.notEqual(row(fixture, "A").getAttribute("aria-busy"), "true");
         assert.deepEqual(details(fixture), []);
         assert.deepEqual(fixture.notices, [
@@ -206,5 +237,10 @@ test("Broadcast toggle keyboard events do not activate the parent detail row", a
     }
     await settle();
     assert.equal(stateRequests(fixture).length, 0);
-    assert.equal(row(fixture, "A").getAttribute("aria-expanded"), "false");
+    assert.equal(
+        row(fixture, "A")
+            .querySelector(".notif-broadcast-details")
+            .getAttribute("aria-expanded"),
+        "false",
+    );
 });
