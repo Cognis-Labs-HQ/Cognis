@@ -18,17 +18,26 @@ export class PendingLoginLifetimes {
     create(
         id: string,
         accountId: string,
-        expiresAt: number,
+        deadline: () => number,
         expire: () => void,
     ): PendingLoginLifetime {
         const controller = new AbortController();
         const lifetime = Object.freeze({
             id,
             accountId,
-            expiresAt,
+            get expiresAt() {
+                return deadline();
+            },
             signal: controller.signal,
         });
-        const timer = setTimeout(expire, Math.max(0, expiresAt - Date.now()));
+        const check = () => {
+            const entry = this.entries.get(id);
+            if (!entry || entry.lifetime !== lifetime) return;
+            const remaining = deadline() - Date.now();
+            if (remaining <= 0) expire();
+            else entry.timer = setTimeout(check, remaining).unref();
+        };
+        const timer = setTimeout(check, Math.max(0, deadline() - Date.now()));
         timer.unref();
         this.entries.set(id, { lifetime, controller, timer });
         return lifetime;

@@ -1,4 +1,5 @@
 import type { RegisterNotificationAction } from "../../../gateways/notify/contracts/action-delivery.js";
+import { deliveryRetrySeconds } from "../../../gateways/reuse/delivery-retry.js";
 import {
     MIN_VERIFICATION_CODE_LENGTH,
     MAX_VERIFICATION_CODE_LENGTH,
@@ -46,6 +47,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
     readonly name = "Email Code";
 
     private active = true;
+
     private readonly challenges = new Map<string, CodeChallenge>();
     private readonly pendingDeliveries = new Map<
         string,
@@ -103,20 +105,24 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
             "notify:registerEmailPurpose",
         );
         if (register) {
-            const purpose = await register("loginCode", (variables) => ({
+            const message = (variables: Record<string, string>) => ({
                 subject: "Your Cognis verification code",
                 body: `Your verification code is ${variables.code}.`,
-            }));
+            });
+            const loginPurpose = await register("loginCode", message);
+            const setupPurpose = await register("setupCode", message);
             this.context.deliverVerificationEmail = (
                 recipientEmail,
                 code,
                 lifetime,
+                scope,
             ) =>
                 ctx.capabilities
                     .require<CapabilityContracts>("system:contracts")
                     .resolve<
                         (input: {
                             purpose: string;
+                            interactive: boolean;
                             recipientEmail: string;
                             variables: Record<string, string>;
                             signal: AbortSignal;
@@ -126,7 +132,8 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                         "notify:deliverEmail",
                         1,
                     )({
-                    purpose,
+                    purpose: scope === "login" ? loginPurpose : setupPurpose,
+                    interactive: true,
                     recipientEmail,
                     variables: { code },
                     ...lifetime,
@@ -204,6 +211,8 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         if (!challenge || challenge.code !== code) {
             return false;
         }
+        // A late resend must not create another valid code after verification.
+
         this.challenges.delete(key);
         challenge.controller.abort();
         this.pendingDeliveries.get(key)?.controller.abort();
@@ -254,10 +263,15 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                         Date.now() + CODE_EXPIRY_MS,
                     );
                     const delivery = await this.context
-                        .deliverVerificationEmail!(input.email, code, {
-                        signal: controller.signal,
-                        expiresAt,
-                    });
+                        .deliverVerificationEmail!(
+                        input.email,
+                        code,
+                        {
+                            signal: controller.signal,
+                            expiresAt,
+                        },
+                        scope,
+                    );
                     if (
                         !this.active ||
                         controller.signal.aborted ||
@@ -373,6 +387,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         pendingPayload: Record<string, unknown>;
         view: {
             prompt: string;
+            retryAfterSeconds: number;
             fields: Array<{
                 key: string;
                 label: string;
@@ -407,6 +422,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     challenge.receipt.status === "sent"
                         ? "adapter.tfa.smtp.setup_prompt"
                         : "adapter.tfa.smtp.setup_prompt_queued",
+                retryAfterSeconds: Math.ceil(this.deliveryIntervalMs / 1000),
                 fields: [
                     {
                         key: "code",
@@ -491,6 +507,7 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         lifetime: TfaChallengeLifetime;
     }): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -523,6 +540,28 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     : this.buildCooldownMetadata(Date.now(), interval)),
             };
         } catch (error) {
+            const errorMessage =
+                error instanceof Error ? error.message : String(error);
+            if (errorMessage === "email_rate_limited") {
+                const now = Date.now();
+
+                const retry = deliveryRetrySeconds(error);
+                const retryMs = retry ? retry * 1000 : this.deliveryIntervalMs;
+                return {
+                    ready: true,
+                    rateLimited: true,
+                    message: "email_rate_limited",
+                    maxLength: this.getLiveChallenge(
+                        challengeKey(
+                            "login",
+                            input.accountId,
+                            input.lifetime.id,
+                        ),
+                    )?.code.length,
+                    retryAfterSeconds: Math.ceil(retryMs / 1000),
+                    resendAvailableAt: new Date(now + retryMs).toISOString(),
+                };
+            }
             log?.("error", "smtp_tfa_challenge_admission_failed", {
                 component: "adapter-tfa-smtp",
                 operation: "sendLoginCode",

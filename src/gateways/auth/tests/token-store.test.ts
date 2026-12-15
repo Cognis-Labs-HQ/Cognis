@@ -355,3 +355,40 @@ test("onboarding revocation persistence failure remains retryable without restor
         },
     );
 });
+
+test("only revoked sessions can retain the timeout reason after reload", async () => {
+    const reason = "session_timeout_changed";
+    assert.equal(
+        parseTokenStoreEntry(
+            [tokenHash, { ...record, revocationReason: reason }],
+            now,
+        ),
+        null,
+    );
+    assert.equal(
+        parseTokenStoreEntry(
+            [tokenHash, { ...record, revocationReason: "unknown" }],
+            now,
+            true,
+        ),
+        null,
+    );
+    await withStore(
+        { version: 2, tokens: [], revokedTokens: [] },
+        async (load) => {
+            const initial = await load();
+            const session = initial.issueAccessToken(
+                "timeout-user",
+                "user",
+                60,
+            );
+            initial.revokeAccessTokensForSubject("timeout-user", reason);
+            const restarted = await load();
+            assert.equal(restarted.verifyAccessToken(session), null);
+            assert.equal(
+                restarted.lookupAccessToken(session)?.revocationReason,
+                reason,
+            );
+        },
+    );
+});
