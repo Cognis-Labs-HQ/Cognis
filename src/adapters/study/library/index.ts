@@ -115,7 +115,14 @@ export async function bootstrapStudyAdapter(
     )?.("study", "Study");
     const { dispatch: dispatchNotification, accounts: accountStore } =
         createNotificationDelivery(ctx);
+    const classAccess = () =>
+        ctx.capabilities.get<StudyClassAccessCapability>(
+            "study:classes:access",
+        );
     const contentNotifiers = createContentNotifiers({
+        enrolledAccounts: async (language) =>
+            (await classAccess()?.enrolledAccounts?.(language)) ??
+            new Set<string>(),
         accounts: accountStore,
         dispatch: dispatchNotification,
         flow: ctx.flow,
@@ -123,9 +130,7 @@ export async function bootstrapStudyAdapter(
     });
     const service = new LibraryService(
         store,
-        ctx.capabilities.get<StudyClassAccessCapability>(
-            "study:classes:access",
-        ),
+        classAccess(),
         ctx.flow,
         ctx.log,
         ctx.capabilities.get<StringLocalizationCapability>(
@@ -176,6 +181,8 @@ export async function bootstrapStudyAdapter(
             service,
             ctx.capabilities.get<RouteContext>("auth:routeContext"),
             ctx.log,
+            async (accountId) =>
+                (await classAccess()?.learningLanguages?.(accountId)) ?? [],
         ),
         "study",
     );

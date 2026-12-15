@@ -4,6 +4,7 @@ import test from "node:test";
 import {
     areModuleDependenciesSatisfied,
     dependencyLifecycleAction,
+    dependencyMessage,
     moduleDependencyActionState,
     resolveModuleDependencyErrorMessage,
     resolveInstallDependencies,
@@ -172,4 +173,33 @@ test("installation and enablement both run dependency preflight", async () => {
         /\["install", "enable"\]\.includes\(action\)/g,
     );
     assert.equal(preflightChecks?.length, 2);
+});
+
+test("dependency guidance distinguishes optional, required, mixed and ready states", () => {
+    const translate = { t: (key) => key };
+    const ready = (module) => ({
+        ...module,
+        installed: true,
+        status: "enabled",
+    });
+    assert.equal(
+        dependencyMessage(requesting, [], translate),
+        "ui.app.modules.dependencies_message",
+    );
+    assert.equal(
+        dependencyMessage(requesting, [ready(required)], translate),
+        "ui.app.modules.dependencies_optional",
+    );
+    assert.equal(
+        dependencyMessage(requesting, [ready(optional)], translate),
+        "ui.app.modules.dependencies_required",
+    );
+    assert.equal(
+        dependencyMessage(
+            requesting,
+            [ready(required), ready(optional)],
+            translate,
+        ),
+        "",
+    );
 });

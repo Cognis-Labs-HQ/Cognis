@@ -8,7 +8,9 @@ Akun memerlukan email utama terverifikasi dan pengiriman email aktif.
 
 ## Contoh
 
-Minta kode penyiapan, masukkan kode diterima, lalu konfirmasi; gunakan metode saat masuk meminta verifikasi.
+1. Di Administrasi, konfigurasikan dan aktifkan SMTP pada gateway Notifikasi.
+2. Atur **Panjang Kode** di sana, misalnya menjadi 8 digit, lalu simpan. Kode verifikasi email baru serta kode penyiapan dan login TFA Kode Email menggunakan nilai tersebut.
+3. Di Pengaturan, aktifkan TFA Kode Email dan masukkan kode yang dikirim ke alamat email utama akun yang sudah diverifikasi. Saat login, gunakan kode dari tantangan terbaru; pengiriman ulang menerbitkan kode pengganti berdasarkan kebijakan terkini.
 
 ## Hasil yang Diharapkan
 
