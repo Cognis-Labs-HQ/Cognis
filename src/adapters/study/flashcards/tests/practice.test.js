@@ -529,9 +529,12 @@ test("a correctly answered previous card shows its full answer without repeating
 
 test("cards without reading distractors can reveal their answer without switching modes or earning an unaided grade", async () => {
     const harness = practiceHarness("new", "new", { choices: [] });
-    assert.match(harness.target.innerHTML, /data-practice-reveal/);
+    assert.match(harness.target.innerHTML, /btn-prompt" data-practice-reveal/);
+    const nextButton = harness.nodes.get("[data-practice-next]");
+    assert.equal(nextButton.classes.has("btn-prompt"), false);
     assert.equal(harness.nodes.get("[data-practice-answer]").hidden, true);
     await harness.click("[data-practice-reveal]", {});
+    assert.equal(nextButton.classes.has("btn-prompt"), true);
     assert.equal(harness.nodes.get("[data-practice-answer]").hidden, false);
     await harness.click("[data-practice-next]", {});
     assert.deepEqual(harness.grades, ["again"]);

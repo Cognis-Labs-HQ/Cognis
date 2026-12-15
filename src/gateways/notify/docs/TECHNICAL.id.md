@@ -4,6 +4,12 @@ Antarmuka publik dan aturan operasional Notifikasi.
 
 ## Antarmuka
 
+Daftar siaran menyediakan peran dari `auth:listAccessRoles` sebagai `availableRoles`. Klien mengirim peran yang dicentang dalam `targetRoles`.
+
+Administrator dapat menggunakan `DELETE /api/v1/notify/broadcasts/:id` untuk menghapus siaran serta catatan konfirmasi dan penutupannya dalam satu transaksi. Penghapusan berulang mengembalikan HTTP 204.
+
+Pengujian penyedia dan pesan debug mendukung `Prefer: respond-async`. Setelah HTTP 202, kirim `operationId` yang diterima melalui POST ke rute yang sama dengan akses administrator. Permintaan lanjutan tidak menyertakan isi pesan atau konfigurasi. Kesalahan transportasi saat pengujian dicatat sebagai `adapter_test_request_failed` tanpa nilai formulir. Pembatalan tidak memicu kesalahan.
+
 ### Contoh Penggunaan
 
 Komponen memakai kapabilitas ctx, bukan menyimpan implementasi gateway:
@@ -32,6 +38,8 @@ Registrasi kontrak adapter mengikuti [kontrak bootstrap gateway bersama](/docs/g
 Adapter pengirim memiliki pengaturan transportasi dan uji. Akun memilih pengirim kategori di Pengaturan; pengirim selalu aktif tetap berjalan.
 
 ## Perilaku
+
+Klien admin `notify:adapterClient.isConfigured({ adapterId, signal })` memeriksa kolom wajib berdasarkan pengaturan, nilai lingkungan, dan nama rahasia yang sudah tersimpan. Saat bagian debug ditutup, pemeriksaan pengiriman berhenti dan pesan yang terlambat tidak ditampilkan.
 
 ### Gateway Notifikasi
 

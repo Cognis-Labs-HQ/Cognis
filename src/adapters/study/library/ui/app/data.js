@@ -11,7 +11,12 @@ import {
     fetchLibraryLocations,
 } from "/static/gateways/study/library-client.js";
 
-export async function loadLibrary(languageCode, i18n, { signal } = {}) {
+export async function loadLibrary(
+    languageCode,
+    i18n,
+    { signal, allLanguages = false } = {},
+) {
+    if (!languageCode && !allLanguages) return { schemas: [], entries: [] };
     let schemas = [];
     let entries = [];
     try {

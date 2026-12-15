@@ -1,3 +1,4 @@
+import * as countdown from "../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
@@ -12,6 +13,7 @@ for (const [code, key] of [
         const { createTfaLoginClient } = loadTestModule(
             new URL("../ui/login-flow.js", import.meta.url),
             {
+                "/static/reuse/button-countdown.js": countdown,
                 "/static/reuse/capabilities.js": createDiagnosticFixture(),
                 "/static/reuse/auth-setup-route.js": {
                     redirectToRequiredTfaSetup() {},
