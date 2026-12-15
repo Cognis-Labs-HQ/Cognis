@@ -48,8 +48,10 @@ let sessionExpiryNavigationPending = false;
 const accountInfoByAccount = new Map();
 let verifiedOfflineSession = null;
 
-const sessionIdentity = createSessionIdentityClient(apiFetch, () =>
-    localStorage.getItem("cognis_access_token"),
+const sessionIdentity = createSessionIdentityClient(
+    apiFetch,
+    () => localStorage.getItem("cognis_access_token"),
+    log,
 );
 uiCtx.capabilities.contribute("session:verifyIdentity", sessionIdentity.verify);
 uiCtx.capabilities.contribute(

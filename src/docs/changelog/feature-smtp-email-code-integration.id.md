@@ -90,6 +90,10 @@
 
 Pemilih bahasa dan pengaturan Study menggunakan bahasa antarmuka untuk nama, keterangan, dan label aksesibilitas. Bahasa yang dipelajari tetap sama.
 
+## Akses pustaka dan log kesalahan
+
+Menonaktifkan Classes juga menonaktifkan Pustaka. Log kesalahan mencatat kegagalan tindakan siaran, kegagalan permintaan penyimpanan persisten di peramban dan respons penolakan sesi yang tidak dapat dibaca.
+
 ## Komit
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -130,3 +134,4 @@ Pemilih bahasa dan pengaturan Study menggunakan bahasa antarmuka untuk nama, ket
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
 - [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
 - [83133bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/83133bb1a0944771e701263c2eaaf23fc98d55cd)
+- [0cbb0ed](https://github.com/Cognis-Labs-HQ/Cognis/commit/0cbb0edaf40a150b31ce36f6569a63585bccc1e1)

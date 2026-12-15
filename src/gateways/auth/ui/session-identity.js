@@ -1,9 +1,9 @@
 /**
  * Auth-owned, token-bound browser identity verification.
- * createSessionIdentityClient(apiFetch, getToken) exposes verify/get/clear.
+ * createSessionIdentityClient(apiFetch, getToken, log) exposes verify/get/clear.
  * Call verify inside authentication flows before interpreting an identity.
  */
-export function createSessionIdentityClient(apiFetch, getToken) {
+export function createSessionIdentityClient(apiFetch, getToken, log) {
     const identities = new Map();
     const pending = new Map();
     let generation = 0;
@@ -37,7 +37,25 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                     if (response.status !== 401 && response.status !== 403)
                         throw new Error("session_identity_unavailable");
                     identities.delete(token);
-                    const payload = await response.json?.().catch(() => null);
+                    let payload;
+                    try {
+                        payload = await response.json?.();
+                    } catch (error) {
+                        if (
+                            started === generation &&
+                            error?.name !== "AbortError"
+                        )
+                            void log?.(
+                                "error",
+                                "session_identity_denial_parse_failed",
+                                {
+                                    component: "auth-gateway",
+                                    operation: "verifyResult",
+                                    status: response.status,
+                                    errorName: error?.name,
+                                },
+                            );
+                    }
                     if (started !== generation) return null;
                     return {
                         identity: null,

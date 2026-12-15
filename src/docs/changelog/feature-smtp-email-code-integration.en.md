@@ -90,6 +90,10 @@
 
 The Study language selector and settings use the interface language for names, tooltips and accessible labels. Selecting a display language keeps the current study language.
 
+## Library access and error logs
+
+Disabling Classes also disables Library. The error log records failed broadcast actions, failed requests for persistent browser storage and unreadable session denial responses.
+
 ## Commits
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -130,3 +134,4 @@ The Study language selector and settings use the interface language for names, t
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
 - [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
 - [83133bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/83133bb1a0944771e701263c2eaaf23fc98d55cd)
+- [0cbb0ed](https://github.com/Cognis-Labs-HQ/Cognis/commit/0cbb0edaf40a150b31ce36f6569a63585bccc1e1)

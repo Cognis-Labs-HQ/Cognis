@@ -26,6 +26,8 @@ Inhaltsdatensätze können einen Namensraumwert `class` wie `lexical:noun` oder 
 
 ## Konfiguration
 
+Die Bibliothek benötigt den Adapter Classes, um die Sprachbelegung für Listen und Direktlinks zu prüfen.
+
 Sprachanbieter liefern versionierte Schemas, Konstruktoren und Inhaltspakete. Filter und Darstellung folgen den Deklarationen; Rechte gelten je Inhalt.
 
 ## Verhalten

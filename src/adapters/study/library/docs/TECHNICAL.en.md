@@ -52,6 +52,8 @@ Content records may declare a namespaced `class` value such as `lexical:noun` or
 
 ## Configuration
 
+Library requires the Classes adapter to check language enrollment for lists and direct links.
+
 Language providers supply versioned schemas, constructors and content packs. Metadata filters and presentation derive from those declarations; visibility, review and edit rights are resource-specific.
 
 ## Behavior

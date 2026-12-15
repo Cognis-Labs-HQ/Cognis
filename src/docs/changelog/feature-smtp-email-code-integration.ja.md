@@ -90,6 +90,10 @@
 
 学習画面の言語選択と設定では、言語名、ツールチップ、読み上げ用のラベルを表示言語に合わせます。学習対象の言語は変わりません。
 
+## ライブラリへのアクセスとエラーログ
+
+Classes を無効にするとライブラリも無効になります。配信の操作やブラウザーの永続ストレージの要求に失敗した場合や、セッション拒否の応答を読み取れない場合は、エラーログに記録されます。
+
 ## コミット
 
 - [569ad97](https://github.com/Cognis-Labs-HQ/Cognis/commit/569ad9700af1f4b55c1aeb77e478e62c9a97c494)
@@ -130,3 +134,4 @@
 - [21b2e1f](https://github.com/Cognis-Labs-HQ/Cognis/commit/21b2e1f584db66a2362cfae8160e6801ab655822)
 - [75b57ca](https://github.com/Cognis-Labs-HQ/Cognis/commit/75b57ca6ecc08599e6619887d988a0a88cbd462f)
 - [83133bb](https://github.com/Cognis-Labs-HQ/Cognis/commit/83133bb1a0944771e701263c2eaaf23fc98d55cd)
+- [0cbb0ed](https://github.com/Cognis-Labs-HQ/Cognis/commit/0cbb0edaf40a150b31ce36f6569a63585bccc1e1)

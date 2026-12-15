@@ -33,6 +33,9 @@ test(
         await browser.waitFor("document.querySelector('#app')");
         await browser.evaluate(`(async()=>{
  localStorage.setItem("cognis_role","owner");
+ window.logs=[];
+ const {uiCapabilities}=await import("/static/reuse/capabilities.js");
+ uiCapabilities.contribute("ui:log",(...args)=>logs.push(args));
  window.requests=[];
  window.toasts=[];
  window.actions=[];
@@ -176,6 +179,24 @@ test(
         );
         await browser.waitFor(
             'toasts.at(-1)===strings.t("gateway.notify.admin.broadcast_delete_failed") && !find(".notif-broadcast-delete").disabled',
+        );
+        assert.deepEqual(
+            await browser.evaluate(
+                'logs.filter(([,event])=>event==="broadcast_action_failed")',
+            ),
+            [
+                [
+                    "error",
+                    "broadcast_action_failed",
+                    {
+                        component: "notify-gateway",
+                        operation: "changeBroadcast",
+                        broadcastId: "row",
+                        action: "delete",
+                        errorName: "Error",
+                    },
+                ],
+            ],
         );
         await browser.evaluate('find(".notif-broadcast-details").click()');
         await browser.waitFor(

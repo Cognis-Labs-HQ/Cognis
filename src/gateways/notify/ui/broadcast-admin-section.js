@@ -1,3 +1,4 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { ACCESS_ROLES, getRoleLabel } from "/static/reuse/access-role.js";
 import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
 import { renderMarkdown } from "/static/reuse/markdown-renderer.js";
@@ -6,6 +7,8 @@ import {
     isTrustedHttpUrl,
     loadTrustedDomains,
 } from "/static/reuse/trusted-domains.js";
+
+const log = bindCapability("ui:log");
 
 /**
  * Broadcast administration section for the notification gateway.
@@ -797,6 +800,13 @@ export function createAdminSection({
             );
         } catch (error) {
             if (signal?.aborted || error?.name === "AbortError") return;
+            void log("error", "broadcast_action_failed", {
+                component: "notify-gateway",
+                operation: "changeBroadcast",
+                broadcastId: id,
+                action,
+                errorName: error?.name,
+            });
             showToast(
                 i18n.t(
                     deleting

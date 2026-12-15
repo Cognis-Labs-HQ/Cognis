@@ -50,6 +50,8 @@ Rekaman konten dapat mendeklarasikan nilai `class` bernamespace seperti `lexical
 
 ## Konfigurasi
 
+Pustaka memerlukan adaptor Classes untuk memeriksa pendaftaran bahasa pada daftar dan tautan langsung.
+
 Penyedia bahasa memasok skema, konstruktor, dan paket versi. Filter serta presentasi mengikuti deklarasi; visibilitas, tinjauan, dan edit bersifat per sumber daya.
 
 ## Perilaku

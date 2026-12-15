@@ -874,7 +874,7 @@ export async function mount(root, { signal } = {}) {
                 preferences.offlineEnabled === true
             )
                 void globalThis.navigator?.storage?.persist?.().catch((error) =>
-                    log("warn", "offline_storage_persistence_unavailable", {
+                    log("error", "offline_storage_persistence_unavailable", {
                         component: "core",
                         operation: "requestPersistentStorage",
                         errorName: error?.name,

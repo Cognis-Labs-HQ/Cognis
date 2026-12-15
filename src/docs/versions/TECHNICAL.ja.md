@@ -65,7 +65,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | Link Share                 | `src/adapters/share/link/`          | `1.1.49`   |
 | User Share                 | `src/adapters/share/user/`          | `1.1.22`   |
 | Classes (Study)            | `src/adapters/study/classes/`       | `1.4.17`   |
-| Library (Study)            | `src/adapters/study/library/`       | `4.1.41`   |
+| Library (Study)            | `src/adapters/study/library/`       | `4.1.42`   |
 | Drawing (Study)            | `src/adapters/study/drawing/`       | `1.1.5`    |
 | フラッシュカードアダプター | `src/adapters/study/flashcards/`    | `1.5.40`   |
 | Progress (Study)           | `src/adapters/study/progress/`      | `1.3.7`    |
@@ -78,16 +78,16 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | コンポーネント        | パス                          | バージョン |
 | --------------------- | ----------------------------- | ---------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`    |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.44`   |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.45`   |
 | Share                 | `src/gateways/share/`         | `1.9.35`   |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.28`   |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.27`   |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.28`   |
 | Social                | `src/gateways/social/`        | `1.4.10`   |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11`   |
 | Registration          | `src/gateways/registration/`  | `1.2.26`   |
 | Logging               | `src/gateways/logging/`       | `1.5.27`   |
 | Observability         | `src/gateways/observability/` | `1.0.10`   |
-| Study                 | `src/gateways/study/`         | `2.6.29`   |
+| Study                 | `src/gateways/study/`         | `2.6.30`   |
 | Calendar              | `src/gateways/calendar/`      | `1.7.40`   |
 
 ### ツール
