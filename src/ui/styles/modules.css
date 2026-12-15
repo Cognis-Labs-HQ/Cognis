@@ -451,6 +451,17 @@ body[data-theme="light"]:has(.module-detail) .global-topbar {
     border-radius: 999px;
     background: var(--surface-soft);
 }
+.module-configuration-links:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+}
+.module-configuration-links a {
+    padding: 0.5rem 0.8rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
 .module-detail-branch {
     display: grid;
     gap: 0.4rem;

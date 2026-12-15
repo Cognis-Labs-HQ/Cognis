@@ -1,3 +1,4 @@
+import { bindComponentToggle } from "./reuse/component-status.js";
 import { bindDependencyLinks } from "./dependency-links.js";
 import {
     createAdministrationSave,
@@ -160,6 +161,15 @@ function getAdministrationControlBindings() {
             escapeHtml,
             toggleModule,
             toggleGateway,
+            toggleAdapter,
+            log: (...args) => uiCtx.capabilities.get("ui:log")?.(...args),
+            reconcile: async () => {
+                await Promise.all([
+                    reloadModules(),
+                    reloadGatewaysAndAdapters(),
+                ]);
+                await composer.refresh(elements);
+            },
             importGithubModule,
             reloadModules,
             reloadGateways,
@@ -168,11 +178,11 @@ function getAdministrationControlBindings() {
     });
 }
 
-function bindGatewayToggles() {
+function bindGatewayToggles(controls) {
     root.querySelectorAll(
         'input[type="checkbox"][data-gateway]:not([data-adapter])',
     ).forEach((toggle) => {
-        toggle.addEventListener("change", async () => {
+        bindComponentToggle(toggle, controls, async (status) => {
             const gatewayId = toggle.dataset.gateway;
             const previousState = !toggle.checked;
             const action = toggle.checked ? "enable" : "disable";
@@ -213,11 +223,11 @@ function bindGatewayToggles() {
                         return;
                     }
                     for (const dependencyId of disabledDependencies) {
-                        await toggleGateway(dependencyId, "enable");
+                        await status.toggleGateway(dependencyId, "enable");
                     }
                     await reloadGatewaysAndAdapters();
                 }
-                await toggleGateway(gatewayId, action);
+                await status.toggleGateway(gatewayId, action);
 
                 await reloadGatewaysAndAdapters();
 
@@ -274,7 +284,7 @@ function bindGatewayToggles() {
                                     (adapter.senderId ?? adapter.id) ===
                                     selectedAdapterId,
                             );
-                            await toggleAdapter(
+                            await status.toggleAdapter(
                                 gatewayId,
                                 selectedAdapterId,
                                 "enable",
@@ -317,7 +327,7 @@ function bindGatewayToggles() {
                         currentAdapterId &&
                         (adapter.active ?? adapter.enabled)
                     ) {
-                        await toggleAdapter(
+                        await status.toggleAdapter(
                             gatewayId,
                             currentAdapterId,
                             "disable",
@@ -326,7 +336,7 @@ function bindGatewayToggles() {
                     }
                 }
 
-                await toggleGateway(gatewayId, action);
+                await status.toggleGateway(gatewayId, action);
             }
 
             await reloadGatewaysAndAdapters();
@@ -350,12 +360,12 @@ async function toggleAdapter(
     );
 }
 
-function bindAdapterToggles() {
+function bindAdapterToggles(controls) {
     root.querySelectorAll(
         ".adapter-toggle[data-adapter][data-gateway]",
     ).forEach((toggle) => {
         if (!(toggle instanceof HTMLInputElement)) return;
-        toggle.addEventListener("change", async () => {
+        bindComponentToggle(toggle, controls, async (status) => {
             const adapterId = toggle.dataset.adapter;
             const gatewayId = toggle.dataset.gateway;
             if (!adapterId || !gatewayId) return;
@@ -450,7 +460,10 @@ function bindAdapterToggles() {
                         return;
                     }
                     for (const dependencyGatewayId of disabledGatewayDependencies) {
-                        await toggleGateway(dependencyGatewayId, "enable");
+                        await status.toggleGateway(
+                            dependencyGatewayId,
+                            "enable",
+                        );
                     }
                     for (const dependency of disabledAdapterDependencies) {
                         const dependentAdapter = adapterByCompositeKey.get(
@@ -459,7 +472,7 @@ function bindAdapterToggles() {
                                 dependency.adapterId,
                             ),
                         );
-                        await toggleAdapter(
+                        await status.toggleAdapter(
                             dependency.gatewayId,
                             dependency.adapterId,
                             "enable",
@@ -469,7 +482,7 @@ function bindAdapterToggles() {
                     await reloadGatewaysAndAdapters();
                 }
 
-                await toggleAdapter(
+                await status.toggleAdapter(
                     gatewayId,
                     adapterId,
                     "enable",
@@ -511,7 +524,7 @@ function bindAdapterToggles() {
                     return;
                 }
 
-                await toggleAdapter(
+                await status.toggleAdapter(
                     gatewayId,
                     adapterId,
                     "disable",
@@ -519,7 +532,7 @@ function bindAdapterToggles() {
                 );
 
                 if (isLastEnabled) {
-                    await toggleGateway(gatewayId, "disable");
+                    await status.toggleGateway(gatewayId, "disable");
                     await reloadGateways();
                 }
             }
@@ -532,7 +545,7 @@ function bindAdapterToggles() {
     });
 }
 
-function bindAdapterRows() {
+function bindAdapterRows(pageSignal) {
     root.querySelectorAll(
         ".adapter-inline-row[data-adapter-id][data-gateway-id]",
     ).forEach((row) => {
@@ -562,7 +575,9 @@ function bindAdapterRows() {
                 adapterId,
                 adapter.name ?? adapterId,
                 adapter,
+                pageSignal,
             );
+            if (pageSignal?.aborted) return;
             if (!openedSettings) {
                 row.open = !row.open;
             }
@@ -594,8 +609,11 @@ function bindStatusRerun() {
 }
 
 // prettier-ignore
-async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride = null) {
-    const signal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
+async function openAdapterConfig(gatewayId, adapterId, name, adapterOverride, pageSignal) {
+    const tutorialSignal = uiCtx.capabilities.get("ui:moduleTutorialTargets")?.settingsSignal(adapterId);
+    const signal = pageSignal && tutorialSignal
+        ? AbortSignal.any([pageSignal, tutorialSignal])
+        : pageSignal ?? tutorialSignal;
     if (signal?.aborted) return false;
     const configUrl = resolveAdapterControlUrl(gatewayId, adapterId, "config", adapterOverride);
     const testUrl = resolveAdapterControlUrl(gatewayId, adapterId, "test", adapterOverride);
@@ -655,6 +673,7 @@ export async function mount(rootElement, { signal } = {}) {
         await Promise.all(
             sectionMetadata.map((section) =>
                 loadGatewaySection(section, {
+                    signal,
                     i18n,
                     extendI18n,
                     escapeHtml,
@@ -719,9 +738,9 @@ export async function mount(rootElement, { signal } = {}) {
                         root,
                         moduleControlBindings,
                     );
-                    bindGatewayToggles();
-                    bindAdapterToggles();
-                    bindAdapterRows();
+                    bindGatewayToggles(moduleControlBindings);
+                    bindAdapterToggles(moduleControlBindings);
+                    bindAdapterRows(signal);
                     bindSummarySliderClicks(root);
                     bindDetailsToggleClicks(root);
                     bindDependencyLinks(root);
@@ -797,6 +816,7 @@ export async function mount(rootElement, { signal } = {}) {
         ...baseElements,
         ...topLevelGatewaySections.map((seconds) => ({
             id: seconds.id,
+            registeredId: seconds.registeredId,
             label: seconds.label,
             subComposerOptions: {
                 ...seconds.subComposerOptions,

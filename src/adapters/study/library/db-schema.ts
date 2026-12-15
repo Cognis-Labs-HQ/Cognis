@@ -72,6 +72,9 @@ export async function ensureLibraryStoreSchema(
             {
                 columns: ["scope_id", "source_record_id"],
             },
+            {
+                columns: ["scope_id", "dictionary_key"],
+            },
         ],
         columns: [
             { name: "id", type: "text", primaryKey: true },
@@ -90,6 +93,7 @@ export async function ensureLibraryStoreSchema(
                 default: "[]",
             },
             { name: "source_record_id", type: "text" },
+            { name: "dictionary_key", type: "text" },
             {
                 name: "provider_modified",
                 type: "boolean",

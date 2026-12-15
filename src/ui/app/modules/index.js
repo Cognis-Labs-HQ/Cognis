@@ -37,6 +37,8 @@ import {
 } from "./api.js";
 import {
     activateModule,
+    dispatchLifecycleRefresh,
+    mountConfigurationLinks,
     enableModuleWithIntegrityCheck,
     modulePreferenceLabels,
 } from "./activation.js";
@@ -62,6 +64,7 @@ import { openMarketplaceSettings } from "./source-settings.js";
 import { resolveModuleAssetUrl } from "./assets.js";
 import {
     confirmModuleDependencies,
+    dependencyMessage,
     resolveInstallDependencies,
     resolveModuleDependencyErrorMessage,
 } from "./dependencies.js";
@@ -89,6 +92,7 @@ let marketplaceEtag;
 let marketplaceSourceRevision;
 const filters = createModuleFilters();
 let selectedModule = null;
+let reviewedDependencies = new Map();
 let discoverySequence = 0;
 let marketplaceRefreshPending = false;
 let refreshScreenshotCarousels = () => {};
@@ -224,7 +228,10 @@ function renderLifecycleButton(module, action, consequence) {
     const labelKey = isPending
         ? pendingLabelKey
         : `ui.${["upgrade", "downgrade"].includes(updateDirection) ? "app.modules" : "reuse"}.${updateDirection}`;
-    return `<button type="button" class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
+    const hint = ["enable", "install"].includes(action)
+        ? dependencyMessage(module, modules, i18n)
+        : "";
+    return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
 }
 
 function renderModuleDetails(module) {
@@ -283,7 +290,7 @@ function renderModuleDetails(module) {
         advanced || settings
             ? `<div class="module-detail-header-actions">${advanced}${settings}</div>`
             : "";
-    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
+    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div><div class="module-configuration-links"></div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
 }
 
 function renderDetailActions(module) {
@@ -320,6 +327,7 @@ async function ensureModuleDependenciesReady(module) {
         modules,
         i18n,
         installAndEnableDependency,
+        reviewedDependencies,
     );
     if (!dependencySelection) return false;
     for (const dependency of resolveInstallDependencies(
@@ -327,14 +335,7 @@ async function ensureModuleDependenciesReady(module) {
         modules,
         dependencySelection.soft,
     )) {
-        if (!dependency.installed) {
-            const installed = await runLifecycleAction(dependency, "install");
-            if (!installed) return false;
-        }
-        if (dependency.status !== "enabled") {
-            const enabled = await runLifecycleAction(dependency, "enable");
-            if (!enabled) return false;
-        }
+        if (!(await installAndEnableDependency(dependency))) return false;
     }
     return true;
 }
@@ -352,8 +353,11 @@ async function runLifecycleAction(
     ) {
         return false;
     }
+    if (signal?.aborted) return false;
+    // Dependency prompts can outlive the snapshot they opened with.
+    module = modules.find((entry) => entry.uuid === module.uuid) ?? module;
     if (action === "enable") {
-        const result = await activateModule(module, i18n);
+        const result = await activateModule(module, i18n, signal);
         if (!result) return false;
     }
     if (
@@ -447,15 +451,21 @@ async function runLifecycleAction(
         delete module.status;
     }
     if (!signal?.aborted) {
+        discoverySequence++;
+        modules = modules.map((entry) =>
+            entry.uuid === module.uuid ? module : entry,
+        );
         selectedModule =
             selectedModule?.uuid === module.uuid ? module : selectedModule;
         refreshMarketplace();
     }
     dispatchLifecycleRefresh(module, action);
-    showToast(i18n.t(`ui.app.modules.${action}_complete`), { type: "success" });
+    showToast(i18n.t(`ui.app.modules.${action}_complete`), {
+        variant: "success",
+    });
     if (module.restartRequired) {
         showToast(i18n.t("ui.app.modules.restart_required"), {
-            type: "warning",
+            variant: "warning",
         });
     }
     void loadKnownModules(false, signal).catch((error) =>
@@ -471,21 +481,6 @@ async function installAndEnableDependency(dependency) {
     }
     if (dependency.status === "enabled") return true;
     return runLifecycleAction(dependency, "enable");
-}
-
-function dispatchLifecycleRefresh(module, action) {
-    window.dispatchEvent(
-        new CustomEvent("cognis:module-lifecycle-changed", {
-            detail: {
-                action,
-                moduleId: module.id,
-                moduleUuid: module.uuid,
-                status: module.status ?? "available",
-            },
-        }),
-    );
-    window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
-    window.dispatchEvent(new Event("cognis:navbar-refresh"));
 }
 
 function refreshMarketplace() {
@@ -504,6 +499,13 @@ function refreshMarketplace() {
             filters.categories.delete(category);
 
     composer?.refreshElements(["module-store"]);
+    if (selectedModule?.status === "enabled")
+        void mountConfigurationLinks(
+            pageRoot,
+            selectedModule,
+            i18n,
+            pageMountController?.signal,
+        );
     const sidebar = pageRoot?.querySelector("[data-module-sidebar]");
     if (sidebar) {
         const categories = [
@@ -540,9 +542,9 @@ async function loadKnownModules(
 ) {
     if (signal?.aborted) return;
     const sequence = ++discoverySequence;
-    const selectedModuleUuid =
-        selectedModule?.uuid ??
-        (restoreDetailRoute ? detailModuleUuid() : null);
+    const selectedModuleUuid = restoreDetailRoute
+        ? detailModuleUuid()
+        : selectedModule?.uuid;
     const snapshot = await loadMarketplaceState(marketplaceEtag, { signal });
     if (sequence !== discoverySequence || signal?.aborted) return;
     if (!snapshot) return { sourceRevision: marketplaceSourceRevision };
@@ -645,7 +647,7 @@ function bindInteractions(root, signal) {
                 );
                 refreshMarketplace();
             } catch (error) {
-                showToast(error.message, { type: "error" });
+                showToast(error.message, { variant: "error" });
             }
         },
         { signal },
@@ -699,7 +701,7 @@ function bindInteractions(root, signal) {
                     const refreshed = await refreshMarketplaceData(signal);
                     if (refreshed && !signal.aborted)
                         showToast(i18n.t("ui.app.modules.refresh_complete"), {
-                            type: "success",
+                            variant: "success",
                         });
                 } catch (error) {
                     reportMarketplaceLoadFailure(error, signal);
@@ -746,9 +748,11 @@ function bindInteractions(root, signal) {
                     }
                     if (didSave) {
                         module.status = "enabled";
+                        if (wasDisabled)
+                            dispatchLifecycleRefresh(module, "enable");
                         refreshMarketplace();
                         showToast(i18n.t("ui.app.modules.preferences_saved"), {
-                            type: "success",
+                            variant: "success",
                         });
                     }
                 }
@@ -822,7 +826,7 @@ function bindInteractions(root, signal) {
                     );
                     if (completed === false && action === "install") {
                         showToast(i18n.t("ui.app.modules.install_cancelled"), {
-                            type: "info",
+                            variant: "info",
                         });
                     }
                 } catch (error) {
@@ -848,7 +852,7 @@ function bindInteractions(root, signal) {
                                   : error.code === "module_validation_failed"
                                     ? i18n.t("ui.app.modules.validation_failed")
                                     : error.message),
-                        { type: "error" },
+                        { variant: "error" },
                     );
                 } finally {
                     pendingModuleActions.delete(module.uuid);
@@ -888,6 +892,8 @@ export async function mount(root, { signal } = {}) {
     if (globalThis.__spaRouter && !signal) return;
     pageMountController = replaceMountScope(pageMountController, signal);
     const mountSignal = pageMountController.signal;
+    selectedModule = null;
+    reviewedDependencies = new Map();
     marketplaceEtag = undefined;
     marketplaceSourceRevision = undefined;
     const finishPageLoading = beginPageLoading();

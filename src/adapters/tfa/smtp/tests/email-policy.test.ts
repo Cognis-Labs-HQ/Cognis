@@ -1,16 +1,16 @@
-import { createLoginLifetime } from "./reuse/gateway-fixture.js";
+import { lifetime } from "./fixtures/delivery.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import path from "node:path";
 import {
     CapabilityStore,
     createCtx,
     runBootstrapScope,
-    type BootstrapDisposer,
     type CapabilityContracts,
+    type BootstrapDisposer,
 } from "@cognis/core";
-import { CoreTfaGateway } from "../gateway.js";
-import { createStoreMock } from "./reuse/gateway-fixture.js";
+import { createAdapter } from "../index.js";
+
+const account = { accountId: "alice", displayName: "Alice", issuer: "Cognis" };
 
 async function fixture(
     context: import("node:test").TestContext,
@@ -18,8 +18,6 @@ async function fixture(
 ) {
     const root = createCtx();
     const capabilities = new CapabilityStore();
-    const store = createStoreMock();
-    await store.saveAdapterConfig("smtp", true, { codeLength: 9 });
     const delivered: string[] = [];
     let length = 6;
     let available = true;
@@ -78,25 +76,32 @@ async function fixture(
         for (const cleanup of disposers.splice(0).reverse()) await cleanup();
     };
     context.after(dispose);
-    const start = async () => {
-        const gateway = new CoreTfaGateway(store);
-        await gateway.discoverAdapters(path.resolve("src/adapters/tfa"));
-        await gateway.loadPersistedConfigs();
-        await runBootstrapScope(
-            root,
-            "gateway:tfa",
-            () => gateway.bootstrapAdapters(capabilities),
-            (cleanup) => disposers.push(cleanup),
-        );
-        return gateway;
-    };
+    const adapter = createAdapter();
+    const listeners: Array<(enabled: boolean) => Promise<void>> = [];
+    let enabled = true;
+    await runBootstrapScope(
+        root,
+        "adapter:tfa:smtp",
+        () =>
+            adapter.bootstrap!({
+                capabilities,
+                isEnabled: () => enabled,
+                registerSyncTarget: () => {},
+                onEnabledChange: (_id, listener) => listeners.push(listener),
+            }),
+        (cleanup) => disposers.push(cleanup),
+    );
     return {
-        start,
+        adapter,
+        legacyCalls: () => legacyCalls,
+        setEnabled: async (value: boolean) => {
+            enabled = value;
+            for (const listener of listeners) await listener(value);
+        },
         dispose,
         delivered,
         activation,
         capabilities,
-        legacyCalls: () => legacyCalls,
         setLength: (value: number) => {
             length = value;
         },
@@ -106,83 +111,83 @@ async function fixture(
     };
 }
 
-test("TFA registered adapters consume owner policy across changes and conflicting persisted restarts", async (context) => {
+test("SMTP reads live delivery policy for each setup and login challenge", async (context) => {
     const host = await fixture(context);
-    let gateway = await host.start();
     for (const length of [6, 4, 10, 8]) {
         host.setLength(length);
-        const setup = await gateway.beginMethodSetup({
-            accountId: "alice",
-            displayName: "Alice",
-            methodId: "smtp",
+        const setup = await host.adapter.beginSetup({
+            ...account,
+            lifetime: lifetime(),
         });
         const code = host.delivered.at(-1)!;
         assert.equal(code.length, length);
         assert.equal(setup.view.fields?.[0].maxLength, length);
         host.setLength(4);
-        assert.equal(
-            (
-                await gateway.verifyMethodSetup({
-                    accountId: "alice",
-                    setupId: setup.setupId,
-                    verification: { code },
-                })
-            ).verified,
-            true,
-        );
+        const result = await host.adapter.verifySetup({
+            accountId: account.accountId,
+            pendingPayload: setup.pendingPayload,
+            verification: { code },
+        });
+        assert.equal(result.verified, true);
     }
     await host.dispose();
-    host.setLength(8);
-    gateway = await host.start();
-    const methods = await gateway.getLoginMethods(
-        "alice",
-        createLoginLifetime(),
-    );
-    assert.equal(methods[0].challenge?.maxLength, 8);
-    assert.equal(host.delivered.at(-1)!.length, 8);
-    assert.deepEqual(host.activation, [true, true]);
+    const restarted = await fixture(context);
+    restarted.setLength(8);
+    const challenge = await restarted.adapter.beginLoginChallenge!({
+        accountId: account.accountId,
+        lifetime: lifetime(),
+        state: { email: "alice@example.test" },
+    });
+    assert.equal(challenge.maxLength, 8);
+    assert.equal(restarted.delivered.at(-1)!.length, 8);
 });
 
-test("TFA disable and scope cleanup discard pending codes while policy changes preserve them", async (context) => {
+test("SMTP clears pending codes on disable and scope cleanup", async (context) => {
     const host = await fixture(context);
-    const gateway = await host.start();
     const begin = () =>
-        gateway.beginMethodSetup({
-            accountId: "alice",
-            displayName: "Alice",
-            methodId: "smtp",
+        host.adapter.beginSetup({ ...account, lifetime: lifetime() });
+    for (const deactivate of [
+        async () => {
+            await host.setEnabled(false);
+            await host.setEnabled(true);
+        },
+        host.dispose,
+    ]) {
+        const setup = await begin();
+        const code = host.delivered.at(-1)!;
+        await deactivate();
+        const result = await host.adapter.verifySetup({
+            accountId: account.accountId,
+            pendingPayload: setup.pendingPayload,
+            verification: { code },
         });
-    const setup = await begin();
-    const code = host.delivered.at(-1)!;
-    await gateway.disableAdapter("smtp");
-    await gateway.enableAdapter("smtp");
-    assert.equal(
-        (
-            await gateway.verifyMethodSetup({
-                accountId: "alice",
-                setupId: setup.setupId,
-                verification: { code },
-            })
-        ).verified,
-        false,
-    );
-    host.capabilities.remove("notify:emailDeliveryPolicy");
-    await assert.rejects(begin(), /email_delivery_unavailable/);
-    host.disableOwner();
-    await assert.rejects(begin(), /email_delivery_unavailable/);
-    await host.dispose();
+        assert.equal(result.verified, false);
+    }
+    assert.deepEqual(host.activation, [true, true]);
     await assert.rejects(begin(), /email_delivery_unavailable/);
 });
 
+test("SMTP rejects a missing delivery policy", async (context) => {
+    const host = await fixture(context);
+    host.capabilities.remove("notify:emailDeliveryPolicy");
+    await assert.rejects(
+        host.adapter.beginSetup({ ...account, lifetime: lifetime() }),
+        /email_delivery_unavailable/,
+    );
+});
+
+test("SMTP rejects an unavailable owner with a valid policy", async (context) => {
+    const host = await fixture(context);
+    host.disableOwner();
+    await assert.rejects(
+        host.adapter.beginSetup({ ...account, lifetime: lifetime() }),
+        /email_delivery_unavailable/,
+    );
+});
 test("an alternative provider with only sendEmail cannot silently bypass bounded delivery", async (context) => {
     const host = await fixture(context, false);
-    const gateway = await host.start();
     await assert.rejects(
-        gateway.beginMethodSetup({
-            accountId: "alice",
-            displayName: "Alice",
-            methodId: "smtp",
-        }),
+        host.adapter.beginSetup({ ...account, lifetime: lifetime() }),
     );
     assert.equal(host.legacyCalls(), 0);
     assert.equal(host.delivered.length, 0);
