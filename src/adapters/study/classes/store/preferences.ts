@@ -2,6 +2,27 @@ import type { DatabaseExecutor } from "../../../../gateways/db/reuse/db-executor
 import { parseLanguageList } from "./rows.js";
 import type { StudyPreferencesRow } from "./types.js";
 
+export async function enrolledAccounts(
+    db: DatabaseExecutor,
+    language: string,
+): Promise<Set<string>> {
+    const result = await db.executeCommand({
+        option: "SELECT",
+        table: "study_user_preferences",
+        columns: ["account_id", "learning_languages"],
+    });
+    const accounts = new Set<string>();
+    for (const row of result.rows ?? []) {
+        if (
+            parseLanguageList(row.learning_languages).some(
+                (code) => code.toLowerCase() === language.toLowerCase(),
+            )
+        )
+            accounts.add(String(row.account_id));
+    }
+    return accounts;
+}
+
 export async function getStudyPreferences(
     db: DatabaseExecutor,
     accountId: string,

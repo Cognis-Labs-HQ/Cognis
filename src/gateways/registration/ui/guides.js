@@ -10,11 +10,22 @@ export const guides = [
                     {
                         highlightNext: true,
                         id: "registration-access",
-                        selector: "#registration-policy-form",
+                        selector: "[data-registration-options]",
+                        when: ({ targetAvailable }) => targetAvailable,
                         titleKey:
                             "gateway.registration.tutorial.policy.registration.access.title",
                         bodyKey:
                             "gateway.registration.tutorial.policy.registration.access.body",
+                    },
+                    {
+                        highlightNext: true,
+                        id: "invitation-permissions",
+                        selector: "#registration-policy-form",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        titleKey:
+                            "gateway.registration.tutorial.policy.invitation.permissions.title",
+                        bodyKey:
+                            "gateway.registration.tutorial.policy.invitation.permissions.body",
                     },
                     {
                         highlightNext: true,

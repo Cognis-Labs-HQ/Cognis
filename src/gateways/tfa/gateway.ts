@@ -652,6 +652,7 @@ export class CoreTfaGateway {
         state: Record<string, unknown>,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -725,6 +726,7 @@ export class CoreTfaGateway {
         methodId: string,
     ): Promise<{
         ready: boolean;
+        rateLimited?: boolean;
         message?: string;
         retryAfterSeconds?: number;
         resendAvailableAt?: string;
@@ -774,7 +776,12 @@ export class CoreTfaGateway {
             candidateMethods.map(
                 async (method): Promise<TfaLoginMethod | null> => {
                     const adapter = this.adapters.get(method.methodId)!;
-                    if (!initiateChallenge) {
+                    // Methods that deliver on selection use the pollable login route
+                    // even when they are the only available factor.
+                    if (
+                        !initiateChallenge ||
+                        adapter.loginUi?.challengeOnSelect
+                    ) {
                         return {
                             id: adapter.id,
                             name: adapter.name,

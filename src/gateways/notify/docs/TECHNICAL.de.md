@@ -4,6 +4,12 @@
 
 ## Schnittstellen
 
+Die Liste der Rundsendungen liefert die Rollen aus `auth:listAccessRoles` als `availableRoles`. Der Client übermittelt die ausgewählten Rollen in `targetRoles`.
+
+Administratoren können mit `DELETE /api/v1/notify/broadcasts/:id` eine Rundsendung und alle Bestätigungs- und Ausblendungsvermerke in einer Transaktion entfernen. Wiederholtes Löschen gibt HTTP 204 zurück.
+
+Anbietertests und Debug-Nachrichten unterstützen `Prefer: respond-async`. Senden Sie nach HTTP 202 die erhaltene `operationId` mit Administratorrechten per POST an dieselbe Route. Diese Abfragen enthalten weder Nachrichteninhalt noch Konfiguration. Transportfehler beim Test werden als `adapter_test_request_failed` ohne Formularwerte protokolliert. Ein Abbruch erzeugt keinen Fehler.
+
 Benachrichtigungen wird über den zuständigen Funktionsdienst eingebunden; das Manifest nennt die Komponente und ihre Abhängigkeiten.
 
 ## Konfiguration
@@ -11,6 +17,8 @@ Benachrichtigungen wird über den zuständigen Funktionsdienst eingebunden; das 
 Senderadapter besitzen Transport und Tests. Konten wählen Kategoriekanäle in Einstellungen; dauerhaft aktive Sender bleiben unabhängig davon aktiv.
 
 ## Verhalten
+
+Der Administrationsclient `notify:adapterClient.isConfigured({ adapterId, signal })` prüft Pflichtfelder anhand der Einstellungen, Umgebungswerte und Namen gespeicherter Geheimnisse. Beim Verlassen des Debugbereichs enden die Zustellabfragen und verspätete Meldungen entfallen.
 
 ### Benachrichtigungen
 

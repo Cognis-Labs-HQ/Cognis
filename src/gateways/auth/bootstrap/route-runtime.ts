@@ -45,17 +45,34 @@ export async function waitForPasswordResetResponseFloor(
 
 export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
     const pendingTfaLoginAttempts = new Map<string, PendingTfaLoginAttempt>();
+    const deliveryWaits = new WeakMap<
+        PendingTfaLoginAttempt,
+        { active: number; through: number; remaining: number }
+    >();
     const pendingAccountCreationAttempts = new Map<
         string,
         PendingAccountCreationAttempt
     >();
+
+    // Apply elapsed time before every expiry check, including pruning triggered
+    // by another request. Overlapping polls spend the same ten-minute budget.
+    function isExpired(attempt: PendingTfaLoginAttempt, now: number) {
+        const wait = deliveryWaits.get(attempt);
+        if (wait?.active && now > wait.through) {
+            const credit = Math.min(now - wait.through, wait.remaining);
+            attempt.expiresAt += credit;
+            wait.remaining -= credit;
+            wait.through = now;
+        }
+        return attempt.expiresAt <= now;
+    }
 
     function pruneExpiredTfaLoginAttempts(now = Date.now()): void {
         for (const [
             loginAttemptId,
             entry,
         ] of pendingTfaLoginAttempts.entries()) {
-            if (entry.expiresAt <= now) {
+            if (isExpired(entry, now)) {
                 pendingTfaLoginAttempts.delete(loginAttemptId);
             }
         }
@@ -73,7 +90,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
         (id) => {
             const attempt = pendingTfaLoginAttempts.get(id);
             if (!attempt) return null;
-            if (attempt.expiresAt <= Date.now()) {
+            if (isExpired(attempt, Date.now())) {
                 pendingTfaLoginAttempts.delete(id);
                 return null;
             }
@@ -160,6 +177,35 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             };
             pendingTfaLoginAttempts.set(pendingAttempt.id, pendingAttempt);
             return pendingAttempt;
+        },
+        creditLoginDeliveryWait(id, req) {
+            const now = Date.now();
+            const attempt = pendingTfaLoginAttempts.get(id);
+            if (!attempt || isExpired(attempt, now)) return;
+            const wait = deliveryWaits.get(attempt) ?? {
+                active: 0,
+                through: now,
+                remaining: 10 * 60 * 1000,
+            };
+            if (!wait.remaining) return;
+            if (!wait.active) wait.through = now;
+            wait.active++;
+            deliveryWaits.set(attempt, wait);
+            const originalExpiry = attempt.expiresAt;
+            let finished = false;
+            return () => {
+                if (finished) return;
+                finished = true;
+                const expired = isExpired(attempt, Date.now());
+                wait.active--;
+                if (
+                    expired ||
+                    pendingTfaLoginAttempts.get(id) !== attempt ||
+                    attempt.expiresAt === originalExpiry
+                )
+                    return;
+                return loginContinuation.refreshCookie(req, id);
+            };
         },
         getAccessTokenTtlSeconds(): number {
             return 43_200;

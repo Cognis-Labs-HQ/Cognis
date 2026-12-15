@@ -24,7 +24,9 @@ import {
 } from "./external-session.js";
 import { createAccountId, isPrivateAccountId } from "../reuse/usernames.js";
 
-function getEnabledLoginMethods(context: AuthBootstrapHookContext): Array<{
+export function getEnabledLoginMethods(
+    context: Pick<AuthBootstrapHookContext, "authGateway">,
+): Array<{
     id: string;
     name: string;
     forgotPassword: boolean;

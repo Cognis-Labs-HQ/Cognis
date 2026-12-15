@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 let metadataI18nPromise = null;
 
 export async function getMetadata() {
@@ -17,20 +18,14 @@ export async function getMetadata() {
 }
 
 /** Link sharing method page behavior. */
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { openPopup } from "/static/reuse/popup.js";
 import { showToast } from "/static/reuse/toast.js";
 
-let emailRecipients = [];
+const emailCooldowns = createButtonCooldowns();
+const log = bindCapability("ui:log");
 
-function renderEmailTags(escapeHtml) {
-    return emailRecipients
-        .map(
-            (email) =>
-                `<span class="share-email-tag">${escapeHtml(email)}<button type="button" data-share-email-remove="${escapeHtml(email)}" aria-label="${escapeHtml(email)}">×</button></span>`,
-        )
-        .join("");
-}
 export function acceptsShare(share) {
     return (
         !Array.isArray(share?.accessControls?.recipients) ||
@@ -58,38 +53,92 @@ export function getEmptyLabel(labels) {
     return labels.empty;
 }
 
-function handleEmailKeydown({ event, page, escapeHtml }) {
-    const input = event.target;
-    if (
-        !(input instanceof HTMLInputElement) ||
-        input.id !== "share-email-input"
-    )
-        return false;
-    if (event.key !== "Enter" && event.key !== ",") return false;
-    event.preventDefault();
-    const email = input.value.trim().replace(/,$/, "").toLowerCase();
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        emailRecipients = Array.from(new Set([...emailRecipients, email]));
-        input.value = "";
-        page.querySelector(".share-email-tags").innerHTML =
-            renderEmailTags(escapeHtml);
-    }
-    return true;
-}
-
-function handleEmailClick({ target, page, escapeHtml }) {
-    const remove = target.closest("[data-share-email-remove]");
-    if (!(remove instanceof HTMLElement)) return false;
-    emailRecipients = emailRecipients.filter(
-        (email) => email !== remove.dataset.shareEmailRemove,
-    );
-    page.querySelector(".share-email-tags").innerHTML =
-        renderEmailTags(escapeHtml);
-    return true;
-}
-
 export async function openEmailPopup({ share, labels, escapeHtml }) {
-    emailRecipients = [];
+    let emailRecipients = [];
+
+    function renderEmailTags() {
+        return emailRecipients
+            .map(
+                (email) =>
+                    `<span class="share-email-tag">${escapeHtml(email)}<button type="button" data-share-email-remove="${escapeHtml(email)}" aria-label="${escapeHtml(email)}">×</button></span>`,
+            )
+            .join("");
+    }
+    function handleEmailKeydown(event, page) {
+        const input = event.target;
+        if (
+            !(input instanceof HTMLInputElement) ||
+            input.id !== "share-email-input"
+        )
+            return false;
+        if (event.key !== "Enter" && event.key !== ",") return false;
+        event.preventDefault();
+        const email = input.value.trim().replace(/,$/, "").toLowerCase();
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            emailRecipients = Array.from(new Set([...emailRecipients, email]));
+            input.value = "";
+            page.querySelector(".share-email-tags").innerHTML =
+                renderEmailTags();
+        }
+        return true;
+    }
+
+    function handleEmailClick(target, page) {
+        const remove = target.closest("[data-share-email-remove]");
+        if (!(remove instanceof HTMLElement)) return false;
+        emailRecipients = emailRecipients.filter(
+            (email) => email !== remove.dataset.shareEmailRemove,
+        );
+        page.querySelector(".share-email-tags").innerHTML = renderEmailTags();
+        return true;
+    }
+
+    const controller = new AbortController();
+    const path = `/api/v1/share/tokens/${encodeURIComponent(share.id)}/email`;
+    let operationId;
+    async function sendBatch(overlay) {
+        while (!controller.signal.aborted) {
+            const response = await apiFetch(path, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(
+                    operationId
+                        ? { operationId }
+                        : { poll: true, recipients: emailRecipients },
+                ),
+                signal: controller.signal,
+            });
+            if (response.status !== 202) {
+                if (!response.ok) {
+                    const payload = await response.json();
+                    const failed = payload?.error?.failedRecipients;
+                    if (operationId && !Array.isArray(failed)) {
+                        // Never turn a lost result into a fresh send to the full batch.
+                        if (response.status !== 404) return response;
+                        emailRecipients = [];
+                        overlay.querySelector(".share-email-tags").innerHTML =
+                            renderEmailTags();
+                    } else if (Array.isArray(failed)) {
+                        emailRecipients = emailRecipients.filter((email) =>
+                            failed.includes(email),
+                        );
+                        overlay.querySelector(".share-email-tags").innerHTML =
+                            renderEmailTags();
+                    }
+                }
+                operationId = undefined;
+                return response;
+            }
+            const payload = await response.json();
+            const id = payload?.data?.operationId;
+            if (typeof id !== "string" || !id)
+                throw new Error("missing_operation_id");
+            operationId = id;
+        }
+    }
+
+    const key = () =>
+        JSON.stringify([share.id, ...[...emailRecipients].sort()]);
     await openPopup({
         title: labels.mail,
         body: () =>
@@ -108,18 +157,24 @@ export async function openEmailPopup({ share, labels, escapeHtml }) {
         ],
         onOpen: (overlay) => {
             overlay.addEventListener("keydown", (event) => {
-                handleEmailKeydown({ event, page: overlay, escapeHtml });
+                if (handleEmailKeydown(event, overlay)) {
+                    event.stopPropagation();
+                    emailCooldowns.bind(
+                        overlay.querySelector('[data-popup-action="send"]'),
+                        key(),
+                    );
+                }
             });
             overlay.addEventListener("click", (event) => {
                 if (!(event.target instanceof HTMLElement)) return;
-                handleEmailClick({
-                    target: event.target,
-                    page: overlay,
-                    escapeHtml,
-                });
+                if (handleEmailClick(event.target, overlay))
+                    emailCooldowns.bind(
+                        overlay.querySelector('[data-popup-action="send"]'),
+                        key(),
+                    );
             });
         },
-        onAction: async (actionId) => {
+        onAction: async (actionId, overlay) => {
             if (actionId !== "send") return true;
             if (emailRecipients.length === 0) {
                 showToast(labels.emailRecipientsRequired, {
@@ -127,20 +182,46 @@ export async function openEmailPopup({ share, labels, escapeHtml }) {
                 });
                 return false;
             }
-            const response = await apiFetch(
-                `/api/v1/share/tokens/${encodeURIComponent(share.id)}/email`,
-                {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({ recipients: emailRecipients }),
-                },
-            );
-            showToast(response.ok ? labels.emailSent : labels.emailFailed, {
+            const button = overlay.querySelector('[data-popup-action="send"]');
+            const fields = overlay.querySelector(".share-email-popup");
+            let response;
+            try {
+                response = await emailCooldowns.run(button, key(), async () => {
+                    fields.inert = true;
+                    try {
+                        return await sendBatch(overlay);
+                    } finally {
+                        fields.inert = Boolean(operationId);
+                    }
+                });
+            } catch (error) {
+                if (controller.signal.aborted) return false;
+                log?.("error", "share_email_request_failed", {
+                    component: "share-link",
+                    operation: "send_share_email",
+                    shareId: share.id,
+                    polling: Boolean(operationId),
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
+                showToast(
+                    operationId ? labels.emailUnknown : labels.emailFailed,
+                    { variant: "error" },
+                );
+                return false;
+            }
+            if (!response || controller.signal.aborted) return false;
+            const failure =
+                operationId || !emailRecipients.length
+                    ? labels.emailUnknown
+                    : labels.emailFailed;
+            showToast(response.ok ? labels.emailSent : failure, {
                 variant: response.ok ? "success" : "error",
             });
             return response.ok;
         },
     });
+    controller.abort();
 }
 
 export function renderPage({ labels, state, escapeHtml, gatewayFields }) {

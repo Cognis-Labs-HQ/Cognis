@@ -12,6 +12,8 @@ The public interfaces and operational rules of Classes.
 
 `GET /api/v1/study/preferences`
 
+Classes exposes account learning languages and enrolled account IDs by language through `study:classes:access`.
+
 `PUT /api/v1/study/preferences`
 
 `POST /api/v1/study/teacher-requests`

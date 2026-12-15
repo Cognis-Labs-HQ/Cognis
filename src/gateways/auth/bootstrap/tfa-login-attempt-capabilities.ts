@@ -41,6 +41,20 @@ export async function registerAuthRouteBootstrapHook({
         "tfa:createPendingLoginAttempt",
         runtime.createPendingTfaLoginAttempt,
     );
+    const waitCapability = "auth:creditLoginDeliveryWait";
+    root.requireCapability<CapabilityContracts>("system:contracts").define(
+        waitCapability,
+        {
+            version: 2,
+            kind: "function",
+            description:
+                "Start a bounded delivery wait on a live login attempt. Finish once to collect the matching continuation cookie.",
+        },
+    );
+    root.contributePublicCapability(
+        waitCapability,
+        runtime.creditLoginDeliveryWait,
+    );
     capabilities.contribute(
         "tfa:getPendingLoginAttempt",
         runtime.getPendingTfaLoginAttempt,

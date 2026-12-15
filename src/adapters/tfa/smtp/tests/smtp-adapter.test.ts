@@ -441,3 +441,62 @@ test("smtp adapter rejects a missing queue identifier and keeps the prior login 
         true,
     );
 });
+
+for (const limited of [true, false])
+    test(`a simultaneous resend cannot revive a verified challenge after ${limited ? "throttling" : "delivery"}`, async () => {
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        const codes: string[] = [];
+        const adapter = createAdapter({
+            getEmailDeliveryPolicy: () => ({
+                minimumIntervalMs: 15000,
+                codeLength: 8,
+            }),
+            canSendVerificationEmail: () => true,
+            queueVerificationEmail: async (_recipient, code) => {
+                codes.push(code);
+                if (codes.length === 2) {
+                    await pending;
+                    if (limited)
+                        throw Object.assign(new Error("email_rate_limited"), {
+                            retryAfterSeconds: 4,
+                        });
+                }
+                return {
+                    notificationId: "one",
+                    status: "sent",
+                    createdAt: "",
+                    updatedAt: "",
+                };
+            },
+        });
+        const login = {
+            accountId: "alice",
+            state: { email: "person@example.test" },
+        };
+        await adapter.beginLoginChallenge!(login);
+        const retry = adapter.beginLoginChallenge!(login);
+        const concurrent = await adapter.beginLoginChallenge!(login);
+        assert.equal(concurrent.rateLimited, true);
+        assert.equal(concurrent.message, "email_rate_limited");
+        assert.equal(concurrent.maxLength, 8);
+        assert.equal(codes.length, 2);
+        const verify = () =>
+            adapter.verifyLogin({ ...login, payload: { code: codes[0] } });
+        assert.equal((await verify()).verified, true);
+        release();
+        if (limited) assert.equal((await retry).retryAfterSeconds, 4);
+        else assert.equal((await retry).ready, false);
+        assert.equal(
+            (
+                await adapter.verifyLogin({
+                    ...login,
+                    payload: { code: codes[1] },
+                })
+            ).verified,
+            false,
+        );
+        assert.equal((await verify()).verified, false);
+    });
