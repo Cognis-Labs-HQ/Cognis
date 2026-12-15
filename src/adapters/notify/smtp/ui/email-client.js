@@ -1,3 +1,4 @@
+import { requestDelivery } from "/static/reuse/delivery-request.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
@@ -31,11 +32,25 @@ function describeEmailRequest(path, method) {
 /** Own email snapshots and pending changes; verification remains an online server action. */
 export function mountProvider(ctx) {
     let domains;
+    const deliverySignal = (signal) =>
+        signal && ctx.signal
+            ? AbortSignal.any([signal, ctx.signal])
+            : (signal ?? ctx.signal);
     const request = registerOfflineHttpClient(ctx, {
         owner: "notify.emails",
         request: async (path, options = {}) => {
             const assertAccount = captureAccountGuard();
-            const response = await apiFetch(path, options);
+            const delivery =
+                options.method?.toUpperCase() === "POST" &&
+                (path === emailRoot() || path.endsWith("/resend"));
+            const response = delivery
+                ? await requestDelivery(
+                      apiFetch,
+                      path,
+                      { ...options, signal: deliverySignal(options.signal) },
+                      assertAccount,
+                  )
+                : await apiFetch(path, options);
             assertAccount();
             if (
                 options.method &&
@@ -46,14 +61,11 @@ export function mountProvider(ctx) {
                 try {
                     await request(emailRoot());
                 } catch (error) {
-                    void log(
-                        "error",
-                        "[notify] email snapshot refresh failed",
-                        {
-                            operation: "refreshEmailSnapshot",
-                            errorName: error.name,
-                        },
-                    );
+                    void log("error", "notify_email_snapshot_refresh_failed", {
+                        component: "notify-smtp",
+                        operation: "refreshEmailSnapshot",
+                        errorName: error.name,
+                    });
                 }
             }
             return response;
@@ -96,14 +108,16 @@ export function mountProvider(ctx) {
         listUserEmails: ({ accountId, signal }) =>
             loadUserEmails(accountId, { signal }),
         emailAvailable: () => isEmailDeliveryAvailable(apiFetch),
-        resendUserEmail: ({ accountId, email }) => {
+        resendUserEmail: ({ accountId, email, signal }) => {
             if (isOffline()) throw new Error("offline_operation_unavailable");
-            return apiFetch(
+            return requestDelivery(
+                apiFetch,
                 `/api/v1/notify/users/${encodeURIComponent(accountId)}/emails/${encodeURIComponent(email)}/resend`,
                 {
                     method: "POST",
-                    signal: ctx.signal,
+                    signal: deliverySignal(signal),
                 },
+                captureAccountGuard(),
             );
         },
         trustedDomains: async () => {

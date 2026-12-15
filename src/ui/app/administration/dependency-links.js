@@ -3,6 +3,7 @@
  * Public export: bindDependencyLinks(root) expands and scrolls to linked component rows.
  * @example bindDependencyLinks(administrationRoot);
  */
+import { prefersReducedMotion } from "../../reuse/motion.js";
 import { buildScrollTargetId } from "./render-components.js";
 
 /** @param {HTMLElement} root Mounted Administration surface. @returns {void} Attaches listeners to its dependency links. */
@@ -52,7 +53,7 @@ export function bindDependencyLinks(root) {
             }
             requestAnimationFrame(() => {
                 targetElement.scrollIntoView({
-                    behavior: "smooth",
+                    behavior: prefersReducedMotion() ? "instant" : "smooth",
                     block: "center",
                     inline: "nearest",
                 });

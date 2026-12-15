@@ -1,4 +1,6 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
+import * as countdown from "../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
@@ -67,6 +69,8 @@ function fixture(error, operation) {
     const { createSettingsSection } = loadTestModule(
         new URL("../ui/settings-section.js", import.meta.url),
         {
+            "/static/reuse/button-countdown.js": countdown,
+            "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "./setup-dismissal.js": {
                 createSetupDismissalGuard: (options) =>
                     createSetupDismissalGuard({ ...options, target }),

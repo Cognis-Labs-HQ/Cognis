@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Die CTX-Abfrage `auth:listAccessRoles` liefert alle Kontorollen. `auth:listRegistrationProviders` nennt aktive Anmeldeadapter mit ID, Name und SSO-Einstufung. Über `auth:registerProvider` eingetragene Anbieter folgen dem Lebenszyklus des Adapters.
+
 ### Architektur
 
 Die zentrale Klasse ist `CoreAuthGateway` in `src/gateways/auth/gateway.ts`. Sie hält eine Map registrierter Adapter, eine Menge aktivierter Adapter-IDs und eine Referenz auf den lokalen Adapter (der separat über `setLocalAdapter()` verkabelt wird).
@@ -83,6 +85,8 @@ Anbieterschemas konfigurieren externe Verbindungen. COGNIS_ACCESS_TOKEN_TTL_SECO
 
 ## Verhalten
 
+Der Administrationsclient `auth:adapterClient.isConfigured({ adapterId, signal })` meldet den vom Anmeldeanbieter geprüften Konfigurationsstatus.
+
 ### Überblick
 
 Das Authentifizierungs-Gateway ist der zentrale Eingangspunkt für alle Anmelde- und Identitätsoperationen in Cognis. Es entkoppelt den Rest der Plattform von einem bestimmten Authentifizierungsanbieter, indem es sich zwischen Route-Handler und die konkreten Auth-Adapter stellt. Der Wechsel des Authentifizierungsanbieters — von lokalen Passwörtern zu LDAP oder SAML — erfordert nur das Aktivieren des neuen Adapters über die Admin-API; kein Route-Handler oder Core-Service muss geändert werden.
@@ -121,6 +125,8 @@ Browser-Sitzungsergebnisse bewahren einen neutralen Fehlergrund der alternativen
 Die Ungültigmachung der Passwortbestätigung wird nur für eine authentifizierte vollständige Kontositzung ausgeführt. Anonyme Seiten und Share-Gastseiten können den Schlüsselbund sperren oder ersetzen, ohne eine nur für Konten bestimmte Anfrage `DELETE /api/v1/auth/verify` zu senden.
 
 Für den Zugriff auf HTML-Seiten liefert `getCookieSession` aus einem gültigen Sitzungscookie die Felder `sub`, `role`, `providerId` und `setupPending`. Bei einem fehlenden Cookie oder einem ungültigen Token liefert die Funktion `null`. Die Seitenidentität enthält kein `ttlSeconds`. Für eine individuelle Sitzungsdauer sendet der Client mit `PUT /api/v1/auth/login-session-timeout` den Wert `timeoutMinutes` als JSON-Ganzzahl. Der erlaubte Bereich reicht von 1 bis zum konfigurierten Maximum. Bei einem Maximum von 0 sind individuelle Sitzungsdauern deaktiviert.
+
+Die Zeitlimit-Route kennzeichnet dadurch widerrufene Sitzungen mit `session_timeout_changed`. Cookie-Weiterleitungen und Identitätsprüfungen verwenden diesen Grund für die Fehlermeldung bei der Anmeldung. Längere Zeiten gelten ab der nächsten Anmeldung. Beim Neuladen bleibt eine kürzere persönliche Einstellung erhalten.
 
 ### Externe Profilanbieter
 
@@ -236,6 +242,8 @@ Eine Antwort mit `loginIntegrationId` und `loginUrl: "/login"` benennt den regis
 | `DELETE /api/v1/auth/login-attempt` | Akzeptiert ausschließlich JSON `{loginAttemptId}`. Beendet den exakt zum Cookie passenden Versuch und liefert `204`. Ungültige Anfragekörper führen zu `400`. |
 
 Beide Routen setzen `Cache-Control: no-store` und führen den Auth-Ablauf `auth:loginContinuation` mit `validateRequest` und `applyContinuation` aus. Der Anmeldeversuch liegt fünf Minuten im Serverspeicher. Das Cookie `cognis_login_attempt` ist HttpOnly, SameSite=Lax und auf `/api/v1/auth` beschränkt. Auth wendet seine Richtlinie für das Attribut Secure an. Lesezugriffe lassen Ablaufzeit und Zustellstatus unverändert. Der Prüfanbieter aktualisiert den Dialogdatensatz über `auth:updateLoginPresentation`. Beim Neuladen stehen der vorhandene Dialog und die Wartefrist für erneute Zustellung zur Verfügung.
+
+Bis zu zehn Minuten Wartezeit auf die Zustellung zählen nicht zur fünfminütigen Anmeldefrist. TFA ruft `auth:creditLoginDeliveryWait` Version 2 zu Beginn einer aktiven Abfrage auf und beendet die Wartezeit bei deren Rückkehr. Auth berücksichtigt die Wartezeit vor der Ablaufprüfung. Überlappende Zeiten zählen einmal. Abgelaufene und verbrauchte Versuche bleiben ungültig. Bei einer Zeitgutschrift erneuert Auth nur das passende Cookie für die verbleibende Dauer des Anmeldeversuchs.
 
 Eine ausstehende Anmeldung ersetzt den Versuch aus dem eingehenden Cookie. Unabhängige Anfragen ohne ein solches Cookie erzeugen separate Versuche. Das gespeicherte Browser-Cookie bestimmt die Fortsetzung. GET und DELETE verändern das Cookie nicht. Ablauf, atomarer Verbrauch, passender Abbruch, Abmeldung, erfolgreiche Anmeldung nur mit dem ersten Faktor und Auth-Bereinigung machen den jeweiligen Versuch ungültig.
 

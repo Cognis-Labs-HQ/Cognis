@@ -50,10 +50,20 @@ export async function mount(root, { signal } = {}) {
     });
     const requested = requestedLayer();
     const model = await loadStudyNestedNavigationModel({
+        signal,
         fallbackLanguageCode:
             requested?.language ?? readSelectedStudyLanguageCode(),
     });
-    const languageCode = requested?.language ?? model.selectedLanguageCode;
+    signal?.throwIfAborted();
+    const languageCode = model.selectedLanguageCode;
+    if (
+        !languageCode ||
+        (requested &&
+            requested.language.toLowerCase() !== languageCode.toLowerCase())
+    ) {
+        await navigateTo("/study/settings", { replace: true });
+        return;
+    }
     const { schemas, entries: loadedEntries } = await loadLibrary(
         languageCode,
         i18n,
@@ -212,7 +222,7 @@ export async function mount(root, { signal } = {}) {
                     { entry: null },
                 )
             ).entry;
-        if (!entry) {
+        if (!entry || !schemas.some((schema) => schema.id === entry.schemaId)) {
             showOfflineContentNotice(i18n, signal);
             return;
         }

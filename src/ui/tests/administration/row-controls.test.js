@@ -1,3 +1,4 @@
+import { createCapabilityRegistry } from "../../reuse/capabilities.js";
 import { installAuthenticationFlow } from "./fixtures/flows.js";
 import { createToggleBindings } from "../../app/administration/reuse/toggle-bindings.js";
 import assert from "node:assert/strict";
@@ -8,6 +9,10 @@ import { renderComponentsContent } from "../../app/administration/render-compone
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { installI18nEnvironment } from "../../../tooling/reuse/i18n-environment.js";
 import { adapterCompositeKey } from "../../app/administration/adapter-controls.js";
+import {
+    bindComponentToggle,
+    changeComponentStatus,
+} from "../../app/administration/reuse/component-status.js";
 import { isModuleEnabled } from "../../app/administration/toggle-flows.js";
 import { Control, localizedRows, rowFixture } from "./fixtures/rows.js";
 
@@ -175,6 +180,13 @@ test("pending power confirmation leaves disclosure available and cancellation re
         {
             "./reuse/toggle-bindings.js": { createToggleBindings },
             "../../reuse/ui-ctx.js": { uiCtx },
+            "./reuse/component-status.js": {
+                bindComponentToggle,
+                changeComponentStatus,
+            },
+            "../../reuse/capabilities.js": {
+                bindCapability: createCapabilityRegistry().bind,
+            },
         },
         { HTMLInputElement: Control },
     );
