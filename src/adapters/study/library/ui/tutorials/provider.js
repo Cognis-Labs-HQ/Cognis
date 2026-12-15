@@ -1,9 +1,6 @@
 /** Register language-owned content guides through Library's scoped public actions. */
 import { exploreWalkthrough } from "./walkthrough.js";
 import { guides } from "../app/guides.js";
-import { fetchLibrarySchemas } from "/static/gateways/study/library-client.js";
-import { exploreLayers } from "/static/gateways/study/reuse/explore.js";
-import { canCreateLayerEntries } from "../app/editability.js";
 
 export async function mountProvider(ctx) {
     const api = ctx.capabilities.get("ui:tutorials");
@@ -71,20 +68,6 @@ export async function mountProvider(ctx) {
                 });
                 stepSignal.throwIfAborted();
                 return route;
-            };
-            const creation = steps.find((step) => step.id === "create-card");
-            delete creation.when;
-            creation.route = async ({ signal: stepSignal }) => {
-                if (document.querySelector("[data-library-create-entry]"))
-                    return window.location.pathname;
-                const schemas = await fetchLibrarySchemas(language);
-                stepSignal.throwIfAborted();
-                const choice = exploreLayers(schemas, language).find(
-                    ({ layer }) => canCreateLayerEntries(layer),
-                );
-                return choice
-                    ? `/study/explore/${language}/${encodeURIComponent(choice.layer.navigationSlug ?? choice.layer.id)}`
-                    : window.location.pathname;
             };
             const record = { release: undefined, lifetime };
             const dispose = () => {

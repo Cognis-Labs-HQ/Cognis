@@ -39,7 +39,11 @@ JavaScript dan TypeScript aplikasi, skrip peramban sebaris, serta penangan peris
 
 Jalankan `node --import tsx --test src/tooling/tests/logging/*.test.js` untuk memeriksa repositori dan kasus deteksi. Pemeriksaan mencakup modul eksternal yang terpasang, mendukung `COGNIS_EXTERNAL_MODULES_ROOT`, dan melaporkan berkas serta baris pelanggaran. Alias, akses terhitung, dan impor `node:console` ditolak tanpa pengecualian untuk pelanggaran lama.
 
+### Tampilan dokumen
+
 Topik baru membuka Info. Info, Penggunaan, dan Teknis adalah tiga tampilan satu versi komponen. Server membaca semua sumber sebelum menerbitkan paket secara atomik; tampilan hilang atau terjemahan parsial menolak penerbitan. Pergantian tampilan mempertahankan versi, dan paket historis tetap terbaca setelah komponen dihapus.
+
+Saat memuat dokumen, pembaca menandai tampilan yang diminta. Indikator pemuatan muncul jika permintaan memerlukan waktu. Jika permintaan gagal, pilihan kembali ke dokumen yang ditampilkan.
 
 Isi dokumen, judul navigasi, dan pencarian mendahulukan bahasa UI aktif, lalu bahasa cadangan terkonfigurasi dan Inggris. Pilihan berlaku konsisten untuk Info, Penggunaan, Teknis, serta versi arsip.
 

@@ -4,6 +4,8 @@ Page Composer verwaltet Elementanordnung, responsive Darstellung, DOM-Lebenszykl
 
 ## Schnittstellen
 
+Die Browserfunktion `ui:pageComposer:targetUrl` erwartet `{ path, sectionId, targetIds }` mit lokalem Pfad und Abschnitts-ID oder geordneten Ziel-IDs. Ungültige Eingaben ergeben `null`. Mit der URL öffnet `ui:navigate` den Abschnitt, klappt übergeordnete Details auf und scrollt zum letzten Ziel. IDs entsprechen `data-composer-target`, `data-collapsible-section`, `data-composer-element` oder einer DOM-ID.
+
 createPageComposer(root, options) erzeugt den Seitenlebenszyklus. Elemente liefern Inhalt und Renderfunktionen; init bindet die Hülle ein und refresh aktualisiert Beschreibungen.
 
 Die editoreigenen Composer-Helfer stellen folgende Verträge bereit. Ihre Quelltextköpfe enthalten Aufrufbeispiele; Seiten verwenden sie normalerweise über `createPageComposer`.

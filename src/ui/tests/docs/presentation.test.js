@@ -386,7 +386,7 @@ test("Docs retains the localized platform section for ungrouped documents", asyn
         JSON.stringify({ version: "1.0.0" }),
     );
     await mkdir(join(view.sourceRoot, "docs/overview"));
-    for (const name of ["index", "usage", "technical"])
+    for (const name of ["INFO", "USAGE", "TECHNICAL"])
         await writeFile(
             join(view.sourceRoot, "docs/overview", `${name}.en.md`),
             "# Overview",

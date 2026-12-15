@@ -331,7 +331,19 @@ export interface LibraryLinkedEntryInput {
     entry: LibraryEntryInput;
 }
 
+export interface DictionaryQuery {
+    providerId: string;
+    schemaId: string;
+    query: string;
+}
+
+export interface DictionarySource {
+    cacheKey: string;
+    resultKey: string;
+}
+
 export interface LibraryEntryInput {
+    dictionarySource?: DictionarySource;
     schemaId: string;
     schemaVersion?: number;
     layer: string;
@@ -362,6 +374,7 @@ export interface LibraryEntry extends LibraryEntryInput {
     referenceTransformation?: LibraryReferenceInput["transformation"];
     id: string;
     sourceRecordId?: string;
+    dictionaryKey?: string;
     displayId?: number;
     schemaVersion: number;
     language: string;

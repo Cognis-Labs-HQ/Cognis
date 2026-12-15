@@ -1,3 +1,11 @@
+import { createDeliveryPoller } from "../../../../gateways/reuse/delivery-poll.js";
+import type { BootstrapLog } from "@cognis/core";
+import {
+    deliveryHeaders,
+    deliveryRetrySeconds,
+} from "../../../../gateways/reuse/delivery-retry.js";
+import { EMAIL_DELIVERY_RATE_LIMIT_MS } from "../rate-limit.js";
+
 import {
     createEmailVerification,
     resolveEmailCodeLength,
@@ -42,8 +50,10 @@ export function createUserEmailRoutes(
     routeContext?: RouteContext,
     getVerificationCodeLength?: () => number | undefined,
     verification?: EmailVerification,
+    log?: BootstrapLog,
 ) {
     const ctx = resolveRouteContext(routeContext);
+    const cooldown = Math.ceil(EMAIL_DELIVERY_RATE_LIMIT_MS / 1000);
     const emailVerification =
         verification ??
         createEmailVerification(
@@ -53,19 +63,42 @@ export function createUserEmailRoutes(
             emailDelivery,
             externalHost,
             getVerificationCodeLength,
+            log,
         );
+    const pollAdd = createDeliveryPoller<
+        Awaited<ReturnType<EmailVerification["add"]>>
+    >("notify-smtp", "addVerificationEmail", log);
+    const pollResend = createDeliveryPoller<{ watchToken: string }>(
+        "notify-smtp",
+        "resendVerificationEmail",
+        log,
+    );
     const respondVerification = async (
         res: ServerResponse,
         status: number,
-        operation: () => Promise<unknown>,
+        operation: () => Promise<
+            Awaited<ReturnType<EmailVerification["add" | "verify"]>> | undefined
+        >,
     ) => {
         try {
             const data = await operation();
-            res.writeHead(status, { "content-type": "application/json" });
+            if (!data) return;
+            res.writeHead(
+                status,
+                deliveryHeaders(
+                    "pendingVerification" in data &&
+                        !data.verificationEmailFailed
+                        ? cooldown
+                        : undefined,
+                ),
+            );
             res.end(JSON.stringify({ data }));
         } catch (error) {
             if (!(error instanceof EmailVerificationError)) throw error;
-            res.writeHead(error.status, { "content-type": "application/json" });
+            res.writeHead(
+                error.status,
+                deliveryHeaders(error.retryAfterSeconds, true),
+            );
             res.end(
                 JSON.stringify({
                     error: { code: error.code, message: error.message },
@@ -184,7 +217,17 @@ export function createUserEmailRoutes(
             if (req.method === "POST") {
                 const body = await readJson(req);
                 await respondVerification(res, 201, () =>
-                    emailVerification.add(username, String(body.email ?? "")),
+                    pollAdd(
+                        req,
+                        res,
+                        body,
+                        { accountId: claims.sub, username },
+                        () =>
+                            emailVerification.add(
+                                username,
+                                String(body.email ?? ""),
+                            ),
+                    ),
                 );
                 return true;
             }
@@ -343,20 +386,31 @@ export function createUserEmailRoutes(
                     return true;
                 }
                 try {
-                    const key = emailVerificationKey(username, email);
-                    const code = issueVerificationCode(key);
-                    const watchToken = verifyTokenService.issueOrGet(key);
-                    const verifyUrl = externalHost
-                        ? `${externalHost}/verify-email?token=${watchToken}`
-                        : undefined;
-                    await emailDelivery.sendEmail({
-                        purpose,
-                        recipientEmail: email,
-                        variables: { code, verifyUrl: verifyUrl ?? "" },
-                    });
-                    res.writeHead(200, {
-                        "content-type": "application/json",
-                    });
+                    const body = await readJson(req);
+                    const result = await pollResend(
+                        req,
+                        res,
+                        body,
+                        { accountId: claims.sub, username, email },
+                        async () => {
+                            const key = emailVerificationKey(username, email);
+                            const code = issueVerificationCode(key);
+                            const watchToken =
+                                verifyTokenService.issueOrGet(key);
+                            const verifyUrl = externalHost
+                                ? `${externalHost}/verify-email?token=${watchToken}`
+                                : undefined;
+                            await emailDelivery.sendEmail({
+                                purpose,
+                                recipientEmail: email,
+                                variables: { code, verifyUrl: verifyUrl ?? "" },
+                            });
+                            return { watchToken };
+                        },
+                    );
+                    if (!result) return true;
+                    const { watchToken } = result;
+                    res.writeHead(200, deliveryHeaders(cooldown));
                     res.end(
                         JSON.stringify({
                             data: {
@@ -368,6 +422,16 @@ export function createUserEmailRoutes(
                 } catch (error) {
                     const message =
                         error instanceof Error ? error.message : String(error);
+                    log?.("error", "smtp_verification_resend_failed", {
+                        component: "notify-smtp",
+                        operation: "resendVerificationEmail",
+                        accountId: claims.sub,
+                        errorName:
+                            error instanceof Error
+                                ? error.name
+                                : "UnknownError",
+                        retryAfterSeconds: deliveryRetrySeconds(error),
+                    });
                     if (error instanceof EmailVerificationError) {
                         res.writeHead(error.status, {
                             "content-type": "application/json",
@@ -381,9 +445,13 @@ export function createUserEmailRoutes(
                             }),
                         );
                     } else if (message === "email_rate_limited") {
-                        res.writeHead(429, {
-                            "content-type": "application/json",
-                        });
+                        res.writeHead(
+                            429,
+                            deliveryHeaders(
+                                deliveryRetrySeconds(error) ?? cooldown,
+                                true,
+                            ),
+                        );
                         res.end(
                             JSON.stringify({
                                 error: {

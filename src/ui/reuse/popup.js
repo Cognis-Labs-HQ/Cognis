@@ -47,7 +47,7 @@ import { watchComposerPresentation } from "./page-composer/presentation.js";
  *              function. Rendered as innerHTML; callers must escape dynamic values.
  *   variant  — visual style hint: 'info' | 'warning' | 'danger' | 'confirm'.
  *              Defaults to 'info'.
- *   actions  — Array<{ id: string, label: string, variant?: 'confirm' | 'cancel' | 'neutral', disabled?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>.
+ *   actions  — Array<{ id: string, label: string, variant?: 'confirm' | 'cancel' | 'neutral', disabled?: boolean, prompt?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>.
  *              When omitted, a single neutral 'Done' button is rendered. An empty array renders no footer actions.
  *   closeButtonVariant — Optional variant for the × header close button.
  *   mandatory — When true, hides the header close button and disables
@@ -92,7 +92,7 @@ import { watchComposerPresentation } from "./page-composer/presentation.js";
  *   headerActions?: Array<{ id: string, label: string, icon?: string | { light: string, dark?: string } }>,
  *   body: string | (() => string),
  *   variant?: 'info' | 'warning' | 'danger' | 'confirm',
- *   actions?: Array<{ id: string, label: string, variant?: string, disabled?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>,
+ *   actions?: Array<{ id: string, label: string, variant?: string, disabled?: boolean, prompt?: boolean, icon?: { light: string, dark?: string, position?: 'before' | 'after', flip?: boolean } }>,
  *   maxWidth?: string,
  *   surface?: "dialog" | "reader",
  *   onOpen?: (overlay: HTMLElement, dismiss: () => void, api: PopupApi) => void,
@@ -358,6 +358,7 @@ export function createAnchoredPopup({
 function hasUnsavedFormChanges(overlayElement) {
     const fields = overlayElement.querySelectorAll("input, textarea, select");
     for (const field of fields) {
+        if (field.hasAttribute?.("data-form-dirty-ignore")) continue;
         if (field instanceof HTMLInputElement) {
             if (field.type === "checkbox" || field.type === "radio") {
                 if (field.checked !== field.defaultChecked) return true;
@@ -569,8 +570,8 @@ export async function openPopup({
 
         const closeButtonClass =
             closeButtonVariant === "neutral"
-                ? "popup-close-button btn-close btn-neutral"
-                : "popup-close-button btn-close btn-cancel";
+                ? "popup-close-btn btn-close btn-neutral"
+                : "popup-close-btn btn-close btn-cancel";
 
         const actionButtons = renderPopupActions(effectiveActions);
 

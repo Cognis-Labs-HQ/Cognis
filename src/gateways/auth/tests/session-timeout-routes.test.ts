@@ -5,6 +5,7 @@ import { CapabilityStore } from "@cognis/core";
 import { createSecurityRoutes } from "../bootstrap/routes/security.js";
 import {
     issueAccessToken,
+    lookupAccessToken,
     revokeAccessTokensForSubject,
     verifyAccessToken,
 } from "../access-tokens.js";
@@ -113,6 +114,7 @@ test("a user timeout preference survives compatible administration updates", asy
     );
     assert.notEqual(verifyAccessToken(token), null);
 
+    const otherSession = issueAccessToken("alice", "user", 60);
     const shorterResponse = makeResponse();
     await route(
         makeJsonRequest(
@@ -129,7 +131,13 @@ test("a user timeout preference survives compatible administration updates", asy
         JSON.parse(shorterResponse.payload).data.appliesOnNextLogin,
         false,
     );
-    assert.equal(verifyAccessToken(token), null);
+    for (const session of [token, otherSession]) {
+        assert.equal(verifyAccessToken(session), null);
+        assert.equal(
+            lookupAccessToken(session)?.revocationReason,
+            "session_timeout_changed",
+        );
+    }
 });
 
 test("resetting adopts the current administration timeout without following increases", async () => {
