@@ -351,48 +351,65 @@ class DatabaseNotificationStore implements NotificationConfigStore {
         );
     }
 
-    async markBroadcastDismissed(
-        accountId: string,
-        broadcastId: string,
-    ): Promise<void> {
-        const dismissedAt = Date.now();
-        await this.db.executeCommand({
-            option: "INSERT",
-            table: "user_notification_broadcast_states",
-            values: {
-                account_id: accountId,
-                broadcast_id: broadcastId,
-                dismissed_at: dismissedAt,
-                acknowledged_at: null,
-            },
-            conflict: {
-                action: "update",
-                target: ["account_id", "broadcast_id"],
-                update: { dismissed_at: dismissedAt },
-            },
+    async deleteBroadcast(id: string): Promise<void> {
+        await this.db.transaction(async (db) => {
+            await db.executeCommand({
+                option: "DELETE",
+                table: "notification_broadcasts",
+                where: [{ column: "id", value: id }],
+            });
+            await db.executeCommand({
+                option: "DELETE",
+                table: "user_notification_broadcast_states",
+                where: [{ column: "broadcast_id", value: id }],
+            });
         });
     }
 
-    async markBroadcastAcknowledged(
+    private async markBroadcastState(
         accountId: string,
         broadcastId: string,
+        field: "dismissed_at" | "acknowledged_at",
     ): Promise<void> {
-        const acknowledgedAt = Date.now();
-        await this.db.executeCommand({
-            option: "INSERT",
-            table: "user_notification_broadcast_states",
-            values: {
-                account_id: accountId,
-                broadcast_id: broadcastId,
-                dismissed_at: null,
-                acknowledged_at: acknowledgedAt,
-            },
-            conflict: {
-                action: "update",
-                target: ["account_id", "broadcast_id"],
-                update: { acknowledged_at: acknowledgedAt },
-            },
+        await this.db.transaction(async (db) => {
+            // A recipient may still have a deleted announcement open.
+            const result = await db.executeCommand({
+                option: "SELECT",
+                table: "notification_broadcasts",
+                columns: ["id"],
+                where: [{ column: "id", value: broadcastId }],
+            });
+            if (!result.rows?.length) return;
+            const timestamp = Date.now();
+            await db.executeCommand({
+                option: "INSERT",
+                table: "user_notification_broadcast_states",
+                values: {
+                    account_id: accountId,
+                    broadcast_id: broadcastId,
+                    dismissed_at: field === "dismissed_at" ? timestamp : null,
+                    acknowledged_at:
+                        field === "acknowledged_at" ? timestamp : null,
+                },
+                conflict: {
+                    action: "update",
+                    target: ["account_id", "broadcast_id"],
+                    update: { [field]: timestamp },
+                },
+            });
         });
+    }
+
+    markBroadcastDismissed(accountId: string, broadcastId: string) {
+        return this.markBroadcastState(accountId, broadcastId, "dismissed_at");
+    }
+
+    markBroadcastAcknowledged(accountId: string, broadcastId: string) {
+        return this.markBroadcastState(
+            accountId,
+            broadcastId,
+            "acknowledged_at",
+        );
     }
 
     async getConfig(senderId: string): Promise<Record<string, unknown> | null> {

@@ -770,8 +770,12 @@ test("module marketplace uses curated recommendations and compact details", () =
     assert.match(source, /module-icon-back/);
     assert.match(source, /module-detail-license/);
     assert.match(source, /module\.status = "disabled"/);
-    assert.match(source, /cognis:navbar-plugins-refresh/);
-    assert.match(source, /cognis:module-lifecycle-changed/);
+    const activation = readFileSync(
+        new URL("../../app/modules/activation.js", import.meta.url),
+        "utf8",
+    );
+    assert.match(activation, /cognis:navbar-plugins-refresh/);
+    assert.match(activation, /cognis:module-lifecycle-changed/);
     assert.match(source, /void loadKnownModules\(false, signal\)\.catch/);
     assert.match(marketplaceStyles, /\.module-detail[\s\S]*width: 100%/);
     assert.match(marketplaceStyles, /arrow-back-light\.svg/);

@@ -50,6 +50,8 @@ Rekaman konten dapat mendeklarasikan nilai `class` bernamespace seperti `lexical
 
 ## Konfigurasi
 
+Pustaka memerlukan adaptor Classes untuk memeriksa pendaftaran bahasa pada daftar dan tautan langsung.
+
 Penyedia bahasa memasok skema, konstruktor, dan paket versi. Filter serta presentasi mengikuti deklarasi; visibilitas, tinjauan, dan edit bersifat per sumber daya.
 
 ## Perilaku
@@ -179,7 +181,7 @@ Popup penyuntingan administrator membentuk kontrol dari skema bidang dan relasi 
 
 ### Pelacakan konten baru
 
-Pustaka menyimpan UUID entri yang telah dilihat untuk setiap akun. Pembaruan penyedia mempertahankan status ini dan hanya memberi tahu akun aktif tentang ID entri stabil yang baru diperkenalkan, bukan seluruh isi paket yang diperbarui. Entri global dari paket penyedia atau kontribusi pengguna dan administrator yang disetujui memicu notifikasi Pustaka bagi akun aktif. Entri yang belum ada dalam cache tampilan akun menampilkan pil **Baru** pada pratinjau. Hover atau membuka detail maupun editor, termasuk melalui tautan langsung dan relasi, mencatat status untuk akun tersebut. Penulisan berhasil langsung menghapus penanda pratinjau terkait dan mempertahankan status setelah pemuatan ulang.
+Pustaka menyimpan UUID entri yang telah dilihat untuk setiap akun. Pembaruan penyedia mempertahankan status ini dan hanya memberi tahu akun aktif tentang ID entri stabil yang baru diperkenalkan, bukan seluruh isi paket yang diperbarui. Entri global dari paket penyedia atau kontribusi pengguna dan administrator yang disetujui memicu notifikasi Pustaka bagi akun aktif yang mempelajari bahasa tersebut. Daftar dan tautan langsung memeriksa bahasa yang sedang diikuti. Entri yang belum ada dalam cache tampilan akun menampilkan pil **Baru** pada pratinjau. Hover atau membuka detail maupun editor, termasuk melalui tautan langsung dan relasi, mencatat status untuk akun tersebut. Penulisan berhasil langsung menghapus penanda pratinjau terkait dan mempertahankan status setelah pemuatan ulang.
 
 ### Kontribusi, permintaan visibilitas, dan pencarian
 
@@ -476,6 +478,10 @@ Administrator dan pemilik langsung memindahkan kartu pribadi ke cakupan bersama 
 
 Hasil kamus ditampilkan setelah referensi berhasil dimuat. Pratinjau hanya mengambil ID entri atau ID penyedia yang dirujuk serta karakter dasar untuk pelafalan. Seluruh pustaka karusel dimuat saat membuka editor atau kartu tertaut. Daftar entri memuat referensi sekaligus, bukan per kartu. Daftar permintaan menggunakan baris yang tersedia dan tidak membaca sumber untuk permintaan tanpa izin atau yang sudah selesai. Pencarian dan tinjauan memakai pemilih visibilitas yang sama untuk kolom tersembunyi. Penulisan cache menghapus hasil kamus yang kedaluwarsa dan menyimpan hingga 1.024 kueri dengan menghapus hasil yang paling cepat kedaluwarsa terlebih dahulu. Relokasi yang disetujui menjalankan alur terdaftar yang sama dengan relokasi langsung di dalam transaksi keputusan.
 
+Daftar referensi mempertahankan urutan dan jumlah kemunculan setiap karakter. Untuk `test`, urutannya adalah `t`, `e`, `s`, `t`. Kedua huruf `t` menautkan kartu yang sama.
+
+Saat membuat kartu, Cognis memeriksa hasil pilihan terhadap cache kamus dan menyimpan sidik jarinya. Setiap pencarian memeriksa akses kartu secara terpisah agar tautan pribadi tidak masuk ke cache bersama.
+
 Hasil dari cache juga menjalankan alur pencarian terdaftar agar kait ekstensi diterapkan secara konsisten.
 
 Navigasi belajar hanya meminta tinjauan tertunda; halaman Permintaan tetap menampilkan riwayat status lengkap.
@@ -696,5 +702,7 @@ Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/t
 `scope` membatasi target dan penemuan. `visibleWhen` opsional memerlukan satu elemen terlihat tanpa membatasi target ke turunannya; target tetap berada dalam akar komponen. Administrasi Pustaka memakainya untuk visibilitas browser sambil menyoroti pencarian di bilah samping. Selektor tidak valid menggagalkan registrasi dan membersihkan pemilik.
 
 Explore dimulai dari menu lapisan, filter, dan contoh favorit yang stabil. Klik kartu pilihan membuka cabang detail bersyarat; Berikutnya melewatinya. Detail serta kontrol menulis opsional disorot terpisah dalam dialog milik fitur yang ditutup saat cabang berakhir.
+
+Explore hanya menawarkan pembuatan kartu jika tombol tambah dapat digunakan di lapisan saat ini. Pada lapisan hanya baca seperti Alfabet, langkah terakhir menampilkan Selesai dan panduan tetap di lapisan tersebut.
 
 Langkah favorit dan detail memakai satu wadah kartu yang stabil, termasuk di halaman Alfabet dan setelah pengurutan berubah.

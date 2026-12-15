@@ -1,3 +1,7 @@
+import {
+    bindComponentToggle,
+    changeComponentStatus,
+} from "./reuse/component-status.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
 const log = bindCapability("ui:log");
@@ -6,26 +10,21 @@ function refreshAdministrationComposer(getComposer, getElements) {
     getComposer()?.refresh(getElements());
 }
 
-export function bindModuleToggles(
-    root,
-    {
+export function bindModuleToggles(root, controls) {
+    const {
         getState,
         openPopup,
-        showToast,
         escapeHtml,
-        toggleModule,
-        toggleGateway,
         reloadModules,
         reloadGateways,
         reloadHealthStatus,
         getComposer,
         getElements,
-    },
-) {
+    } = controls;
     root.querySelectorAll('input[type="checkbox"][data-module]').forEach(
         (toggle) => {
             if (!(toggle instanceof HTMLInputElement)) return;
-            toggle.addEventListener("change", async () => {
+            bindComponentToggle(toggle, controls, async (status) => {
                 const moduleId = toggle.dataset.module;
                 if (!moduleId) return;
 
@@ -75,7 +74,7 @@ export function bindModuleToggles(
                             return;
                         }
                         for (const dependencyId of disabledDependencies) {
-                            await toggleGateway(dependencyId, "enable");
+                            await status.toggleGateway(dependencyId, "enable");
                         }
                         await reloadGateways();
                     }
@@ -105,14 +104,7 @@ export function bindModuleToggles(
                     }
                 }
 
-                const response = await toggleModule(moduleId, action);
-                if (!response.ok) {
-                    toggle.checked = previousState;
-                    showToast(i18n.t("ui.app.admin.setup_required"), {
-                        variant: "warning",
-                    });
-                    return;
-                }
+                await status.toggleModule(moduleId, action);
                 await reloadModules();
                 if (action === "enable") await reloadHealthStatus();
                 refreshAdministrationComposer(getComposer, getElements);
@@ -174,14 +166,19 @@ export function bindModuleConfigureButtons(
                         moduleRecord,
                         isEnabled: moduleRecord?.status === "enabled",
                         setEnabled: async (enabled) => {
-                            const response = await toggleModule(
-                                moduleId,
-                                enabled ? "enable" : "disable",
+                            const action = enabled ? "enable" : "disable";
+                            const changed = await changeComponentStatus(
+                                { i18n, showToast, log },
+                                {
+                                    kind: "module",
+                                    id: moduleId,
+                                    name: moduleRecord?.name,
+                                    action,
+                                },
+                                () => toggleModule(moduleId, action),
                             );
-                            if (response.ok && enabled) {
-                                await reloadHealthStatus();
-                            }
-                            return response.ok;
+                            if (changed && enabled) await reloadHealthStatus();
+                            return changed;
                         },
                     });
                     if (didSave) {
