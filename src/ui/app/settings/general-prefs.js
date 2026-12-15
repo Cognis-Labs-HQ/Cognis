@@ -1,3 +1,4 @@
+import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
 import { escapeHtml } from "../../reuse/escape-html.js";
@@ -37,6 +38,7 @@ function initializeGeneralPreferences(
     { i18n, username, signal, onRender = () => {} },
 ) {
     let emails = [];
+    const sends = createButtonCooldowns();
     const emailClient = () => uiCtx.capabilities.get("notify:emailClient");
 
     function requireEmailClient() {
@@ -55,6 +57,7 @@ function initializeGeneralPreferences(
     }
 
     async function loadEmails() {
+        if (signal?.aborted) return;
         const res = await emailClient()?.request(
             `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
         );
@@ -72,15 +75,23 @@ function initializeGeneralPreferences(
         return matchesTrustedDomain(parts[1], trustedDomains);
     }
 
-    async function addEmail(address) {
-        const res = await requireEmailClient().request(
-            `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
-            {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ email: address }),
-            },
+    async function addEmail(address, button) {
+        const res = await sends.run(
+            button,
+            address,
+            () =>
+                requireEmailClient().request(
+                    `/api/v1/notify/users/${encodeURIComponent(username)}/emails`,
+                    {
+                        method: "POST",
+                        signal,
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ email: address }),
+                    },
+                ),
+            signal,
         );
+        if (!res || signal?.aborted) return;
         if (res.status === 409) {
             const payload = await res.json().catch(() => ({}));
             throw new Error(payload?.error?.code ?? "already_verified");
@@ -112,11 +123,18 @@ function initializeGeneralPreferences(
         );
     }
 
-    async function resendVerification(address) {
-        const res = await requireEmailClient().request(
-            `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/resend`,
-            { method: "POST" },
+    async function resendVerification(address, button) {
+        const res = await sends.run(
+            button,
+            address,
+            () =>
+                requireEmailClient().request(
+                    `/api/v1/notify/users/${encodeURIComponent(username)}/emails/${encodeURIComponent(address)}/resend`,
+                    { method: "POST", signal },
+                ),
+            signal,
         );
+        if (!res || signal?.aborted) return;
         if (res.status === 429) throw new Error("rate_limited");
         if (res.status === 503) throw new Error("email_delivery_unavailable");
         if (!res.ok) throw new Error("resend_failed");
@@ -156,6 +174,7 @@ function initializeGeneralPreferences(
     }
 
     function renderEmailList() {
+        if (signal?.aborted) return;
         const listElement = root.querySelector("#email-list");
         if (!listElement) return;
         if (!emails.length) {
@@ -178,6 +197,10 @@ function initializeGeneralPreferences(
                 return `<li class="email-list-item"><span class="email-address">${escaped}</span>${verifiedBadge}${primaryBadge}${removeButton}</li>`;
             })
             .join("");
+        for (const badge of listElement.querySelectorAll?.(
+            "[data-resend-verification]",
+        ) ?? [])
+            sends.bind(badge, badge.dataset.resendVerification, signal);
         onRender();
     }
 
@@ -186,15 +209,17 @@ function initializeGeneralPreferences(
     }
 
     async function openVerifyPopup(address, watchTokenValue) {
+        if (signal?.aborted) return;
         const escapedAddress = escapeHtml(address);
         let stopWatching = null;
 
         const action = await openPopup({
+            signal,
             title: i18n.t("ui.app.settings.emails_verify_title"),
             body: `
         <p class="email-verify-prompt">${i18n.t("ui.app.settings.emails_verify_prompt").replace("{email}", escapedAddress)}</p>
         <div class="email-verify-row">
-          <input id="popup-verify-input" type="text" inputmode="numeric" maxlength="6"
+          <input id="popup-verify-input" type="text" inputmode="numeric"
             placeholder="${escapeHtml(i18n.t("ui.app.settings.emails_verify_placeholder"))}" />
           <button id="popup-verify-btn" class="btn-confirm btn-animated" type="button">
             ${escapeHtml(i18n.t("ui.app.settings.emails_verify_submit"))}
@@ -268,8 +293,18 @@ function initializeGeneralPreferences(
                                     // used; stop polling silently and let the user enter the code manually
                                     // (fall through to manual code entry below).
                                 })
-                                .catch(() => {
-                                    // Network error — polling stopped, popup remains open for manual entry.
+                                .catch((error) => {
+                                    if (!signal?.aborted)
+                                        void log(
+                                            "error",
+                                            "email_verification_refresh_failed",
+                                            {
+                                                component: "settings",
+                                                operation:
+                                                    "refreshVerification",
+                                                errorName: error?.name,
+                                            },
+                                        );
                                 });
                         },
                     });
@@ -285,8 +320,11 @@ function initializeGeneralPreferences(
         let allowed;
         try {
             allowed = await isDomainAllowed(address);
+            if (signal?.aborted) return false;
         } catch (error) {
-            void log("error", i18n.t("ui.app.settings.emails_add_failed"), {
+            if (signal?.aborted) return false;
+            void log("error", "email_domain_policy_failed", {
+                component: "settings",
                 operation: "loadEmailDomainPolicy",
                 errorName: error.name,
             });
@@ -303,6 +341,17 @@ function initializeGeneralPreferences(
     }
 
     function bindEmailAddShortcut() {
+        const input = root.querySelector("#email-add-input");
+        input?.addEventListener(
+            "input",
+            () =>
+                sends.bind(
+                    root.querySelector("#email-add-btn"),
+                    input.value.trim().toLowerCase(),
+                    signal,
+                ),
+            { signal },
+        );
         root.addEventListener(
             "keydown",
             (event) => {
@@ -445,8 +494,11 @@ function initializeGeneralPreferences(
                     const allowed = await checkDomainAndNotify(resendAttribute);
                     if (!allowed) return;
                     try {
-                        const result =
-                            await resendVerification(resendAttribute);
+                        const result = await resendVerification(
+                            resendAttribute,
+                            target,
+                        );
+                        if (!result || signal?.aborted) return;
                         await openVerifyPopup(
                             resendAttribute,
                             result.watchToken,
@@ -454,6 +506,13 @@ function initializeGeneralPreferences(
                         await loadEmails();
                         renderEmailList();
                     } catch (error) {
+                        if (signal?.aborted || error?.name === "AbortError")
+                            return;
+                        void log("error", "email_resend_failed", {
+                            component: "settings",
+                            operation: "resendEmail",
+                            errorName: error?.name,
+                        });
                         const code =
                             error instanceof Error
                                 ? error.message
@@ -463,7 +522,11 @@ function initializeGeneralPreferences(
                                 i18n.t(
                                     "ui.app.settings.emails_verify_rate_limited",
                                 ),
+                                "warning",
                             );
+                            await openVerifyPopup(resendAttribute);
+                            await loadEmails();
+                            renderEmailList();
                         } else if (code === "email_delivery_unavailable") {
                             showStatus(
                                 i18n.t(
@@ -498,7 +561,16 @@ function initializeGeneralPreferences(
                     const allowed = await checkDomainAndNotify(address);
                     if (!allowed) return;
                     try {
-                        const result = await addEmail(address);
+                        const result = await addEmail(address, target);
+                        if (!result || signal?.aborted) return;
+                        if (result.verificationEmailFailed) {
+                            showStatus(
+                                i18n.t("ui.app.settings.emails_verify_failed"),
+                            );
+                            await loadEmails();
+                            renderEmailList();
+                            return;
+                        }
                         input.value = "";
                         await loadEmails();
                         renderEmailList();
@@ -507,17 +579,35 @@ function initializeGeneralPreferences(
                                 address,
                                 result.watchToken,
                             );
+                            if (signal?.aborted) return;
                             if (action !== "verified") {
                                 try {
                                     await forceRemoveUnverifiedEmail(address);
-                                } catch {
-                                    /* ignore */
+                                } catch (error) {
+                                    if (!signal?.aborted)
+                                        void log(
+                                            "error",
+                                            "email_cleanup_failed",
+                                            {
+                                                component: "settings",
+                                                operation:
+                                                    "removeUnverifiedEmail",
+                                                errorName: error?.name,
+                                            },
+                                        );
                                 }
                             }
                             await loadEmails();
                             renderEmailList();
                         }
                     } catch (error) {
+                        if (signal?.aborted || error?.name === "AbortError")
+                            return;
+                        void log("error", "email_add_failed", {
+                            component: "settings",
+                            operation: "addEmail",
+                            errorName: error?.name,
+                        });
                         const code =
                             error instanceof Error
                                 ? error.message

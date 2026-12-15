@@ -4,6 +4,8 @@ Page Composer mengelola tata letak elemen, tampilan responsif, siklus hidup DOM,
 
 ## Antarmuka
 
+Kapabilitas peramban `ui:pageComposer:targetUrl` menerima `{ path, sectionId, targetIds }` dengan jalur lokal dan ID bagian atau daftar ID target berurutan. Masukan tidak valid menghasilkan `null`. Teruskan URL ke `ui:navigate` untuk membuka bagian, memperluas detail induk dan menggulir ke target terakhir. ID cocok dengan `data-composer-target`, `data-collapsible-section`, `data-composer-element` atau ID DOM.
+
 createPageComposer(root, options) membuat siklus halaman. Elemen memasok konten dan callback; init memasang shell dan refresh memperbarui deskriptor.
 
 Helper editor milik Composer menyediakan kontrak berikut. Header sumbernya memuat contoh pemanggilan; halaman biasanya menggunakannya melalui `createPageComposer`.

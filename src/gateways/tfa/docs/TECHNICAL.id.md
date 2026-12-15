@@ -32,7 +32,9 @@ Gateway ini mendaftarkan capability berikut melalui `ctx.capabilities`:
 
 Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak boleh mengimpor internal adapter TFA secara langsung.
 
-`tfa:getLoginMethods(accountId)` menyiapkan tantangan hanya saat satu metode tersedia tanpa kode pemulihan yang belum digunakan. Jika tidak, UI login meminta tantangan melalui `POST /api/v1/tfa/login/resend` untuk metode awal dengan `challengeOnSelect` dan pilihan berikutnya yang belum memiliki tantangan. Tantangan dari server digunakan kembali. Kegagalan pengiriman ditampilkan dalam bahasa pengguna; log mencatat metode, akun, kesiapan, dan alasan kegagalan tanpa kode atau isi email.
+Metode dengan `challengeOnSelect` menggunakan `POST /api/v1/auth/tfa/login/resend` meskipun hanya ada satu metode. Klien mengirim `poll: true` dan setelah HTTP 202 melakukan permintaan berikutnya dengan `operationId` yang diterima, percobaan login dan metode semula. Setiap permintaan menunggu hingga sepuluh detik. Server menghapus operasi setelah 60 detik tanpa permintaan. Respons akhir memuat tantangan dan waktu pengiriman ulang. Klien tanpa kuki Auth tetap dapat menggunakan endpoint lama `/api/v1/tfa/login/resend`.
+
+Selama 60 detik setelah respons akhir pertama, pemilik yang sama dapat mengambil hasil dengan ID operasi yang sama. Permintaan ulang tidak mengirim email lagi atau memperpanjang batas waktu.
 
 ### Route API
 
@@ -50,6 +52,8 @@ Capability ini adalah permukaan integrasi yang didukung. Komponen lain tidak bol
 | `POST` | `/api/v1/tfa/recovery-codes/rotate`    | Mengganti kode pemulihan                   | Bearer |
 | `POST` | `/api/v1/tfa/admin/users/:id/reset`    | Mereset status TFA pengguna                | Admin  |
 | `GET`  | `/api/v1/gateways/tfa/adapters`        | Menampilkan adapter terdaftar              | Admin  |
+
+Pengaturan mengirim `{"poll":true}` ke `setup/begin`. Setelah 10 detik, permintaan yang masih diproses menghasilkan HTTP 202 dengan `data.operationId`. Pengaturan mengirim pengenal ini sebagai `operationId` ke titik akhir yang sama hingga menerima hasil penyiapan atau kesalahan. Setiap permintaan memerlukan akun dan metode semula. Server menyimpan operasi dalam memori dan menghapusnya setelah 60 detik tanpa permintaan lanjutan. Tanpa kedua bidang ini, penyiapan tetap sinkron.
 
 Rute status, metode, preferensi, dan kode pemulihan yang menerima parameter kueri `accountId` secara bawaan menggunakan akun terautentikasi (`sub`). Nilai `accountId` yang tidak kosong mengharuskan peran terautentikasi (`AccessRole`) `admin` atau `owner`. Pemanggil dengan peran di bawahnya menerima HTTP 403.
 

@@ -1,9 +1,9 @@
 /**
  * Auth-owned, token-bound browser identity verification.
- * createSessionIdentityClient(apiFetch, getToken) exposes verify/get/clear.
+ * createSessionIdentityClient(apiFetch, getToken, log) exposes verify/get/clear.
  * Call verify inside authentication flows before interpreting an identity.
  */
-export function createSessionIdentityClient(apiFetch, getToken) {
+export function createSessionIdentityClient(apiFetch, getToken, log) {
     const identities = new Map();
     const pending = new Map();
     let generation = 0;
@@ -18,7 +18,7 @@ export function createSessionIdentityClient(apiFetch, getToken) {
         pending.clear();
     }
 
-    async function verify(token = getToken()) {
+    async function verifyResult(token = getToken()) {
         if (!token) return null;
         if (pending.has(token)) return pending.get(token);
         const started = generation;
@@ -37,7 +37,34 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                     if (response.status !== 401 && response.status !== 403)
                         throw new Error("session_identity_unavailable");
                     identities.delete(token);
-                    return null;
+                    let payload;
+                    try {
+                        payload = await response.json?.();
+                    } catch (error) {
+                        if (
+                            started === generation &&
+                            error?.name !== "AbortError"
+                        )
+                            void log?.(
+                                "error",
+                                "session_identity_denial_parse_failed",
+                                {
+                                    component: "auth-gateway",
+                                    operation: "verifyResult",
+                                    status: response.status,
+                                    errorName: error?.name,
+                                },
+                            );
+                    }
+                    if (started !== generation) return null;
+                    return {
+                        identity: null,
+                        reason:
+                            response.status === 401 &&
+                            payload?.error?.code === "session_timeout_changed"
+                                ? "session_timeout_changed"
+                                : "session_expired",
+                    };
                 }
                 const identity = (await response.json())?.data;
                 if (started !== generation) return null;
@@ -54,7 +81,7 @@ export function createSessionIdentityClient(apiFetch, getToken) {
                 identities.set(token, Object.freeze({ ...identity }));
                 while (identities.size > 2)
                     identities.delete(identities.keys().next().value);
-                return identities.get(token);
+                return { identity: identities.get(token) };
             } catch (error) {
                 if (started === generation) identities.delete(token);
                 throw error;
@@ -66,5 +93,9 @@ export function createSessionIdentityClient(apiFetch, getToken) {
         return request;
     }
 
-    return { verify, get, clear };
+    async function verify(token = getToken()) {
+        return (await verifyResult(token))?.identity ?? null;
+    }
+
+    return { verify, verifyResult, get, clear };
 }

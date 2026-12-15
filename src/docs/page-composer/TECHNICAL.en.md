@@ -4,6 +4,8 @@ Page Composer manages element layout, responsive presentation, owned DOM lifetim
 
 ## Interfaces
 
+The browser capability `ui:pageComposer:targetUrl` accepts `{ path, sectionId, targetIds }`. Supply a local path and a section ID or an ordered list of target IDs. Invalid input returns `null`. Pass the URL to `ui:navigate` to open the section, expand enclosing details and scroll to the last target. IDs match `data-composer-target`, `data-collapsible-section`, `data-composer-element` or a DOM ID.
+
 createPageComposer(root, options) creates the page lifecycle. Elements supply content and owned render callbacks; init mounts the shared shell and refresh updates descriptors while preserving registered lifetimes.
 
 Composer-owned editor helpers expose the following contracts. Their source headers include call examples; pages normally consume them through `createPageComposer`.

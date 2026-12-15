@@ -106,7 +106,7 @@ Modules that must load a runtime script declare `ui:resourceLoader` and call its
 
 Enablement runs tests shipped in the installed module. The production host retains the locked Prettier parser for older module test suites that import it.
 
-External manifests may declare `hardDependencies` and `softDependencies` as arrays of module UUIDs or IDs. Hard dependencies are discouraged because administrators must install and enable them before installation can continue. Soft dependencies are optional selections in the installation dialog.
+External manifests may declare `hardDependencies` and `softDependencies` as arrays of module UUIDs or IDs. Hard dependencies are discouraged because administrators must install and enable them before installation can continue. If only optional modules are missing, the marketplace asks about them on Enable. If a required module is missing or disabled, Install shows both kinds together. The next Enable action on the same page skips optional choices already reviewed and checks for any new or missing requirements.
 
 Disabled modules never import or execute their normal bootstrap. A module that must expose configuration while disabled declares `entrypoints.disabledApi`; that isolated file exports `registerDisabledApiRoutes(ctx)` and may register only routes explicitly marked `allowWhenDisabled`. It may also register module-owned configuration flows and hooks on those flows. These registrations are removed on refresh or failed setup; public capabilities remain unavailable until enablement.
 
@@ -114,7 +114,7 @@ Wait for active module requests before disposing their flows, and defer new modu
 
 ### Activation guidance
 
-A module that contributes configuration surfaces elsewhere in Cognis can declare `ui.activationGuidance` instead of creating an empty module-settings form. The contract provides localized `titleKey`, optional `descriptionKey`, and ordered `steps`. Each step has a stable `id`, localized `labelKey`, optional `descriptionKey`, and optional `targets`. An adapter target uses `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`. After successful enablement, Cognis presents every step and offers to open Administration. A module can list multiple adapter targets without core knowing the provider names.
+A module that contributes configuration surfaces elsewhere in Cognis can declare `ui.activationGuidance` instead of creating an empty module-settings form. The contract provides localized `titleKey`, optional `descriptionKey`, and ordered `steps`. Each step has a stable `id`, localized `labelKey`, optional `descriptionKey`, and optional `targets`. An adapter target uses `{ "kind": "adapter", "gatewayId": "<gateway>", "adapterId": "<adapter>" }`. After enablement, Cognis checks each distinct target and skips guidance when all gateway clients return true from `isConfigured({ adapterId, signal })` on `<gatewayId>:adapterClient`. Each remaining target links to its adapter. Configure Adapters opens the first one. Enabled modules link to declared adapters and their registered Administration sections from the module details page. Adapter links use [Page Composer](/docs/page-composer/technical) capability `ui:pageComposer:targetUrl`.
 
 ### Template-based development
 
