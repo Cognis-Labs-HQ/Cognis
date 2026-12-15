@@ -31,9 +31,7 @@
   <string name="gateway.auth.security.keyring_minutes">minutes</string>
   <string name="gateway.auth.security.session_timeout_label">Login Session Timeout</string>
   <string name="gateway.auth.security.session_timeout_disabled">Session timeout is disabled by your administrator.</string>
-  <string name="gateway.auth.security.session_timeout_reset">Use Default Login Session Timeout</string>
   <string name="gateway.auth.security.session_timeout_never">Never</string>
-  <string name="gateway.auth.security.session_timeout_reset_failed">Unable to load the default login session timeout.</string>
   <string name="gateway.auth.security.session_timeout_next_login">Your longer session timeout will apply the next time you log in.</string>
   <string name="gateway.auth.security.session_expires_in">Current session expires in {countdown}</string>
   <string name="gateway.auth.security.session_expired">Current session expired</string>
@@ -84,6 +82,7 @@
   <string name="ui.app.login.error.verification_prompt_unavailable">Sign-in verification couldn’t load. Select Retry to try again.</string>
   <string name="ui.app.login.error.cancel_unavailable">Couldn’t cancel sign-in. Select Cancel again to retry.</string>
   <string name="ui.app.login.error.verification_start_unavailable">Sign-in verification could not start. Please try signing in again.</string>
+  <string name="ui.app.login.reason.session_timeout_changed">Your session ended because the login session timeout changed. Please sign in again.</string>
   <string name="ui.app.login.reason.session_expired">Session expired, please login again.</string>
   <string name="ui.app.login.reason.account_disabled">Your account was disabled.</string>
   <string name="ui.app.login.reason.account_deleted">Your account was deleted.</string>
@@ -107,7 +106,7 @@
   <string name="gateway.auth.tutorial.security.password.changes.title">Password Changes</string>
   <string name="gateway.auth.tutorial.security.password.changes.body">Where available, open Change Password, enter your current password, follow the new-password requirements and confirm the same new password. Save changes it and signs you out; Cancel lets you discard your edits.</string>
   <string name="gateway.auth.tutorial.security.session.duration.title">Session Duration</string>
-  <string name="gateway.auth.tutorial.security.session.duration.body">Choose a permitted session duration or restore the global default, then save your changes.</string>
+  <string name="gateway.auth.tutorial.security.session.duration.body">Choose a permitted session duration and save your changes. Reload the page to see the latest limit.</string>
   <string name="gateway.auth.tutorial.login.registration.title">Create an account</string>
   <string name="gateway.auth.tutorial.login.registration.body">Use this section to create a Cognis account if you do not already have one.</string>
   <string name="gateway.auth.tutorial.login.sso.title">Single sign-on</string>

@@ -210,6 +210,7 @@ export async function createSessionFixture(
         state,
         attempts,
         lifetimes,
+        claims,
         disposers,
         assess: () =>
             capabilities.require<
@@ -235,6 +236,8 @@ export async function createSessionFixture(
             req.push(Buffer.from(JSON.stringify(body)));
             req.push(null);
             const res = new ServerResponse(req);
+            // Prime the header cache so getHeaders also sees direct writeHead values.
+            res.setHeader("content-type", "application/json");
             res.end = (chunk?: unknown) => {
                 payload = String(chunk ?? "");
                 return res;
