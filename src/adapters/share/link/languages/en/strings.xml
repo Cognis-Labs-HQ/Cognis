@@ -6,6 +6,7 @@
   <string name="adapter.share.link.email.placeholder">Enter email addresses</string>
   <string name="adapter.share.link.email.required">Add at least one recipient.</string>
   <string name="adapter.share.link.email.sent">Share email sent.</string>
+  <string name="adapter.share.link.email.unknown">Delivery status is unknown. Check which recipients received the link before sending again.</string>
   <string name="adapter.share.link.email.failed">Share email could not be sent.</string>
   <string name="adapter.share.link.popup.empty">No share links yet.</string>
   <string name="adapter.share.link.popup.active">Active</string>

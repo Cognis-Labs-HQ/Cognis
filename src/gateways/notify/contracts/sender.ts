@@ -40,6 +40,7 @@ export interface NotifyAdapterBootstrapCtx {
 }
 
 export interface NotificationEnvelope {
+    interactive?: boolean;
     purpose?: string;
     category: string;
     recipientUsername: string;
@@ -68,6 +69,7 @@ export interface NotificationSenderInfo {
     version?: string;
     publisher?: string;
     active: boolean;
+    hasSettings?: boolean;
     supportsTest?: boolean;
     requiresVerifiedEmail?: boolean;
     alwaysOn?: boolean;
@@ -88,6 +90,7 @@ export interface NotificationQueueEntry extends NotificationSenderQueueEntry {
 }
 
 export interface NotificationDispatchError {
+    retryAfterSeconds?: number;
     senderId: string;
     error: string;
 }
@@ -133,6 +136,7 @@ export interface NotificationSender {
     readonly stringsBaseUrl?: string;
     getConfigSchema?(): NotificationConfigField[];
     getConfiguredSecretFields?(): string[];
+    readonly cooldownSeconds?: number;
     getTestSchema?(): NotificationConfigField[];
     getConfig?(): Record<string, unknown>;
     normalizeConfig?(config: Record<string, unknown>): Record<string, unknown>;
@@ -151,6 +155,7 @@ export interface NotificationSender {
 }
 
 export interface NotificationDeliveryReceipt {
+    cooldownSeconds?: number;
     notificationId: string;
     status: NotificationQueueStatus;
     createdAt: string;

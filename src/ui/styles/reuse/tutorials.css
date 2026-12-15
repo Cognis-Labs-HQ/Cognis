@@ -198,21 +198,11 @@
     border: 0;
 }
 
-.tutorial-actions .tutorial-next-prompt {
-    animation: tutorial-next-breathe 2s ease-in-out infinite;
+/* While a guide owns interaction, only its own prompts should pulse. */
+body:has(.tutorial-actions) {
+    --button-prompt-name: none;
 }
-@keyframes tutorial-next-breathe {
-    0%,
-    100% {
-        box-shadow: 0 0 0 0 transparent;
-    }
-    50% {
-        box-shadow: 0 0 0 7px
-            color-mix(in srgb, var(--tutorial-accent) 30%, transparent);
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .tutorial-actions .tutorial-next-prompt {
-        animation: none;
-    }
+
+.tutorial-actions {
+    --button-prompt-name: button-prompt-breathe;
 }

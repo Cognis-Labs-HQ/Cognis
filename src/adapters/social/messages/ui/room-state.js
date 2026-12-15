@@ -1,3 +1,7 @@
+import {
+    handleProfileAvatarError,
+    hydrateProfileAvatars,
+} from "./runtime-bridges.js";
 import { createBackgroundRefresh } from "./reuse/background-refresh.js";
 import { createTypingState } from "./typing-state.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";

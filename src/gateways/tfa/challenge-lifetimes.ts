@@ -61,7 +61,9 @@ export class ChallengeLifetimes {
         const controller = new AbortController();
         const lifetime = Object.freeze({
             id: parent.id,
-            expiresAt: parent.expiresAt,
+            get expiresAt() {
+                return parent.expiresAt;
+            },
             signal: controller.signal,
         });
         const release = () => {
@@ -73,8 +75,17 @@ export class ChallengeLifetimes {
             release();
             controller.abort();
         };
-        const timer = setTimeout(
-            cancel,
+        const check = () => {
+            const remaining = parent.expiresAt - Date.now();
+            if (remaining <= 0) cancel();
+            else
+                timer = setTimeout(
+                    check,
+                    Math.min(2147483647, remaining),
+                ).unref();
+        };
+        let timer = setTimeout(
+            check,
             Math.min(2147483647, parent.expiresAt - Date.now()),
         );
         timer.unref();

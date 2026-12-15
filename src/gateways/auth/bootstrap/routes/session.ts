@@ -1,4 +1,8 @@
-import { getAuthClaims } from "../../guard.js";
+import {
+    getAuthClaims,
+    sessionDenialCode,
+    type AuthClaims,
+} from "../../guard.js";
 import {
     buildAccessTokenCookie,
     extractBearerToken,
@@ -799,13 +803,9 @@ export function createSessionRoutes({
             const claims =
                 getAuthClaims(req) ??
                 (await capabilities.get<
-                    (req: import("node:http").IncomingMessage) => Promise<{
-                        sub: string;
-                        role: string;
-                        providerId: string;
-                        purpose: string;
-                        setupPending: boolean;
-                    } | null>
+                    (
+                        req: import("node:http").IncomingMessage,
+                    ) => Promise<AuthClaims | null>
                 >("share:getGuestClaims")?.(req));
             res.writeHead(claims ? 200 : 401, {
                 "content-type": "application/json",
@@ -823,7 +823,7 @@ export function createSessionRoutes({
                                   setupPending: claims.setupPending,
                               },
                           }
-                        : { error: { code: "unauthorized" } },
+                        : { error: { code: sessionDenialCode(req) } },
                 ),
             );
             return true;

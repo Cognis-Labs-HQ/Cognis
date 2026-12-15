@@ -205,6 +205,11 @@
   <string name="ui.app.admin.toggle_module">Toggle module enabled state</string>
   <string name="ui.app.admin.toggle_gateway">Toggle gateway enabled state</string>
   <string name="ui.app.admin.toggle_adapter">Toggle adapter enabled state</string>
+  <string name="ui.app.admin.component_changing">Updating {{component}}…</string>
+  <string name="ui.app.admin.component_enabled">{{component}} enabled.</string>
+  <string name="ui.app.admin.component_disabled">{{component}} disabled.</string>
+  <string name="ui.app.admin.component_enable_failed">Could not enable {{component}}.</string>
+  <string name="ui.app.admin.component_disable_failed">Could not disable {{component}}.</string>
   <string name="ui.app.admin.setup_required">This component must first be set up before it can be enabled.</string>
   <string name="ui.app.admin.checking">Checking...</string>
   <string name="ui.app.admin.components">Components</string>
@@ -427,6 +432,7 @@
   <string name="ui.app.settings.emails_verify_submit">Verify</string>
   <string name="ui.app.settings.emails_verify_invalid">Invalid or expired code. Please try again.</string>
   <string name="ui.app.settings.emails_verify_failed">Verification failed. Please try again.</string>
+  <string name="ui.reuse.delivery_wait">Please wait for the countdown before sending again.</string>
   <string name="ui.app.settings.emails_verify_rate_limited">A verification email was sent recently. Please wait before requesting another.</string>
   <string name="ui.app.settings.emails_remove_primary_body">This is your primary email address. Set another email as primary before removing this one.</string>
   <string name="ui.app.settings.notif_email_required_body">You need a verified primary email address to enable email notifications. Add and verify an email address in your general settings first.</string>
