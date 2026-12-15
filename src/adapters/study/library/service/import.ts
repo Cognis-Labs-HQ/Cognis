@@ -199,9 +199,17 @@ export async function importLibraryBatch(
             },
         ),
     );
-    if (destination.scope === "global")
-        await context.notify?.({
-            entryCount: entries.filter((entry) => !entry.hidden).length,
-        });
+    if (destination.scope === "global") {
+        const counts = new Map<string, number>();
+        for (const entry of entries) {
+            if (!entry.hidden)
+                counts.set(
+                    entry.language,
+                    (counts.get(entry.language) ?? 0) + 1,
+                );
+        }
+        for (const [language, entryCount] of counts)
+            await context.notify?.({ language, entryCount });
+    }
     return { entries, ids: Object.fromEntries(plan.ids) };
 }

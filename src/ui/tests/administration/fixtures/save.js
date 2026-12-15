@@ -145,7 +145,12 @@ export async function environment({ createContribution } = {}) {
         HTMLSelectElement: Select,
         AbortController,
         structuredClone,
-        window: { addEventListener() {}, removeEventListener() {} },
+        URLSearchParams,
+        window: {
+            location: { search: "", hash: "" },
+            addEventListener() {},
+            removeEventListener() {},
+        },
     };
     const security = loadTestModule(
         new URL("../../../app/administration/security.js", import.meta.url),
@@ -188,12 +193,15 @@ export async function environment({ createContribution } = {}) {
         globals,
     );
     const overrides = {
-        bindDependencyLinks: loadTestModule(
+        ...loadTestModule(
             new URL(
                 "../../../app/administration/dependency-links.js",
                 import.meta.url,
             ),
-            { "./render-components.js": { buildScrollTargetId } },
+            {
+                "./render-components.js": { buildScrollTargetId },
+                "../../reuse/motion.js": { prefersReducedMotion: () => true },
+            },
             globals,
         ).bindDependencyLinks,
         createToggleBindings,

@@ -8,17 +8,25 @@ import type { LibraryEntry } from "../../types.js";
 test("new content and deletion notifications carry localized catalogs through their ctx flow", async () => {
     const envelopes: Array<{
         recipientUsername?: string;
+        actionUrl?: string;
         metadata?: Record<string, unknown>;
     }> = [];
     const runs: string[] = [];
     const errors: unknown[] = [];
     const notify = createContentNotifiers({
+        enrolledAccounts: async (language) =>
+            new Set(language === "ja" ? ["learner", "disabled"] : []),
         flow: createLibraryFlow((id) => runs.push(id)),
         accounts: {
             list: async () => [
                 {
                     accountId: "learner",
                     username: "public-learner",
+                    enabled: true,
+                },
+                {
+                    accountId: "other",
+                    username: "other",
                     enabled: true,
                 },
                 {
@@ -44,6 +52,7 @@ test("new content and deletion notifications carry localized catalogs through th
     await notify.deletedContent([entry], { accountId: "admin", role: "admin" });
     assert.deepEqual(runs, Array(2).fill("study:library:notifyContent"));
     assert.equal(envelopes.length, 2);
+    assert.equal(envelopes[0].actionUrl, "/study/library?language=ja");
     for (const envelope of envelopes) {
         assert.equal(envelope.recipientUsername, "learner");
         const localized = envelope.metadata?.localizedText as Record<
@@ -87,6 +96,7 @@ test("notification text uses English fallback and leaves substituted card labels
 test("recipient discovery failures do not invalidate committed Library content", async () => {
     const logs: unknown[] = [];
     const notify = createContentNotifiers({
+        enrolledAccounts: async () => new Set(["learner"]),
         flow: createLibraryFlow(),
         accounts: {
             list: async () => {
@@ -96,6 +106,6 @@ test("recipient discovery failures do not invalidate committed Library content",
         dispatch: async () => assert.fail("Unexpected delivery"),
         log: (_level, _message, metadata) => logs.push(metadata),
     });
-    await notify.newContent({ entryCount: 1 });
+    await notify.newContent({ entryCount: 1, language: "ja" });
     assert.equal(logs.length, 1);
 });

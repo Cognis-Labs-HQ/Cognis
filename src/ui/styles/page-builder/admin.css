@@ -409,3 +409,33 @@ body[data-theme="light"] .slider::before {
     font: inherit;
     font-size: 0.85rem;
 }
+
+.module-row:is([data-settings-popup], [data-module-config-script-url])
+    > summary
+    > .collapsible-section-title::after {
+    content: "⚙";
+    display: inline-block;
+    margin-inline-start: 0.5em;
+    color: var(--accent);
+    transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .module-row:is([data-settings-popup], [data-module-config-script-url])
+        > summary
+        > .collapsible-section-title::after {
+        animation: component-settings-turn 1.5s ease-in-out 2;
+    }
+
+    .module-row:is([data-settings-popup], [data-module-config-script-url])
+        > summary:is(:hover, :focus-visible)
+        > .collapsible-section-title::after {
+        animation: component-settings-turn 1.2s ease-in-out infinite;
+    }
+}
+
+@keyframes component-settings-turn {
+    50% {
+        transform: rotate(90deg);
+    }
+}
