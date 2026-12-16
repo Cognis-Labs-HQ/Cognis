@@ -72,11 +72,6 @@ export function createMessagesRoomState({
     let listGeneration = 0;
     let refreshing = null;
     const assertAccount = captureAccountGuard();
-    const log = (level, message, context) =>
-        console[level](message, {
-            component: "social-messages",
-            ...context,
-        });
 
     function isActive() {
         if (disposed || signal?.aborted) return false;
@@ -84,7 +79,8 @@ export function createMessagesRoomState({
             assertAccount();
             return true;
         } catch {
-            log("info", "[messages] account view invalidated", {
+            void log("info", "messages_account_view_invalidated", {
+                component: "social-messages",
                 operation: "disposePage",
             });
             cleanup();
@@ -164,14 +160,11 @@ export function createMessagesRoomState({
         });
         if (!isActive()) return [];
         rooms = loaded;
-        const previous = selectedRoomId;
         selectedRoomId = selectInitialRoomId(rooms, selectedRoomId);
-        if (selectedRoomId && selectedRoomId !== previous) {
-            history.replaceState(
-                {},
-                "",
-                `/messages/${encodeURIComponent(selectedRoomId)}`,
-            );
+        if (selectedRoomId) {
+            const path = `/messages/${encodeURIComponent(selectedRoomId)}`;
+            if (window.location.pathname !== path)
+                history.replaceState(history.state, "", path);
         }
         lastRoomsListRenderSignature = roomListRenderSignature(
             rooms,
@@ -299,10 +292,11 @@ export function createMessagesRoomState({
                 selectedRoomActions = actions;
             } catch (error) {
                 if (!isCurrent()) return;
-                log("error", "[messages] room action check failed", {
+                void log("error", "messages_room_action_check_failed", {
+                    component: "social-messages",
                     operation: "resolveRoomActions",
                     roomId,
-                    errorName: error.name,
+                    errorName: error?.name,
                 });
                 showToast(i18n.t("ui.reuse.error"), { variant: "error" });
             }
@@ -326,16 +320,24 @@ export function createMessagesRoomState({
         syncPendingRequestBanner(room?.pendingRequest ?? null);
         await onRoomOpened(room ?? null);
         if (!isCurrent()) return;
-        const threadResult = await renderThread(
-            roomId,
-            key,
-            threadList,
-            i18n,
-            currentAccountId,
-            undefined,
-            { force: true, isCurrent, signal },
-        );
-        if (!isCurrent() || !threadResult) return;
+        let threadResult;
+        try {
+            threadResult = await renderThread(
+                roomId,
+                key,
+                threadList,
+                i18n,
+                currentAccountId,
+                undefined,
+                { force: true, isCurrent, signal },
+            );
+            if (!isCurrent()) return;
+            if (!threadResult) throw new Error("messages_thread_load_failed");
+        } catch (error) {
+            // Room setup succeeded. Polling can retry without restoring the draft again.
+            if (isCurrent()) readyRoomId = roomId;
+            throw error;
+        }
         const resolvedPendingRequest = threadResult.pendingRequest ?? null;
         setSelectedRoomPendingRequest(resolvedPendingRequest);
         syncPendingRequestBanner(resolvedPendingRequest);
@@ -361,10 +363,11 @@ export function createMessagesRoomState({
         const isCurrent = captureRoom();
         const pendingOpen = opening.catch((error) => {
             if (!isCurrent()) return;
-            log("error", "[messages] conversation open failed", {
+            void log("error", "messages_conversation_open_failed", {
+                component: "social-messages",
                 operation: "openRoom",
                 roomId,
-                errorName: error.name,
+                errorName: error?.name,
             });
             showToast(i18n.t("ui.reuse.error"), { variant: "error" });
         });
@@ -416,10 +419,10 @@ export function createMessagesRoomState({
             `/api/v1/social/messages/requests/${encodeURIComponent(requestId)}/${action}`,
             { method: "POST" },
         ).catch((error) => {
-            void log("error", "[messages] pending-request action failed", {
+            void log("error", "messages_pending_request_action_failed", {
                 action,
                 requestId,
-                error: error instanceof Error ? error.message : String(error),
+                errorName: error?.name,
             });
             return null;
         });
@@ -591,6 +594,7 @@ export function createMessagesRoomState({
             const pendingRequest = threadResult.pendingRequest ?? null;
             setSelectedRoomPendingRequest(pendingRequest);
             syncPendingRequestBanner(pendingRequest);
+            bindPendingRequestBannerEvents();
             if (threadResult.changed || selectedRoomHasUnread())
                 await markRoomRead(roomId, {
                     readAt: threadResult.newestCreatedAt,

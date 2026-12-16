@@ -35,7 +35,6 @@ function fixture(send, { refreshError, key, encrypt } = {}) {
                 showToast: (text) => toasts.push(text),
             },
         },
-        { console: { error() {}, info() {} } },
     );
     let generation = 0;
     const handler = createMessageSender({

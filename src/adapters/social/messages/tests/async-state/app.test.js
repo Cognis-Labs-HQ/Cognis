@@ -191,3 +191,22 @@ test("mounted failed-send JSON cannot notify or reload for a replacement account
     assert.deepEqual(state.toasts, []);
     assert.deepEqual(state.errors, []);
 });
+
+test("restoring a remembered room replaces the router entry and explicit selection pushes", async (context) => {
+    const state = await mountFixture();
+    context.after(() => state.controller.abort());
+    state.storage.set("last-room", "A");
+    const routerState = { routerPage: "messages" };
+    state.context.history.state = routerState;
+    const replacements = [];
+    state.context.history.replaceState = (entry, _title, path) => {
+        assert.equal(entry, routerState);
+        replacements.push(path);
+        state.context.window.location.pathname = path;
+    };
+    await state.remount();
+    assert.deepEqual(replacements, ["/messages/A"]);
+    assert.deepEqual(state.history, []);
+    await state.select("B");
+    assert.deepEqual(state.history, ["/messages/B"]);
+});

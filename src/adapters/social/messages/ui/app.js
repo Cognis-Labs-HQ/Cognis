@@ -142,11 +142,11 @@ export async function mount(root, { signal } = {}) {
             try {
                 await activateRoomAction(action, room, { signal });
             } catch (error) {
-                void log("error", "[messages] VoIP call action failed", {
+                void log("error", "messages_voip_call_action_failed", {
                     component: "social-messages",
                     operation: "start_voip_call",
                     roomId: roomState.getSelectedRoomId(),
-                    error,
+                    errorName: error?.name,
                 });
                 showToast(i18n.t("ui.reuse.error"), {
                     variant: "error",

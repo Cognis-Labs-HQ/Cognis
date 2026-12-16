@@ -289,3 +289,22 @@ test("an obsolete background failure cannot release a newer pending refresh", as
     assert.deepEqual(state.toasts, ["module.social.messages.update_failed"]);
     state.roomState.cleanup();
 });
+
+test("a failed opening reports through the gateway and retries unchanged content without reopening", async (context) => {
+    const state = createRoomFixture();
+    context.after(() => state.roomState.cleanup());
+    await state.roomState.loadInitialRooms();
+    await state.roomState.openRoom("A");
+    state.intercept = async (url) =>
+        url.includes("/rooms/A/messages")
+            ? new Response(null, { status: 503 })
+            : null;
+    await state.roomState.openRoom("A");
+    assert.equal(state.elements["messages-thread-list"].innerHTML, "");
+    assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+    assert.equal(state.errors[0][0], "messages_conversation_open_failed");
+    state.intercept = async () => null;
+    await state.roomState.refreshInBackground();
+    assert.match(state.elements["messages-thread-list"].innerHTML, /content-A/);
+    assert.equal(state.opened.length, 2);
+});
