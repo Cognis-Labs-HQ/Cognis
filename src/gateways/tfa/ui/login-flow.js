@@ -44,7 +44,7 @@ function parseChallengeResendTimestamp(method) {
     if (resendAvailableAt) {
         const parsedTime = Date.parse(resendAvailableAt);
         if (Number.isFinite(parsedTime)) {
-            return parsedTime > Date.now() ? parsedTime : null;
+            return parsedTime;
         }
     }
     const retryAfterSeconds = Number.parseInt(
@@ -311,7 +311,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 resendLink.textContent = i18n.t(
                     "ui.app.login.tfa.resend_action",
                 );
-                if (!resendAt) {
+                if (!resendAt || resendAt <= Date.now()) {
                     resendLocked = false;
                     syncDisabledResendState();
                     return;

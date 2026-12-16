@@ -80,7 +80,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | Database (db)         | `src/gateways/db/`            | `1.4.6`    |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.45`   |
 | Share                 | `src/gateways/share/`         | `1.9.35`   |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.28`   |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.29`   |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.28`   |
 | Social                | `src/gateways/social/`        | `1.4.10`   |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11`   |
