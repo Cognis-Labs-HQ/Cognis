@@ -32,6 +32,7 @@ import { normalizeReactionEmoji } from "./message-utils.js";
 import {
     roomListRenderSignature,
     renderRoomList,
+    syncComposerAvailability,
     renderThreadHeader,
     renderConversationPrompt,
     renderPendingRequestBanner,
@@ -239,37 +240,8 @@ export function createMessagesRoomState({
         );
     }
 
-    function syncComposerAvailability(room) {
-        const input = document.getElementById("messages-composer-input");
-        const sendButton = document.querySelector(".messages-composer-send");
-        const composeToggle = document.getElementById(
-            "messages-composer-compose-toggle",
-        );
-        const previewToggle = document.getElementById(
-            "messages-composer-preview-toggle",
-        );
-        const canSend =
-            Boolean(room) &&
-            composerRoomId === selectedRoomId &&
-            room?.canSend !== false &&
-            room?.isArchived !== true;
-        if (input) {
-            input.disabled = !canSend;
-            input.placeholder = canSend
-                ? i18n.t("module.social.messages.placeholder")
-                : room?.isArchived
-                  ? i18n.t("module.social.messages.archived_cannot_send")
-                  : "";
-        }
-        if (sendButton) {
-            sendButton.disabled = !canSend;
-        }
-        if (previewToggle instanceof HTMLButtonElement) {
-            previewToggle.disabled = !canSend;
-        }
-        if (composeToggle instanceof HTMLButtonElement) {
-            composeToggle.disabled = !canSend;
-        }
+    function isComposerReady() {
+        return Boolean(selectedRoomId) && composerRoomId === selectedRoomId;
     }
 
     async function performOpenRoom(roomId) {
@@ -291,7 +263,7 @@ export function createMessagesRoomState({
         readyRoomId = null;
         composerRoomId = null;
         waitingForKey = false;
-        syncComposerAvailability(null);
+        syncComposerAvailability(null, i18n);
         onRoomSelected(roomId);
         threadList.innerHTML = "";
         if (headerSlot) headerSlot.innerHTML = "";
@@ -348,7 +320,7 @@ export function createMessagesRoomState({
         await onRoomOpened(room);
         if (!isCurrent()) return;
         composerRoomId = roomId;
-        syncComposerAvailability(room);
+        syncComposerAvailability(room, i18n);
         let threadResult;
         try {
             threadResult = await renderThread(
@@ -793,7 +765,7 @@ export function createMessagesRoomState({
         if (!isCurrent() || expected !== listGeneration) return;
         rooms = loaded;
         const selectedRoom = getSelectedRoom();
-        syncComposerAvailability(selectedRoom ?? null);
+        syncComposerAvailability(isComposerReady() ? selectedRoom : null, i18n);
         renderRoomsListIntoDom();
     }
 
@@ -816,7 +788,7 @@ export function createMessagesRoomState({
             const emptyThread = document.getElementById("messages-thread-list");
             if (emptyThread)
                 emptyThread.innerHTML = renderConversationPrompt(i18n);
-            syncComposerAvailability(null);
+            syncComposerAvailability(null, i18n);
             return;
         }
         selectedRoomId = fallbackRoom.id;
@@ -949,8 +921,7 @@ export function createMessagesRoomState({
         getRooms: () => rooms,
         getSelectedRoom,
         getSelectedRoomId: () => selectedRoomId,
-        isComposerReady: () =>
-            Boolean(selectedRoomId) && composerRoomId === selectedRoomId,
+        isComposerReady,
         isWaitingForKey: () => Boolean(selectedRoomId) && waitingForKey,
         loadInitialRooms,
         loadEarlierMessages,
