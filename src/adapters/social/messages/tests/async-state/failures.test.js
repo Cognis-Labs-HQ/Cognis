@@ -48,7 +48,7 @@ async function prepareSendFailure() {
     const state = createRoomFixture();
     const draft = createDraftFixture();
     await state.roomState.loadInitialRooms();
-    state.roomState.setSelectedRoomId("A");
+    await state.roomState.openRoom("A");
     draft.edit("Original draft");
     const gate = deferred();
     let reached = false;
@@ -301,7 +301,9 @@ test("a failed opening reports through the gateway and retries unchanged content
             : null;
     await state.roomState.openRoom("A");
     assert.equal(state.elements["messages-thread-list"].innerHTML, "");
-    assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+    assert.deepEqual(state.toasts, [
+        "module.social.messages.open_thread_failed",
+    ]);
     assert.equal(state.errors[0][0], "messages_conversation_open_failed");
     state.intercept = async () => null;
     await state.roomState.refreshInBackground();
@@ -321,10 +323,14 @@ for (const failure of ["server", "network"]) {
             return new Response(null, { status: 503 });
         };
         await state.roomState.openRoom("A");
-        assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+        assert.deepEqual(state.toasts, [
+            "module.social.messages.open_room_failed",
+        ]);
         await state.roomState.refreshInBackground();
         assert.equal(attempts, 2);
-        assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+        assert.deepEqual(state.toasts, [
+            "module.social.messages.open_room_failed",
+        ]);
         assert.equal(state.elements["messages-composer-input"].disabled, true);
         assert.deepEqual(state.opened, []);
         await state.roomState.refreshInBackground();
@@ -364,5 +370,19 @@ test("a delayed room detail retry cannot take over a new selection", async (cont
         ["B"],
     );
     assert.match(state.elements["messages-thread-list"].innerHTML, /content-B/);
-    assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+    assert.deepEqual(state.toasts, ["module.social.messages.open_room_failed"]);
+});
+
+test("unavailable conversation actions give recovery guidance without blocking the thread", async (context) => {
+    const state = createRoomFixture();
+    context.after(() => state.roomState.cleanup());
+    state.actions = async () => {
+        throw new Error("unavailable");
+    };
+    await state.roomState.loadInitialRooms();
+    await state.roomState.openRoom("A");
+    assert.deepEqual(state.toasts, [
+        "module.social.messages.open_actions_failed",
+    ]);
+    assert.match(state.elements["messages-thread-list"].innerHTML, /content-A/);
 });

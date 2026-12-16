@@ -66,6 +66,8 @@ export function createMessagesRoomState({
     let openingRoomId = null;
     let roomOpenPromise = null;
     let readyRoomId = null;
+    let composerRoomId = null;
+    let waitingForKey = false;
     let retryRoomDetails = false;
     let selectedRoomActions = [];
     let disposed = false;
@@ -102,6 +104,8 @@ export function createMessagesRoomState({
         generation += 1;
         selectedRoomId = roomId;
         readyRoomId = null;
+        composerRoomId = null;
+        waitingForKey = false;
         retryRoomDetails = false;
     }
 
@@ -246,13 +250,16 @@ export function createMessagesRoomState({
         );
         const canSend =
             Boolean(room) &&
+            composerRoomId === selectedRoomId &&
             room?.canSend !== false &&
             room?.isArchived !== true;
         if (input) {
             input.disabled = !canSend;
             input.placeholder = canSend
                 ? i18n.t("module.social.messages.placeholder")
-                : i18n.t("module.social.messages.archived_cannot_send");
+                : room?.isArchived
+                  ? i18n.t("module.social.messages.archived_cannot_send")
+                  : "";
         }
         if (sendButton) {
             sendButton.disabled = !canSend;
@@ -282,8 +289,10 @@ export function createMessagesRoomState({
         generation += 1;
         const isCurrent = captureRoom();
         readyRoomId = null;
-        onRoomSelected(roomId);
+        composerRoomId = null;
+        waitingForKey = false;
         syncComposerAvailability(null);
+        onRoomSelected(roomId);
         threadList.innerHTML = "";
         if (headerSlot) headerSlot.innerHTML = "";
         syncPendingRequestBanner(null);
@@ -310,10 +319,18 @@ export function createMessagesRoomState({
                 roomId,
                 errorName: error?.name,
             });
-            showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+            showToast(i18n.t("module.social.messages.open_actions_failed"), {
+                variant: "error",
+            });
         }
         if (!isCurrent()) return;
-        const key = await resolveThreadRoomKey(room, roomId);
+        let key;
+        try {
+            key = await resolveThreadRoomKey(room, roomId);
+        } catch (error) {
+            if (isCurrent()) waitingForKey = true;
+            throw error;
+        }
         if (!isCurrent()) return;
         if (headerSlot) {
             headerSlot.innerHTML = renderThreadHeader(
@@ -327,10 +344,11 @@ export function createMessagesRoomState({
             void hydrateProfileAvatars(headerSlot);
             bindRoomHeaderEvents();
         }
-        syncComposerAvailability(room);
-        syncPendingRequestBanner(room?.pendingRequest ?? null);
+        syncPendingRequestBanner(room.pendingRequest ?? null);
         await onRoomOpened(room);
         if (!isCurrent()) return;
+        composerRoomId = roomId;
+        syncComposerAvailability(room);
         let threadResult;
         try {
             threadResult = await renderThread(
@@ -381,8 +399,13 @@ export function createMessagesRoomState({
                 roomId,
                 errorName: error?.name,
             });
-            if (!retryingDetails || !retryRoomDetails)
-                showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+            if (retryingDetails && retryRoomDetails) return;
+            const failureKey = waitingForKey
+                ? "module.social.messages.open_key_failed"
+                : readyRoomId === roomId
+                  ? "module.social.messages.open_thread_failed"
+                  : "module.social.messages.open_room_failed";
+            showToast(i18n.t(failureKey), { variant: "error" });
         });
         const trackedOpen = pendingOpen.finally(() => {
             if (roomOpenPromise === trackedOpen) {
@@ -926,6 +949,9 @@ export function createMessagesRoomState({
         getRooms: () => rooms,
         getSelectedRoom,
         getSelectedRoomId: () => selectedRoomId,
+        isComposerReady: () =>
+            Boolean(selectedRoomId) && composerRoomId === selectedRoomId,
+        isWaitingForKey: () => Boolean(selectedRoomId) && waitingForKey,
         loadInitialRooms,
         loadEarlierMessages,
         markSelectedRoomRead,

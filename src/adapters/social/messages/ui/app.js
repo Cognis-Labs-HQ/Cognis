@@ -120,6 +120,7 @@ export async function mount(root, { signal } = {}) {
         currentAccountId,
         signal,
         onRoomSelected: (roomId) => {
+            composerDrafts.restore(roomId);
             const pathname = `/messages/${encodeURIComponent(roomId)}`;
             if (window.location.pathname !== pathname)
                 history.pushState({}, "", pathname);
@@ -133,10 +134,7 @@ export async function mount(root, { signal } = {}) {
         typingIdleResetMs: TYPING_IDLE_RESET_MS,
         typingSendDebounceMs: TYPING_SEND_DEBOUNCE_MS,
         liveRefreshIntervalMs: LIVE_REFRESH_INTERVAL_MS,
-        onRoomOpened: (room) => {
-            syncOpenRoomPreviews();
-            composerDrafts.restore(room);
-        },
+        onRoomOpened: () => syncOpenRoomPreviews(),
         resolveRoomActions,
         onRoomAction: async (room, action) => {
             try {
@@ -175,7 +173,15 @@ export async function mount(root, { signal } = {}) {
                 return;
             }
             await roomState.reloadRoomsList();
-            if (isCurrent()) await roomState.refreshActiveConversation();
+            if (!isCurrent()) return;
+            const roomId = roomState.getSelectedRoomId();
+            if (roomState.isWaitingForKey()) {
+                // Only resume a cancelled opening once the key is available without a prompt.
+                const key = await getRoomKey(roomId);
+                if (key && isCurrent()) await roomState.openRoom(roomId);
+                return;
+            }
+            await roomState.refreshActiveConversation();
         },
     });
     const roomCallPositions = new Map();
@@ -667,7 +673,8 @@ export async function mount(root, { signal } = {}) {
                 composerInput?.addEventListener("input", () => {
                     if (!roomState.isActive()) return;
                     const hasText = Boolean((composerInput.value ?? "").trim());
-                    roomState.queueTypingUpdate(hasText);
+                    if (!composerInput.disabled)
+                        roomState.queueTypingUpdate(hasText);
                     renderComposerPreview();
                     composerDrafts.record();
                 });

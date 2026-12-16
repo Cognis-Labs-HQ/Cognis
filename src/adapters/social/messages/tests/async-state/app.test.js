@@ -210,3 +210,69 @@ test("restoring a remembered room replaces the router entry and explicit selecti
     await state.select("B");
     assert.deepEqual(state.history, ["/messages/B"]);
 });
+
+for (const saved of ["B draft", ""]) {
+    test(`room selection isolates drafts before key resolution with ${saved || "no saved draft"}`, async (context) => {
+        const state = await mountFixture();
+        context.after(() => state.controller.abort());
+        if (saved) {
+            await state.select("B");
+            state.edit(saved);
+        }
+        await state.select("A");
+        state.edit("Private A draft");
+        const gate = deferred();
+        let waiting = false;
+        state.key = async () => {
+            waiting = true;
+            return gate.promise;
+        };
+        const opening = state.select("B");
+        await until(() => waiting);
+        assert.equal(state.input.value, saved);
+        await state.roomState.reloadRoomsList();
+        assert.equal(state.input.disabled, true);
+        assert.equal(state.input.placeholder, "");
+        gate.reject(new Error("cancelled"));
+        await opening;
+        assert.deepEqual(state.toasts, [
+            "module.social.messages.open_key_failed",
+        ]);
+        await state.roomState.reloadRoomsList();
+        assert.equal(state.input.disabled, true);
+        state.key = async () => ({});
+        await state.submit();
+        assert.equal(
+            state.requests.some(
+                ({ url, method }) =>
+                    method === "POST" && url.endsWith("/messages"),
+            ),
+            false,
+        );
+        state.context.window.dispatchEvent(
+            Object.assign(new Event("cognis:keyring-event"), {
+                detail: saved
+                    ? { type: "unlock" }
+                    : { type: "write", identifier: "chatroom:B:key" },
+            }),
+        );
+        await until(
+            () =>
+                !state.input.disabled &&
+                state.elements["messages-thread-list"].innerHTML.includes(
+                    "content-B",
+                ),
+        );
+        assert.equal(state.input.value, saved);
+        if (saved) {
+            await state.submit();
+            const sent = state.requests.find(
+                ({ url, method }) =>
+                    method === "POST" && url.endsWith("/rooms/B/messages"),
+            );
+            assert.equal(JSON.parse(sent.body).ciphertext, "encrypted:B draft");
+        }
+        await state.select("A");
+        assert.equal(state.input.value, "Private A draft");
+    });
+}

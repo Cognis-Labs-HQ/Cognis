@@ -18,7 +18,8 @@ export function createMessageSender({
     let sending = false;
     return async (event) => {
         event.preventDefault();
-        if (sending || !roomState.isActive()) return;
+        if (sending || !roomState.isActive() || !roomState.isComposerReady())
+            return;
         sending = true;
         let delivered = false;
         const isSelected = roomState.captureRoom();
