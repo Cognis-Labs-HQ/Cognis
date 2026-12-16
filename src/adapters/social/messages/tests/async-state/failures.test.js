@@ -308,3 +308,61 @@ test("a failed opening reports through the gateway and retries unchanged content
     assert.match(state.elements["messages-thread-list"].innerHTML, /content-A/);
     assert.equal(state.opened.length, 2);
 });
+
+for (const failure of ["server", "network"]) {
+    test(`polling retries a ${failure} room detail failure and restores the conversation once`, async (context) => {
+        const state = createRoomFixture();
+        context.after(() => state.roomState.cleanup());
+        await state.roomState.loadInitialRooms();
+        let attempts = 0;
+        state.intercept = async (url) => {
+            if (!url.endsWith("/rooms/A") || ++attempts > 2) return;
+            if (failure === "network") throw new TypeError("offline");
+            return new Response(null, { status: 503 });
+        };
+        await state.roomState.openRoom("A");
+        assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+        await state.roomState.refreshInBackground();
+        assert.equal(attempts, 2);
+        assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+        assert.equal(state.elements["messages-composer-input"].disabled, true);
+        assert.deepEqual(state.opened, []);
+        await state.roomState.refreshInBackground();
+        assert.equal(attempts, 3);
+        assert.equal(state.elements["messages-composer-input"].disabled, false);
+        assert.match(
+            state.elements["messages-thread-list"].innerHTML,
+            /content-A/,
+        );
+        await state.roomState.refreshActiveConversation();
+        assert.equal(attempts, 3);
+        assert.equal(state.opened.length, 1);
+    });
+}
+
+test("a delayed room detail retry cannot take over a new selection", async (context) => {
+    const state = createRoomFixture();
+    context.after(() => state.roomState.cleanup());
+    await state.roomState.loadInitialRooms();
+    const gate = deferred();
+    let attempts = 0;
+    state.intercept = async (url) => {
+        if (!url.endsWith("/rooms/A")) return;
+        if (++attempts === 1) return new Response(null, { status: 503 });
+        await gate.promise;
+    };
+    await state.roomState.openRoom("A");
+    const retry = state.roomState.refreshInBackground();
+    await until(() => attempts === 2);
+    await state.roomState.openRoom("B");
+    gate.resolve();
+    await retry;
+    await state.roomState.refreshInBackground();
+    assert.equal(attempts, 2);
+    assert.deepEqual(
+        state.opened.map(({ room }) => room),
+        ["B"],
+    );
+    assert.match(state.elements["messages-thread-list"].innerHTML, /content-B/);
+    assert.deepEqual(state.toasts, ["ui.reuse.error"]);
+});

@@ -66,6 +66,7 @@ export function createMessagesRoomState({
     let openingRoomId = null;
     let roomOpenPromise = null;
     let readyRoomId = null;
+    let retryRoomDetails = false;
     let selectedRoomActions = [];
     let disposed = false;
     let generation = 0;
@@ -101,6 +102,7 @@ export function createMessagesRoomState({
         generation += 1;
         selectedRoomId = roomId;
         readyRoomId = null;
+        retryRoomDetails = false;
     }
 
     const markRoomRead = createReadAcknowledgements({
@@ -173,12 +175,25 @@ export function createMessagesRoomState({
         return rooms;
     }
 
-    async function loadRoom(roomId) {
-        const response = await apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}`,
-        );
-        if (!response.ok) return null;
-        return (await response.json()).data ?? null;
+    async function loadRoom(roomId, isCurrent) {
+        let retryable = true;
+        try {
+            const response = await apiFetch(
+                `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}`,
+            );
+            if (!response.ok) {
+                retryable =
+                    response.status >= 500 ||
+                    [408, 429].includes(response.status);
+                throw new Error("messages_room_load_failed");
+            }
+            const { data } = await response.json();
+            if (!data) throw new Error("messages_room_missing");
+            return data;
+        } catch (error) {
+            if (isCurrent()) retryRoomDetails = retryable;
+            throw error;
+        }
     }
 
     function setSelectedRoomPendingRequest(pendingRequest) {
@@ -273,38 +288,34 @@ export function createMessagesRoomState({
         if (headerSlot) headerSlot.innerHTML = "";
         syncPendingRequestBanner(null);
         localStorage.setItem(lastOpenedRoomKey, roomId);
-        const room = await loadRoom(roomId);
+        retryRoomDetails = false;
+        const room = await loadRoom(roomId, isCurrent);
         if (!isCurrent()) return;
-        if (!room) return;
 
-        if (room) {
-            rooms = rooms.map((entry) =>
-                String(entry.id) === String(room.id)
-                    ? { ...entry, ...room }
-                    : entry,
-            );
-        }
+        rooms = rooms.map((entry) =>
+            String(entry.id) === String(room.id)
+                ? { ...entry, ...room }
+                : entry,
+        );
         selectedRoomActions = [];
-        if (room) {
-            try {
-                const actions = await resolveRoomActions(room);
-                if (!isCurrent()) return;
-                selectedRoomActions = actions;
-            } catch (error) {
-                if (!isCurrent()) return;
-                void log("error", "messages_room_action_check_failed", {
-                    component: "social-messages",
-                    operation: "resolveRoomActions",
-                    roomId,
-                    errorName: error?.name,
-                });
-                showToast(i18n.t("ui.reuse.error"), { variant: "error" });
-            }
+        try {
+            const actions = await resolveRoomActions(room);
+            if (!isCurrent()) return;
+            selectedRoomActions = actions;
+        } catch (error) {
+            if (!isCurrent()) return;
+            void log("error", "messages_room_action_check_failed", {
+                component: "social-messages",
+                operation: "resolveRoomActions",
+                roomId,
+                errorName: error?.name,
+            });
+            showToast(i18n.t("ui.reuse.error"), { variant: "error" });
         }
         if (!isCurrent()) return;
         const key = await resolveThreadRoomKey(room, roomId);
         if (!isCurrent()) return;
-        if (headerSlot && room) {
+        if (headerSlot) {
             headerSlot.innerHTML = renderThreadHeader(
                 room,
                 currentAccountId,
@@ -318,7 +329,7 @@ export function createMessagesRoomState({
         }
         syncComposerAvailability(room);
         syncPendingRequestBanner(room?.pendingRequest ?? null);
-        await onRoomOpened(room ?? null);
+        await onRoomOpened(room);
         if (!isCurrent()) return;
         let threadResult;
         try {
@@ -358,6 +369,7 @@ export function createMessagesRoomState({
         ) {
             return roomOpenPromise;
         }
+        const retryingDetails = retryRoomDetails && selectedRoomId === roomId;
         openingRoomId = roomId;
         const opening = performOpenRoom(roomId);
         const isCurrent = captureRoom();
@@ -369,7 +381,8 @@ export function createMessagesRoomState({
                 roomId,
                 errorName: error?.name,
             });
-            showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+            if (!retryingDetails || !retryRoomDetails)
+                showToast(i18n.t("ui.reuse.error"), { variant: "error" });
         });
         const trackedOpen = pendingOpen.finally(() => {
             if (roomOpenPromise === trackedOpen) {
@@ -569,6 +582,7 @@ export function createMessagesRoomState({
         if (!isActive() || keyringAccessSuppressed()) return Promise.resolve();
         if (!selectedRoomId || document.visibilityState !== "visible")
             return Promise.resolve();
+        if (retryRoomDetails && !isOffline()) return openRoom(selectedRoomId);
         if (readyRoomId !== selectedRoomId) return Promise.resolve();
         if (refreshing?.generation === generation) return refreshing.promise;
         const isCurrent = captureRoom();
