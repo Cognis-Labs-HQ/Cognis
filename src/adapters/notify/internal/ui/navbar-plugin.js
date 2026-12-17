@@ -66,7 +66,7 @@ function waitForNotificationStyles(link, signal, log) {
 function loadNotificationStyles(signal, log) {
     const existing = document.querySelector(`link[href="${CSS_HREF}"]`);
     if (existing?.sheet) return Promise.resolve();
-    if (existing) return waitForNotificationStyles(existing, signal);
+    if (existing) return waitForNotificationStyles(existing, signal, log);
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = CSS_HREF;
