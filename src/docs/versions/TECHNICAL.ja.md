@@ -78,13 +78,13 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | コンポーネント        | パス                          | バージョン |
 | --------------------- | ----------------------------- | ---------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`    |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.47`   |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.48`   |
 | Share                 | `src/gateways/share/`         | `1.9.35`   |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31`   |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.29`   |
 | Social                | `src/gateways/social/`        | `1.4.10`   |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11`   |
-| Registration          | `src/gateways/registration/`  | `1.2.26`   |
+| Registration          | `src/gateways/registration/`  | `1.2.27`   |
 | Logging               | `src/gateways/logging/`       | `1.5.27`   |
 | Observability         | `src/gateways/observability/` | `1.0.10`   |
 | Study                 | `src/gateways/study/`         | `2.6.30`   |
