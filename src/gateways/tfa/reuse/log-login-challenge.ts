@@ -13,8 +13,8 @@ export function logLoginChallenge(
     log?.(
         challenge.ready ? "info" : "error",
         challenge.ready
-            ? "TFA login challenge prepared."
-            : "TFA login challenge unavailable.",
+            ? "tfa_login_challenge_prepared"
+            : "tfa_login_challenge_unavailable",
         {
             component: "tfa-gateway",
             operation: "prepare_login_challenge",

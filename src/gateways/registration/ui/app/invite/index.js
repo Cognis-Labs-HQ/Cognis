@@ -247,8 +247,7 @@ export async function mount(root, { signal } = {}) {
                     });
                 } catch (error) {
                     if (error?.code === "missing_translation") throw error;
-                    const log = console.error.bind(console);
-                    log("[registration] invitation creation failed", {
+                    log("error", "registration_invitation_creation_failed", {
                         component: "registration",
                         operation: "createInvitationEmail",
                         error: error instanceof Error ? error.name : "unknown",
