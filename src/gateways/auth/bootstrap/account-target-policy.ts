@@ -259,7 +259,7 @@ export function registerAuthBootstrapHook({
             }
             return operation.decision;
         } catch (error) {
-            log?.("error", "Account target authorization unavailable.", {
+            log?.("error", "account_target_authorization_unavailable", {
                 component: "auth-gateway",
                 operation: "authorizeAccountTarget",
                 errorName: error instanceof Error ? error.name : "UnknownError",

@@ -59,7 +59,7 @@ export function createChallengeOperations(
             const claims = current(req, res, minRole);
             return claims ? { ...claims } : null;
         }
-        log?.("error", "TFA route authentication is unavailable.", {
+        log?.("error", "tfa_route_authentication_is_unavailable", {
             component: "tfa-gateway",
             operation: "requireAuth",
         });
