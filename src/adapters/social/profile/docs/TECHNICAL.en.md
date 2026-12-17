@@ -261,6 +261,10 @@ A rejected or known-unsent action can be confirmed again. When delivery is uncer
 
 These controls use the existing social:profile:request flow and page lifetime. Synthetic DOM tests exercise real page mounts, popups, registered request stages and controlled transport. Native browser layout and live server/database behavior are not established by these tests.
 
+### Compact Content Sizes
+
+The immutable `contentSizes` list advertises all five sizes supported by `buildContent`, including `tiny` (1.22rem with 0.5rem initials) and `compact` (1.65rem with 0.6rem initials). These values size the avatar graphic. The caller owns accessible interaction targets, spacing, and any outer separator ring. Consumers such as Messages check the advertised list and use matching Profile JavaScript and CSS.
+
 ## Security
 
 ### Account privacy and keyring isolation

@@ -182,6 +182,10 @@ Tindakan yang ditolak atau diketahui belum terkirim dapat dikonfirmasi lagi. Bil
 
 Kontrol ini memakai alur social:profile:request dan masa aktif halaman yang ada. Pengujian DOM sintetis menjalankan pemasangan halaman, popup, tahap permintaan terdaftar, dan transportasi terkendali yang sebenarnya. Pengujian ini tidak membuktikan tata letak browser asli atau perilaku server dan basis data langsung.
 
+### Ukuran Konten Ringkas
+
+Daftar tetap `contentSizes` memuat kelima ukuran yang didukung `buildContent`, termasuk `tiny` (1.22rem dengan inisial 0.5rem) dan `compact` (1.65rem dengan inisial 0.6rem). Nilai ini mengatur ukuran gambar avatar. Pemanggil mengatur area interaksi yang dapat diakses, jarak, dan cincin pemisah luar jika diperlukan. Konsumen seperti Messages memeriksa daftar ukuran serta menggunakan JavaScript dan CSS Profile yang sesuai.
+
 ## Keamanan
 
 ### Privasi akun dan isolasi keyring
