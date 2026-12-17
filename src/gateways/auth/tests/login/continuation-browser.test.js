@@ -435,12 +435,30 @@ for (const expires of [false, true])
                 'document.querySelector("#login-continuation-cancel").click()',
             );
             await browser.waitFor(
-                'document.querySelector("#login-continuation-retry").checkVisibility()',
+                `document.body.textContent.includes("Couldn’t cancel sign-in. Select Cancel again to retry.")`,
             );
+            assert.equal(
+                await browser.evaluate(`(() => {
+                    const code = document.querySelector("#login-tfa-code");
+                    const cancel = document.querySelector("#login-continuation-cancel");
+                    return code.checkVisibility() && !code.disabled && code.required &&
+                        cancel.checkVisibility() && !cancel.disabled &&
+                        !document.querySelector("#login-continuation-retry").checkVisibility();
+                })()`),
+                true,
+            );
+            assert.equal(
+                server.requests.filter(
+                    ({ method, pathname }) =>
+                        method === "DELETE" &&
+                        pathname === "/api/v1/auth/login-attempt",
+                ).length,
+                1,
+            );
+            // A fresh visit after server expiry should restore credential entry.
             expired = true;
-            await browser.evaluate(
-                'document.querySelector("#login-continuation-retry").click()',
-            );
+            await browser.command("Page.navigate", { url: server.url });
+            await browser.waitFor("window.fixtureReady === true");
             await browser.waitFor(
                 'document.querySelector("#login-username").checkVisibility()',
             );
