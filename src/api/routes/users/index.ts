@@ -289,7 +289,7 @@ export function createUserRoutes(
                       status: outcome.status,
                       code: outcome.reason,
                   };
-            log?.("error", "User deprovision did not persist.", {
+            log?.("error", "user_deprovision_did_not_persist", {
                 component: "api-users",
                 operation: "deprovision-user",
                 reason: denial.code,
