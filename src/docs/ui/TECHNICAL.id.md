@@ -176,6 +176,12 @@ Target tutorial, ID penyelesaian, tindakan, Berikutnya, Kembali, Mulai Ulang, da
 
 Batas lima detik hanya berlaku untuk percobaan stylesheet, bukan seluruh persiapan `openPopup`. Inisialisasi bahasa yang ketat mempertahankan masa hidupnya tanpa batas waktu baru; proses ini dapat menunda pemberitahuan kegagalan terlokalisasi dan penolakan, tetapi sinyal pembukaan tetap segera membatalkan. Pratinjau berjangkar yang berhasil tidak menginisialisasi sumber daya bahasa dialog.
 
+### Gestur jendela mengambang
+
+`ui:makeFloatingWindow`
+
+Perilaku bersama: [Kontrol Mengambang](/docs/focus-control/technical).
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
