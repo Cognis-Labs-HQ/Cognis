@@ -1,4 +1,4 @@
-export function createSubPageGuard({ getState, lifetime, openPopup, actions }) {
+export function createSectionGuard({ getState, lifetime, openPopup, actions }) {
     let pending;
     return () => {
         if (!lifetime.isCurrent()) return Promise.resolve(false);

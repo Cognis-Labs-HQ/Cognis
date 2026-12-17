@@ -408,8 +408,8 @@ test("SMTP owns normalized defaults, bounds and revocable policy availability", 
     assert.throws(policy, /email_delivery_unavailable/);
 });
 
-test("versioned bounded delivery reuses the staged SMTP flow and reports final transport status", async (t) => {
-    const host = await fixture(t);
+test("versioned bounded delivery reuses the staged SMTP flow and reports final transport status", async (testContext) => {
+    const host = await fixture(testContext);
     const contracts =
         host.root.requireCapability<CapabilityContracts>("system:contracts");
     assert.equal(
