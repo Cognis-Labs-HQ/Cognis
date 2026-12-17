@@ -33,7 +33,7 @@ export async function saveProfileFields(
         )
             throw new Error("profile_save_unconfirmed");
     } catch (error) {
-        log("error", "[profile] save was not accepted", {
+        log("error", "profile_save_was_not_accepted", {
             component: "social-profile",
             operation: "saveProfile",
             errorName: error?.name,
@@ -62,7 +62,7 @@ export async function saveProfileFields(
     try {
         localStorage.setItem("cognis_display_name", nextProfile.displayName);
     } catch (error) {
-        log("error", "[profile] saved display name cache refresh failed", {
+        log("error", "profile_saved_display_name_cache_refresh_failed", {
             component: "social-profile",
             operation: "refreshAfterSave",
             errorName: error?.name,
