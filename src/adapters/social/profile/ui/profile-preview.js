@@ -75,7 +75,7 @@ async function loadProfilePreview(handle, context) {
         })
         .catch((error) => {
             const log = uiCtx.capabilities.get("ui:log");
-            log?.("error", "Profile preview read failed.", {
+            log?.("error", "profile_preview_read_failed", {
                 component: "social-profile",
                 operation: "readProfilePreview",
                 errorName: error?.name,

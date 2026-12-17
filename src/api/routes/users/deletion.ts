@@ -131,7 +131,7 @@ export async function runUserDeletion(
     } catch (error) {
         outcome = invocation ? readOutcome(input, invocation) : undefined;
         const failure = classifyFailure(outcome, input.username);
-        log?.("error", "User deletion flow failed.", {
+        log?.("error", "user_deletion_flow_failed", {
             component: "api-users",
             operation: "deprovision-user",
             targetAccountId: input.username,
@@ -168,7 +168,7 @@ export async function runUserDeletion(
                   outcome: "unknown",
               }
             : classifyFailure(outcome, input.username);
-    log?.("error", "User deletion has no confirmed persisted outcome.", {
+    log?.("error", "user_deletion_has_no_confirmed_persisted_outcome", {
         component: "api-users",
         operation: "deprovision-user",
         targetAccountId: input.username,

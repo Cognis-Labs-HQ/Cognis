@@ -881,15 +881,11 @@ export async function openPopup({
                 timeoutHandle = setTimeout(() => {
                     dismiss(timeoutActionId).catch(
                         (error) =>
-                            void log(
-                                "error",
-                                "[popup] timeout dismiss failed",
-                                {
-                                    component: "ui.popup",
-                                    operation: "timeoutDismiss",
-                                    errorName: error?.name,
-                                },
-                            ),
+                            void log("error", "popup_timeout_dismiss_failed", {
+                                component: "ui.popup",
+                                operation: "timeoutDismiss",
+                                errorName: error?.name,
+                            }),
                     );
                 }, timeoutMs);
 
@@ -924,7 +920,7 @@ export async function openPopup({
         } catch (error) {
             try {
                 releasePopup({ immediate: true });
-                void log("error", "[popup] Initial opening failed", {
+                void log("error", "popup_initial_opening_failed", {
                     component: "ui.popup",
                     operation: "openPopup",
                     errorName: error?.name,

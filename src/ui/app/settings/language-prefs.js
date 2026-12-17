@@ -1,3 +1,7 @@
+import { bindCapability } from "../../reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 import { bindListDropzones } from "./dropzones.js";
 import { isOffline } from "../../reuse/offline-state.js";
 import { loadUiLanguageCatalog } from "../../reuse/ui-language-catalog.js";
@@ -15,7 +19,6 @@ function initializeLanguagePreferences(
     let savedPriority = [...initialPriority];
     let catalog = [];
     let pendingMode = null;
-    const log = console.info.bind(console);
 
     function getSupportedLanguageCodes() {
         return catalog.map((item) => item.iso_code);
@@ -127,7 +130,7 @@ function initializeLanguagePreferences(
         languagePriority = sanitizeLanguagePriority(languagePriority);
         if (JSON.stringify(languagePriority) === previousPriority) return;
         pendingMode = "manual";
-        log("language_draft_changed", {
+        writeDiagnostic("info", "language_draft_changed", {
             component: "ui.settings",
             operation: "moveLanguage",
             count: languagePriority.length,
