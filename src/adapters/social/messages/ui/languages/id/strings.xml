@@ -43,6 +43,10 @@
   <string name="module.social.messages.not_member_cannot_send">Anda bukan lagi anggota ruang ini.</string>
   <string name="module.social.messages.key_unavailable">Kunci enkripsi tidak tersedia.</string>
   <string name="module.social.messages.send_failed">Gagal mengirim pesan.</string>
+  <string name="module.social.messages.open_room_failed">Percakapan ini tidak dapat dibuka. Pilih lagi untuk mencoba kembali.</string>
+  <string name="module.social.messages.open_key_failed">Kunci percakapan tidak dapat diakses. Buka kunci keyring Anda, lalu pilih kembali percakapan ini.</string>
+  <string name="module.social.messages.open_thread_failed">Pesan tidak dapat dimuat. Biarkan percakapan ini terbuka agar pemuatan dicoba lagi secara otomatis.</string>
+  <string name="module.social.messages.open_actions_failed">Tindakan percakapan tidak dapat dimuat. Buka kembali percakapan ini untuk mencoba lagi.</string>
   <string name="module.social.messages.update_failed">Percakapan ini tidak dapat diperbarui. Draf Anda tidak berubah.</string>
   <string name="module.social.messages.read_failed">Status baca tidak dapat diperbarui. Jumlah pesan belum dibaca tidak berubah.</string>
   <string name="module.social.messages.refresh_failed">Pesan telah dikirim atau masuk antrean, tetapi percakapan tidak dapat diperbarui. Jangan kirim ulang pesan tersebut.</string>

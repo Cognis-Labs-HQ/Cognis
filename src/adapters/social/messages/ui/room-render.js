@@ -347,3 +347,33 @@ export function getPendingRequestSignature(pendingRequest) {
         String(Boolean(pendingRequest.canRespond)),
     ].join(":");
 }
+
+export function syncComposerAvailability(room, i18n) {
+    const input = document.getElementById("messages-composer-input");
+    const sendButton = document.querySelector(".messages-composer-send");
+    const composeToggle = document.getElementById(
+        "messages-composer-compose-toggle",
+    );
+    const previewToggle = document.getElementById(
+        "messages-composer-preview-toggle",
+    );
+    const canSend =
+        Boolean(room) && room?.canSend !== false && room?.isArchived !== true;
+    if (input) {
+        input.disabled = !canSend;
+        input.placeholder = canSend
+            ? i18n.t("module.social.messages.placeholder")
+            : room?.isArchived
+              ? i18n.t("module.social.messages.archived_cannot_send")
+              : "";
+    }
+    if (sendButton) {
+        sendButton.disabled = !canSend;
+    }
+    if (previewToggle instanceof HTMLButtonElement) {
+        previewToggle.disabled = !canSend;
+    }
+    if (composeToggle instanceof HTMLButtonElement) {
+        composeToggle.disabled = !canSend;
+    }
+}
