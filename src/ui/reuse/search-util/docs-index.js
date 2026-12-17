@@ -13,7 +13,7 @@ const log = bindCapability("ui:log");
  * Public export: collectGlobalDocumentsSearchGroups({ signal, onResults }).
  * @example collectGlobalDocumentsSearchGroups({ signal, onResults: renderGroups });
  */
-import { resolveDocsGroupLabels } from "../docs-client.js";
+import { resolveDocumentationGroupLabels } from "../docs-client.js";
 
 let content = new Map();
 let contentIdentity = "";
@@ -57,8 +57,8 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
         languages,
         signal,
     });
-    const labels = await resolveDocsGroupLabels(i18n, docs);
-    const docsLabel = i18n.t("ui.reuse.docs");
+    const labels = await resolveDocumentationGroupLabels(i18n, docs);
+    const documentationLabel = i18n.t("ui.reuse.docs");
     const changelogsLabel = i18n.t("ui.layout.footer.changelogs");
     const entries = docs
         .filter((item) => String(item?.slug ?? "").trim())
@@ -74,7 +74,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
                 item: {
                     id: `global-docs:${slug}`,
                     label: title,
-                    description: `${changelog ? changelogsLabel : docsLabel} / ${labels.get(item.group || "platform")}`,
+                    description: `${changelog ? changelogsLabel : documentationLabel} / ${labels.get(item.group || "platform")}`,
                     url: changelog
                         ? `/changelogs/${slug.replace(/^changelog\//, "")}`
                         : `/docs/${slug}`,
@@ -95,7 +95,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
     const groups = () =>
         [
             {
-                category: docsLabel,
+                category: documentationLabel,
                 items: entries
                     .filter((entry) => !entry.changelog)
                     .map((entry) => ({

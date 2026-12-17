@@ -125,7 +125,7 @@ export function mountProvider(ctx) {
                 return result.data.markup;
             } catch (error) {
                 if (!ctx.signal.aborted)
-                    log?.("error", "Message presentation failed.", {
+                    log?.("error", "message_presentation_failed", {
                         component: "social-messages",
                         operation: "presentConversation",
                         errorName: error.name,
