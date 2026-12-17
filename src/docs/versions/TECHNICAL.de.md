@@ -84,9 +84,9 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 ### Werkzeuge
 
-| Komponente | Pfad               | Version |
-| ---------- | ------------------ | ------- |
-| Cognis CLI | `src/tooling/cli/` | `0.4.9` |
+| Komponente | Pfad               | Version  |
+| ---------- | ------------------ | -------- |
+| Cognis CLI | `src/tooling/cli/` | `0.4.13` |
 
 [c]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/package.json
 [a]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/api/package.json

@@ -92,9 +92,9 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 
 ### Peralatan
 
-| Komponen   | Jalur              | Versi   |
-| ---------- | ------------------ | ------- |
-| Cognis CLI | `src/tooling/cli/` | `0.4.9` |
+| Komponen   | Jalur              | Versi    |
+| ---------- | ------------------ | -------- |
+| Cognis CLI | `src/tooling/cli/` | `0.4.13` |
 
 [c]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/package.json
 [a]: https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/api/package.json
