@@ -157,14 +157,14 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         [...discoveredBranches, ...discoveredReleases].find(
                             (channel) => channel.name === requestedChannel,
                         ) ?? defaultChannel;
-                    const catalogRef = catalogChannel.commit;
+                    const catalogCommit = catalogChannel.commit;
                     if (
                         requestedChannel &&
                         catalogChannel.name !== requestedChannel
                     ) {
                         this.log(
                             "info",
-                            "Unavailable module channel resolved to the default channel.",
+                            "module_marketplace_channel_fallback",
                             {
                                 component: "module-marketplace",
                                 operation: "resolveCatalogChannel",
@@ -175,13 +175,13 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                             },
                         );
                     }
-                    if (catalogRef !== defaultChannel.commit) {
+                    if (catalogCommit !== defaultChannel.commit) {
                         const channelManifestResponse =
                             await fetchMarketplaceResource(
                                 this.resolveRepositoryAssetUrl(
                                     source,
                                     projectPath,
-                                    catalogRef,
+                                    catalogCommit,
                                     "manifest.json",
                                 ),
                                 { headers },
@@ -223,7 +223,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         this.resolveRepositoryAssetUrl(
                             source,
                             projectPath,
-                            catalogRef,
+                            catalogCommit,
                             "README.md",
                         ),
                         { headers },
@@ -231,13 +231,13 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                     const hasLicenseFile = await this.hasRootLicenseFile(
                         source,
                         projectPath,
-                        catalogRef,
+                        catalogCommit,
                         headers,
                     );
                     const media = await this.discoverRepositoryMedia(
                         source,
                         projectPath,
-                        catalogRef,
+                        catalogCommit,
                         headers,
                     );
                     const assetIds =
@@ -249,7 +249,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       ? await this.cacheRepositoryImageAsset(
                                             source,
                                             projectPath,
-                                            catalogRef,
+                                            catalogCommit,
                                             manifest.assets?.icon,
                                             headers,
                                         )
@@ -258,7 +258,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       ? await this.cacheRepositoryImageAsset(
                                             source,
                                             projectPath,
-                                            catalogRef,
+                                            catalogCommit,
                                             manifest.assets?.banner,
                                             headers,
                                         )
@@ -271,7 +271,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                               this.cacheRepositoryAsset(
                                                   source,
                                                   projectPath,
-                                                  catalogRef,
+                                                  catalogCommit,
                                                   assetPath,
                                                   headers,
                                               ),
@@ -292,7 +292,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                                                 await this.cacheRepositoryAsset(
                                                                     source,
                                                                     projectPath,
-                                                                    catalogRef,
+                                                                    catalogCommit,
                                                                     `ui/languages/${locale}/strings.xml`,
                                                                     headers,
                                                                 );
@@ -377,20 +377,16 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                     }
                     this.log(
                         "error",
-                        "Module repository was excluded from marketplace discovery.",
+                        "module_marketplace_repository_discovery_failed",
                         {
+                            component: "module-marketplace",
+                            operation: "discoverRepository",
                             sourceUuid: source.uuid,
-                            sourceName: source.name,
-                            repository: String(
-                                repository.full_name ??
-                                    repository.path_with_namespace ??
-                                    cloneUrl,
-                            ),
                             privateRepository,
-                            error:
+                            errorName:
                                 error instanceof Error
-                                    ? error.message
-                                    : String(error),
+                                    ? error.name
+                                    : "UnknownError",
                         },
                     );
                     return { cloneUrl, module: null, failed: true };
