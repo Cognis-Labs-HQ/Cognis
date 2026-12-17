@@ -1,4 +1,5 @@
 import type { DocumentView } from "./sources.js";
+import type { BootstrapLog } from "@cognis/core";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -133,6 +134,7 @@ function createDocumentsRoutes(
     options: {
         sourceRoot?: string | string[];
         archiveRoot?: string;
+        log?: BootstrapLog;
     } = {},
 ) {
     const archiveRoot = options.archiveRoot ?? resolveDocumentsArchiveRoot();
@@ -141,6 +143,7 @@ function createDocumentsRoutes(
             options.sourceRoot ?? [SOURCE_ROOT, EXTERNAL_MODULES_ROOT],
             archiveRoot,
             languages,
+            options.log,
         );
     return async (
         req: IncomingMessage,
@@ -164,6 +167,7 @@ function createDocumentsRoutes(
                     versions,
                     sourceName,
                     views,
+                    groupPresentation,
                 }) => ({
                     slug,
                     path,
@@ -173,6 +177,7 @@ function createDocumentsRoutes(
                     versions,
                     sourceName,
                     views,
+                    groupPresentation,
                 }),
             );
             res.writeHead(200, { "content-type": "application/json" });

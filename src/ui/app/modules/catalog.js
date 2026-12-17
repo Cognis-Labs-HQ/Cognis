@@ -1,6 +1,6 @@
 import { bindCapability } from "../../reuse/capabilities.js";
 import { loadAuthenticatedModuleAssets } from "./assets.js";
-import { localizeModulePresentation } from "./presentation.js";
+import { localizeModulePresentation } from "../../reuse/presentation.js";
 
 const log = bindCapability("ui:log");
 
