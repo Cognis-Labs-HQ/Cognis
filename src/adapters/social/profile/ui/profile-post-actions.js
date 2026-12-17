@@ -357,7 +357,7 @@ export function createProfilePostActions({
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
             if (!isCurrent()) return;
-            log("error", "profile_message_room_request_failed", {
+            void log("error", "profile_message_room_request_failed", {
                 component: "social-profile",
                 operation: "openMessageRoom",
                 errorName: error?.name,

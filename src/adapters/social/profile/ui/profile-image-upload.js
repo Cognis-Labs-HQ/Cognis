@@ -61,7 +61,7 @@ export function createProfileImageUploadActions({
 }) {
     const pendingUploads = new Set();
 
-    const reportFailure = (message, error) =>
+    const reportUploadError = (message, error) =>
         log("error", message, {
             component: "social-profile",
             operation: "updateHeroMedia",
@@ -84,11 +84,11 @@ export function createProfileImageUploadActions({
             refreshPage();
             if (kind === "avatar")
                 void updateNavbarAvatar().catch((error) =>
-                    reportFailure("profile_navbar_refresh_failed", error),
+                    reportUploadError("profile_navbar_refresh_failed", error),
                 );
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
-            reportFailure("profile_image_deletion_failed", error);
+            reportUploadError("profile_image_deletion_failed", error);
             if (isCurrent())
                 showToast(i18n.t("ui.app.profile.remove_image_failed"), {
                     variant: "error",
@@ -200,7 +200,7 @@ export function createProfileImageUploadActions({
                     void log("error", "profile_unable_to_save_banner_layout", {
                         component: "social-profile",
                         operation: "save-banner-layout",
-                        error,
+                        errorName: error?.name,
                     });
                 }
             }
@@ -208,7 +208,10 @@ export function createProfileImageUploadActions({
             if (kind === "avatar") {
                 if (isCurrent())
                     void updateNavbarAvatar().catch((error) =>
-                        reportFailure("profile_navbar_refresh_failed", error),
+                        reportUploadError(
+                            "profile_navbar_refresh_failed",
+                            error,
+                        ),
                     );
             }
             return true;

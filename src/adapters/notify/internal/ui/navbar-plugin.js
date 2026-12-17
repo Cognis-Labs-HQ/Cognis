@@ -8,27 +8,30 @@
  * user browse, dismiss, and mark notifications as read without leaving the
  * page.
  *
- * Public exports: none — side effects only on import.
+ * Public exports: mountProvider — owns the bell and inbox for its provider lifetime.
  *
  * @module notify-internal/navbar-plugin
  */
-
-import { bindCapability } from "/static/reuse/capabilities.js";
 import { transientSurfaces } from "/static/reuse/transient-surfaces.js";
 import { createI18n } from "/static/reuse/i18n.js";
-import { apiFetch } from "/static/reuse/api-client.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { formatRelativeTime } from "/static/reuse/timestamp.js";
-import { uiCtx } from "/static/reuse/ui-ctx.js";
-import { navigateTo } from "/static/reuse/app-router.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 import { showToast } from "/static/reuse/toast.js";
 import { openPopup } from "/static/reuse/popup.js";
-import { hexToBytes } from "/static/reuse/crypto-utils.js";
 import { renderNotificationItem as renderItem } from "./notification-item.js";
-import { sanitizeNotificationActionIcon } from "./action-icon.js";
-
-const log = bindCapability("ui:log");
+import {
+    navigateNotification,
+    renderNotificationActions,
+    dispatchNotificationAction,
+    isNotificationOwnedByCurrentPage,
+    decryptRoomMessage,
+    parseRoomId,
+    localizeNotification,
+} from "./notification-content.js";
+import { createArrivalLifetime } from "./arrival-lifetime.js";
+import { createCorrelationResolver } from "./correlation.js";
+import { createInbox } from "./inbox.js";
 
 const POLL_INTERVAL_VISIBLE_MS = 10_000;
 const POLL_INTERVAL_HIDDEN_MS = 30_000;
@@ -36,888 +39,886 @@ const TOAST_BODY_PREVIEW_LENGTH = 90;
 const TOAST_AUTO_DISMISS_MS = 6_000;
 const RELATIVE_TIME_TICK_MS = 1000;
 const CSS_HREF = "/static/gateways/notify-internal/notifications.css";
-const notificationTextDecoder = new TextDecoder();
 
-function waitForNotificationStyles(link) {
+function waitForNotificationStyles(link, signal, log) {
     return new Promise((resolve) => {
-        link.addEventListener("load", resolve, { once: true });
-        link.addEventListener(
-            "error",
-            (error) => {
-                void log(
-                    "error",
-                    "[notify-internal] notification styles failed to load:",
-                    error,
-                );
-                resolve();
-            },
-            { once: true },
-        );
+        const finish = () => {
+            link.removeEventListener("load", finish);
+            link.removeEventListener("error", failed);
+            signal.removeEventListener("abort", finish);
+            resolve();
+        };
+        const failed = () => {
+            void log?.(
+                "error",
+                "notify_internal_notification_styles_failed_to_load",
+                { component: "notify-internal", operation: "loadStyles" },
+            );
+            finish();
+        };
+        link.addEventListener("load", finish, { once: true });
+        link.addEventListener("error", failed, { once: true });
+        signal.addEventListener("abort", finish, { once: true });
+        if (signal.aborted) finish();
     });
 }
 
-function loadNotificationStyles() {
+function loadNotificationStyles(signal, log) {
     const existing = document.querySelector(`link[href="${CSS_HREF}"]`);
     if (existing?.sheet) return Promise.resolve();
-    if (existing) return waitForNotificationStyles(existing);
+    if (existing) return waitForNotificationStyles(existing, signal);
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = CSS_HREF;
-    const stylesReady = waitForNotificationStyles(link);
+    const stylesReady = waitForNotificationStyles(link, signal, log);
     document.head.appendChild(link);
     return stylesReady;
 }
 
-function navigateNotification(actionUrl) {
-    try {
-        const url = new URL(actionUrl, window.location.origin);
-        const actionEvent = new CustomEvent("cognis:notification-action", {
-            cancelable: true,
-            detail: { actionUrl: url.href },
+export async function mountProvider(ctx) {
+    if (!localStorage.getItem("cognis_access_token")) return;
+    const lifetime = new AbortController();
+    const signal = lifetime.signal;
+    let identity = accountIdentity();
+    let panelWrapper;
+    let observer;
+    let inbox;
+    let correlations;
+    let disposed = false;
+    let i18n;
+    let pageRevision = 0;
+    let confirmationPending = false;
+
+    function accountIdentity() {
+        return JSON.stringify([
+            localStorage.getItem("cognis_account"),
+            localStorage.getItem("cognis_access_token"),
+        ]);
+    }
+
+    function isActive() {
+        if (disposed || signal.aborted || ctx.signal.aborted) return false;
+        if (panelWrapper && !panelWrapper.isConnected) {
+            dispose();
+            return false;
+        }
+        if (identity !== accountIdentity()) {
+            identity = accountIdentity();
+            resetPage();
+            return false;
+        }
+        return !!localStorage.getItem("cognis_access_token");
+    }
+
+    function resetPage() {
+        pageRevision++;
+        correlations?.reset();
+        arrivalLifetime.clear();
+        for (const timer of toastTimers) clearTimeout(timer);
+        toastTimers.clear();
+        confirmationPending = false;
+        closePanel();
+        arrivalToastContainer?.remove();
+        arrivalToastContainer = null;
+        seenIds = null;
+        inbox?.reset();
+    }
+
+    function dispose() {
+        if (disposed) return;
+        disposed = true;
+        lifetime.abort();
+        closePanel();
+        inbox?.dispose();
+        correlations?.reset();
+        arrivalLifetime.clear();
+        clearTimeout(pollTimer);
+        for (const timer of toastTimers) clearTimeout(timer);
+        observer?.disconnect();
+        unregisterSearch?.();
+        panelWrapper?.remove();
+        arrivalToastContainer?.remove();
+        currentNotifications = [];
+    }
+
+    function reportError(key) {
+        showToast(i18n.t(`adapter.notify.internal.${key}`), {
+            variant: "error",
         });
-        if (!window.dispatchEvent(actionEvent)) return;
-        if (url.origin === window.location.origin) {
-            navigateTo(url.pathname + url.search + url.hash);
-        } else {
-            window.open(actionUrl, "_blank", "noopener,noreferrer");
-        }
-    } catch {
-        // malformed URL — no navigation
-    }
-}
-
-function actionButtonClass(consequence) {
-    if (consequence === "creative") return "btn-confirm";
-    if (consequence === "destructive") return "btn-cancel";
-    return "btn-neutral";
-}
-
-function renderNotificationActions(notification) {
-    const actions = notification.metadata?.actions;
-    if (!Array.isArray(actions)) return "";
-    const buttons = actions
-        .filter(
-            (action) =>
-                action &&
-                typeof action.id === "string" &&
-                typeof action.label === "string",
-        )
-        .map(
-            (action) =>
-                `<button class="notification-action ${actionButtonClass(action.consequence)}" data-notification-action="${escapeHtml(action.id)}" type="button" aria-label="${escapeHtml(action.label)}">${sanitizeNotificationActionIcon(action.iconSvg) || escapeHtml(action.label)}</button>`,
-        )
-        .join("");
-    return buttons
-        ? `<span class="notification-actions">${buttons}</span>`
-        : "";
-}
-
-function dispatchNotificationAction(notification, actionId) {
-    window.dispatchEvent(
-        new CustomEvent("cognis:notification-command", {
-            detail: { actionId, notification },
-        }),
-    );
-}
-
-async function getRoomKey(roomId) {
-    const loadChatRoomKey = uiCtx.capabilities.get(
-        "social:messages:loadChatRoomKey",
-    );
-    return typeof loadChatRoomKey === "function"
-        ? loadChatRoomKey(roomId)
-        : null;
-}
-
-function parseRoomId(actionUrl) {
-    if (typeof actionUrl !== "string" || actionUrl.length === 0) return null;
-    const match = actionUrl.match(/^\/messages\/([^/?#]+)/);
-    return match ? decodeURIComponent(match[1]) : null;
-}
-
-function isNotificationOwnedByCurrentPage(notification) {
-    const currentPage = window.location.pathname.split("/").filter(Boolean)[0];
-    if (!currentPage) return false;
-
-    if (notification.actionUrl) {
-        try {
-            const actionPage = new URL(
-                notification.actionUrl,
-                window.location.origin,
-            ).pathname
-                .split("/")
-                .filter(Boolean)[0];
-            if (actionPage === currentPage) return true;
-        } catch {
-            // Malformed actions are handled by navigateNotif.
-        }
     }
 
-    return notification.category === currentPage;
-}
-
-async function decryptRoomMessage(roomId) {
-    const roomKey = await getRoomKey(roomId);
-    if (!roomKey) return null;
-    const response = await apiFetch(
-        `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}/messages?limit=1`,
-    );
-    if (!response.ok) return null;
-    const payload = await response.json().catch(() => null);
-    const latestMessage = Array.isArray(payload?.data) ? payload.data[0] : null;
-    if (
-        !latestMessage ||
-        typeof latestMessage.iv !== "string" ||
-        typeof latestMessage.ciphertext !== "string"
-    ) {
-        return null;
+    async function changeNotification(operation, id, isCurrent = () => true) {
+        const accepted = await inbox.mutate(operation, id, isCurrent);
+        if (accepted) await inbox.read({ afterMutation: true });
+        return accepted;
     }
-    try {
-        const decrypted = await crypto.subtle.decrypt(
-            {
-                name: "AES-GCM",
-                iv: hexToBytes(latestMessage.iv),
-            },
-            roomKey,
-            hexToBytes(latestMessage.ciphertext),
-        );
-        return notificationTextDecoder.decode(decrypted).trim() || null;
-    } catch {
-        void log(
-            "warn",
-            "[notify-internal] Failed to decrypt latest room message.",
-        );
-        return null;
-    }
-}
 
-async function fetchNotifications() {
-    try {
-        const res = await apiFetch("/api/v1/notify/inbox");
-        if (!res.ok) return [];
-        const payload = await res.json();
-        return (payload.data ?? []).map(localizeNotification);
-    } catch {
-        return [];
-    }
-}
-
-function localizeNotification(notification) {
-    const localizedText = notification.metadata?.localizedText;
-    if (!localizedText || typeof localizedText !== "object") {
-        return notification;
-    }
-    const preferredLocales = [
-        ...(navigator.languages ?? []),
-        navigator.language,
-        "en",
-    ];
-    for (const locale of preferredLocales) {
-        const normalizedLocale = String(locale ?? "")
-            .toLowerCase()
-            .split("-")[0];
-        const copy = localizedText[normalizedLocale];
-        if (
-            copy &&
-            typeof copy.subject === "string" &&
-            typeof copy.body === "string"
-        ) {
-            return { ...notification, subject: copy.subject, body: copy.body };
-        }
-    }
-    return notification;
-}
-
-async function markAllRead() {
-    await apiFetch("/api/v1/notify/inbox/read", { method: "PUT" });
-}
-
-async function markOneRead(id) {
-    await apiFetch(`/api/v1/notify/inbox/${encodeURIComponent(id)}/read`, {
-        method: "PUT",
-    });
-}
-
-async function deleteNotification(id) {
-    await apiFetch(`/api/v1/notify/inbox/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-    });
-}
-
-async function resolveCorrelatedNotifications(correlationId) {
-    if (!correlationId) return;
-    document
-        .querySelectorAll(
-            `[data-notification-correlation="${CSS.escape(correlationId)}"]`,
-        )
-        .forEach((element) => element.remove());
-    const notifications = await fetchNotifications();
-    const matches = notifications.filter(
-        (notification) =>
-            String(notification.metadata?.correlationId ?? "") ===
-            correlationId,
-    );
-    await Promise.all(
-        matches.map((notification) => deleteNotification(notification.id)),
-    );
-    for (const notification of matches) seenIds?.delete(notification.id);
-    await refreshCount();
-}
-
-async function deleteAllNotifications() {
-    const res = await apiFetch("/api/v1/notify/inbox", {
-        method: "DELETE",
-    });
-    if (!res.ok) {
-        throw new Error(`clear-all failed: ${res.status}`);
-    }
-}
-
-let panelVisible = false;
-let panelController;
-let pollTimer = null;
-let relativeTimeTimer = null;
-let badgeElement = null;
-let panelElement = null;
-let listElement = null;
-let emptyElement = null;
-let markAllButton = null;
-let clearAllButton = null;
-let mobileBackdropElement = null;
-let currentNotifications = [];
-let seenIds = null;
-let relativeTimeNodes = [];
-
-registerSearchIndex("notifications", collectNotificationSearchGroups);
-
-function collectNotificationSearchGroups() {
-    const items = currentNotifications.map((notification) => {
-        const timeLabel = formatRelativeTime(notification.createdAt);
-        return {
-            id: `notification:${notification.id}`,
-            label: notification.subject,
-            description: [notification.senderName, timeLabel]
-                .filter(Boolean)
-                .join(" — "),
-            url: notification.actionUrl || window.location.pathname,
-            searchText: [
-                notification.subject,
-                notification.senderName,
-                notification.body,
-                timeLabel,
-            ]
-                .filter(Boolean)
-                .join(" "),
-            resultClass: "notification",
-            visible: true,
-        };
-    });
-    return items.length ? [{ category: "Notifications", items }] : [];
-}
-
-function tickRelativeTimes() {
-    for (const node of relativeTimeNodes) {
-        const timestamp = Number(node.dataset.relativeTime);
-        if (!Number.isFinite(timestamp)) continue;
-        node.textContent = formatRelativeTime(timestamp);
-    }
-}
-
-function startRelativeTimeTicker() {
-    if (relativeTimeTimer !== null || !listElement) return;
-    relativeTimeNodes = Array.from(
-        listElement.querySelectorAll("[data-relative-time]"),
-    );
-    relativeTimeTimer = setInterval(tickRelativeTimes, RELATIVE_TIME_TICK_MS);
-}
-
-function stopRelativeTimeTicker() {
-    if (relativeTimeTimer === null) return;
-    clearInterval(relativeTimeTimer);
-    relativeTimeTimer = null;
-    relativeTimeNodes = [];
-}
-
-function updateBadge(count) {
-    if (!badgeElement) return;
-    badgeElement.textContent = String(count > 99 ? "99+" : count);
-    badgeElement.hidden = count === 0;
-}
-
-function updateClearAllButton() {
-    if (!clearAllButton) return;
-    clearAllButton.disabled = currentNotifications.length === 0;
-}
-
-function renderNotificationItem(notification, i18n) {
-    return renderItem(notification, i18n, {
-        renderActions: renderNotificationActions,
-        dispatchAction: dispatchNotificationAction,
-        markRead: markOneRead,
-        refreshCount,
-        dismiss: deleteNotification,
-        navigate: (url) => {
-            closePanel();
-            navigateNotification(url);
-        },
-        reportError: (key) => showToast(i18n.t(key), { variant: "error" }),
-        afterDismiss: async (id) => {
-            currentNotifications = currentNotifications.filter(
-                (notification) => notification.id !== id,
-            );
-            await refreshCount();
-            if (currentNotifications.length === 0 && emptyElement)
-                emptyElement.hidden = false;
-            updateClearAllButton();
+    let panelVisible = false;
+    let panelController;
+    let pollTimer = null;
+    let relativeTimeTimer = null;
+    let badgeElement = null;
+    let panelElement = null;
+    let listElement = null;
+    let emptyElement = null;
+    let markAllButton = null;
+    let retryButton = null;
+    let renderedRows = null;
+    const toastTimers = new Set();
+    let clearAllButton = null;
+    let mobileBackdropElement = null;
+    let currentNotifications = [];
+    let seenIds = null;
+    let relativeTimeNodes = [];
+    const arrivalLifetime = createArrivalLifetime({
+        getRows: () => currentNotifications,
+        isActive,
+        refresh: (notification) => {
+            void showArrivalToast(notification, i18n);
         },
     });
-}
 
-async function refreshCount() {
-    const notifications = await fetchNotifications();
-    const count = notifications.filter(
-        (notification) =>
-            !notification.read && notification.metadata?.continuous !== true,
-    ).length;
-    updateBadge(count);
-}
+    let unregisterSearch;
 
-async function openPanel(i18n) {
-    if (!panelElement || !listElement) return;
-    closeProfileMenu();
-    panelController?.abort();
-    panelController = new AbortController();
-    transientSurfaces.register(
-        panelElement,
-        closePanel,
-        panelController.signal,
-    );
-    panelElement.hidden = false;
-    if (mobileBackdropElement) mobileBackdropElement.hidden = false;
-    panelVisible = true;
-    currentNotifications = await fetchNotifications();
-    renderPanelContents(i18n);
-}
-
-function renderPanelContents(i18n) {
-    if (!listElement) return;
-    listElement.innerHTML = "";
-    if (emptyElement) emptyElement.hidden = true;
-
-    currentNotifications.forEach((notification) =>
-        seenIds?.add(notification.id),
-    );
-    const panelNotifications = currentNotifications.filter(
-        (notification) => notification.metadata?.continuous !== true,
-    );
-    const unreadCount = panelNotifications.filter(
-        (notification) => !notification.read,
-    ).length;
-    updateBadge(unreadCount);
-
-    updateClearAllButton();
-
-    if (panelNotifications.length === 0) {
-        if (emptyElement) emptyElement.hidden = false;
-        stopRelativeTimeTicker();
-        return;
+    function collectNotificationSearchGroups() {
+        if (!isActive()) return [];
+        const items = currentNotifications.map((notification) => {
+            const timeLabel = formatRelativeTime(notification.createdAt);
+            return {
+                id: `notification:${notification.id}`,
+                label: notification.subject,
+                description: [notification.senderName, timeLabel]
+                    .filter(Boolean)
+                    .join(" — "),
+                url: notification.actionUrl || window.location.pathname,
+                searchText: [
+                    notification.subject,
+                    notification.senderName,
+                    notification.body,
+                    timeLabel,
+                ]
+                    .filter(Boolean)
+                    .join(" "),
+                resultClass: "notification",
+                visible: true,
+            };
+        });
+        return items.length ? [{ category: "Notifications", items }] : [];
     }
 
-    for (const notification of panelNotifications) {
-        listElement.appendChild(renderNotificationItem(notification, i18n));
+    function tickRelativeTimes() {
+        for (const node of relativeTimeNodes) {
+            const timestamp = Number(node.dataset.relativeTime);
+            if (!Number.isFinite(timestamp)) continue;
+            node.textContent = formatRelativeTime(timestamp);
+        }
     }
 
-    stopRelativeTimeTicker();
-    startRelativeTimeTicker();
-}
+    function startRelativeTimeTicker() {
+        if (!panelVisible || relativeTimeTimer !== null || !listElement) return;
+        relativeTimeNodes = Array.from(
+            listElement.querySelectorAll("[data-relative-time]"),
+        );
+        relativeTimeTimer = setInterval(
+            tickRelativeTimes,
+            RELATIVE_TIME_TICK_MS,
+        );
+    }
 
-async function refreshOpenPanel(i18n) {
-    if (!panelVisible) return;
-    const notifications = await fetchNotifications();
-    const knownIds = new Set(
-        currentNotifications.map((notification) => notification.id),
-    );
-    const arrivals = notifications.filter(
-        (notification) => !knownIds.has(notification.id),
-    );
+    function stopRelativeTimeTicker() {
+        if (relativeTimeTimer === null) return;
+        clearInterval(relativeTimeTimer);
+        relativeTimeTimer = null;
+        relativeTimeNodes = [];
+    }
 
-    if (
-        arrivals.length === 0 &&
-        notifications.length === currentNotifications.length
-    ) {
+    function updateBadge(count) {
+        if (!badgeElement) return;
+        badgeElement.textContent = String(count > 99 ? "99+" : count);
+        badgeElement.hidden = count === 0;
+    }
+
+    function synchronize() {
+        currentNotifications = inbox.rows ?? [];
+        arrivalLifetime.reconcile();
         updateBadge(
-            notifications.filter((notification) => !notification.read).length,
+            currentNotifications.filter(
+                (notification) =>
+                    !notification.read &&
+                    notification.metadata?.continuous !== true,
+            ).length,
         );
-        return;
-    }
-
-    currentNotifications = notifications;
-    renderPanelContents(i18n);
-}
-
-function closePanel() {
-    panelController?.abort();
-    if (!panelElement) return;
-    panelElement.hidden = true;
-    if (mobileBackdropElement) mobileBackdropElement.hidden = true;
-    panelVisible = false;
-    stopRelativeTimeTicker();
-}
-
-function closeProfileMenu() {
-    const dropdown = document.querySelector("#profile-dropdown");
-    const profileMenu = document.querySelector(".profile-menu");
-    dropdown?.classList.add("hidden");
-    profileMenu?.classList.remove("open");
-}
-
-function watchProfileMenu() {
-    const profileMenu = document.querySelector(".profile-menu");
-    if (!profileMenu) return;
-    const observer = new MutationObserver(() => {
-        if (profileMenu.classList.contains("open") && panelVisible) {
-            closePanel();
+        if (clearAllButton)
+            clearAllButton.disabled =
+                inbox.pending ||
+                inbox.failed ||
+                confirmationPending ||
+                currentNotifications.length === 0;
+        if (markAllButton)
+            markAllButton.disabled =
+                inbox.pending ||
+                inbox.failed ||
+                !currentNotifications.some(
+                    (notification) => !notification.read,
+                );
+        if (retryButton) {
+            retryButton.hidden = !inbox.failed;
+            retryButton.disabled = inbox.pending;
         }
-    });
-    observer.observe(profileMenu, {
-        attributes: true,
-        attributeFilter: ["class"],
-    });
-}
-
-function buildButton(i18n) {
-    const wrapperElement = document.createElement("div");
-    wrapperElement.className = "notification-panel-wrap";
-
-    const button = document.createElement("button");
-    button.id = "notification-toggle";
-    button.className = "notification-button";
-    button.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
-    button.setAttribute("type", "button");
-    button.innerHTML =
-        '<span class="notification-badge-wrap">' +
-        '<span class="notification-icon" aria-hidden="true"><img src="/static/gateways/notify-internal/assets/bell.svg" alt="" class="notification-icon-img" /></span>' +
-        '<span id="notification-count" class="notification-count" hidden>0</span>' +
-        "</span>";
-
-    badgeElement = button.querySelector("#notification-count");
-
-    const panel = document.createElement("div");
-    panel.className = "notification-panel";
-    panel.hidden = true;
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
-
-    const header = document.createElement("div");
-    header.className = "notification-panel-header";
-
-    const title = document.createElement("h2");
-    title.className = "notification-panel-title";
-    title.textContent = i18n.t("ui.reuse.notifications");
-    header.appendChild(title);
-
-    markAllButton = document.createElement("button");
-    markAllButton.className = "notification-mark-all-read";
-    markAllButton.type = "button";
-    markAllButton.textContent = i18n.t("adapter.notify.internal.mark_all_read");
-    markAllButton.addEventListener("click", async () => {
-        try {
-            await markAllRead();
-            if (listElement) {
-                listElement
-                    .querySelectorAll(".notification-item")
-                    .forEach((element) => {
-                        element.classList.remove("notification-item--unread");
-                        element.classList.add("notification-item--read");
-                    });
-            }
-            currentNotifications.forEach((notification) => {
-                notification.read = true;
-            });
-            updateBadge(0);
-        } catch {
-            showToast(i18n.t("adapter.notify.internal.error_mark_all_read"), {
-                variant: "error",
-            });
+        if (panelElement)
+            panelElement.dataset.inboxState =
+                inbox.rows === null ? "unavailable" : "confirmed";
+        if (listElement) {
+            listElement.setAttribute("aria-busy", String(inbox.pending));
+            for (const button of listElement.querySelectorAll("button"))
+                button.disabled = inbox.pending || inbox.failed;
         }
-    });
-    header.appendChild(markAllButton);
-
-    clearAllButton = document.createElement("button");
-    clearAllButton.className = "notification-clear-all";
-    clearAllButton.type = "button";
-    clearAllButton.setAttribute(
-        "aria-label",
-        i18n.t("adapter.notify.internal.clear_all"),
-    );
-    clearAllButton.title = i18n.t("adapter.notify.internal.clear_all");
-    clearAllButton.disabled = true;
-    clearAllButton.innerHTML = "&#x1F5D1;";
-    clearAllButton.addEventListener("click", async () => {
-        if (currentNotifications.length === 0) return;
-
-        const result = await openPopup({
-            title: i18n.t("adapter.notify.internal.clear_all"),
-            body: escapeHtml(
-                i18n.t("adapter.notify.internal.clear_all_confirm_body"),
-            ),
-            variant: "danger",
-            actions: [
-                {
-                    id: "confirm",
-                    label: i18n.t("adapter.notify.internal.clear_all"),
-                    variant: "confirm",
-                },
-                {
-                    id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
-                    variant: "cancel",
-                },
-            ],
-        });
-        if (result !== "confirm") return;
-
-        try {
-            await deleteAllNotifications();
-            currentNotifications = [];
-            seenIds?.clear();
+        if (renderedRows !== inbox.rows) {
+            renderedRows = inbox.rows;
             renderPanelContents(i18n);
-        } catch {
-            showToast(i18n.t("adapter.notify.internal.error_clear_all"), {
-                variant: "error",
-            });
+            for (const button of listElement?.querySelectorAll("button") ?? [])
+                button.disabled = inbox.pending || inbox.failed;
         }
-    });
-    header.appendChild(clearAllButton);
-
-    panel.appendChild(header);
-
-    const list = document.createElement("ul");
-    list.className = "notification-list";
-    list.setAttribute("aria-live", "polite");
-    panel.appendChild(list);
-    listElement = list;
-
-    const empty = document.createElement("p");
-    empty.className = "notification-empty";
-    empty.textContent = i18n.t("adapter.notify.internal.empty");
-    empty.hidden = true;
-    panel.appendChild(empty);
-    emptyElement = empty;
-
-    panelElement = panel;
-    wrapperElement.appendChild(button);
-    wrapperElement.appendChild(panel);
-
-    const mobileBackdrop = document.createElement("div");
-    mobileBackdrop.className = "notification-mobile-backdrop";
-    mobileBackdrop.setAttribute("role", "button");
-    mobileBackdrop.tabIndex = 0;
-    mobileBackdrop.hidden = true;
-    mobileBackdrop.setAttribute("aria-label", i18n.t("ui.reuse.close"));
-    mobileBackdrop.addEventListener("click", () => closePanel());
-    mobileBackdrop.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            closePanel();
-        }
-    });
-    mobileBackdropElement = mobileBackdrop;
-    wrapperElement.appendChild(mobileBackdrop);
-
-    button.addEventListener("click", (event) => {
-        event.stopPropagation();
-        if (panelVisible) {
-            closePanel();
-        } else {
-            openPanel(i18n);
-        }
-    });
-
-    document.addEventListener("click", (event) => {
-        if (panelVisible && !wrapperElement.contains(event.target)) {
-            closePanel();
-        }
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && panelVisible) closePanel();
-    });
-
-    return wrapperElement;
-}
-
-function insertButton(wrapperElement) {
-    const accountCluster = document.querySelector(".account-cluster");
-    if (!accountCluster) return;
-    const profileMenu = accountCluster.querySelector(".profile-menu");
-    if (profileMenu) {
-        accountCluster.insertBefore(wrapperElement, profileMenu);
-    } else {
-        accountCluster.appendChild(wrapperElement);
     }
-}
 
-async function startPolling(i18n) {
-    const initial = await fetchNotifications();
-    seenIds = new Set(initial.map((notification) => notification.id));
-    const persistentArrivals = initial.filter(
-        (notification) =>
-            !notification.read && notification.metadata?.continuous === true,
-    );
-    const unread = initial.filter(
-        (notification) =>
-            !notification.read && notification.metadata?.continuous !== true,
-    ).length;
-    updateBadge(unread);
-    for (const notification of persistentArrivals) {
-        window.dispatchEvent(
-            new CustomEvent("cognis:notification-arrival", {
-                detail: { notification },
-            }),
+    function renderNotificationItem(notification, i18n) {
+        const opening = panelController;
+        return renderItem(notification, i18n, {
+            renderActions: renderNotificationActions,
+            dispatchAction: dispatchNotificationAction,
+            isCurrent: () =>
+                isActive() &&
+                panelVisible &&
+                opening === panelController &&
+                !opening.signal.aborted &&
+                !inbox.pending &&
+                !inbox.failed,
+            change: (operation, id, item) =>
+                changeNotification(
+                    operation,
+                    id,
+                    () =>
+                        item.isConnected &&
+                        panelVisible &&
+                        opening === panelController &&
+                        !opening.signal.aborted,
+                ),
+            navigate: (url) => {
+                if (
+                    !isActive() ||
+                    !panelVisible ||
+                    opening !== panelController ||
+                    opening.signal.aborted
+                )
+                    return;
+                closePanel();
+                navigateNotification(url);
+            },
+        });
+    }
+
+    async function openPanel(i18n) {
+        if (!panelElement || !listElement || !isActive()) return;
+        closeProfileMenu();
+        panelController?.abort();
+        panelController = new AbortController();
+        transientSurfaces.register(
+            panelElement,
+            closePanel,
+            panelController.signal,
         );
-        void showArrivalToast(notification, i18n);
+        panelElement.hidden = false;
+        if (mobileBackdropElement) mobileBackdropElement.hidden = false;
+        panelVisible = true;
+        const opening = panelController;
+        renderPanelContents(i18n);
+        await inbox.read({
+            isCurrent: () =>
+                opening === panelController && !opening.signal.aborted,
+        });
     }
 
-    function scheduleNext() {
-        const delay =
-            document.visibilityState === "visible"
-                ? POLL_INTERVAL_VISIBLE_MS
-                : POLL_INTERVAL_HIDDEN_MS;
-        pollTimer = setTimeout(tick, delay);
-    }
+    function renderPanelContents(i18n) {
+        if (!listElement) return;
+        listElement.innerHTML = "";
+        if (emptyElement) emptyElement.hidden = true;
 
-    async function tick() {
-        if (panelVisible) {
-            await refreshOpenPanel(i18n);
-        } else {
-            await checkForNew(i18n);
+        if (panelVisible)
+            currentNotifications.forEach((item) => seenIds?.add(item.id));
+        const panelNotifications = currentNotifications.filter(
+            (notification) => notification.metadata?.continuous !== true,
+        );
+        const unreadCount = panelNotifications.filter(
+            (item) => !item.read,
+        ).length;
+        updateBadge(unreadCount);
+
+        if (panelNotifications.length === 0) {
+            if (emptyElement) emptyElement.hidden = inbox.rows === null;
+            stopRelativeTimeTicker();
+            return;
         }
+
+        for (const notification of panelNotifications) {
+            listElement.appendChild(renderNotificationItem(notification, i18n));
+        }
+
+        stopRelativeTimeTicker();
+        startRelativeTimeTicker();
+    }
+
+    function closePanel() {
+        panelController?.abort();
+        confirmationPending = false;
+        if (!panelElement) return;
+        panelElement.hidden = true;
+        if (mobileBackdropElement) mobileBackdropElement.hidden = true;
+        panelVisible = false;
+        stopRelativeTimeTicker();
+    }
+
+    function closeProfileMenu() {
+        const dropdown = document.querySelector("#profile-dropdown");
+        const profileMenu = document.querySelector(".profile-menu");
+        dropdown?.classList.add("hidden");
+        profileMenu?.classList.remove("open");
+    }
+
+    function watchProfileMenu() {
+        const profileMenu = document.querySelector(".profile-menu");
+        if (!profileMenu) return;
+        observer = new MutationObserver(() => {
+            if (!isActive()) return;
+            if (profileMenu.classList.contains("open") && panelVisible) {
+                closePanel();
+            }
+        });
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["class"],
+        });
+        signal.addEventListener("abort", () => observer.disconnect(), {
+            once: true,
+        });
+    }
+
+    function buildButton(i18n) {
+        const panelWrapper = document.createElement("div");
+        panelWrapper.className = "notification-panel-wrap";
+
+        const button = document.createElement("button");
+        button.id = "notification-toggle";
+        button.className = "notification-button";
+        button.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+        button.setAttribute("type", "button");
+        button.innerHTML =
+            '<span class="notification-badge-wrap">' +
+            '<span class="notification-icon" aria-hidden="true"><img src="/static/gateways/notify-internal/assets/bell.svg" alt="" class="notification-icon-img" /></span>' +
+            '<span id="notification-count" class="notification-count" hidden>0</span>' +
+            "</span>";
+
+        badgeElement = button.querySelector("#notification-count");
+
+        const panel = document.createElement("div");
+        panel.className = "notification-panel";
+        panel.hidden = true;
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+
+        const header = document.createElement("div");
+        header.className = "notification-panel-header";
+
+        const title = document.createElement("h2");
+        title.className = "notification-panel-title";
+        title.textContent = i18n.t("ui.reuse.notifications");
+        header.appendChild(title);
+
+        markAllButton = document.createElement("button");
+        markAllButton.className = "notification-mark-all-read";
+        markAllButton.type = "button";
+        markAllButton.textContent = i18n.t(
+            "adapter.notify.internal.mark_all_read",
+        );
+        markAllButton.addEventListener(
+            "click",
+            () => {
+                if (!isActive() || inbox.pending || !panelVisible) return;
+                const opening = panelController;
+                void changeNotification(
+                    "readAll",
+                    undefined,
+                    () =>
+                        markAllButton.isConnected &&
+                        opening === panelController &&
+                        !opening.signal.aborted,
+                );
+            },
+            { signal },
+        );
+        header.appendChild(markAllButton);
+
+        clearAllButton = document.createElement("button");
+        clearAllButton.className = "notification-clear-all";
+        clearAllButton.type = "button";
+        clearAllButton.setAttribute(
+            "aria-label",
+            i18n.t("adapter.notify.internal.clear_all"),
+        );
+        clearAllButton.title = i18n.t("adapter.notify.internal.clear_all");
+        clearAllButton.disabled = true;
+        clearAllButton.innerHTML = "&#x1F5D1;";
+        clearAllButton.addEventListener(
+            "click",
+            async () => {
+                if (
+                    !isActive() ||
+                    inbox.pending ||
+                    !panelVisible ||
+                    currentNotifications.length === 0 ||
+                    clearAllButton.disabled
+                )
+                    return;
+                const opening = panelController;
+                confirmationPending = true;
+                synchronize();
+                const result = await openPopup({
+                    title: i18n.t("adapter.notify.internal.clear_all"),
+                    body: escapeHtml(
+                        i18n.t(
+                            "adapter.notify.internal.clear_all_confirm_body",
+                        ),
+                    ),
+                    variant: "danger",
+                    signal: opening.signal,
+                    actions: [
+                        {
+                            id: "confirm",
+                            label: i18n.t("adapter.notify.internal.clear_all"),
+                            variant: "confirm",
+                        },
+                        {
+                            id: "cancel",
+                            label: i18n.t("ui.reuse.cancel"),
+                            variant: "cancel",
+                        },
+                    ],
+                });
+                if (
+                    !isActive() ||
+                    opening !== panelController ||
+                    opening.signal.aborted
+                )
+                    return;
+                confirmationPending = false;
+                synchronize();
+                if (result === "confirm")
+                    await changeNotification(
+                        "clear",
+                        undefined,
+                        () =>
+                            clearAllButton.isConnected &&
+                            opening === panelController &&
+                            !opening.signal.aborted,
+                    );
+            },
+            { signal },
+        );
+        header.appendChild(clearAllButton);
+
+        retryButton = document.createElement("button");
+        retryButton.className = "notification-retry btn-neutral";
+        retryButton.type = "button";
+        retryButton.textContent = i18n.t("ui.reuse.retry");
+        retryButton.hidden = true;
+        retryButton.addEventListener(
+            "click",
+            () => {
+                if (isActive() && panelVisible) void inbox.read();
+            },
+            { signal },
+        );
+        header.appendChild(retryButton);
+        panel.appendChild(header);
+
+        const list = document.createElement("ul");
+        list.className = "notification-list";
+        list.setAttribute("aria-live", "polite");
+        panel.appendChild(list);
+        listElement = list;
+
+        const empty = document.createElement("p");
+        empty.className = "notification-empty";
+        empty.textContent = i18n.t("adapter.notify.internal.empty");
+        empty.hidden = true;
+        panel.appendChild(empty);
+        emptyElement = empty;
+
+        panelElement = panel;
+        panelWrapper.appendChild(button);
+        panelWrapper.appendChild(panel);
+
+        const mobileBackdrop = document.createElement("div");
+        mobileBackdrop.className = "notification-mobile-backdrop";
+        mobileBackdrop.setAttribute("role", "button");
+        mobileBackdrop.tabIndex = 0;
+        mobileBackdrop.hidden = true;
+        mobileBackdrop.setAttribute("aria-label", i18n.t("ui.reuse.close"));
+        mobileBackdrop.addEventListener("click", () => closePanel());
+        mobileBackdrop.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                closePanel();
+            }
+        });
+        mobileBackdropElement = mobileBackdrop;
+        panelWrapper.appendChild(mobileBackdrop);
+
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (panelVisible) {
+                closePanel();
+            } else {
+                openPanel(i18n);
+            }
+        });
+
+        document.addEventListener(
+            "click",
+            (event) => {
+                if (panelVisible && !panelWrapper.contains(event.target)) {
+                    closePanel();
+                }
+            },
+            { signal },
+        );
+
+        document.addEventListener(
+            "keydown",
+            (event) => {
+                if (event.key === "Escape" && panelVisible) closePanel();
+            },
+            { signal },
+        );
+
+        return panelWrapper;
+    }
+
+    function insertButton(panelWrapper) {
+        const accountCluster = document.querySelector(".account-cluster");
+        if (!accountCluster) return;
+        const profileMenu = accountCluster.querySelector(".profile-menu");
+        if (profileMenu) {
+            accountCluster.insertBefore(panelWrapper, profileMenu);
+        } else {
+            accountCluster.appendChild(panelWrapper);
+        }
+    }
+
+    async function pollInbox() {
+        if (!isActive()) return;
+        const previouslySeen = seenIds === null ? null : new Set(seenIds);
+        const result = await inbox.read();
+        if (!result || !isActive()) return;
+        const initial = previouslySeen === null;
+        const arrivals = result.rows.filter((notification) =>
+            initial
+                ? !notification.read &&
+                  notification.metadata?.continuous === true
+                : !previouslySeen.has(notification.id),
+        );
+        seenIds = new Set(result.rows.map((notification) => notification.id));
+        for (const notification of arrivals) {
+            window.dispatchEvent(
+                new CustomEvent("cognis:notification-arrival", {
+                    detail: { notification: notification },
+                }),
+            );
+            if (
+                !notification.read &&
+                (notification.metadata?.continuous === true ||
+                    (!panelVisible &&
+                        !isNotificationOwnedByCurrentPage(notification)))
+            )
+                void showArrivalToast(notification, i18n);
+        }
+    }
+
+    async function startPolling() {
+        function scheduleNext() {
+            if (disposed || signal.aborted) return;
+            const delay =
+                document.visibilityState === "visible"
+                    ? POLL_INTERVAL_VISIBLE_MS
+                    : POLL_INTERVAL_HIDDEN_MS;
+            pollTimer = setTimeout(tick, delay);
+        }
+        async function tick() {
+            await pollInbox();
+            scheduleNext();
+        }
+        await pollInbox();
         scheduleNext();
     }
 
-    scheduleNext();
-}
+    let arrivalToastContainer = null;
+    let cachedNavigationBottom = 0;
 
-async function checkForNew(i18n) {
-    const notifications = await fetchNotifications();
-    const unread = notifications.filter(
-        (notification) =>
-            !notification.read && notification.metadata?.continuous !== true,
-    ).length;
-    updateBadge(unread);
+    function updateNavigationBottom() {
+        const navigationRow = document.querySelector(".global-navrow");
+        if (navigationRow) {
+            cachedNavigationBottom =
+                navigationRow.getBoundingClientRect().bottom;
+        }
+    }
 
-    const arrivals = notifications.filter(
-        (notification) => !seenIds.has(notification.id),
-    );
-    for (const notification of arrivals) {
-        seenIds.add(notification.id);
-        window.dispatchEvent(
-            new CustomEvent("cognis:notification-arrival", {
-                detail: { notification: notification },
-            }),
-        );
+    function getArrivalToastContainer() {
         if (
-            !notification.read &&
-            (notification.metadata?.continuous === true ||
-                !isNotificationOwnedByCurrentPage(notification))
+            !arrivalToastContainer ||
+            !document.body.contains(arrivalToastContainer)
         ) {
-            void showArrivalToast(notification, i18n);
+            const container = document.createElement("div");
+            container.className = "arrival-toast-container";
+            document.body.appendChild(container);
+            arrivalToastContainer = container;
+            updateNavigationBottom();
+            window.addEventListener("resize", updateNavigationBottom, {
+                passive: true,
+                signal,
+            });
         }
-    }
-}
 
-let arrivalToastContainer = null;
-let cachedNavigationBottom = 0;
+        if (cachedNavigationBottom > 0) {
+            arrivalToastContainer.style.top = `${Math.round(cachedNavigationBottom) + 8}px`;
+        }
 
-function updateNavigationBottom() {
-    const navigationRow = document.querySelector(".global-navrow");
-    if (navigationRow) {
-        cachedNavigationBottom = navigationRow.getBoundingClientRect().bottom;
-    }
-}
-
-function getArrivalToastContainer() {
-    if (
-        !arrivalToastContainer ||
-        !document.body.contains(arrivalToastContainer)
-    ) {
-        const container = document.createElement("div");
-        container.className = "arrival-toast-container";
-        document.body.appendChild(container);
-        arrivalToastContainer = container;
-        updateNavigationBottom();
-        window.addEventListener("resize", updateNavigationBottom, {
-            passive: true,
-        });
+        return arrivalToastContainer;
     }
 
-    if (cachedNavigationBottom > 0) {
-        arrivalToastContainer.style.top = `${Math.round(cachedNavigationBottom) + 8}px`;
-    }
-
-    return arrivalToastContainer;
-}
-
-async function markArrivalRead(currentNotification) {
-    if (currentNotification.read) return;
-    try {
-        await markOneRead(currentNotification.id);
-        currentNotification.read = true;
-        const cached = currentNotifications.find(
-            (notification) => notification.id === currentNotification.id,
+    async function markArrivalRead(notification) {
+        const current = currentNotifications.find(
+            (notification) => notification.id === notification.id,
         );
-        if (cached) cached.read = true;
-        if (panelVisible && listElement) {
-            const item = listElement.querySelector(
-                `[data-id="${CSS.escape(currentNotification.id)}"]`,
+        if (current && !current.read && isActive())
+            await changeNotification("read", notification.id);
+    }
+
+    async function showArrivalToast(notification, i18n) {
+        if (!isActive()) return;
+        const expectedIdentity = identity;
+        const expectedPage = pageRevision;
+        const arrival = arrivalLifetime.begin(notification);
+        const container = getArrivalToastContainer();
+        const toast = document.createElement("div");
+        toast.className = "arrival-toast";
+        toast.setAttribute("role", "alert");
+        const correlationId = String(
+            notification.metadata?.correlationId ?? "",
+        );
+        if (correlationId) {
+            toast.dataset.notificationCorrelation = correlationId;
+        }
+
+        let toastSubject = notification.subject;
+        let toastPreview = notification.body;
+        if (notification.category === "messages") {
+            const genericMessage = i18n.t(
+                "adapter.notify.internal.new_message",
             );
-            if (item) {
-                item.classList.remove("notification-item--unread");
-                item.classList.add("notification-item--read");
+            toastSubject = genericMessage;
+            toastPreview = genericMessage;
+            const roomId = parseRoomId(notification.actionUrl);
+            if (roomId) {
+                try {
+                    const decryptedPreview = await decryptRoomMessage(roomId, {
+                        accessToken: localStorage.getItem(
+                            "cognis_access_token",
+                        ),
+                        signal,
+                        isCurrent: () =>
+                            arrival.isCurrent() &&
+                            expectedIdentity === identity &&
+                            expectedPage === pageRevision &&
+                            container === arrivalToastContainer,
+                    });
+                    if (decryptedPreview) toastPreview = decryptedPreview;
+                } catch (error) {
+                    const log = ctx.capabilities.get("ui:log");
+                    log?.("error", "notification_preview_unavailable", {
+                        component: "notify-internal",
+                        operation: "messagePreview",
+                        errorName: error?.name,
+                    });
+                    if (arrival.isCurrent() && expectedPage === pageRevision)
+                        reportError("error_preview");
+                }
             }
         }
-        await refreshCount();
-    } catch (error) {
-        // Non-fatal: arrival toast was clicked but read-marking failed.
-        // The next inbox poll will still reflect server state when the user
-        // opens the panel; do not interrupt navigation/openPanel for this.
-        void log(
-            "warn",
-            "[notify-internal] Failed to mark arrival as read:",
-            error,
-        );
-    }
-}
 
-async function showArrivalToast(notification, i18n) {
-    const container = getArrivalToastContainer();
-    const toast = document.createElement("div");
-    toast.className = "arrival-toast";
-    toast.setAttribute("role", "alert");
-    const correlationId = String(notification.metadata?.correlationId ?? "");
-    if (correlationId) {
-        toast.dataset.notificationCorrelation = correlationId;
-    }
+        if (
+            !arrival.isCurrent() ||
+            expectedIdentity !== identity ||
+            expectedPage !== pageRevision ||
+            container !== arrivalToastContainer
+        )
+            return;
+        const preview =
+            toastPreview.length > TOAST_BODY_PREVIEW_LENGTH
+                ? toastPreview.slice(0, TOAST_BODY_PREVIEW_LENGTH) + "\u2026"
+                : toastPreview;
 
-    let toastSubject = notification.subject;
-    let toastPreview = notification.body;
-    if (notification.category === "messages") {
-        const genericMessage = i18n.t("adapter.notify.internal.new_message");
-        toastSubject = genericMessage;
-        toastPreview = genericMessage;
-        const roomId = parseRoomId(notification.actionUrl);
-        if (roomId) {
-            const decryptedPreview = await decryptRoomMessage(roomId);
-            if (decryptedPreview) {
-                toastPreview = decryptedPreview;
-            }
-        }
-    }
+        const sender = notification.senderName ?? i18n.t("ui.reuse.system");
 
-    const preview =
-        toastPreview.length > TOAST_BODY_PREVIEW_LENGTH
-            ? toastPreview.slice(0, TOAST_BODY_PREVIEW_LENGTH) + "\u2026"
-            : toastPreview;
+        const isPersistent = notification.metadata?.continuous === true;
+        toast.classList.toggle("arrival-toast--persistent", isPersistent);
+        toast.innerHTML =
+            '<span class="arrival-toast-icon" aria-hidden="true">\uD83D\uDD14</span>' +
+            '<div class="arrival-toast-text">' +
+            `<span class="arrival-toast-subject">${escapeHtml(toastSubject)}</span>` +
+            `<span class="arrival-toast-sender">${escapeHtml(sender)}</span>` +
+            `<span class="arrival-toast-preview">${escapeHtml(preview)}</span>` +
+            "</div>" +
+            (isPersistent
+                ? renderNotificationActions(notification)
+                : `<button class="arrival-toast-dismiss" type="button" aria-label="${i18n.t("ui.reuse.dismiss")}">&#215;</button>`);
 
-    const sender = notification.senderName ?? i18n.t("ui.reuse.system");
+        const dismiss = () => {
+            arrival.release();
+            toast.classList.add("arrival-toast--out");
+            toast.addEventListener("animationend", () => toast.remove(), {
+                once: true,
+            });
+        };
 
-    const isPersistent = notification.metadata?.continuous === true;
-    toast.classList.toggle("arrival-toast--persistent", isPersistent);
-    toast.innerHTML =
-        '<span class="arrival-toast-icon" aria-hidden="true">\uD83D\uDD14</span>' +
-        '<div class="arrival-toast-text">' +
-        `<span class="arrival-toast-subject">${escapeHtml(toastSubject)}</span>` +
-        `<span class="arrival-toast-sender">${escapeHtml(sender)}</span>` +
-        `<span class="arrival-toast-preview">${escapeHtml(preview)}</span>` +
-        "</div>" +
-        (isPersistent
-            ? renderNotificationActions(notification)
-            : `<button class="arrival-toast-dismiss" type="button" aria-label="${i18n.t("ui.reuse.dismiss")}">&#215;</button>`);
-
-    const dismiss = () => {
-        toast.classList.add("arrival-toast--out");
-        toast.addEventListener("animationend", () => toast.remove(), {
-            once: true,
-        });
-    };
-
-    toast.addEventListener("click", (event) => {
-        const actionButton = event.target.closest("[data-notification-action]");
-        if (actionButton instanceof HTMLElement) {
-            dismiss();
-            void markArrivalRead(notification);
-            dispatchNotificationAction(
-                notification,
-                actionButton.dataset.notificationAction,
+        toast.addEventListener("click", (event) => {
+            if (
+                !arrival.isCurrent() ||
+                !toast.isConnected ||
+                toast.classList.contains("arrival-toast--out")
+            )
+                return;
+            const actionButton = event.target.closest(
+                "[data-notification-action]",
             );
-            return;
-        }
-        if (event.target.closest(".arrival-toast-dismiss")) {
+            if (actionButton instanceof HTMLElement) {
+                dismiss();
+                void markArrivalRead(notification);
+                dispatchNotificationAction(
+                    notification,
+                    actionButton.dataset.notificationAction,
+                );
+                return;
+            }
+            if (event.target.closest(".arrival-toast-dismiss")) {
+                dismiss();
+                return;
+            }
             dismiss();
-            return;
-        }
-        dismiss();
-        markArrivalRead(notification);
-        if (notification.actionUrl) {
-            navigateNotification(notification.actionUrl);
-        } else {
-            openPanel(i18n);
-        }
-    });
-
-    toast
-        .querySelector(".arrival-toast-dismiss")
-        ?.addEventListener("click", (event) => {
-            event.stopPropagation();
-            dismiss();
+            markArrivalRead(notification);
+            if (notification.actionUrl) {
+                navigateNotification(notification.actionUrl);
+            } else {
+                openPanel(i18n);
+            }
         });
 
-    container.appendChild(toast);
-    if (isPersistent) {
+        toast
+            .querySelector(".arrival-toast-dismiss")
+            ?.addEventListener("click", (event) => {
+                event.stopPropagation();
+                dismiss();
+            });
+
+        container.appendChild(toast);
         const metadata = notification.metadata ?? {};
         const remaining = Number(metadata.expiresAt) - Date.now();
-        setTimeout(
-            () => {
-                dismiss();
-            },
-            Math.max(0, Number.isFinite(remaining) ? remaining : 0),
-        );
-    } else {
-        setTimeout(dismiss, TOAST_AUTO_DISMISS_MS);
+        const delay = isPersistent
+            ? Math.max(0, Number.isFinite(remaining) ? remaining : 0)
+            : TOAST_AUTO_DISMISS_MS;
+        const timer = setTimeout(function expireToast() {
+            toastTimers.delete(timer);
+            if (isActive()) dismiss();
+        }, delay);
+        toastTimers.add(timer);
+        arrival.attach(toast, () => {
+            clearTimeout(timer);
+            toastTimers.delete(timer);
+        });
     }
-}
 
-window.addEventListener("cognis:notification-resolved", (event) => {
-    void resolveCorrelatedNotifications(
-        String(event.detail?.correlationId ?? ""),
-    );
-});
-
-(async function init() {
-    if (!localStorage.getItem("cognis_access_token")) return;
-
+    ctx.signal.addEventListener("abort", dispose, { once: true });
+    window.addEventListener("pagehide", dispose, { signal });
+    window.addEventListener("storage", () => isActive(), { signal });
     try {
-        await loadNotificationStyles();
-
-        const i18n = await createI18n({
+        await loadNotificationStyles(signal, ctx.capabilities.get("ui:log"));
+        if (!isActive()) return dispose;
+        i18n = await createI18n({
             componentStringBaseUrls: [
                 "/static/gateways/notify-internal/languages",
             ],
         });
-
-        const wrapperElement = buildButton(i18n);
-        insertButton(wrapperElement);
-        watchProfileMenu();
-
-        await startPolling(i18n);
-    } catch (error) {
-        // Initialization failed — navbar plugin degrades gracefully without the
-        // notification bell.
-        void log(
-            "error",
-            "[notify-internal] navbar plugin init failed:",
-            error,
+        if (!isActive()) return dispose;
+        inbox = createInbox({
+            ctx,
+            localize: localizeNotification,
+            isActive,
+            onChange: synchronize,
+            reportError,
+        });
+        correlations = createCorrelationResolver({
+            inbox,
+            isActive,
+            generation: () => pageRevision,
+            change: changeNotification,
+            reportError,
+            log: ctx.capabilities.get("ui:log"),
+            clearPresentation: (correlationId) =>
+                arrivalLifetime.clearCorrelation(correlationId),
+        });
+        panelWrapper = buildButton(i18n);
+        insertButton(panelWrapper);
+        if (!isActive()) return dispose;
+        unregisterSearch = registerSearchIndex(
+            "notifications",
+            collectNotificationSearchGroups,
         );
+        watchProfileMenu();
+        window.addEventListener(
+            "cognis:notification-resolved",
+            (event) => {
+                correlations.resolve(String(event.detail?.correlationId ?? ""));
+            },
+            { signal },
+        );
+        ctx.extendFlow(
+            "logout",
+            "revokeSession",
+            { id: "notify-internal:logout", order: -1000 },
+            dispose,
+        );
+        ctx.extendFlow(
+            "authenticate-session",
+            "afterSession",
+            { id: "notify-internal:session" },
+            () => {
+                isActive();
+            },
+        );
+        ctx.extendFlow(
+            "page:mounted",
+            "publish",
+            { id: "notify-internal:page" },
+            () => {
+                resetPage();
+                void pollInbox();
+            },
+        );
+        synchronize();
+        await startPolling();
+        return dispose;
+    } catch (error) {
+        dispose();
+        throw error;
     }
-})();
+}
