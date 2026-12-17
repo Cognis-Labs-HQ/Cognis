@@ -1,4 +1,4 @@
-import { initMessageStylePrefs } from "./message-style-prefs.js";
+import { initializeMessageStylePreferences } from "./message-style-prefs.js";
 import {
     hasLanguagePriorityChanged,
     resolveLanguagePriorityMode,
@@ -454,13 +454,14 @@ export async function mount(root, { signal } = {}) {
                     themePreferences = initializeThemePreferences({
                         onDirtyChange: (dirty) => markDirty("theme", dirty),
                     });
-                    messageStylePreferences ??= initMessageStylePrefs(root, {
-                        existingPrefs: loadedPreferences,
-                        i18n,
-                        signal,
-                        onDirtyChange: (dirty) =>
-                            markDirty(DIRTY_KEY_MESSAGE_STYLE, dirty),
-                    });
+                    messageStylePreferences ??=
+                        initializeMessageStylePreferences(root, {
+                            existingPrefs: loadedPreferences,
+                            i18n,
+                            signal,
+                            onDirtyChange: (dirty) =>
+                                markDirty(DIRTY_KEY_MESSAGE_STYLE, dirty),
+                        });
                     messageStylePreferences.bind();
                 },
             },

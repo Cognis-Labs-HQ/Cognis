@@ -79,8 +79,8 @@ export function renderConversationMarkup(
                 timeLabel || statusBlock
                     ? `<span class="messages-message-meta">${timeLabel}${statusBlock}</span>`
                     : "";
-            const innerMetaRow = isSpeechBubbles ? "" : metadataRow;
-            const outerMetaRow = isSpeechBubbles ? metadataRow : "";
+            const innerMetadataRow = isSpeechBubbles ? "" : metadataRow;
+            const outerMetadataRow = isSpeechBubbles ? metadataRow : "";
             return `${showDateDivider}<div class="messages-message-row${ownRowClass}"${interactive ? ` id="message-${escapeHtml(encodeURIComponent(messageRecord.id))}" data-message-id="${escapeHtml(messageRecord.id)}" data-thread-key="message-${escapeHtml(messageRecord.id)}" data-search-label="${escapeHtml(displayName)}" data-search-description="${escapeHtml(formatDate(messageRecord.createdAt, ""))}" data-search-text="${escapeHtml([messageSearchText, formatDate(messageRecord.createdAt, "")].filter(Boolean).join(" "))}"` : ""}>
         ${isOwn ? "" : renderAvatar(messageRecord, false)}
         <div class="messages-message-wrap">
@@ -90,10 +90,10 @@ export function renderConversationMarkup(
             ${senderLabel}
             <div class="messages-message-content">
               ${renderMessageBodyMarkup(messageRecord.text)}
-              ${innerMetaRow}
+              ${innerMetadataRow}
             </div>
           </div>
-          ${outerMetaRow}
+          ${outerMetadataRow}
           ${interactive ? `<span data-reaction-slot="active" data-search-exclude="true">${activeRow}</span>` : ""}
         </div>
       </div>`;

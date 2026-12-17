@@ -209,7 +209,7 @@ export function createAdminSection({
                     if (!draft.owns(operation)) return;
                     draft.log(
                         response.ok ? "info" : "error",
-                        response.ok ? "sent" : "send_failed",
+                        response.ok ? "notification_sent" : "send_failed",
                         { status: response.status },
                     );
                     if (response.ok) draft.accept(operation);
