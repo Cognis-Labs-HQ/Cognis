@@ -230,11 +230,18 @@ test("Docs abandons a mount cancelled during module translation loading", async 
 
 test("Docs prepares installed raw manifests with absent or undeclared locale URLs", async (context) => {
     const view = await fixture(context);
-    for (const [index, ui] of [undefined, {}, { preferences: [] }].entries()) {
+    for (const [index, interfaceDescriptor] of [
+        undefined,
+        {},
+        { preferences: [] },
+    ].entries()) {
         const owner = view.catalog[index];
         const manifestPath = join(view.sourceRoot, owner.uuid, "manifest.json");
         const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-        await writeFile(manifestPath, JSON.stringify({ ...manifest, ui }));
+        await writeFile(
+            manifestPath,
+            JSON.stringify({ ...manifest, ui: interfaceDescriptor }),
+        );
     }
     await view.mount().ready;
     assert.deepEqual(view.labels(), [
@@ -319,8 +326,8 @@ for (const stringsBaseUrl of [
     });
 }
 
-for (const ui of [[], "private", true, null]) {
-    test(`Docs rejects malformed locale descriptors ${JSON.stringify(ui)}`, async (context) => {
+for (const interfaceDescriptor of [[], "private", true, null]) {
+    test(`Docs rejects malformed locale descriptors ${JSON.stringify(interfaceDescriptor)}`, async (context) => {
         const view = await fixture(context);
         const manifestPath = join(
             view.sourceRoot,
@@ -328,7 +335,10 @@ for (const ui of [[], "private", true, null]) {
             "manifest.json",
         );
         const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-        await writeFile(manifestPath, JSON.stringify({ ...manifest, ui }));
+        await writeFile(
+            manifestPath,
+            JSON.stringify({ ...manifest, ui: interfaceDescriptor }),
+        );
         const data = (await (await view.request("/api/v1/docs")).json()).data;
         assert.equal(data.length, 4);
         assert.equal(view.logs[0][2].reason, "invalid_locale_descriptor");
@@ -404,17 +414,20 @@ test("Docs retains the localized platform section for ungrouped documents", asyn
     assert.equal(view.window.location.pathname, "/docs/latest/overview");
 });
 
-for (const ui of [
+for (const interfaceDescriptor of [
     undefined,
     {},
     { stringsBaseUrl: "/static/modules/whiteboard/languages" },
 ]) {
-    test(`Docs refreshes versioned installed presentation after remount with ${JSON.stringify(ui)}`, async (context) => {
+    test(`Docs refreshes versioned installed presentation after remount with ${JSON.stringify(interfaceDescriptor)}`, async (context) => {
         const view = await fixture(context);
         const owner = view.catalog[0];
         const manifestPath = join(view.sourceRoot, owner.uuid, "manifest.json");
         const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-        await writeFile(manifestPath, JSON.stringify({ ...manifest, ui }));
+        await writeFile(
+            manifestPath,
+            JSON.stringify({ ...manifest, ui: interfaceDescriptor }),
+        );
         const first = view.mount();
         await first.ready;
         assert.equal(view.labels()[0], "Gemeinsame Werkzeuge");
@@ -422,7 +435,11 @@ for (const ui of [
         owner.labels.de = "Neue Werkzeuge";
         await writeFile(
             manifestPath,
-            JSON.stringify({ ...manifest, ui, version: "1.0.1" }),
+            JSON.stringify({
+                ...manifest,
+                ui: interfaceDescriptor,
+                version: "1.0.1",
+            }),
         );
         await view.mount().ready;
         assert.equal(view.labels()[0], "Neue Werkzeuge");
@@ -557,11 +574,11 @@ test("Docs rebuilds page and global labels after the active display language cha
     );
 });
 
-for (const ui of [
+for (const interfaceDescriptor of [
     undefined,
     { stringsBaseUrl: "/static/modules/whiteboard/languages" },
 ]) {
-    test(`Docs refreshes same-version published locale content with ${JSON.stringify(ui)}`, async (context) => {
+    test(`Docs refreshes same-version published locale content with ${JSON.stringify(interfaceDescriptor)}`, async (context) => {
         const view = await fixture(context);
         const owner = view.catalog[0];
         const manifestPath = join(view.sourceRoot, owner.uuid, "manifest.json");
@@ -572,7 +589,11 @@ for (const ui of [
         };
         await writeFile(
             manifestPath,
-            JSON.stringify({ ...manifest, ui, files: [file] }),
+            JSON.stringify({
+                ...manifest,
+                ui: interfaceDescriptor,
+                files: [file],
+            }),
         );
         const firstData = (await (await view.request("/api/v1/docs")).json())
             .data;
@@ -585,7 +606,7 @@ for (const ui of [
             manifestPath,
             JSON.stringify({
                 ...manifest,
-                ui,
+                ui: interfaceDescriptor,
                 files: [{ ...file, sha256: "b".repeat(64) }],
             }),
         );

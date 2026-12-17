@@ -2,7 +2,7 @@
  * Loads and validates the documentation index exposed by the core docs API.
  *
  * Public exports:
- * - `resolveDocsGroupLabels` — resolves stable group identities to localized display names.
+ * - `resolveDocumentationGroupLabels` — resolves stable group identities to localized display names.
  * - `loadDocumentsIndex` — returns documentation index entries or an empty list when unavailable.
  * - `loadDocumentsBundleMarkdown` — reads all views at one component version.
  *
@@ -113,7 +113,7 @@ const GROUP_KEYS = {
  * @param {Array<object>} docs - Public documentation index entries.
  * @returns {Promise<Map<string, string>>} Labels keyed by stable group identity.
  */
-export async function resolveDocsGroupLabels(i18n, docs) {
+export async function resolveDocumentationGroupLabels(i18n, docs) {
     const groups = new Map();
     for (const item of docs) {
         const group = item.group || "platform";
