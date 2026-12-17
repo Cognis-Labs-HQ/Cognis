@@ -66,15 +66,16 @@ test("popup styles constrain dialog height and apply themed scrollbars", () => {
 });
 
 test("popup caches the complete stylesheet before a service interruption", () => {
-    const source = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
-
-    assert.match(source, /export function primePopupStylesheet/);
+    const source = readFileSync(
+        resolve(ROOT, "src/ui/reuse/popup/preparation.js"),
+        "utf8",
+    );
+    const entry = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
+    assert.match(entry, /export function primePopupStylesheet/);
     assert.match(source, /stylesheetCache\.put\(POPUP_STYLESHEET_URL/);
     assert.match(source, /stylesheetCache\?\.match\(POPUP_STYLESHEET_URL\)/);
-    assert.match(
-        source,
-        /cachedStylesheet\.textContent = await cachedResponse\.text/,
-    );
+    assert.match(source, /const text = await cachedResponse\.text\(\)/);
+    assert.match(source, /cachedStylesheet\.textContent = text/);
     const runtimeErrorSource = readFileSync(
         resolve(ROOT, "src/ui/reuse/runtime-error-popup.js"),
         "utf8",
@@ -117,10 +118,11 @@ test("popup stylesheet priming reports cache refresh failures", async () => {
     }
 
     assert.equal(loggedErrors.length, 1);
-    assert.match(loggedErrors[0].message, /Failed to refresh stylesheet cache/);
-    assert.match(loggedErrors[0].message, /\/static\/styles\/popup\.css/);
+    assert.equal(loggedErrors[0].message, "popup_stylesheet_failed");
+    assert.equal(loggedErrors[0].meta.operation, "refreshStylesheetCache");
+    assert.equal(loggedErrors[0].meta.href, "/static/styles/popup.css");
     assert.equal(loggedErrors[0].level, "error");
-    assert.equal(loggedErrors[0].meta.name, "Error");
+    assert.equal(loggedErrors[0].meta.errorName, "Error");
 });
 
 test("popup stylesheet priming stores the actual CSS response", async () => {

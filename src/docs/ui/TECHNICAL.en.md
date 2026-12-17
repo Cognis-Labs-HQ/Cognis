@@ -164,6 +164,18 @@ Opening focuses the first enabled item. Arrow Down and Arrow Up move through ena
 
 Menus opened by controls inside a popup use the existing `ui:popupFocus` delegated ownership. Menu navigation and Escape operate on the menu without closing its parent popup. Moving focus to another control inside that popup dismisses the menu and preserves the new focus. Opening a nested popup or closing the parent revokes the menu’s ownership. Popup contracts remain unchanged.
 
+### Popup Preparation
+
+An already-aborted `openPopup` returns `null` without acquiring resources. Aborting during stylesheet or locale preparation also returns `null` promptly, without canceling another opening or the shared locale initialization. No failed or canceled opening acquires a modal, focus ownership or scroll lease. Locale failures remain explicit and permit a later initialization attempt.
+
+Popup styles share `ui:popupPreparation` across bundled and directly served callers. Each explicit opening shares one attempt bounded to five seconds, including up to one second for a cached complete sheet or an active cache refresh. Missing, unhealthy, empty, rejected or stalled cache reads fall back to the network within that attempt. Healthy existing links are reused; pending links are observed. Failure removes only owned links, preserves adopted links and excludes failed links from later attempts. Timeout and load failure reject `openPopup`, rather than reporting a dismissal or opening an unstyled blocking dialog. Live waiters receive one localized error toast per failed attempt. Canceled waiters never publish delayed feedback. A later explicit opening retries; there is no automatic retry loop.
+
+`primePopupStylesheet()` still refreshes the complete sheet for offline recovery, coalesces concurrent refreshes and logs failures without rejecting. Refreshes have a five-second bound. Late operations cannot install or replace DOM styles after expiry; Cache Storage writes already submitted to the browser cannot be revoked. Priming failure does not disable future modal recovery. Anchored previews retain their synchronous controller, consume preparation failures, hide a failed preview and retry on later `show`; `hide` and `destroy` fence delayed feedback. Existing runtime-error resource handling recognizes owned stylesheet failures without recursively reporting them.
+
+Tutorial targets, completion IDs, actions, Next, Back, Restart and replay are unchanged. Visible modal focus, nested dialogs, discard confirmation, action handling, timeout and rollback contracts remain unchanged. Shared UI has no independent package version.
+
+The five-second bound applies only to the stylesheet attempt, not total `openPopup` preparation. Strict locale initialization retains its existing lifetime without a new timeout; it can delay localized failure feedback and rejection, but the opening signal still cancels promptly. Healthy anchored previews do not initialize modal locale resources.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.
