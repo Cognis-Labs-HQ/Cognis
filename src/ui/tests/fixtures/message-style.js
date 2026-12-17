@@ -71,7 +71,7 @@ export async function settingsFixture(
               { ...globals, URL },
           )
         : { ensurePageStylesheet: async () => {} };
-    const messagePrefs = loadTestModule(
+    const messagePreferences = loadTestModule(
         new URL("../../app/settings/message-style-prefs.js", import.meta.url),
         {
             "../../reuse/ui-ctx.js": { uiCtx: { capabilities } },
@@ -94,7 +94,7 @@ export async function settingsFixture(
         },
         globals,
     );
-    const neutralPrefs = () => ({
+    const neutralPreferences = () => ({
         init() {},
         commit() {},
         discard() {},
@@ -102,8 +102,9 @@ export async function settingsFixture(
     });
     const values = {
         bindCapability: createDiagnosticFixture().bindCapability,
-        initMessageStylePrefs: (...args) => {
-            const preferences = messagePrefs.initMessageStylePrefs(...args);
+        initializeMessageStylePreferences: (...args) => {
+            const preferences =
+                messagePreferences.initializeMessageStylePreferences(...args);
             state.messagePrefs = preferences;
             return preferences;
         },
@@ -113,13 +114,13 @@ export async function settingsFixture(
         uiLanguageMembershipChanged: () => false,
         bindOnlineSettingsControls: () => () => {},
         loadUiPreferences: async () => state.preferences,
-        saveUiPreferences: async (prefs) => {
-            state.writes.push(prefs);
-            state.preferences = prefs;
+        saveUiPreferences: async (preferences) => {
+            state.writes.push(preferences);
+            state.preferences = preferences;
         },
-        applyUiPreferences: (prefs) => {
+        applyUiPreferences: (preferences) => {
             dom.window.document.documentElement.dataset.messageStyle =
-                prefs.messageStyle;
+                preferences.messageStyle;
         },
         isOffline: () => false,
         apiFetch: async () => Response.json({ data: [] }),
@@ -137,15 +138,15 @@ export async function settingsFixture(
         toFontFamilyValue: (value) => value,
         DEFAULT_FONT_SIZE: 16,
         initializeFontPreferences: () => ({
-            ...neutralPrefs(),
+            ...neutralPreferences(),
             getFont: () => "system",
             getFontSize: () => 16,
         }),
-        initializeLanguagePreferences: neutralPrefs,
-        initializeCheckboxPreferences: neutralPrefs,
-        initializeGeneralPreferences: neutralPrefs,
-        initializeDateTimePreferences: neutralPrefs,
-        initializeReleaseChangelogPreferences: neutralPrefs,
+        initializeLanguagePreferences: neutralPreferences,
+        initializeCheckboxPreferences: neutralPreferences,
+        initializeGeneralPreferences: neutralPreferences,
+        initializeDateTimePreferences: neutralPreferences,
+        initializeReleaseChangelogPreferences: neutralPreferences,
         shouldShowReleaseChangelog: () => true,
         applyTimeFormatToLocalStorage() {},
         applyTimezoneToLocalStorage() {},
@@ -154,7 +155,7 @@ export async function settingsFixture(
             state.discard = actions.onDiscard;
             return { markDirty: (key, dirty) => state.dirty.set(key, dirty) };
         },
-        initializeAdvancedPreferences: neutralPrefs,
+        initializeAdvancedPreferences: neutralPreferences,
         loadEditorAcknowledgement: async () => false,
         saveEditorAcknowledgement() {},
         registerSearchIndex() {},
