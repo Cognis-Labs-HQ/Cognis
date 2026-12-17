@@ -34,8 +34,8 @@ export function mountProfilePreviews(scope) {
             clearTimeout(showTimer);
             clearTimeout(hideTimer);
             profileCache.clear();
-            previewEl?.remove();
-            previewEl = null;
+            previewElement?.remove();
+            previewElement = null;
             activeLink = null;
             activeScope = null;
             previewContext = null;
@@ -275,7 +275,7 @@ export function bindProfilePreviews(i18n = null) {
             const related = event.relatedTarget;
             if (
                 related &&
-                (link.contains(related) || previewEl?.contains(related))
+                (link.contains(related) || previewElement?.contains(related))
             )
                 return;
             scheduleHide();
