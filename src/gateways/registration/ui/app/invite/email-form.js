@@ -1,3 +1,7 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 import { createFormBuilder } from "/static/reuse/form-builder.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { markPopupFieldInvalid, openPopup } from "/static/reuse/popup.js";
@@ -38,7 +42,6 @@ export async function requestInvitationEmail(i18n, { signal, cooldowns } = {}) {
         },
     );
     const formLifetime = new AbortController();
-    const log = console.info.bind(console);
     let formController;
     let emailInput;
     let inviteEmail = null;
@@ -97,8 +100,9 @@ export async function requestInvitationEmail(i18n, { signal, cooldowns } = {}) {
                     markPopupFieldInvalid(overlay, emailInput.id, message);
                     dismissFeedback?.();
                     dismissFeedback = showToast(message, { variant: "error" });
-                    log(
-                        "[registration] invitation recipient needs correction",
+                    writeDiagnostic(
+                        "info",
+                        "registration_invitation_recipient_needs_correction",
                         {
                             component: "registration",
                             operation: "validateInvitationEmail",

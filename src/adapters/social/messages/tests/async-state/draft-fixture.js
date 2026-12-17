@@ -66,7 +66,7 @@ export function createDraftFixture() {
         select: (id) => {
             selected = id;
             window.location.pathname = `/messages/${id}`;
-            drafts.restore({ id });
+            drafts.restore(id);
         },
         edit: (text) => {
             input.value = text;

@@ -64,7 +64,7 @@
     "../../reuse/ui-language-state.js": ["uiLanguageMembershipChanged"],
     "../../reuse/app-router.js": ["navigateTo"],
     "./guides.js": ["guides"],
-    "./message-style-prefs.js": ["initMessageStylePrefs"],
+    "./message-style-prefs.js": ["initializeMessageStylePreferences"],
     "../../reuse/capabilities.js": ["bindCapability"],
     "./language-priority.js": [
         "hasLanguagePriorityChanged",

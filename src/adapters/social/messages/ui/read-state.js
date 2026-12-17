@@ -1,5 +1,8 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { messagesFetch } from "./offline-client.js";
 import { showToast } from "/static/reuse/toast.js";
+
+const log = bindCapability("ui:log");
 
 export function createReadAcknowledgements({
     getRooms,
@@ -9,12 +12,6 @@ export function createReadAcknowledgements({
 }) {
     const pending = new Map();
     let failureReported = false;
-    const log = (level, message, context) =>
-        console[level](message, {
-            component: "social-messages",
-            operation: "acknowledgeRead",
-            ...context,
-        });
 
     function markRead(roomId, { force = false, readAt: visibleReadAt } = {}) {
         if (!roomId || !isActive()) return Promise.resolve(false);
@@ -53,13 +50,19 @@ export function createReadAcknowledgements({
                             : entry,
                     ),
                 );
-                log("info", "[messages] read acknowledged", { roomId });
+                void log("info", "messages_read_acknowledged", {
+                    component: "social-messages",
+                    operation: "acknowledgeRead",
+                    roomId,
+                });
                 return true;
             } catch (error) {
                 if (!isActive()) return false;
-                log("error", "[messages] read acknowledgement failed", {
+                void log("error", "messages_read_acknowledgement_failed", {
+                    component: "social-messages",
+                    operation: "acknowledgeRead",
                     roomId,
-                    errorName: error.name,
+                    errorName: error?.name,
                 });
                 if (!failureReported) {
                     failureReported = true;
