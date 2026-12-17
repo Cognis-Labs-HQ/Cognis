@@ -33,6 +33,7 @@ export async function performModuleAction(module, action, owner, selection) {
         isVisible,
         onAcknowledgedState: acknowledge,
         beforeEnable: owner.beforeEnable,
+        onConfigure: selection.onConfigure,
     };
     const disable = async (parameters = {}) => {
         check();
