@@ -121,7 +121,7 @@ for (const faultStage of [
             fixture.logs.filter(
                 (entry) =>
                     entry.level === "error" &&
-                    entry.message === "User deletion flow failed.",
+                    entry.message === "user_deletion_flow_failed",
             ).length,
             1,
         );

@@ -37,22 +37,29 @@ export function createComponentToggleBindings({
                     const gateway = gatewayById.get(gatewayId);
 
                     if (action === "enable") {
-                        const disabledDeps = (gateway?.requires ?? []).filter(
-                            (depId) => {
-                                const dep = gatewayById.get(depId);
-                                return dep && dep.status === "disabled";
-                            },
-                        );
-                        if (disabledDeps.length > 0) {
-                            const depNames = disabledDeps.map((depId) => {
-                                const dep = gatewayById.get(depId);
-                                return dep ? dep.name : depId;
-                            });
+                        const disabledDependencies = (
+                            gateway?.requires ?? []
+                        ).filter((dependencyId) => {
+                            const dependency = gatewayById.get(dependencyId);
+                            return (
+                                dependency && dependency.status === "disabled"
+                            );
+                        });
+                        if (disabledDependencies.length > 0) {
+                            const dependencyNames = disabledDependencies.map(
+                                (dependencyId) => {
+                                    const dependency =
+                                        gatewayById.get(dependencyId);
+                                    return dependency
+                                        ? dependency.name
+                                        : dependencyId;
+                                },
+                            );
                             const result = await operation.confirm({
                                 title: i18n.t(
                                     "ui.app.admin.enable_confirm_gateway",
                                 ),
-                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${depNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
+                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
                                 label: i18n.t("ui.reuse.enable"),
                                 destructive: false,
                                 cancelId: "cancel",
@@ -61,10 +68,10 @@ export function createComponentToggleBindings({
                                 toggle.checked = previousState;
                                 return;
                             }
-                            for (const depId of disabledDeps) {
+                            for (const dependencyId of disabledDependencies) {
                                 await operation.mutate(
                                     toggleGateway,
-                                    depId,
+                                    dependencyId,
                                     "enable",
                                 );
                             }
@@ -256,44 +263,60 @@ export function createComponentToggleBindings({
                             return;
                         }
                         const requires = adapter?.requires ?? [];
-                        const disabledDepNames = [];
-                        const disabledGatewayDeps = [];
-                        const disabledAdapterDeps = [];
+                        const disabledDependencyNames = [];
+                        const disabledGatewayDependencies = [];
+                        const disabledAdapterDependencies = [];
 
                         for (const req of requires) {
                             const parts = req.split(":");
                             if (parts.length === 2) {
-                                const [depGwId, depAdapterId] = parts;
-                                const depAdapter = adapterByCompositeKey.get(
-                                    adapterCompositeKey(depGwId, depAdapterId),
-                                );
+                                const [
+                                    dependencyGatewayId,
+                                    dependencyAdapterId,
+                                ] = parts;
+                                const dependencyAdapter =
+                                    adapterByCompositeKey.get(
+                                        adapterCompositeKey(
+                                            dependencyGatewayId,
+                                            dependencyAdapterId,
+                                        ),
+                                    );
                                 if (
-                                    depAdapter &&
-                                    !(depAdapter.active ?? depAdapter.enabled)
+                                    dependencyAdapter &&
+                                    !(
+                                        dependencyAdapter.active ??
+                                        dependencyAdapter.enabled
+                                    )
                                 ) {
-                                    disabledAdapterDeps.push({
-                                        gatewayId: depGwId,
-                                        adapterId: depAdapterId,
+                                    disabledAdapterDependencies.push({
+                                        gatewayId: dependencyGatewayId,
+                                        adapterId: dependencyAdapterId,
                                     });
-                                    disabledDepNames.push(
-                                        depAdapter.name ?? depAdapterId,
+                                    disabledDependencyNames.push(
+                                        dependencyAdapter.name ??
+                                            dependencyAdapterId,
                                     );
                                 }
                             } else {
-                                const depGw = gatewayById.get(req);
-                                if (depGw && depGw.status === "disabled") {
-                                    disabledGatewayDeps.push(req);
-                                    disabledDepNames.push(depGw.name ?? req);
+                                const dependencyGateway = gatewayById.get(req);
+                                if (
+                                    dependencyGateway &&
+                                    dependencyGateway.status === "disabled"
+                                ) {
+                                    disabledGatewayDependencies.push(req);
+                                    disabledDependencyNames.push(
+                                        dependencyGateway.name ?? req,
+                                    );
                                 }
                             }
                         }
 
-                        if (disabledDepNames.length > 0) {
+                        if (disabledDependencyNames.length > 0) {
                             const result = await operation.confirm({
                                 title: i18n.t(
                                     "ui.app.admin.enable_confirm_adapter",
                                 ),
-                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${disabledDepNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
+                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${disabledDependencyNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
                                 label: i18n.t("ui.reuse.enable"),
                                 destructive: false,
                                 cancelId: "cancel",
@@ -302,25 +325,25 @@ export function createComponentToggleBindings({
                                 toggle.checked = previouslyChecked;
                                 return;
                             }
-                            for (const depGwId of disabledGatewayDeps) {
+                            for (const dependencyGatewayId of disabledGatewayDependencies) {
                                 await operation.mutate(
                                     toggleGateway,
-                                    depGwId,
+                                    dependencyGatewayId,
                                     "enable",
                                 );
                             }
-                            for (const dep of disabledAdapterDeps) {
+                            for (const dependency of disabledAdapterDependencies) {
                                 const dependentAdapter =
                                     adapterByCompositeKey.get(
                                         adapterCompositeKey(
-                                            dep.gatewayId,
-                                            dep.adapterId,
+                                            dependency.gatewayId,
+                                            dependency.adapterId,
                                         ),
                                     );
                                 await operation.mutate(
                                     toggleAdapter,
-                                    dep.gatewayId,
-                                    dep.adapterId,
+                                    dependency.gatewayId,
+                                    dependency.adapterId,
                                     "enable",
                                     dependentAdapter ?? null,
                                 );

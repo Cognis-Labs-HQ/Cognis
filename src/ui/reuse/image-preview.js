@@ -73,12 +73,15 @@ export function bindImagePreviews(root, { signal }) {
                     button.focus({ preventScroll: true });
             } catch (error) {
                 if (retired() || error?.name === "AbortError") return;
-                const log = console.error.bind(console);
-                log("[image-preview] Failed to open viewer", {
-                    component: "ui.imagePreview",
-                    operation: "open",
-                    errorName: error?.name,
-                });
+                uiCtx.capabilities.get("ui:log")?.(
+                    "error",
+                    "image_preview_failed_to_open_viewer",
+                    {
+                        component: "ui.imagePreview",
+                        operation: "open",
+                        errorName: error?.name,
+                    },
+                );
                 const i18n = await waitForPopupPreparation(
                     createI18n(),
                     signal,

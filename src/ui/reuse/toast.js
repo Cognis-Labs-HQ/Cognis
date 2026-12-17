@@ -1,3 +1,7 @@
+import { bindCapability } from "./capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 /**
  * Toast notification system.
  *
@@ -83,7 +87,7 @@ function loadStylesheet() {
             link.removeEventListener("load", onLoad);
             link.removeEventListener("error", onError);
             if (!loaded) {
-                console.error("[toast] failed to load stylesheet", {
+                writeDiagnostic("error", "toast_failed_to_load_stylesheet", {
                     component: "ui",
                     operation: "loadToastStylesheet",
                     href: stylesheetHref,

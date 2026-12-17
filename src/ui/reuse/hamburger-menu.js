@@ -120,7 +120,7 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
             void lease
                 .dispose()
                 .catch((error) =>
-                    log("error", "Action menu cleanup failed.", error),
+                    log("error", "action_menu_cleanup_failed", error),
                 );
         if (ownership.current === null) {
             if (mayRestore) button.focus({ preventScroll: true });
@@ -212,7 +212,7 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
         if (!current()) return;
         await lease.ready;
         if (!current()) return;
-        const rect = button.getBoundingClientRect();
+        const bounds = button.getBoundingClientRect();
         const parentRectangle =
             button.parentElement?.getBoundingClientRect() ?? null;
         const viewportPadding = 14;
@@ -233,15 +233,15 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
             menu.style.width = `${maxMobileWidth}px`;
             menu.style.maxWidth = `${maxMobileWidth}px`;
         }
-        menu.style.top = `${rect.bottom + window.scrollY + 4}px`;
+        menu.style.top = `${bounds.bottom + window.scrollY + 4}px`;
         const parentLeft = parentRectangle
             ? parentRectangle.left + window.scrollX
             : viewportPadding + window.scrollX;
         const parentRight = parentRectangle
             ? parentRectangle.right + window.scrollX
-            : rect.right + window.scrollX;
+            : bounds.right + window.scrollX;
         const rightEdge = Math.min(
-            rect.right + window.scrollX,
+            bounds.right + window.scrollX,
             parentRight,
             window.scrollX + window.innerWidth - viewportPadding,
         );
@@ -295,7 +295,7 @@ export function openHamburgerMenu(button, { items, signal } = {}) {
     }
     void prepare().catch((error) => {
         if (settled) return;
-        log("error", "Action menu opening failed.", error);
+        log("error", "action_menu_opening_failed", error);
         reject(error);
         close();
     });
