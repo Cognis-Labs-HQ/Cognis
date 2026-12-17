@@ -83,7 +83,12 @@ function urlFor({ gatewayId, adapterId }) {
 export async function presentActivationGuidance(
     module,
     i18n,
-    { signal, isCurrent = () => true, isVisible = () => true } = {},
+    {
+        signal,
+        isCurrent = () => true,
+        isVisible = () => true,
+        onConfigure,
+    } = {},
 ) {
     if (!isCurrent() || !isVisible()) return;
     const guidance = normalizeActivationGuidance(module.ui?.activationGuidance);
@@ -164,7 +169,7 @@ export async function presentActivationGuidance(
         !signal?.aborted &&
         (action === "configure" || destination)
     ) {
-        await uiCtx.capabilities.get("ui:navigate")?.(
+        onConfigure?.(
             destination ?? pending.values().next().value ?? "/administration",
         );
     }
