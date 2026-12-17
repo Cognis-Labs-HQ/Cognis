@@ -1,12 +1,8 @@
-import { bindCapability } from "/static/reuse/capabilities.js";
-
-const writeDiagnostic = bindCapability("ui:log");
-
 const href = "/static/gateways/notify-internal/notifications.css";
 const attemptKey = Symbol.for("cognis.notify-internal.stylesheet");
 const timeoutMs = 5_000;
 
-function observe(link, owned) {
+function observe(link, owned, log) {
     const attempt = { status: "pending", waiters: new Set() };
     link[attemptKey] = attempt;
 
@@ -17,7 +13,7 @@ function observe(link, owned) {
         link.removeEventListener("load", onLoad);
         link.removeEventListener("error", onError);
         if (status !== "loaded") {
-            writeDiagnostic(
+            log?.(
                 "error",
                 "notify_internal_notification_styles_failed_to_load",
                 {
@@ -43,9 +39,10 @@ function observe(link, owned) {
 /**
  * Wait for one shared resource attempt without transferring provider ownership.
  * @param {AbortSignal} signal
+ * @param {Function} [log] Host diagnostic capability.
  * @returns {Promise<"loaded" | "failed" | "timeout" | "aborted">}
  */
-export function loadNotificationStyles(signal) {
+export function loadNotificationStyles(signal, log) {
     if (signal.aborted) return Promise.resolve("aborted");
     const links = [...document.querySelectorAll(`link[href="${href}"]`)];
     if (
@@ -59,7 +56,7 @@ export function loadNotificationStyles(signal) {
         (link) => !link[attemptKey] || link[attemptKey].status === "pending",
     );
     const link = existing || document.createElement("link");
-    const attempt = link[attemptKey] || observe(link, !existing);
+    const attempt = link[attemptKey] || observe(link, !existing, log);
     const ready = new Promise((resolve) => {
         const finish = (status) => {
             attempt.waiters.delete(finish);
