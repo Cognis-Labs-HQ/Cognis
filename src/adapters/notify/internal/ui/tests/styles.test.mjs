@@ -142,7 +142,13 @@ for (const styles of ["absent", "pending"]) {
         timer.callback();
         await settle();
         assertMounted(environment, first);
-        assert.equal(environment.logs[0][1].reason, "timeout");
+        const [level, eventId, metadata] = environment.logs[0];
+        assert.equal(level, "error");
+        assert.equal(
+            eventId,
+            "notify_internal_notification_styles_failed_to_load",
+        );
+        assert.equal(metadata.reason, "timeout");
         assert.equal(environment.notices.length, 1);
         assert.equal(styleTimers(environment).length, 0);
         assert.equal(stalled.isConnected, styles === "pending");
