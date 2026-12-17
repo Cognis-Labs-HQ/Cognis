@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
+import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
 class Element {
     attributes = new Map();
@@ -100,11 +100,11 @@ function fixture() {
     const root = { querySelector: (selector) => nodes.get(selector) ?? null };
     const i18n = { t: (key) => `translated:${key}` };
     const module = loadTestModule(
-        new URL("../ui/login-flow.js", import.meta.url),
+        new URL("../../ui/login-flow.js", import.meta.url),
         {
             "/static/reuse/button-countdown.js": loadTestModule(
                 new URL(
-                    "../../../ui/reuse/button-countdown.js",
+                    "../../../../ui/reuse/button-countdown.js",
                     import.meta.url,
                 ),
                 {},
