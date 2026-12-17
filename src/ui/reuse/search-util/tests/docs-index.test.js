@@ -36,7 +36,7 @@ test("documentation titles arrive before content, content concurrency is bounded
                 loadDocumentsBundleMarkdown,
                 loadDocumentsIndex,
                 readDocumentsLanguages,
-                resolveDocsGroupLabels: async () =>
+                resolveDocumentationGroupLabels: async () =>
                     new Map([["platform", "Platform"]]),
             },
             "../i18n.js": { createI18n: async () => ({ t: (key) => key }) },

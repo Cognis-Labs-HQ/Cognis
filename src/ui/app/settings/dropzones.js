@@ -1,3 +1,7 @@
+import { bindCapability } from "../../reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 /** Settings list gestures share native and captured-pointer target resolution and cleanup. */
 const owners = new WeakMap();
 
@@ -18,7 +22,6 @@ export function bindListDropzones({
     const lifetime = new view.AbortController();
     let active = null;
     let revision = 0;
-    const log = console.error.bind(console);
 
     function zones() {
         return [...root.querySelectorAll(zoneSelector)];
@@ -72,12 +75,12 @@ export function bindListDropzones({
         const zone = available.includes(direct)
             ? direct
             : available.find((candidate) => {
-                  const rect = candidate.getBoundingClientRect();
+                  const bounds = candidate.getBoundingClientRect();
                   return (
-                      event.clientX >= rect.left &&
-                      event.clientX <= rect.right &&
-                      event.clientY >= rect.top &&
-                      event.clientY <= rect.bottom
+                      event.clientX >= bounds.left &&
+                      event.clientX <= bounds.right &&
+                      event.clientY >= bounds.top &&
+                      event.clientY <= bounds.bottom
                   );
               });
         if (!zone) return null;
@@ -86,17 +89,19 @@ export function bindListDropzones({
             directRow && directRow.closest(zoneSelector) === zone
                 ? directRow
                 : [...zone.querySelectorAll(rowSelector)].find((candidate) => {
-                      const rect = candidate.getBoundingClientRect();
+                      const bounds = candidate.getBoundingClientRect();
                       return (
-                          event.clientY >= rect.top &&
-                          event.clientY <= rect.bottom
+                          event.clientY >= bounds.top &&
+                          event.clientY <= bounds.bottom
                       );
                   });
-        const rect = row?.getBoundingClientRect();
+        const bounds = row?.getBoundingClientRect();
         return {
             zone,
             row: row ?? null,
-            after: Boolean(rect && event.clientY > rect.top + rect.height / 2),
+            after: Boolean(
+                bounds && event.clientY > bounds.top + bounds.height / 2,
+            ),
         };
     }
 
@@ -160,7 +165,7 @@ export function bindListDropzones({
                 return handler(...args);
             } catch (error) {
                 cancel();
-                log("list_gesture_failed", {
+                writeDiagnostic("error", "list_gesture_failed", {
                     component: "ui.settings",
                     operation: "listGesture",
                     errorName: error?.name,
