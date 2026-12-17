@@ -61,7 +61,7 @@ export function createCorrelationResolver({
             pending.set(correlationId, task);
             queue = task
                 .catch((error) => {
-                    log?.("error", "Notification resolution failed.", {
+                    log?.("error", "notification_resolution_failed", {
                         component: "notify-internal",
                         operation: "resolveCorrelation",
                         errorName: error?.name,

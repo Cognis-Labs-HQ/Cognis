@@ -19,7 +19,7 @@ async function tutorialEnvironment(options = {}) {
     const env = await environment("broadcasts", options);
     env.root.id = "broadcasts";
     // jsdom needs synthetic geometry for target visibility checks.
-    const rect = {
+    const bounds = {
         x: 0,
         y: 0,
         top: 0,
@@ -29,8 +29,8 @@ async function tutorialEnvironment(options = {}) {
         width: 120,
         height: 24,
     };
-    env.window.HTMLElement.prototype.getBoundingClientRect = () => rect;
-    env.window.HTMLElement.prototype.getClientRects = () => [rect];
+    env.window.HTMLElement.prototype.getBoundingClientRect = () => bounds;
+    env.window.HTMLElement.prototype.getClientRects = () => [bounds];
     const lifetime = new AbortController();
     const flows = new Map();
     const capabilities = new Map();
