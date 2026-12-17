@@ -132,6 +132,12 @@ Aktualisieren prüft die Liste, ohne eine Änderung zu wiederholen. Bestätigte 
 
 Die vorhandene allgemeine Einführung behält Ziel, Eigentümer und Abschlusskennung der E-Mail-Liste für gefüllte und leere Listen. Hinweise zu laufenden und vorgemerkten Aktionen sowie Aktualisieren sind in allen vier Sprachen angepasst. Bestätigung, erneuter Versand, Hinzufügen, Passwort- und Kontoverwaltungsaktionen behalten ihre bisherigen Abläufe. Gemeinsame UI-Dateien haben keine eigene Paketversion.
 
+### Bedienelemente in der Administration
+
+Im Bereich Sicherheit sind Sitzungsdauer, Validierungsmodus und Genehmigungsschalter mit ihren sichtbaren übersetzten Überschriften verknüpft. Der Zahlenwert behält den Namen der Standard-Anmeldesitzungsdauer; die Auswahl Einheit ergänzt diesen Kontext um ihre eigene sichtbare Beschriftung. Informationsschaltflächen stehen außerhalb der Feldbeschriftungen. Sicherheitswerte verwenden weiterhin den bisherigen Ablauf zum Speichern und Verwerfen.
+
+Die gemeinsame Schalterdarstellung hält das native Kontrollkästchen zugänglich, statt `display: none` zu verwenden, und zeigt einen Fokusrahmen am sichtbaren Schieber. Das gilt auch für Mitteilungen, deren Beschriftungen und Entwürfe im Arbeitsspeicher unverändert bleiben. Die nativen Zustände für Auswahl und Deaktivierung bleiben maßgeblich; Abmessungen der Komponentenzeilen und Schutzregeln für Schalter bleiben erhalten.
+
 ## Sicherheit
 
 Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.

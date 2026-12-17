@@ -132,6 +132,12 @@ Refresh checks the list without repeating a mutation. Accepted and unknown outco
 
 The existing General tutorial keeps its email-list target, owner and completion ID in populated and empty states, with updated pending, queued and Refresh guidance in all four languages. Verification, resend, Add, password and account-lifecycle action handlers retain their existing behavior. Shared UI assets have no separate package version.
 
+### Administration Control Labels
+
+Security associates the session timeout, validation mode and approval switches with their visible translated headings. The timeout amount keeps the Default Login Session Timeout name; its Unit selector includes that context and its own visible label. Information buttons stay outside the control labels. Security values still follow the existing Save and Discard workflow.
+
+The shared switch styling keeps the native checkbox exposed rather than using `display: none`, with a focus outline on the visible slider. This also applies to Broadcasts, whose existing labels and in-memory drafts remain unchanged. Native checked and disabled states remain authoritative; component-row sizes and protected switches retain their existing rules.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.
