@@ -1,7 +1,8 @@
+import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import * as countdown from "../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
+import { captureAccountGuard } from "../../../ui/reuse/offline-identity.js";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 
 for (const [code, key] of [
@@ -13,6 +14,7 @@ for (const [code, key] of [
         const { createTfaLoginClient } = loadTestModule(
             new URL("../ui/login-flow.js", import.meta.url),
             {
+                "/static/reuse/offline-identity.js": { captureAccountGuard },
                 "/static/reuse/button-countdown.js": countdown,
                 "/static/reuse/capabilities.js": createDiagnosticFixture(),
                 "/static/reuse/auth-setup-route.js": {
@@ -24,9 +26,12 @@ for (const [code, key] of [
                 },
                 "/static/reuse/toast.js": { showToast() {} },
             },
+            { AbortSignal },
         );
         const client = await createTfaLoginClient({
             root: {},
+            signal: new AbortController().signal,
+            lifecycleVersion: 1,
             baseI18n: { t: (value) => `translated:${value}` },
         });
         assert.equal(client.resolveErrorMessage(code), `translated:${key}`);

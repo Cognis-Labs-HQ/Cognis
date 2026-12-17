@@ -80,6 +80,7 @@
   <string name="ui.app.login.sso.login_with">Anmelden mit {provider}</string>
   <string name="ui.app.login.error.generic">Anmeldung fehlgeschlagen. Bitte erneut versuchen.</string>
   <string name="ui.app.login.error.verification_prompt_unavailable">Die Anmeldeprüfung konnte nicht geladen werden. Wählen Sie „Erneut versuchen“.</string>
+  <string name="ui.app.login.error.cancel_unavailable">Die Anmeldung konnte nicht abgebrochen werden. Wählen Sie erneut „Abbrechen“.</string>
   <string name="ui.app.login.error.verification_start_unavailable">Die Anmeldeprüfung konnte nicht gestartet werden. Bitte melden Sie sich erneut an.</string>
   <string name="ui.app.login.reason.session_timeout_changed">Deine Sitzung wurde beendet, weil sich das Zeitlimit für Anmeldungen geändert hat. Bitte melde dich erneut an.</string>
   <string name="ui.app.login.reason.session_expired">Sitzung abgelaufen, bitte melde dich erneut an.</string>

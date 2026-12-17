@@ -80,8 +80,12 @@ function retainContinuationFlows(ctx, signal) {
 }
 
 export function scopeLoginMount(mountPage) {
+    const mounts = new WeakMap();
     return async (root, { signal } = {}) => {
+        if (signal?.aborted) return;
+        mounts.get(root)?.abort();
         const lifetime = new AbortController();
+        mounts.set(root, lifetime);
         const scopedSignal = signal
             ? AbortSignal.any([signal, lifetime.signal])
             : lifetime.signal;
@@ -109,6 +113,8 @@ export function createLoginContinuation({
     onExpired,
     retrieveAttempt = getPendingLoginAttempt,
     cancelAttempt = cancelPendingLoginAttempt,
+    onCancelFailed,
+    onCancelError = onError,
 }) {
     retainContinuationFlows(ctx, signal);
     let revision = 0;
@@ -159,6 +165,7 @@ export function createLoginContinuation({
             const expected = currentAttemptId;
             const isCurrent = () =>
                 isRevisionCurrent() && currentAttemptId === expected;
+            let failure = null;
             try {
                 await ctx.runFlow(cancelFlow, {
                     isCurrent,
@@ -169,9 +176,13 @@ export function createLoginContinuation({
                     },
                 });
             } catch (error) {
-                if (isCurrent()) onError(error);
+                failure = error;
             } finally {
                 cancelling = false;
+            }
+            if (failure && isCurrent()) {
+                const ownsPrompt = await onCancelFailed?.();
+                if (isCurrent() && ownsPrompt !== false) onCancelError(failure);
             }
         },
     };

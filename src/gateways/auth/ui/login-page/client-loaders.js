@@ -1,16 +1,40 @@
+import { replaceMountScope } from "/static/reuse/mount-scope.js";
+
 export function createLoginClientLoaders({
     loadClient,
     i18n,
     root,
+    signal,
+    log,
     getAttemptId = () => null,
     isAttemptCurrent = () => true,
 }) {
     let clientPromise = null;
+    let clientLifetime = null;
     let clientRoot = null;
     let clientAttemptId = null;
     let clientIntegrationId = null;
+
+    const disposeAssuranceClient = () => {
+        clientLifetime?.abort();
+        clientLifetime = null;
+        clientPromise = null;
+    };
+
+    const rejectLifecycle = (integrationId) => {
+        void log?.("error", "auth_login_lifecycle_unsupported", {
+            component: "auth",
+            operation: "loadAssuranceClient",
+            integrationId,
+            code: "tfa_login_lifecycle_unsupported",
+        });
+        throw new Error("tfa_login_lifecycle_unsupported");
+    };
+
     return {
+        disposeAssuranceClient,
         loadAssuranceClient(integrationId) {
+            if (signal?.aborted || !integrationId) return Promise.resolve(null);
             const currentRoot = root.querySelector?.("#login-form") ?? root;
             const attemptId = getAttemptId();
             if (
@@ -21,36 +45,57 @@ export function createLoginClientLoaders({
                 clientAttemptId = attemptId;
                 clientRoot = currentRoot;
                 clientIntegrationId = integrationId;
-                clientPromise = null;
+                disposeAssuranceClient();
             }
             if (!clientPromise) {
+                clientLifetime = replaceMountScope(clientLifetime, signal);
+                const clientSignal = clientLifetime.signal;
                 const scopedRoot = {
                     querySelector(selector) {
                         const mountedRoot =
                             root.querySelector?.("#login-form") ?? root;
-                        return mountedRoot === currentRoot &&
-                            clientIntegrationId === integrationId &&
+                        return !clientSignal.aborted &&
+                            mountedRoot === currentRoot &&
                             isAttemptCurrent(attemptId)
                             ? currentRoot.querySelector(selector)
                             : null;
                     },
                 };
                 const pending = Promise.resolve().then(() =>
-                    loadClient(integrationId, (module) =>
-                        module.createLoginAssuranceClient({
+                    loadClient(integrationId, async (module) => {
+                        if (clientSignal.aborted) return null;
+                        const declaresLifecycle =
+                            "loginLifecycleVersion" in module;
+                        if (
+                            declaresLifecycle &&
+                            module.loginLifecycleVersion !== 1
+                        )
+                            rejectLifecycle(integrationId);
+                        const client = await module.createLoginAssuranceClient({
                             baseI18n: i18n,
                             root: scopedRoot,
-                        }),
-                    ),
+                            signal: clientSignal,
+                            lifecycleVersion: 1,
+                        });
+                        if (clientSignal.aborted) return null;
+                        if (
+                            declaresLifecycle &&
+                            (client?.lifecycle?.version !== 1 ||
+                                client.lifecycle.signal !== clientSignal ||
+                                typeof client.refreshPrompt !== "function")
+                        )
+                            rejectLifecycle(integrationId);
+                        return client;
+                    }),
                 );
                 clientPromise = pending;
                 pending.then(
                     (client) => {
                         if (!client && clientPromise === pending)
-                            clientPromise = null;
+                            disposeAssuranceClient();
                     },
                     () => {
-                        if (clientPromise === pending) clientPromise = null;
+                        if (clientPromise === pending) disposeAssuranceClient();
                     },
                 );
             }
