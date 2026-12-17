@@ -16,7 +16,7 @@ export function createProfileEditor(options) {
     const lifetime = new AbortController();
     const hookId = `social:profile:editor:${crypto.randomUUID()}`;
     const log = (level, message, error) =>
-        console[level](message, {
+        uiCtx.capabilities.get("ui:log")?.(level, message, {
             component: "social-profile",
             operation: "editProfile",
             errorName: error?.name,
@@ -37,7 +37,7 @@ export function createProfileEditor(options) {
         try {
             assertAccount();
         } catch (error) {
-            log("info", "[profile] editor account changed", error);
+            log("info", "profile_editor_account_changed", error);
             dispose();
             return false;
         }
@@ -206,7 +206,7 @@ export function createProfileEditor(options) {
                 entry.overlay
                     .querySelector(".profile-edit-form")
                     .setAttribute("aria-busy", "true");
-                log("info", "[profile] saving editor draft");
+                log("info", "profile_saving_editor_draft");
                 try {
                     return (
                         (await saveProfileFields(fields, {
@@ -243,7 +243,7 @@ export function createProfileEditor(options) {
                 profileEditFormController?.detach();
                 entry.controller.abort();
                 if (active === entry) active = null;
-                log("info", "[profile] editor closed");
+                log("info", "profile_editor_closed");
             });
         return entry.promise;
     }

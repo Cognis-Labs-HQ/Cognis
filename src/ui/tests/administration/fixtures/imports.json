@@ -63,5 +63,5 @@
     "./reuse/toggle-bindings.js": ["createToggleBindings"],
     "./toggle-controls.js": ["createComponentToggleBindings"],
     "./dependency-links.js": ["bindDependencyLinks"],
-    "./subpage-guard.js": ["createSubPageGuard"]
+    "./subpage-guard.js": ["createSectionGuard"]
 }

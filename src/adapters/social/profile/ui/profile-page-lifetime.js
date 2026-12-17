@@ -34,11 +34,15 @@ export function createProfilePageLifetime({ root, signal, onDispose }) {
                 localStorage.getItem("cognis_provider_id") === provider &&
                 uiCtx.capabilities.get("social:profileRequest") === request;
         } catch (error) {
-            console.info("[profile] page identity changed", {
-                component: "social-profile",
-                operation: "disposePage",
-                errorName: error?.name,
-            });
+            uiCtx.capabilities.get("ui:log")?.(
+                "info",
+                "profile_page_identity_changed",
+                {
+                    component: "social-profile",
+                    operation: "disposePage",
+                    errorName: error?.name,
+                },
+            );
         }
         if (!valid) dispose();
         return valid;
