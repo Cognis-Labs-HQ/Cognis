@@ -45,7 +45,7 @@ export class MethodSetups {
                 // The verifier owns the write result. Terminal cleanup waits for settlement.
                 this.log?.(
                     "error",
-                    "Enrollment write failed before terminal cleanup.",
+                    "enrollment_write_failed_before_terminal_cleanup",
                     {
                         component: "tfa-gateway",
                         operation: "settle_setup_commit",
@@ -109,7 +109,7 @@ export class MethodSetups {
             () => {
                 void this.cleanup(entry).catch((error: unknown) => {
                     const log = this.log;
-                    log?.("error", "Failed to clean up cancelled TFA setup.", {
+                    log?.("error", "failed_to_clean_up_cancelled_tfa_setup", {
                         component: "tfa-gateway",
                         operation: "cancel_setup",
                         accountId: input.accountId,
