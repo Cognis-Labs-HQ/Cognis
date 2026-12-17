@@ -9,11 +9,19 @@ const log = bindCapability("ui:log");
  * Keeps unchanged avatar nodes mounted and ignores superseded provider results.
  */
 let avatarRefreshSequence = 0;
+const displayedAvatars = new WeakMap();
+let avatarSubscription = null;
 
 export async function updateNavbarAvatar() {
     const refreshSequence = ++avatarRefreshSequence;
     const avatarButton = document.querySelector(".avatar-button");
     const profileLink = document.querySelector("[data-profile-link]");
+    if (avatarSubscription?.button !== avatarButton) {
+        if (avatarSubscription)
+            displayedAvatars.delete(avatarSubscription.button);
+        avatarSubscription?.stopWatching();
+        avatarSubscription = null;
+    }
     if (!avatarButton) return;
     const handle = localStorage.getItem("cognis_account") ?? "";
     const accessToken = localStorage.getItem("cognis_access_token");
@@ -28,11 +36,59 @@ export async function updateNavbarAvatar() {
     let avatarColor = null;
     const avatarProvider = uiCtx.capabilities.get("ui:navbarAvatarProvider");
 
+    const previous = displayedAvatars.get(avatarButton);
+    const sameIdentity =
+        previous?.handle === handle &&
+        previous?.accessToken === accessToken &&
+        previous?.provider === avatarProvider;
+    let stopWatching = previous?.stopWatching;
+    if (!sameIdentity) {
+        stopWatching?.();
+        avatarButton.querySelector(".avatar-image")?.remove();
+        displayedAvatars.delete(avatarButton);
+        const signal = avatarProvider?.signal;
+        const removed = () => {
+            stopWatching?.();
+            if (!avatarButton.isConnected) return;
+            renderAvatarFallback(
+                avatarButton,
+                "?",
+                null,
+                availabilityIndicator,
+            );
+            profileLink?.closest("li")?.toggleAttribute("hidden", true);
+            displayedAvatars.delete(avatarButton);
+        };
+        if (!signal?.aborted)
+            signal?.addEventListener("abort", removed, { once: true });
+        stopWatching = () => {
+            signal?.removeEventListener("abort", removed);
+            if (avatarSubscription?.stopWatching === stopWatching)
+                avatarSubscription = null;
+        };
+        avatarSubscription = { button: avatarButton, stopWatching };
+        displayedAvatars.set(avatarButton, {
+            handle,
+            accessToken,
+            provider: avatarProvider,
+            stopWatching,
+        });
+    }
+    let avatarState;
+    let avatarKey;
+    let onAvatarError;
     if (avatarProvider) {
         try {
             const result = await avatarProvider();
+            avatarState = result?.avatarState;
+            avatarKey = result?.avatarKey;
+            onAvatarError = result?.onAvatarError;
             profileAvailable = result?.profileAvailable ?? false;
-            avatarBlobUrl = result?.avatarBlobUrl ?? null;
+            avatarBlobUrl =
+                avatarState === "available" &&
+                typeof result?.avatarBlobUrl === "string"
+                    ? result.avatarBlobUrl
+                    : null;
             avatarInitials = result?.avatarInitials ?? avatarInitials;
             avatarColor = result?.avatarColor ?? avatarColor;
         } catch (error) {
@@ -49,6 +105,16 @@ export async function updateNavbarAvatar() {
         handle !== (localStorage.getItem("cognis_account") ?? "") ||
         accessToken !== localStorage.getItem("cognis_access_token") ||
         avatarProvider !== uiCtx.capabilities.get("ui:navbarAvatarProvider")
+    ) {
+        if (!avatarButton.isConnected) stopWatching?.();
+        return;
+    }
+
+    if (
+        avatarState === "retryable" &&
+        sameIdentity &&
+        (!avatarKey || avatarKey === previous?.key) &&
+        avatarButton.querySelector(".avatar-image")
     )
         return;
 
@@ -56,6 +122,13 @@ export async function updateNavbarAvatar() {
         profileLink.closest("li")?.toggleAttribute("hidden", !profileAvailable);
     }
 
+    displayedAvatars.set(avatarButton, {
+        handle,
+        accessToken,
+        provider: avatarProvider,
+        key: avatarKey,
+        stopWatching,
+    });
     if (avatarBlobUrl) {
         if (
             avatarButton.querySelector(".avatar-image")?.getAttribute("src") ===
@@ -66,11 +139,47 @@ export async function updateNavbarAvatar() {
         image.className = "avatar-image";
         image.alt = "";
         image.src = avatarBlobUrl;
+        image.addEventListener(
+            "error",
+            () => {
+                if (
+                    avatarButton.querySelector(".avatar-image") !== image ||
+                    handle !== (localStorage.getItem("cognis_account") ?? "") ||
+                    accessToken !==
+                        localStorage.getItem("cognis_access_token") ||
+                    avatarProvider !==
+                        uiCtx.capabilities.get("ui:navbarAvatarProvider")
+                )
+                    return;
+                onAvatarError?.();
+                renderAvatarFallback(
+                    avatarButton,
+                    avatarInitials,
+                    avatarColor,
+                    availabilityIndicator,
+                );
+            },
+            { once: true },
+        );
         avatarButton.replaceChildren(image);
         if (availabilityIndicator) avatarButton.append(availabilityIndicator);
         return;
     }
 
+    renderAvatarFallback(
+        avatarButton,
+        avatarInitials,
+        avatarColor,
+        availabilityIndicator,
+    );
+}
+
+function renderAvatarFallback(
+    avatarButton,
+    avatarInitials,
+    avatarColor,
+    availabilityIndicator,
+) {
     const existingInitials = avatarButton.querySelector(".avatar-initials");
     if (existingInitials?.textContent === avatarInitials) {
         existingInitials.style.background = avatarColor ?? "";
