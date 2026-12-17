@@ -1,3 +1,4 @@
+import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
 import * as reactionRecord from "../../ui/reuse/reaction-record.js";
 import * as threadDom from "../../ui/thread-dom.js";
 import * as threadData from "../../ui/thread-data.js";
@@ -162,14 +163,7 @@ export function createRenderer({
             formatTime: (value) => value?.slice(11, 16) ?? "",
         },
         "/static/reuse/search-util/popup.js": { registerSearchIndex() {} },
-        "/static/reuse/capabilities.js": {
-            bindCapability: (id) => {
-                assert.equal(id, "ui:log");
-                return (level, ...args) => {
-                    if (level === "error") state.errors.push(args);
-                };
-            },
-        },
+        "/static/reuse/capabilities.js": createDiagnosticFixture(state.errors),
         "/static/reuse/toast.js": {
             showToast: (text) => state.errors.push(text),
         },
