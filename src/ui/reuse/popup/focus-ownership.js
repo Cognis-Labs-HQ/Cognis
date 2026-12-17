@@ -14,7 +14,7 @@ export function popupFocusOwnership(ctx) {
     const owners = new WeakMap();
 
     const log = (level, message, metadata) =>
-        ctx.capabilities.get("ui:log")?.(level, message, metadata);
+        reportPopupFocus(ctx, level, message, metadata);
 
     function requireSynchronous(result, operation) {
         if (result && typeof result.then === "function") {
@@ -160,7 +160,7 @@ export function popupFocusOwnership(ctx) {
                                 errorName: error?.name,
                             });
                         }
-                        log("info", "Popup focus delegation released.", {
+                        log("info", "popup_focus_delegation_released", {
                             component: "ui",
                             operation: "releasePopupFocus",
                         });
@@ -183,7 +183,7 @@ export function popupFocusOwnership(ctx) {
                     });
                     current.release = release;
                     delegation = current;
-                    log("info", "Popup focus delegated.", {
+                    log("info", "popup_focus_delegated", {
                         component: "ui",
                         operation: "delegatePopupFocus",
                     });
@@ -214,4 +214,14 @@ export function popupFocusOwnership(ctx) {
     };
     ctx.capabilities.contribute("ui:popupFocus", Object.freeze(capability));
     return capability;
+}
+
+/** Keep dismissal independent of failures in the diagnostic provider. */
+export async function reportPopupFocus(ctx, level, message, metadata) {
+    try {
+        return await ctx.capabilities.get("ui:log")?.(level, message, metadata);
+    } catch {
+        // Reporting a broken logger through itself would recurse.
+        return false;
+    }
 }
