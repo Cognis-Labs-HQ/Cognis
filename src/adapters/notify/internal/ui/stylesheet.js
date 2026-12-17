@@ -1,3 +1,7 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 const href = "/static/gateways/notify-internal/notifications.css";
 const attemptKey = Symbol.for("cognis.notify-internal.stylesheet");
 const timeoutMs = 5_000;
@@ -13,8 +17,9 @@ function observe(link, owned) {
         link.removeEventListener("load", onLoad);
         link.removeEventListener("error", onError);
         if (status !== "loaded") {
-            console.error(
-                "[notify-internal] notification styles failed to load",
+            writeDiagnostic(
+                "error",
+                "notify_internal_notification_styles_failed_to_load",
                 {
                     component: "notify-internal",
                     operation: "loadStyles",

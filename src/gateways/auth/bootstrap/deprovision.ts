@@ -82,7 +82,7 @@ export function registerDeprovisionFlow(
         (!operation.request.guarded ||
             ctx.capabilities.get("auth:accountStore") === accountStore);
     const unavailable = (error?: unknown): DeprovisionOutcome => {
-        log?.("error", "Account lifecycle authorization unavailable.", {
+        log?.("error", "account_lifecycle_authorization_unavailable", {
             component: "auth-gateway",
             operation: "deprovisionUser",
             errorName:
