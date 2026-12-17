@@ -262,8 +262,7 @@ export function createAnchoredPopup({
             void preparePopup(controller.signal, false).catch((error) => {
                 if (controller.signal.aborted) return;
                 hide();
-                const log = console.error.bind(console);
-                log("[popup] Anchored preparation failed", {
+                log("error", "popup_anchored_preparation_failed", {
                     component: "ui.popup",
                     operation: "prepareAnchoredPopup",
                     errorName: error?.name,
@@ -763,8 +762,7 @@ export async function openPopup({
             if (event.key === "Escape") {
                 if (mandatory) return;
                 dismiss(null).catch(
-                    (error) =>
-                        void log("error", "[popup] dismiss failed:", error),
+                    (error) => void log("error", "popup_dismiss_failed", error),
                 );
                 return;
             }
@@ -826,15 +824,11 @@ export async function openPopup({
                 timeoutHandle = setTimeout(() => {
                     dismiss(timeoutActionId).catch(
                         (error) =>
-                            void log(
-                                "error",
-                                "[popup] timeout dismiss failed",
-                                {
-                                    component: "ui.popup",
-                                    operation: "timeoutDismiss",
-                                    errorName: error?.name,
-                                },
-                            ),
+                            void log("error", "popup_timeout_dismiss_failed", {
+                                component: "ui.popup",
+                                operation: "timeoutDismiss",
+                                errorName: error?.name,
+                            }),
                     );
                 }, timeoutMs);
 
@@ -869,7 +863,7 @@ export async function openPopup({
         } catch (error) {
             try {
                 releasePopup({ immediate: true });
-                void log("error", "[popup] Initial opening failed", {
+                void log("error", "popup_initial_opening_failed", {
                     component: "ui.popup",
                     operation: "openPopup",
                     errorName: error?.name,

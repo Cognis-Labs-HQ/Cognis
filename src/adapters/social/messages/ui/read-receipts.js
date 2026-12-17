@@ -207,7 +207,7 @@ function createReceiptPanel(
 
     function reportFailure(error) {
         if (!pageCurrent()) return;
-        log?.("error", "Read receipt panel failed.", {
+        log?.("error", "read_receipt_panel_failed", {
             component: "social-messages",
             operation: "openReadReceipts",
             errorName: error.name,

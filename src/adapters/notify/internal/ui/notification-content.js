@@ -8,7 +8,7 @@ import { resolveDestination, allowNavigation } from "./reuse/primary-action.js";
 
 const notificationTextDecoder = new TextDecoder();
 
-export function navigateNotif(actionUrl) {
+export function navigateNotification(actionUrl) {
     try {
         const url = resolveDestination(actionUrl);
         if (!url || !allowNavigation(url)) return;
