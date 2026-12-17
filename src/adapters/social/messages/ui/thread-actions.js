@@ -1,8 +1,11 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
 import { renderThread } from "./message-render.js";
 import { normalizeReactionEmoji } from "./message-utils.js";
 import { nextReactionState } from "./reaction-state.js";
 import { showToast } from "/static/reuse/toast.js";
+
+const log = bindCapability("ui:log");
 
 export function createThreadActions({
     captureRoom,
@@ -21,7 +24,7 @@ export function createThreadActions({
             await run(roomId, isCurrent);
         } catch (error) {
             if (!isCurrent()) return;
-            console.error("[messages] conversation action failed", {
+            void log("error", "messages_conversation_action_failed", {
                 component: "social-messages",
                 operation,
                 errorName: error?.name,

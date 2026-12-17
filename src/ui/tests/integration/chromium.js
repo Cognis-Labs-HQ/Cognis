@@ -19,7 +19,20 @@ export function findChromium() {
         );
 }
 
+class DebuggingPortTimeout extends Error {}
+
 export async function launchChromium(executable) {
+    // Split the startup budget across two profiles. Never retry a test or a CDP command.
+    const attemptTimeoutMs = 10_000;
+    try {
+        return await startChromium(executable, attemptTimeoutMs);
+    } catch (error) {
+        if (!(error instanceof DebuggingPortTimeout)) throw error;
+        return startChromium(executable, attemptTimeoutMs);
+    }
+}
+
+async function startChromium(executable, attemptTimeoutMs) {
     const directory = await mkdtemp(join(tmpdir(), "cognis-browser-"));
     const processHandle = spawn(
         executable,
@@ -74,7 +87,7 @@ export async function launchChromium(executable) {
     }
     try {
         let port;
-        const startupDeadline = performance.now() + 20_000;
+        const startupDeadline = performance.now() + attemptTimeoutMs;
         while (performance.now() < startupDeadline) {
             if (startupError) throw startupError;
             if (
@@ -86,22 +99,26 @@ export async function launchChromium(executable) {
                 );
             }
             try {
-                port = Number(
-                    (
-                        await readFile(
-                            join(directory, "DevToolsActivePort"),
-                            "utf8",
-                        )
-                    ).split("\n")[0],
+                const contents = await readFile(
+                    join(directory, "DevToolsActivePort"),
+                    "utf8",
                 );
-                break;
+                // The file can be visible before Chromium finishes writing the port.
+                const firstLine = /^(\d+)\r?\n/.exec(contents);
+                if (firstLine) {
+                    port = Number(firstLine[1]);
+                    if (port > 0 && port <= 65535) break;
+                    throw new Error(
+                        "Chromium published an invalid debugging port.",
+                    );
+                }
             } catch (error) {
                 if (error.code !== "ENOENT") throw error;
-                await setTimeout(50);
             }
+            await setTimeout(50);
         }
         if (!port)
-            throw new Error(
+            throw new DebuggingPortTimeout(
                 `Chromium did not expose its debugging endpoint: ${diagnostics}`,
             );
         let target;
