@@ -43,6 +43,10 @@
   <string name="module.social.messages.not_member_cannot_send">Sie sind kein Mitglied dieses Raums mehr.</string>
   <string name="module.social.messages.key_unavailable">Verschlüsselungsschlüssel nicht verfügbar.</string>
   <string name="module.social.messages.send_failed">Nachricht konnte nicht gesendet werden.</string>
+  <string name="module.social.messages.open_room_failed">Dieses Gespräch konnte nicht geöffnet werden. Wählen Sie es erneut aus.</string>
+  <string name="module.social.messages.open_key_failed">Der Schlüssel für dieses Gespräch ist nicht verfügbar. Entsperren Sie Ihren Schlüsselbund und wählen Sie das Gespräch erneut aus.</string>
+  <string name="module.social.messages.open_thread_failed">Die Nachrichten konnten nicht geladen werden. Lassen Sie das Gespräch für einen automatischen Neuversuch geöffnet.</string>
+  <string name="module.social.messages.open_actions_failed">Die Gesprächsaktionen konnten nicht geladen werden. Öffnen Sie das Gespräch erneut.</string>
   <string name="module.social.messages.update_failed">Dieses Gespräch konnte nicht aktualisiert werden. Ihre Entwürfe bleiben unverändert.</string>
   <string name="module.social.messages.read_failed">Der Lesestatus konnte nicht aktualisiert werden. Die Anzahl ungelesener Nachrichten bleibt unverändert.</string>
   <string name="module.social.messages.refresh_failed">Die Nachricht wurde gesendet oder eingereiht, aber das Gespräch konnte nicht aktualisiert werden. Senden Sie sie nicht erneut.</string>

@@ -47,7 +47,7 @@ export function createTfaRoutes(
                     accountId,
                 );
             } catch (error) {
-                log?.("error", "Pending login lifetime is unavailable.", {
+                log?.("error", "tfa_login_lifetime_unavailable", {
                     ...logMetadata,
                     operation: "read_login_lifetime",
                     errorName:

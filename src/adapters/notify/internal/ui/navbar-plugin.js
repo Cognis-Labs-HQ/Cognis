@@ -21,7 +21,7 @@ import { showToast } from "/static/reuse/toast.js";
 import { openPopup } from "/static/reuse/popup.js";
 import { renderNotificationItem as renderItem } from "./notification-item.js";
 import {
-    navigateNotif,
+    navigateNotification,
     renderNotificationActions,
     dispatchNotificationAction,
     isNotificationOwnedByCurrentPage,
@@ -51,7 +51,7 @@ function waitForNotificationStyles(link, signal, log) {
         const failed = () => {
             void log?.(
                 "error",
-                "[notify-internal] notification styles failed to load",
+                "notify_internal_notification_styles_failed_to_load",
                 { component: "notify-internal", operation: "loadStyles" },
             );
             finish();
@@ -80,7 +80,7 @@ export async function mountProvider(ctx) {
     const lifetime = new AbortController();
     const signal = lifetime.signal;
     let identity = accountIdentity();
-    let wrap;
+    let panelWrapper;
     let observer;
     let inbox;
     let correlations;
@@ -98,7 +98,7 @@ export async function mountProvider(ctx) {
 
     function isActive() {
         if (disposed || signal.aborted || ctx.signal.aborted) return false;
-        if (wrap && !wrap.isConnected) {
+        if (panelWrapper && !panelWrapper.isConnected) {
             dispose();
             return false;
         }
@@ -136,7 +136,7 @@ export async function mountProvider(ctx) {
         for (const timer of toastTimers) clearTimeout(timer);
         observer?.disconnect();
         unregisterSearch?.();
-        wrap?.remove();
+        panelWrapper?.remove();
         arrivalToastContainer?.remove();
         currentNotifications = [];
     }
@@ -157,16 +157,16 @@ export async function mountProvider(ctx) {
     let panelController;
     let pollTimer = null;
     let relativeTimeTimer = null;
-    let badgeEl = null;
-    let panelEl = null;
-    let listEl = null;
-    let emptyEl = null;
-    let markAllBtn = null;
-    let retryBtn = null;
+    let badgeElement = null;
+    let panelElement = null;
+    let listElement = null;
+    let emptyElement = null;
+    let markAllButton = null;
+    let retryButton = null;
     let renderedRows = null;
     const toastTimers = new Set();
-    let clearAllBtn = null;
-    let mobileBackdropEl = null;
+    let clearAllButton = null;
+    let mobileBackdropElement = null;
     let currentNotifications = [];
     let seenIds = null;
     let relativeTimeNodes = [];
@@ -215,9 +215,9 @@ export async function mountProvider(ctx) {
     }
 
     function startRelativeTimeTicker() {
-        if (!panelVisible || relativeTimeTimer !== null || !listEl) return;
+        if (!panelVisible || relativeTimeTimer !== null || !listElement) return;
         relativeTimeNodes = Array.from(
-            listEl.querySelectorAll("[data-relative-time]"),
+            listElement.querySelectorAll("[data-relative-time]"),
         );
         relativeTimeTimer = setInterval(
             tickRelativeTimes,
@@ -233,9 +233,9 @@ export async function mountProvider(ctx) {
     }
 
     function updateBadge(count) {
-        if (!badgeEl) return;
-        badgeEl.textContent = String(count > 99 ? "99+" : count);
-        badgeEl.hidden = count === 0;
+        if (!badgeElement) return;
+        badgeElement.textContent = String(count > 99 ? "99+" : count);
+        badgeElement.hidden = count === 0;
     }
 
     function synchronize() {
@@ -248,42 +248,42 @@ export async function mountProvider(ctx) {
                     notification.metadata?.continuous !== true,
             ).length,
         );
-        if (clearAllBtn)
-            clearAllBtn.disabled =
+        if (clearAllButton)
+            clearAllButton.disabled =
                 inbox.pending ||
                 inbox.failed ||
                 confirmationPending ||
                 currentNotifications.length === 0;
-        if (markAllBtn)
-            markAllBtn.disabled =
+        if (markAllButton)
+            markAllButton.disabled =
                 inbox.pending ||
                 inbox.failed ||
                 !currentNotifications.some(
                     (notification) => !notification.read,
                 );
-        if (retryBtn) {
-            retryBtn.hidden = !inbox.failed;
-            retryBtn.disabled = inbox.pending;
+        if (retryButton) {
+            retryButton.hidden = !inbox.failed;
+            retryButton.disabled = inbox.pending;
         }
-        if (panelEl)
-            panelEl.dataset.inboxState =
+        if (panelElement)
+            panelElement.dataset.inboxState =
                 inbox.rows === null ? "unavailable" : "confirmed";
-        if (listEl) {
-            listEl.setAttribute("aria-busy", String(inbox.pending));
-            for (const button of listEl.querySelectorAll("button"))
+        if (listElement) {
+            listElement.setAttribute("aria-busy", String(inbox.pending));
+            for (const button of listElement.querySelectorAll("button"))
                 button.disabled = inbox.pending || inbox.failed;
         }
         if (renderedRows !== inbox.rows) {
             renderedRows = inbox.rows;
             renderPanelContents(i18n);
-            for (const button of listEl?.querySelectorAll("button") ?? [])
+            for (const button of listElement?.querySelectorAll("button") ?? [])
                 button.disabled = inbox.pending || inbox.failed;
         }
     }
 
-    function renderNotificationItem(notif, i18n) {
+    function renderNotificationItem(notification, i18n) {
         const opening = panelController;
-        return renderItem(notif, i18n, {
+        return renderItem(notification, i18n, {
             renderActions: renderNotificationActions,
             dispatchAction: dispatchNotificationAction,
             isCurrent: () =>
@@ -312,19 +312,23 @@ export async function mountProvider(ctx) {
                 )
                     return;
                 closePanel();
-                navigateNotif(url);
+                navigateNotification(url);
             },
         });
     }
 
     async function openPanel(i18n) {
-        if (!panelEl || !listEl || !isActive()) return;
+        if (!panelElement || !listElement || !isActive()) return;
         closeProfileMenu();
         panelController?.abort();
         panelController = new AbortController();
-        transientSurfaces.register(panelEl, closePanel, panelController.signal);
-        panelEl.hidden = false;
-        if (mobileBackdropEl) mobileBackdropEl.hidden = false;
+        transientSurfaces.register(
+            panelElement,
+            closePanel,
+            panelController.signal,
+        );
+        panelElement.hidden = false;
+        if (mobileBackdropElement) mobileBackdropElement.hidden = false;
         panelVisible = true;
         const opening = panelController;
         renderPanelContents(i18n);
@@ -335,26 +339,28 @@ export async function mountProvider(ctx) {
     }
 
     function renderPanelContents(i18n) {
-        if (!listEl) return;
-        listEl.innerHTML = "";
-        if (emptyEl) emptyEl.hidden = true;
+        if (!listElement) return;
+        listElement.innerHTML = "";
+        if (emptyElement) emptyElement.hidden = true;
 
         if (panelVisible)
-            currentNotifications.forEach((n) => seenIds?.add(n.id));
+            currentNotifications.forEach((item) => seenIds?.add(item.id));
         const panelNotifications = currentNotifications.filter(
             (notification) => notification.metadata?.continuous !== true,
         );
-        const unreadCount = panelNotifications.filter((n) => !n.read).length;
+        const unreadCount = panelNotifications.filter(
+            (item) => !item.read,
+        ).length;
         updateBadge(unreadCount);
 
         if (panelNotifications.length === 0) {
-            if (emptyEl) emptyEl.hidden = inbox.rows === null;
+            if (emptyElement) emptyElement.hidden = inbox.rows === null;
             stopRelativeTimeTicker();
             return;
         }
 
-        for (const notif of panelNotifications) {
-            listEl.appendChild(renderNotificationItem(notif, i18n));
+        for (const notification of panelNotifications) {
+            listElement.appendChild(renderNotificationItem(notification, i18n));
         }
 
         stopRelativeTimeTicker();
@@ -364,9 +370,9 @@ export async function mountProvider(ctx) {
     function closePanel() {
         panelController?.abort();
         confirmationPending = false;
-        if (!panelEl) return;
-        panelEl.hidden = true;
-        if (mobileBackdropEl) mobileBackdropEl.hidden = true;
+        if (!panelElement) return;
+        panelElement.hidden = true;
+        if (mobileBackdropElement) mobileBackdropElement.hidden = true;
         panelVisible = false;
         stopRelativeTimeTicker();
     }
@@ -399,21 +405,21 @@ export async function mountProvider(ctx) {
     }
 
     function buildButton(i18n) {
-        const wrap = document.createElement("div");
-        wrap.className = "notification-panel-wrap";
+        const panelWrapper = document.createElement("div");
+        panelWrapper.className = "notification-panel-wrap";
 
-        const btn = document.createElement("button");
-        btn.id = "notification-toggle";
-        btn.className = "notification-button";
-        btn.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
-        btn.setAttribute("type", "button");
-        btn.innerHTML =
+        const button = document.createElement("button");
+        button.id = "notification-toggle";
+        button.className = "notification-button";
+        button.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+        button.setAttribute("type", "button");
+        button.innerHTML =
             '<span class="notification-badge-wrap">' +
             '<span class="notification-icon" aria-hidden="true"><img src="/static/gateways/notify-internal/assets/bell.svg" alt="" class="notification-icon-img" /></span>' +
             '<span id="notification-count" class="notification-count" hidden>0</span>' +
             "</span>";
 
-        badgeEl = btn.querySelector("#notification-count");
+        badgeElement = button.querySelector("#notification-count");
 
         const panel = document.createElement("div");
         panel.className = "notification-panel";
@@ -429,13 +435,13 @@ export async function mountProvider(ctx) {
         title.textContent = i18n.t("ui.reuse.notifications");
         header.appendChild(title);
 
-        markAllBtn = document.createElement("button");
-        markAllBtn.className = "notification-mark-all-read";
-        markAllBtn.type = "button";
-        markAllBtn.textContent = i18n.t(
+        markAllButton = document.createElement("button");
+        markAllButton.className = "notification-mark-all-read";
+        markAllButton.type = "button";
+        markAllButton.textContent = i18n.t(
             "adapter.notify.internal.mark_all_read",
         );
-        markAllBtn.addEventListener(
+        markAllButton.addEventListener(
             "click",
             () => {
                 if (!isActive() || inbox.pending || !panelVisible) return;
@@ -444,26 +450,26 @@ export async function mountProvider(ctx) {
                     "readAll",
                     undefined,
                     () =>
-                        markAllBtn.isConnected &&
+                        markAllButton.isConnected &&
                         opening === panelController &&
                         !opening.signal.aborted,
                 );
             },
             { signal },
         );
-        header.appendChild(markAllBtn);
+        header.appendChild(markAllButton);
 
-        clearAllBtn = document.createElement("button");
-        clearAllBtn.className = "notification-clear-all";
-        clearAllBtn.type = "button";
-        clearAllBtn.setAttribute(
+        clearAllButton = document.createElement("button");
+        clearAllButton.className = "notification-clear-all";
+        clearAllButton.type = "button";
+        clearAllButton.setAttribute(
             "aria-label",
             i18n.t("adapter.notify.internal.clear_all"),
         );
-        clearAllBtn.title = i18n.t("adapter.notify.internal.clear_all");
-        clearAllBtn.disabled = true;
-        clearAllBtn.innerHTML = "&#x1F5D1;";
-        clearAllBtn.addEventListener(
+        clearAllButton.title = i18n.t("adapter.notify.internal.clear_all");
+        clearAllButton.disabled = true;
+        clearAllButton.innerHTML = "&#x1F5D1;";
+        clearAllButton.addEventListener(
             "click",
             async () => {
                 if (
@@ -471,7 +477,7 @@ export async function mountProvider(ctx) {
                     inbox.pending ||
                     !panelVisible ||
                     currentNotifications.length === 0 ||
-                    clearAllBtn.disabled
+                    clearAllButton.disabled
                 )
                     return;
                 const opening = panelController;
@@ -512,46 +518,46 @@ export async function mountProvider(ctx) {
                         "clear",
                         undefined,
                         () =>
-                            clearAllBtn.isConnected &&
+                            clearAllButton.isConnected &&
                             opening === panelController &&
                             !opening.signal.aborted,
                     );
             },
             { signal },
         );
-        header.appendChild(clearAllBtn);
+        header.appendChild(clearAllButton);
 
-        retryBtn = document.createElement("button");
-        retryBtn.className = "notification-retry btn-neutral";
-        retryBtn.type = "button";
-        retryBtn.textContent = i18n.t("ui.reuse.retry");
-        retryBtn.hidden = true;
-        retryBtn.addEventListener(
+        retryButton = document.createElement("button");
+        retryButton.className = "notification-retry btn-neutral";
+        retryButton.type = "button";
+        retryButton.textContent = i18n.t("ui.reuse.retry");
+        retryButton.hidden = true;
+        retryButton.addEventListener(
             "click",
             () => {
                 if (isActive() && panelVisible) void inbox.read();
             },
             { signal },
         );
-        header.appendChild(retryBtn);
+        header.appendChild(retryButton);
         panel.appendChild(header);
 
         const list = document.createElement("ul");
         list.className = "notification-list";
         list.setAttribute("aria-live", "polite");
         panel.appendChild(list);
-        listEl = list;
+        listElement = list;
 
         const empty = document.createElement("p");
         empty.className = "notification-empty";
         empty.textContent = i18n.t("adapter.notify.internal.empty");
         empty.hidden = true;
         panel.appendChild(empty);
-        emptyEl = empty;
+        emptyElement = empty;
 
-        panelEl = panel;
-        wrap.appendChild(btn);
-        wrap.appendChild(panel);
+        panelElement = panel;
+        panelWrapper.appendChild(button);
+        panelWrapper.appendChild(panel);
 
         const mobileBackdrop = document.createElement("div");
         mobileBackdrop.className = "notification-mobile-backdrop";
@@ -566,11 +572,11 @@ export async function mountProvider(ctx) {
                 closePanel();
             }
         });
-        mobileBackdropEl = mobileBackdrop;
-        wrap.appendChild(mobileBackdrop);
+        mobileBackdropElement = mobileBackdrop;
+        panelWrapper.appendChild(mobileBackdrop);
 
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
             if (panelVisible) {
                 closePanel();
             } else {
@@ -580,8 +586,8 @@ export async function mountProvider(ctx) {
 
         document.addEventListener(
             "click",
-            (e) => {
-                if (panelVisible && !wrap.contains(e.target)) {
+            (event) => {
+                if (panelVisible && !panelWrapper.contains(event.target)) {
                     closePanel();
                 }
             },
@@ -590,23 +596,23 @@ export async function mountProvider(ctx) {
 
         document.addEventListener(
             "keydown",
-            (e) => {
-                if (e.key === "Escape" && panelVisible) closePanel();
+            (event) => {
+                if (event.key === "Escape" && panelVisible) closePanel();
             },
             { signal },
         );
 
-        return wrap;
+        return panelWrapper;
     }
 
-    function insertButton(wrap) {
+    function insertButton(panelWrapper) {
         const accountCluster = document.querySelector(".account-cluster");
         if (!accountCluster) return;
         const profileMenu = accountCluster.querySelector(".profile-menu");
         if (profileMenu) {
-            accountCluster.insertBefore(wrap, profileMenu);
+            accountCluster.insertBefore(panelWrapper, profileMenu);
         } else {
-            accountCluster.appendChild(wrap);
+            accountCluster.appendChild(panelWrapper);
         }
     }
 
@@ -616,24 +622,26 @@ export async function mountProvider(ctx) {
         const result = await inbox.read();
         if (!result || !isActive()) return;
         const initial = previouslySeen === null;
-        const arrivals = result.rows.filter((notif) =>
+        const arrivals = result.rows.filter((notification) =>
             initial
-                ? !notif.read && notif.metadata?.continuous === true
-                : !previouslySeen.has(notif.id),
+                ? !notification.read &&
+                  notification.metadata?.continuous === true
+                : !previouslySeen.has(notification.id),
         );
-        seenIds = new Set(result.rows.map((notif) => notif.id));
-        for (const notif of arrivals) {
+        seenIds = new Set(result.rows.map((notification) => notification.id));
+        for (const notification of arrivals) {
             window.dispatchEvent(
                 new CustomEvent("cognis:notification-arrival", {
-                    detail: { notification: notif },
+                    detail: { notification: notification },
                 }),
             );
             if (
-                !notif.read &&
-                (notif.metadata?.continuous === true ||
-                    (!panelVisible && !isNotificationOwnedByCurrentPage(notif)))
+                !notification.read &&
+                (notification.metadata?.continuous === true ||
+                    (!panelVisible &&
+                        !isNotificationOwnedByCurrentPage(notification)))
             )
-                void showArrivalToast(notif, i18n);
+                void showArrivalToast(notification, i18n);
         }
     }
 
@@ -655,12 +663,13 @@ export async function mountProvider(ctx) {
     }
 
     let arrivalToastContainer = null;
-    let cachedNavBottom = 0;
+    let cachedNavigationBottom = 0;
 
-    function updateNavBottom() {
-        const navrow = document.querySelector(".global-navrow");
-        if (navrow) {
-            cachedNavBottom = navrow.getBoundingClientRect().bottom;
+    function updateNavigationBottom() {
+        const navigationRow = document.querySelector(".global-navrow");
+        if (navigationRow) {
+            cachedNavigationBottom =
+                navigationRow.getBoundingClientRect().bottom;
         }
     }
 
@@ -673,51 +682,53 @@ export async function mountProvider(ctx) {
             container.className = "arrival-toast-container";
             document.body.appendChild(container);
             arrivalToastContainer = container;
-            updateNavBottom();
-            window.addEventListener("resize", updateNavBottom, {
+            updateNavigationBottom();
+            window.addEventListener("resize", updateNavigationBottom, {
                 passive: true,
                 signal,
             });
         }
 
-        if (cachedNavBottom > 0) {
-            arrivalToastContainer.style.top = `${Math.round(cachedNavBottom) + 8}px`;
+        if (cachedNavigationBottom > 0) {
+            arrivalToastContainer.style.top = `${Math.round(cachedNavigationBottom) + 8}px`;
         }
 
         return arrivalToastContainer;
     }
 
-    async function markArrivalRead(notif) {
+    async function markArrivalRead(notification) {
         const current = currentNotifications.find(
-            (notification) => notification.id === notif.id,
+            (notification) => notification.id === notification.id,
         );
         if (current && !current.read && isActive())
-            await changeNotification("read", notif.id);
+            await changeNotification("read", notification.id);
     }
 
-    async function showArrivalToast(notif, i18n) {
+    async function showArrivalToast(notification, i18n) {
         if (!isActive()) return;
         const expectedIdentity = identity;
         const expectedPage = pageRevision;
-        const arrival = arrivalLifetime.begin(notif);
+        const arrival = arrivalLifetime.begin(notification);
         const container = getArrivalToastContainer();
         const toast = document.createElement("div");
         toast.className = "arrival-toast";
         toast.setAttribute("role", "alert");
-        const correlationId = String(notif.metadata?.correlationId ?? "");
+        const correlationId = String(
+            notification.metadata?.correlationId ?? "",
+        );
         if (correlationId) {
             toast.dataset.notificationCorrelation = correlationId;
         }
 
-        let toastSubject = notif.subject;
-        let toastPreview = notif.body;
-        if (notif.category === "messages") {
+        let toastSubject = notification.subject;
+        let toastPreview = notification.body;
+        if (notification.category === "messages") {
             const genericMessage = i18n.t(
                 "adapter.notify.internal.new_message",
             );
             toastSubject = genericMessage;
             toastPreview = genericMessage;
-            const roomId = parseRoomId(notif.actionUrl);
+            const roomId = parseRoomId(notification.actionUrl);
             if (roomId) {
                 try {
                     const decryptedPreview = await decryptRoomMessage(roomId, {
@@ -734,7 +745,7 @@ export async function mountProvider(ctx) {
                     if (decryptedPreview) toastPreview = decryptedPreview;
                 } catch (error) {
                     const log = ctx.capabilities.get("ui:log");
-                    log?.("error", "Notification preview unavailable.", {
+                    log?.("error", "notification_preview_unavailable", {
                         component: "notify-internal",
                         operation: "messagePreview",
                         errorName: error?.name,
@@ -757,9 +768,9 @@ export async function mountProvider(ctx) {
                 ? toastPreview.slice(0, TOAST_BODY_PREVIEW_LENGTH) + "\u2026"
                 : toastPreview;
 
-        const sender = notif.senderName ?? i18n.t("ui.reuse.system");
+        const sender = notification.senderName ?? i18n.t("ui.reuse.system");
 
-        const isPersistent = notif.metadata?.continuous === true;
+        const isPersistent = notification.metadata?.continuous === true;
         toast.classList.toggle("arrival-toast--persistent", isPersistent);
         toast.innerHTML =
             '<span class="arrival-toast-icon" aria-hidden="true">\uD83D\uDD14</span>' +
@@ -769,7 +780,7 @@ export async function mountProvider(ctx) {
             `<span class="arrival-toast-preview">${escapeHtml(preview)}</span>` +
             "</div>" +
             (isPersistent
-                ? renderNotificationActions(notif)
+                ? renderNotificationActions(notification)
                 : `<button class="arrival-toast-dismiss" type="button" aria-label="${i18n.t("ui.reuse.dismiss")}">&#215;</button>`);
 
         const dismiss = () => {
@@ -780,31 +791,33 @@ export async function mountProvider(ctx) {
             });
         };
 
-        toast.addEventListener("click", (e) => {
+        toast.addEventListener("click", (event) => {
             if (
                 !arrival.isCurrent() ||
                 !toast.isConnected ||
                 toast.classList.contains("arrival-toast--out")
             )
                 return;
-            const actionButton = e.target.closest("[data-notification-action]");
+            const actionButton = event.target.closest(
+                "[data-notification-action]",
+            );
             if (actionButton instanceof HTMLElement) {
                 dismiss();
-                void markArrivalRead(notif);
+                void markArrivalRead(notification);
                 dispatchNotificationAction(
-                    notif,
+                    notification,
                     actionButton.dataset.notificationAction,
                 );
                 return;
             }
-            if (e.target.closest(".arrival-toast-dismiss")) {
+            if (event.target.closest(".arrival-toast-dismiss")) {
                 dismiss();
                 return;
             }
             dismiss();
-            markArrivalRead(notif);
-            if (notif.actionUrl) {
-                navigateNotif(notif.actionUrl);
+            markArrivalRead(notification);
+            if (notification.actionUrl) {
+                navigateNotification(notification.actionUrl);
             } else {
                 openPanel(i18n);
             }
@@ -812,13 +825,13 @@ export async function mountProvider(ctx) {
 
         toast
             .querySelector(".arrival-toast-dismiss")
-            ?.addEventListener("click", (e) => {
-                e.stopPropagation();
+            ?.addEventListener("click", (event) => {
+                event.stopPropagation();
                 dismiss();
             });
 
         container.appendChild(toast);
-        const metadata = notif.metadata ?? {};
+        const metadata = notification.metadata ?? {};
         const remaining = Number(metadata.expiresAt) - Date.now();
         const delay = isPersistent
             ? Math.max(0, Number.isFinite(remaining) ? remaining : 0)
@@ -863,8 +876,8 @@ export async function mountProvider(ctx) {
             clearPresentation: (correlationId) =>
                 arrivalLifetime.clearCorrelation(correlationId),
         });
-        wrap = buildButton(i18n);
-        insertButton(wrap);
+        panelWrapper = buildButton(i18n);
+        insertButton(panelWrapper);
         if (!isActive()) return dispose;
         unregisterSearch = registerSearchIndex(
             "notifications",
