@@ -45,10 +45,11 @@ export async function activateModule(
         isCurrent = () => true,
         isVisible = () => true,
         onAcknowledgedState,
+        onConfigure,
         beforeEnable,
     } = {},
 ) {
-    const options = { signal, isCurrent, isVisible, beforeEnable };
+    const options = { signal, isCurrent, isVisible, beforeEnable, onConfigure };
     const check = () => {
         if (!isCurrent()) throw new Error("module_authority_changed");
     };
