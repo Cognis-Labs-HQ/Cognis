@@ -199,7 +199,7 @@ export async function fixture(
         },
         sandbox,
     );
-    const docsClient = loadTestModule(
+    const documentationClient = loadTestModule(
         new URL("../../reuse/docs-client.js", import.meta.url),
         {
             "./api-client.js": { apiFetch: request },
@@ -218,7 +218,7 @@ export async function fixture(
             "../capabilities.js": createDiagnosticFixture(),
             "../ui-language-state.js": { activeUiLanguage: () => locale },
             "../i18n.js": i18n,
-            "../docs-client.js": docsClient,
+            "../docs-client.js": documentationClient,
         },
         vm.createContext({
             window,
@@ -247,7 +247,7 @@ export async function fixture(
             "../../reuse/error-reporting.js": {
                 reportClientError: async () => {},
             },
-            "../../reuse/docs-client.js": docsClient,
+            "../../reuse/docs-client.js": documentationClient,
             "../../reuse/i18n.js": i18n,
             "../../reuse/markdown-document.js": {
                 loadMarkdownDocumentHtml: async (path) => {

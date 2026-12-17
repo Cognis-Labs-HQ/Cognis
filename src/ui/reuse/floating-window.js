@@ -170,7 +170,6 @@ export function makeFloatingWindow(
     let minHeight = initialMinHeight;
     let minimumOrientation = "horizontal";
     let gesture = null;
-    const log = console.error.bind(console);
     let released = false;
     const hadPopoverAttribute = element.hasAttribute?.("popover") ?? false;
     const previousPopoverValue = element.getAttribute?.("popover");
@@ -384,11 +383,15 @@ export function makeFloatingWindow(
                 )
                     return;
             } catch (error) {
-                log("floating_window_capture_failed", {
-                    component: "floating-window",
-                    operation: "inspect",
-                    errorName: error?.name,
-                });
+                uiCtx.capabilities.get("ui:log")?.(
+                    "error",
+                    "floating_window_capture_failed",
+                    {
+                        component: "floating-window",
+                        operation: "inspect",
+                        errorName: error?.name,
+                    },
+                );
             }
         }
         gesture = null;
@@ -400,11 +403,15 @@ export function makeFloatingWindow(
                 );
             }
         } catch (error) {
-            log("floating_window_capture_failed", {
-                component: "floating-window",
-                operation: "release",
-                errorName: error?.name,
-            });
+            uiCtx.capabilities.get("ui:log")?.(
+                "error",
+                "floating_window_capture_failed",
+                {
+                    component: "floating-window",
+                    operation: "release",
+                    errorName: error?.name,
+                },
+            );
         }
     };
     const startGesture = (event, kind, captureElement, edge) => {
@@ -430,11 +437,15 @@ export function makeFloatingWindow(
             }
         } catch (error) {
             gesture = null;
-            log("floating_window_capture_failed", {
-                component: "floating-window",
-                operation: "capture",
-                errorName: error?.name,
-            });
+            uiCtx.capabilities.get("ui:log")?.(
+                "error",
+                "floating_window_capture_failed",
+                {
+                    component: "floating-window",
+                    operation: "capture",
+                    errorName: error?.name,
+                },
+            );
             return false;
         }
         return true;

@@ -89,7 +89,7 @@ export function createAvatarCache({ isCurrent, invalidate, log }) {
                 }
             } catch (error) {
                 if (!current.controller.signal.aborted)
-                    log?.("error", "Profile avatar read failed.", {
+                    log?.("error", "profile_avatar_read_failed", {
                         component: "social-profile",
                         operation: "readAvatar",
                         errorName: error?.name,
