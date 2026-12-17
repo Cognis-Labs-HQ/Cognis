@@ -125,7 +125,7 @@ export function renderReactionRows(message, i18n, isOwn = false) {
             ? `<button type="button" class="messages-reaction-chip messages-reaction-more-btn messages-reaction-more-btn--details" data-reaction-details="1" data-reaction-details-payload="${escapeHtml(reactionDetailsPayload)}" data-message-id="${escapeHtml(message.id)}" title="${escapeHtml(detailsButtonLabel)}">+${escapeHtml(String(hiddenReactionCount))}</button>`
             : "";
     const moreLabel = i18n?.t("module.social.messages.emoji_more") ?? "···";
-    const moreBtn = `<button type="button" class="messages-reaction-more-btn" title="${escapeHtml(moreLabel)}" data-message-id="${escapeHtml(message.id)}" data-reaction-more="1">···</button>`;
+    const moreButton = `<button type="button" class="messages-reaction-more-btn" title="${escapeHtml(moreLabel)}" data-message-id="${escapeHtml(message.id)}" data-reaction-more="1">···</button>`;
     const activeRowClass = hasChips
         ? "messages-reactions-row messages-reactions-row--has-active"
         : "messages-reactions-row";
@@ -133,7 +133,7 @@ export function renderReactionRows(message, i18n, isOwn = false) {
         ? "messages-reactions-active messages-reactions-active--has-chips"
         : "messages-reactions-active";
     const ownClass = isOwn ? " messages-reactions-row--own" : "";
-    const pickerRow = `<div class="messages-reaction-picker-row${ownClass}"><span class="messages-reactions-available">${quick}${moreBtn}</span></div>`;
+    const pickerRow = `<div class="messages-reaction-picker-row${ownClass}"><span class="messages-reactions-available">${quick}${moreButton}</span></div>`;
     const activeRow = `<div class="${activeRowClass}${ownClass}"><span class="${activeClass}">${chips}${detailsButton}</span></div>`;
     return {
         pickerRow,

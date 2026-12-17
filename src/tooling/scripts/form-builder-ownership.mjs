@@ -233,10 +233,14 @@ function formHasNotEscaped(module, binding, attach) {
     });
 }
 
-function finalReturn(fn) {
-    if (fn.async || fn.generator || fn.body.type !== "BlockStatement")
+function finalReturn(functionNode) {
+    if (
+        functionNode.async ||
+        functionNode.generator ||
+        functionNode.body.type !== "BlockStatement"
+    )
         return null;
-    const last = fn.body.body.at(-1);
+    const last = functionNode.body.body.at(-1);
     if (last?.type !== "ReturnStatement") return null;
     const returns = [];
     const visit = (node) => {
@@ -244,7 +248,7 @@ function finalReturn(fn) {
         if (node.type === "ReturnStatement") returns.push(node);
         for (const child of children(node)) visit(child);
     };
-    visit(fn.body);
+    visit(functionNode.body);
     return returns.length === 1 ? last.argument : null;
 }
 
