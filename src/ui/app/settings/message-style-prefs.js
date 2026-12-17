@@ -33,11 +33,13 @@ function sampleRecords(i18n) {
     }));
 }
 
-export function initMessageStylePrefs(
+export function initializeMessageStylePreferences(
     root,
-    { existingPrefs, i18n, onDirtyChange, signal },
+    { existingPrefs: existingPreferences, i18n, onDirtyChange, signal },
 ) {
-    let savedMessageStyle = normalizeMessageStyle(existingPrefs?.messageStyle);
+    let savedMessageStyle = normalizeMessageStyle(
+        existingPreferences?.messageStyle,
+    );
     let currentMessageStyle = savedMessageStyle;
     let binding;
     let renderOrder = 0;
