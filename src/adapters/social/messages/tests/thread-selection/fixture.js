@@ -162,6 +162,14 @@ export function createRenderer({
             formatTime: (value) => value?.slice(11, 16) ?? "",
         },
         "/static/reuse/search-util/popup.js": { registerSearchIndex() {} },
+        "/static/reuse/capabilities.js": {
+            bindCapability: (id) => {
+                assert.equal(id, "ui:log");
+                return (level, ...args) => {
+                    if (level === "error") state.errors.push(args);
+                };
+            },
+        },
         "/static/reuse/toast.js": {
             showToast: (text) => state.errors.push(text),
         },
@@ -182,7 +190,6 @@ export function createRenderer({
         document,
         HTMLElement: document.defaultView.HTMLElement,
         HTMLButtonElement: document.defaultView.HTMLButtonElement,
-        console: { error: (...args) => state.errors.push(args) },
     };
     dependencies["./room-render.js"] = loadTestModule(
         new URL("../../ui/room-render.js", import.meta.url),
