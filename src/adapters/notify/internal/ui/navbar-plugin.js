@@ -843,7 +843,10 @@ export async function mountProvider(ctx) {
     window.addEventListener("pagehide", dispose, { signal });
     window.addEventListener("storage", () => isActive(), { signal });
     try {
-        const styleStatus = await loadNotificationStyles(signal);
+        const styleStatus = await loadNotificationStyles(
+            signal,
+            ctx.capabilities.get("ui:log"),
+        );
         if (!isActive()) return dispose;
         i18n = await createI18n({
             componentStringBaseUrls: [
