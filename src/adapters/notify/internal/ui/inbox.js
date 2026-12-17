@@ -47,7 +47,7 @@ export function createInbox({
         live() && input.revision === revision && input.isCurrent();
 
     function failure(operation, outcome, status, error) {
-        log?.("error", "Notification request failed.", {
+        log?.("error", "notification_request_failed", {
             component: "notify-internal",
             operation,
             outcome,

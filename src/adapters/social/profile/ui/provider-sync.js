@@ -50,11 +50,15 @@ export function bindExternalProfileSync({
                 });
             } catch (error) {
                 if (error?.code === "missing_translation") throw error;
-                console.error("[profile] external synchronization failed", {
-                    component: "social-profile",
-                    operation: "synchronizeProfile",
-                    errorName: error?.name,
-                });
+                uiCtx.capabilities.get("ui:log")?.(
+                    "error",
+                    "profile_external_synchronization_failed",
+                    {
+                        component: "social-profile",
+                        operation: "synchronizeProfile",
+                        errorName: error?.name,
+                    },
+                );
                 if (isCurrent())
                     showToast(i18n.t("ui.app.profile.provider_sync_failed"), {
                         variant: "error",
