@@ -98,9 +98,9 @@ export const initialEmails = [
 export function deferred() {
     let resolve;
     let reject;
-    const promise = new Promise((yes, no) => {
+    const promise = new Promise((yes, rejectDelivery) => {
         resolve = yes;
-        reject = no;
+        reject = rejectDelivery;
     });
     return { promise, resolve, reject };
 }
@@ -210,7 +210,7 @@ export async function fixture(
     });
     configureToastDismissLabel(i18n.t("ui.reuse.close"));
     let renders = 0;
-    const prefs = initializeGeneralPreferences(root, {
+    const preferences = initializeGeneralPreferences(root, {
         i18n,
         username: account,
         signal: controller.signal,
@@ -224,10 +224,10 @@ export async function fixture(
         cleanups.reverse().forEach((dispose) => dispose());
         document.body.replaceChildren();
     });
-    await prefs.init();
+    await preferences.init();
     return {
         root,
-        prefs,
+        prefs: preferences,
         i18n,
         calls,
         pending,

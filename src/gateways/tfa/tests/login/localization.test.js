@@ -103,10 +103,11 @@ for (const suffix of [
 ]) {
     for (const mode of ["missing", "fallback"]) {
         test(`the real click outcome preserves ${mode} behavior for ${suffix}`, async () => {
-            const { execFile } = await import("node:child_process");
+            const { execFile: executeFile } =
+                await import("node:child_process");
             const { promisify } = await import("node:util");
             const { fileURLToPath } = await import("node:url");
-            const result = await promisify(execFile)(process.execPath, [
+            const result = await promisify(executeFile)(process.execPath, [
                 fileURLToPath(
                     new URL("./localization-outcome.mjs", import.meta.url),
                 ),

@@ -20,7 +20,6 @@ function log(level, message, metadata = {}) {
     };
     const logger = uiCtx.capabilities.get("ui:log");
     if (logger) logger(level, message, details);
-    else console[level](message, details);
 }
 
 if (!uiCtx.flowExists(FLOW)) {
@@ -106,7 +105,7 @@ export async function selectSearchResult(item, onSelect, closeOverlay, state) {
         return true;
     } catch (error) {
         if (!isCurrent(state, signal)) return false;
-        log("error", "Search selection failed.", { outcome: "rejected" });
+        log("error", "search_selection_failed", { outcome: "rejected" });
         const i18n = await createI18n({ persistLocale: false });
         if (isCurrent(state, signal))
             showToast(i18n.t("ui.search.selection_failed"), {
