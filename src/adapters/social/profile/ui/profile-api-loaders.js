@@ -1,3 +1,7 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 import { profileReadState } from "./reuse/avatar-cache.js";
 import { readImageBlob } from "./reuse/image-blob.js";
 import { profileFetch as apiFetch } from "./offline-client.js";
@@ -51,7 +55,7 @@ export async function loadOwnProfile() {
             throw new Error("profile_read_invalid");
         return payload.data;
     } catch (error) {
-        console.error("[profile] profile read failed", {
+        writeDiagnostic("error", "profile_profile_read_failed", {
             component: "social-profile",
             operation: "readProfile",
             errorName: error?.name,
@@ -139,7 +143,7 @@ export async function readProfileImage(
             : { state };
     } catch (error) {
         if (!isCurrent() || signal.aborted) return { state: "stale" };
-        console.error("[profile] hero image read failed", {
+        writeDiagnostic("error", "profile_hero_image_read_failed", {
             component: "social-profile",
             operation: "readHeroMedia",
             errorName: error?.name,

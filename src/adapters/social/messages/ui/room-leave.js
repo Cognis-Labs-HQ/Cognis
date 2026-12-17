@@ -129,7 +129,7 @@ export function createRoomLeaveAction({
                 await openFallbackAfterRoomRemoval(roomId);
             } catch (error) {
                 if (dispatched) unavailable.add(roomId);
-                log("error", "[messages] leave conversation failed", {
+                log("error", "messages_leave_conversation_failed", {
                     operation: acknowledged ? "refreshAfterLeave" : "leaveRoom",
                     roomId,
                     outcome: acknowledged

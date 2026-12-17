@@ -37,7 +37,7 @@ async function fixture(
     const errors = [];
     dom.window.addEventListener("error", (event) => errors.push(event.error));
     const root = dom.window.document.querySelector("main");
-    const prefs = initializeLanguagePreferences(root, priority, {
+    const preferences = initializeLanguagePreferences(root, priority, {
         signal: abort.signal,
         onDirtyChange: (value) => dirty.push(value),
     });
@@ -51,7 +51,7 @@ async function fixture(
         }
         assert.deepEqual(errors, []);
     });
-    await prefs.init();
+    await preferences.init();
     function layout() {
         for (const [index, table] of [
             ...root.querySelectorAll("table"),
@@ -80,7 +80,13 @@ async function fixture(
         }
     }
     layout();
-    function pointer(node, type, x = 250, y = 5, extra = {}) {
+    function pointer(
+        node,
+        type,
+        horizontalPosition = 250,
+        verticalPosition = 5,
+        extra = {},
+    ) {
         const event = new dom.window.Event(type, {
             bubbles: true,
             cancelable: true,
@@ -88,8 +94,8 @@ async function fixture(
         Object.assign(event, {
             pointerType: "touch",
             pointerId: 1,
-            clientX: x,
-            clientY: y,
+            clientX: horizontalPosition,
+            clientY: verticalPosition,
             button: 0,
             isPrimary: true,
             ...extra,
@@ -99,29 +105,49 @@ async function fixture(
     }
     const handle = (iso) =>
         root.querySelector(`[data-lang-row="${iso}"] .drag-handle`);
-    function native(node, type, x = 250, y = 5) {
-        return pointer(node, type, x, y, {
+    function native(
+        node,
+        type,
+        horizontalPosition = 250,
+        verticalPosition = 5,
+    ) {
+        return pointer(node, type, horizontalPosition, verticalPosition, {
             dataTransfer: { setData() {}, getData: () => "ja" },
         });
     }
-    return { root, prefs, abort, dirty, pointer, native, handle, layout, dom };
+    return {
+        root,
+        prefs: preferences,
+        abort,
+        dirty,
+        pointer,
+        native,
+        handle,
+        layout,
+        dom,
+    };
 }
 
 test("touch transfer inserts at the row in the destination table", async (context) => {
-    const { prefs, pointer, handle } = await fixture(context);
+    const { prefs: preferences, pointer, handle } = await fixture(context);
     const source = handle("id");
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointerup", 250, 5);
-    assert.deepEqual(prefs.getPriority(), ["id", "de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["id", "de", "en"]);
 });
 
 test("pointer cancellation leaves language priority and mode unchanged", async (context) => {
-    const { prefs, pointer, handle, dirty } = await fixture(context);
+    const {
+        prefs: preferences,
+        pointer,
+        handle,
+        dirty,
+    } = await fixture(context);
     const source = handle("id");
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointercancel", 250, 5);
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
-    assert.equal(prefs.getPendingMode(), null);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
+    assert.equal(preferences.getPendingMode(), null);
     assert.deepEqual(dirty, []);
 });
 
@@ -136,15 +162,22 @@ for (const ending of [
     "remove",
 ]) {
     test(`interrupted pointer gesture is discarded on ${ending}`, async (context) => {
-        const { root, prefs, pointer, handle, abort, dom, dirty } =
-            await fixture(context);
+        const {
+            root,
+            prefs: preferences,
+            pointer,
+            handle,
+            abort,
+            dom,
+            dirty,
+        } = await fixture(context);
         const source = handle("id");
         pointer(source, "pointerdown", 50, 45);
         pointer(source, "pointermove", 250, 5);
         assert.ok(root.querySelector(".drop-target-before"));
         if (ending === "lostpointercapture") pointer(source, ending);
         if (ending === "abort") abort.abort();
-        if (ending === "rerender") prefs.renderTables();
+        if (ending === "rerender") preferences.renderTables();
         if (["pagehide", "blur"].includes(ending))
             dom.window.dispatchEvent(new dom.window.Event(ending));
         if (ending === "escape")
@@ -159,8 +192,8 @@ for (const ending of [
             await Promise.resolve();
         }
         pointer(source, "pointerup", ending === "outside" ? 600 : 250, 5);
-        assert.deepEqual(prefs.getPriority(), ["de", "en"]);
-        assert.equal(prefs.getPendingMode(), null);
+        assert.deepEqual(preferences.getPriority(), ["de", "en"]);
+        assert.equal(preferences.getPendingMode(), null);
         assert.deepEqual(dirty, []);
         assert.equal(
             root.querySelector(".drop-target-before, .language-row-dragging"),
@@ -171,36 +204,45 @@ for (const ending of [
 
 for (const stacked of [false, true]) {
     test(`repeated touch transfers and reorder with ${stacked ? "stacked" : "side-by-side"} rectangles`, async (context) => {
-        const { prefs, pointer, handle, layout, dirty } = await fixture(
-            context,
-            { stacked },
-        );
-        const x = stacked ? 50 : 250;
+        const {
+            prefs: preferences,
+            pointer,
+            handle,
+            layout,
+            dirty,
+        } = await fixture(context, { stacked });
+        const horizontalPosition = stacked ? 50 : 250;
         const top = stacked ? 160 : 0;
         let source = handle("id");
         pointer(source, "pointerdown", 50, 45);
-        pointer(source, "pointerup", x, top + 5);
+        pointer(source, "pointerup", horizontalPosition, top + 5);
         layout();
-        assert.deepEqual(prefs.getPriority(), ["id", "de", "en"]);
+        assert.deepEqual(preferences.getPriority(), ["id", "de", "en"]);
         source = handle("en");
-        pointer(source, "pointerdown", x, top + 85);
-        pointer(source, "pointerup", x, top + 35);
+        pointer(source, "pointerdown", horizontalPosition, top + 85);
+        pointer(source, "pointerup", horizontalPosition, top + 35);
         layout();
-        assert.deepEqual(prefs.getPriority(), ["id", "en", "de"]);
+        assert.deepEqual(preferences.getPriority(), ["id", "en", "de"]);
         source = handle("id");
-        pointer(source, "pointerdown", x, top + 5);
+        pointer(source, "pointerdown", horizontalPosition, top + 5);
         pointer(source, "pointerup", 50, 5);
         layout();
-        assert.deepEqual(prefs.getPriority(), ["en", "de"]);
+        assert.deepEqual(preferences.getPriority(), ["en", "de"]);
         assert.deepEqual(dirty, [true, true, true]);
-        pointer(source, "pointerup", x, top + 5);
-        assert.deepEqual(prefs.getPriority(), ["en", "de"]);
+        pointer(source, "pointerup", horizontalPosition, top + 5);
+        assert.deepEqual(preferences.getPriority(), ["en", "de"]);
     });
 }
 
 for (const child of ["td:first-child", ".drag-handle", null]) {
     test(`native drop accepts destination ${child ?? "table boundary"} exactly once`, async (context) => {
-        const { root, prefs, native, handle, dirty } = await fixture(context);
+        const {
+            root,
+            prefs: preferences,
+            native,
+            handle,
+            dirty,
+        } = await fixture(context);
         const table = root.querySelector("#preferred-languages");
         const target = child ? table.querySelector(child) : table;
         native(handle("id"), "dragstart", 50, 45);
@@ -211,7 +253,7 @@ for (const child of ["td:first-child", ".drag-handle", null]) {
         native(target, "drop", 250, child ? 5 : 115);
         native(target, "drop", 250, child ? 5 : 115);
         assert.deepEqual(
-            prefs.getPriority(),
+            preferences.getPriority(),
             child ? ["id", "de", "en"] : ["de", "en", "id"],
         );
         assert.deepEqual(dirty, [true]);
@@ -219,69 +261,91 @@ for (const child of ["td:first-child", ".drag-handle", null]) {
 }
 
 test("self drop and external text do not change the draft or manual mode", async (context) => {
-    const { prefs, native, handle, dirty } = await fixture(context);
+    const {
+        prefs: preferences,
+        native,
+        handle,
+        dirty,
+    } = await fixture(context);
     native(handle("de"), "drop");
     native(handle("de"), "dragstart");
     native(handle("de"), "drop");
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
-    assert.equal(prefs.getPendingMode(), null);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
+    assert.equal(preferences.getPendingMode(), null);
     assert.deepEqual(dirty, []);
 });
 
 test("secondary pointers do not complete or cancel the primary gesture", async (context) => {
-    const { prefs, pointer, handle } = await fixture(context);
+    const { prefs: preferences, pointer, handle } = await fixture(context);
     const source = handle("id");
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointercancel", 250, 5, { pointerId: 2 });
     pointer(source, "pointerup", 250, 5, { pointerId: 2 });
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
     pointer(source, "pointerup", 250, 5);
-    assert.deepEqual(prefs.getPriority(), ["id", "de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["id", "de", "en"]);
 });
 
 test("english remains enrolled and dropping into an empty available table works", async (context) => {
-    const { root, prefs, pointer, handle, layout } = await fixture(context, {
+    const {
+        root,
+        prefs: preferences,
+        pointer,
+        handle,
+        layout,
+    } = await fixture(context, {
         priority: ["de", "ja", "id", "en"],
     });
     assert.equal(root.querySelector("#available-languages").children.length, 1);
     let source = handle("en");
     pointer(source, "pointerdown");
     pointer(source, "pointerup", 50, 5);
-    assert.deepEqual(prefs.getPriority(), ["de", "ja", "id", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["de", "ja", "id", "en"]);
     layout();
     source = handle("de");
     pointer(source, "pointerdown");
     pointer(source, "pointerup", 50, 5);
     layout();
-    assert.deepEqual(prefs.getPriority(), ["ja", "id", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["ja", "id", "en"]);
 });
 
 test("discard and commit remain explicit owner operations after drag", async (context) => {
-    const { prefs, pointer, handle, layout } = await fixture(context);
+    const {
+        prefs: preferences,
+        pointer,
+        handle,
+        layout,
+    } = await fixture(context);
     let source = handle("id");
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointerup", 250, 5);
-    assert.equal(prefs.isDirty(), true);
-    prefs.discard();
+    assert.equal(preferences.isDirty(), true);
+    preferences.discard();
     layout();
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
     source = handle("id");
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointerup", 250, 5);
-    prefs.commit();
-    prefs.discard();
-    assert.deepEqual(prefs.getPriority(), ["id", "de", "en"]);
-    assert.equal(prefs.isDirty(), false);
+    preferences.commit();
+    preferences.discard();
+    assert.deepEqual(preferences.getPriority(), ["id", "de", "en"]);
+    assert.equal(preferences.isDirty(), false);
 });
 
 test("offline preferences permit reordering but reject enrollment changes", async (context) => {
-    const { root, dom, prefs, pointer, handle, layout } =
-        await fixture(context);
+    const {
+        root,
+        dom,
+        prefs: preferences,
+        pointer,
+        handle,
+        layout,
+    } = await fixture(context);
     Object.defineProperty(dom.window.navigator, "onLine", {
         value: false,
         configurable: true,
     });
-    prefs.renderTables();
+    preferences.renderTables();
     layout();
     const available = root.querySelector("#available-languages");
     assert.equal(available.getAttribute("aria-disabled"), "true");
@@ -290,18 +354,18 @@ test("offline preferences permit reordering but reject enrollment changes", asyn
     let source = handle("id");
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointerup", 250, 5);
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
     source = handle("en");
     pointer(source, "pointerdown", 250, 45);
     pointer(source, "pointerup", 250, 5);
     layout();
-    assert.deepEqual(prefs.getPriority(), ["en", "de"]);
+    assert.deepEqual(preferences.getPriority(), ["en", "de"]);
     source = handle("de");
     pointer(source, "pointerdown", 250, 45);
     pointer(source, "pointerup", 50, 5);
-    assert.deepEqual(prefs.getPriority(), ["en", "de"]);
-    prefs.syncFromBrowser();
-    assert.deepEqual(prefs.getPriority(), ["en", "de"]);
+    assert.deepEqual(preferences.getPriority(), ["en", "de"]);
+    preferences.syncFromBrowser();
+    assert.deepEqual(preferences.getPriority(), ["en", "de"]);
     Object.defineProperty(dom.window.navigator, "onLine", {
         value: true,
         configurable: true,
@@ -314,7 +378,7 @@ test("offline preferences permit reordering but reject enrollment changes", asyn
 });
 
 test("rejected public preference persistence leaves the language draft retryable", async (context) => {
-    const { dom, prefs, pointer, handle } = await fixture(context);
+    const { dom, prefs: preferences, pointer, handle } = await fixture(context);
     dom.window.localStorage.setItem(
         "cognis_account",
         "00000000-0000-4000-8000-000000000001",
@@ -346,16 +410,16 @@ test("rejected public preference persistence leaves the language draft retryable
     pointer(source, "pointerdown", 50, 45);
     pointer(source, "pointerup", 250, 5);
     await assert.rejects(
-        saveUiPreferences({ languagePriority: prefs.getPriority() }),
+        saveUiPreferences({ languagePriority: preferences.getPriority() }),
         /ui_preferences_save_failed:503/,
     );
-    assert.equal(prefs.isDirty(), true);
-    assert.equal(prefs.getPendingMode(), "manual");
-    assert.deepEqual(prefs.getPriority(), ["id", "de", "en"]);
+    assert.equal(preferences.isDirty(), true);
+    assert.equal(preferences.getPendingMode(), "manual");
+    assert.deepEqual(preferences.getPriority(), ["id", "de", "en"]);
     rejected = false;
-    await saveUiPreferences({ languagePriority: prefs.getPriority() });
-    prefs.commit();
-    assert.equal(prefs.isDirty(), false);
+    await saveUiPreferences({ languagePriority: preferences.getPriority() });
+    preferences.commit();
+    assert.equal(preferences.isDirty(), false);
     assert.deepEqual(writes, [
         ["id", "de", "en"],
         ["id", "de", "en"],
