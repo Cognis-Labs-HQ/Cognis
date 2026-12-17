@@ -103,6 +103,9 @@ export async function serveBrowserFixture(
             let directory = fixtureDirectory;
             let relativePath =
                 pathname === "/" ? "index.html" : pathname.slice(1);
+            if (pathname.startsWith("/assets/")) {
+                directory = resolve(uiDirectory, "public");
+            }
             if (pathname.startsWith("/static/")) {
                 relativePath = pathname.slice("/static/".length);
                 directory = /^(templates|assets)\//.test(relativePath)

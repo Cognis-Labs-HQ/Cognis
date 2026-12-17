@@ -39,7 +39,10 @@ for (const scenario of ["optional", "mixed", "uninstalled"]) {
                         "/api/v1/system/healthcheck": { ok: true },
                         "/api/v1/ui/app-routes": { data: [] },
                         "/api/v1/tutorials/completions": {
-                            data: ["ui.marketplace:details"],
+                            data: [
+                                "ui.marketplace:browse",
+                                "ui.marketplace:details",
+                            ],
                         },
                     },
                     apiHandler(request, response, { pathname }) {
