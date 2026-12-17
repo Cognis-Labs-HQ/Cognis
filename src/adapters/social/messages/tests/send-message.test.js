@@ -35,7 +35,6 @@ function fixture(send, { refreshError, key, encrypt } = {}) {
                 showToast: (text) => toasts.push(text),
             },
         },
-        { console: { error() {}, info() {} } },
     );
     let generation = 0;
     const handler = createMessageSender({
@@ -43,6 +42,7 @@ function fixture(send, { refreshError, key, encrypt } = {}) {
             getSelectedRoomId: draft.selected,
             getSelectedRoom: () => ({ canSend: true }),
             isActive: draft.isActive,
+            isComposerReady: () => true,
             captureRoom: () => {
                 const expected = generation;
                 return () => draft.isActive() && expected === generation;
