@@ -129,6 +129,7 @@ test(
  roles.forEach(role=>role.click());
  if (!all.checked || all.indeterminate) throw Error("individual");
  all.click();
+ find("[name=broadcastTitle]").value="Admin";find("[name=broadcastMessage]").value="Hello";
  find("[value=admin]").click();find(".notif-broadcast-create").click();
  })()`,
         );
