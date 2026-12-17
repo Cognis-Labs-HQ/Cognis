@@ -13,24 +13,13 @@ export function popupFocusOwnership(ctx) {
     if (existing) return existing;
     const owners = new WeakMap();
 
-    function log(level, message, metadata) {
-        try {
-            const logger = ctx.capabilities.get("ui:log");
-            if (logger) logger(level, message, metadata);
-            else console[level](message, metadata);
-        } catch (error) {
-            console.error("Popup focus logging failed.", {
-                component: "ui",
-                operation: "logPopupFocus",
-                errorName: error?.name,
-            });
-        }
-    }
+    const log = (level, message, metadata) =>
+        ctx.capabilities.get("ui:log")?.(level, message, metadata);
 
     function requireSynchronous(result, operation) {
         if (result && typeof result.then === "function") {
             Promise.resolve(result).catch((error) =>
-                log("error", "Asynchronous popup focus callback rejected.", {
+                log("error", "asynchronous_popup_focus_callback_rejected", {
                     component: "ui",
                     operation,
                     errorName: error?.name,
@@ -50,7 +39,7 @@ export function popupFocusOwnership(ctx) {
             let focusing = false;
 
             function fail(current, error, operation) {
-                log("error", "Popup focus delegation failed.", {
+                log("error", "popup_focus_delegation_failed", {
                     component: "ui",
                     operation,
                     errorName: error?.name,
@@ -165,7 +154,7 @@ export function popupFocusOwnership(ctx) {
                         try {
                             requireSynchronous(onRevoke(), "revokePopupFocus");
                         } catch (error) {
-                            log("error", "Popup focus revocation failed.", {
+                            log("error", "popup_focus_revocation_failed", {
                                 component: "ui",
                                 operation: "revokePopupFocus",
                                 errorName: error?.name,
