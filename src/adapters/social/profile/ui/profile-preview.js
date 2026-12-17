@@ -34,8 +34,8 @@ export function mountProfilePreviews(scope) {
             clearTimeout(showTimer);
             clearTimeout(hideTimer);
             profileCache.clear();
-            previewEl?.remove();
-            previewEl = null;
+            previewElement?.remove();
+            previewElement = null;
             activeLink = null;
             activeScope = null;
             previewContext = null;
@@ -71,7 +71,7 @@ async function loadProfilePreview(handle, context) {
         })
         .catch((error) => {
             const log = uiCtx.capabilities.get("ui:log");
-            log?.("error", "Profile preview read failed.", {
+            log?.("error", "profile_preview_read_failed", {
                 component: "social-profile",
                 operation: "readProfilePreview",
                 errorName: error?.name,
@@ -275,7 +275,7 @@ export function bindProfilePreviews(i18n = null) {
             const related = event.relatedTarget;
             if (
                 related &&
-                (link.contains(related) || previewEl?.contains(related))
+                (link.contains(related) || previewElement?.contains(related))
             )
                 return;
             scheduleHide();

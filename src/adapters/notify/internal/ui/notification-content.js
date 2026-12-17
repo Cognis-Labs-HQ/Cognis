@@ -6,7 +6,7 @@ import { hexToBytes } from "/static/reuse/crypto-utils.js";
 
 const notificationTextDecoder = new TextDecoder();
 
-export function navigateNotif(actionUrl) {
+export function navigateNotification(actionUrl) {
     try {
         const url = new URL(actionUrl, window.location.origin);
         const actionEvent = new CustomEvent("cognis:notification-action", {
