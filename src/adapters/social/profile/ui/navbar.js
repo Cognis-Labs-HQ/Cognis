@@ -203,7 +203,7 @@ export async function mountProvider(scope) {
             mountAvailabilityControl(scope, i18n).catch((error) => {
                 if (scope.signal.aborted) return;
                 const log = scope.capabilities.get("ui:log");
-                log?.("error", "Profile availability menu refresh failed.", {
+                log?.("error", "profile_availability_menu_refresh_failed", {
                     component: "social-profile",
                     operation: "refreshAvailabilityMenu",
                     errorName: error?.name,

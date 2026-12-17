@@ -16,15 +16,10 @@ export function createMessageSender({
     i18n,
 }) {
     let sending = false;
-    const log = (level, message, context) =>
-        console[level](message, {
-            component: "social-messages",
-            operation: "sendMessage",
-            ...context,
-        });
     return async (event) => {
         event.preventDefault();
-        if (sending || !roomState.isActive()) return;
+        if (sending || !roomState.isActive() || !roomState.isComposerReady())
+            return;
         sending = true;
         let delivered = false;
         const isSelected = roomState.captureRoom();
@@ -58,8 +53,10 @@ export function createMessageSender({
                 key = await requireRoomKey(selectedRoomId);
             } catch (error) {
                 if (!isSelected()) return;
-                log("error", "[messages] room key unavailable", {
-                    errorName: error.name,
+                void log("error", "messages_room_key_unavailable", {
+                    component: "social-messages",
+                    operation: "sendMessage",
+                    errorName: error?.name,
                 });
                 key = null;
             }
@@ -87,7 +84,9 @@ export function createMessageSender({
                 const payload = await response.json().catch(() => null);
                 if (!isSelected()) return;
                 const code = payload?.error?.code;
-                log("error", "[messages] message delivery rejected", {
+                void log("error", "messages_delivery_rejected", {
+                    component: "social-messages",
+                    operation: "sendMessage",
                     status: response.status,
                 });
                 if (code === "not_member") {
@@ -116,7 +115,9 @@ export function createMessageSender({
                 return;
             }
             delivered = true;
-            log("info", "[messages] message accepted", {
+            void log("info", "messages_accepted", {
+                component: "social-messages",
+                operation: "sendMessage",
                 roomId: selectedRoomId,
             });
             drafts.consume(snapshot);
@@ -131,15 +132,15 @@ export function createMessageSender({
             }
         } catch (error) {
             if (!isSelected()) return;
-            log(
+            void log(
                 "error",
                 delivered
-                    ? "[messages] message view refresh failed"
-                    : "[messages] message delivery failed",
+                    ? "messages_view_refresh_failed"
+                    : "messages_delivery_failed",
                 {
                     component: "social-messages",
                     operation: "sendMessage",
-                    errorName: error.name,
+                    errorName: error?.name,
                     delivered,
                 },
             );
