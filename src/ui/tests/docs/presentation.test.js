@@ -314,7 +314,7 @@ for (const stringsBaseUrl of [
             assert.equal(level, "error");
             assert.equal(
                 message,
-                "Documentation presentation metadata unavailable.",
+                "documentation_presentation_metadata_unavailable",
             );
             assert.deepEqual(metadata, {
                 component: "api-docs",
@@ -373,7 +373,7 @@ for (const raw of ["{", "null", "[]", '"private"', "42", "true"]) {
             assert.equal(level, "error");
             assert.equal(
                 message,
-                "Documentation presentation metadata unavailable.",
+                "documentation_presentation_metadata_unavailable",
             );
             assert.deepEqual(metadata, {
                 component: "api-docs",
