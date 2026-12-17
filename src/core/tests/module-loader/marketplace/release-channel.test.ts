@@ -259,7 +259,11 @@ for (const stage of ["branches", "manifest", "strings"] as const) {
         assert.ok(
             state.logs.some(
                 (entry) =>
-                    entry.level === "error" && typeof entry.error === "string",
+                    entry.level === "error" &&
+                    entry.message ===
+                        "module_marketplace_repository_discovery_failed" &&
+                    typeof entry.errorName === "string" &&
+                    !("error" in entry),
             ),
         );
         assert.deepEqual(await state.readProvenance(), state.provenance);
