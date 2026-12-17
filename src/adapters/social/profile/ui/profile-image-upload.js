@@ -52,52 +52,54 @@ export { isCropResultWithSourceRectangle };
 export function createProfileImageUploadActions({
     getState,
     setState,
-    loadOwnProfile,
     saveBannerLayoutPreference,
     refreshPage,
     updateNavbarAvatar,
     i18n,
     openPopup,
+    isCurrent,
 }) {
     const pendingUploads = new Set();
 
-    async function doRemoveAvatar() {
-        await apiFetch("/api/v1/social/profile/avatar", { method: "DELETE" });
-        const currentState = getState();
-        if (currentState.avatarBlobUrl) {
-            URL.revokeObjectURL(currentState.avatarBlobUrl);
-        }
-        setState({ avatarBlobUrl: null, profile: await loadOwnProfile() });
-        refreshPage();
-        updateNavbarAvatar().catch(() => {});
-    }
-
-    async function doRemoveBanner() {
-        await apiFetch("/api/v1/social/profile/banner", { method: "DELETE" });
-        const currentState = getState();
-        if (currentState.bannerBlobUrl) {
-            URL.revokeObjectURL(currentState.bannerBlobUrl);
-        }
-        setState({ bannerBlobUrl: null, profile: await loadOwnProfile() });
-        refreshPage();
-    }
-
-    function revokeProfileBlobUrls() {
-        const currentState = getState();
-        if (currentState.avatarBlobUrl) {
-            URL.revokeObjectURL(currentState.avatarBlobUrl);
-        }
-        if (currentState.bannerBlobUrl) {
-            URL.revokeObjectURL(currentState.bannerBlobUrl);
-        }
-        setState({
-            avatarBlobUrl: null,
-            bannerBlobUrl: null,
+    const reportFailure = (message, error) =>
+        log("error", message, {
+            component: "social-profile",
+            operation: "updateHeroMedia",
+            errorName: error?.name,
         });
+
+    async function removeImage(kind) {
+        if (!isCurrent() || pendingUploads.has(kind)) return;
+        pendingUploads.add(kind);
+        try {
+            const response = await apiFetch(`/api/v1/social/profile/${kind}`, {
+                method: "DELETE",
+            });
+            if (!isCurrent()) return;
+            if (!response.ok) throw new Error("profile_image_delete_failed");
+            setState({
+                [`${kind}BlobUrl`]: null,
+                profile: { ...getState().profile, [`${kind}Key`]: null },
+            });
+            refreshPage();
+            if (kind === "avatar")
+                void updateNavbarAvatar().catch((error) =>
+                    reportFailure("profile_navbar_refresh_failed", error),
+                );
+        } catch (error) {
+            if (error?.code === "missing_translation") throw error;
+            reportFailure("profile_image_deletion_failed", error);
+            if (isCurrent())
+                showToast(i18n.t("ui.app.profile.remove_image_failed"), {
+                    variant: "error",
+                });
+        } finally {
+            pendingUploads.delete(kind);
+        }
     }
 
     async function handleProfileImageUpload({ kind, file, aspectRatio }) {
-        if (pendingUploads.has(kind)) return false;
+        if (!isCurrent() || pendingUploads.has(kind)) return false;
         pendingUploads.add(kind);
         let delivered = false;
         try {
@@ -111,7 +113,7 @@ export function createProfileImageUploadActions({
                 translate: (key) => i18n.t(key),
                 escapeHtmlText: escapeHtml,
             });
-            if (!cropResult) return false;
+            if (!isCurrent() || !cropResult) return false;
             const uploadBlob = preserveOriginalGif ? file : cropResult;
             if (!(uploadBlob instanceof Blob)) return false;
             const endpoint =
@@ -121,11 +123,14 @@ export function createProfileImageUploadActions({
             const contentType = preserveOriginalGif
                 ? file.type || "application/octet-stream"
                 : "image/png";
+            const body = await uploadBlob.arrayBuffer();
+            if (!isCurrent()) return false;
             const response = await apiFetch(endpoint, {
                 method: "PUT",
                 headers: { "content-type": contentType },
-                body: await uploadBlob.arrayBuffer(),
+                body,
             });
+            if (!isCurrent()) return false;
             if (!response.ok) {
                 showToast(i18n.t("ui.app.profile.upload_failed"), {
                     variant: "error",
@@ -140,31 +145,26 @@ export function createProfileImageUploadActions({
             } catch (error) {
                 void log(
                     "error",
-                    "[profile] unable to read optional upload response",
+                    "profile_unable_to_read_optional_upload_response",
                     {
                         component: "social-profile",
                         operation: "read-profile-image-upload-response",
                         kind,
-                        error,
+                        errorName: error?.name,
                     },
                 );
             }
 
+            if (!isCurrent()) return delivered;
             const currentState = getState();
             let nextBannerPanX = 50;
             let nextBannerPanY = 50;
             if (kind === "avatar") {
-                if (currentState.avatarBlobUrl) {
-                    URL.revokeObjectURL(currentState.avatarBlobUrl);
-                }
                 setState({
                     avatarBlobUrl: URL.createObjectURL(uploadBlob),
                     profile: responseData.profile ?? currentState.profile,
                 });
             } else {
-                if (currentState.bannerBlobUrl) {
-                    URL.revokeObjectURL(currentState.bannerBlobUrl);
-                }
                 if (
                     preserveOriginalGif &&
                     isCropResultWithSourceRectangle(cropResult)
@@ -197,25 +197,25 @@ export function createProfileImageUploadActions({
                         panY: nextBannerPanY,
                     });
                 } catch (error) {
-                    void log(
-                        "error",
-                        "[profile] unable to save banner layout",
-                        {
-                            component: "social-profile",
-                            operation: "save-banner-layout",
-                            error,
-                        },
-                    );
+                    void log("error", "profile_unable_to_save_banner_layout", {
+                        component: "social-profile",
+                        operation: "save-banner-layout",
+                        error,
+                    });
                 }
             }
 
             if (kind === "avatar") {
-                updateNavbarAvatar().catch(() => {});
+                if (isCurrent())
+                    void updateNavbarAvatar().catch((error) =>
+                        reportFailure("profile_navbar_refresh_failed", error),
+                    );
             }
             return true;
         } catch (error) {
+            if (error?.code === "missing_translation") throw error;
             if (!delivered) throw error;
-            void log("error", "[profile] uploaded image view refresh failed", {
+            void log("error", "profile_uploaded_image_view_refresh_failed", {
                 operation: "refreshAfterUpload",
                 errorName: error?.name,
             });
@@ -226,9 +226,8 @@ export function createProfileImageUploadActions({
     }
 
     return {
-        doRemoveAvatar,
-        doRemoveBanner,
-        revokeProfileBlobUrls,
+        doRemoveAvatar: () => removeImage("avatar"),
+        doRemoveBanner: () => removeImage("banner"),
         handleProfileImageUpload,
     };
 }
