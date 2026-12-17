@@ -83,6 +83,14 @@ Modul tidak dapat memenuhi dependensi selama tindakan modul masih berjalan atau 
 
 Pengaturan serta tindakan pembaruan dan pergantian kanal memakai pemeriksaan akun, status sibuk, dan hasil yang sama, termasuk aktivasi sementara, penonaktifan, dan pembatalan. Setiap aktivasi dan pemulihan memeriksa kembali dependensi yang dipilih. Pemulihan setelah instalasi hanya diizinkan setelah penolakan pengajuan yang pasti atau hasil akhir pekerjaan yang telah dikonfirmasi. Respons pengajuan atau status yang hilang serta tanda terima pekerjaan yang tidak tersedia tetap belum pasti, tanpa pemulihan atau pengulangan. Instalasi dengan hasil yang hilang tetap diblokir selama sesi halaman. Periksa status memperbarui katalog, tetapi tidak membuktikan pekerjaan telah selesai. Pemuatan ulang penuh membuang ketidakpastian lokal ini tanpa membuktikan penyelesaian; tanda terima persisten dan pemulihan setelah pemuatan ulang penuh tidak tersedia.
 
+### Batalkan Sebelum Pengiriman
+
+Klien luring UI bersama meneruskan AbortSignal pemanggil melalui tahap permintaan terdaftar, pembacaan antrean tertunda, dan penantian pengiriman. Pembatalan sebelum permintaan jaringan atau penulisan antrean permanen dimulai mencegah tindakan baru tersebut. Kotak keluar memeriksa pembatalan lagi di dalam kunci penyimpanannya.
+
+Kontrak tambahan adalah `deliverOrQueue(ctx, owner, id, payload, send, { signal } = {})` dan `outbox.submit(owner, id, payload, { signal } = {})`. Pemanggil tanpa sinyal dan pemutaran ulang tersimpan tetap berperilaku sama. Pembatalan kemudian tidak pernah menghapus catatan antrean yang diterima atau membatalkan permintaan yang sudah dikirim. Konfirmasi yang hilang dapat membuat hasil tidak pasti dan tidak boleh memicu pengiriman ulang tanpa pemeriksaan.
+
+Kontrak ini dimiliki aset UI bersama, bukan paket gateway atau adaptor. Rilis aset bersama yang diperbarui bersama Profile 4.0.1. Profil, Pesan, Kalender, dan email Notify memakai klien HTTP bersama; gambar Study, pustaka, favorit, dan Flashcards juga memakai pembantu pengiriman opsional. Panggilan tanpa sinyal mempertahankan kontrak yang ada. Perilaku waktu jalan Kalender tidak disesuaikan secara khusus.
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
