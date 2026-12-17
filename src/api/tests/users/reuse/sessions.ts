@@ -7,7 +7,7 @@ const roles: AccessRole[] = ["user", "teacher", "moderator", "admin", "owner"];
 
 /** Opaque fixture handles: no actual authentication, signing, or persistent tokens. */
 export function issueAccessToken(
-    subjectId,
+    subjectId: string,
     role: AccessRole,
     _ttl: number,
 ): string {
