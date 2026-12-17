@@ -1,3 +1,7 @@
+import { bindCapability } from "../../reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 import { captureAccountGuard } from "../../reuse/offline-identity.js";
 import { showToast } from "../../reuse/toast.js";
 
@@ -11,8 +15,8 @@ export function createEmailActions(
     let pending = false;
     let recovery = null;
     let disposed = false;
-    const log = (level, operation, details = {}) =>
-        console[level]("settings:email-action", {
+    const report = (level, operation, details = {}) =>
+        writeDiagnostic(level, "settings_email_action", {
             component: "settings",
             operation,
             ...details,
@@ -27,7 +31,7 @@ export function createEmailActions(
             return true;
         } catch (error) {
             disposed = true;
-            log("info", "releaseEmailActions", { errorName: error.name });
+            report("info", "releaseEmailActions", { errorName: error.name });
             return false;
         }
     }
@@ -78,7 +82,7 @@ export function createEmailActions(
             });
         } catch (error) {
             if (!isCurrent(client)) return;
-            log("error", "refreshEmailActions", { errorName: error?.name });
+            report("error", "refreshEmailActions", { errorName: error?.name });
         }
         if (!isCurrent(client)) return;
         const confirmed =
@@ -100,7 +104,7 @@ export function createEmailActions(
             );
             return;
         }
-        log("error", "reconcileEmailActions", {
+        report("error", "reconcileEmailActions", {
             outcome: outcome.kind,
             source: snapshot?.source,
         });
@@ -139,7 +143,7 @@ export function createEmailActions(
         if (pending || recovery || !client || !isCurrent(client)) return;
         pending = true;
         update();
-        log("info", "changeEmail", { action });
+        report("info", "changeEmail", { action });
         let outcome;
         try {
             try {
@@ -151,11 +155,14 @@ export function createEmailActions(
                 outcome = await classify(response, action);
             } catch (error) {
                 if (!isCurrent(client)) return;
-                log("error", "changeEmail", { action, errorName: error?.name });
+                report("error", "changeEmail", {
+                    action,
+                    errorName: error?.name,
+                });
                 outcome = { kind: "unknown" };
             }
             if (!isCurrent(client)) return;
-            log(
+            report(
                 outcome.kind === "rejected" || outcome.kind === "unknown"
                     ? "error"
                     : "info",

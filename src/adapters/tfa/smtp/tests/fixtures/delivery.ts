@@ -48,10 +48,12 @@ export function createDeliveryFixture(overrides: SmtpTfaAdapterContext = {}) {
             };
             let resolve!: (value: DeliveryReceipt) => void;
             let reject!: (error: Error) => void;
-            const completion = new Promise<DeliveryReceipt>((yes, no) => {
-                resolve = yes;
-                reject = no;
-            });
+            const completion = new Promise<DeliveryReceipt>(
+                (yes, rejectDelivery) => {
+                    resolve = yes;
+                    reject = rejectDelivery;
+                },
+            );
             const complete = (
                 status: DeliveryReceipt["status"],
                 error?: string,

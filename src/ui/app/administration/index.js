@@ -2,7 +2,7 @@ import { bindDependencyLinks } from "./dependency-links.js";
 import { createAdministrationLifetime } from "./lifetime.js";
 import { createToggleBindings } from "./reuse/toggle-bindings.js";
 import { createComponentToggleBindings } from "./toggle-controls.js";
-import { createSubPageGuard } from "./subpage-guard.js";
+import { createSectionGuard } from "./subpage-guard.js";
 import { createAdministrationSave } from "./save.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
 import { guides } from "./guides.js";
@@ -226,9 +226,9 @@ function bindStatusRerun() {
     if (!rerunButton) return;
     rerunButton.addEventListener("click", async () => {
         /** @type {HTMLButtonElement} */
-        const btn = rerunButton;
-        btn.disabled = true;
-        btn.textContent = i18n.t("ui.app.admin.checking");
+        const button = rerunButton;
+        button.disabled = true;
+        button.textContent = i18n.t("ui.app.admin.checking");
         const [nextHealthStatus, nextIntegrityRows] = await Promise.all([
             loadHealth(),
             loadIntegrity(),
@@ -405,7 +405,7 @@ export async function mount(rootElement, { signal } = {}) {
             });
         },
     });
-    const guardSubPageSwitch = createSubPageGuard({
+    const guardSectionSwitch = createSectionGuard({
         actions: toggleBindings.actions,
         getState: () => ({
             changesBar,
@@ -539,24 +539,24 @@ export async function mount(rootElement, { signal } = {}) {
 
     elements = [
         ...baseElements,
-        ...topLevelGatewaySections.map((sec) => ({
-            id: sec.id,
-            registeredId: sec.registeredId,
-            label: sec.label,
+        ...topLevelGatewaySections.map((section) => ({
+            id: section.id,
+            registeredId: section.registeredId,
+            label: section.label,
             subComposerOptions: {
-                ...sec.subComposerOptions,
-                onRender: () => sec.subComposerOptions?.onRender?.(root),
+                ...section.subComposerOptions,
+                onRender: () => section.subComposerOptions?.onRender?.(root),
             },
         })),
     ];
 
-    const navItems = [
+    const navigationItems = [
         `<li><button data-composer-scroll="components">${i18n.t("ui.app.admin.components")}</button></li>`,
         `<li><button data-composer-scroll="status">${i18n.t("ui.reuse.status")}</button></li>`,
         `<li><button data-composer-scroll="security">${i18n.t("ui.app.admin.security.title")}</button></li>`,
         ...topLevelGatewaySections.map(
-            (sec) =>
-                `<li><button data-composer-scroll="${escapeHtml(sec.id)}">${escapeHtml(sec.label)}</button></li>`,
+            (section) =>
+                `<li><button data-composer-scroll="${escapeHtml(section.id)}">${escapeHtml(section.label)}</button></li>`,
         ),
     ];
 
@@ -568,7 +568,7 @@ export async function mount(rootElement, { signal } = {}) {
         elements,
         preferenceKey: "administration-layout",
         i18n,
-        onBeforeSubPageSwitch: guardSubPageSwitch,
+        onBeforeSubPageSwitch: guardSectionSwitch,
         pageContext: {
             title: i18n.t("ui.reuse.administration"),
             subtitle: i18n.t("ui.app.admin.page_subtitle"),
@@ -580,7 +580,7 @@ export async function mount(rootElement, { signal } = {}) {
                 render: () => `
         <h2>${i18n.t("ui.reuse.administration")}</h2>
         <ul>
-          ${navItems.join("\n")}
+          ${navigationItems.join("\n")}
         </ul>
       `,
             },
