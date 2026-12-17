@@ -332,7 +332,7 @@ export function createMessagesRoomState({
                 undefined,
                 { force: true, isCurrent, signal },
             );
-            if (!isCurrent()) return;
+            if (!isCurrent() || threadResult?.obsolete) return;
             if (!threadResult) throw new Error("messages_thread_load_failed");
         } catch (error) {
             // Room setup succeeded. Polling can retry without restoring the draft again.
@@ -599,7 +599,7 @@ export function createMessagesRoomState({
                 undefined,
                 { isCurrent, signal },
             );
-            if (!isCurrent() || !threadResult) return;
+            if (!isCurrent() || !threadResult || threadResult.obsolete) return;
             const pendingRequest = threadResult.pendingRequest ?? null;
             setSelectedRoomPendingRequest(pendingRequest);
             syncPendingRequestBanner(pendingRequest);
