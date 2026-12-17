@@ -94,7 +94,7 @@ export function createLayoutEditSession({
             const outcome =
                 failure?.layoutSaveOutcome ??
                 (requested ? "unknown" : "preparation");
-            log?.("error", "Layout save was not acknowledged.", {
+            log?.("error", "layout_save_was_not_acknowledged", {
                 ...metadata,
                 outcome,
                 status: failure?.httpStatus,

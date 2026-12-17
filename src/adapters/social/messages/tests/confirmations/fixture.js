@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
 import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
 import { createOfflineClientFixture } from "../../../../../tooling/reuse/offline-client-fixture.js";
 import { popupFixture } from "../../../../../ui/reuse/tests/popup/dom-fixture.js";
@@ -73,6 +74,7 @@ export async function templateFixture(context) {
     );
     const ownership = load("reuse/action-ownership.js", {});
     const { createMessageTemplatesUi } = load("template-ui.js", {
+        "/static/reuse/capabilities.js": createDiagnosticFixture(),
         "./reuse/action-ownership.js": ownership,
         "/static/reuse/escape-html.js": escape,
         "/static/reuse/form-builder.js": {

@@ -200,14 +200,18 @@ export function reportModuleStateReadFailure(error, owner) {
 export function reportModuleActionFailure(error, module, action, owner) {
     if (error?.code === "missing_translation") throw error;
     if (!owner.current()) return;
-    console.error("module_lifecycle_action_failed", {
-        action,
-        moduleId: module.id,
-        moduleUuid: module.uuid,
-        code: error.code,
-        status: error.status,
-        name: error.name,
-    });
+    uiCtx.capabilities.get("ui:log")?.(
+        "error",
+        "module_lifecycle_action_failed",
+        {
+            action,
+            moduleId: module.id,
+            moduleUuid: module.uuid,
+            code: error.code,
+            status: error.status,
+            name: error.name,
+        },
+    );
     if (!owner.visible()) return;
     const messages = {
         github_connection_timeout: "github_timeout_warning",
