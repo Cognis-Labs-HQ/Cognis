@@ -112,6 +112,18 @@ When keyboard focus switches explanations while the pointer remains on the share
 
 The non-focusable panel uses `role="tooltip"`; the active button adds its panel ID to `aria-describedby` without replacing other descriptions. Removing the button releases its help. A document replacement releases old listeners and observations, and leaving the page clears its active help. The fixed, themed panel retains its placement rules and a transparent pointer bridge across the gap, without delayed callbacks.
 
+### Form Validation
+
+Fields evaluated as invalid expose `aria-invalid="true"`. Their `aria-describedby` includes the existing localized criteria that are currently unmet, alongside any descriptions supplied by the caller. Correcting a field removes only the builder's invalid state and description references. Untouched controls and indeterminate (`null`) criteria do not acquire an invalid ARIA state before evaluation. Existing required, optional and validation-return rules still apply; native constraint validity and tab selection are separate from custom criteria.
+
+Each rendered criterion has a unique ID, including when multiple forms use the same field names. The controller's `detach()` and the attachment's abort signal remove owned event listeners and ARIA state; explicit controller validation remains available. Page and popup owners must end the attachment when their form lifetime ends. No field values are recorded by this presentation behavior.
+
+Caller changes to `aria-invalid`, including removal, are retained across later invalid checks and correction or cleanup. A caller writing the same `true` value is indistinguishable from the builder's existing value. If a custom criterion ends the attachment, the interrupted field or whole-form evaluation still returns its validation result but does not update presentation after cleanup. A deliberate validation call after cleanup starts a new evaluation and can be cleaned up again.
+
+### Tutorial coverage
+
+Follow the requirements shown for a field, correct unmet criteria and retry the owner's action. Registration administration and Security tutorials retain their existing controls, targets, completion IDs and navigation. The Security guide already explains meeting password requirements, confirmation and cancellation. Shared validation adds no new tutorial action or step. The shared UI has no independently versioned package or manifest.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.
