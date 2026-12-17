@@ -86,6 +86,8 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                             this.discoverBranches(source, projectPath, headers),
                             this.discoverReleases(source, projectPath, headers),
                         ]);
+                    if (!previous && discoveredBranches.length === 0)
+                        return { cloneUrl, module: null, failed: false };
                     const defaultChannel = discoveredBranches.find(
                         (channel) => channel.name === defaultBranch,
                     );
