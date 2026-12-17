@@ -131,7 +131,10 @@ test(
                         ],
                     },
                     "/api/v1/tutorials/completions": {
-                        data: ["ui.marketplace:details"],
+                        data: [
+                            "ui.marketplace:browse",
+                            "ui.marketplace:details",
+                        ],
                     },
                 },
                 apiHandler(request, response, { pathname }) {
