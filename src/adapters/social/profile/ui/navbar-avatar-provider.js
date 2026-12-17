@@ -90,7 +90,7 @@ export function createNavbarAvatarProvider(scope) {
         } catch (error) {
             const log = scope.capabilities.get("ui:log");
             if (!scope.signal.aborted)
-                log?.("error", "Profile navbar read failed.", {
+                log?.("error", "profile_navbar_read_failed", {
                     component: "social-profile",
                     operation: "readNavbarAvatar",
                     errorName: error?.name,
