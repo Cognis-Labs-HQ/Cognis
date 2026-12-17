@@ -122,9 +122,19 @@ test("queued projection preserves loaded history, server cursors and selected no
         null,
     );
     assertSelection(snapshot);
-    assert.equal(
-        state.container.querySelectorAll(".messages-date-divider").length,
-        1,
+    const expectedDates = [
+        ...new Set(
+            [
+                ...state.messages,
+                ...projected.data.filter((record) => record.queued),
+            ].map((record) => record.createdAt.slice(0, 10)),
+        ),
+    ].sort();
+    assert.deepEqual(
+        [...state.container.querySelectorAll(".messages-date-divider")].map(
+            (divider) => divider.textContent,
+        ),
+        expectedDates,
     );
 });
 
