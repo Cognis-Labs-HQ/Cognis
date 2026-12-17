@@ -1,4 +1,4 @@
-# Zuverlässige Kalender- und Browsertests
+# Stabile Kalender-/Browsertests
 
 **Feature-Zweig:** feature-calendar-loader-linking
 
