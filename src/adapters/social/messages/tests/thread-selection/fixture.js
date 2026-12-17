@@ -1,5 +1,6 @@
 import { createAvatarRenderer } from "../fixtures/avatar-renderer.js";
 import { loadPresentation } from "../fixtures/presentation.js";
+import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
 import * as reactionRecord from "../../ui/reuse/reaction-record.js";
 import * as threadDom from "../../ui/thread-dom.js";
 import * as threadData from "../../ui/thread-data.js";
@@ -168,6 +169,7 @@ export function createRenderer({
             formatTime: (value) => value?.slice(11, 16) ?? "",
         },
         "/static/reuse/search-util/popup.js": { registerSearchIndex() {} },
+        "/static/reuse/capabilities.js": createDiagnosticFixture(state.errors),
         "/static/reuse/toast.js": {
             showToast: (text) => state.errors.push(text),
         },
@@ -188,7 +190,6 @@ export function createRenderer({
         document,
         HTMLElement: document.defaultView.HTMLElement,
         HTMLButtonElement: document.defaultView.HTMLButtonElement,
-        console: { error: (...args) => state.errors.push(args) },
     };
     dependencies["./room-render.js"] = loadTestModule(
         new URL("../../ui/room-render.js", import.meta.url),

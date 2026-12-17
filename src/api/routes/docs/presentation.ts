@@ -3,7 +3,7 @@ import { readFile, realpath } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import type { BootstrapLog, ModuleManifest } from "@cognis/core";
 
-export interface DocGroupPresentation {
+export interface DocumentationGroupPresentation {
     id: string;
     name: string;
     ui: { stringsBaseUrl: string; stringsRevision: string };
@@ -49,9 +49,8 @@ function presentationRevision(manifest: ModuleManifest): string | undefined {
 export async function readGroupPresentation(
     sourceRoots: string[],
     group: string,
-    log: BootstrapLog = (level, message, metadata) =>
-        console.error(`[${level}] ${message}`, metadata),
-): Promise<DocGroupPresentation | undefined> {
+    log?: BootstrapLog,
+): Promise<DocumentationGroupPresentation | undefined> {
     if (
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
             group,
@@ -59,7 +58,7 @@ export async function readGroupPresentation(
     )
         return undefined;
     const unavailable = (reason: string): void =>
-        log("error", "Documentation presentation metadata unavailable.", {
+        log?.("error", "documentation_presentation_metadata_unavailable", {
             component: "api-docs",
             operation: "readGroupPresentation",
             group,

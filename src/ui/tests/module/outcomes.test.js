@@ -154,7 +154,10 @@ for (const locale of ["en", "de", "id", "ja"]) {
             assert.equal(page.visible().disabled, false);
             assert.equal(page.lifecycle.length, 0);
             assert.equal(page.reads, 1);
-            assert.equal(page.errors[0][0], "module_lifecycle_action_failed");
+            assert.deepEqual(page.errors[0].slice(0, 2), [
+                "error",
+                "module_lifecycle_action_failed",
+            ]);
             assert.equal(
                 page.toasts[0].message,
                 page.i18n.t("ui.app.modules.lifecycle_failed"),

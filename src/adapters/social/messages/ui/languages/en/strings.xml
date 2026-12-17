@@ -43,6 +43,10 @@
   <string name="module.social.messages.not_member_cannot_send">You are no longer a member of this room.</string>
   <string name="module.social.messages.key_unavailable">Encryption key unavailable.</string>
   <string name="module.social.messages.send_failed">Failed to send message.</string>
+  <string name="module.social.messages.open_room_failed">Could not open this conversation. Select it again to retry.</string>
+  <string name="module.social.messages.open_key_failed">Could not access the conversation key. Unlock your keyring and select the conversation again.</string>
+  <string name="module.social.messages.open_thread_failed">Could not load messages. Keep this conversation open to retry automatically.</string>
+  <string name="module.social.messages.open_actions_failed">Could not load conversation actions. Reopen the conversation to try again.</string>
   <string name="module.social.messages.update_failed">Could not update this conversation. Your drafts are unchanged.</string>
   <string name="module.social.messages.read_failed">Could not update read status. Your unread count is unchanged.</string>
   <string name="module.social.messages.refresh_failed">Message sent or queued, but the conversation could not refresh. Do not resend it.</string>
