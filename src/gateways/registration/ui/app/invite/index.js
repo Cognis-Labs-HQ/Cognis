@@ -3,6 +3,7 @@ import { bindCapability } from "/static/reuse/capabilities.js";
 const log = bindCapability("ui:log");
 import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { guides } from "./guides.js";
+import { requestInvitationEmail } from "./email-form.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import {
     applyDocumentTitle,
@@ -100,6 +101,7 @@ export async function mount(root, { signal } = {}) {
     let tokens = inviteState.inviteEnabled ? await loadTokens() : [];
     const issuedTokens = new Map();
     let composer = null;
+    let emailInvitationPending = false;
     const elements = [
         {
             id: "invite-tokens",
@@ -157,6 +159,7 @@ export async function mount(root, { signal } = {}) {
 
     const invites = createButtonCooldowns();
     const pageInteractionController = new AbortController();
+    if (signal?.aborted) pageInteractionController.abort();
     signal?.addEventListener("abort", () => pageInteractionController.abort(), {
         once: true,
     });
@@ -171,90 +174,58 @@ export async function mount(root, { signal } = {}) {
             const targetElement = event.target;
             if (!(targetElement instanceof Element)) return;
             const refreshTokens = async () => {
-                tokens = await loadTokens();
+                const refreshedTokens = await loadTokens();
+                if (pageInteractionController.signal.aborted) return;
+                tokens = refreshedTokens;
                 composer.refreshElements(["invite-tokens"]);
             };
             const emailButton = targetElement.closest("#invite-email-btn");
             if (emailButton) {
-                let inviteEmail = "";
-                const action = await openPopup({
-                    title: i18n.t("gateway.registration.send_invite_email"),
-                    body: `<label class="stack"><span>${escapeHtml(i18n.t("gateway.registration.invite.email"))}</span><input id="invite-email" type="email" placeholder="${escapeHtml(i18n.t("ui.reuse.email_placeholder"))}" required /></label>`,
-                    actions: [
-                        {
-                            id: "create",
-                            label: i18n.t("gateway.registration.create_invite"),
-                            variant: "confirm",
-                        },
-                    ],
-                    onOpen: (overlay) => {
-                        const input = overlay.querySelector("#invite-email");
-                        const button = overlay.querySelector(
-                            '[data-popup-action="create"]',
-                        );
-                        input.addEventListener("input", () =>
-                            invites.bind(
-                                button,
-                                input.value.trim().toLowerCase(),
-                                signal,
-                            ),
-                        );
-                    },
-                    onAction: (actionId, overlay) => {
-                        if (actionId !== "create") return true;
-                        inviteEmail =
-                            overlay
-                                .querySelector("#invite-email")
-                                ?.value?.trim() ?? "";
-                        return Boolean(inviteEmail);
-                    },
-                });
-                if (action !== "create") return;
+                if (
+                    emailInvitationPending ||
+                    pageInteractionController.signal.aborted
+                )
+                    return;
+                emailInvitationPending = true;
+                let creationAttempted = false;
                 try {
+                    const inviteEmail = await requestInvitationEmail(i18n, {
+                        cooldowns: invites,
+                        signal: pageInteractionController.signal,
+                    });
+                    if (
+                        inviteEmail === null ||
+                        pageInteractionController.signal.aborted
+                    )
+                        return;
                     await reprompt.runWithReprompt(async () => {
-                        const response = await invites
-                            .run(
-                                null,
-                                inviteEmail.toLowerCase(),
-                                () =>
-                                    createRegistrationToken(
-                                        (path, options) =>
-                                            requestDelivery(apiFetch, path, {
-                                                ...options,
-                                                signal,
-                                            }),
-                                        {
-                                            email: inviteEmail,
-                                            delivery: "email",
-                                        },
-                                    ),
-                                signal,
-                            )
-                            .catch((error) => {
-                                if (
-                                    signal?.aborted ||
-                                    error?.name === "AbortError"
-                                )
-                                    return;
-                                void log(
-                                    "error",
-                                    "registration_invite_request_failed",
+                        if (pageInteractionController.signal.aborted) return;
+                        creationAttempted = true;
+                        const { signal } = pageInteractionController;
+                        const response = await invites.run(
+                            null,
+                            inviteEmail.toLowerCase(),
+                            () =>
+                                createRegistrationToken(
+                                    (path, options) =>
+                                        requestDelivery(apiFetch, path, {
+                                            ...options,
+                                            signal,
+                                        }),
                                     {
-                                        component: "registration-gateway",
-                                        operation: "issueInvite",
-                                        errorName: error?.name,
+                                        email: inviteEmail,
+                                        delivery: "email",
                                     },
-                                );
-                                showToast(
-                                    i18n.t(
-                                        "gateway.registration.invite_failed",
-                                    ),
-                                    { variant: "error" },
-                                );
-                            });
-                        if (!response) return;
+                                ),
+                            signal,
+                        );
+                        if (!response || signal.aborted) return;
                         if (!response.ok) {
-                            const payload = await response.json();
+                            const payload = await response
+                                .json()
+                                .catch(() => null);
+                            if (pageInteractionController.signal.aborted)
+                                return;
                             const code = String(
                                 payload?.error?.code ?? "invite_failed",
                             );
@@ -274,8 +245,26 @@ export async function mount(root, { signal } = {}) {
                             variant: "success",
                         });
                     });
+                } catch (error) {
+                    if (error?.code === "missing_translation") throw error;
+                    log("error", "registration_invitation_creation_failed", {
+                        component: "registration",
+                        operation: "createInvitationEmail",
+                        error: error instanceof Error ? error.name : "unknown",
+                    });
+                    if (!pageInteractionController.signal.aborted) {
+                        showToast(
+                            i18n.t("gateway.registration.invite_failed"),
+                            { variant: "error" },
+                        );
+                    }
                 } finally {
-                    await refreshTokens();
+                    emailInvitationPending = false;
+                    if (
+                        creationAttempted &&
+                        !pageInteractionController.signal.aborted
+                    )
+                        await refreshTokens();
                 }
                 return;
             }
