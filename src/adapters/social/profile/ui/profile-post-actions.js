@@ -73,8 +73,8 @@ export function createProfilePostActions({
             void log(
                 "error",
                 delivered
-                    ? "[profile] post view refresh failed"
-                    : "[profile] post delivery failed",
+                    ? "profile_post_view_refresh_failed"
+                    : "profile_post_delivery_failed",
                 {
                     component: "social-profile",
                     operation: "createPost",
@@ -357,7 +357,7 @@ export function createProfilePostActions({
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
             if (!isCurrent()) return;
-            void log("error", "[profile] message room request failed", {
+            void log("error", "profile_message_room_request_failed", {
                 component: "social-profile",
                 operation: "openMessageRoom",
                 errorName: error?.name,

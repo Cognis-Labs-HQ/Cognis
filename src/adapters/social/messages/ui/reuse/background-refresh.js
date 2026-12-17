@@ -1,15 +1,12 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { showToast } from "/static/reuse/toast.js";
+
+const log = bindCapability("ui:log");
 
 export function createBackgroundRefresh({ captureRoom, run, i18n, operation }) {
     let pending = null;
     let lastOwner = null;
     let failureReported = false;
-    const log = (message, error) =>
-        console.error(message, {
-            component: "social-messages",
-            operation,
-            errorName: error.name,
-        });
 
     return function refresh() {
         if (pending?.isCurrent()) return pending.promise;
@@ -23,7 +20,11 @@ export function createBackgroundRefresh({ captureRoom, run, i18n, operation }) {
                 if (isCurrent()) failureReported = false;
             } catch (error) {
                 if (!isCurrent()) return;
-                log("[messages] background refresh failed", error);
+                void log("error", "messages_background_refresh_failed", {
+                    component: "social-messages",
+                    operation,
+                    errorName: error?.name,
+                });
                 if (!failureReported) {
                     failureReported = true;
                     showToast(i18n.t("module.social.messages.update_failed"), {

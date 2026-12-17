@@ -88,13 +88,13 @@ async function fixture(
             role: AccessRole = "admin",
             accountId = "target",
             allowSelf = true,
-            sub = "actor",
+            subjectId = "actor",
         ) =>
             contracts.resolve<AuthorizeAccountTarget>(
                 "auth:authorizeAccountTarget",
                 1,
             )({
-                actor: { sub, role },
+                actor: { sub: subjectId, role },
                 accountId,
                 allowSelf,
             }),

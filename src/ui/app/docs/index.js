@@ -6,7 +6,7 @@ import {
     loadDocumentsIndex,
     loadDocumentsBundleMarkdown,
     readDocumentsLanguages,
-    resolveDocsGroupLabels,
+    resolveDocumentationGroupLabels,
 } from "../../reuse/docs-client.js";
 import { applyDocumentTitle, createI18n } from "../../reuse/i18n.js";
 import { loadMarkdownDocumentHtml } from "../../reuse/markdown-document.js";
@@ -300,7 +300,7 @@ export async function mount(root, { signal } = {}) {
     }
 
     const docs = await loadDocumentsIndex({ signal });
-    const groupLabels = await resolveDocsGroupLabels(i18n, docs);
+    const groupLabels = await resolveDocumentationGroupLabels(i18n, docs);
     if (signal?.aborted) return;
     const navigationDocuments = docs.filter(
         (document) => !isChangelogDocument(document),
