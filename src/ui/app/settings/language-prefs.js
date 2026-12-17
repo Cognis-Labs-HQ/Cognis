@@ -1,4 +1,8 @@
-import { createTransferTables } from "../../reuse/transfer-tables.js";
+import { bindCapability } from "../../reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
+import { bindListDropzones } from "./dropzones.js";
 import { isOffline } from "../../reuse/offline-state.js";
 import { loadUiLanguageCatalog } from "../../reuse/ui-language-catalog.js";
 import {
@@ -26,32 +30,129 @@ function initializeLanguagePreferences(
         onDirtyChange?.(dirty);
     }
 
-    const render = createTransferTables(root, {
-        availableId: "available-languages",
-        activeId: "preferred-languages",
-        signal,
-        locked: isOffline,
-        canRemove: (id) => id !== "en",
-        onChange(next) {
-            languagePriority = sanitizeLanguagePriority(
-                next,
-                getSupportedLanguageCodes(),
-            );
-            renderTables();
-            notifyDirty();
-            pendingMode = "manual";
-        },
-    });
+    function makeRow(isoCode, labelText) {
+        const row = document.createElement("tr");
+        row.setAttribute(
+            "draggable",
+            String(!isOffline() || languagePriority.includes(isoCode)),
+        );
+        row.setAttribute("data-lang-row", isoCode);
+
+        const tdLabel = document.createElement("td");
+        tdLabel.textContent = labelText;
+
+        const tdHandle = document.createElement("td");
+        tdHandle.className = "drag-handle";
+        tdHandle.textContent = "⬍";
+
+        row.append(tdLabel, tdHandle);
+
+        return row;
+    }
+
+    function makeEmptyDropZoneRow() {
+        const row = document.createElement("tr");
+        const emptyCell = document.createElement("td");
+        row.setAttribute("data-drop-placeholder", "");
+        emptyCell.setAttribute("colspan", "2");
+        emptyCell.className = "language-table-empty-cell";
+        emptyCell.textContent = "\u00A0";
+        row.append(emptyCell);
+        return row;
+    }
 
     function renderTables() {
-        render(
-            catalog.map((item) => ({
-                id: item.iso_code,
-                label: `${item.name} (${item.iso_code})`,
-            })),
-            languagePriority,
+        dropzones.cancel();
+        if (signal?.aborted) return;
+        const preferred = root.querySelector("#preferred-languages");
+        const available = root.querySelector("#available-languages");
+        if (!preferred || !available) return;
+        available.setAttribute("aria-disabled", String(isOffline()));
+        const preferredSet = new Set(languagePriority);
+
+        preferred.replaceChildren(
+            ...languagePriority.map((iso) => {
+                const match = catalog.find((item) => item.iso_code === iso);
+                const label = match ? `${match.name} (${iso})` : iso;
+                return makeRow(iso, label);
+            }),
+        );
+
+        const availableRows = catalog
+            .filter((item) => !preferredSet.has(item.iso_code))
+            .map((item) =>
+                makeRow(item.iso_code, `${item.name} (${item.iso_code})`),
+            );
+        available.replaceChildren(
+            ...(availableRows.length
+                ? availableRows
+                : [makeEmptyDropZoneRow()]),
         );
     }
+
+    function applyDrop(language, targetTable, targetRow, targetIsAfter) {
+        if (
+            !getSupportedLanguageCodes().includes(language) ||
+            !targetTable ||
+            (isOffline() &&
+                (targetTable?.id !== "preferred-languages" ||
+                    !languagePriority.includes(language)))
+        )
+            return;
+
+        const previousPriority = JSON.stringify(languagePriority);
+        if (targetTable?.id === "preferred-languages") {
+            languagePriority = languagePriority.filter(
+                (item) => item !== language,
+            );
+            if (targetRow) {
+                const targetIso = targetRow.getAttribute("data-lang-row");
+                const index = languagePriority.indexOf(targetIso);
+                if (index >= 0)
+                    languagePriority.splice(
+                        targetIsAfter ? index + 1 : index,
+                        0,
+                        language,
+                    );
+                else languagePriority.push(language);
+            } else {
+                languagePriority.push(language);
+            }
+        }
+
+        if (targetTable?.id === "available-languages") {
+            if (language !== "en")
+                languagePriority = languagePriority.filter(
+                    (item) => item !== language,
+                );
+        }
+
+        languagePriority = sanitizeLanguagePriority(languagePriority);
+        if (JSON.stringify(languagePriority) === previousPriority) return;
+        pendingMode = "manual";
+        writeDiagnostic("info", "language_draft_changed", {
+            component: "ui.settings",
+            operation: "moveLanguage",
+            count: languagePriority.length,
+        });
+        renderTables();
+        notifyDirty();
+    }
+
+    const dropzones = bindListDropzones({
+        root,
+        zoneSelector: "#available-languages, #preferred-languages",
+        rowSelector: "tr[data-lang-row]",
+        handleSelector: ".drag-handle",
+        draggingClass: "language-row-dragging",
+        signal,
+        canDrag: (row) =>
+            !isOffline() || languagePriority.includes(row.dataset.langRow),
+        canDrop: (row, table) =>
+            !isOffline() || table.id === "preferred-languages",
+        onDrop: ({ source, zone, row, after }) =>
+            applyDrop(source.dataset.langRow, zone, row, after),
+    });
 
     function commit() {
         savedPriority = [...languagePriority];
@@ -77,6 +178,7 @@ function initializeLanguagePreferences(
                 return { iso_code, name };
             });
         });
+        if (signal?.aborted) return;
         languagePriority = sanitizeLanguagePriority(
             languagePriority,
             getSupportedLanguageCodes(),
