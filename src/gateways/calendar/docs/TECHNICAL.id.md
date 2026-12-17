@@ -116,6 +116,12 @@ Acara sepanjang hari memakai tanggal akhir eksklusif dan mengikuti tanggal kalen
 
 Saat penunjuk berada di atas tanggal dalam kisi atau tanggal mendapat fokus, pratinjau Kalender menampilkan acara pada tanggal itu. Kartu acara menampilkan pratinjau acaranya sendiri. Acara sepanjang hari diberi label tanpa jam. Tekan Escape untuk menutup pratinjau. Nomor minggu pada kisi Tahun tampil dalam satu baris.
 
+### Bukti penghapusan akun
+
+Pada `deprovision-user` → `cleanup-dependencies`, komponen memperoleh `auth:deprovisionOutcome` versi 1 melalui `system:contracts` dan memanggil `deletedAccount(input, stageResults)` dengan objek asli dari pemanggilan tersebut. Hanya bukti milik Auth yang mengonfirmasi penghapusan tersimpan yang mengizinkan penghapusan aktivitas kalender akun. Hasil salinan, hasil penonaktifan/pengarsipan, serta bukti yang hilang atau tidak tersedia tidak mengizinkan pembersihan ini.
+
+Migrasi ini melindungi konsumen pembersihan bawaan. Sebelum mengaktifkan penghapusan akun dalam penerapan, perbarui atau nonaktifkan hook pembersihan eksternal yang masih memercayai hasil alur publik yang dapat diubah.
+
 ## Keamanan
 
 Mutasi kalender memerlukan kepemilikan atau izin edit terdelegasi. Berbagi memeriksa cakupan, kedaluwarsa, dan perlindungan; pengingat memakai kategori notifikasi terdaftar saat bootstrap.
