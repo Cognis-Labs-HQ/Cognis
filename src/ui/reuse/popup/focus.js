@@ -5,7 +5,7 @@
  */
 
 import { uiCtx } from "../ui-ctx.js";
-import { popupFocusOwnership } from "./focus-ownership.js";
+import { popupFocusOwnership, reportPopupFocus } from "./focus-ownership.js";
 
 const ACTIVE_POPUP = ".popup-overlay[data-popup-active]";
 const FOCUSABLE =
@@ -53,7 +53,7 @@ export function bindPopupFocus(overlay, invoker) {
     let lastFocus = null;
     overlay.tabIndex = -1;
     overlay.setAttribute("data-popup-active", "");
-    uiCtx.capabilities.get("ui:log")?.("info", "popup_modal_focus_acquired", {
+    void reportPopupFocus(uiCtx, "info", "popup_modal_focus_acquired", {
         component: "ui.popup",
         operation: "bindFocus",
     });
@@ -147,15 +147,11 @@ export function bindPopupFocus(overlay, invoker) {
             document.removeEventListener("keydown", onKeyDown);
             overlay.removeAttribute("data-popup-active");
             overlay.inert = true;
-            uiCtx.capabilities.get("ui:log")?.(
-                "info",
-                "popup_modal_focus_released",
-                {
-                    component: "ui.popup",
-                    operation: "releaseFocus",
-                    restore,
-                },
-            );
+            void reportPopupFocus(uiCtx, "info", "popup_modal_focus_released", {
+                component: "ui.popup",
+                operation: "releaseFocus",
+                restore,
+            });
             if (!wasTopmost) return;
             const parent = topmost();
             if (!restore && !parent) return;
