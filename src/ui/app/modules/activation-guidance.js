@@ -80,7 +80,17 @@ function urlFor({ gatewayId, adapterId }) {
     });
 }
 
-export async function presentActivationGuidance(module, i18n, signal) {
+export async function presentActivationGuidance(
+    module,
+    i18n,
+    {
+        signal,
+        isCurrent = () => true,
+        isVisible = () => true,
+        onConfigure,
+    } = {},
+) {
+    if (!isCurrent() || !isVisible()) return;
     const guidance = normalizeActivationGuidance(module.ui?.activationGuidance);
     if (!guidance) return;
 
@@ -96,6 +106,7 @@ export async function presentActivationGuidance(module, i18n, signal) {
     const pending = new Set(checks.filter(Boolean));
     if (signal?.aborted || (targets.size && !pending.size)) return;
     const moduleI18n = await extendI18n(i18n, module.ui?.stringsBaseUrl);
+    if (!isCurrent() || !isVisible()) return;
     const description = guidance.descriptionKey
         ? `<p>${escapeHtml(moduleI18n.t(guidance.descriptionKey))}</p>`
         : "";
@@ -152,8 +163,13 @@ export async function presentActivationGuidance(module, i18n, signal) {
             },
         ],
     });
-    if (!signal?.aborted && (action === "configure" || destination)) {
-        await uiCtx.capabilities.get("ui:navigate")?.(
+    if (
+        isCurrent() &&
+        isVisible() &&
+        !signal?.aborted &&
+        (action === "configure" || destination)
+    ) {
+        onConfigure?.(
             destination ?? pending.values().next().value ?? "/administration",
         );
     }
