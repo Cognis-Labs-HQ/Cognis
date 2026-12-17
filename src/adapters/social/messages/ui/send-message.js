@@ -9,24 +9,29 @@ const log = bindCapability("ui:log");
 /** Retain the draft until encrypted delivery or durable queuing has succeeded. */
 export function createMessageSender({
     roomState,
-    composerInput,
     currentAccountId,
     requireRoomKey,
-    clearPersistedFormState,
+    drafts,
     renderComposerPreview,
     i18n,
 }) {
     let sending = false;
     return async (event) => {
         event.preventDefault();
-        if (sending) return;
+        if (sending || !roomState.isActive() || !roomState.isComposerReady())
+            return;
         sending = true;
         let delivered = false;
+        const isSelected = roomState.captureRoom();
         try {
             const selectedRoomId = roomState.getSelectedRoomId();
             if (!selectedRoomId) return;
             const currentRoom = roomState.getSelectedRoom();
-            if (currentRoom?.canSend === false || currentRoom?.isArchived) {
+            if (
+                !currentRoom ||
+                currentRoom.canSend === false ||
+                currentRoom.isArchived
+            ) {
                 showToast(
                     i18n.t("module.social.messages.archived_cannot_send"),
                     {
@@ -35,10 +40,9 @@ export function createMessageSender({
                 );
                 return;
             }
+            const snapshot = drafts.capture(selectedRoomId);
             const text = resolveMessageTemplateVariables(
-                composerInput instanceof HTMLTextAreaElement
-                    ? composerInput.value
-                    : "",
+                snapshot.value,
                 currentRoom,
                 currentAccountId,
             ).trim();
@@ -48,16 +52,23 @@ export function createMessageSender({
             try {
                 key = await requireRoomKey(selectedRoomId);
             } catch (error) {
-                void log("error", "[messages] requireRoomKey failed", error);
+                if (!isSelected()) return;
+                void log("error", "messages_room_key_unavailable", {
+                    component: "social-messages",
+                    operation: "sendMessage",
+                    errorName: error?.name,
+                });
                 key = null;
             }
+            if (!roomState.isActive()) return;
             if (!key) {
                 showToast(i18n.t("module.social.messages.key_unavailable"), {
                     variant: "error",
                 });
                 return;
             }
-            const { iv: iv, ciphertext } = await encryptMessage(key, text);
+            const { iv, ciphertext } = await encryptMessage(key, text);
+            if (!roomState.isActive()) return;
             const response = await apiFetch(
                 `/api/v1/social/messages/rooms/${encodeURIComponent(selectedRoomId)}/messages`,
                 {
@@ -68,9 +79,16 @@ export function createMessageSender({
                     }),
                 },
             );
+            if (!roomState.isActive()) return;
             if (!response.ok) {
                 const payload = await response.json().catch(() => null);
+                if (!isSelected()) return;
                 const code = payload?.error?.code;
+                void log("error", "messages_delivery_rejected", {
+                    component: "social-messages",
+                    operation: "sendMessage",
+                    status: response.status,
+                });
                 if (code === "not_member") {
                     showToast(
                         i18n.t("module.social.messages.not_member_cannot_send"),
@@ -96,32 +114,42 @@ export function createMessageSender({
                 });
                 return;
             }
-            const receipt = await response.json();
             delivered = true;
-            if (composerInput instanceof HTMLTextAreaElement) {
-                clearPersistedFormState(selectedRoomId);
-                composerInput.value = "";
-            }
-            renderComposerPreview();
-            await roomState.openRoom(selectedRoomId);
+            void log("info", "messages_accepted", {
+                component: "social-messages",
+                operation: "sendMessage",
+                roomId: selectedRoomId,
+            });
+            drafts.consume(snapshot);
+            if (isSelected()) renderComposerPreview();
+            const receipt = await response.json();
+            if (!isSelected()) return;
+            await roomState.refreshActiveConversation();
+            if (!isSelected()) return;
             if (!receipt.queued) {
                 await roomState.refreshTypingIndicator();
                 roomState.startLiveRefreshPolling();
             }
         } catch (error) {
+            if (!isSelected()) return;
             void log(
                 "error",
                 delivered
-                    ? "[messages] message view refresh failed"
-                    : "[messages] message delivery failed",
+                    ? "messages_view_refresh_failed"
+                    : "messages_delivery_failed",
                 {
                     component: "social-messages",
                     operation: "sendMessage",
-                    errorName: error.name,
+                    errorName: error?.name,
                     delivered,
                 },
             );
-            if (delivered) return;
+            if (delivered) {
+                showToast(i18n.t("module.social.messages.refresh_failed"), {
+                    variant: "error",
+                });
+                return;
+            }
             showToast(
                 i18n.t(
                     error.message === "offline_outbox_full"

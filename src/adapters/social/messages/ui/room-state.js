@@ -1,9 +1,13 @@
-import { bindCapability } from "/static/reuse/capabilities.js";
 import {
     handleProfileAvatarError,
     hydrateProfileAvatars,
 } from "./runtime-bridges.js";
-import { nextReactionState } from "./reaction-state.js";
+import { createBackgroundRefresh } from "./reuse/background-refresh.js";
+import { createTypingState } from "./typing-state.js";
+import { captureAccountGuard } from "/static/reuse/offline-identity.js";
+import { createReadAcknowledgements } from "./read-state.js";
+import { createThreadActions } from "./thread-actions.js";
+import { bindCapability } from "/static/reuse/capabilities.js";
 import { isOffline } from "/static/reuse/offline-state.js";
 import { canOpenCachedRoom, selectInitialRoomId } from "./offline-room.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
@@ -28,8 +32,11 @@ import { normalizeReactionEmoji } from "./message-utils.js";
 import {
     roomListRenderSignature,
     renderRoomList,
+    syncComposerAvailability,
     renderThreadHeader,
     renderConversationPrompt,
+    renderPendingRequestBanner,
+    getPendingRequestSignature,
 } from "./room-render.js";
 
 const log = bindCapability("ui:log");
@@ -37,6 +44,8 @@ const log = bindCapability("ui:log");
 export function createMessagesRoomState({
     i18n,
     currentAccountId,
+    signal,
+    onRoomSelected = () => {},
     initialSelectedRoomId = null,
     getRoomKey,
     requireRoomKey,
@@ -52,17 +61,81 @@ export function createMessagesRoomState({
 }) {
     let rooms = [];
     let selectedRoomId = initialSelectedRoomId;
-    let typingSendTimeoutId = null;
-    let typingPollIntervalId = null;
     let liveRefreshIntervalId = null;
     let lastRoomsListRenderSignature = null;
     let pendingBannerSlotElement = null;
-    let typingActive = false;
-    let lastTypingSentAt = 0;
     let openingRoomId = null;
     let roomOpenPromise = null;
     let readyRoomId = null;
+    let composerRoomId = null;
+    let waitingForKey = false;
+    let retryRoomDetails = false;
     let selectedRoomActions = [];
+    let disposed = false;
+    let generation = 0;
+    let listGeneration = 0;
+    let refreshing = null;
+    const assertAccount = captureAccountGuard();
+
+    function isActive() {
+        if (disposed || signal?.aborted) return false;
+        try {
+            assertAccount();
+            return true;
+        } catch {
+            void log("info", "messages_account_view_invalidated", {
+                component: "social-messages",
+                operation: "disposePage",
+            });
+            cleanup();
+            return false;
+        }
+    }
+
+    function captureRoom() {
+        const expected = generation;
+        const roomId = selectedRoomId;
+        return () =>
+            isActive() && generation === expected && selectedRoomId === roomId;
+    }
+
+    function setSelectedRoomId(roomId) {
+        if (!isActive() || selectedRoomId === roomId) return;
+        queueTypingUpdate(false);
+        generation += 1;
+        selectedRoomId = roomId;
+        readyRoomId = null;
+        composerRoomId = null;
+        waitingForKey = false;
+        retryRoomDetails = false;
+    }
+
+    const markRoomRead = createReadAcknowledgements({
+        i18n,
+        isActive,
+        getRooms: () => rooms,
+        updateRooms: (updated) => {
+            rooms = updated;
+            renderRoomsListIntoDom();
+        },
+    });
+    signal?.addEventListener("abort", cleanup, { once: true });
+
+    const typing = createTypingState({
+        i18n,
+        getSelectedRoomId: () => selectedRoomId,
+        captureRoom,
+        isEnabled: () => isActive() && !keyringAccessSuppressed(),
+        typingTtlSeconds,
+        typingIdleResetMs,
+        typingSendDebounceMs,
+    });
+    const {
+        queueTypingUpdate,
+        refreshTypingIndicator,
+        refreshTypingInBackground,
+        startTypingPolling,
+    } = typing;
 
     function keyringAccessSuppressed() {
         return (
@@ -72,9 +145,8 @@ export function createMessagesRoomState({
 
     function handleKeyringAccessState(event) {
         if (event.detail?.suppressed === true) {
-            if (typingPollIntervalId) clearInterval(typingPollIntervalId);
+            typing.cleanup();
             if (liveRefreshIntervalId) clearInterval(liveRefreshIntervalId);
-            typingPollIntervalId = null;
             liveRefreshIntervalId = null;
             return;
         }
@@ -88,15 +160,18 @@ export function createMessagesRoomState({
     );
 
     async function loadInitialRooms() {
-        rooms = await loadRooms(i18n, { getRoomKey });
-        const previous = selectedRoomId;
+        if (!isActive()) return [];
+        const loaded = await loadRooms(i18n, {
+            getRoomKey,
+            isCurrent: isActive,
+        });
+        if (!isActive()) return [];
+        rooms = loaded;
         selectedRoomId = selectInitialRoomId(rooms, selectedRoomId);
-        if (selectedRoomId && selectedRoomId !== previous) {
-            history.replaceState(
-                {},
-                "",
-                `/messages/${encodeURIComponent(selectedRoomId)}`,
-            );
+        if (selectedRoomId) {
+            const path = `/messages/${encodeURIComponent(selectedRoomId)}`;
+            if (window.location.pathname !== path)
+                history.replaceState(history.state, "", path);
         }
         lastRoomsListRenderSignature = roomListRenderSignature(
             rooms,
@@ -105,53 +180,25 @@ export function createMessagesRoomState({
         return rooms;
     }
 
-    async function loadRoom(roomId) {
-        const response = await apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}`,
-        );
-        if (!response.ok) return null;
-        return (await response.json()).data ?? null;
-    }
-
-    function renderPendingRequestBanner(pendingRequest) {
-        if (!pendingRequest) return "";
-        const requesterLabel =
-            pendingRequest.requester?.displayName ||
-            pendingRequest.requester?.handle ||
-            pendingRequest.requester?.accountId ||
-            "";
-        if (
-            pendingRequest.direction === "incoming" &&
-            pendingRequest.canRespond
-        ) {
-            return `<div class="messages-request-banner" data-request-id="${escapeHtml(pendingRequest.id)}">
-        <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_incoming").replace("{name}", requesterLabel))}</span>
-        <div class="messages-request-banner-actions">
-          <button type="button" class="messages-request-banner-approve" aria-label="${escapeHtml(i18n.t("module.social.messages.approve_request"))}">✅</button>
-          <button type="button" class="messages-request-banner-reject" aria-label="${escapeHtml(i18n.t("module.social.messages.reject_request"))}">❌</button>
-        </div>
-      </div>`;
+    async function loadRoom(roomId, isCurrent) {
+        let retryable = true;
+        try {
+            const response = await apiFetch(
+                `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}`,
+            );
+            if (!response.ok) {
+                retryable =
+                    response.status >= 500 ||
+                    [408, 429].includes(response.status);
+                throw new Error("messages_room_load_failed");
+            }
+            const { data } = await response.json();
+            if (!data) throw new Error("messages_room_missing");
+            return data;
+        } catch (error) {
+            if (isCurrent()) retryRoomDetails = retryable;
+            throw error;
         }
-        if (pendingRequest.direction === "outgoing") {
-            const recipientLabel =
-                pendingRequest.recipient?.displayName ||
-                pendingRequest.recipient?.handle ||
-                pendingRequest.recipient?.accountId ||
-                "";
-            return `<div class="messages-request-banner">
-        <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_outgoing").replace("{name}", recipientLabel))}</span>
-      </div>`;
-        }
-        return "";
-    }
-
-    function getPendingRequestSignature(pendingRequest) {
-        if (!pendingRequest) return "";
-        return [
-            pendingRequest.id ?? "",
-            pendingRequest.direction ?? "",
-            String(Boolean(pendingRequest.canRespond)),
-        ].join(":");
     }
 
     function setSelectedRoomPendingRequest(pendingRequest) {
@@ -187,41 +234,18 @@ export function createMessagesRoomState({
             document.getElementById("messages-request-banner-slot");
         if (!pendingBannerSlot) return;
         pendingBannerSlotElement = pendingBannerSlot;
-        pendingBannerSlot.innerHTML =
-            renderPendingRequestBanner(pendingRequest);
+        pendingBannerSlot.innerHTML = renderPendingRequestBanner(
+            pendingRequest,
+            i18n,
+        );
     }
 
-    function syncComposerAvailability(room) {
-        const input = document.getElementById("messages-composer-input");
-        const sendButton = document.querySelector(".messages-composer-send");
-        const composeToggle = document.getElementById(
-            "messages-composer-compose-toggle",
-        );
-        const previewToggle = document.getElementById(
-            "messages-composer-preview-toggle",
-        );
-        const canSend =
-            Boolean(room) &&
-            room?.canSend !== false &&
-            room?.isArchived !== true;
-        if (input) {
-            input.disabled = !canSend;
-            input.placeholder = canSend
-                ? i18n.t("module.social.messages.placeholder")
-                : i18n.t("module.social.messages.archived_cannot_send");
-        }
-        if (sendButton) {
-            sendButton.disabled = !canSend;
-        }
-        if (previewToggle instanceof HTMLButtonElement) {
-            previewToggle.disabled = !canSend;
-        }
-        if (composeToggle instanceof HTMLButtonElement) {
-            composeToggle.disabled = !canSend;
-        }
+    function isComposerReady() {
+        return Boolean(selectedRoomId) && composerRoomId === selectedRoomId;
     }
 
     async function performOpenRoom(roomId) {
+        if (!isActive()) return;
         if (isOffline() && !canOpenCachedRoom(roomId)) {
             showToast(i18n.t("ui.reuse.offline_no_cached_content"), {
                 variant: "info",
@@ -233,35 +257,54 @@ export function createMessagesRoomState({
             "messages-thread-header-slot",
         );
         if (!threadList) return;
-        selectedRoomId = roomId;
+        setSelectedRoomId(roomId);
+        generation += 1;
+        const isCurrent = captureRoom();
         readyRoomId = null;
+        composerRoomId = null;
+        waitingForKey = false;
+        syncComposerAvailability(null, i18n);
+        onRoomSelected(roomId);
+        threadList.innerHTML = "";
+        if (headerSlot) headerSlot.innerHTML = "";
+        syncPendingRequestBanner(null);
         localStorage.setItem(lastOpenedRoomKey, roomId);
-        const room = await loadRoom(roomId);
-        if (room) {
-            rooms = rooms.map((entry) =>
-                String(entry.id) === String(room.id)
-                    ? { ...entry, ...room }
-                    : entry,
-            );
-        }
+        retryRoomDetails = false;
+        const room = await loadRoom(roomId, isCurrent);
+        if (!isCurrent()) return;
+
+        rooms = rooms.map((entry) =>
+            String(entry.id) === String(room.id)
+                ? { ...entry, ...room }
+                : entry,
+        );
         selectedRoomActions = [];
-        if (room) {
-            try {
-                selectedRoomActions = await resolveRoomActions(room);
-            } catch (error) {
-                void log(
-                    "error",
-                    "[messages] VoIP room capability check failed",
-                    {
-                        component: "social-messages",
-                        operation: "resolve_voip_room_action",
-                        roomId: String(room.id ?? ""),
-                        error,
-                    },
-                );
-            }
+        try {
+            const actions = await resolveRoomActions(room);
+            if (!isCurrent()) return;
+            selectedRoomActions = actions;
+        } catch (error) {
+            if (!isCurrent()) return;
+            void log("error", "messages_room_action_check_failed", {
+                component: "social-messages",
+                operation: "resolveRoomActions",
+                roomId,
+                errorName: error?.name,
+            });
+            showToast(i18n.t("module.social.messages.open_actions_failed"), {
+                variant: "error",
+            });
         }
-        if (headerSlot && room) {
+        if (!isCurrent()) return;
+        let key;
+        try {
+            key = await resolveThreadRoomKey(room, roomId);
+        } catch (error) {
+            if (isCurrent()) waitingForKey = true;
+            throw error;
+        }
+        if (!isCurrent()) return;
+        if (headerSlot) {
             headerSlot.innerHTML = renderThreadHeader(
                 room,
                 currentAccountId,
@@ -273,35 +316,69 @@ export function createMessagesRoomState({
             void hydrateProfileAvatars(headerSlot);
             bindRoomHeaderEvents();
         }
-        syncComposerAvailability(room);
-        syncPendingRequestBanner(room?.pendingRequest ?? null);
-        await onRoomOpened(room ?? null);
-        const key = await resolveThreadRoomKey(room, roomId);
-        const threadResult = await renderThread(
-            roomId,
-            key,
-            threadList,
-            i18n,
-            currentAccountId,
-            undefined,
-            { force: true },
-        );
-        if (threadResult) {
-            const resolvedPendingRequest = threadResult.pendingRequest ?? null;
-            setSelectedRoomPendingRequest(resolvedPendingRequest);
-            syncPendingRequestBanner(resolvedPendingRequest);
+        syncPendingRequestBanner(room.pendingRequest ?? null);
+        await onRoomOpened(room);
+        if (!isCurrent()) return;
+        composerRoomId = roomId;
+        syncComposerAvailability(room, i18n);
+        let threadResult;
+        try {
+            threadResult = await renderThread(
+                roomId,
+                key,
+                threadList,
+                i18n,
+                currentAccountId,
+                undefined,
+                { force: true, isCurrent, signal },
+            );
+            if (!isCurrent()) return;
+            if (!threadResult) throw new Error("messages_thread_load_failed");
+        } catch (error) {
+            // Room setup succeeded. Polling can retry without restoring the draft again.
+            if (isCurrent()) readyRoomId = roomId;
+            throw error;
         }
-        await markSelectedRoomRead({ force: true });
+        const resolvedPendingRequest = threadResult.pendingRequest ?? null;
+        setSelectedRoomPendingRequest(resolvedPendingRequest);
+        syncPendingRequestBanner(resolvedPendingRequest);
+        await markRoomRead(roomId, {
+            force: true,
+            readAt: threadResult.newestCreatedAt,
+        });
+        if (!isCurrent()) return;
         bindPendingRequestBannerEvents();
         readyRoomId = roomId;
     }
 
     function openRoom(roomId) {
-        if (openingRoomId === roomId && roomOpenPromise) {
+        if (
+            openingRoomId === roomId &&
+            roomOpenPromise &&
+            selectedRoomId === roomId
+        ) {
             return roomOpenPromise;
         }
+        const retryingDetails = retryRoomDetails && selectedRoomId === roomId;
         openingRoomId = roomId;
-        const pendingOpen = performOpenRoom(roomId);
+        const opening = performOpenRoom(roomId);
+        const isCurrent = captureRoom();
+        const pendingOpen = opening.catch((error) => {
+            if (!isCurrent()) return;
+            void log("error", "messages_conversation_open_failed", {
+                component: "social-messages",
+                operation: "openRoom",
+                roomId,
+                errorName: error?.name,
+            });
+            if (retryingDetails && retryRoomDetails) return;
+            const failureKey = waitingForKey
+                ? "module.social.messages.open_key_failed"
+                : readyRoomId === roomId
+                  ? "module.social.messages.open_thread_failed"
+                  : "module.social.messages.open_room_failed";
+            showToast(i18n.t(failureKey), { variant: "error" });
+        });
         const trackedOpen = pendingOpen.finally(() => {
             if (roomOpenPromise === trackedOpen) {
                 openingRoomId = null;
@@ -336,26 +413,8 @@ export function createMessagesRoomState({
         );
     }
 
-    async function markSelectedRoomRead({ force = false } = {}) {
-        if (!selectedRoomId) return;
-        if (!force && !selectedRoomHasUnread()) return;
-        await apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(selectedRoomId)}/read`,
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    readAt:
-                        getSelectedRoom()?.lastMessage?.createdAt ??
-                        new Date().toISOString(),
-                }),
-            },
-        ).catch(() => undefined);
-        rooms = rooms.map((room) =>
-            String(room.id) === String(selectedRoomId)
-                ? { ...room, unread: 0 }
-                : room,
-        );
-        renderRoomsListIntoDom();
+    function markSelectedRoomRead(options) {
+        return markRoomRead(selectedRoomId, options);
     }
 
     async function respondToPendingRequest(
@@ -368,10 +427,10 @@ export function createMessagesRoomState({
             `/api/v1/social/messages/requests/${encodeURIComponent(requestId)}/${action}`,
             { method: "POST" },
         ).catch((error) => {
-            void log("error", "[messages] pending-request action failed", {
+            void log("error", "messages_pending_request_action_failed", {
                 action,
                 requestId,
-                error: error instanceof Error ? error.message : String(error),
+                errorName: error?.name,
             });
             return null;
         });
@@ -430,33 +489,15 @@ export function createMessagesRoomState({
             });
     }
 
-    async function toggleReaction(messageId, emoji) {
-        if (!selectedRoomId || !messageId || !emoji) return;
-        const normalizedEmoji = normalizeReactionEmoji(emoji);
-        if (!normalizedEmoji) return;
-        const response = await apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(selectedRoomId)}/messages/${encodeURIComponent(messageId)}/reactions`,
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    emoji: normalizedEmoji,
-                    active: nextReactionState(messageId, normalizedEmoji),
-                }),
-            },
-        );
-        if (!response.ok) return;
-        const threadList = document.getElementById("messages-thread-list");
-        if (!threadList) return;
-        const selectedRoom = getSelectedRoom();
-        const key = await resolveThreadRoomKey(selectedRoom, selectedRoomId);
-        await renderThread(
-            selectedRoomId,
-            key,
-            threadList,
-            i18n,
-            currentAccountId,
-        );
-    }
+    const { toggleReaction, loadEarlierMessages } = createThreadActions({
+        captureRoom,
+        getSelectedRoomId: () => selectedRoomId,
+        getSelectedRoom,
+        resolveThreadRoomKey,
+        currentAccountId,
+        i18n,
+        signal,
+    });
 
     async function openEmojiPickerPopup(messageId) {
         const allEmojis = await loadAllEmojis();
@@ -532,49 +573,59 @@ export function createMessagesRoomState({
         });
     }
 
-    async function refreshActiveConversation() {
-        if (keyringAccessSuppressed()) return;
-        if (!selectedRoomId || document.visibilityState !== "visible") return;
-        if (readyRoomId !== selectedRoomId) return;
-        await reloadRoomsList();
-        const threadList = document.getElementById("messages-thread-list");
-        if (!threadList) return;
-        const selectedRoom = getSelectedRoom();
-        const key = await getRoomKey(selectedRoomId);
-        if (!key && !selectedRoom?.pendingRequest) return;
-        const threadResult = await renderThread(
-            selectedRoomId,
-            key,
-            threadList,
-            i18n,
-            currentAccountId,
-        );
-        if (threadResult) {
-            const resolvedPendingRequest = threadResult.pendingRequest ?? null;
-            setSelectedRoomPendingRequest(resolvedPendingRequest);
-            syncPendingRequestBanner(resolvedPendingRequest);
-        }
-        if (threadResult?.changed || selectedRoomHasUnread()) {
-            await markSelectedRoomRead();
-        }
-        await refreshTypingIndicator();
+    function refreshActiveConversation() {
+        if (!isActive() || keyringAccessSuppressed()) return Promise.resolve();
+        if (!selectedRoomId || document.visibilityState !== "visible")
+            return Promise.resolve();
+        if (retryRoomDetails && !isOffline()) return openRoom(selectedRoomId);
+        if (readyRoomId !== selectedRoomId) return Promise.resolve();
+        if (refreshing?.generation === generation) return refreshing.promise;
+        const isCurrent = captureRoom();
+        const roomId = selectedRoomId;
+        const promise = (async () => {
+            await reloadRoomsList();
+            if (!isCurrent()) return;
+            const threadList = document.getElementById("messages-thread-list");
+            if (!threadList) return;
+            const selectedRoom = getSelectedRoom();
+            const key = await getRoomKey(roomId);
+            if (!isCurrent() || (!key && !selectedRoom?.pendingRequest)) return;
+            const threadResult = await renderThread(
+                roomId,
+                key,
+                threadList,
+                i18n,
+                currentAccountId,
+                undefined,
+                { isCurrent, signal },
+            );
+            if (!isCurrent() || !threadResult) return;
+            const pendingRequest = threadResult.pendingRequest ?? null;
+            setSelectedRoomPendingRequest(pendingRequest);
+            syncPendingRequestBanner(pendingRequest);
+            bindPendingRequestBannerEvents();
+            if (threadResult.changed || selectedRoomHasUnread())
+                await markRoomRead(roomId, {
+                    readAt: threadResult.newestCreatedAt,
+                });
+            if (isCurrent()) await refreshTypingIndicator();
+        })()
+            .catch((error) => {
+                if (isCurrent()) throw error;
+            })
+            .finally(() => {
+                if (refreshing?.promise === promise) refreshing = null;
+            });
+        refreshing = { generation, promise };
+        return promise;
     }
 
-    function startTypingPolling() {
-        if (typingPollIntervalId) {
-            clearInterval(typingPollIntervalId);
-            typingPollIntervalId = null;
-        }
-        if (
-            keyringAccessSuppressed() ||
-            !selectedRoomId ||
-            document.visibilityState !== "visible"
-        )
-            return;
-        typingPollIntervalId = setInterval(() => {
-            void refreshTypingIndicator();
-        }, 3000);
-    }
+    const refreshInBackground = createBackgroundRefresh({
+        captureRoom,
+        i18n,
+        operation: "refreshConversation",
+        run: refreshActiveConversation,
+    });
 
     function startLiveRefreshPolling() {
         if (liveRefreshIntervalId) {
@@ -582,84 +633,16 @@ export function createMessagesRoomState({
             liveRefreshIntervalId = null;
         }
         if (
+            !isActive() ||
             keyringAccessSuppressed() ||
             !selectedRoomId ||
             document.visibilityState !== "visible"
         )
             return;
-        liveRefreshIntervalId = setInterval(() => {
-            void refreshActiveConversation();
-        }, liveRefreshIntervalMs);
-    }
-
-    function queueTypingUpdate(typing) {
-        if (isOffline()) return;
-        if (!selectedRoomId) return;
-        const now = Date.now();
-        if (typingSendTimeoutId) {
-            clearTimeout(typingSendTimeoutId);
-            typingSendTimeoutId = null;
-        }
-        if (
-            typing &&
-            typingActive &&
-            now - lastTypingSentAt < typingSendDebounceMs
-        ) {
-            typingSendTimeoutId = setTimeout(() => {
-                queueTypingUpdate(false);
-            }, typingIdleResetMs);
-            return;
-        }
-        if (!typing && !typingActive) return;
-        typingActive = typing;
-        lastTypingSentAt = now;
-        void apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(selectedRoomId)}/typing`,
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    typing,
-                    ttlSeconds: typingTtlSeconds,
-                }),
-            },
-        ).catch(() => undefined);
-        if (typing) {
-            typingSendTimeoutId = setTimeout(() => {
-                queueTypingUpdate(false);
-            }, typingIdleResetMs);
-        }
-    }
-
-    async function refreshTypingIndicator() {
-        if (isOffline()) return;
-        if (!selectedRoomId) return;
-        const response = await apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(selectedRoomId)}/typing`,
+        liveRefreshIntervalId = setInterval(
+            refreshInBackground,
+            liveRefreshIntervalMs,
         );
-        const typingStatusElement = document.getElementById(
-            "messages-typing-status",
-        );
-        if (!typingStatusElement) return;
-        if (!response.ok) {
-            typingStatusElement.innerHTML = "";
-            return;
-        }
-        const payload = await response.json();
-        const typers = payload?.data ?? [];
-        if (!typers.length) {
-            typingStatusElement.innerHTML = "";
-            return;
-        }
-        const names = typers
-            .slice(0, 2)
-            .map(
-                (typer) => typer.displayName || typer.handle || typer.accountId,
-            )
-            .join(", ");
-        const typingLabel = i18n
-            .t("module.social.messages.typing_users")
-            .replace("{names}", names);
-        typingStatusElement.innerHTML = `<span class="messages-typing-indicator" aria-hidden="true"><span></span><span></span><span></span></span><span class="messages-typing-label">${escapeHtml(typingLabel)}</span>`;
     }
 
     function extensionFromType(type) {
@@ -775,9 +758,14 @@ export function createMessagesRoomState({
     }
 
     async function reloadRoomsList() {
-        rooms = await loadRooms(i18n, { getRoomKey });
+        if (!isActive()) return;
+        const expected = ++listGeneration;
+        const isCurrent = captureRoom();
+        const loaded = await loadRooms(i18n, { getRoomKey, isCurrent });
+        if (!isCurrent() || expected !== listGeneration) return;
+        rooms = loaded;
         const selectedRoom = getSelectedRoom();
-        syncComposerAvailability(selectedRoom ?? null);
+        syncComposerAvailability(isComposerReady() ? selectedRoom : null, i18n);
         renderRoomsListIntoDom();
     }
 
@@ -800,7 +788,7 @@ export function createMessagesRoomState({
             const emptyThread = document.getElementById("messages-thread-list");
             if (emptyThread)
                 emptyThread.innerHTML = renderConversationPrompt(i18n);
-            syncComposerAvailability(null);
+            syncComposerAvailability(null, i18n);
             return;
         }
         selectedRoomId = fallbackRoom.id;
@@ -907,14 +895,17 @@ export function createMessagesRoomState({
     }
 
     function cleanup() {
+        if (disposed) return;
+        disposed = true;
+        generation += 1;
+        signal?.removeEventListener("abort", cleanup);
         window.removeEventListener(
             "cognis:keyring-access-state",
             handleKeyringAccessState,
         );
         hideAllMessageHoverPopups();
         destroyMessageHoverPopups();
-        if (typingSendTimeoutId) clearTimeout(typingSendTimeoutId);
-        if (typingPollIntervalId) clearInterval(typingPollIntervalId);
+        typing.cleanup();
         if (liveRefreshIntervalId) clearInterval(liveRefreshIntervalId);
     }
 
@@ -924,22 +915,27 @@ export function createMessagesRoomState({
 
     return {
         cleanup,
+        captureRoom,
+        isActive,
         createConversationFromHandle,
         getRooms: () => rooms,
         getSelectedRoom,
         getSelectedRoomId: () => selectedRoomId,
+        isComposerReady,
+        isWaitingForKey: () => Boolean(selectedRoomId) && waitingForKey,
         loadInitialRooms,
+        loadEarlierMessages,
         markSelectedRoomRead,
         openEmojiPickerPopup,
         openRoom,
         queueTypingUpdate,
         refreshActiveConversation,
+        refreshInBackground,
+        refreshTypingInBackground,
         refreshTypingIndicator,
         reloadRoomsList,
         renderRoomsListIntoDom,
-        setSelectedRoomId: (roomId) => {
-            selectedRoomId = roomId;
-        },
+        setSelectedRoomId,
         startLiveRefreshPolling,
         startTypingPolling,
         toggleReaction,
