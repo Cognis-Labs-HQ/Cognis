@@ -204,6 +204,10 @@ Fehlgeschlagene oder unbestätigte Speicherungen erhalten den geschützten Entwu
 
 Ein erhaltener verschachtelter Editor kann die Speicherung bei inaktiver Unterseite abschließen, ohne dort verspätete Meldungen anzuzeigen oder die Steuerelemente einer anderen Unterseite zu verändern. Nach dem vollständigen Abbau des Composers verändert ein späterer Abschluss die entfernte Ansicht nicht mehr.
 
+### Native Layout-Aktionen
+
+Die Haupt- und verschachtelten Layout-Panels verwenden native Steuerelemente vom Typ `button type="button"` für Fertig, Verwerfen und Zurücksetzen. Diese Aktionen senden kein umgebendes Formular ab und lösen keine Navigation aus. Laufende Layout-Speicherungen deaktivieren sie über die bestehende Editorsperre; fehlgeschlagene Speicherungen geben sie für einen ausdrücklichen neuen Versuch wieder frei. Fertig speichert weiterhin und schließt nach Bestätigung, Verwerfen stellt den lokalen Ausgangszustand ohne Schreibzugriff wieder her, und Zurücksetzen speichert das Standardlayout bei fortgesetzter Bearbeitung. Bestehende Aktionsklassen und das Ziel `#composer-edit-toggle` der Arbeitsbereichsanleitung bleiben unverändert.
+
 ## Sicherheit
 
 Composer steuert Darstellung und DOM-Lebensdauer statt Inhaltsrechte. Seitenaktionen nutzen Eigentümerabläufe; Markup und Styles beachten gemeinsame Menü- und Panelgrenzen.
