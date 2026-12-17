@@ -178,7 +178,6 @@ export function createRoomFixture() {
         "./flows.js": { formatRoomEvent: async () => null },
     };
     const context = vm.createContext({
-        console: { error: (...args) => errors.push(args), info() {} },
         Element,
         HTMLElement: Element,
         HTMLButtonElement: Element,

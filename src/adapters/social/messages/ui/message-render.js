@@ -723,6 +723,7 @@ export async function renderThread(
     { force = false, isCurrent = () => true, signal } = {},
 ) {
     if (!isCurrent()) return null;
+    if (force) threadRenderSignatures.delete(roomId);
     const params = new URLSearchParams({ limit: "50" });
     if (before) params.set("before", before);
     const response = await apiFetch(

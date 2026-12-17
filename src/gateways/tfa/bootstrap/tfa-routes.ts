@@ -53,6 +53,32 @@ export function createTfaRoutes(
             method: req.method ?? "GET",
             path: url.pathname,
         };
+        function loginLifetime(loginAttemptId: string, accountId: string) {
+            try {
+                return readLoginLifetime(
+                    capabilities,
+                    loginAttemptId,
+                    accountId,
+                );
+            } catch (error) {
+                log?.("error", "tfa_login_lifetime_unavailable", {
+                    ...logMetadata,
+                    operation: "read_login_lifetime",
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
+                res.writeHead(503, { "content-type": "application/json" });
+                res.end(
+                    JSON.stringify({
+                        error: {
+                            code: "tfa_unavailable",
+                            message: "tfa_unavailable",
+                        },
+                    }),
+                );
+                return null;
+            }
+        }
 
         if (
             (url.pathname === loginChallengePath ||
