@@ -43,6 +43,10 @@
   <string name="module.social.messages.not_member_cannot_send">このルームのメンバーではなくなりました。</string>
   <string name="module.social.messages.key_unavailable">暗号化キーを利用できません。</string>
   <string name="module.social.messages.send_failed">メッセージを送信できませんでした。</string>
+  <string name="module.social.messages.open_room_failed">会話を開けませんでした。もう一度この会話を選択してください。</string>
+  <string name="module.social.messages.open_key_failed">会話の暗号化キーにアクセスできませんでした。キーリングのロックを解除し、もう一度この会話を選択してください。</string>
+  <string name="module.social.messages.open_thread_failed">メッセージを読み込めませんでした。この会話を開いたままにすると、自動で再試行します。</string>
+  <string name="module.social.messages.open_actions_failed">会話の操作メニューを読み込めませんでした。この会話を開き直してください。</string>
   <string name="module.social.messages.update_failed">この会話を更新できませんでした。下書きは変更されていません。</string>
   <string name="module.social.messages.read_failed">既読状態を更新できませんでした。未読数は変更されていません。</string>
   <string name="module.social.messages.refresh_failed">メッセージは送信済みかキューに保存されていますが、会話を更新できませんでした。再送しないでください。</string>
