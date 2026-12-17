@@ -61,8 +61,8 @@ export function createProfileImageUploadActions({
 }) {
     const pendingUploads = new Set();
 
-    const log = (message, error) =>
-        console.error(message, {
+    const reportFailure = (message, error) =>
+        log("error", message, {
             component: "social-profile",
             operation: "updateHeroMedia",
             errorName: error?.name,
@@ -84,11 +84,11 @@ export function createProfileImageUploadActions({
             refreshPage();
             if (kind === "avatar")
                 void updateNavbarAvatar().catch((error) =>
-                    log("[profile] navbar refresh failed", error),
+                    reportFailure("profile_navbar_refresh_failed", error),
                 );
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
-            log("[profile] image deletion failed", error);
+            reportFailure("profile_image_deletion_failed", error);
             if (isCurrent())
                 showToast(i18n.t("ui.app.profile.remove_image_failed"), {
                     variant: "error",
@@ -145,7 +145,7 @@ export function createProfileImageUploadActions({
             } catch (error) {
                 void log(
                     "error",
-                    "[profile] unable to read optional upload response",
+                    "profile_unable_to_read_optional_upload_response",
                     {
                         component: "social-profile",
                         operation: "read-profile-image-upload-response",
@@ -197,29 +197,25 @@ export function createProfileImageUploadActions({
                         panY: nextBannerPanY,
                     });
                 } catch (error) {
-                    void log(
-                        "error",
-                        "[profile] unable to save banner layout",
-                        {
-                            component: "social-profile",
-                            operation: "save-banner-layout",
-                            error,
-                        },
-                    );
+                    void log("error", "profile_unable_to_save_banner_layout", {
+                        component: "social-profile",
+                        operation: "save-banner-layout",
+                        error,
+                    });
                 }
             }
 
             if (kind === "avatar") {
                 if (isCurrent())
                     void updateNavbarAvatar().catch((error) =>
-                        log("[profile] navbar refresh failed", error),
+                        reportFailure("profile_navbar_refresh_failed", error),
                     );
             }
             return true;
         } catch (error) {
             if (error?.code === "missing_translation") throw error;
             if (!delivered) throw error;
-            void log("error", "[profile] uploaded image view refresh failed", {
+            void log("error", "profile_uploaded_image_view_refresh_failed", {
                 operation: "refreshAfterUpload",
                 errorName: error?.name,
             });
