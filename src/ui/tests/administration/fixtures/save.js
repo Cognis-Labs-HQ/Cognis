@@ -2,7 +2,7 @@ import { buildScrollTargetId } from "../../../app/administration/render-componen
 import { installAuthenticationFlow } from "./flows.js";
 import { createToggleBindings } from "../../../app/administration/reuse/toggle-bindings.js";
 import { createComponentToggleBindings } from "../../../app/administration/toggle-controls.js";
-import { createSubPageGuard } from "../../../app/administration/subpage-guard.js";
+import { createSectionGuard } from "../../../app/administration/subpage-guard.js";
 import { captureAccountGuard } from "../../../reuse/offline-identity.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -206,7 +206,7 @@ export async function environment({ createContribution } = {}) {
         ).bindDependencyLinks,
         createToggleBindings,
         createComponentToggleBindings,
-        createSubPageGuard,
+        createSectionGuard,
         createAdministrationLifetime: loadTestModule(
             new URL("../../../app/administration/lifetime.js", import.meta.url),
             { "../../reuse/offline-identity.js": { captureAccountGuard } },

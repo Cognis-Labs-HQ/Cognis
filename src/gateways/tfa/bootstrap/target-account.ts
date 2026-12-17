@@ -30,7 +30,7 @@ export async function authorizeTargetAccount(input: {
         return null;
     };
     const unavailable = (error: unknown): null => {
-        log?.("error", "TFA account target authorization is unavailable.", {
+        log?.("error", "tfa_account_target_authorization_is_unavailable", {
             component: "tfa-gateway",
             operation: "authorizeAccountTarget",
             errorName: error instanceof Error ? error.name : "UnknownError",
@@ -47,7 +47,7 @@ export async function authorizeTargetAccount(input: {
             accountId = requested.length ? requested[0] : claims.sub;
         }
     } catch (error) {
-        log?.("error", "Invalid encoded TFA account target.", {
+        log?.("error", "invalid_encoded_tfa_account_target", {
             component: "tfa-gateway",
             operation: "decodeAccountTarget",
             errorName: error instanceof Error ? error.name : "UnknownError",

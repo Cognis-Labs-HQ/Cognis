@@ -126,6 +126,7 @@ export async function fixture(context, options = {}) {
         getComputedStyle: window.getComputedStyle.bind(window),
     });
     const capabilities = new Map();
+    capabilities.set("ui:log", (level, ...args) => logs.push({ level, args }));
     const ctx = {
         capabilities: {
             get: (key) => capabilities.get(key),
@@ -133,6 +134,10 @@ export async function fixture(context, options = {}) {
         },
     };
     const boundaries = new Map([
+        [
+            "ui/reuse/capabilities.js",
+            { bindCapability: (id) => capabilities.get(id) },
+        ],
         [
             "ui/reuse/api-client.js",
             { apiFetch, requestTargetsApi: (path) => path.startsWith("/api/") },

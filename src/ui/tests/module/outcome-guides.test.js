@@ -10,7 +10,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
         const page = await fixture({ locale });
         const lifetime = new AbortController();
         try {
-            const rect = {
+            const bounds = {
                 left: 0,
                 top: 0,
                 right: 100,
@@ -19,8 +19,8 @@ for (const locale of ["en", "de", "id", "ja"]) {
                 height: 40,
             };
             page.window.HTMLElement.prototype.getBoundingClientRect = () =>
-                rect;
-            page.window.HTMLElement.prototype.getClientRects = () => [rect];
+                bounds;
+            page.window.HTMLElement.prototype.getClientRects = () => [bounds];
             page.window.HTMLElement.prototype.checkVisibility = () => true;
             registerFloatingMenus(page.host.ctx);
             page.host.ctx.capabilities.contribute(
