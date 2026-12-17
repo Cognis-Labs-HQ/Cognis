@@ -1,3 +1,7 @@
+import { bindCapability } from "/static/reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 import { createMessageActionOwner } from "./reuse/action-ownership.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { createFormBuilder } from "/static/reuse/form-builder.js";
@@ -46,13 +50,13 @@ export function createMessageTemplatesUi({
     }
 
     const log = (level, message, context) =>
-        console[level](message, {
+        writeDiagnostic(level, message, {
             component: "social-messages",
             ...context,
         });
 
     function reportFailure(error) {
-        log("error", "[messages] template persistence failed", {
+        log("error", "messages_template_persistence_failed", {
             operation: "saveTemplates",
             errorName: error.name,
         });
@@ -237,7 +241,7 @@ export function createMessageTemplatesUi({
                 action.finish();
                 return;
             }
-            log("info", "[messages] template saved", {
+            log("info", "messages_template_saved", {
                 operation: "saveTemplate",
             });
             renderSidebarTemplateList();
@@ -385,7 +389,7 @@ export function createMessageTemplatesUi({
                 savedMessageTemplates,
                 currentAccountId,
             );
-            log("info", "[messages] template deleted", {
+            log("info", "messages_template_deleted", {
                 operation: "deleteTemplate",
             });
             renderSidebarTemplateList();

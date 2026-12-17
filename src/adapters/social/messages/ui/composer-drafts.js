@@ -18,14 +18,12 @@ export function createMessageDrafts({
         );
     }
 
-    function restore(room) {
-        if (!isActive()) return;
-        const roomId = room?.id != null ? String(room.id) : null;
-        if (!roomId || roomId !== getSelectedRoomId()) return;
+    function restore(roomId) {
+        if (!isActive() || !roomId || roomId !== getSelectedRoomId()) return;
+        const input = getInput();
+        if (input) input.value = "";
         const persisted = manager.loadPersistedFormState(roomId);
         manager.restoreFormState(root, persisted);
-        const input = getInput();
-        if (persisted.size === 0 && input) input.value = "";
         restoring = true;
         try {
             input?.dispatchEvent(new Event("input"));

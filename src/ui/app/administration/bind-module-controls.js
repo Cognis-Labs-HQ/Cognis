@@ -36,7 +36,7 @@ export function bindModuleToggles(
             openPopup,
             getI18n: () => getState().i18n,
             showToast,
-            log: (...args) => console.error(...args),
+            log,
         });
     root.querySelectorAll('input[type="checkbox"][data-module]').forEach(
         (toggle) => {
@@ -201,7 +201,11 @@ export function bindModuleConfigureButtons(
                     showToast(i18n.t("ui.reuse.save_failed"), {
                         variant: "error",
                     });
-                    console.error(error);
+                    void log("error", "module_configure_failed", {
+                        component: "administration",
+                        operation: "configureModule",
+                        errorName: error?.name,
+                    });
                 }
             }
             row.addEventListener("click", openConfig);
@@ -279,7 +283,11 @@ export function bindGithubModuleImportButton(
                 variant: "success",
             });
         } catch (error) {
-            console.error(error);
+            void log("error", "module_save_failed", {
+                component: "administration",
+                operation: "saveModule",
+                errorName: error?.name,
+            });
             showToast(i18n.t("ui.reuse.save_failed"), {
                 variant: "error",
             });
