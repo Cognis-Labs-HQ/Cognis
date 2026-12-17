@@ -194,7 +194,7 @@ export async function editorFixture(
         renderComposerMarkdownPreview: (value) => escapeHtml(value),
         renderHero: ({ profile }) => {
             renderedProfiles.push(structuredClone(profile));
-            return '<button class="profile-hero-edit-btn">Edit Profile</button>';
+            return '<section class="profile-hero"><button class="profile-hero-edit-btn">Edit Profile</button></section>';
         },
         ...Object.fromEntries(
             [
