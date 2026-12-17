@@ -56,7 +56,7 @@ function waitForNotificationStyles(link, signal, log) {
         const failed = () => {
             void log?.(
                 "error",
-                "[notify-internal] notification styles failed to load",
+                "notify_internal_notification_styles_failed_to_load",
                 { component: "notify-internal", operation: "loadStyles" },
             );
             finish();
@@ -756,7 +756,7 @@ export async function mountProvider(ctx) {
                     if (decryptedPreview) toastPreview = decryptedPreview;
                 } catch (error) {
                     const log = ctx.capabilities.get("ui:log");
-                    log?.("error", "Notification preview unavailable.", {
+                    log?.("error", "notification_preview_unavailable", {
                         component: "notify-internal",
                         operation: "messagePreview",
                         errorName: error?.name,
