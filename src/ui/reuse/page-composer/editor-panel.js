@@ -1,19 +1,17 @@
 /**
  * Renders and positions the composer element panel and its save/discard actions.
  * Exports createEditorPanelHandlers for one main composer instance.
+ * Save, discard and reset use the composer-owned state.editSession.
  * @example const panel = createEditorPanelHandlers(dependencies); panel.createElementsPanel();
- * @param {object} dependencies Composer state, rendering and persistence callbacks.
+ * @param {object} dependencies Composer-owned state.editSession and rendering callbacks.
  * @returns {object} Panel creation and positioning operations.
  */
-import { commitLayoutEdit, stageLayoutReset } from "./layout-save.js";
 
 import { fitComposerPanel } from "./responsive-layout.js";
 export function createEditorPanelHandlers({
     state,
     i18n,
     bindPanelItemDrag,
-    endEditMode,
-    saveLayout,
     renderGridComposer,
     initializePlacements,
 }) {
@@ -181,38 +179,19 @@ export function createEditorPanelHandlers({
                 fitComposerPanel(panel);
             });
 
-        panel
-            .querySelector(".composer-done-btn")
-            .addEventListener("click", async (event) => {
+        for (const [selector, action] of [
+            [".composer-done-btn", () => state.editSession.save()],
+            [".composer-discard-btn", () => state.editSession.discard()],
+            [
+                ".composer-reset-btn",
+                () => state.editSession.save({ reset: true }),
+            ],
+        ]) {
+            panel.querySelector(selector).addEventListener("click", (event) => {
                 event.preventDefault();
-                await commitLayoutEdit({
-                    state,
-                    save: saveLayout,
-                    finish: endEditMode,
-                    render: renderGridComposer,
-                });
+                void action();
             });
-
-        panel
-            .querySelector(".composer-discard-btn")
-            .addEventListener("click", (event) => {
-                event.preventDefault();
-                state.layout = state.layoutSnapshot;
-                state.editing = false;
-                endEditMode();
-                renderGridComposer();
-            });
-
-        panel
-            .querySelector(".composer-reset-btn")
-            .addEventListener("click", (event) => {
-                event.preventDefault();
-                stageLayoutReset({
-                    state,
-                    initialize: initializePlacements,
-                    render: renderGridComposer,
-                });
-            });
+        }
 
         panel.querySelectorAll("[data-composer-panel-item]").forEach((item) => {
             const elementId = item.dataset.composerPanelItem;

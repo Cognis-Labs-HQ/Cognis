@@ -7,7 +7,7 @@
  * Usage:
  *   const nested = createNestedComposerHandlers(dependencies);
  *   await nested.mountSubComposer(element, section); // element declares subComposerOptions.
- *   nested.unmountSubComposer(element);
+ *   nested.unmountNestedComposer(element);
  *   nested.destroy(); // Also releases any remaining mounted grids.
  *
  * @param {object} deps Page lifetime, edit-mode callbacks, persistence, form-state and grid dependencies.
@@ -22,6 +22,10 @@ import {
     composerPresentation,
     applyComposerPresentation,
 } from "./presentation.js";
+/** Sub-composer helpers for nested page composer sections.
+ * Export: createSubComposerHandlers(deps). @param {object} deps @returns {object}
+ */
+import { createLayoutEditSession } from "./edit-session.js";
 
 import {
     buildOccupiedSet,
@@ -52,6 +56,8 @@ function createNestedComposerHandlers({
     buildDropZoneLine,
     loadLayoutFor,
     saveLayoutFor,
+    getEditToggleButton,
+    log,
     cloneLayoutData,
     captureFormState,
     restoreFormState,
@@ -253,7 +259,12 @@ function createNestedComposerHandlers({
             });
 
             cell.addEventListener("pointerdown", (event) => {
-                if (event.button !== 0 || event.isPrimary === false) return;
+                if (
+                    state.savePending ||
+                    event.button !== 0 ||
+                    event.isPrimary === false
+                )
+                    return;
                 if (event.target.closest("button")) return;
                 event.preventDefault();
                 const cellBounds = cell.getBoundingClientRect();
@@ -550,18 +561,6 @@ function createNestedComposerHandlers({
         return cell;
     }
 
-    async function saveNestedLayout(state) {
-        const saved = await saveLayoutFor(
-            state.preferenceKey,
-            state.layoutProfiles,
-            state.gridColumns,
-            state.layout,
-        );
-        if (!saved) return false;
-        state.layoutProfiles = saved;
-        return true;
-    }
-
     const { createSubElementsPanel: createNestedElementsPanel } =
         createNestedComposerPanelHandlers({
             i18n,
@@ -572,8 +571,6 @@ function createNestedComposerHandlers({
             clampComposerPanelLeft,
             getComposerPanelHorizontalBounds,
             canSubPlace: canNestedPlace,
-            endEditMode,
-            saveLayout: saveNestedLayout,
             initializeSubPlacements: initializeNestedPlacements,
             renderSubGrid: renderNestedGrid,
         });
@@ -704,6 +701,7 @@ function createNestedComposerHandlers({
         restoreFormState(state.container, nestedGridFormSnapshot);
         bindFormDraftPersistence(state.container, state.preferenceKey);
 
+        state.editSession.syncControls();
         if (renderedNewContent) state.onRender?.();
     }
 
@@ -715,6 +713,7 @@ function createNestedComposerHandlers({
                 layout: null,
                 layoutProfiles: { layoutsByGrid: {} },
                 editing: false,
+                savePending: false,
                 layoutSnapshot: null,
                 gridColumns: 1,
                 gridRows: 6,
@@ -744,6 +743,24 @@ function createNestedComposerHandlers({
             );
             state.layout = cloneLayoutData(loaded.layout);
             state.layoutProfiles = loaded.profiles;
+            state.editSession = createLayoutEditSession({
+                state,
+                i18n,
+                saveLayoutByKey: saveLayoutFor,
+                cloneLayoutData,
+                initialize: () => initializeNestedPlacements(state),
+                render: () => renderNestedGrid(state),
+                endEditMode,
+                getControls: () => ({
+                    grid: state.container,
+                    panel: document.getElementById(
+                        getNestedPanelId(state.preferenceKey),
+                    ),
+                    toggle: getEditToggleButton(),
+                }),
+                isMounted: () => Boolean(state.container?.isConnected),
+                log,
+            });
             nestedStates.set(elementDefinition.id, state);
         }
 
@@ -765,6 +782,7 @@ function createNestedComposerHandlers({
             state.resizeObserver.disconnect();
         }
         state.resizeObserver = new ResizeObserver(() => {
+            if (state.savePending) return;
             if (!state.container || !document.contains(state.container)) {
                 state.resizeObserver?.disconnect();
                 state.resizeObserver = null;
@@ -822,17 +840,23 @@ function createNestedComposerHandlers({
             state.container.innerHTML = "";
         }
         state.container = null;
+        state.editToggleAbortController?.abort();
+        state.editSession.syncControls();
     }
 
     function destroy() {
-        for (const id of nestedStates.keys()) unmountNestedComposer({ id });
+        for (const [id, state] of nestedStates) {
+            state.editSession.destroy();
+            unmountNestedComposer({ id });
+        }
         nestedStates.clear();
     }
 
     return {
+        hasPendingSave: () =>
+            [...nestedStates.values()].some((state) => state.savePending),
         destroy,
         mountSubComposer: mountNestedComposer,
-        saveSubLayout: saveNestedLayout,
         unmountSubComposer: unmountNestedComposer,
         renderSubGrid: renderNestedGrid,
         computeSubGridDimensions: computeNestedGridDimensions,

@@ -32,14 +32,15 @@ function registerSaveFlow(ctx) {
         const log = (...args) => ctx.capabilities.get("ui:log")?.(...args);
         try {
             data.profiles = await input.save(...input.args, input.signal);
-            if (!input.signal?.aborted)
+            if (!input.signal?.aborted && input.notify)
                 log("info", "page_layout_updated", {
                     component: "ui",
                     operation: "saveLayout",
                 });
         } catch (error) {
             data.failed = true;
-            if (!input.signal?.aborted)
+            data.failure = error;
+            if (!input.signal?.aborted && input.notify)
                 log("error", "page_layout_update_failed", {
                     component: "ui",
                     operation: "saveLayout",
@@ -49,7 +50,7 @@ function registerSaveFlow(ctx) {
         }
     });
     ctx.extendFlow(FLOW, "notify", { id: FLOW }, ({ input, data }) => {
-        if (input.signal?.aborted) return;
+        if (input.signal?.aborted || !input.notify) return;
         input.notify(
             input.i18n.t(
                 data.failed
@@ -66,12 +67,13 @@ function registerSaveFlow(ctx) {
  * Registers the shared save flow once per ctx; each returned handler owns pending writes.
  * Persistence must resolve with updated layout profiles and reject on failed writes.
  * Calls sharing a pending preference key share its promise and first layout snapshot.
- * Persistence failures resolve to null after feedback; flow/translation failures reject.
+ * A handler with a notifier returns null for persistence failures. Owners that
+ * present their own feedback receive the original failure.
  *
  * @param {object} options Injected persistence, feedback and lifetime dependencies.
  * @param {object} options.ctx Host with flowExists/registerFlow/extendFlow/runFlow and capabilities.
  * @param {function(string, object, number, object, AbortSignal=): Promise<object>} options.save Raw persistence operation.
- * @param {function(string, object): void} options.notify Localized toast presenter.
+ * @param {function(string, object): void} [options.notify] Localized toast presenter.
  * @param {{t: function(string): string}} options.i18n Translation lookup, including save feedback keys.
  * @param {AbortSignal} [options.signal] Page lifetime; cancels requests and suppresses late feedback.
  * @returns {function(string, object, number, object): Promise<object|null>} Save(key, profiles, columns, layout); updated profiles on success, null on persistence failure/cancellation.
@@ -89,11 +91,14 @@ export function createLayoutSaveHandler({ ctx, save, notify, i18n, signal }) {
                 signal,
                 args: [key, profiles, columns, structuredClone(layout)],
             })
-            .then((result) =>
-                signal?.aborted || result.data.failed
-                    ? null
-                    : result.data.profiles,
-            )
+            .then(({ data }) => {
+                if (signal?.aborted) return null;
+                if (data.failed) {
+                    if (!notify) throw data.failure;
+                    return null;
+                }
+                return data.profiles;
+            })
             .finally(() => pending.delete(key));
         pending.set(key, task);
         return task;

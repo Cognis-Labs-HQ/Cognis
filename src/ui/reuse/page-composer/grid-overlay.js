@@ -42,8 +42,6 @@ export function createGridOverlayHandlers({
     escapeHtml,
     getGridSize,
     renderGridComposer,
-    saveLayout,
-    endEditMode,
 }) {
     const {
         computeGridDimensions,
@@ -288,7 +286,12 @@ export function createGridOverlayHandlers({
                 i18n,
             });
             cell.addEventListener("pointerdown", (event) => {
-                if (event.button !== 0 || event.isPrimary === false) return;
+                if (
+                    state.savePending ||
+                    event.button !== 0 ||
+                    event.isPrimary === false
+                )
+                    return;
                 if (event.target.closest("button")) return;
                 event.preventDefault();
                 const cellBounds = cell.getBoundingClientRect();
@@ -667,8 +670,6 @@ export function createGridOverlayHandlers({
         state,
         i18n,
         bindPanelItemDrag,
-        endEditMode,
-        saveLayout,
         renderGridComposer,
         initializePlacements,
     });

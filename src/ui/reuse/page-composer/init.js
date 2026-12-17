@@ -34,7 +34,8 @@
  * }} options
  * @returns {{ init(): Promise<void>, refresh(elements: Array): void, refreshElements(elementIds: string[]): void, openToolbar(trigger?: HTMLElement): void, closeToolbar(): void, getFloatingSlot(id: string): HTMLElement|null, showToast(message: string, options?: object): () => void }}
  */
-import { createLayoutSaveHandler, commitLayoutEdit } from "./layout-save.js";
+import { createLayoutEditSession } from "./edit-session.js";
+import { createLayoutSaveHandler } from "./layout-save.js";
 import { bindCapability } from "../capabilities.js";
 
 import { watchComposerPresentation } from "./presentation.js";
@@ -160,6 +161,7 @@ export function createPageComposer(
     let focusControl = null;
     let nestedComposerHandlers = null;
     let gridOverlayHandlers = null;
+    let editSession = null;
     const tutorialLifetime = new AbortController();
 
     function destroy() {
@@ -170,6 +172,7 @@ export function createPageComposer(
         delete root.dataset.composerTouch;
         viewportCleanup?.();
         presentationCleanup?.();
+        editSession?.destroy();
         activePresenceTracker?.destroy();
         activePresenceTracker = null;
         resizeObserver?.disconnect();
@@ -222,8 +225,6 @@ export function createPageComposer(
     const saveLayoutByKey = createLayoutSaveHandler({
         ctx: uiCtx,
         save: persistLayoutByKey,
-        notify: showToast,
-        i18n,
         signal: tutorialLifetime.signal,
     });
 
@@ -247,18 +248,6 @@ export function createPageComposer(
 
     function hasStoredLayoutProfiles() {
         return Object.keys(layoutProfiles?.layoutsByGrid ?? {}).length > 0;
-    }
-
-    async function saveLayout() {
-        const saved = await saveLayoutByKey(
-            preferenceKey,
-            layoutProfiles,
-            gridColumns,
-            layout,
-        );
-        if (!saved) return false;
-        layoutProfiles = saved;
-        return true;
     }
 
     function applyLayoutForCurrentGridColumns() {
@@ -298,6 +287,13 @@ export function createPageComposer(
         stackAt,
         readingOrder,
         preferenceKey,
+        savePending: false,
+        get layoutProfiles() {
+            return layoutProfiles;
+        },
+        set layoutProfiles(value) {
+            layoutProfiles = value;
+        },
         persistLayoutPreferences,
         subPageNavigation: nestedPageNavigation,
         onRender: () => {
@@ -385,8 +381,6 @@ export function createPageComposer(
         escapeHtml,
         getGridSize,
         renderGridComposer: () => renderer.renderGridComposer(),
-        saveLayout,
-        endEditMode,
     });
 
     nestedComposerHandlers = createNestedComposerHandlers({
@@ -404,6 +398,8 @@ export function createPageComposer(
         buildDropZoneLine: gridOverlayHandlers.buildDropZoneLine,
         loadLayoutFor: loadLayoutByKey,
         saveLayoutFor: saveLayoutByKey,
+        getEditToggleButton: getComposerEditToggleButton,
+        log: uiCtx.capabilities.get("ui:log"),
         cloneLayoutData,
         captureFormState,
         restoreFormState,
@@ -460,6 +456,24 @@ export function createPageComposer(
         syncSubLayoutToCurrentGridColumns: syncNestedLayoutToCurrentGridColumns,
     } = renderer;
 
+    editSession = composerState.editSession = createLayoutEditSession({
+        state: composerState,
+        i18n,
+        saveLayoutByKey,
+        cloneLayoutData,
+        initialize: () => gridOverlayHandlers.initializePlacements(),
+        render: () => render(),
+        endEditMode,
+        getControls: () => ({
+            grid: contentGrid,
+            panel: composerState.elementsPanel,
+            toggle: getComposerEditToggleButton(),
+        }),
+        isMounted: () =>
+            !composerDestroyed && Boolean(contentGrid?.isConnected),
+        log: uiCtx.capabilities.get("ui:log"),
+    });
+
     function syncNestedEditToggle(state) {
         const editButton = getComposerEditToggleButton();
         if (!editButton) return;
@@ -472,8 +486,10 @@ export function createPageComposer(
             return;
         }
         editButton.hidden = false;
+        editToggleAbortController?.abort();
         state.editToggleAbortController?.abort();
         state.editToggleAbortController = new AbortController();
+        editToggleAbortController = state.editToggleAbortController;
         const { signal } = state.editToggleAbortController;
         if (!state.editing) {
             editButton.innerHTML =
@@ -497,13 +513,8 @@ export function createPageComposer(
             editButton.title = i18n.t("ui.reuse.done");
             editButton.addEventListener(
                 "click",
-                async () => {
-                    await commitLayoutEdit({
-                        state,
-                        save: () => nestedComposerHandlers.saveSubLayout(state),
-                        finish: endEditMode,
-                        render: () => renderNestedGrid(state),
-                    });
+                () => {
+                    void state.editSession.save();
                 },
                 { signal },
             );
@@ -545,17 +556,13 @@ export function createPageComposer(
             editButton.title = i18n.t("ui.reuse.done");
             editButton.addEventListener(
                 "click",
-                async () => {
-                    await commitLayoutEdit({
-                        state: composerState,
-                        save: saveLayout,
-                        finish: endEditMode,
-                        render,
-                    });
+                () => {
+                    void editSession.save();
                 },
                 { signal },
             );
         }
+        editSession?.syncControls();
     }
 
     function getComposerEditToggleButton() {
@@ -788,6 +795,7 @@ export function createPageComposer(
 
         if (!nestedPageNavigation && contentGrid) {
             resizeObserver = new ResizeObserver(() => {
+                if (composerState.savePending) return;
                 if (!contentGrid || !document.contains(contentGrid)) return;
                 const newColumns = getPreferredGridColumnCount();
                 const compact = isCompactComposer(contentGrid, stackAt);
@@ -877,6 +885,12 @@ export function createPageComposer(
     }
 
     function refresh(newElements) {
+        if (
+            composerDestroyed ||
+            composerState.savePending ||
+            nestedComposerHandlers.hasPendingSave()
+        )
+            return;
         const previousScrollLeft = window.scrollX;
         const previousScrollTop = window.scrollY;
         if (editing) endEditMode();
