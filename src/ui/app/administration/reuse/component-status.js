@@ -37,6 +37,16 @@ export async function changeComponentStatus(
         clearTimeout(timer);
         dismiss?.();
     }
+    reportComponentChange({ i18n, showToast }, { kind, id, name, action });
+    return true;
+}
+/** Publish an acknowledged change to the user and lifecycle listeners. */
+export function reportComponentChange(
+    { i18n, showToast },
+    { kind, id, name, action },
+) {
+    const message = (key) =>
+        i18n.t(key).replace("{{component}}", () => name || id);
     showToast(
         message(
             action === "enable"
@@ -65,7 +75,6 @@ export async function changeComponentStatus(
         globalThis.window?.dispatchEvent?.(
             new Event("cognis:navbar-plugins-refresh"),
         );
-    return true;
 }
 
 /** Report each committed change, including dependencies and gateway cascades.

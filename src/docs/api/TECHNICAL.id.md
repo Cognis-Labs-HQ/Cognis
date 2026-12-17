@@ -20,6 +20,12 @@ Respons GET sesi yang dideklarasikan komponen dan ditangani cache pembacaan meny
 
 Permintaan yang tidak dideklarasikan, kredensial tamu, header Authorization eksplisit, dan pembacaan dengan `bufferOffline: false` mengembalikan Response asli tanpa perubahan. Response kesalahan berstatus nol atau buram juga diteruskan tanpa perubahan dan tanpa penanda tambahan. Penerima kesalahan HTTP yang dikelola memperoleh aliran isi yang dapat dibaca secara independen. Nilai ini menjelaskan hasil pembacaan pada klien, bukan revisi server atau keputusan otorisasi; pemeriksaan kepemilikan dan akses yang ada tetap berlaku.
 
+### Keputusan Administrasi
+
+Dialog Nonaktifkan menempatkan Batal yang netral terlebih dahulu dan menandai Nonaktifkan sebagai tindakan berbahaya. Aktifkan tetap positif. Batal, tutup, dan Escape tidak mengubah status komponen. Kontrol yang sedang memproses tidak memulai operasi yang sama lagi. Meninggalkan tampilan komponen, mengganti halaman Administrasi, atau mengubah sesi membatalkan pekerjaan yang belum dikirim. Permintaan yang sudah dikirim tidak dapat dibatalkan kembali. Permintaan yang ditolak menghentikan perubahan dependennya. Jika hasilnya tidak pasti atau pembacaan gagal setelah perubahan diterima, kontrol tetap tidak tersedia hingga Administrasi dimuat ulang untuk membaca status terkini. Saat meninggalkan draf, Tetap bersifat netral dan Buang dan Lanjutkan bersifat destruktif; hanya pilihan kedua yang menghapus draf.
+
+Adaptor yang dikunci secara individual tetap dikelola oleh gateway-nya. Tindakan gateway tidak mengirim perubahan individual untuk adaptor tersebut atau menawarkannya sebagai pilihan Aktifkan adaptor.
+
 ## Keamanan
 
 Klaim sesi/Bearer dan kebijakan rute diperiksa sebelum pekerjaan terlindungi. Peran tidak menggantikan pemeriksaan sumber daya. Kredensial, payload pribadi, dan keputusan otorisasi tidak boleh berada dalam dokumentasi publik atau URL diagnostik.
