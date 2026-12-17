@@ -333,7 +333,12 @@ async function runLifecycleAction(
         );
         if (!dependencySelection) return false;
     }
+    // Complete activation feedback before navigation releases the marketplace.
+    let configurationTarget;
     const result = await runModuleLifecycleAction(module, action, owner, {
+        onConfigure(target) {
+            configurationTarget = target;
+        },
         settingsSignal,
         branch: selectedBranch(module),
         onBranchSelected: (branch) => selectedBranches.set(module.uuid, branch),
@@ -410,7 +415,31 @@ async function runLifecycleAction(
                 variant: "warning",
             });
         }
-        void refreshAfterLifecycle(owner);
+        if (outcome === "confirmed" && configurationTarget && owner.visible()) {
+            try {
+                await uiCtx.capabilities.get("ui:navigate")?.(
+                    configurationTarget,
+                );
+            } catch (error) {
+                if (owner.visible()) {
+                    uiCtx.capabilities.get("ui:log")?.(
+                        "warn",
+                        "module_activation_guidance_unavailable",
+                        {
+                            moduleId: module.id,
+                            name: error?.name,
+                        },
+                    );
+                    showToast(
+                        owner.i18n.t("ui.app.modules.guidance_unavailable"),
+                        {
+                            variant: "warning",
+                        },
+                    );
+                }
+            }
+        }
+        if (owner.visible()) void refreshAfterLifecycle(owner);
     }
     // An observed state does not acknowledge activation or required setup.
     return outcome === "confirmed";
