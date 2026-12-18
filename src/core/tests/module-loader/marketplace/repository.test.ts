@@ -341,3 +341,41 @@ for (const provider of ["github", "gitlab"] as const) {
         });
     }
 }
+
+for (const releases of [false, true]) {
+    test(`GitHub numeric pagination stays on the configured ${releases ? "tags" : "branches"} endpoint`, async (context) => {
+        const repository = new TestMarketplaceRepository(
+            "sources.json",
+            "modules",
+        );
+        const collection = releases ? "tags" : "branches";
+        const requests: string[] = [];
+        const second = { name: "later", commit: { sha: "c".repeat(40) } };
+        let next = `https://api.github.com/repositories/1247167614/${collection}?per_page=100&page=2`;
+        context.mock.method(globalThis, "fetch", async (input: string) => {
+            requests.push(String(input));
+            return new URL(input).searchParams.has("page")
+                ? Response.json([second])
+                : Response.json([], {
+                      headers: { link: `<${next}>; rel="next"` },
+                  });
+        });
+        assert.deepEqual(await repository.channels(githubSource, releases), [
+            { name: "later", commit: second.commit.sha },
+        ]);
+        const original = `https://api.github.com/repos/example/notes/${collection}?per_page=100`;
+        assert.deepEqual(requests, [original, original + "&page=2"]);
+        for (next of [
+            `https://other.test/repositories/1247167614/${collection}?page=2`,
+            "https://api.github.com/repositories/1247167614/contents?page=2",
+            `https://api.github.com/repositories/1247167614/${collection}?page=2&page=3`,
+        ]) {
+            requests.length = 0;
+            await assert.rejects(
+                repository.channels(githubSource, releases),
+                /module_source_pagination_invalid/,
+            );
+            assert.deepEqual(requests, [original]);
+        }
+    });
+}
