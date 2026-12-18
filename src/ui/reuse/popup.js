@@ -265,6 +265,10 @@ function ensureStylesheet() {
         stylesheetReady = Promise.resolve();
         return stylesheetReady;
     }
+    if (!latestStylesheet && !("caches" in globalThis)) {
+        stylesheetReady = installNetworkStylesheet();
+        return stylesheetReady;
+    }
     stylesheetReady = (async () => {
         if (await installCachedStylesheet()) return;
         await installNetworkStylesheet();

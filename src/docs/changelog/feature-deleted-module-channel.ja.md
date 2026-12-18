@@ -24,3 +24,4 @@
 - [d43df50](https://github.com/Cognis-Labs-HQ/Cognis/commit/d43df50371d28231e72fcdfa41ba26b6c4b3fedf)
 - [a9b746c](https://github.com/Cognis-Labs-HQ/Cognis/commit/a9b746c2ce4a6d0d28ab9ce6a603d333d8d7a528)
 - [83719cd](https://github.com/Cognis-Labs-HQ/Cognis/commit/83719cdff9d3e598d4a7f2069140ac43e71b4429)
+- [b8c721a](https://github.com/Cognis-Labs-HQ/Cognis/commit/b8c721a134f27bd53fa43cd45cf375fba5b9c59e)
