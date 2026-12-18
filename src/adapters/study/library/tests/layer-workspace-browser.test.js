@@ -36,7 +36,10 @@ test(
             },
         );
         context.after(() => server.close());
-        const browser = await launchChromium(executable);
+        // This fixture launches the first browser on a cold CI runner.
+        const browser = await launchChromium(executable, {
+            attemptTimeoutMs: 30_000,
+        });
         context.after(() => browser.close());
         await browser.command("Page.navigate", { url: server.url });
         try {
