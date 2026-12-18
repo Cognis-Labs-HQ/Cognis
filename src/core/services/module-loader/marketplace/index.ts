@@ -17,7 +17,7 @@ import path from "node:path";
 import type { ModuleManifest } from "../../../contracts/module-manifest.js";
 import { validateModuleRepository } from "../repository-validator.js";
 import { checkoutModuleRepository } from "./checkout.js";
-import { MarketplaceServiceBase } from "./base.js";
+import { MarketplaceServiceBase, type SourceScan } from "./base.js";
 
 const SOURCE_SCAN_INTERVAL_MS = 60 * 60 * 1000;
 const GITHUB_PAT_PERMISSION_DOCUMENTS =
@@ -129,7 +129,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
     private readonly installationLocks = new Map<string, Promise<void>>();
     private readonly sourceScans = new Map<
         string,
-        { revision?: string; request: Promise<ModuleDiscoveryResult> }
+        { revision?: string; request: Promise<SourceScan> }
     >();
     private readonly sources = new ModuleSourceRegistry(
         this.statePath,
@@ -331,9 +331,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
         );
     }
 
-    private scanConfiguredSource(
-        source: ModuleSource,
-    ): Promise<ModuleDiscoveryResult> {
+    private scanConfiguredSource(source: ModuleSource): Promise<SourceScan> {
         const previous = this.sourceScans.get(source.uuid);
         if (previous && previous.revision === source.revision)
             return previous.request;
@@ -375,7 +373,8 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
             { module: MarketplaceModule; cached: boolean }
         >();
         for (const source of selectedSources) {
-            const cachedModules = await this.readCachedCatalog([source.uuid]);
+            let cachedModules: MarketplaceModule[];
+            let publish = false;
             const lastAttemptAt = (await this.readScanAttempts())[
                 `${source.uuid}:${source.revision ?? "default"}`
             ];
@@ -385,6 +384,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
                 lastAttemptAt &&
                 Date.now() - Date.parse(lastAttemptAt) < SOURCE_SCAN_INTERVAL_MS
             ) {
+                cachedModules = await this.readCachedCatalog([source.uuid]);
                 this.log("info", "Module source scan served from cache.", {
                     sourceUuid: source.uuid,
                     sourceName: source.name,
@@ -402,9 +402,18 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
                 });
                 try {
                     const scan = await this.scanConfiguredSource(source);
-                    modules = scan.modules;
+                    // A concurrent refresh or installation may have completed during I/O.
+                    cachedModules = await this.readCachedCatalog([source.uuid]);
+                    const retained = cachedModules.filter((module) =>
+                        scan.inconclusiveCloneUrls.has(module.cloneUrl),
+                    );
+                    modules = [...retained, ...scan.modules];
+                    publish =
+                        scan.sourceFailures.length === 0 ||
+                        scan.modules.length > 0;
                     sourceFailures.push(...scan.sourceFailures);
                 } catch (error) {
+                    cachedModules = await this.readCachedCatalog([source.uuid]);
                     modules = cachedModules;
                     const errorMessage =
                         error instanceof Error ? error.message : String(error);
@@ -472,6 +481,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
                 return false;
             });
             if (
+                publish &&
                 !(await this.replaceCachedSource(
                     source.uuid,
                     accepted,

@@ -18,6 +18,37 @@ const MAX_MARKETPLACE_ASSET_BYTES = 10 * 1024 * 1024;
 const CANONICAL_UUID =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function parseChannelReferences(
+    references: Array<Record<string, unknown>>,
+): Array<{ name: string; commit: string }> {
+    return references.map((reference) => {
+        if (
+            !reference ||
+            typeof reference !== "object" ||
+            Array.isArray(reference)
+        ) {
+            throw new Error("invalid_module_channel_listing");
+        }
+        const name = reference.name;
+        const commit = reference.commit;
+        if (!commit || typeof commit !== "object" || Array.isArray(commit)) {
+            throw new Error("invalid_module_channel_listing");
+        }
+        const identity =
+            (commit as Record<string, unknown>).sha ??
+            (commit as Record<string, unknown>).id;
+        if (
+            typeof name !== "string" ||
+            !name.trim() ||
+            typeof identity !== "string" ||
+            !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(identity)
+        ) {
+            throw new Error("invalid_module_channel_listing");
+        }
+        return { name, commit: identity };
+    });
+}
+
 export class MarketplaceRepository {
     protected readonly context: Ctx;
     protected readonly credentialContext = new CredentialContext();
@@ -45,6 +76,21 @@ export class MarketplaceRepository {
         return path.join(this.cacheRoot, "assets");
     }
 
+    protected publicGithubFile(
+        source: ModuleSource,
+        projectPath: string,
+        defaultBranch: string,
+        assetPath: string,
+    ): string | undefined {
+        const publicGithub =
+            source.provider === "github" &&
+            source.baseUrl === "https://api.github.com" &&
+            source.scanPrivateRepos !== true;
+        return publicGithub
+            ? `https://raw.githubusercontent.com/${projectPath.split("/").map(encodeURIComponent).join("/")}/${encodeURIComponent(defaultBranch)}/${assetPath.replaceAll("\\", "/").split("/").map(encodeURIComponent).join("/")}`
+            : undefined;
+    }
+
     protected async cacheRepositoryAsset(
         source: ModuleSource,
         projectPath: string,
@@ -58,13 +104,14 @@ export class MarketplaceRepository {
             defaultBranch,
             assetPath,
         );
-        const publicGithub =
-            source.provider === "github" &&
-            source.baseUrl === "https://api.github.com" &&
-            source.scanPrivateRepos !== true;
-        const assetUrl = publicGithub
-            ? `https://raw.githubusercontent.com/${projectPath.split("/").map(encodeURIComponent).join("/")}/${encodeURIComponent(defaultBranch)}/${assetPath.replaceAll("\\", "/").split("/").map(encodeURIComponent).join("/")}`
-            : endpoint;
+        const rawUrl = this.publicGithubFile(
+            source,
+            projectPath,
+            defaultBranch,
+            assetPath,
+        );
+        const publicGithub = Boolean(rawUrl);
+        const assetUrl = rawUrl ?? endpoint;
         const requestHeaders = new Headers(publicGithub ? {} : headers);
         if (source.provider === "github" && !publicGithub)
             requestHeaders.set("accept", "application/vnd.github.raw+json");
@@ -279,28 +326,22 @@ export class MarketplaceRepository {
             source.provider === "github"
                 ? `${source.baseUrl}/repos/${projectPath}/branches?per_page=100`
                 : `${source.baseUrl}/projects/${encodeURIComponent(projectPath)}/repository/branches?per_page=100`;
-        return (await this.fetchPaginated(endpoint, headers))
-            .map((branch) => ({
-                name: String(branch.name ?? ""),
-                commit: String(
-                    (branch.commit as Record<string, unknown> | undefined)
-                        ?.sha ??
-                        (branch.commit as Record<string, unknown> | undefined)
-                            ?.id ??
-                        "",
-                ),
-            }))
-            .filter((branch) => branch.name && branch.commit);
+        return parseChannelReferences(
+            await this.fetchPaginated(endpoint, headers),
+        );
     }
 
     protected async attachVersions<T extends { name: string; commit: string }>(
         source: ModuleSource,
         projectPath: string,
         refs: T[],
+        knownVersions: ReadonlyMap<string, string>,
         headers: Record<string, string>,
     ): Promise<Array<T & { version?: string }>> {
         return Promise.all(
             refs.map(async (ref) => {
+                const version = knownVersions.get(ref.commit);
+                if (version) return { ...ref, version };
                 const response = await fetchMarketplaceResource(
                     source.provider === "github"
                         ? this.resolveGithubManifestUrl(
@@ -356,17 +397,9 @@ export class MarketplaceRepository {
             source.provider === "github"
                 ? `${source.baseUrl}/repos/${projectPath}/tags?per_page=100`
                 : `${source.baseUrl}/projects/${encodeURIComponent(projectPath)}/repository/tags?per_page=100`;
-        return (await this.fetchPaginated(endpoint, headers))
-            .map((tag) => ({
-                name: String(tag.name ?? ""),
-                commit: String(
-                    (tag.commit as Record<string, unknown> | undefined)?.sha ??
-                        (tag.commit as Record<string, unknown> | undefined)
-                            ?.id ??
-                        "",
-                ),
-            }))
-            .filter((tag) => tag.name && tag.commit);
+        return parseChannelReferences(
+            await this.fetchPaginated(endpoint, headers),
+        );
     }
 
     protected async fetchPaginated(
@@ -379,16 +412,47 @@ export class MarketplaceRepository {
         const visited = new Set<string>();
         while (nextUrl) {
             const current = new URL(nextUrl, first);
+            // GitHub canonicalizes owner/name to numeric IDs in Link headers.
+            // Only take the page number. Never forward credentials to an alias.
+            if (current.pathname !== first.pathname) {
+                const canonical = first.pathname
+                    .replace(
+                        /\/repos\/[^/]+\/[^/]+\/(branches|tags)$/,
+                        "/repositories/:id/$1",
+                    )
+                    .replace(
+                        /\/orgs\/[^/]+\/repos$/,
+                        "/organizations/:id/repos",
+                    );
+                const page = current.searchParams.get("page");
+                if (
+                    canonical === first.pathname ||
+                    current.pathname.replace(
+                        /\/(repositories|organizations)\/\d+\//,
+                        "/$1/:id/",
+                    ) !== canonical ||
+                    !page ||
+                    !/^[1-9]\d*$/.test(page) ||
+                    current.searchParams.getAll("page").length !== 1
+                )
+                    throw new Error("module_source_pagination_invalid");
+                current.pathname = first.pathname;
+            }
             if (
                 current.origin !== first.origin ||
                 current.pathname !== first.pathname ||
                 current.username ||
                 current.password ||
-                visited.has(current.href) ||
                 [...current.searchParams.keys()].some(
                     (key) => key !== "page" && !first.searchParams.has(key),
                 )
             )
+                throw new Error("module_source_pagination_invalid");
+            const page = current.searchParams.get("page");
+            current.search = first.search;
+            if (page) current.searchParams.set("page", page);
+            current.hash = "";
+            if (visited.has(current.href))
                 throw new Error("module_source_pagination_invalid");
             visited.add(current.href);
             nextUrl = current.href;
