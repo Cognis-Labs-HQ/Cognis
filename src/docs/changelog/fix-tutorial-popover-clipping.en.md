@@ -1,0 +1,9 @@
+# Tutorial Highlights
+
+**Feature Branch:** fix-tutorial-popover-clipping
+
+## Follow floating windows
+
+The tutorial highlight follows the visible window as it moves or changes size, even outside the page panel.
+
+## Commits
