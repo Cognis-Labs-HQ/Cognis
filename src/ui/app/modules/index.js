@@ -16,7 +16,6 @@ import { escapeHtml } from "../../reuse/escape-html.js";
 import { openPopup } from "../../reuse/popup.js";
 import { showToast } from "../../reuse/toast.js";
 import { renderMarkdown } from "../../reuse/markdown-renderer.js";
-import { beginButtonLoading } from "../../reuse/button-loading.js";
 import { beginPageLoading, mountWhenDirect } from "../../reuse/page-entry.js";
 import { replaceMountScope } from "../../reuse/mount-scope.js";
 import { openHamburgerMenu } from "../../reuse/hamburger-menu.js";
@@ -30,6 +29,7 @@ import {
     installModule,
     loadAvailableModules,
     loadMarketplaceState,
+    loadModuleTasks,
     saveModuleReleaseChannel,
     setModuleEnabled,
     uninstallModule,
@@ -71,11 +71,14 @@ import {
 import { releaseChannels, selectReleaseChannel } from "./release-channels.js";
 import {
     createModulesPagePolling,
-    createSerializedOperationQueue,
+    startTaskPolling,
     reportMarketplaceSourceFailures,
 } from "./polling.js";
 import {
     renderAvailableVersion as renderVersion,
+    renderActions,
+    renderActivity,
+    renderState,
     createSelectedBranchResolver,
     renderRepositoryLink as renderRepository,
     renderRestartWarning as renderRestart,
@@ -99,7 +102,7 @@ let refreshScreenshotCarousels = () => {};
 let pageMountController = null;
 const selectedBranches = new Map();
 const pendingModuleActions = new Map();
-const pendingDependencyChecks = new Set();
+let serverTasks = [];
 const screenshotIndexes = new Map();
 const selectedBranch = createSelectedBranchResolver(
     selectedBranches,
@@ -113,7 +116,25 @@ const PRIVATE_SOURCE_FAILURE_KEYS = new Set([
 
 export const isMarketplaceRefreshPending = () => marketplaceRefreshPending;
 
-const queueModuleLifecycleAction = createSerializedOperationQueue();
+function pendingFor(uuid) {
+    return (
+        serverTasks.find(
+            (task) =>
+                task.moduleUuid === uuid &&
+                ["queued", "running"].includes(task.status),
+        ) ?? pendingModuleActions.get(uuid)
+    );
+}
+
+function activity() {
+    return renderActivity(
+        serverTasks,
+        pendingModuleActions,
+        modules,
+        i18n,
+        escapeHtml,
+    );
+}
 
 const reportSourceFailures = (failures) =>
     reportMarketplaceSourceFailures({
@@ -126,9 +147,7 @@ const reportSourceFailures = (failures) =>
 const startMarketplacePolling = createModulesPagePolling({
     isRefreshPending: () =>
         uiCtx.capabilities.get("offline:state")?.isOffline() === true ||
-        marketplaceRefreshPending ||
-        pendingModuleActions.size > 0 ||
-        pendingDependencyChecks.size > 0,
+        marketplaceRefreshPending,
     loadKnownModules: (signal) => loadKnownModules(false, signal),
     discoverSources: (signal) => discoverConfiguredSources(false, signal),
     log: (...args) => uiCtx.capabilities.get("ui:log")?.(...args),
@@ -136,14 +155,24 @@ const startMarketplacePolling = createModulesPagePolling({
 });
 
 function renderAvailableVersion(module) {
-    return renderVersion({
-        module,
-        selectedBranch,
-        releaseChannels,
-        compareVersions,
-        formatVersion,
-        escapeHtml,
-    });
+    return (
+        renderState(
+            module,
+            i18n,
+            selectedBranch,
+            hasModuleUpdate,
+            moduleChangeDirection,
+            escapeHtml,
+        ) +
+        renderVersion({
+            module,
+            selectedBranch,
+            releaseChannels,
+            compareVersions,
+            formatVersion,
+            escapeHtml,
+        })
+    );
 }
 
 function renderPresentationError(module) {
@@ -186,52 +215,15 @@ function renderRestartWarning(module) {
 }
 
 function renderLifecycleActions(module) {
-    if (module.restartRequired) {
-        return `<button type="button" class="btn-neutral" disabled>${escapeHtml(i18n.t("ui.app.modules.restart_required"))}</button>`;
-    }
-    if (!module.installed && !module.status) {
-        return renderLifecycleButton(module, "install", "confirm");
-    }
-    const pendingAction = pendingModuleActions.get(module.uuid);
-    const installedLabel =
-        pendingAction === "change-channel"
-            ? i18n.t("ui.app.modules.changing_release_channel")
-            : pendingAction === "force-update"
-              ? i18n.t("ui.app.modules.installing")
-              : i18n.t("ui.reuse.installed");
-    const installedPending = ["change-channel", "force-update"].includes(
-        pendingAction,
-    );
-    const installedState = `<button type="button" class="btn-neutral${installedPending ? " button-loading" : ""}" disabled${installedPending ? ' aria-busy="true"' : ""}>${escapeHtml(installedLabel)}</button>`;
-    if (module.status === "enabled") {
-        return `${installedState}${hasModuleUpdate(module, selectedBranch(module)) ? renderLifecycleButton(module, "update", "confirm") : ""}${renderLifecycleButton(module, "disable", "cancel")}`;
-    }
-    return `${installedState}${hasModuleUpdate(module, selectedBranch(module)) ? renderLifecycleButton(module, "update", "confirm") : ""}${renderLifecycleButton(module, "enable", "confirm")}${renderLifecycleButton(module, "uninstall", "cancel")}`;
-}
-
-function renderLifecycleButton(module, action, consequence) {
-    const pendingAction = pendingModuleActions.get(module.uuid);
-    const isPending = pendingAction === action;
-    const isBlocked = Boolean(pendingAction);
-    const updateDirection =
-        action === "update"
-            ? moduleChangeDirection(module, selectedBranch(module))
-            : action;
-    const pendingLabelKey =
-        {
-            enable: "ui.app.modules.enabling",
-            disable: "ui.app.modules.disabling",
-            uninstall: "ui.app.modules.uninstalling",
-            upgrade: "ui.app.modules.upgrading",
-            downgrade: "ui.app.modules.downgrading",
-        }[updateDirection] ?? "ui.app.modules.installing";
-    const labelKey = isPending
-        ? pendingLabelKey
-        : `ui.${["upgrade", "downgrade"].includes(updateDirection) ? "app.modules" : "reuse"}.${updateDirection}`;
-    const hint = ["enable", "install"].includes(action)
-        ? dependencyMessage(module, modules, i18n)
-        : "";
-    return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
+    return renderActions(module, {
+        pendingAction: pendingFor(module.uuid)?.action,
+        i18n,
+        escapeHtml,
+        selectedBranch,
+        hasModuleUpdate,
+        moduleChangeDirection,
+        dependencyHint: () => dependencyMessage(module, modules, i18n),
+    });
 }
 
 function renderModuleDetails(module) {
@@ -266,7 +258,7 @@ function renderModuleDetails(module) {
         .join("");
     const branchSelector =
         !module.installed && module.branches?.length
-            ? `<label class="module-detail-branch"><span>${escapeHtml(i18n.t("ui.app.modules.release_channel"))}</span><select data-module-branch="${escapeHtml(module.uuid)}"><optgroup label="${escapeHtml(i18n.t("ui.app.modules.branches"))}">${module.branches.map((branch) => `<option value="${escapeHtml(branch.name)}"${branch.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(branch.name)}${branch.name === module.defaultBranch ? ` (${escapeHtml(i18n.t("ui.app.modules.default_branch"))})` : ""}</option>`).join("")}</optgroup>${module.releases?.length ? `<optgroup label="${escapeHtml(i18n.t("ui.app.modules.releases"))}">${module.releases.map((release) => `<option value="${escapeHtml(release.name)}"${release.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(release.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`
+            ? `<label class="module-detail-branch"><span>${escapeHtml(i18n.t("ui.app.modules.release_channel"))}</span><select data-module-branch="${escapeHtml(module.uuid)}"${pendingFor(module.uuid) ? " disabled" : ""}><optgroup label="${escapeHtml(i18n.t("ui.app.modules.branches"))}">${module.branches.map((branch) => `<option value="${escapeHtml(branch.name)}"${branch.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(branch.name)}${branch.name === module.defaultBranch ? ` (${escapeHtml(i18n.t("ui.app.modules.default_branch"))})` : ""}</option>`).join("")}</optgroup>${module.releases?.length ? `<optgroup label="${escapeHtml(i18n.t("ui.app.modules.releases"))}">${module.releases.map((release) => `<option value="${escapeHtml(release.name)}"${release.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(release.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`
             : "";
     const license = module.license
         ? `<p class="module-detail-license"><strong>${escapeHtml(i18n.t("ui.reuse.license"))}:</strong> ${escapeHtml(module.license)}</p>`
@@ -280,11 +272,11 @@ function renderModuleDetails(module) {
     const release = `<div class="module-detail-release"><p><strong>${escapeHtml(i18n.t("ui.app.modules.release_channel"))}:</strong> ${escapeHtml(displayedChannel ?? "")}${displayedVersion ? `, ${escapeHtml(formatVersion(displayedVersion))}` : ""}${renderRestartWarning(module)}</p>${renderAvailableVersion(module)}</div>`;
     const advanced =
         module.installed && !module.restartRequired
-            ? `<button type="button" class="btn-neutral module-icon-button module-detail-advanced" data-module-menu="${escapeHtml(module.uuid)}" aria-label="${escapeHtml(i18n.t("ui.app.modules.advanced_options"))}"${pendingModuleActions.has(module.uuid) ? " disabled" : ""}>☰</button>`
+            ? `<button type="button" class="btn-neutral module-icon-button module-detail-advanced" data-module-menu="${escapeHtml(module.uuid)}" aria-label="${escapeHtml(i18n.t("ui.app.modules.advanced_options"))}"${pendingFor(module.uuid) ? " disabled" : ""}>☰</button>`
             : "";
     const settings =
         module.installed && module.ui?.preferences?.length
-            ? `<button type="button" class="btn-neutral module-icon-button module-detail-settings" data-module-preferences="${escapeHtml(module.uuid)}" title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button>`
+            ? `<button type="button" class="btn-neutral module-icon-button module-detail-settings" data-module-preferences="${escapeHtml(module.uuid)}"${pendingFor(module.uuid) || module.restartRequired ? " disabled" : ""} title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button>`
             : "";
     const headerActions =
         advanced || settings
@@ -317,7 +309,7 @@ function renderStore() {
         ? " disabled" + ' aria-busy="true"'
         : "";
     return `<section class="module-store-results">
-        ${selectedModule ? renderModuleDetails(selectedModule) : `<div class="module-store-toolbar"><h2>${escapeHtml(i18n.t("ui.reuse.modules"))}</h2><div class="module-store-toolbar-actions"><button id="module-source-refresh" class="${refreshButtonClass}" type="button" title="${escapeHtml(i18n.t("ui.reuse.refresh"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.refresh"))}"${refreshBusyAttributes}>${refreshIcon}</button><button id="module-marketplace-settings" class="btn-neutral module-icon-button" type="button" title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button></div></div><div class="module-store-grid">${filterModules(modules, filters).map(renderCard).join("") || `<p>${escapeHtml(i18n.t("ui.app.modules.empty"))}</p>`}</div>`}
+        ${selectedModule ? activity() + renderModuleDetails(selectedModule) : `<div class="module-store-toolbar"><h2>${escapeHtml(i18n.t("ui.reuse.modules"))}</h2><div class="module-store-toolbar-actions"><button id="module-source-refresh" class="${refreshButtonClass}" type="button" title="${escapeHtml(i18n.t("ui.reuse.refresh"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.refresh"))}"${refreshBusyAttributes}>${refreshIcon}</button><button id="module-marketplace-settings" class="btn-neutral module-icon-button" type="button" title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button></div></div>${activity()}<div class="module-store-grid">${filterModules(modules, filters).map(renderCard).join("") || `<p>${escapeHtml(i18n.t("ui.app.modules.empty"))}</p>`}</div>`}
       </section>`;
 }
 
@@ -343,16 +335,39 @@ async function ensureModuleDependenciesReady(module) {
 async function runLifecycleAction(
     module,
     action,
-    { dependenciesReady = false, signal = pageMountController?.signal } = {},
+    signal = pageMountController?.signal,
 ) {
     if (module.restartRequired) return false;
-    if (
-        ["install", "enable"].includes(action) &&
-        !dependenciesReady &&
-        !(await ensureModuleDependenciesReady(module))
-    ) {
-        return false;
+    if (pendingFor(module.uuid)) return false;
+    const direction =
+        action === "update"
+            ? moduleChangeDirection(module, selectedBranch(module))
+            : action;
+    pendingModuleActions.set(module.uuid, {
+        moduleUuid: module.uuid,
+        moduleId: module.id,
+        action: direction === "none" ? action : direction,
+        status: "queued",
+    });
+    refreshMarketplace();
+    try {
+        if (
+            ["install", "enable"].includes(action) &&
+            !(await ensureModuleDependenciesReady(module))
+        )
+            return false;
+        return await submitLifecycleAction(module, action, signal);
+    } finally {
+        pendingModuleActions.delete(module.uuid);
+        const activeSignal = pageMountController?.signal;
+        void loadKnownModules(false, activeSignal).catch((error) =>
+            reportMarketplaceLoadFailure(error, activeSignal),
+        );
+        if (!pageMountController?.signal.aborted) refreshMarketplace();
     }
+}
+
+async function submitLifecycleAction(module, action, signal) {
     if (signal?.aborted) return false;
     // Dependency prompts can outlive the snapshot they opened with.
     module = modules.find((entry) => entry.uuid === module.uuid) ?? module;
@@ -398,28 +413,17 @@ async function runLifecycleAction(
             });
             if (result !== "confirm") return false;
         }
-        if (restoreEnabledState) {
-            await setModuleEnabled(module.id, false, {
-                preserveEnabledState: true,
-            });
-        }
-        try {
-            const installedManifest = await installModule(
-                module,
-                branch,
-                restoreEnabledState,
-            );
-            module.version = installedManifest.version;
-            module.restartRequired = installedManifest.restartRequired;
-        } finally {
-            if (restoreEnabledState && !module.restartRequired) {
-                const enabled = await enableModuleWithIntegrityCheck(
-                    module.id,
-                    i18n,
-                );
-                if (enabled) module.status = "enabled";
-            }
-        }
+        if (signal?.aborted) return false;
+        const installedManifest = await installModule(
+            module,
+            branch,
+            restoreEnabledState,
+            action === "update" && changeDirection !== "none"
+                ? changeDirection
+                : action,
+        );
+        module.version = installedManifest.version;
+        module.restartRequired = installedManifest.restartRequired;
         module.installed = true;
         if (module.restartRequired || !restoreEnabledState) {
             module.status = "disabled";
@@ -444,7 +448,7 @@ async function runLifecycleAction(
     }
     if (action === "uninstall") {
         const options = await confirmModuleUninstall(i18n);
-        if (!options) return false;
+        if (!options || signal?.aborted) return false;
         await uninstallModule(module.uuid, options);
         await deleteModuleConfig(module.id);
         module.installed = false;
@@ -468,9 +472,7 @@ async function runLifecycleAction(
             variant: "warning",
         });
     }
-    void loadKnownModules(false, signal).catch((error) =>
-        reportMarketplaceLoadFailure(error, signal),
-    );
+
     return true;
 }
 
@@ -554,6 +556,7 @@ async function loadKnownModules(
         signal,
     });
     if (sequence !== discoverySequence || signal?.aborted) return;
+    serverTasks = snapshot.tasks ?? [];
     sources = loadedSources;
     marketplaceEtag = snapshot.etag;
     marketplaceSourceRevision = sourceRevision;
@@ -689,6 +692,7 @@ function bindInteractions(root, signal) {
             if (target.id === "module-marketplace-settings") {
                 sources = await openMarketplaceSettings(i18n, "settings", {
                     signal,
+                    modules,
                 });
                 if (signal.aborted) return;
                 return;
@@ -795,34 +799,12 @@ function bindInteractions(root, signal) {
                 if (!action) return;
             }
             if (action && module) {
-                if (
-                    pendingModuleActions.has(module.uuid) ||
-                    pendingDependencyChecks.has(module.uuid)
-                )
-                    return;
-                let dependenciesReady = false;
-                if (["install", "enable"].includes(action)) {
-                    pendingDependencyChecks.add(module.uuid);
-                    try {
-                        dependenciesReady =
-                            await ensureModuleDependenciesReady(module);
-                    } finally {
-                        pendingDependencyChecks.delete(module.uuid);
-                    }
-                    if (!dependenciesReady) return;
-                }
-                discoverySequence += 1;
-                pendingModuleActions.set(module.uuid, action);
-                const finishLoading = target.dataset.moduleMenu
-                    ? null
-                    : beginButtonLoading(target);
-                refreshDetailActions();
+                if (pendingFor(module.uuid)) return;
                 try {
-                    const completed = await queueModuleLifecycleAction(() =>
-                        runLifecycleAction(module, action, {
-                            dependenciesReady,
-                            signal,
-                        }),
+                    const completed = await runLifecycleAction(
+                        module,
+                        action,
+                        signal,
                     );
                     if (completed === false && action === "install") {
                         showToast(i18n.t("ui.app.modules.install_cancelled"), {
@@ -854,10 +836,6 @@ function bindInteractions(root, signal) {
                                     : error.message),
                         { variant: "error" },
                     );
-                } finally {
-                    pendingModuleActions.delete(module.uuid);
-                    finishLoading?.();
-                    if (!signal.aborted) refreshDetailActions();
                 }
                 return;
             }
@@ -893,6 +871,7 @@ export async function mount(root, { signal } = {}) {
     pageMountController = replaceMountScope(pageMountController, signal);
     const mountSignal = pageMountController.signal;
     selectedModule = null;
+    serverTasks = [];
     reviewedDependencies = new Map();
     marketplaceEtag = undefined;
     marketplaceSourceRevision = undefined;
@@ -939,6 +918,27 @@ export async function mount(root, { signal } = {}) {
         );
         void loadKnownModules(true, mountSignal).catch((error) =>
             reportMarketplaceLoadFailure(error, mountSignal),
+        );
+        startTaskPolling(
+            mountSignal,
+            loadModuleTasks,
+            () =>
+                uiCtx.capabilities.get("offline:state")?.isOffline() === true ||
+                !marketplaceSourceRevision,
+            async (tasks) => {
+                if (JSON.stringify(tasks) === JSON.stringify(serverTasks))
+                    return;
+                serverTasks = tasks;
+                refreshMarketplace();
+                if (!marketplaceRefreshPending)
+                    await loadKnownModules(false, mountSignal);
+            },
+            (error) =>
+                log("error", "module_tasks_poll_failed", {
+                    component: "module-marketplace",
+                    operation: "loadTasks",
+                    error,
+                }),
         );
         startMarketplacePolling(mountSignal);
     } finally {

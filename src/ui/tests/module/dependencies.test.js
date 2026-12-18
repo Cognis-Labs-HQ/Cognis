@@ -154,7 +154,7 @@ test("module dependency popup renders navigable cards and action-specific labels
     );
     assert.match(
         marketplaceSource,
-        /ensureModuleDependenciesReady\(module\)[\s\S]*pendingModuleActions\.set\(module\.uuid, action\)[\s\S]*beginButtonLoading\(target\)/,
+        /pendingModuleActions\.set\(module\.uuid,[\s\S]*refreshMarketplace\(\)[\s\S]*ensureModuleDependenciesReady\(module\)/,
     );
     assert.match(
         marketplaceSource,
@@ -172,7 +172,11 @@ test("installation and enablement both run dependency preflight", async () => {
     const preflightChecks = source.match(
         /\["install", "enable"\]\.includes\(action\)/g,
     );
-    assert.equal(preflightChecks?.length, 2);
+    assert.equal(preflightChecks?.length, 1);
+    assert.match(
+        source,
+        /ensureModuleDependenciesReady\(module\)[\s\S]*submitLifecycleAction\(module, action, signal\)/,
+    );
 });
 
 test("dependency guidance distinguishes optional, required, mixed and ready states", () => {

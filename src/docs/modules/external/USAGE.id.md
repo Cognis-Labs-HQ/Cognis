@@ -35,6 +35,12 @@ export async function bootstrapModule(ctx) {
 
 Administrator memasang repositori dari **Modul**, meninjau integritas dan dependensinya, mengaktifkannya secara eksplisit, lalu dapat menonaktifkannya untuk menghapus semua perilaku UI dan backend yang terdaftar tanpa memulai ulang Cognis.
 
+Di **Modul → Pengaturan**, pilih interval terpisah untuk pemeriksaan dan pembaruan otomatis. Keduanya dinonaktifkan secara bawaan. Interval 1, 6, 12 atau 24 jam dimulai pada tengah malam UTC. Pengaturan tetap tersimpan setelah server dimulai ulang. Modul yang dikecualikan tetap menampilkan pembaruan dan dapat diperbarui secara manual.
+
+Pembaruan otomatis menggunakan katalog terakhir yang disimpan serta sumber dan kanal terpasang. Jika kedua jadwal bertepatan, pemeriksaan berjalan lebih dahulu. Tinjau kanal yang hilang, versi yang tidak jelas dan penurunan versi secara manual. Mulai ulang Cognis setelah memperbarui modul aktif.
+
+Operasi yang dikonfirmasi tetap berjalan di server setelah tab ditutup. Semua administrator dapat melihat antrean, operasi aktif dan 100 hasil terakhir sejak server dimulai. Tunggu hingga operasi selesai sebelum memulai tindakan lain pada modul yang sama.
+
 ## Hasil yang Diharapkan
 
 Siklus hidup modul memiliki rute dan registrasi; penonaktifan menghapus kontribusinya.

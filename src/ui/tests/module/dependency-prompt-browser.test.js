@@ -36,10 +36,14 @@ for (const scenario of ["optional", "mixed", "uninstalled"]) {
                 ),
                 {
                     apiResponses: {
+                        "/api/v1/modules/tasks": { data: [] },
                         "/api/v1/system/healthcheck": { ok: true },
                         "/api/v1/ui/app-routes": { data: [] },
                         "/api/v1/tutorials/completions": {
-                            data: ["ui.marketplace:details"],
+                            data: [
+                                "ui.marketplace:browse",
+                                "ui.marketplace:details",
+                            ],
                         },
                     },
                     apiHandler(request, response, { pathname }) {
@@ -89,9 +93,11 @@ for (const scenario of ["optional", "mixed", "uninstalled"]) {
                     },
                 },
             );
-            context.after(() => server.close());
             const browser = await launchChromium(chromium);
-            context.after(() => browser.close());
+            context.after(async () => {
+                await browser.close();
+                await server.close();
+            });
             await browser.command("Page.navigate", { url: server.url });
             await browser.waitFor("document.querySelector('#app')");
             await browser.evaluate(`(async()=>{

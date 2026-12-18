@@ -1,3 +1,4 @@
+import { writeMarketplaceSnapshot } from "./persistence.js";
 import { createRecommendationReader } from "./recommendations.js";
 import { fetchMarketplaceResource } from "./request.js";
 import {
@@ -82,6 +83,9 @@ export interface MarketplaceAsset {
 
 export interface ModuleMarketplaceSettings {
     recommendedModulesUrl: string;
+    checkHours?: number;
+    applyHours?: number;
+    excludedModuleUuids?: string[];
 }
 
 export interface ModuleCredentialValidation {
@@ -161,13 +165,30 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
         const url = new URL(settings.recommendedModulesUrl);
         if (url.protocol !== "https:")
             throw new Error("invalid_recommended_modules_url");
-        const value = { recommendedModulesUrl: url.toString() };
-        await mkdir(path.dirname(this.statePath), { recursive: true });
-        await writeFile(
-            `${this.statePath}.settings`,
-            JSON.stringify(value, null, 2),
-            { mode: 0o600 },
-        );
+        const { checkHours, applyHours, excludedModuleUuids } = settings;
+        for (const hours of [checkHours, applyHours]) {
+            if (hours !== undefined && ![0, 1, 6, 12, 24].includes(hours))
+                throw new Error("invalid_module_schedule");
+        }
+        if (
+            excludedModuleUuids !== undefined &&
+            (!Array.isArray(excludedModuleUuids) ||
+                excludedModuleUuids.some(
+                    (uuid) =>
+                        typeof uuid !== "string" ||
+                        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+                            uuid,
+                        ),
+                ))
+        )
+            throw new Error("invalid_module_schedule");
+        const value = {
+            recommendedModulesUrl: url.toString(),
+            checkHours,
+            applyHours,
+            excludedModuleUuids,
+        };
+        await writeMarketplaceSnapshot(`${this.statePath}.settings`, value);
         return value;
     }
 
@@ -573,6 +594,7 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
         module: MarketplaceModule,
         branch?: string,
         validateDependencies?: (manifest: ModuleManifest) => Promise<void>,
+        scheduledCommit?: string,
     ): Promise<ModuleManifest> {
         const previous =
             this.installationLocks.get(module.uuid) ?? Promise.resolve();
@@ -592,6 +614,24 @@ export class ModuleMarketplaceService extends MarketplaceServiceBase {
                 catalogModule.cloneUrl !== module.cloneUrl
             )
                 throw new Error("module_catalog_entry_required");
+            if (scheduledCommit) {
+                const provenance = await this.readInstallProvenance(
+                    module.uuid,
+                );
+                const reference = [
+                    ...catalogModule.branches,
+                    ...catalogModule.releases,
+                ].find((entry) => entry.name === branch);
+                if (
+                    !provenance ||
+                    provenance.sourceUuid !== catalogModule.sourceUuid ||
+                    provenance.cloneUrl !== catalogModule.cloneUrl ||
+                    provenance.branch !== branch ||
+                    provenance.commit !== module.installedCommit ||
+                    reference?.commit !== scheduledCommit
+                )
+                    throw new Error("invalid_module_commit");
+            }
             const source = (await this.listSources()).find(
                 (entry) => entry.uuid === catalogModule.sourceUuid,
             );

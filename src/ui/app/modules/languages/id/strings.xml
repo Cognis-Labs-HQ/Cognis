@@ -111,4 +111,19 @@
   <string name="ui.app.modules.source_save_failed">Sumber modul tidak dapat disimpan. Perubahan Anda masih tersedia dalam formulir ini.</string>
   <string name="ui.app.modules.source_refresh_failed">Sumber tersimpan, tetapi daftar sumber tidak dapat dimuat ulang. Buka kembali Pengaturan untuk mencoba lagi.</string>
   <string name="ui.app.modules.credential_storage_unavailable">Kredensial bersama memerlukan kunci enkripsi server persisten. Konfigurasikan DATA_ENCRYPTION_KEY lalu coba lagi.</string>
+  <string name="ui.app.modules.queued">Dalam antrean</string>
+  <string name="ui.app.modules.running">Berjalan</string>
+  <string name="ui.app.modules.completed">Selesai</string>
+  <string name="ui.app.modules.failed">Gagal</string>
+  <string name="ui.app.modules.recent">Operasi terbaru</string>
+  <string name="ui.app.modules.scheduled">Terjadwal</string>
+  <string name="ui.app.modules.check_updates">Periksa pembaruan</string>
+  <string name="ui.app.modules.apply_updates">Terapkan pembaruan otomatis</string>
+  <string name="ui.app.modules.every_1">Setiap jam</string>
+  <string name="ui.app.modules.every_6">Setiap 6 jam</string>
+  <string name="ui.app.modules.every_12">Setiap 12 jam</string>
+  <string name="ui.app.modules.every_24">Setiap hari</string>
+  <string name="ui.app.modules.schedule_hint">Interval dimulai pada tengah malam UTC. Pembaruan otomatis menggunakan kanal terpasang dan katalog terakhir yang disimpan. Mulai ulang server setelah memperbarui modul aktif.</string>
+  <string name="ui.app.modules.exclude">Kecualikan {{module}} dari pembaruan otomatis</string>
+  <string name="ui.app.modules.updating">Memperbarui</string>
 </resources>

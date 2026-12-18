@@ -714,7 +714,7 @@
   <string name="ui.tutorial.marketplace.browse.module.details.title">モジュールの詳細</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">カードを開くと、説明、バージョン、発行元、リリースチャンネルを確認できます。</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">導入と更新</string>
-  <string name="ui.tutorial.marketplace.browse.install.and.update.body">導入、更新、削除の前に、依存関係と再起動の案内を確認します。</string>
+  <string name="ui.tutorial.marketplace.browse.install.and.update.body">導入、更新、削除の前に、依存関係と再起動の案内を確認します。 設定で更新の確認と適用を個別にスケジュールし、対象外のモジュールを指定できます。操作はサーバー上で続行され、すべての管理者が進行状況と最近の結果を確認できます。</string>
   <string name="ui.tutorial.docs.read.title">ドキュメント</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.title">ページを読む</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.body">選択した文書を読み、関連する操作は文書内のリンクから確認します。</string>

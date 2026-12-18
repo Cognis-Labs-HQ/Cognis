@@ -714,7 +714,7 @@
   <string name="ui.tutorial.marketplace.browse.module.details.title">Moduldetails</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Öffnen Sie eine Karte für Dokumentation, Version, Herausgeber und Veröffentlichungskanal.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Installieren und aktualisieren</string>
-  <string name="ui.tutorial.marketplace.browse.install.and.update.body">Prüfen Sie Abhängigkeiten und Neustarthinweise vor Installation, Aktualisierung oder Entfernung.</string>
+  <string name="ui.tutorial.marketplace.browse.install.and.update.body">Prüfen Sie Abhängigkeiten und Neustarthinweise vor Installation, Aktualisierung oder Entfernung. In den Einstellungen können Sie Prüfungen und Updates unabhängig planen und einzelne Module ausschließen. Gestartete Vorgänge laufen auf dem Server weiter. Alle Administratoren sehen den Fortschritt und die letzten Ergebnisse.</string>
   <string name="ui.tutorial.docs.read.title">Dokumentation</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.title">Aktuelle Seite lesen</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.body">Lesen Sie das gewählte Dokument und folgen Sie Links zu verwandten Aufgaben.</string>

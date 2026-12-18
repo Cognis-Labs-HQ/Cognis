@@ -113,5 +113,6 @@ test("updating the same module identity is accepted", async () => {
         new URL("http://localhost/api/v1/modules/install"),
     );
     assert.equal(status, 202);
+    await new Promise((resolve) => setImmediate(resolve));
     assert.equal(installs, 1);
 });

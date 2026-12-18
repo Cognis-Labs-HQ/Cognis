@@ -111,4 +111,19 @@
   <string name="ui.app.modules.source_save_failed">Die Modulquelle konnte nicht gespeichert werden. Ihre Änderungen bleiben in diesem Formular erhalten.</string>
   <string name="ui.app.modules.source_refresh_failed">Die Quelle wurde gespeichert, aber die Quellenliste konnte nicht aktualisiert werden. Öffnen Sie die Einstellungen erneut.</string>
   <string name="ui.app.modules.credential_storage_unavailable">Gemeinsame Zugangsdaten benötigen einen dauerhaften Serverschlüssel. Konfigurieren Sie DATA_ENCRYPTION_KEY und versuchen Sie es erneut.</string>
+  <string name="ui.app.modules.queued">Eingereiht</string>
+  <string name="ui.app.modules.running">Läuft</string>
+  <string name="ui.app.modules.completed">Abgeschlossen</string>
+  <string name="ui.app.modules.failed">Fehlgeschlagen</string>
+  <string name="ui.app.modules.recent">Letzte Vorgänge</string>
+  <string name="ui.app.modules.scheduled">Geplant</string>
+  <string name="ui.app.modules.check_updates">Nach Updates suchen</string>
+  <string name="ui.app.modules.apply_updates">Updates automatisch installieren</string>
+  <string name="ui.app.modules.every_1">Stündlich</string>
+  <string name="ui.app.modules.every_6">Alle 6 Stunden</string>
+  <string name="ui.app.modules.every_12">Alle 12 Stunden</string>
+  <string name="ui.app.modules.every_24">Täglich</string>
+  <string name="ui.app.modules.schedule_hint">Die Intervalle beginnen um Mitternacht UTC. Automatische Updates verwenden den installierten Kanal und den zuletzt gespeicherten Katalog. Für aktivierte Module ist nach dem Update ein Neustart erforderlich.</string>
+  <string name="ui.app.modules.exclude">{{module}} von automatischen Updates ausschließen</string>
+  <string name="ui.app.modules.updating">Wird aktualisiert</string>
 </resources>

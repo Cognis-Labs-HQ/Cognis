@@ -868,7 +868,13 @@ export function buildServer(dependencies: ApiDependencies) {
     server.headersTimeout = 15_000;
     server.keepAliveTimeout = 30_000;
     server.maxRequestsPerSocket = 500;
+    const moduleSchedule = setInterval(
+        () => void moduleRoutes.tick?.(),
+        60_000,
+    );
+    moduleSchedule.unref();
     server.once("close", () => {
+        clearInterval(moduleSchedule);
         void Promise.resolve(componentManagementReady)
             .then((management) => management?.dispose())
             .catch((error) =>

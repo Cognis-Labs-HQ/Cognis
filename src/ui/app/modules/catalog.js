@@ -58,7 +58,7 @@ export function prepareInstalledCatalog(
             (module) => module.uuid === installedModule.uuid,
         );
         if (!known) {
-            modules.push({ ...installedModule });
+            modules.push({ ...installedModule, installed: true });
             continue;
         }
         const catalogPresentation = Object.fromEntries(

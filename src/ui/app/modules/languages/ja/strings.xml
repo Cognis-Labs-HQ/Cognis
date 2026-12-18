@@ -111,4 +111,19 @@
   <string name="ui.app.modules.source_save_failed">モジュールソースを保存できませんでした。変更内容はこのフォームに残っています。</string>
   <string name="ui.app.modules.source_refresh_failed">ソースは保存されましたが、一覧を更新できませんでした。設定を開き直して再試行してください。</string>
   <string name="ui.app.modules.credential_storage_unavailable">共有認証情報には永続的なサーバー暗号鍵が必要です。DATA_ENCRYPTION_KEY を設定して再試行してください。</string>
+  <string name="ui.app.modules.queued">待機中</string>
+  <string name="ui.app.modules.running">実行中</string>
+  <string name="ui.app.modules.completed">完了</string>
+  <string name="ui.app.modules.failed">失敗</string>
+  <string name="ui.app.modules.recent">最近の操作</string>
+  <string name="ui.app.modules.scheduled">定期実行</string>
+  <string name="ui.app.modules.check_updates">更新の確認</string>
+  <string name="ui.app.modules.apply_updates">更新の自動適用</string>
+  <string name="ui.app.modules.every_1">1 時間ごと</string>
+  <string name="ui.app.modules.every_6">6 時間ごと</string>
+  <string name="ui.app.modules.every_12">12 時間ごと</string>
+  <string name="ui.app.modules.every_24">毎日</string>
+  <string name="ui.app.modules.schedule_hint">UTC の午前 0 時を基準に実行します。自動更新はインストール済みのチャンネルと最新の保存済みカタログを使用します。有効なモジュールの更新後は再起動が必要です。</string>
+  <string name="ui.app.modules.exclude">{{module}} を自動更新から除外</string>
+  <string name="ui.app.modules.updating">更新中</string>
 </resources>

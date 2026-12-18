@@ -714,7 +714,7 @@
   <string name="ui.tutorial.marketplace.browse.module.details.title">Module Details</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Open a card to read its documentation, version, publisher and release channel.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Install And Update</string>
-  <string name="ui.tutorial.marketplace.browse.install.and.update.body">Review dependency and restart information before installing, updating or removing a module.</string>
+  <string name="ui.tutorial.marketplace.browse.install.and.update.body">Review dependency and restart information before installing, updating or removing a module. Use Settings to schedule checks and updates independently and exclude individual modules. Submitted operations continue on the server. All administrators can see progress and recent results.</string>
   <string name="ui.tutorial.docs.read.title">Documentation</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.title">Read The Current Page</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.body">Read the selected document and follow its links for related tasks.</string>

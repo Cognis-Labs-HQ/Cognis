@@ -111,4 +111,19 @@
   <string name="ui.app.modules.source_save_failed">The module source could not be saved. Your changes are still available in this form.</string>
   <string name="ui.app.modules.source_refresh_failed">The source was saved, but the source list could not be refreshed. Reopen Settings to retry.</string>
   <string name="ui.app.modules.credential_storage_unavailable">Shared credentials require a persistent server encryption key. Configure DATA_ENCRYPTION_KEY and try again.</string>
+  <string name="ui.app.modules.queued">Queued</string>
+  <string name="ui.app.modules.running">Running</string>
+  <string name="ui.app.modules.completed">Completed</string>
+  <string name="ui.app.modules.failed">Failed</string>
+  <string name="ui.app.modules.recent">Recent operations</string>
+  <string name="ui.app.modules.scheduled">Scheduled</string>
+  <string name="ui.app.modules.check_updates">Check for updates</string>
+  <string name="ui.app.modules.apply_updates">Apply updates automatically</string>
+  <string name="ui.app.modules.every_1">Hourly</string>
+  <string name="ui.app.modules.every_6">Every 6 hours</string>
+  <string name="ui.app.modules.every_12">Every 12 hours</string>
+  <string name="ui.app.modules.every_24">Daily</string>
+  <string name="ui.app.modules.schedule_hint">Intervals start at midnight UTC. Automatic updates use the installed channel and the latest saved catalog. Enabled modules need a restart after updating.</string>
+  <string name="ui.app.modules.exclude">Exclude {{module}} from automatic updates</string>
+  <string name="ui.app.modules.updating">Updating</string>
 </resources>

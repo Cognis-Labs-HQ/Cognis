@@ -227,7 +227,7 @@ test("module marketplace install forwards the selected branch", async () => {
             async *[Symbol.asyncIterator]() {
                 yield Buffer.from(
                     JSON.stringify({
-                        module: { id: "notes" },
+                        module: { id: "notes", uuid: "module-uuid" },
                         branch: "preview",
                     }),
                 );
@@ -242,6 +242,7 @@ test("module marketplace install forwards the selected branch", async () => {
         new URL("http://localhost/api/v1/modules/install"),
     );
     assert.equal(status, 202);
+    await new Promise((resolve) => setImmediate(resolve));
     assert.equal(installedBranch, "preview");
     assert.deepEqual(validatedRequires, [
         "338b9237-a2c8-5bcf-9437-bccc9abd9a27",
