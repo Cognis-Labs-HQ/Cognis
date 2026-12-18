@@ -181,7 +181,11 @@ export class SmtpNotificationQueue {
         }
     }
 
-    private cancelEntry(entry: SmtpQueueEntry, error: Error): void {
+    private cancelEntry(
+        entry: SmtpQueueEntry,
+        error: Error,
+        resume = true,
+    ): void {
         if (entry.status === "sent" || entry.status === "failed") return;
         this.touchQueueEntry(entry, {
             status: "failed",
@@ -192,8 +196,20 @@ export class SmtpNotificationQueue {
         entry.cancelDelivery?.(error);
         entry.disposeLifetime?.();
         this.notifyWaiters(entry);
-        this.drain();
+        if (resume) this.drain();
         this.pruneQueueHistory();
+    }
+
+    // Promise continuations can run before an overdue timer.
+    private expireIfDue(
+        entry: SmtpQueueEntry,
+        now: number,
+        resume: boolean,
+    ): boolean {
+        if (entry.expiresAt === undefined || now < entry.expiresAt)
+            return false;
+        this.cancelEntry(entry, new Error("smtp_delivery_expired"), resume);
+        return true;
     }
 
     private pruneQueueHistory(): void {
@@ -238,6 +254,11 @@ export class SmtpNotificationQueue {
                 continue;
             }
             if (slots <= 0) break;
+            // Continue this pass without recursively draining the same snapshot.
+            if (this.expireIfDue(entry, Date.now(), false)) {
+                recipients.delete(key);
+                continue;
+            }
             slots--;
             this.touchQueueEntry(entry, {
                 status: "sending",
@@ -276,7 +297,9 @@ export class SmtpNotificationQueue {
                 signal: nextEntry.signal,
             });
             if (this.closed || nextEntry.status !== "sending") return;
-            this.rateLimiter.record(nextEntry.rateKey);
+            const completedAt = Date.now();
+            if (this.expireIfDue(nextEntry, completedAt, true)) return;
+            this.rateLimiter.record(nextEntry.rateKey, completedAt);
             this.touchQueueEntry(nextEntry, {
                 status: "sent",
                 availableAt: undefined,
