@@ -3,7 +3,7 @@ import type { IncomingMessage } from "node:http";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createSessionFixture, candidate } from "./reuse/session-fixture.js";
+import { createSessionFixture, candidate } from "../reuse/session-fixture.js";
 
 const path = "/api/v1/auth/tfa/login/resend";
 async function delayedLogin() {
@@ -57,6 +57,8 @@ test("a selected login method survives both greylisting retries without duplicat
                 return () => {
                     if (startedAt === Date.now()) return;
                     credited += Date.now() - startedAt;
+                    fixture.lifetimes.get(id)!.expiresAt +=
+                        Date.now() - startedAt;
                     return "test_continuation=bound; HttpOnly";
                 };
             },
@@ -79,6 +81,10 @@ test("a selected login method survives both greylisting retries without duplicat
     }
     assert.equal(credited, 600_000);
     fixture.attempts.set("other", candidate);
+    fixture.lifetimes.set("other", {
+        ...fixture.lifetimes.get(request.loginAttemptId)!,
+        id: "other",
+    });
     assert.equal(
         (await fixture.request(path, { ...body, loginAttemptId: "other" }))
             .status,

@@ -1,3 +1,4 @@
+import { PendingLoginLifetimes } from "../pending-login-lifetimes.js";
 import { createLoginContinuation } from "../login-continuation.js";
 import { randomBytes, randomInt } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -45,9 +46,14 @@ export async function waitForPasswordResetResponseFloor(
 
 export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
     const pendingTfaLoginAttempts = new Map<string, PendingTfaLoginAttempt>();
+    const loginLifetimes = new PendingLoginLifetimes();
+    function clearLoginAttempt(id: string): boolean {
+        loginLifetimes.cancel(id);
+        return pendingTfaLoginAttempts.delete(id);
+    }
     const deliveryWaits = new WeakMap<
         PendingTfaLoginAttempt,
-        { active: number; through: number; remaining: number }
+        { active: number; through: number; remaining: number; credited: number }
     >();
     const pendingAccountCreationAttempts = new Map<
         string,
@@ -60,7 +66,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
         const wait = deliveryWaits.get(attempt);
         if (wait?.active && now > wait.through) {
             const credit = Math.min(now - wait.through, wait.remaining);
-            attempt.expiresAt += credit;
+            wait.credited += credit;
             wait.remaining -= credit;
             wait.through = now;
         }
@@ -73,7 +79,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             entry,
         ] of pendingTfaLoginAttempts.entries()) {
             if (isExpired(entry, now)) {
-                pendingTfaLoginAttempts.delete(loginAttemptId);
+                clearLoginAttempt(loginAttemptId);
             }
         }
     }
@@ -91,17 +97,21 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             const attempt = pendingTfaLoginAttempts.get(id);
             if (!attempt) return null;
             if (isExpired(attempt, Date.now())) {
-                pendingTfaLoginAttempts.delete(id);
+                clearLoginAttempt(id);
                 return null;
             }
             return attempt;
         },
         (id) => {
-            pendingTfaLoginAttempts.delete(id);
+            clearLoginAttempt(id);
         },
     );
     return {
         loginContinuation,
+        getPendingLoginLifetime(id) {
+            pruneExpiredTfaLoginAttempts();
+            return loginLifetimes.get(id);
+        },
         buildPendingAccountCreationCookie(
             req: IncomingMessage,
             attemptId: string,
@@ -138,15 +148,16 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             );
         },
         clearPendingTfaLoginAttempts(): void {
-            pendingTfaLoginAttempts.clear();
+            for (const id of pendingTfaLoginAttempts.keys())
+                clearLoginAttempt(id);
             loginContinuation.dispose();
         },
         consumePendingTfaLoginAttempt(loginAttemptId: string): boolean {
             pruneExpiredTfaLoginAttempts();
-            return pendingTfaLoginAttempts.delete(loginAttemptId);
+            return clearLoginAttempt(loginAttemptId);
         },
         clearPendingTfaLoginAttempt(loginAttemptId: string): void {
-            pendingTfaLoginAttempts.delete(loginAttemptId);
+            clearLoginAttempt(loginAttemptId);
         },
         clearPendingAccountCreationAttempt(attemptId: string): void {
             pendingAccountCreationAttempts.delete(attemptId);
@@ -170,12 +181,28 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
             input: Omit<PendingTfaLoginAttempt, "id" | "expiresAt">,
         ): PendingTfaLoginAttempt {
             pruneExpiredTfaLoginAttempts();
+            const initialExpiry = Date.now() + TFA_LOGIN_ATTEMPT_TTL_MS;
             const pendingAttempt: PendingTfaLoginAttempt = {
                 ...input,
                 id: `tfa_login_${randomBytes(TFA_LOGIN_ATTEMPT_ID_BYTES).toString("base64url")}`,
-                expiresAt: Date.now() + TFA_LOGIN_ATTEMPT_TTL_MS,
+                get expiresAt() {
+                    return (
+                        initialExpiry +
+                        (deliveryWaits.get(pendingAttempt)?.credited ?? 0)
+                    );
+                },
             };
+            Object.freeze(pendingAttempt);
             pendingTfaLoginAttempts.set(pendingAttempt.id, pendingAttempt);
+            loginLifetimes.create(
+                pendingAttempt.id,
+                pendingAttempt.accountId,
+                () => {
+                    isExpired(pendingAttempt, Date.now());
+                    return pendingAttempt.expiresAt;
+                },
+                () => clearLoginAttempt(pendingAttempt.id),
+            );
             return pendingAttempt;
         },
         creditLoginDeliveryWait(id, req) {
@@ -186,6 +213,7 @@ export function createAuthRouteBootstrapRuntime(): AuthRouteBootstrapRuntime {
                 active: 0,
                 through: now,
                 remaining: 10 * 60 * 1000,
+                credited: 0,
             };
             if (!wait.remaining) return;
             if (!wait.active) wait.through = now;

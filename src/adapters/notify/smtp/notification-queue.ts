@@ -1,3 +1,7 @@
+import {
+    createDeliveryLifetime,
+    type DeliveryLifetime,
+} from "./delivery-lifetime.js";
 import type { BootstrapLog } from "@cognis/core";
 import type { EmailPresentation } from "./email-templates.js";
 import { randomUUID } from "node:crypto";
@@ -47,6 +51,10 @@ interface SmtpQueueEntry extends NotificationSenderQueueEntry {
     purpose: string;
     status: SmtpQueueStatus;
     failure?: Error;
+    signal?: AbortSignal;
+    expiresAt?: number;
+    disposeLifetime?: () => void;
+    cancelDelivery?: (error: Error) => void;
     recipientEmail: string;
     body: string;
     theme?: string;
@@ -78,6 +86,8 @@ function deliveryKey(email: string, scope?: string) {
 }
 
 export interface SmtpNotificationQueuePayload {
+    signal?: AbortSignal;
+    expiresAt?: number;
     cooldownScope?: string;
     purpose: string;
     recipientEmail: string;
@@ -151,6 +161,7 @@ export class SmtpNotificationQueue {
 
     private notifyWaiters(entry: SmtpQueueEntry): void {
         // History needs only the public receipt, never the message or SMTP credentials.
+        entry.disposeLifetime?.();
         entry.config = undefined;
         entry.body = "";
         entry.verifyUrl = undefined;
@@ -168,6 +179,37 @@ export class SmtpNotificationQueue {
                 entry.failure ?? new Error(entry.error ?? "smtp_send_failed");
             for (const waiter of waiters) waiter.reject(error);
         }
+    }
+
+    private cancelEntry(
+        entry: SmtpQueueEntry,
+        error: Error,
+        resume = true,
+    ): void {
+        if (entry.status === "sent" || entry.status === "failed") return;
+        this.touchQueueEntry(entry, {
+            status: "failed",
+            error: error.message,
+            failure: error,
+            availableAt: undefined,
+        });
+        entry.cancelDelivery?.(error);
+        entry.disposeLifetime?.();
+        this.notifyWaiters(entry);
+        if (resume) this.drain();
+        this.pruneQueueHistory();
+    }
+
+    // Promise continuations can run before an overdue timer.
+    private expireIfDue(
+        entry: SmtpQueueEntry,
+        now: number,
+        resume: boolean,
+    ): boolean {
+        if (entry.expiresAt === undefined || now < entry.expiresAt)
+            return false;
+        this.cancelEntry(entry, new Error("smtp_delivery_expired"), resume);
+        return true;
     }
 
     private pruneQueueHistory(): void {
@@ -212,6 +254,11 @@ export class SmtpNotificationQueue {
                 continue;
             }
             if (slots <= 0) break;
+            // Continue this pass without recursively draining the same snapshot.
+            if (this.expireIfDue(entry, Date.now(), false)) {
+                recipients.delete(key);
+                continue;
+            }
             slots--;
             this.touchQueueEntry(entry, {
                 status: "sending",
@@ -247,9 +294,12 @@ export class SmtpNotificationQueue {
                 category: nextEntry.category,
                 config: nextEntry.config,
                 attachments: nextEntry.attachments,
+                signal: nextEntry.signal,
             });
-            if (this.closed) return;
-            this.rateLimiter.record(nextEntry.rateKey);
+            if (this.closed || nextEntry.status !== "sending") return;
+            const completedAt = Date.now();
+            if (this.expireIfDue(nextEntry, completedAt, true)) return;
+            this.rateLimiter.record(nextEntry.rateKey, completedAt);
             this.touchQueueEntry(nextEntry, {
                 status: "sent",
                 availableAt: undefined,
@@ -257,7 +307,7 @@ export class SmtpNotificationQueue {
             });
             this.notifyWaiters(nextEntry);
         } catch (error) {
-            if (this.closed) return;
+            if (this.closed || nextEntry.status !== "sending") return;
             const log = this.log;
             log?.("error", "smtp_queue_delivery_failed", {
                 component: "notify-smtp",
@@ -326,11 +376,19 @@ export class SmtpNotificationQueue {
         const nextAttemptAt = pending
             ? Math.max(available, now + this.rateLimiter.intervalMs)
             : available;
+        const lifetime =
+            input.signal !== undefined || input.expiresAt !== undefined
+                ? createDeliveryLifetime(input as DeliveryLifetime)
+                : undefined;
         const nowIso = new Date().toISOString();
         const notificationId = randomUUID();
         const entry: SmtpQueueEntry = {
             rateKey: key,
             notificationId,
+            signal: lifetime?.signal,
+            expiresAt: input.expiresAt,
+            disposeLifetime: lifetime?.dispose,
+            cancelDelivery: lifetime?.cancel,
             recipientEmail: input.recipientEmail,
             purpose: input.purpose,
             recipientUsername: input.recipientUsername,
@@ -354,6 +412,11 @@ export class SmtpNotificationQueue {
                 : {}),
         };
         this.queueById.set(notificationId, entry);
+        lifetime?.signal.addEventListener(
+            "abort",
+            () => this.cancelEntry(entry, lifetime.signal.reason as Error),
+            { once: true },
+        );
         this.drain();
         return { notificationId };
     }
@@ -361,13 +424,17 @@ export class SmtpNotificationQueue {
     close(): void {
         this.closed = true;
         this.wakeAt = null;
-        for (const entry of this.listActiveQueue()) {
-            this.touchQueueEntry(entry, {
-                status: "failed",
-                error: "smtp_purpose_disposed",
-            });
-            this.notifyWaiters(entry);
-        }
+        for (const entry of this.listActiveQueue())
+            this.cancelEntry(entry, new Error("smtp_purpose_disposed"));
+    }
+
+    completion(notificationId: string): Promise<NotificationSenderQueueEntry> {
+        const entry = this.queueById.get(notificationId);
+        if (!entry) throw new Error("smtp_queue_item_missing");
+        return this.waitForResult(notificationId).then(
+            () => this.snapshotQueueEntry(entry),
+            () => this.snapshotQueueEntry(entry),
+        );
     }
 
     async waitForDelivery(notificationId: string): Promise<void> {
