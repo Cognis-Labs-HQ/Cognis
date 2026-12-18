@@ -1,0 +1,241 @@
+.notif-broadcast-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 8px;
+}
+
+.notif-broadcast-panel .notif-debug-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+.notif-broadcast-panel .notif-debug-field,
+.notif-broadcast-panel .notif-debug-field > :is(input, select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.notif-broadcast-role-options {
+    width: min(100%, 34rem);
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: start;
+}
+.notif-broadcast-role-options caption {
+    text-align: start;
+    padding-bottom: 8px;
+    font-weight: 600;
+}
+.notif-broadcast-role-options :is(th, td) {
+    padding: 0;
+}
+.notif-broadcast-role-options th,
+.notif-broadcast-role-options tr:hover {
+    background: var(--surface-soft);
+}
+.notif-broadcast-role-options td {
+    border-top: 1px solid var(--border);
+}
+.notif-broadcast-role-options .notif-checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    min-height: 44px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.notif-checkbox-option input[type="checkbox"] {
+    margin: 0;
+    width: 1rem;
+    flex: none;
+}
+.notif-role-count {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85em;
+    white-space: nowrap;
+}
+
+.notif-broadcast-toggle-label {
+    font-weight: 600;
+}
+
+.notif-broadcast-switch-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+}
+
+.notif-broadcast-switch-field .switch {
+    margin-top: 0;
+}
+
+.notif-broadcast-datetime-input {
+    color-scheme: dark;
+}
+
+body[data-theme="light"] .notif-broadcast-datetime-input {
+    color-scheme: light;
+}
+
+body[data-theme="dark"]
+    .notif-broadcast-datetime-input::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+.notif-broadcast-table-wrap {
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.notif-broadcast-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+}
+
+.notif-broadcast-table th,
+.notif-broadcast-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+    font-size: 0.9em;
+}
+
+.notif-broadcast-table th {
+    overflow-wrap: normal;
+    word-break: normal;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    font-weight: 700;
+}
+
+.notif-broadcast-row--expandable {
+    cursor: pointer;
+}
+
+.notif-broadcast-row--expandable:hover td,
+.notif-broadcast-row--expanded td {
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+}
+
+.notif-broadcast-actions {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+}
+
+.notif-broadcast-details {
+    gap: 6px;
+    padding: 6px 10px;
+}
+
+.notif-broadcast-message-cell > :first-child {
+    margin-top: 0;
+}
+.notif-broadcast-message-cell > :last-child {
+    margin-bottom: 0;
+}
+
+.notif-broadcast-row-indicator {
+    display: inline-block;
+    font-size: 1rem;
+    transition: transform 160ms ease;
+}
+
+.notif-broadcast-row--expanded .notif-broadcast-row-indicator {
+    transform: rotate(90deg);
+}
+
+.notif-broadcast-empty-cell {
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.notif-broadcast-ack-row td {
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+}
+
+.notif-broadcast-ack-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.notif-broadcast-ack-table th,
+.notif-broadcast-ack-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.notif-broadcast-ack-empty {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+@container (min-width: 70em) {
+    .notif-broadcast-row
+        > td:is(:first-child, :nth-child(2), :nth-child(3), :nth-child(4)) {
+        min-width: 8em;
+    }
+    .notif-broadcast-row > td:nth-child(2) {
+        width: 24%;
+    }
+    .notif-broadcast-row > td:is(:nth-child(5), :nth-child(7), :last-child) {
+        width: 1%;
+        white-space: nowrap;
+    }
+}
+
+@container (width < 70em) {
+    .notif-broadcast-table > thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    .notif-broadcast-table,
+    .notif-broadcast-table-body,
+    .notif-broadcast-table-body > tr,
+    .notif-broadcast-table-body > tr > td[colspan] {
+        display: block;
+    }
+    .notif-broadcast-table-body > .notif-broadcast-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-bottom: 2px solid var(--border);
+    }
+    .notif-broadcast-table .notif-broadcast-row > td {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+    }
+    .notif-broadcast-row > td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-muted);
+        max-width: 100%;
+    }
+    .notif-broadcast-row > td > * {
+        align-self: flex-start;
+        max-width: 100%;
+    }
+}
+
+@container (width < 42em) {
+    .notif-broadcast-table-body > .notif-broadcast-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
