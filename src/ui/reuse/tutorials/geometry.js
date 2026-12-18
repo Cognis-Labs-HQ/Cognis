@@ -112,8 +112,12 @@ function visibleTargetRectangle(target, viewport, padding = 0) {
             bottom: bottom - 8,
         },
     );
-    let parent = target.parentElement ?? target.getRootNode?.().host;
-    while (parent && visible) {
+    // An open popover paints in the top layer, outside its ancestors' clips.
+    let current = target;
+    while (visible) {
+        if (current.showPopover && current.matches(":popover-open")) break;
+        const parent = current.parentElement ?? current.getRootNode?.().host;
+        if (!parent) break;
         const style = target.ownerDocument.defaultView.getComputedStyle(parent);
         const bounds = parent.getBoundingClientRect();
         const clips = (overflow) =>
@@ -130,7 +134,7 @@ function visibleTargetRectangle(target, viewport, padding = 0) {
                 ? top + parent.clientHeight
                 : visible.bottom,
         });
-        parent = parent.parentElement ?? parent.getRootNode?.().host;
+        current = parent;
     }
     return visible;
 }
