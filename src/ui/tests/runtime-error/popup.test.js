@@ -69,12 +69,9 @@ test("popup caches the complete stylesheet before a service interruption", () =>
     const source = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
 
     assert.match(source, /export function primePopupStylesheet/);
-    assert.match(source, /stylesheetCache\.put\(POPUP_STYLESHEET_URL/);
+    assert.match(source, /stylesheetCache\.put\(\s*POPUP_STYLESHEET_URL/);
     assert.match(source, /stylesheetCache\?\.match\(POPUP_STYLESHEET_URL\)/);
-    assert.match(
-        source,
-        /cachedStylesheet\.textContent = await cachedResponse\.text/,
-    );
+    assert.match(source, /cachedStylesheet\.textContent = text/);
     const runtimeErrorSource = readFileSync(
         resolve(ROOT, "src/ui/reuse/runtime-error-popup.js"),
         "utf8",
@@ -100,7 +97,10 @@ test("popup stylesheet priming reports cache refresh failures", async () => {
             };
         },
     };
-    globalThis.fetch = async () => new Response(".popup { display: block; }");
+    globalThis.fetch = async () =>
+        new Response(".popup { display: block; }", {
+            headers: { "content-type": "text/css" },
+        });
     console.error = () =>
         assert.fail("Stylesheet failures must use gateway diagnostics");
 
@@ -117,10 +117,14 @@ test("popup stylesheet priming reports cache refresh failures", async () => {
     }
 
     assert.equal(loggedErrors.length, 1);
-    assert.match(loggedErrors[0].message, /Failed to refresh stylesheet cache/);
-    assert.match(loggedErrors[0].message, /\/static\/styles\/popup\.css/);
+    assert.equal(loggedErrors[0].message, "popup_stylesheet_cache_failed");
     assert.equal(loggedErrors[0].level, "error");
-    assert.equal(loggedErrors[0].meta.name, "Error");
+    assert.deepEqual(loggedErrors[0].meta, {
+        component: "ui.popup",
+        operation: "writeStylesheetCache",
+        href: "/static/styles/popup.css",
+        errorName: "Error",
+    });
 });
 
 test("popup stylesheet priming stores the actual CSS response", async () => {
@@ -138,6 +142,7 @@ test("popup stylesheet priming stores the actual CSS response", async () => {
         async open() {
             return {
                 async put(url, response) {
+                    assert.equal(response.headers.has("vary"), false);
                     storedUrl = url;
                     storedStylesheet = await response.text();
                 },
@@ -149,7 +154,10 @@ test("popup stylesheet priming stores the actual CSS response", async () => {
             return installedStylesheet;
         },
     };
-    globalThis.fetch = async () => new Response(stylesheet);
+    globalThis.fetch = async () =>
+        new Response(stylesheet, {
+            headers: { "content-type": "text/css", vary: "*" },
+        });
 
     try {
         const { primePopupStylesheet } = await import(
@@ -935,4 +943,54 @@ test("runtime error popup copy action skips class toggle when overlay is not an 
     });
 
     assert.equal(timeouts.length, 0);
+});
+
+test("popup styling survives storage denial and ignores incomplete or non-CSS responses", async (context) => {
+    const installed = { textContent: "previous" };
+    const writes = [];
+    const diagnostics = [];
+    context.after(subscribeDiagnostics((entry) => diagnostics.push(entry)));
+    for (const key of ["document", "caches", "fetch"]) {
+        const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+        context.after(() => {
+            if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+            else delete globalThis[key];
+        });
+    }
+    globalThis.document = { querySelector: () => installed };
+    globalThis.caches = {
+        open: async () => ({
+            async put(url, response) {
+                writes.push(await response.text());
+                throw new DOMException("quota", "QuotaExceededError");
+            },
+        }),
+    };
+    const responses = [
+        new Response("<html>offline</html>", {
+            headers: { "content-type": "text/html" },
+        }),
+        new Response("partial", {
+            status: 206,
+            headers: { "content-type": "text/css" },
+        }),
+        new Response(" ", { headers: { "content-type": "text/css" } }),
+        new Response(".popup {display:block}", {
+            headers: { "content-type": "text/css" },
+        }),
+    ];
+    globalThis.fetch = async () => responses.shift();
+    const { primePopupStylesheet } =
+        await import("../../reuse/popup.js?cache-denied");
+    for (let attempt = 0; attempt < 3; attempt++) {
+        await primePopupStylesheet();
+        assert.equal(installed.textContent, "previous");
+        assert.deepEqual(writes, []);
+    }
+    await primePopupStylesheet();
+    assert.deepEqual(writes, [".popup {display:block}"]);
+    assert.equal(installed.textContent, writes[0]);
+    assert.equal(diagnostics.length, 1);
+    assert.equal(diagnostics[0].level, "warn");
+    assert.equal(diagnostics[0].meta.operation, "writeStylesheetCache");
 });

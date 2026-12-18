@@ -122,6 +122,7 @@ const log = bindCapability("ui:log");
 
 let stylesheetReady = null;
 let stylesheetRefresh = null;
+let latestStylesheet = "";
 let i18nReady = null;
 
 const POPUP_STYLESHEET_URL = "/static/styles/popup.css";
@@ -139,44 +140,69 @@ function getI18n() {
     return i18nReady;
 }
 
-async function getPopupStylesheetCache() {
-    if (typeof globalThis.caches === "undefined") return null;
-    try {
-        return await globalThis.caches.open(POPUP_STYLESHEET_CACHE);
-    } catch (error) {
-        void log(
-            "error",
-            `[popup] Failed to open stylesheet cache "${POPUP_STYLESHEET_CACHE}":`,
-            error,
-        );
-        return null;
-    }
+function reportStylesheetFailure(operation, error) {
+    if (error?.name === "AbortError") return;
+    const unavailable = [
+        "SecurityError",
+        "QuotaExceededError",
+        "TimeoutError",
+        "TypeError",
+    ].includes(error?.name);
+    void log(unavailable ? "warn" : "error", "popup_stylesheet_cache_failed", {
+        component: "ui.popup",
+        operation,
+        href: POPUP_STYLESHEET_URL,
+        errorName: error?.name,
+    });
+}
+
+async function readPopupStylesheet(response) {
+    if (
+        response?.status !== 200 ||
+        response.headers.has("content-range") ||
+        !/^text\/css(?:;|$)/i.test(response.headers.get("content-type") ?? "")
+    )
+        return "";
+    const text = await response.text();
+    return text.trim() ? text : "";
 }
 
 async function refreshPopupStylesheet() {
-    const stylesheetCache = await getPopupStylesheetCache();
-    if (!stylesheetCache || typeof globalThis.fetch !== "function") return;
-
+    if (
+        globalThis.navigator?.onLine === false ||
+        typeof globalThis.fetch !== "function"
+    )
+        return;
+    let operation = "openStylesheetCache";
     try {
+        const stylesheetCache = await globalThis.caches?.open(
+            POPUP_STYLESHEET_CACHE,
+        );
+        if (!stylesheetCache) return;
+        operation = "fetchStylesheet";
         const response = await globalThis.fetch(POPUP_STYLESHEET_URL, {
             cache: "no-cache",
             credentials: "same-origin",
+            signal: AbortSignal.timeout(5000),
         });
-        if (!response.ok) return;
-
-        await stylesheetCache.put(POPUP_STYLESHEET_URL, response.clone());
+        const text = await readPopupStylesheet(response);
+        if (!text) return;
+        latestStylesheet = text;
         const installedStylesheet = globalThis.document?.querySelector(
             `#${CACHED_STYLESHEET_ID}`,
         );
-        if (installedStylesheet) {
-            installedStylesheet.textContent = await response.text();
-        }
-    } catch (error) {
-        void log(
-            "error",
-            `[popup] Failed to refresh stylesheet cache for "${POPUP_STYLESHEET_URL}":`,
-            error,
+        if (installedStylesheet) installedStylesheet.textContent = text;
+        // Only persist the complete CSS. Transport headers such as Vary: *
+        // can make Cache.put reject an otherwise usable network response.
+        operation = "writeStylesheetCache";
+        await stylesheetCache.put(
+            POPUP_STYLESHEET_URL,
+            new Response(text, {
+                headers: { "content-type": "text/css; charset=utf-8" },
+            }),
         );
+    } catch (error) {
+        reportStylesheetFailure(operation, error);
     }
 }
 
@@ -197,12 +223,24 @@ export function primePopupStylesheet() {
 async function installCachedStylesheet() {
     const existing = document.querySelector(`#${CACHED_STYLESHEET_ID}`);
     if (existing) return true;
-    const stylesheetCache = await getPopupStylesheetCache();
-    const cachedResponse = await stylesheetCache?.match(POPUP_STYLESHEET_URL);
-    if (!cachedResponse?.ok) return false;
+    let text = latestStylesheet;
+    if (!text) {
+        try {
+            const stylesheetCache = await globalThis.caches?.open(
+                POPUP_STYLESHEET_CACHE,
+            );
+            const cachedResponse =
+                await stylesheetCache?.match(POPUP_STYLESHEET_URL);
+            text = await readPopupStylesheet(cachedResponse);
+        } catch (error) {
+            reportStylesheetFailure("readStylesheetCache", error);
+        }
+    }
+    text = latestStylesheet || text;
+    if (!text) return false;
     const cachedStylesheet = document.createElement("style");
     cachedStylesheet.id = CACHED_STYLESHEET_ID;
-    cachedStylesheet.textContent = await cachedResponse.text();
+    cachedStylesheet.textContent = text;
     document.head.appendChild(cachedStylesheet);
     return true;
 }
@@ -227,12 +265,7 @@ function ensureStylesheet() {
         stylesheetReady = Promise.resolve();
         return stylesheetReady;
     }
-    if (typeof globalThis.caches === "undefined") {
-        stylesheetReady = installNetworkStylesheet();
-        return stylesheetReady;
-    }
     stylesheetReady = (async () => {
-        await stylesheetRefresh;
         if (await installCachedStylesheet()) return;
         await installNetworkStylesheet();
     })();

@@ -595,14 +595,8 @@ test("module marketplace discovers repository manifests", async () => {
             if (String(input).includes("/acme/empty/branches?"))
                 return Response.json([]);
         }
-        return String(input).includes("/README.md?")
-            ? new Response(
-                  JSON.stringify({
-                      content: Buffer.from(
-                          "# Notes\nA useful module.",
-                      ).toString("base64"),
-                  }),
-              )
+        return String(input).endsWith("/README.md")
+            ? new Response("# Notes\nA useful module.")
             : /\/LICENSE(?:\.md|\.txt)?(?:\?|$)/.test(String(input))
               ? new Response("", { status: 404 })
               : String(input).includes("/assets/")
