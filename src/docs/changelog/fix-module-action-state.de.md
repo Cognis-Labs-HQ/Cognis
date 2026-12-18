@@ -11,3 +11,5 @@ Administratoren können Prüfungen und automatische Updates getrennt planen und 
 Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebrochen. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten Ergebnisse.
 
 ## Commits
+
+- [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

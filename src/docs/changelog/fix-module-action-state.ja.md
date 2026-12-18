@@ -11,3 +11,5 @@
 カードに状態と更新の方向を表示し、長いラベルは折り返します。すべての管理者が待機中と実行中の操作や最近の結果を確認できます。
 
 ## コミット
+
+- [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
