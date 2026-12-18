@@ -161,21 +161,32 @@ export async function loadModuleAsset(assetUrl, { signal } = {}) {
     }
 }
 
-export async function installModule(module, branch, wasEnabled) {
+export async function loadModuleTasks(signal) {
+    return data(
+        await apiFetch("/api/v1/modules/tasks", { signal, cache: "no-cache" }),
+    );
+}
+
+export async function installModule(module, branch, wasEnabled, action) {
     const job = await data(
         await apiFetch("/api/v1/modules/install", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ module, branch, wasEnabled }),
+            body: JSON.stringify({ module, branch, wasEnabled, action }),
             suppressConnectionRecoveryToast: true,
         }),
     );
+    return awaitModuleTask(job, "install");
+}
+
+async function awaitModuleTask(job, path = "tasks") {
+    if (!job?.jobId) return job;
     while (true) {
         await new Promise((resolve) =>
             setTimeout(resolve, MODULE_INSTALL_POLL_MS),
         );
         const response = await apiFetch(
-            `/api/v1/modules/install/${encodeURIComponent(job.jobId)}`,
+            `/api/v1/modules/${path}/${encodeURIComponent(job.jobId)}`,
             { suppressConnectionRecoveryToast: true },
         );
         const result = await data(response);
@@ -188,24 +199,33 @@ export async function setModuleEnabled(
     enabled,
     { integrityAcknowledgementToken = "", preserveEnabledState = false } = {},
 ) {
-    return data(
-        await apiFetch(
-            `/api/v1/modules/${encodeURIComponent(moduleId)}/${enabled ? "enable" : "disable"}`,
-            {
-                method: "POST",
-                headers: enabled
-                    ? {
-                          "x-cognis-external-module-disclaimer": "accepted",
-                          ...(integrityAcknowledgementToken
+    return awaitModuleTask(
+        await data(
+            await apiFetch(
+                `/api/v1/modules/${encodeURIComponent(moduleId)}/${enabled ? "enable" : "disable"}`,
+                {
+                    method: "POST",
+                    headers: {
+                        prefer: "respond-async",
+                        ...(enabled
+                            ? {
+                                  "x-cognis-external-module-disclaimer":
+                                      "accepted",
+                                  ...(integrityAcknowledgementToken
+                                      ? {
+                                            "x-cognis-module-integrity-risk": `accepted:${integrityAcknowledgementToken}`,
+                                        }
+                                      : {}),
+                              }
+                            : preserveEnabledState
                               ? {
-                                    "x-cognis-module-integrity-risk": `accepted:${integrityAcknowledgementToken}`,
+                                    "x-cognis-module-lifecycle":
+                                        "temporary-update",
                                 }
-                              : {}),
-                      }
-                    : preserveEnabledState
-                      ? { "x-cognis-module-lifecycle": "temporary-update" }
-                      : undefined,
-            },
+                              : undefined),
+                    },
+                },
+            ),
         ),
     );
 }
@@ -214,14 +234,19 @@ export async function uninstallModule(
     moduleUuid,
     { deleteContent = false } = {},
 ) {
-    return data(
-        await apiFetch(
-            `/api/v1/modules/${encodeURIComponent(moduleUuid)}/uninstall`,
-            {
-                method: "DELETE",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ deleteContent }),
-            },
+    return awaitModuleTask(
+        await data(
+            await apiFetch(
+                `/api/v1/modules/${encodeURIComponent(moduleUuid)}/uninstall`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        prefer: "respond-async",
+                        "content-type": "application/json",
+                    },
+                    body: JSON.stringify({ deleteContent }),
+                },
+            ),
         ),
     );
 }

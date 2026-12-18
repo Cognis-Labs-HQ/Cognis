@@ -2,7 +2,9 @@ import { withMarketplaceAssetUrls } from "./catalog-presentation.js";
 import { createModuleMarketplaceStateRoute } from "./marketplace-state.js";
 import { createModuleSourceRoutes } from "./sources.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createHash, randomUUID } from "node:crypto";
+import { ModuleTasks, ModuleTaskError } from "./tasks.js";
+import { createModuleSchedule, scheduledTarget } from "./schedule.js";
+import { createHash } from "node:crypto";
 import type {
     BootstrapLog,
     ModuleManifest,
@@ -107,12 +109,7 @@ export function createModuleRoutes(
     const sourceRoutes = marketplace
         ? createModuleSourceRoutes(marketplace, ctx, hooks?.log)
         : null;
-    const installJobs = new Map<
-        string,
-        | { status: "pending" }
-        | { status: "succeeded"; data: unknown }
-        | { status: "failed"; message: string; code?: string }
-    >();
+    const tasks = new ModuleTasks();
     const restartRequiredModules = new Set<string>();
     const stateRoute = marketplace
         ? createModuleMarketplaceStateRoute({
@@ -120,11 +117,146 @@ export function createModuleRoutes(
               marketplace,
               ctx,
               restartRequiredModules,
+              getTasks: () => tasks.snapshot(),
               getStatus: hooks?.getStatus,
               log: hooks?.log,
           })
         : undefined;
-    return async (
+    type CatalogModule = Parameters<ModuleMarketplaceService["install"]>[0];
+    function enqueueInstall(
+        service: ModuleMarketplaceService,
+        module: CatalogModule,
+        installed: ModuleManifest | undefined,
+        branch: string | undefined,
+        action: string,
+        origin:
+            | { accountId: string; wasEnabled: boolean }
+            | { target: { version?: string; commit: string } },
+    ) {
+        const moduleId = installed?.id ?? module.id ?? "";
+        const scheduled = "target" in origin;
+        const metadata = {
+            component: "api-modules",
+            ...(scheduled
+                ? { operation: action, scheduled, moduleId }
+                : {
+                      method: "POST",
+                      path: "/api/v1/modules/install",
+                      accountId: origin.accountId,
+                  }),
+            moduleUuid: module.uuid,
+        };
+        return tasks.enqueue(
+            { moduleUuid: module.uuid, moduleId, action, scheduled },
+            async () => {
+                const enabled =
+                    installed && hooks?.getStatus?.(installed.id) === "enabled";
+                let disabled = false;
+                let replaced = false;
+                try {
+                    const manifest = await service.install(
+                        module,
+                        branch,
+                        async (candidate) => {
+                            if (installed && candidate.id !== installed.id)
+                                throw new Error("module_id_conflict");
+                            if (
+                                scheduled &&
+                                origin.target.version !== candidate.version
+                            )
+                                throw new Error("invalid_module_commit");
+                            await hooks?.validateInstallDependencies?.(
+                                candidate,
+                            );
+                            if (enabled) {
+                                await moduleService.disable(moduleId);
+                                disabled = true;
+                                await hooks?.onDisabled?.(moduleId, {
+                                    preserveEnabledState: true,
+                                });
+                            }
+                        },
+                        scheduled ? origin.target.commit : undefined,
+                    );
+                    replaced = true;
+                    const restartRequired = Boolean(
+                        installed &&
+                        (enabled || (!scheduled && origin.wasEnabled)),
+                    );
+                    if (restartRequired)
+                        restartRequiredModules.add(manifest.uuid);
+                    await hooks?.onImported?.(manifest.id);
+                    hooks?.log?.("info", "External module installed.", {
+                        ...metadata,
+                        moduleId: manifest.id,
+                        restartRequired,
+                    });
+                    return { ...manifest, restartRequired };
+                } catch (error) {
+                    if (disabled && !replaced) {
+                        const integrity =
+                            (await hooks?.getIntegrityReport?.()) ?? [];
+                        if (
+                            !integrity.some(
+                                (entry) =>
+                                    entry.moduleId === moduleId &&
+                                    entry.status !== "ok",
+                            )
+                        ) {
+                            await hooks?.beforeEnable?.(moduleId);
+                            await moduleService.enable(moduleId, {
+                                acknowledgeExternalDisclaimer: true,
+                            });
+                            await hooks?.onEnabled?.(moduleId);
+                        }
+                    }
+                    throw error;
+                }
+            },
+            (error) => {
+                const code = publicInstallErrorCode(error);
+                hooks?.log?.("error", "External module installation failed.", {
+                    ...metadata,
+                    ...(code ? { code } : {}),
+                    error:
+                        error instanceof Error ? error.message : String(error),
+                });
+                return new ModuleTaskError(
+                    code ?? "module_install_failed",
+                    "Module installation failed.",
+                    422,
+                );
+            },
+        );
+    }
+    const tick =
+        marketplace &&
+        createModuleSchedule(
+            marketplace,
+            tasks,
+            async (module) => {
+                const installed = (await moduleService.list()).find(
+                    (entry) =>
+                        entry.uuid === module.uuid &&
+                        entry.id === module.id &&
+                        entry.class !== "core",
+                );
+                if (!installed || restartRequiredModules.has(module.uuid))
+                    return;
+                const target = scheduledTarget(module, installed.version);
+                if (!target) return;
+                enqueueInstall(
+                    marketplace,
+                    module,
+                    installed,
+                    module.installedBranch,
+                    "update",
+                    { target },
+                );
+            },
+            hooks?.log,
+        );
+    const handle = async (
         req: IncomingMessage,
         res: ServerResponse,
         url: URL,
@@ -231,42 +363,32 @@ export function createModuleRoutes(
             res.end(asset.body);
             return true;
         }
+        if (url.pathname === "/api/v1/modules/tasks" && req.method === "GET") {
+            if (!ctx.requireAuth(req, res, "admin")) return true;
+            const body = JSON.stringify({ data: tasks.snapshot() });
+            const etag =
+                '"' + createHash("sha256").update(body).digest("hex") + '"';
+            const headers = {
+                etag,
+                "cache-control": "private, no-cache",
+                "content-type": "application/json",
+            };
+            if (req.headers["if-none-match"] === etag) {
+                res.writeHead(304, headers);
+                res.end();
+            } else {
+                res.writeHead(200, headers);
+                res.end(body);
+            }
+            return true;
+        }
         const installJobMatch = url.pathname.match(
-            /^\/api\/v1\/modules\/install\/([a-f0-9-]+)$/,
+            /^\/api\/v1\/modules\/(?:tasks|install)\/([a-f0-9-]+)$/,
         );
-        if (marketplace && installJobMatch && req.method === "GET") {
+        if (installJobMatch && req.method === "GET") {
             const claims = ctx.requireAuth(req, res, "admin");
             if (!claims) return true;
-            const job = installJobs.get(installJobMatch[1]);
-            if (!job) {
-                res.writeHead(404, { "content-type": "application/json" });
-                res.end(
-                    JSON.stringify({
-                        error: {
-                            code: "module_install_job_not_found",
-                            message: "Module installation job not found.",
-                        },
-                    }),
-                );
-                return true;
-            }
-            if (job.status === "failed") {
-                installJobs.delete(installJobMatch[1]);
-                res.writeHead(422, { "content-type": "application/json" });
-                res.end(
-                    JSON.stringify({
-                        error: {
-                            code: job.code ?? "module_install_failed",
-                            message: job.message,
-                        },
-                    }),
-                );
-                return true;
-            }
-            if (job.status === "succeeded")
-                installJobs.delete(installJobMatch[1]);
-            res.writeHead(200, { "content-type": "application/json" });
-            res.end(JSON.stringify({ data: job }));
+            tasks.read(res, installJobMatch[1]);
             return true;
         }
         if (
@@ -337,15 +459,34 @@ export function createModuleRoutes(
             const claims = ctx.requireAuth(req, res, "admin");
             if (!claims) return true;
             const body = await readJson(req);
-            const requestedModule = body.module as { uuid?: string };
+            const requestedModule = body.module as CatalogModule;
             if (
-                requestedModule.uuid &&
-                restartRequiredModules.has(requestedModule.uuid)
+                !requestedModule ||
+                typeof requestedModule.uuid !== "string" ||
+                !requestedModule.uuid ||
+                (requestedModule.id !== undefined &&
+                    typeof requestedModule.id !== "string")
             ) {
+                res.writeHead(400);
+                res.end();
+                return true;
+            }
+            const action =
+                typeof body.action === "string" &&
+                [
+                    "update",
+                    "change-channel",
+                    "force-update",
+                    "upgrade",
+                    "downgrade",
+                ].includes(body.action)
+                    ? body.action
+                    : "install";
+            const installedModules = await moduleService.list();
+            if (restartRequiredModules.has(requestedModule.uuid)) {
                 sendRestartRequired(res);
                 return true;
             }
-            const installedModules = await moduleService.list();
             const installedModule = installedModules.find(
                 (entry) => entry.uuid === requestedModule.uuid,
             );
@@ -385,6 +526,7 @@ export function createModuleRoutes(
             }
             if (
                 installedModule &&
+                action === "install" &&
                 hooks?.getStatus?.(installedModule.id) === "enabled"
             ) {
                 res.writeHead(409, { "content-type": "application/json" });
@@ -398,59 +540,19 @@ export function createModuleRoutes(
                 );
                 return true;
             }
-            const jobId = randomUUID();
-            installJobs.set(jobId, { status: "pending" });
-            void marketplace
-                .install(
-                    requestedModule as never,
-                    typeof body.branch === "string" ? body.branch : undefined,
-                    async (manifest) => {
-                        await hooks?.validateInstallDependencies?.(manifest);
-                    },
-                )
-                .then(async (manifest) => {
-                    await hooks?.onImported?.(manifest.id);
-                    const restartRequired = Boolean(
-                        installedModule && body.wasEnabled === true,
-                    );
-                    if (restartRequired) {
-                        restartRequiredModules.add(manifest.uuid);
-                    }
-                    installJobs.set(jobId, {
-                        status: "succeeded",
-                        data: { ...manifest, restartRequired },
-                    });
-                    hooks?.log?.("info", "External module installed.", {
-                        ...logMetadata,
-                        accountId: claims.sub,
-                        moduleId: manifest.id,
-                        moduleUuid: manifest.uuid,
-                        restartRequired,
-                    });
-                })
-                .catch((error) => {
-                    const internalMessage =
-                        error instanceof Error ? error.message : String(error);
-                    const code = publicInstallErrorCode(error);
-                    installJobs.set(jobId, {
-                        status: "failed",
-                        message: "Module installation failed.",
-                        code,
-                    });
-                    hooks?.log?.(
-                        "error",
-                        "External module installation failed.",
-                        {
-                            ...logMetadata,
-                            accountId: claims.sub,
-                            moduleUuid: requestedModule.uuid,
-                            ...(code ? { code } : {}),
-                            error: internalMessage,
-                        },
-                    );
-                });
-            res.writeHead(202, { "content-type": "application/json" });
-            res.end(JSON.stringify({ data: { jobId, status: "pending" } }));
+            const job = enqueueInstall(
+                marketplace,
+                requestedModule,
+                installedModule,
+                typeof body.branch === "string" ? body.branch : undefined,
+                action,
+                {
+                    accountId: claims.sub,
+                    wasEnabled:
+                        action === "install" && body.wasEnabled === true,
+                },
+            );
+            await tasks.respond(res, job, true);
             return true;
         }
         const uninstallMatch = url.pathname.match(
@@ -460,13 +562,17 @@ export function createModuleRoutes(
             const claims = ctx.requireAuth(req, res, "admin");
             if (!claims) return true;
             const moduleUuid = decodeURIComponent(uninstallMatch[1]);
+            const body: Record<string, unknown> = await readJson(req).catch(
+                () => ({}),
+            );
+            const deleteContent = body?.deleteContent === true;
+            const manifest = (await moduleService.list()).find(
+                (entry) => entry.uuid === moduleUuid,
+            );
             if (restartRequiredModules.has(moduleUuid)) {
                 sendRestartRequired(res);
                 return true;
             }
-            const manifest = (await moduleService.list()).find(
-                (entry) => entry.uuid === moduleUuid,
-            );
             if (manifest && hooks?.getStatus?.(manifest.id) === "enabled") {
                 res.writeHead(409, { "content-type": "application/json" });
                 res.end(
@@ -480,44 +586,60 @@ export function createModuleRoutes(
                 );
                 return true;
             }
-            const body: Record<string, unknown> = await readJson(req).catch(
-                () => ({}),
-            );
-            const deleteContent = body?.deleteContent === true;
-            if (manifest) {
-                const cleanupSupported = await hooks?.beforeUninstall?.(
-                    manifest.id,
-                    {
-                        deleteContent,
-                    },
-                );
-                if (deleteContent && cleanupSupported === false) {
-                    res.writeHead(409, {
-                        "content-type": "application/json",
-                    });
-                    res.end(
-                        JSON.stringify({
-                            error: {
-                                code: "module_content_cleanup_unavailable",
-                                message:
-                                    "This module must provide an uninstallModule hook before Cognis can delete its external content.",
+            const job = tasks.enqueue(
+                {
+                    moduleUuid,
+                    moduleId: manifest?.id ?? "",
+                    action: "uninstall",
+                    scheduled: false,
+                },
+                async () => {
+                    if (manifest) {
+                        const cleanupSupported = await hooks?.beforeUninstall?.(
+                            manifest.id,
+                            {
+                                deleteContent,
                             },
-                        }),
+                        );
+                        if (deleteContent && cleanupSupported === false) {
+                            throw new ModuleTaskError(
+                                "module_content_cleanup_unavailable",
+                                "This module must provide an uninstallModule hook before Cognis can delete its external content.",
+                            );
+                        }
+                    }
+                    await marketplace.uninstall(moduleUuid);
+                    if (manifest) await hooks?.onUninstalled?.(manifest.id);
+                    hooks?.log?.("warn", "External module deleted.", {
+                        ...logMetadata,
+                        accountId: claims.sub,
+                        moduleId: manifest?.id,
+                        moduleUuid,
+                        deleteContent,
+                    });
+                },
+                (error) => {
+                    hooks?.log?.("error", "module_uninstall_failed", {
+                        ...logMetadata,
+                        moduleUuid,
+                        errorName:
+                            error instanceof Error
+                                ? error.name
+                                : "UnknownError",
+                    });
+                    return new ModuleTaskError(
+                        "module_uninstall_failed",
+                        "Module uninstall failed.",
+                        422,
                     );
-                    return true;
-                }
-            }
-            await marketplace.uninstall(moduleUuid);
-            if (manifest) await hooks?.onUninstalled?.(manifest.id);
-            hooks?.log?.("warn", "External module deleted.", {
-                ...logMetadata,
-                accountId: claims.sub,
-                moduleId: manifest?.id,
-                moduleUuid,
-                deleteContent,
-            });
-            res.writeHead(204);
-            res.end();
+                },
+            );
+            await tasks.respond(
+                res,
+                job,
+                req.headers.prefer === "respond-async",
+                204,
+            );
             return true;
         }
         if (url.pathname === "/api/v1/modules" && req.method === "GET") {
@@ -621,134 +743,150 @@ export function createModuleRoutes(
             return true;
         }
 
-        if (action === "enable") {
-            const integrityFailures = (
-                (await hooks?.getIntegrityReport?.()) ?? []
-            ).filter(
-                (entry) => entry.moduleId === moduleId && entry.status !== "ok",
-            );
-            const integrityToken = createHash("sha256")
-                .update(JSON.stringify(integrityFailures))
-                .digest("hex");
-            if (
-                integrityFailures.length &&
-                integrityAcknowledgement !== `accepted:${integrityToken}`
-            ) {
-                res.writeHead(409, { "content-type": "application/json" });
-                res.end(
-                    JSON.stringify({
-                        error: {
-                            code: "module_integrity_acknowledgement_required",
-                            message:
-                                "Module files have missing or mismatched SHASUMs.",
-                            integrityFailures,
-                            integrityToken,
-                        },
-                    }),
-                );
-                return true;
-            }
-            if (integrityFailures.length) {
+        const job = tasks.enqueue(
+            {
+                moduleUuid: lifecycleManifest?.uuid ?? moduleId,
+                moduleId,
+                action,
+                scheduled: false,
+            },
+            async () => {
+                if (action === "enable") {
+                    const integrityFailures = (
+                        (await hooks?.getIntegrityReport?.()) ?? []
+                    ).filter(
+                        (entry) =>
+                            entry.moduleId === moduleId &&
+                            entry.status !== "ok",
+                    );
+                    const integrityToken = createHash("sha256")
+                        .update(JSON.stringify(integrityFailures))
+                        .digest("hex");
+                    if (
+                        integrityFailures.length &&
+                        integrityAcknowledgement !==
+                            `accepted:${integrityToken}`
+                    ) {
+                        throw new ModuleTaskError(
+                            "module_integrity_acknowledgement_required",
+                            "Module files have missing or mismatched SHASUMs.",
+                            409,
+                            { integrityFailures, integrityToken },
+                        );
+                    }
+                    if (integrityFailures.length) {
+                        hooks?.log?.(
+                            "warn",
+                            "Module integrity risk acknowledged before enablement.",
+                            {
+                                ...logMetadata,
+                                accountId: claims.sub,
+                                moduleId,
+                                integrityFailures,
+                            },
+                        );
+                    }
+                    if (
+                        !acknowledged &&
+                        (await moduleService.requiresExternalAcknowledgement?.(
+                            moduleId,
+                        ))
+                    ) {
+                        throw new ModuleTaskError(
+                            "external_module_acknowledgement_required",
+                            "External module disclaimer acknowledgement is required.",
+                            400,
+                        );
+                    }
+                    try {
+                        await hooks?.beforeEnable?.(moduleId);
+                    } catch (error) {
+                        hooks?.log?.(
+                            "error",
+                            "Module enable validation failed.",
+                            {
+                                ...logMetadata,
+                                accountId: claims.sub,
+                                moduleId,
+                                error:
+                                    error instanceof Error
+                                        ? error.message
+                                        : String(error),
+                            },
+                        );
+                        const validationError =
+                            error instanceof ModuleEnableValidationError
+                                ? error
+                                : new ModuleEnableValidationError(
+                                      "module_validation_failed",
+                                      "Module validation failed.",
+                                  );
+                        throw new ModuleTaskError(
+                            validationError.code,
+                            validationError.message,
+                        );
+                    }
+                }
+
+                let result;
+                try {
+                    result =
+                        action === "enable"
+                            ? await moduleService.enable(moduleId, {
+                                  acknowledgeExternalDisclaimer: acknowledged,
+                              })
+                            : await moduleService.disable(moduleId);
+                } catch (error) {
+                    hooks?.log?.("error", `Module ${action} failed.`, {
+                        ...logMetadata,
+                        accountId: claims.sub,
+                        moduleId,
+                        error:
+                            error instanceof Error
+                                ? error.message
+                                : String(error),
+                    });
+                    throw error;
+                }
+
+                if (action === "enable") await hooks?.onEnabled?.(moduleId);
+                if (action === "disable") {
+                    await hooks?.onDisabled?.(moduleId, {
+                        preserveEnabledState:
+                            req.headers["x-cognis-module-lifecycle"] ===
+                            "temporary-update",
+                    });
+                }
                 hooks?.log?.(
-                    "warn",
-                    "Module integrity risk acknowledged before enablement.",
+                    action === "disable" ? "warn" : "info",
+                    `Module ${action}d.`,
                     {
                         ...logMetadata,
                         accountId: claims.sub,
                         moduleId,
-                        integrityFailures,
+                        acknowledgedExternalDisclaimer: acknowledged,
                     },
                 );
-            }
-            if (
-                !acknowledged &&
-                (await moduleService.requiresExternalAcknowledgement?.(
-                    moduleId,
-                ))
-            ) {
-                res.writeHead(400, { "content-type": "application/json" });
-                res.end(
-                    JSON.stringify({
-                        error: {
-                            code: "external_module_acknowledgement_required",
-                            message:
-                                "External module disclaimer acknowledgement is required.",
-                        },
-                    }),
-                );
-                return true;
-            }
-            try {
-                await hooks?.beforeEnable?.(moduleId);
-            } catch (error) {
-                hooks?.log?.("error", "Module enable validation failed.", {
+
+                return result;
+            },
+            (error) => {
+                hooks?.log?.("error", "module_lifecycle_task_failed", {
                     ...logMetadata,
-                    accountId: claims.sub,
                     moduleId,
-                    error:
-                        error instanceof Error ? error.message : String(error),
+                    action,
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
                 });
-                const validationError =
-                    error instanceof ModuleEnableValidationError
-                        ? error
-                        : new ModuleEnableValidationError(
-                              "module_validation_failed",
-                              "Module validation failed.",
-                          );
-                res.writeHead(409, {
-                    "content-type": "application/json",
-                });
-                res.end(
-                    JSON.stringify({
-                        error: {
-                            code: validationError.code,
-                            message: validationError.message,
-                        },
-                    }),
+                return new ModuleTaskError(
+                    "module_action_failed",
+                    "Module action failed.",
+                    422,
                 );
-                return true;
-            }
-        }
-
-        let result;
-        try {
-            result =
-                action === "enable"
-                    ? await moduleService.enable(moduleId, {
-                          acknowledgeExternalDisclaimer: acknowledged,
-                      })
-                    : await moduleService.disable(moduleId);
-        } catch (error) {
-            hooks?.log?.("error", `Module ${action} failed.`, {
-                ...logMetadata,
-                accountId: claims.sub,
-                moduleId,
-                error: error instanceof Error ? error.message : String(error),
-            });
-            throw error;
-        }
-
-        if (action === "enable") await hooks?.onEnabled?.(moduleId);
-        if (action === "disable") {
-            await hooks?.onDisabled?.(moduleId, {
-                preserveEnabledState:
-                    req.headers["x-cognis-module-lifecycle"] ===
-                    "temporary-update",
-            });
-        }
-        hooks?.log?.(
-            action === "disable" ? "warn" : "info",
-            `Module ${action}d.`,
-            {
-                ...logMetadata,
-                accountId: claims.sub,
-                moduleId,
-                acknowledgedExternalDisclaimer: acknowledged,
             },
         );
-
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ data: result }));
+        await tasks.respond(res, job, req.headers.prefer === "respond-async");
         return true;
     };
+    return Object.assign(handle, { tick });
 }

@@ -714,7 +714,7 @@
   <string name="ui.tutorial.marketplace.browse.module.details.title">Detail Modul</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Buka kartu untuk membaca dokumentasi, versi, penerbit, dan kanal rilis.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Pasang dan Perbarui</string>
-  <string name="ui.tutorial.marketplace.browse.install.and.update.body">Periksa dependensi dan informasi mulai ulang sebelum memasang, memperbarui, atau menghapus modul.</string>
+  <string name="ui.tutorial.marketplace.browse.install.and.update.body">Periksa dependensi dan informasi mulai ulang sebelum memasang, memperbarui, atau menghapus modul. Di Pengaturan, jadwalkan pemeriksaan dan pembaruan secara terpisah serta kecualikan modul tertentu. Operasi berlanjut di server. Semua administrator dapat melihat progres dan hasil terbaru.</string>
   <string name="ui.tutorial.docs.read.title">Dokumentasi</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.title">Baca Halaman Ini</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.body">Baca dokumen terpilih dan ikuti tautan untuk tugas terkait.</string>

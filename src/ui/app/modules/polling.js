@@ -7,6 +7,7 @@ export function startMarketplacePolling({
     poll,
     reportError,
     setPending,
+    intervalMs = MARKETPLACE_POLL_INTERVAL_MS,
 }) {
     if (signal.aborted) return;
     const run = () => {
@@ -23,7 +24,7 @@ export function startMarketplacePolling({
             })
             .finally(() => setPending(false));
     };
-    const interval = window.setInterval(run, MARKETPLACE_POLL_INTERVAL_MS);
+    const interval = window.setInterval(run, intervalMs);
     signal.addEventListener("abort", () => window.clearInterval(interval), {
         once: true,
     });
@@ -50,13 +51,19 @@ export function reportMarketplaceSourceFailures({
     }
 }
 
-export function createSerializedOperationQueue() {
-    let queue = Promise.resolve();
-    return (operation) => {
-        const queued = queue.then(operation, operation);
-        queue = queued.catch(() => {});
-        return queued;
-    };
+export function startTaskPolling(signal, load, isPaused, publish, reportError) {
+    let pending = false;
+    startMarketplacePolling({
+        signal,
+        intervalMs: 2000,
+        isBusy: () => pending || isPaused(),
+        setPending: (value) => (pending = value),
+        poll: async () => {
+            const tasks = await load(signal);
+            if (!signal.aborted) await publish(tasks);
+        },
+        reportError,
+    });
 }
 
 export function createModulesPagePolling({

@@ -21,7 +21,13 @@ const missing = (key) =>
 
 async function fixture(
     context,
-    { failTranslations = false, settings, sourceFailures = [] } = {},
+    {
+        failTranslations = false,
+        settings,
+        sourceFailures = [],
+        install,
+        tasks = [],
+    } = {},
 ) {
     const strings = new Map();
     for (const path of [
@@ -140,8 +146,8 @@ async function fixture(
     Object.assign(window, {
         scrollX: 0,
         scrollY: 0,
-        setInterval: (callback) => {
-            handlers.set("poll", callback);
+        setInterval: (callback, interval) => {
+            handlers.set(interval === 2000 ? "tasks" : "poll", callback);
             return 1;
         },
         clearInterval: () => handlers.delete("poll"),
@@ -224,6 +230,7 @@ async function fixture(
                 updateScreenshotCarousel: unused,
             },
             "./api.js": {
+                loadModuleTasks: async () => structuredClone(tasks),
                 loadMarketplaceState: async (etag) => {
                     operations.push("state-poll");
                     const current = `"fixture-${snapshotVersion}"`;
@@ -231,6 +238,7 @@ async function fixture(
                         ? null
                         : {
                               etag: current,
+                              tasks: structuredClone(tasks),
                               sources: structuredClone(sourceList),
                               installed: structuredClone(initial),
                               cached: structuredClone(initial),
@@ -244,7 +252,9 @@ async function fixture(
                         sourceFailures,
                     };
                 },
-                installModule: async (module) => {
+                installModule: async (module, branch, enabled, action) => {
+                    operations.push([branch, enabled, action].join("/"));
+                    await install;
                     operations.push(`installed:${module.id}`);
                     return { version: "4.0.2" };
                 },
@@ -363,12 +373,17 @@ async function fixture(
             sourceList = [{ uuid: "new-source" }];
             snapshotVersion++;
         },
-        clickButton: async ({ id = "", attribute, dataset = {} } = {}) => {
+        clickButton: async ({
+            id = "",
+            attribute,
+            dataset = {},
+            uuid = "study-language-ja",
+        } = {}) => {
             const target = {
                 dataset,
                 id,
                 hasAttribute: (name) => name === attribute,
-                getAttribute: () => "study-language-ja",
+                getAttribute: () => uuid,
                 closest: (selector) => (selector === "button" ? target : null),
             };
             await handlers.get("click")({ target });
@@ -395,7 +410,7 @@ test("a Japanese update can redraw safely while another module's catalog transla
         false,
     );
     assert.match(state.sidebar.outerHTML, /Speech/);
-    assert.ok(state.operations.includes("reenabled"));
+    assert.ok(state.operations.includes("master/true/upgrade"));
     release();
     await new Promise(setImmediate);
 });
@@ -616,4 +631,40 @@ test("settings capture branch ownership before enabling a disabled module and re
     assert.ok(state.operations.includes("cancelled-preferences"));
     assert.ok(state.operations.includes("disabled:study-language-ja"));
     assert.deepEqual(state.errors, []);
+});
+
+test("a click reserves its module immediately while other actions and shared status remain usable", async (context) => {
+    const { promise, resolve } = Promise.withResolvers();
+    const tasks = [];
+    const state = await fixture(context, { install: promise, tasks });
+    const update = () => state.clickButton({ attribute: "data-module-update" });
+    assert.match(state.storeMarkup, /Enabled · Upgrade/);
+    const first = update();
+    assert.match(state.storeMarkup, /Japanese · Upgrade[\s\S]*Queued/);
+    await update();
+    await state.clickButton({
+        attribute: "data-module-disable",
+        uuid: "elevenlabs-tts",
+    });
+    assert.ok(state.operations.includes("disabled:elevenlabs-tts"));
+    assert.equal(
+        state.operations.filter((entry) => entry === "master/true/upgrade")
+            .length,
+        1,
+    );
+    tasks.push({
+        moduleUuid: "study-language-ja",
+        action: "upgrade",
+        status: "running",
+        jobId: "test",
+    });
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.match(state.storeMarkup, /Running/);
+    resolve();
+    await first;
+    tasks[0].status = "completed";
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.match(state.storeMarkup, /Recent operations · Completed/);
 });

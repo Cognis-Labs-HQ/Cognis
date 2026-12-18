@@ -104,19 +104,49 @@ body[data-theme="dark"] .module-icon-settings {
 .module-store-card-actions button:last-child:nth-child(odd) {
     grid-column: 1 / -1;
 }
-.module-store-card-actions button {
+.module-store-card-actions button,
+[data-floating-slot="module-actions"] > button {
     min-width: 0;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
-.module-store-card-actions .button-loading,
+.module-store-card-actions:has(.button-loading) button {
+    grid-column: 1 / -1;
+}
 [data-floating-slot="module-actions"] > .button-loading {
-    flex-shrink: 0;
-    white-space: nowrap;
+    flex-basis: 100%;
 }
-.module-store-card-actions:has(.button-loading) button:not(.button-loading),
-[data-floating-slot="module-actions"]:has(.button-loading)
-    > button:not(.button-loading) {
-    min-width: 0;
-    padding-inline: 0.65rem;
+.module-store-card-actions .button-loading::after,
+[data-floating-slot="module-actions"] > .button-loading::after {
+    flex-shrink: 0;
+}
+.module-state {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.module-activity {
+    margin-block: 1rem;
+    overflow-wrap: anywhere;
+}
+.module-activity summary {
+    cursor: pointer;
+}
+.module-activity ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 15rem;
+    overflow: auto;
+}
+.module-activity li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
 }
 .module-store-avatar {
     width: 4rem;
@@ -399,6 +429,8 @@ body[data-theme="light"]:has(.module-detail) .global-topbar {
 }
 [data-floating-slot="module-actions"] {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     gap: 0.5rem;
 }
