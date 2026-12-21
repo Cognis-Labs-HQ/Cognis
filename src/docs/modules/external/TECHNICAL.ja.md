@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+サーバーは `modules:schedule` を `plan`、`check`、`apply`、`after` の順に実行します。確認時刻には `modules:schedule:check` の `sources`、`discover`、`after` を、更新時刻には `modules:schedule:apply` の `select`、`enqueue`、`after` を実行します。`enqueue` でインストールを予約します。最終結果はモジュールの操作履歴で確認できます。
+
 ### リポジトリ契約
 
 1 つの Git リポジトリは 1 つのモジュールを提供します。そのルートには、`manifest.json`、`package.json`、`routes.json`、および必須の `bootstrap.js` と任意のエントリポイント`api/index.js`、`ui/index.js`、`cli/index.js` が含まれます。`bootstrap.js` は唯一のシステム統合エントリであり、`ctx` を受け取ります。インポートはリポジトリ内のファイルに限定し、ホストと他のコンポーネントの動作は ctx の機能とフローを通じて取得します。公開するケイパビリティとフローステージでは、ライフサイクルのクリーンアップが追跡できるよう、必ず `ctx` を使用します。セキュリティ上重要な登録は引き続き制限され、`privileged: true` が必要です。通常のインポート、API URL、共有スタイルクラスによってモジュールが特権扱いになることはありません。

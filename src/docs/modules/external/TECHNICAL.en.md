@@ -4,6 +4,8 @@ External repositories integrate through verified manifests, scoped ctx registrat
 
 ## Interfaces
 
+The server runs `modules:schedule` in the order `plan`, `check`, `apply`, `after`. Due checks run `modules:schedule:check` with stages `sources`, `discover`, `after`. Due updates run `modules:schedule:apply` with stages `select`, `enqueue`, `after`. The enqueue stage schedules installation tasks. Follow module activity for their final results.
+
 ### Repository contract
 
 One Git repository delivers one module. Its root contains `manifest.json`, `package.json`, `routes.json`, and the required `bootstrap.js` and optional entry points `api/index.js`, `ui/index.js`, and `cli/index.js`. `bootstrap.js` is the sole system integration entry and receives `ctx`; it may import only files within its repository; host and foreign-component behavior comes through ctx capabilities and flows. Exported capabilities and flow stages must use `ctx` so lifecycle cleanup can track them. Security-sensitive registrations remain restricted and require `privileged: true`; ordinary imports, API URLs, and shared style classes do not make a module privileged.

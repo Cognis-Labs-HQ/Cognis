@@ -8,7 +8,7 @@ Administratoren können Prüfungen und automatische Updates getrennt planen und 
 
 ## Modulvorgänge verfolgen
 
-Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebrochen. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten Ergebnisse.
+Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebrochen. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten Ergebnisse. Aktionen für Module mit gemeinsamen oder direkten Pflichtabhängigkeiten warten aufeinander. Unabhängige Module können parallel verarbeitet werden.
 
 ## Offline-Speicher begrenzen
 

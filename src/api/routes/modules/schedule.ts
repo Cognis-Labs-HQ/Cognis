@@ -1,4 +1,9 @@
-import type { BootstrapLog, ModuleMarketplaceService } from "@cognis/core";
+import {
+    createCtx,
+    type Ctx,
+    type BootstrapLog,
+    type ModuleMarketplaceService,
+} from "@cognis/core";
 import { ModuleTasks, ModuleTaskError } from "./tasks.js";
 
 type CatalogModule = Parameters<ModuleMarketplaceService["install"]>[0];
@@ -30,72 +35,141 @@ export function createModuleSchedule(
     apply: (module: CatalogModule) => Promise<void>,
     log?: BootstrapLog,
     now = Date.now(),
+    ctx: Ctx = createCtx(),
 ) {
+    const owned: string[] = [];
+    for (const [id, stages] of Object.entries({
+        "modules:schedule": ["plan", "check", "apply", "after"],
+        "modules:schedule:check": ["sources", "discover", "after"],
+        "modules:schedule:apply": ["select", "enqueue", "after"],
+    })) {
+        if (ctx.hasFlow(id)) continue;
+        ctx.registerFlow({ id, stages });
+        owned.push(id);
+    }
+
+    async function checkCatalog(hour: number) {
+        const job = tasks.enqueue(
+            {
+                moduleUuid: "",
+                moduleId: "",
+                action: "check",
+                scheduled: true,
+            },
+            async () => {
+                let sources: string[] = [];
+                await ctx.runFlow(
+                    "modules:schedule:check",
+                    { hour },
+                    {
+                        handlers: {
+                            sources: async () => {
+                                sources = (await marketplace.listSources()).map(
+                                    (source) => source.uuid,
+                                );
+                            },
+                            discover: async () => {
+                                if (!sources.length) return;
+                                const report =
+                                    await marketplace.discoverWithReport(
+                                        sources,
+                                        true,
+                                    );
+                                if (report.sourceFailures.length)
+                                    throw new Error(
+                                        "module_source_refresh_failed",
+                                    );
+                                log?.(
+                                    "info",
+                                    "module_scheduled_check_completed",
+                                    {
+                                        component: "api-modules",
+                                        operation: "check",
+                                        count: report.modules.length,
+                                    },
+                                );
+                            },
+                        },
+                    },
+                );
+            },
+            (error) => {
+                log?.("warn", "module_scheduled_check_failed", {
+                    component: "api-modules",
+                    operation: "check",
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
+                return new ModuleTaskError(
+                    "module_source_refresh_failed",
+                    "Module check failed.",
+                    422,
+                );
+            },
+        );
+        await job?.finished;
+    }
+
+    async function applyUpdates(hour: number) {
+        let selected: CatalogModule[] = [];
+        await ctx.runFlow(
+            "modules:schedule:apply",
+            { hour },
+            {
+                handlers: {
+                    select: async () => {
+                        const excluded = new Set(
+                            (await marketplace.getSettings())
+                                .excludedModuleUuids,
+                        );
+                        selected = (
+                            await marketplace.listCachedModules()
+                        ).filter(
+                            (module) =>
+                                module.installed && !excluded.has(module.uuid),
+                        );
+                    },
+                    enqueue: async () => {
+                        for (const module of selected) await apply(module);
+                    },
+                },
+            },
+        );
+    }
+
     let previousHour = Math.floor(now / 3_600_000);
     let running = false;
-    return async (time = Date.now()) => {
+    const tick = async (time = Date.now()) => {
         const hour = Math.floor(time / 3_600_000);
         if (running || hour <= previousHour) return;
         running = true;
         try {
-            const settings = await marketplace.getSettings();
-            const due = (interval?: number) =>
-                interval &&
-                Math.floor(hour / interval) >
-                    Math.floor(previousHour / interval);
-            const check = due(settings.checkHours);
-            const update = due(settings.applyHours);
-            previousHour = hour;
-            if (check) {
-                const job = tasks.enqueue(
-                    {
-                        moduleUuid: "",
-                        moduleId: "",
-                        action: "check",
-                        scheduled: true,
+            await ctx.runFlow(
+                "modules:schedule",
+                { hour },
+                {
+                    handlers: {
+                        plan: async ({ data }) => {
+                            const settings = await marketplace.getSettings();
+                            const due = (interval?: number) =>
+                                Boolean(
+                                    interval &&
+                                    Math.floor(hour / interval) >
+                                        Math.floor(previousHour / interval),
+                                );
+                            data.check = due(settings.checkHours);
+                            data.apply = due(settings.applyHours);
+                            previousHour = hour;
+                        },
+                        check: async ({ data }) => {
+                            if (data.check) await checkCatalog(hour);
+                        },
+                        apply: async ({ data }) => {
+                            if (data.apply) await applyUpdates(hour);
+                        },
                     },
-                    async () => {
-                        const sources = await marketplace.listSources();
-                        if (!sources.length) return;
-                        const report = await marketplace.discoverWithReport(
-                            sources.map((source) => source.uuid),
-                            true,
-                        );
-                        if (report.sourceFailures.length)
-                            throw new Error("module_source_refresh_failed");
-                        log?.("info", "module_scheduled_check_completed", {
-                            component: "api-modules",
-                            operation: "check",
-                            count: report.modules.length,
-                        });
-                    },
-                    (error) => {
-                        log?.("warn", "module_scheduled_check_failed", {
-                            component: "api-modules",
-                            operation: "check",
-                            errorName:
-                                error instanceof Error
-                                    ? error.name
-                                    : "UnknownError",
-                        });
-                        return new ModuleTaskError(
-                            "module_source_refresh_failed",
-                            "Module check failed.",
-                            422,
-                        );
-                    },
-                );
-                await job?.finished;
-            }
-            if (update) {
-                const excluded = new Set(
-                    (await marketplace.getSettings()).excludedModuleUuids,
-                );
-                for (const module of await marketplace.listCachedModules()) {
-                    if (module.installed && !excluded.has(module.uuid))
-                        await apply(module);
-                }
-            }
+                },
+            );
         } catch (error) {
             log?.("error", "module_schedule_failed", {
                 component: "api-modules",
@@ -106,4 +180,9 @@ export function createModuleSchedule(
             running = false;
         }
     };
+    return Object.assign(tick, {
+        dispose() {
+            for (const id of owned) ctx.unregisterFlow(id);
+        },
+    });
 }

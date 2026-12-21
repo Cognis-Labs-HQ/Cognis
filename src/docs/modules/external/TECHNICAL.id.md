@@ -4,6 +4,8 @@ Repositori eksternal terintegrasi melalui manifes terverifikasi, registrasi ctx 
 
 ## Antarmuka
 
+Server menjalankan `modules:schedule` dengan urutan `plan`, `check`, `apply`, `after`. Pemeriksaan terjadwal menjalankan `modules:schedule:check` dengan tahap `sources`, `discover`, `after`. Pembaruan terjadwal menjalankan `modules:schedule:apply` dengan tahap `select`, `enqueue`, `after`. Tahap `enqueue` mengantrekan tugas pemasangan. Lihat aktivitas modul untuk hasil akhirnya.
+
 ### Kontrak repositori
 
 Satu repositori Git mengirimkan satu modul. Akarnya berisi `manifest.json`, `package.json`, `routes.json`, dan titik masuk wajib `bootstrap.js` serta titik masuk opsional `api/index.js`, `ui/index.js`, dan `cli/index.js`. `bootstrap.js` adalah satu-satunya entri integrasi sistem dan menerima `ctx`; berkas ini hanya boleh mengimpor berkas dalam repositorinya; perilaku host dan komponen lain diperoleh melalui kapabilitas ctx dan alur. Kapabilitas dan tahap alur yang diekspor wajib menggunakan `ctx` agar pembersihan siklus hidup dapat melacaknya. Pendaftaran sensitif terhadap keamanan tetap dibatasi dan memerlukan `privileged: true`; impor biasa, URL API, dan kelas gaya bersama tidak membuat modul berprivilege.

@@ -1,3 +1,4 @@
+import type { ModuleManifest } from "@cognis/core";
 import { randomUUID } from "node:crypto";
 import type { ServerResponse } from "node:http";
 
@@ -40,6 +41,29 @@ function sendError(response: ServerResponse, error: ModuleTaskError) {
     });
 }
 
+/** Cascades can travel in either direction, and references may use IDs or UUIDs. */
+function relatedModules(
+    identity: Pick<ModuleTask, "moduleId" | "moduleUuid">,
+    manifests: readonly ModuleManifest[],
+) {
+    const related = new Set(
+        [identity.moduleId, identity.moduleUuid].filter(Boolean),
+    );
+    const edges = new Map<string, Set<string>>();
+    for (const { id, uuid, hardDependencies = [] } of manifests) {
+        for (const reference of [uuid, ...hardDependencies]) {
+            if (!edges.has(id)) edges.set(id, new Set());
+            if (!edges.has(reference)) edges.set(reference, new Set());
+            edges.get(id)!.add(reference);
+            edges.get(reference)!.add(id);
+        }
+    }
+    // Set iteration also visits newly added neighbours, including cycles only once.
+    for (const id of related)
+        for (const neighbour of edges.get(id) ?? []) related.add(neighbour);
+    return related;
+}
+
 /** Keep active work and a bounded, repeatably readable history for this server. */
 export class ModuleTasks {
     private readonly jobs = new Map<string, Job>();
@@ -58,14 +82,22 @@ export class ModuleTasks {
         >,
         operation: () => Promise<unknown>,
         onError: (error: unknown) => ModuleTaskError,
+        manifests: readonly ModuleManifest[] = [],
     ) {
-        for (const { task, outcome } of this.jobs.values()) {
+        const related = relatedModules(identity, manifests);
+        const blockers: Promise<Outcome>[] = [];
+        for (const { task, outcome, finished } of this.jobs.values()) {
             if (
                 !outcome &&
                 (task.moduleUuid === identity.moduleUuid ||
                     (identity.moduleId && task.moduleId === identity.moduleId))
             )
                 return;
+            if (
+                !outcome &&
+                (related.has(task.moduleUuid) || related.has(task.moduleId))
+            )
+                blockers.push(finished);
         }
         const jobId = randomUUID();
         const task: ModuleTask = {
@@ -76,6 +108,7 @@ export class ModuleTasks {
         };
         const finished = new Promise<Outcome>((resolve) => {
             setImmediate(async () => {
+                if (blockers.length) await Promise.all(blockers);
                 task.status = "running";
                 try {
                     job.outcome = { data: await operation() };

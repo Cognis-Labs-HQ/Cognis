@@ -88,7 +88,10 @@ test("updating the same module identity is accepted", async () => {
     const route = createModuleRoutes(
         { list: async () => [identity] } as never,
         undefined,
-        { requireAuth: () => ({ sub: "tester", role: "admin" }) } as never,
+        {
+            ...createDefaultRouteContext(),
+            requireAuth: () => ({ sub: "tester", role: "admin" }),
+        },
         {
             install: async () => {
                 installs++;

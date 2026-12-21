@@ -4,6 +4,8 @@ Externe Repositorys werden über geprüfte Manifeste, begrenzte ctx-Registrierun
 
 ## Schnittstellen
 
+Der Server führt `modules:schedule` in der Reihenfolge `plan`, `check`, `apply`, `after` aus. Fällige Prüfungen verwenden `modules:schedule:check` mit den Phasen `sources`, `discover`, `after`. Fällige Updates verwenden `modules:schedule:apply` mit den Phasen `select`, `enqueue`, `after`. Die Phase `enqueue` reiht Installationen ein. Die Ergebnisse erscheinen in der Modulaktivität.
+
 ### Repository-Vertrag
 
 Ein Git-Repository liefert ein Modul. Sein Stamm enthält `manifest.json`, `package.json`, `routes.json` und den erforderlichen Einstieg `bootstrap.js` sowie optionale Einstiegspunkte `api/index.js`, `ui/index.js` und `cli/index.js`. `bootstrap.js` ist der einzige Systemintegrationseintrag und erhält `ctx`; es darf nur Dateien seines Repositorys importieren; Verhalten des Hosts und fremder Komponenten wird über ctx-Fähigkeiten und Flows bezogen. Exportierte Fähigkeiten und Flow-Stufen müssen `ctx` verwenden, damit die Lebenszyklusbereinigung sie verfolgen kann. Sicherheitsrelevante Registrierungen bleiben eingeschränkt und erfordern `privileged: true`; gewöhnliche Importe, API-URLs und gemeinsame Stilklassen machen ein Modul nicht privilegiert.

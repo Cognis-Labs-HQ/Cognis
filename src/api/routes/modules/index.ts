@@ -7,6 +7,7 @@ import { createModuleSchedule, scheduledTarget } from "./schedule.js";
 import { createHash } from "node:crypto";
 import type {
     BootstrapLog,
+    Ctx,
     ModuleManifest,
     ModuleMarketplaceService,
     ModuleService,
@@ -126,13 +127,16 @@ export function createModuleRoutes(
     function enqueueInstall(
         service: ModuleMarketplaceService,
         module: CatalogModule,
-        installed: ModuleManifest | undefined,
+        installedModules: ModuleManifest[],
         branch: string | undefined,
         action: string,
         origin:
             | { accountId: string; wasEnabled: boolean }
             | { target: { version?: string; commit: string } },
     ) {
+        const installed = installedModules.find(
+            (entry) => entry.uuid === module.uuid,
+        );
         const moduleId = installed?.id ?? module.id ?? "";
         const scheduled = "target" in origin;
         const metadata = {
@@ -227,6 +231,7 @@ export function createModuleRoutes(
                     422,
                 );
             },
+            installedModules,
         );
     }
     const tick =
@@ -235,7 +240,8 @@ export function createModuleRoutes(
             marketplace,
             tasks,
             async (module) => {
-                const installed = (await moduleService.list()).find(
+                const installedModules = await moduleService.list();
+                const installed = installedModules.find(
                     (entry) =>
                         entry.uuid === module.uuid &&
                         entry.id === module.id &&
@@ -248,13 +254,15 @@ export function createModuleRoutes(
                 enqueueInstall(
                     marketplace,
                     module,
-                    installed,
+                    installedModules,
                     module.installedBranch,
                     "update",
                     { target },
                 );
             },
             hooks?.log,
+            Date.now(),
+            ctx.getCapability<Ctx>("system:ctx"),
         );
     const handle = async (
         req: IncomingMessage,
@@ -543,7 +551,7 @@ export function createModuleRoutes(
             const job = enqueueInstall(
                 marketplace,
                 requestedModule,
-                installedModule,
+                installedModules,
                 typeof body.branch === "string" ? body.branch : undefined,
                 action,
                 {
@@ -566,7 +574,8 @@ export function createModuleRoutes(
                 () => ({}),
             );
             const deleteContent = body?.deleteContent === true;
-            const manifest = (await moduleService.list()).find(
+            const installedModules = await moduleService.list();
+            const manifest = installedModules.find(
                 (entry) => entry.uuid === moduleUuid,
             );
             if (restartRequiredModules.has(moduleUuid)) {
@@ -633,6 +642,7 @@ export function createModuleRoutes(
                         422,
                     );
                 },
+                installedModules,
             );
             await tasks.respond(
                 res,
@@ -732,7 +742,8 @@ export function createModuleRoutes(
             req.headers["x-cognis-module-integrity-risk"] ?? "",
         );
 
-        const lifecycleManifest = (await moduleService.list()).find(
+        const installedModules = await moduleService.list();
+        const lifecycleManifest = installedModules.find(
             (manifest) => manifest.id === moduleId,
         );
         if (
@@ -884,6 +895,7 @@ export function createModuleRoutes(
                     422,
                 );
             },
+            installedModules,
         );
         await tasks.respond(res, job, req.headers.prefer === "respond-async");
         return true;

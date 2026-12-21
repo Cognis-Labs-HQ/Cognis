@@ -8,7 +8,7 @@ Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpi
 
 ## Pantau Operasi Modul
 
-Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru.
+Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel.
 
 ## Batasi Penyimpanan Offline
 

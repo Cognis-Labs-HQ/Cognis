@@ -1,3 +1,5 @@
+import { createCtx } from "@cognis/core";
+import { createDefaultRouteContext } from "../../reuse/route-context.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -221,4 +223,92 @@ test("failed tasks release their module and never expose internal errors in shar
     const retry = tasks.enqueue(identity, async () => true, failure);
     await retry?.finished;
     assert.equal(tasks.snapshot()[0].status, "completed");
+});
+
+test("disabling a transitive dependency waits for validation and activation to finish", async () => {
+    const events: string[] = [];
+    let release!: () => void;
+    const wait = new Promise<void>((resolve) => (release = resolve));
+    const route = createModuleRoutes(
+        {
+            list: async () => [
+                { ...notes, hardDependencies: ["calendar"] },
+                {
+                    id: "calendar",
+                    uuid: "calendar-uuid",
+                    hardDependencies: [maps.uuid],
+                },
+                maps,
+            ],
+            enable: async () => events.push("enable"),
+            disable: async () => events.push("disable"),
+        } as never,
+        {
+            beforeEnable: async () => {
+                events.push("validate");
+                await wait;
+            },
+            onEnabled: async () => {
+                events.push("activated");
+            },
+        },
+    );
+    await request(route, "notes/enable", "POST");
+    await setImmediate();
+    const receipt = await request(route, "maps/disable", "POST", "second");
+    await setImmediate();
+    assert.deepEqual(events, ["validate"]);
+    assert.equal((await request(route, "tasks")).data[0].status, "queued");
+    release();
+    await setImmediate();
+    assert.deepEqual(events, ["validate", "enable", "activated", "disable"]);
+    assert.equal(
+        (await request(route, "tasks/" + receipt.data.jobId)).data.status,
+        "succeeded",
+    );
+});
+
+test("the system context exposes ordered, removable schedule hooks and releases owned flows", async () => {
+    const ctx = createCtx();
+    const context = createDefaultRouteContext({
+        getCapability: <T>(id: string) =>
+            id === "system:ctx" ? (ctx as T) : undefined,
+    });
+    const route = createModuleRoutes({} as never, undefined, context, {
+        getSettings: async () => ({
+            checkHours: 1,
+            applyHours: 1,
+            excludedModuleUuids: [],
+        }),
+        listSources: async () => [],
+        listCachedModules: async () => [],
+    } as never);
+    const events: string[] = [];
+    for (const [id, stage] of [
+        ["modules:schedule", "plan"],
+        ["modules:schedule:check", "sources"],
+        ["modules:schedule:check", "after"],
+        ["modules:schedule:apply", "select"],
+        ["modules:schedule:apply", "enqueue"],
+        ["modules:schedule", "after"],
+    ] as const)
+        ctx.addFlowStageHook(id, stage, { id: "observer" }, () =>
+            events.push(stage),
+        );
+    const now = Date.now();
+    await route.tick!(now + 3600000);
+    assert.deepEqual(events, [
+        "plan",
+        "sources",
+        "after",
+        "select",
+        "enqueue",
+        "after",
+    ]);
+    ctx.removeFlowStageHook("modules:schedule:check", "sources", "observer");
+    events.length = 0;
+    await route.tick!(now + 7200000);
+    assert.deepEqual(events, ["plan", "after", "select", "enqueue", "after"]);
+    route.tick!.dispose();
+    assert.deepEqual(ctx.listFlows(), []);
 });

@@ -875,6 +875,7 @@ export function buildServer(dependencies: ApiDependencies) {
     moduleSchedule.unref();
     server.once("close", () => {
         clearInterval(moduleSchedule);
+        moduleRoutes.tick?.dispose();
         void Promise.resolve(componentManagementReady)
             .then((management) => management?.dispose())
             .catch((error) =>

@@ -41,7 +41,7 @@ Unter **Module → Einstellungen** lassen sich Prüfungen und automatische Updat
 
 Automatische Updates verwenden den zuletzt gespeicherten Katalog, die installierte Quelle und den installierten Kanal. Bei gleichen Terminen erfolgt zuerst die Prüfung. Prüfen Sie fehlende Kanäle, unklare Versionen und Downgrades manuell. Starten Sie Cognis nach dem Update eines aktivierten Moduls neu.
 
-Bestätigte Vorgänge laufen nach dem Schließen des Tabs auf dem Server weiter. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten 100 Ergebnisse seit dem Serverstart. Warten Sie vor einer weiteren Aktion für dasselbe Modul auf den Abschluss.
+Bestätigte Vorgänge laufen nach dem Schließen des Tabs auf dem Server weiter. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten 100 Ergebnisse seit dem Serverstart. Warten Sie vor einer weiteren Aktion für dasselbe Modul auf den Abschluss. Aktionen für Module mit gemeinsamen oder direkten Pflichtabhängigkeiten warten aufeinander. Unabhängige Module können parallel verarbeitet werden.
 
 ## Erwartete Ergebnisse
 
