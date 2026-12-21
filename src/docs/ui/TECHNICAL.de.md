@@ -23,7 +23,7 @@ Der Service Worker speichert öffentliche Ressourcen, keine privaten API-Antwort
 
 Private Offline-Kopien und vorgemerkte Änderungen gehören zu Konto/Sitzung und Eigentümer. Öffentlicher Code im Cache gewährt keine Datenrechte. Hinweise, Ladeanzeigen und Popups folgen dem Host-Lebenszyklus; Anbieterfehler werden über das Gateway protokolliert.
 
-Toast-Hinweise laden ihr gemeinsames Stylesheet, ohne Erstellung oder Schließen zu verzögern. Gleichzeitige Hinweise teilen sich höchstens zwei Ladeversuche von jeweils fünf Sekunden. Nach einem gescheiterten Zyklus kann ein späterer Hinweis erneut laden. Externe Links bleiben erhalten; nur fehlgeschlagene Links des Toast-Laders werden entfernt. Schließen während des Ladens bleibt endgültig. Ziele und Ablauf der Seitentutorials bleiben unverändert.
+`showToast()` erstellt die Benachrichtigung und gibt die Funktion zum Schließen zurück, ohne auf `toast.css` zu warten. Gleichzeitige Aufrufe nutzen denselben Ladevorgang. Jeder Versuch hat ein Zeitlimit von fünf Sekunden. Bei einem Fehler oder einer Zeitüberschreitung wiederholt der Loader den Versuch einmal. Er entfernt nur selbst erstellte `<link>`-Elemente, bei denen das Laden fehlgeschlagen ist. Scheitern beide Versuche, startet der nächste Aufruf einen neuen Ladevorgang. Der Animationscallback überspringt bereits geschlossene Benachrichtigungen.
 
 Implizites Absenden gebundener Formulare löst keine Dokumentanfrage des Browsers aus. Komponenten erhalten das Absendeereignis weiterhin. Interne Weiterleitungen verwenden den SPA-Router. Bewusste Wechsel zu serverseitig dargestellten Seiten beachten die Bestätigung ungespeicherter Änderungen und prüfen beim Fortsetzen erneut die Offline-Verfügbarkeit.
 
