@@ -15,3 +15,5 @@ Prosedur praktis untuk Profil dan Kiriman. Pilih hingga tiga lencana yang sudah 
 Untuk sumber daya interaktif, panggil `share:liveGuest(request, target)` dengan resourceType, resourceId dan requiredCapability. Simpan subject dan matches di server. Periksa keanggotaan setiap kali ada tindakan lalu hapus pemeriksa saat peserta keluar. Pencabutan undangan menolak peserta baru dan peserta lama tetap memerlukan kredensial yang sah.
 
 ## Komit
+
+- [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

@@ -15,3 +15,5 @@ Practical procedures for Profiles and Posts. In Edit Profile, choose up to three
 For interactive resources, call `share:liveGuest(request, target)` with resourceType, resourceId and requiredCapability. Keep the returned subject and matches function on the server. Check membership on every action and discard the verifier when the seat ends. Revoking invitations blocks new admissions while seated guests still need their valid credential.
 
 ## Commits
+
+- [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)
