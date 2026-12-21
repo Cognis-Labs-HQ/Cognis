@@ -8,7 +8,7 @@ Administrators can schedule checks and automatic updates separately and exclude 
 
 ## Track Module Operations
 
-Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel.
+Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls.
 
 ## Keep Offline Storage Bounded
 

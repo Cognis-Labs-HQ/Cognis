@@ -165,7 +165,7 @@ async function fitsRuntime(response) {
     }
 }
 
-function storeRuntime(cache, key, response, previous) {
+function storeRuntime(cache, key, response) {
     const write = async () => {
         if (
             Date.now() < assetWritesPausedUntil ||
@@ -180,6 +180,8 @@ function storeRuntime(cache, key, response, previous) {
             await trimRuntime(0, key, routes);
             return;
         }
+        // Earlier queued writes may have evicted or replaced the original hit.
+        const previous = await cache.match(key);
         if (!previous) {
             const entries = await cache.keys();
             if (
@@ -699,7 +701,7 @@ async function assetResponse(request, moduleAsset, event) {
         !moduleAsset &&
         /\/languages\/[^/]+\/strings\.xml$/.test(new URL(request.url).pathname);
     if (mutableCatalog) request.signal?.throwIfAborted();
-    const previousSnapshot = cached?.clone();
+    const previousSnapshot = optional ? undefined : cached?.clone();
     let cacheWrite;
     const refresh = async () => {
         try {

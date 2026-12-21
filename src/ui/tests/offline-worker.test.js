@@ -874,3 +874,29 @@ test("a failed boot install releases partial storage without deleting the active
         "previous",
     );
 });
+
+test("delayed revalidation of an evicted runtime file still respects the entry limit", async () => {
+    const fixture = workerFixture();
+    await fixture.lifecycle("install");
+    fixture.serve(() => new Response("old"));
+    for (let index = 0; index < 128; index++)
+        await fixture.request("/static/image-" + index + ".svg");
+    fixture.advance(60_001);
+    const runtime = await fixture.caches.open(
+        (await fixture.caches.keys()).find((name) => name.endsWith("-runtime")),
+    );
+    const oldest = "/static/image-0.svg";
+    const delayed = Promise.withResolvers();
+    fixture.serve((url) =>
+        url.endsWith(oldest) ? delayed.promise : new Response("new"),
+    );
+    const refresh = fixture.beginRequest(oldest);
+    assert.equal(await (await refresh.response).text(), "old");
+    await fixture.request("/static/new.svg");
+    assert.equal(await runtime.match(oldest), undefined);
+    delayed.resolve(new Response("changed"));
+    await refresh.finished();
+    assert.equal((await runtime.keys()).length, 128);
+    assert.equal(await (await runtime.match(oldest)).text(), "changed");
+    assert.ok(await runtime.match("/static/new.svg"));
+});

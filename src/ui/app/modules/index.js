@@ -4,6 +4,7 @@ import { guides, settingsSignal } from "./guides.js";
 import { formatModuleTag } from "./filters.js";
 import {
     prepareInstalledCatalog,
+    reconcileLifecycle,
     prepareDiscoveredCatalog,
 } from "./catalog.js";
 import { applyDocumentTitle, createI18n } from "../../reuse/i18n.js";
@@ -563,6 +564,8 @@ async function loadKnownModules(
         signal,
     });
     if (sequence !== discoverySequence || signal?.aborted) return;
+    if (marketplaceSourceRevision)
+        reconcileLifecycle(modules, installed, dispatchLifecycleRefresh);
     serverTasks = snapshot.tasks ?? [];
     sources = loadedSources;
     marketplaceEtag = snapshot.etag;

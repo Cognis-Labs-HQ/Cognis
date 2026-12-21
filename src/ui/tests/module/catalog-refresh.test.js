@@ -46,6 +46,7 @@ async function fixture(
             return strings.get(key);
         },
     };
+    const lifecycle = [];
     let snapshotVersion = 0;
     let sourceList = [];
     const messages = [],
@@ -268,7 +269,17 @@ async function fixture(
             },
             "./activation.js": {
                 activateModule: unused,
-                dispatchLifecycleRefresh: () => {},
+                dispatchLifecycleRefresh: (
+                    module,
+                    action,
+                    refreshNavigation = true,
+                ) =>
+                    lifecycle.push([
+                        module.id,
+                        module.status,
+                        action,
+                        refreshNavigation,
+                    ]),
                 mountConfigurationLinks: () => {},
                 enableModuleWithIntegrityCheck: async () => {
                     operations.push("reenabled");
@@ -358,8 +369,10 @@ async function fixture(
         operations,
         handlers,
         initial,
+        lifecycle,
         localized,
         sidebar,
+        reviseSnapshot: () => snapshotVersion++,
         stall: () => {
             snapshotVersion++;
             let release;
@@ -667,4 +680,39 @@ test("a click reserves its module immediately while other actions and shared sta
     state.handlers.get("tasks")();
     await new Promise(setImmediate);
     assert.match(state.storeMarkup, /Recent operations · Completed/);
+});
+
+test("a scheduled replacement invalidates the module and disabled dependents once", async (context) => {
+    const tasks = [];
+    const state = await fixture(context, { tasks });
+    const [updated, dependent] = state.initial;
+    assert.deepEqual(state.lifecycle, []);
+    tasks.push({
+        moduleUuid: updated.uuid,
+        action: "update",
+        scheduled: true,
+        status: "running",
+        jobId: "auto",
+    });
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.deepEqual(state.lifecycle, []);
+    Object.assign(updated, {
+        status: "disabled",
+        restartRequired: true,
+        version: "4.0.2",
+    });
+    dependent.status = "disabled";
+    tasks[0].status = "completed";
+    state.reviseSnapshot();
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.deepEqual(state.lifecycle, [
+        [updated.id, "disabled", "update", false],
+        [dependent.id, "disabled", "disable", true],
+    ]);
+    state.reviseSnapshot();
+    state.handlers.get("poll")();
+    await new Promise(setImmediate);
+    assert.equal(state.lifecycle.length, 2);
 });

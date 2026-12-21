@@ -41,7 +41,7 @@ Saat mengikuti tur pasar modul, buka Pengaturan ketika diminta untuk mempelajari
 
 Pembaruan otomatis menggunakan katalog terakhir yang disimpan serta sumber dan kanal terpasang. Jika kedua jadwal bertepatan, pemeriksaan berjalan lebih dahulu. Tinjau kanal yang hilang, versi yang tidak jelas dan penurunan versi secara manual. Mulai ulang Cognis setelah memperbarui modul aktif.
 
-Operasi yang dikonfirmasi tetap berjalan di server setelah tab ditutup. Semua administrator dapat melihat antrean, operasi aktif dan 100 hasil terakhir sejak server dimulai. Tunggu hingga operasi selesai sebelum memulai tindakan lain pada modul yang sama. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel.
+Operasi yang dikonfirmasi tetap berjalan di server setelah tab ditutup. Semua administrator dapat melihat antrean, operasi aktif dan 100 hasil terakhir sejak server dimulai. Tunggu hingga operasi selesai sebelum memulai tindakan lain pada modul yang sama. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban.
 
 ## Hasil yang Diharapkan
 
