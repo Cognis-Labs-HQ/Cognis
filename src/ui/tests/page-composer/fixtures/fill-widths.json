@@ -1,0 +1,211 @@
+{
+    "maximums": ["fill", ["fill", 6]],
+    "cases": [
+        {
+            "label": "fill in 3 columns",
+            "columns": 3,
+            "placements": [
+                {
+                    "id": "first",
+                    "col": 0,
+                    "row": 0,
+                    "w": 1,
+                    "h": 3
+                },
+                {
+                    "id": "fill",
+                    "col": 1,
+                    "row": 0,
+                    "w": 2,
+                    "h": 4
+                }
+            ],
+            "elements": [
+                {
+                    "id": "first",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                },
+                {
+                    "id": "fill",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                }
+            ]
+        },
+        {
+            "label": "fill in 8 columns",
+            "columns": 8,
+            "placements": [
+                {
+                    "id": "first",
+                    "col": 0,
+                    "row": 0,
+                    "w": 4,
+                    "h": 3
+                },
+                {
+                    "id": "fill",
+                    "col": 4,
+                    "row": 0,
+                    "w": 4,
+                    "h": 4
+                }
+            ],
+            "elements": [
+                {
+                    "id": "first",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                },
+                {
+                    "id": "fill",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                }
+            ]
+        },
+        {
+            "label": "fill in 12 columns",
+            "columns": 12,
+            "placements": [
+                {
+                    "id": "first",
+                    "col": 0,
+                    "row": 0,
+                    "w": 5,
+                    "h": 3
+                },
+                {
+                    "id": "fill",
+                    "col": 5,
+                    "row": 0,
+                    "w": 7,
+                    "h": 4
+                }
+            ],
+            "elements": [
+                {
+                    "id": "first",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                },
+                {
+                    "id": "fill",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                }
+            ]
+        },
+        {
+            "label": "fill retains width when another card needs repacking",
+            "columns": 8,
+            "placements": [
+                {
+                    "id": "first",
+                    "col": 0,
+                    "row": 0,
+                    "w": 4,
+                    "h": 3
+                },
+                {
+                    "id": "fill",
+                    "col": 4,
+                    "row": 0,
+                    "w": 4,
+                    "h": 4
+                },
+                {
+                    "id": "wide",
+                    "col": 7,
+                    "row": 5,
+                    "w": 2,
+                    "h": 2
+                }
+            ],
+            "elements": [
+                {
+                    "id": "first",
+                    "gridSize": {
+                        "min": [2, 2]
+                    }
+                },
+                {
+                    "id": "fill",
+                    "gridSize": {
+                        "min": [2, 2]
+                    }
+                },
+                {
+                    "id": "wide",
+                    "gridSize": {
+                        "min": [3, 2]
+                    }
+                }
+            ],
+            "expected": [
+                {
+                    "id": "first",
+                    "col": 0,
+                    "row": 0,
+                    "w": 4,
+                    "h": 3
+                },
+                {
+                    "id": "fill",
+                    "col": 4,
+                    "row": 0,
+                    "w": 4,
+                    "h": 4
+                },
+                {
+                    "id": "wide",
+                    "col": 0,
+                    "row": 3,
+                    "w": 3,
+                    "h": 2
+                }
+            ]
+        },
+        {
+            "label": "fill preserves authored gaps",
+            "columns": 8,
+            "placements": [
+                {
+                    "id": "first",
+                    "col": 0,
+                    "row": 1,
+                    "w": 2,
+                    "h": 3
+                },
+                {
+                    "id": "fill",
+                    "col": 5,
+                    "row": 1,
+                    "w": 2,
+                    "h": 4
+                }
+            ],
+            "elements": [
+                {
+                    "id": "first",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                },
+                {
+                    "id": "fill",
+                    "gridSize": {
+                        "min": [1, 2]
+                    }
+                }
+            ]
+        }
+    ]
+}
