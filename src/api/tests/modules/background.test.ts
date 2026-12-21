@@ -1,12 +1,14 @@
 import { createCtx } from "@cognis/core";
-import { createDefaultRouteContext } from "../../reuse/route-context.js";
+import {
+    createDefaultRouteContext,
+    type RouteContextOptions,
+} from "../../reuse/route-context.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { createModuleRoutes } from "../../routes/modules/index.js";
 import { scheduledTarget } from "../../routes/modules/schedule.js";
 import { ModuleTasks, ModuleTaskError } from "../../routes/modules/tasks.js";
-import { issueAccessToken } from "../../../gateways/auth/access-tokens.js";
 
 const notes = {
     id: "notes",
@@ -24,6 +26,20 @@ const maps = {
     uuid: "bbdbc570-e8a0-476d-9db9-6c50c8b10277",
 };
 
+function moduleContext(options: RouteContextOptions = {}) {
+    const context = createDefaultRouteContext(options);
+    context.requireAuth = (req, res, minRole) => {
+        assert.equal(minRole, "admin");
+        const user = req.headers["x-test-user"];
+        if (user === "first" || user === "second")
+            return { sub: user, role: "admin" };
+        res.writeHead(403);
+        res.end();
+        return null;
+    };
+    return context;
+}
+
 async function request(
     route: ReturnType<typeof createModuleRoutes>,
     path: string,
@@ -37,7 +53,7 @@ async function request(
         {
             method,
             headers: {
-                authorization: "Bearer " + issueAccessToken(user, "admin", 60),
+                "x-test-user": user,
                 prefer: "respond-async",
             },
             async *[Symbol.asyncIterator]() {
@@ -60,16 +76,34 @@ async function request(
     };
 }
 
+test("non-administrators cannot enqueue operations or inspect shared tasks", async () => {
+    const route = createModuleRoutes({} as never, undefined, moduleContext());
+    for (const [path, method] of [
+        ["notes/enable", "POST"],
+        ["tasks", "GET"],
+        ["tasks/" + notes.uuid, "GET"],
+    ]) {
+        const denied = await request(route, path, method, "member");
+        assert.equal(denied.status, 403, path);
+        assert.equal(denied.data, undefined);
+    }
+    assert.deepEqual((await request(route, "tasks")).data, []);
+});
+
 test("administrators share detached operations and can read the same outcome repeatedly", async () => {
     let release!: () => void;
     const wait = new Promise<void>((resolve) => (release = resolve));
-    const route = createModuleRoutes({
-        list: async () => [notes, maps],
-        disable: async (id: string) => {
-            if (id === "notes") await wait;
-            return { moduleId: id, enabled: false };
-        },
-    } as never);
+    const route = createModuleRoutes(
+        {
+            list: async () => [notes, maps],
+            disable: async (id: string) => {
+                if (id === "notes") await wait;
+                return { moduleId: id, enabled: false };
+            },
+        } as never,
+        undefined,
+        moduleContext(),
+    );
     const receipt = await request(route, "notes/disable", "POST");
     assert.equal(receipt.status, 202);
     assert.equal(
@@ -129,7 +163,7 @@ test("checks and automatic installation run independently and exclusions still p
                 events.push("import " + id);
             },
         },
-        undefined,
+        moduleContext(),
         {
             getSettings: async () => settings,
             listSources: async () => [{ uuid: "source" }],
@@ -252,6 +286,7 @@ test("disabling a transitive dependency waits for validation and activation to f
                 events.push("activated");
             },
         },
+        moduleContext(),
     );
     await request(route, "notes/enable", "POST");
     await setImmediate();
@@ -270,7 +305,7 @@ test("disabling a transitive dependency waits for validation and activation to f
 
 test("the system context exposes ordered, removable schedule hooks and releases owned flows", async () => {
     const ctx = createCtx();
-    const context = createDefaultRouteContext({
+    const context = moduleContext({
         getCapability: <T>(id: string) =>
             id === "system:ctx" ? (ctx as T) : undefined,
     });
