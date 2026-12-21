@@ -275,12 +275,17 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
 
             const showDeliveryToastOnce = ({
                 skipDeliveryToast = false,
+                deliveryStatus,
             } = {}) => {
-                if (deliveryToastShownOnce || skipDeliveryToast) {
+                if (
+                    deliveryToastShownOnce ||
+                    skipDeliveryToast ||
+                    !["queued", "sent"].includes(deliveryStatus)
+                ) {
                     return;
                 }
                 deliveryToastShownOnce = true;
-                showToast(i18n.t("ui.app.login.tfa.resend_sent"), {
+                showToast(i18n.t(`ui.app.login.tfa.resend_${deliveryStatus}`), {
                     variant: "success",
                 });
             };
@@ -322,7 +327,10 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     resendAvailableAt: new Date(resendAt).toISOString(),
                 });
                 if (method.challenge?.message !== "email_rate_limited")
-                    showDeliveryToastOnce({ skipDeliveryToast });
+                    showDeliveryToastOnce({
+                        skipDeliveryToast,
+                        deliveryStatus: method.challenge?.deliveryStatus,
+                    });
                 stopCountdown = startButtonCountdown(
                     resendLink,
                     (resendAt - Date.now()) / 1000,
@@ -397,9 +405,10 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                             body?.data?.challenge?.message !==
                                 "email_rate_limited"
                         ) {
-                            deliveryToastShownOnce = true;
-                            showToast(i18n.t("ui.app.login.tfa.resend_sent"), {
-                                variant: "success",
+                            deliveryToastShownOnce = false;
+                            showDeliveryToastOnce({
+                                deliveryStatus:
+                                    body?.data?.challenge?.deliveryStatus,
                             });
                         }
                         setResendStateForMethod(resolveMethod(methodId), {
@@ -428,7 +437,9 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                                 body?.error?.resendAvailableAt ??
                                 body?.error?.details?.resendAvailableAt,
                         });
-                        setResendStateForMethod(selectedMethod());
+                        setResendStateForMethod(resolveMethod(methodId), {
+                            skipDeliveryToast: true,
+                        });
                     } else {
                         resendLocked = false;
                         syncDisabledResendState();
@@ -442,9 +453,14 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                         errorName: error?.name,
                     });
                     if (isSelectedMethod(methodId)) {
+                        setResendStateForMethod(resolveMethod(methodId), {
+                            skipDeliveryToast: true,
+                        });
                         showToast(
                             i18n.t("ui.app.login.tfa.challenge_unavailable"),
-                            { variant: "error" },
+                            {
+                                variant: "error",
+                            },
                         );
                     }
                     resendLocked = false;
