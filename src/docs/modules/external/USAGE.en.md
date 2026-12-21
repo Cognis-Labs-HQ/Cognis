@@ -37,6 +37,8 @@ An administrator installs the repository from **Modules**, reviews its integrity
 
 In **Modules → Settings**, choose separate intervals for checking sources and applying updates. Both start disabled. Intervals of 1, 6, 12 or 24 hours start at midnight UTC. The server saves these settings across restarts. Excluded modules still show updates and support manual installation.
 
+In the marketplace tour, open Settings when prompted to explore both schedules and the exclusions for installed modules.
+
 Automatic updates use the latest saved catalog and stay on the installed source and channel. When both schedules coincide, the check runs first. Review missing channels, ambiguous versions and downgrades manually. Restart Cognis after updating an enabled module.
 
 After confirmation, operations continue on the server even if you close the tab. All administrators can see queued and running work and the last 100 results since server startup. Wait for a module’s current action to finish before starting another on that module.

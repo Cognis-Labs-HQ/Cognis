@@ -37,6 +37,8 @@ Administratoren installieren das Repository unter **Module**, prüfen Integritä
 
 Unter **Module → Einstellungen** lassen sich Prüfungen und automatische Updates getrennt planen. Beide sind zunächst deaktiviert. Die Intervalle von 1, 6, 12 oder 24 Stunden beginnen um Mitternacht UTC. Die Einstellungen bleiben nach einem Neustart erhalten. Ausgeschlossene Module zeigen Updates an und lassen sich manuell aktualisieren.
 
+Öffnen Sie während der Marktplatztour nach Aufforderung die Einstellungen, um beide Zeitpläne und die Ausnahmen für installierte Module kennenzulernen.
+
 Automatische Updates verwenden den zuletzt gespeicherten Katalog, die installierte Quelle und den installierten Kanal. Bei gleichen Terminen erfolgt zuerst die Prüfung. Prüfen Sie fehlende Kanäle, unklare Versionen und Downgrades manuell. Starten Sie Cognis nach dem Update eines aktivierten Moduls neu.
 
 Bestätigte Vorgänge laufen nach dem Schließen des Tabs auf dem Server weiter. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten 100 Ergebnisse seit dem Serverstart. Warten Sie vor einer weiteren Aktion für dasselbe Modul auf den Abschluss.

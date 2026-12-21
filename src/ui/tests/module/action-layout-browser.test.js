@@ -57,7 +57,7 @@ test(
 );
 
 test(
-    "returning administrators see shared work and can independently save checks, updates and exclusions",
+    "administrators see local activity times, tour schedules and save independent checks, updates and exclusions",
     {
         skip: !chromium && "Requires COGNIS_BROWSER_TESTS=1 and Chromium",
         timeout: 30000,
@@ -74,6 +74,7 @@ test(
         const tasks = [
             {
                 jobId: "example",
+                startedAt: Date.UTC(2026, 0, 1, 12, 34),
                 moduleUuid: module.uuid,
                 moduleId: module.id,
                 action: "change-channel",
@@ -91,13 +92,15 @@ test(
             {
                 apiResponses: {
                     "/api/v1/system/healthcheck": { ok: true },
-                    "/api/v1/ui/app-routes": { data: [] },
-                    "/api/v1/tutorials/completions": {
-                        data: [
-                            "ui.marketplace:browse",
-                            "ui.marketplace:details",
-                        ],
+                    "/api/v1/social/users/fixture/preferences/ui-preferences": {
+                        data: {
+                            layoutJson: JSON.stringify({
+                                timezone: "Asia/Tokyo",
+                                timeFormat: "24h",
+                            }),
+                        },
                     },
+                    "/api/v1/ui/app-routes": { data: [] },
                     "/api/v1/modules/marketplace-state": {
                         data: {
                             installed: [module],
@@ -136,10 +139,40 @@ test(
         uiCtx.capabilities.contribute("session:isAuthenticated",()=>true);
         const {initializeRouter,navigateTo}=await import("/static/reuse/app-router.js");
         initializeRouter(document.querySelector("#app"));
-        return navigateTo("/administration/modules");
+        void navigateTo("/administration/modules");
     })()`);
         await browser.waitFor(
             "document.querySelector('.module-activity')?.textContent.includes('Running') && document.querySelector('[data-module-enable]')?.disabled",
+            { timeoutMs: 15000 },
+        );
+        assert.match(
+            await browser.evaluate(
+                "document.querySelector('.module-activity').textContent",
+            ),
+            /21:34/,
+        );
+        const step = async (
+            title,
+            selector = ".tutorial-actions [data-action=next].btn-prompt",
+        ) => {
+            await browser.waitFor(
+                `document.querySelector('.tutorial-callout')?.textContent.includes('${title}') && document.querySelector('${selector}')?.getBoundingClientRect().width > 0`,
+            );
+            await browser.evaluate(
+                `document.querySelector('${selector}').click()`,
+            );
+        };
+        await step("Discovery And Sources");
+        await step("Module Details");
+        await step(
+            "Review Marketplace Sources",
+            "#module-marketplace-settings",
+        );
+        await step("Schedule Update Checks");
+        await step("Schedule Automatic Updates");
+        await step("Exclude Individual Modules");
+        await browser.waitFor(
+            "!document.querySelector('.popup-overlay--visible') && !document.querySelector('.tutorial-callout')",
         );
         await browser.evaluate(
             "document.querySelector('#module-marketplace-settings').click()",

@@ -1,3 +1,4 @@
+import { formatDateTime } from "../../reuse/timestamp.js";
 export function renderRepositoryLink({ module, resolveUrl, escapeHtml }) {
     const repositoryUrl = resolveUrl(module);
     if (!repositoryUrl) return "";
@@ -68,8 +69,7 @@ export function renderActivity(tasks, local, modules, i18n, escapeHtml) {
             name,
             i18n.t(actionKey),
             task.scheduled && i18n.t("ui.app.modules.scheduled"),
-            task.startedAt &&
-                new Date(task.startedAt).toLocaleString(i18n.locale),
+            task.startedAt && formatDateTime(task.startedAt),
         ]
             .filter(Boolean)
             .join(" · ");

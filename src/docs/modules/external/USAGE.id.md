@@ -37,6 +37,8 @@ Administrator memasang repositori dari **Modul**, meninjau integritas dan depend
 
 Di **Modul → Pengaturan**, pilih interval terpisah untuk pemeriksaan dan pembaruan otomatis. Keduanya dinonaktifkan secara bawaan. Interval 1, 6, 12 atau 24 jam dimulai pada tengah malam UTC. Pengaturan tetap tersimpan setelah server dimulai ulang. Modul yang dikecualikan tetap menampilkan pembaruan dan dapat diperbarui secara manual.
 
+Saat mengikuti tur pasar modul, buka Pengaturan ketika diminta untuk mempelajari kedua jadwal dan pengecualian modul terpasang.
+
 Pembaruan otomatis menggunakan katalog terakhir yang disimpan serta sumber dan kanal terpasang. Jika kedua jadwal bertepatan, pemeriksaan berjalan lebih dahulu. Tinjau kanal yang hilang, versi yang tidak jelas dan penurunan versi secara manual. Mulai ulang Cognis setelah memperbarui modul aktif.
 
 Operasi yang dikonfirmasi tetap berjalan di server setelah tab ditutup. Semua administrator dapat melihat antrean, operasi aktif dan 100 hasil terakhir sejak server dimulai. Tunggu hingga operasi selesai sebelum memulai tindakan lain pada modul yang sama.

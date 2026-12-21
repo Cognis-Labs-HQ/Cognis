@@ -731,6 +731,12 @@
   <string name="ui.tutorial.users.directory.find.account.body">Read the account name, then expand its row to inspect its details. Confirm the identity before changing access or using an account action.</string>
   <string name="ui.tutorial.marketplace.browse.review.source.title">Review Marketplace Sources</string>
   <string name="ui.tutorial.marketplace.browse.review.source.body">Open marketplace settings to review repository sources. Refresh the catalog after a source change, then verify the publisher before installing.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.title">Schedule Update Checks</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.body">Choose how often to refresh the catalog. Checks show available updates without installing them. Leave automatic updates off to review each update yourself.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.title">Schedule Automatic Updates</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.body">Choose a separate interval to install updates from the saved catalog on the installed channel. Restart Cognis after an enabled module updates.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.title">Exclude Individual Modules</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.body">Select a module to keep it out of automatic updates. You can still see and install its updates manually. Save your choices after the tour.</string>
   <string name="ui.tutorial.workspace.query.title">Search For A Page</string>
   <string name="ui.tutorial.workspace.query.body">Type at least two characters from a page or setting name. Matching pages and content appear below.</string>
   <string name="ui.tutorial.workspace.options.title">Refine Your Search</string>

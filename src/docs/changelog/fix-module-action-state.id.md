@@ -4,7 +4,7 @@
 
 ## Jadwalkan Pemeriksaan dan Pembaruan
 
-Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpisah serta memperbarui modul yang dikecualikan secara manual.
+Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpisah serta memperbarui modul yang dikecualikan secara manual. Tur pasar modul menjelaskan kedua jadwal dan pengecualian. Waktu aktivitas mengikuti preferensi Anda dan pesan kesalahan yang diterjemahkan memandu Anda untuk mencoba lagi.
 
 ## Pantau Operasi Modul
 

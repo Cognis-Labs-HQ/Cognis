@@ -4,7 +4,7 @@
 
 ## Prüfungen und Updates planen
 
-Administratoren können Prüfungen und automatische Updates getrennt planen und einzelne Module weiterhin manuell aktualisieren.
+Administratoren können Prüfungen und automatische Updates getrennt planen und einzelne Module weiterhin manuell aktualisieren. Die Marktplatztour erklärt beide Zeitpläne und Ausnahmen. Aktivitäten zeigen Zeiten nach Ihren Vorgaben an. Übersetzte Fehlermeldungen helfen beim nächsten Versuch.
 
 ## Modulvorgänge verfolgen
 

@@ -731,6 +731,12 @@
   <string name="ui.tutorial.users.directory.find.account.body">Lies den Kontonamen und klappe die Zeile auf, um die Details zu prüfen. Bestätige die Identität, bevor du Zugriffe änderst oder Kontoaktionen ausführst.</string>
   <string name="ui.tutorial.marketplace.browse.review.source.title">Marktplatzquellen prüfen</string>
   <string name="ui.tutorial.marketplace.browse.review.source.body">Prüfen Sie Repository-Quellen in den Marktplatzeinstellungen. Aktualisieren Sie danach den Katalog und prüfen Sie vor der Installation den Herausgeber.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.title">Updateprüfungen planen</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.body">Wählen Sie, wie oft der Katalog aktualisiert wird. Prüfungen zeigen Updates an, ohne sie zu installieren. Lassen Sie automatische Updates ausgeschaltet, um jedes Update selbst zu prüfen.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.title">Automatische Updates planen</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.body">Wählen Sie ein eigenes Intervall für Updates aus dem gespeicherten Katalog über den installierten Kanal. Starten Sie Cognis nach dem Update eines aktiven Moduls neu.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.title">Einzelne Module ausschließen</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.body">Wählen Sie ein Modul aus, um es von automatischen Updates auszuschließen. Updates bleiben sichtbar und können manuell installiert werden. Speichern Sie Ihre Auswahl nach der Tour.</string>
   <string name="ui.tutorial.workspace.query.title">Nach einer Seite suchen</string>
   <string name="ui.tutorial.workspace.query.body">Geben Sie mindestens zwei Zeichen eines Seiten- oder Einstellungsnamens ein. Treffer erscheinen darunter.</string>
   <string name="ui.tutorial.workspace.options.title">Suche eingrenzen</string>

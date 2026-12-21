@@ -52,6 +52,7 @@ const sourceSettingsSource = readFileSync(
 );
 
 const marketplaceSource =
+    readFileSync(resolve(ROOT, "src/ui/app/modules/dependencies.js"), "utf8") +
     readFileSync(resolve(ROOT, "src/ui/app/modules/index.js"), "utf8") +
     readFileSync(resolve(ROOT, "src/ui/app/modules/polling.js"), "utf8") +
     readFileSync(

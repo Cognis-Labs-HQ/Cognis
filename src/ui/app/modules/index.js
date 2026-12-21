@@ -1,6 +1,6 @@
 import { bindCapability } from "../../reuse/capabilities.js";
 
-import { guides } from "./guides.js";
+import { guides, settingsSignal } from "./guides.js";
 import { formatModuleTag } from "./filters.js";
 import {
     prepareInstalledCatalog,
@@ -66,7 +66,7 @@ import {
     confirmModuleDependencies,
     dependencyMessage,
     resolveInstallDependencies,
-    resolveModuleDependencyErrorMessage,
+    resolveModuleLifecycleErrorMessage,
 } from "./dependencies.js";
 import { releaseChannels, selectReleaseChannel } from "./release-channels.js";
 import {
@@ -480,6 +480,13 @@ async function installAndEnableDependency(dependency) {
     if (!dependency.installed) {
         const installed = await runLifecycleAction(dependency, "install");
         if (!installed) return false;
+        // The shared poll can still show the install that just finished.
+        if (pendingFor(dependency.uuid)) {
+            const signal = pageMountController.signal;
+            const tasks = await loadModuleTasks(signal);
+            if (signal.aborted) return false;
+            serverTasks = tasks;
+        }
     }
     if (dependency.status === "enabled") return true;
     return runLifecycleAction(dependency, "enable");
@@ -691,7 +698,7 @@ function bindInteractions(root, signal) {
             }
             if (target.id === "module-marketplace-settings") {
                 sources = await openMarketplaceSettings(i18n, "settings", {
-                    signal,
+                    signal: settingsSignal(target, signal),
                     modules,
                 });
                 if (signal.aborted) return;
@@ -821,19 +828,9 @@ function bindInteractions(root, signal) {
                         conflict: error.conflict,
                         error,
                     });
-                    const dependencyMessage =
-                        resolveModuleDependencyErrorMessage(error, i18n);
                     showToast(
-                        dependencyMessage ??
-                            (error.code === "github_connection_timeout"
-                                ? i18n.t(
-                                      "ui.app.modules.github_timeout_warning",
-                                  )
-                                : error.code === "module_install_timeout"
-                                  ? i18n.t("ui.app.modules.install_timeout")
-                                  : error.code === "module_validation_failed"
-                                    ? i18n.t("ui.app.modules.validation_failed")
-                                    : error.message),
+                        resolveModuleLifecycleErrorMessage(error, i18n) ??
+                            error.message,
                         { variant: "error" },
                     );
                 }

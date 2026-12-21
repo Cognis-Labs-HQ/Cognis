@@ -731,6 +731,12 @@
   <string name="ui.tutorial.users.directory.find.account.body">アカウント名を確認し、行を展開して詳細を調べます。アクセスの変更やアカウント操作の前に、対象の本人確認を行ってください。</string>
   <string name="ui.tutorial.marketplace.browse.review.source.title">提供元を確認する</string>
   <string name="ui.tutorial.marketplace.browse.review.source.body">マーケットプレイスの設定でリポジトリーの提供元を確認します。変更後は一覧を更新し、インストール前に発行元を確認します。</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.title">更新確認のスケジュール</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.body">カタログを更新する間隔を選びます。更新確認では利用可能な更新を表示するだけで、インストールは行いません。個別に確認する場合は自動更新をオフにしてください。</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.title">自動更新のスケジュール</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.body">保存済みのカタログから現在のチャンネルの更新を適用する間隔を別に選びます。有効なモジュールを更新した後は Cognis を再起動してください。</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.title">モジュールごとに除外</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.body">自動更新から除外するモジュールを選びます。更新は引き続き表示され、手動で適用できます。ツアーの後で設定を保存してください。</string>
   <string name="ui.tutorial.workspace.query.title">ページを検索する</string>
   <string name="ui.tutorial.workspace.query.body">ページ名や設定名を二文字以上入力すると、下に候補が表示されます。</string>
   <string name="ui.tutorial.workspace.options.title">検索を絞り込む</string>

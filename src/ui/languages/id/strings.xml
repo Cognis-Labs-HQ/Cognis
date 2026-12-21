@@ -731,6 +731,12 @@
   <string name="ui.tutorial.users.directory.find.account.body">Baca nama akun, lalu buka barisnya untuk memeriksa detail. Pastikan identitasnya sebelum mengubah akses atau menggunakan tindakan akun.</string>
   <string name="ui.tutorial.marketplace.browse.review.source.title">Tinjau Sumber Marketplace</string>
   <string name="ui.tutorial.marketplace.browse.review.source.body">Buka pengaturan marketplace untuk meninjau sumber repositori. Segarkan katalog setelah perubahan sumber, lalu periksa penerbit sebelum memasang.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.title">Jadwalkan Pemeriksaan Pembaruan</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.checks.body">Pilih seberapa sering katalog diperbarui. Pemeriksaan menampilkan pembaruan tanpa memasangnya. Biarkan pembaruan otomatis nonaktif untuk meninjau setiap pembaruan sendiri.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.title">Jadwalkan Pembaruan Otomatis</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.updates.body">Pilih interval terpisah untuk memasang pembaruan dari katalog tersimpan pada kanal terpasang. Mulai ulang Cognis setelah modul aktif diperbarui.</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.title">Kecualikan Modul Tertentu</string>
+  <string name="ui.tutorial.marketplace.browse.schedule.exclusions.body">Pilih modul untuk mengecualikannya dari pembaruan otomatis. Anda tetap dapat melihat dan memasang pembaruannya secara manual. Simpan pilihan Anda setelah tur.</string>
   <string name="ui.tutorial.workspace.query.title">Cari Halaman</string>
   <string name="ui.tutorial.workspace.query.body">Ketik minimal dua karakter nama halaman atau pengaturan. Hasil yang cocok tampil di bawah.</string>
   <string name="ui.tutorial.workspace.options.title">Persempit Pencarian</string>

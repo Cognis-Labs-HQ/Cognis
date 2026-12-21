@@ -247,6 +247,10 @@ export async function openMarketplaceSettings(
         ],
         initialPageId: initialPage,
         onOpen: (overlay, _close, api) => {
+            overlay.toggleAttribute?.(
+                "data-marketplace-settings",
+                api.pageId === "settings",
+            );
             if (api.pageId === "editor") {
                 sourceFormController?.detach();
                 sourceFormController = sourceFormBuilder?.attach(

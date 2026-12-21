@@ -1,5 +1,5 @@
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
-import { guides } from "../../app/modules/guides.js";
+import { guides, settingsSignal } from "../../app/modules/guides.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -172,7 +172,7 @@ async function fixture(
         new URL("../../app/modules/index.js", import.meta.url),
         {
             "../../reuse/capabilities.js": createDiagnosticFixture(),
-            "./guides.js": { guides },
+            "./guides.js": { guides, settingsSignal },
             "./catalog.js": catalog,
             "./filters.js": filters,
             "../../reuse/i18n.js": {
@@ -306,7 +306,7 @@ async function fixture(
                 dependencyMessage: () => "",
                 confirmModuleDependencies: unused,
                 resolveInstallDependencies: unused,
-                resolveModuleDependencyErrorMessage: () => null,
+                resolveModuleLifecycleErrorMessage: () => null,
             },
             "./release-channels.js": {
                 releaseChannels: (module) => module.branches ?? [],

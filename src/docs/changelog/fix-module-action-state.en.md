@@ -4,7 +4,7 @@
 
 ## Schedule Checks and Updates
 
-Administrators can schedule checks and automatic updates separately and exclude individual modules without losing manual updates.
+Administrators can schedule checks and automatic updates separately and exclude individual modules without losing manual updates. The marketplace tour explains both schedules and exclusions. Activity times follow your time preferences and translated errors suggest how to retry.
 
 ## Track Module Operations
 
