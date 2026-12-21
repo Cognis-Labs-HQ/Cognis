@@ -292,7 +292,7 @@ test("the system context exposes ordered, removable schedule hooks and releases 
         ["modules:schedule:apply", "enqueue"],
         ["modules:schedule", "after"],
     ] as const)
-        ctx.addFlowStageHook(id, stage, { id: "observer" }, () =>
+        ctx.flow.extend(id, stage, { id: "observer" }, () =>
             events.push(stage),
         );
     const now = Date.now();
