@@ -292,6 +292,11 @@ test("provider summaries project only active receipts while definition cleanup p
     await state.record({ ...nextActivity("other-event"), providerId: "other" });
     const own = await state.ledger.summary("learner", "other");
     assert.equal(own.activities, 1);
+    const history = await state.ledger.history("learner", "other");
+    assert.deepEqual(
+        history.map((receipt) => receipt.activity.activityId),
+        ["other-event"],
+    );
     assert.deepEqual(
         own.achievements.map((award) => award.definitionId),
         ["other:first"],
@@ -311,6 +316,7 @@ test("provider summaries project only active receipts while definition cleanup p
     const restored = fixture(store);
     assert.deepEqual(await restored.ledger.summary("learner", "other"), own);
     await restored.ledger.invalidate("learner", "other", "other-event");
+    assert.deepEqual(await restored.ledger.history("learner", "other"), []);
     assert.deepEqual(await restored.ledger.summary("learner", "other"), {
         activities: 0,
         xp: 0,

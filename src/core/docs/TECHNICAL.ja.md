@@ -4,7 +4,7 @@
 
 ## インターフェース
 
-外部モジュールは提供元ごとに機能を利用します。ホストが提供元を指定し、証拠とバッジの ID に接頭辞を付けます。`engagement:recordActivity` は保存済みの記録を返し、`engagement:ledger.summary(participantId)` で自分のモジュールの有効な経験値と実績を確認できます。起動時に登録した定義は削除時に解除され、獲得済みの実績は残ります。
+外部モジュールは提供元ごとに機能を利用します。ホストが提供元を指定し、証拠とバッジの ID に接頭辞を付けます。`engagement:recordActivity` は保存済みの記録を返し、`engagement:ledger.summary(participantId)` で自分のモジュールの有効な経験値と実績を確認できます。起動時に登録した定義は削除時に解除され、獲得済みの実績は残ります。 モジュールの `history(participantId)` はその提供元の有効な記録だけを返します。
 
 ### 拡張ポイント
 

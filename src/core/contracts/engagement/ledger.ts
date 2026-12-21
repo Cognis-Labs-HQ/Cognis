@@ -22,6 +22,10 @@ export interface EngagementSummary {
 }
 
 export interface EngagementLedgerCapability {
+    history(
+        participantId: string,
+        providerId: string,
+    ): Promise<readonly EngagementReceipt[]>;
     redeemBooster(
         participantId: string,
         modifier: ScoreModifier,
@@ -288,6 +292,14 @@ export function registerEngagementLedger(
                 hydrate(participantId, snapshot);
             });
         },
+        async history(participantId, providerId) {
+            const snapshot = await resolveStore().read(participantId);
+            return structuredClone(
+                activeReceipts(snapshot).filter(
+                    (receipt) => receipt.activity.providerId === providerId,
+                ),
+            );
+        },
         async summary(participantId, providerId) {
             const store = resolveStore();
             const snapshot = await store.read(participantId);
@@ -325,7 +337,12 @@ export function registerEngagementLedger(
             });
         },
     };
-    const actionIds = ["summary", "redeemBooster", "invalidate"] as const;
+    const actionIds = [
+        "summary",
+        "history",
+        "redeemBooster",
+        "invalidate",
+    ] as const;
     for (const action of actionIds)
         ctx.registerFlow({
             id: `engagement:ledger:${action}`,
@@ -361,6 +378,10 @@ export function registerEngagementLedger(
         return result;
     };
     const ledger: EngagementLedgerCapability = {
+        history: (participantId, providerId) =>
+            runAction("history", { participantId, providerId }, () =>
+                operations.history(participantId, providerId),
+            ),
         summary: (participantId, providerId) =>
             runAction("summary", { participantId, providerId }, () =>
                 operations.summary(participantId, providerId),

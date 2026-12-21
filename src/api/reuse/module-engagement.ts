@@ -52,6 +52,10 @@ export function moduleEngagement(
             case "engagement:ledger": {
                 const ledger = capability as EngagementLedgerCapability;
                 return {
+                    history(participantId: string) {
+                        requireActive();
+                        return ledger.history(participantId, providerId);
+                    },
                     summary(participantId: string) {
                         requireActive();
                         return ledger.summary(participantId, providerId);
