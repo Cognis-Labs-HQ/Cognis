@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Externe Module verwenden anbieterspezifische Funktionen. Der Host setzt die Anbieterkennung, ergänzt Nachweis- und Abzeichenkennungen und liefert über `engagement:recordActivity` den gespeicherten Beleg. `engagement:ledger.summary(participantId)` zeigt aktive EP und Auszeichnungen des Moduls. Beim Start registrierte Definitionen werden beim Entfernen freigegeben. Verdiente Abzeichen bleiben erhalten.
+
 ### Erweiterungspunkte
 
 - Cross-Component-Capabilities über `ctx.contributeCapability(key, value)` beitragen.

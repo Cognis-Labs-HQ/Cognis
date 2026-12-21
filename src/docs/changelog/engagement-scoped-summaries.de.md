@@ -1,0 +1,17 @@
+# Gemeinsame Ranglisten und Modulbelohnungen
+
+**Feature-Zweig:** engagement-scoped-summaries
+
+## Ranglisten und Belohnungen nach Anbieter trennen
+
+Externe Module verwenden anbieterspezifische Funktionen. Der Host setzt die Anbieterkennung, ergänzt Nachweis- und Abzeichenkennungen und liefert über `engagement:recordActivity` den gespeicherten Beleg. `engagement:ledger.summary(participantId)` zeigt aktive EP und Auszeichnungen des Moduls. Beim Start registrierte Definitionen werden beim Entfernen freigegeben. Verdiente Abzeichen bleiben erhalten.
+
+`engagement:leaderboards` erstellt eine eigene Rangliste mit Nachweisen, Zugriffsprüfung, Beschriftungen und Speicher. Study liefert Übungsereignisse und Klassenrechte und lädt den bestehenden Stand aus study_leaderboard_state samt archivierten Saisons.
+
+## Verdiente Abzeichen anheften und Gäste prüfen
+
+Praktische Abläufe für Profile und Beiträge. Wähle unter Profil bearbeiten bis zu drei verdiente Abzeichen aus. Nur Personen mit Zugriff auf das vollständige Profil sehen die Auswahl.
+
+Für interaktive Inhalte prüft `share:liveGuest(request, target)` resourceType, resourceId und requiredCapability. Bewahre subject und matches auf dem Server auf. Prüfe die Mitgliedschaft bei jeder Aktion und entferne die Prüfung beim Austritt. Nach dem Widerruf einer Einladung benötigen bestehende Gäste weiterhin gültige Zugangsdaten.
+
+## Commits

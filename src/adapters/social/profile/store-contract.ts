@@ -62,6 +62,7 @@ export interface ProfileSearchOptions {
 }
 
 export interface ProfileStore extends ProfileCreateStore {
+    getBadgePins(accountId: string): Promise<string[]>;
     getProfile(accountId: string): Promise<AccountProfile | null>;
     getProfileByHandle(handle: string): Promise<AccountProfile | null>;
     updateProfile(
@@ -79,7 +80,7 @@ export interface ProfileStore extends ProfileCreateStore {
                 | "displayName"
                 | "lifecycleState"
             >
-        >,
+        > & { pinnedBadges?: string[] },
     ): Promise<AccountProfile | null>;
     searchProfiles(
         query: string,
@@ -112,6 +113,12 @@ export function visibilityRank(visibility: AccountVisibility): number {
  * No persistence — state resets on every instantiation.
  */
 export class VolatileProfileStore implements ProfileStore {
+    private readonly pins = new Map<string, string[]>();
+
+    async getBadgePins(accountId: string) {
+        return [...(this.pins.get(accountId) ?? [])];
+    }
+
     private readonly profiles = new Map<string, AccountProfile>();
     private readonly byHandle = new Map<string, string>();
     private readonly posts = new Map<string, Post[]>();
@@ -182,7 +189,7 @@ export class VolatileProfileStore implements ProfileStore {
                 | "displayName"
                 | "lifecycleState"
             >
-        >,
+        > & { pinnedBadges?: string[] },
     ): Promise<AccountProfile | null> {
         const profile = this.profiles.get(accountId);
         if (!profile) return null;
@@ -190,7 +197,9 @@ export class VolatileProfileStore implements ProfileStore {
             this.byHandle.delete(profile.handle);
             this.byHandle.set(updates.handle, accountId);
         }
-        Object.assign(profile, updates);
+        const { pinnedBadges, ...details } = updates;
+        if (pinnedBadges) this.pins.set(accountId, [...pinnedBadges]);
+        Object.assign(profile, details);
         profile.updatedAt = new Date().toISOString();
         return profile;
     }

@@ -1,3 +1,4 @@
+import { createLeaderboards } from "./leaderboards.js";
 import {
     registerEngagementLedger,
     type EngagementLedgerCapability,
@@ -91,7 +92,7 @@ export interface AchievementAward {
 }
 
 export interface AchievementCapability {
-    register(definition: AchievementDefinition): void;
+    register(definition: AchievementDefinition): () => void;
     evaluate(
         input: ActivityScoreInput,
         score: ActivityScore,
@@ -362,6 +363,10 @@ export function registerEngagementCapabilities(
         achievements,
         storage ?? (() => memory),
     );
+    ctx.contributePublicCapability(
+        "engagement:leaderboards",
+        createLeaderboards,
+    );
     ctx.contributePublicCapability("engagement:ledger", ledger);
     ctx.contributePublicCapability(ENGAGEMENT_SCORING_CAPABILITY, scoring);
     ctx.contributePublicCapability(
@@ -382,7 +387,12 @@ export class AchievementRegistry implements AchievementCapability {
     register(definition: AchievementDefinition) {
         if (this.definitions.has(definition.id))
             throw new Error("achievement_definition_exists");
-        this.definitions.set(definition.id, definition);
+        const registered = { ...definition };
+        this.definitions.set(registered.id, registered);
+        return () => {
+            if (this.definitions.get(registered.id) === registered)
+                this.definitions.delete(registered.id);
+        };
     }
 
     evaluate(input: ActivityScoreInput, score: ActivityScore) {

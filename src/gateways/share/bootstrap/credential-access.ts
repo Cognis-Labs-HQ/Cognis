@@ -102,15 +102,72 @@ export function registerGuestCredentialAccess(
             data.claims = claims;
         },
     );
+    async function authenticate(
+        req: IncomingMessage,
+    ): Promise<GuestClaims | null> {
+        const claims = verify(req, "share");
+        const result = await root.flow.run("share:authenticateGuest", claims);
+        return (result.data.claims as GuestClaims | null) ?? null;
+    }
+
+    ctx.capabilities.contribute("share:getGuestClaims", authenticate);
+    root.requireCapability<CapabilityContracts>("system:contracts").define(
+        "share:liveGuest",
+        {
+            version: 1,
+            kind: "function",
+            description:
+                "Admit a verified guest to a live resource and bind subsequent requests to that credential.",
+        },
+    );
     ctx.capabilities.contribute(
-        "share:getGuestClaims",
-        async (req: IncomingMessage): Promise<GuestClaims | null> => {
-            const claims = verify(req, "share");
-            const result = await root.flow.run(
-                "share:authenticateGuest",
-                claims,
+        "share:liveGuest",
+        async (
+            req: IncomingMessage,
+            target: {
+                resourceType: string;
+                resourceId: string;
+                requiredCapability: string;
+            },
+        ) => {
+            if (
+                !target?.resourceType?.trim() ||
+                !target.resourceId?.trim() ||
+                !target.requiredCapability?.trim()
+            )
+                return null;
+            const claims = await authenticate(req);
+            if (!claims) return null;
+            const record = await gateway.getTokenById(
+                resolveShareGuestId(claims),
             );
-            return (result.data.claims as GuestClaims | null) ?? null;
+            if (
+                !record ||
+                gateway.isTokenExpired(record) ||
+                record.resourceType !== target.resourceType ||
+                record.resourceId !== target.resourceId ||
+                !record.grantedCapabilities.includes(
+                    target.requiredCapability,
+                ) ||
+                record.accessControls.recipients.some(
+                    (recipient) => recipient.type === "user",
+                )
+            )
+                return null;
+            // Only the resource owner retains this verifier, for the lifetime of one admitted seat.
+            const subject = claims.sub;
+            return {
+                subject,
+                matches(request: IncomingMessage) {
+                    const current = verify(request, "share");
+                    return (
+                        current?.sub === subject &&
+                        current.purpose === "share" &&
+                        current.role === "user" &&
+                        !current.setupPending
+                    );
+                },
+            };
         },
     );
 }

@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+対話型リソースでは resourceType、resourceId、requiredCapability を指定して `share:liveGuest(request, target)` を呼びます。subject と matches はサーバーで保持し、操作ごとに参加資格を確認します。退席時に検証関数を破棄します。招待を無効にした後も参加者には有効な認証情報が必要です。
+
 ### 共有マニフェスト契約
 
 共有可能なコンポーネントは、マニフェストに `shareable`、`mountScriptUrl`、`stringsBaseUrl`、`guestApiScopes` を含む `share` ブロックを宣言します。Share ページは `mountScriptUrl` を優先し、静的カードではなく実ページのコンポーネントをマウントします。

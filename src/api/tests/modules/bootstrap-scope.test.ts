@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import {
     createCtx,
+    registerEngagementCapabilities,
     requireBootstrapScope,
     type BootstrapScope,
     type ModuleManifest,
@@ -22,7 +23,10 @@ function gate() {
 
 async function fixture(
     testContext: TestContext,
-    work: (scope: BootstrapScope) => Promise<void>,
+    work: (
+        scope: BootstrapScope,
+        ctx: import("../../reuse/module-extension-contracts.js").ModuleBootstrapCtx,
+    ) => Promise<void>,
 ) {
     const root = createCtx();
     const directory = await mkdtemp(
@@ -43,8 +47,11 @@ async function fixture(
         else process.env.COGNIS_EXTERNAL_MODULES_ROOT = previous;
         await rm(directory, { recursive: true, force: true });
     });
-    root.contributePublicCapability("fixture:bootstrap", () =>
-        work(requireBootstrapScope(root)),
+    root.contributePublicCapability(
+        "fixture:bootstrap",
+        (
+            ctx: import("../../reuse/module-extension-contracts.js").ModuleBootstrapCtx,
+        ) => work(requireBootstrapScope(root), ctx),
     );
     let enabled = true;
     const extension = createModuleExtensionRoutes(
@@ -134,4 +141,78 @@ test("timed-out module bootstrap revokes authority before its detached work fini
     assert.equal(disposed, true);
     release.resolve();
     await late;
+});
+
+test("module engagement isolates receipts, revokes retained references and releases badge registrations", async (context) => {
+    let read!: () => Promise<unknown>;
+    const host = await fixture(context, async (_, ctx) => {
+        assert.equal(ctx.getCapability("engagement:store"), undefined);
+        const ledger = ctx.capabilities.require<{
+            summary(id: string): Promise<unknown>;
+        }>("engagement:ledger");
+        read = () => ledger.summary("participant");
+        const record = ctx.capabilities.require<
+            (
+                value: unknown,
+            ) => Promise<import("@cognis/core").EngagementReceipt>
+        >("engagement:recordActivity");
+        const badges = ctx.capabilities.require<
+            import("@cognis/core").AchievementCapability
+        >("engagement:achievements");
+        badges.register({
+            id: "first",
+            providerId: "module:scope-plugin",
+            difficulty: "normal",
+            title: { en: "First" },
+            description: { en: "First session" },
+            icon: "/first.svg",
+            evaluate: () => true,
+        });
+        await assert.rejects(
+            record({ providerId: "study" }),
+            /provider_mismatch/,
+        );
+        await assert.rejects(
+            ctx.flow.run("engagement:scoreActivity", {}),
+            /capability_required/,
+        );
+        const receipt = await record({
+            participantId: "participant",
+            activityId: "session",
+            difficulty: 1,
+            completedAt: "2026-11-01T12:00:00Z",
+            events: [
+                {
+                    id: "one",
+                    activityType: "quiz",
+                    correct: true,
+                    independentCorrect: true,
+                    hints: 0,
+                    durationMs: 100,
+                },
+            ],
+        });
+        assert.equal(receipt.activity.providerId, "module:scope-plugin");
+        assert.equal(
+            receipt.awards[0].definitionId,
+            "module:scope-plugin:first",
+        );
+        assert.equal("data" in receipt, false);
+    });
+    const platform = registerEngagementCapabilities(host.root);
+    await host.extension.refresh({ throwOnFailure: true });
+    assert.deepEqual(
+        await read(),
+        await platform.ledger.summary("participant", "module:scope-plugin"),
+    );
+    assert.equal(
+        (await platform.ledger.summary("participant", "study")).activities,
+        0,
+    );
+    const previous = read;
+    await host.extension.refresh({ throwOnFailure: true });
+    assert.throws(previous, /provider_inactive/);
+    await host.disable();
+    assert.throws(read, /provider_inactive/);
+    assert.equal((await platform.ledger.summary("participant")).activities, 1);
 });

@@ -25,3 +25,5 @@ export * from "./services/gateway-service.js";
 export * from "./contracts/local-account-store.js";
 
 export * from "./services/cache/index.js";
+export * from "./contracts/engagement/leaderboard-types.js";
+export * from "./contracts/engagement/leaderboards.js";

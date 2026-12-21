@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+`engagement:leaderboards` erstellt eine eigene Rangliste mit Nachweisen, Zugriffsprüfung, Beschriftungen und Speicher. Study liefert Übungsereignisse und Klassenrechte und lädt den bestehenden Stand aus study_leaderboard_state samt archivierten Saisons.
+
 study:leaderboard verwaltet Definitionen, Gruppen und Teilnahme mit requestTableModel und queryStandings. Authentifizierte GET-Routen /api/v1/study/leaderboard/definitions und /standings liefern Daten.
 
 ## Konfiguration

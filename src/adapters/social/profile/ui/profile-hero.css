@@ -364,3 +364,12 @@
     mask: url("/static/adapters/social/profile/assets/more-horizontal.svg")
         center / contain no-repeat;
 }
+
+.profile-earned-badge {
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    margin: 0.25rem;
+    border-radius: 1rem;
+    border: 1px solid currentColor;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}

@@ -233,10 +233,16 @@ export function renderHero({
         .filter(Boolean)
         .join("");
 
+    const showcase = (profile?.badges ?? [])
+        .map(
+            (badge) =>
+                `<span class="profile-earned-badge" title="${escapeHtml(badge.description[i18n.locale] || badge.description.en)}">${escapeHtml(badge.title[i18n.locale] || badge.title.en)}</span>`,
+        )
+        .join("");
     const bioWrap =
-        profile?.bio || details
+        profile?.bio || details || showcase
             ? `
-      <div class="profile-hero-bio-wrap">
+      <div class="profile-hero-bio-wrap">${showcase}
         ${profile?.bio ? `<div class="profile-hero-bio profile-markdown">${renderMarkdown(profile.bio ?? "")}</div>` : ""}
         ${details ? `<div class="profile-hero-details">${details}</div>` : ""}
       </div>

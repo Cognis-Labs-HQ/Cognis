@@ -274,3 +274,51 @@ test("ledger reads, booster redemption and invalidation execute their registered
         /invalid_participant_id/,
     );
 });
+
+test("provider summaries project only active receipts while definition cleanup preserves earned awards", async () => {
+    const store = new MemoryEngagementStore();
+    const state = fixture(store);
+    const definition = {
+        id: "other:first",
+        providerId: "other",
+        difficulty: "normal" as const,
+        title: { en: "First" },
+        description: { en: "First completion" },
+        icon: "/first.svg",
+        evaluate: () => true,
+    };
+    const remove = state.achievements.register(definition);
+    await state.record(activity);
+    await state.record({ ...nextActivity("other-event"), providerId: "other" });
+    const own = await state.ledger.summary("learner", "other");
+    assert.equal(own.activities, 1);
+    assert.deepEqual(
+        own.achievements.map((award) => award.definitionId),
+        ["other:first"],
+    );
+    assert.equal(
+        (await state.ledger.summary("learner")).xp,
+        own.xp + (await state.ledger.summary("learner", "study")).xp,
+    );
+    remove();
+    const release = state.achievements.register(definition);
+    remove();
+    assert.throws(
+        () => state.achievements.register(definition),
+        /achievement_definition_exists/,
+    );
+    release();
+    const restored = fixture(store);
+    assert.deepEqual(await restored.ledger.summary("learner", "other"), own);
+    await restored.ledger.invalidate("learner", "other", "other-event");
+    assert.deepEqual(await restored.ledger.summary("learner", "other"), {
+        activities: 0,
+        xp: 0,
+        achievements: [],
+    });
+    assert.equal((await restored.ledger.summary("learner")).activities, 1);
+    await assert.rejects(
+        restored.ledger.summary("learner", " "),
+        /invalid_provider_id/,
+    );
+});

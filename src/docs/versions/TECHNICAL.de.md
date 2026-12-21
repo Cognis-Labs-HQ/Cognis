@@ -8,7 +8,7 @@ Dieser Index erfasst ausgelieferte Komponentenversionen und erklärt getestete A
 
 | Komponente | Pfad       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.49` |
+| API Server | `src/api/` | `0.13.50` |
 
 ## Konfiguration
 
@@ -45,7 +45,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.0`  |
+| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.1`  |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.9.0`  |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.42` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
@@ -55,7 +55,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
 | Lernkartenadapter     | `src/adapters/study/flashcards/`    | `1.5.40` |
 | Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
-| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.15` |
+| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.16` |
 | Console Logging       | `src/adapters/logging/console/`     | `1.1.4`  |
 | File Logging          | `src/adapters/logging/file/`        | `1.1.5`  |
 
@@ -65,7 +65,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.49` |
-| Share                 | `src/gateways/share/`         | `1.9.35` |
+| Share                 | `src/gateways/share/`         | `1.9.36` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.29` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
@@ -80,7 +80,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 | Komponente   | Pfad        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.15` |
+| Core Package | `src/core/` | `0.6.16` |
 
 ### Werkzeuge
 

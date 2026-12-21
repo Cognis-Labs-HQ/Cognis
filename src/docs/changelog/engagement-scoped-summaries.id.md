@@ -1,0 +1,17 @@
+# Papan peringkat bersama dan hadiah modul
+
+**Cabang Fitur:** engagement-scoped-summaries
+
+## Pisahkan peringkat dan hadiah tiap penyedia
+
+Modul eksternal memakai kapabilitas sesuai penyedia. Host menetapkan ID penyedia, memberi awalan pada ID bukti dan lencana, lalu mengembalikan bukti tersimpan lewat `engagement:recordActivity`. Modul membaca XP dan penghargaan aktifnya lewat `engagement:ledger.summary(participantId)`. Daftarkan definisi saat modul dimulai. Penghapusan modul melepaskan definisi tanpa menghapus penghargaan yang diraih.
+
+`engagement:leaderboards` membuat layanan peringkat terpisah dengan sumber bukti, pemeriksaan akses, label dan penyimpanan. Study menyediakan aktivitas latihan dan izin kelas serta memulihkan data study_leaderboard_state termasuk arsip musim.
+
+## Sematkan lencana dan verifikasi tamu
+
+Prosedur praktis untuk Profil dan Kiriman. Pilih hingga tiga lencana yang sudah diperoleh di Edit Profil. Hanya orang yang dapat melihat profil lengkapmu yang dapat melihat pilihanmu.
+
+Untuk sumber daya interaktif, panggil `share:liveGuest(request, target)` dengan resourceType, resourceId dan requiredCapability. Simpan subject dan matches di server. Periksa keanggotaan setiap kali ada tindakan lalu hapus pemeriksa saat peserta keluar. Pencabutan undangan menolak peserta baru dan peserta lama tetap memerlukan kredensial yang sah.
+
+## Komit

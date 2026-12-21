@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import type { ActivityScoreInput, ActivityScore } from "@cognis/core";
 import type { StudyAdapterBootstrapCtx } from "../../../gateways/study/gateway.js";
-import type { LeaderboardService } from "./service.js";
-import type { LeaderboardActor } from "./types.js";
+import type { LeaderboardInstance } from "@cognis/core";
+import type { LeaderboardActor } from "@cognis/core";
 import { tableLabels } from "./localization.js";
 
 interface PracticeInput {
@@ -23,7 +23,7 @@ export function registerPracticeIntegration(
         StudyAdapterBootstrapCtx,
         "capabilities" | "flow" | "isAdapterEnabled"
     >,
-    service: LeaderboardService,
+    service: LeaderboardInstance,
 ): void {
     const registrations = new Map<string, Promise<void>>();
     const system =

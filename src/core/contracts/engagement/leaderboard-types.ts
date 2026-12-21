@@ -1,8 +1,5 @@
-import type {
-    AccessRole,
-    ActivityScore,
-    ActivityScoreInput,
-} from "@cognis/core";
+import type { ActivityScore, ActivityScoreInput } from "./scoring.js";
+import type { AccessRole } from "../access-policy.js";
 
 export type RankingDirection = "ascending" | "descending";
 export type RankingValueType = "number" | "duration" | "percentage";
@@ -154,10 +151,11 @@ export interface ProgressEvidenceCapability {
     ): Promise<readonly { id: string; actorId: string; occurredAt: string }[]>;
 }
 
-export interface LeaderboardClassAccessCapability {
-    canRead(
-        classId: string,
-        accountId: string,
-        role: AccessRole,
-    ): Promise<boolean>;
+export interface LeaderboardState {
+    definitions: [string, LeaderboardDefinition][];
+    observations: [string, LeaderboardObservation][];
+    invalid: string[];
+    cohorts: [string, string][];
+    participation: [string, { optedIn: boolean; alias?: string }][];
+    archives: [string, { seasonId: string; rows: StandingRow[] }[]][];
 }

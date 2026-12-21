@@ -1,0 +1,17 @@
+# Shared leaderboards and module rewards
+
+**Feature Branch:** engagement-scoped-summaries
+
+## Keep standings and rewards separate by provider
+
+External modules use provider-scoped engagement capabilities. The host sets the provider ID, prefixes evidence and badge IDs, and returns the saved receipt from `engagement:recordActivity`. The module calls `engagement:ledger.summary(participantId)` for its active XP and awards. Register achievement definitions during bootstrap. Removing the module releases definitions and preserves earned awards.
+
+`engagement:leaderboards` creates an isolated ranking service with injected evidence, access checks, labels and snapshot storage. Study supplies practice events and classroom permissions and restores the existing study_leaderboard_state snapshot, including archived seasons.
+
+## Pin earned badges and verify live guests
+
+Practical procedures for Profiles and Posts. In Edit Profile, choose up to three earned badges. Only people who can see your full profile can see your selection.
+
+For interactive resources, call `share:liveGuest(request, target)` with resourceType, resourceId and requiredCapability. Keep the returned subject and matches function on the server. Check membership on every action and discard the verifier when the seat ends. Revoking invitations blocks new admissions while seated guests still need their valid credential.
+
+## Commits
