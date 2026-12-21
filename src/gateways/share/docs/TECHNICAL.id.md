@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Berbagi.
 
 ## Antarmuka
 
+Untuk sumber daya interaktif, panggil `share:liveGuest(request, target)` dengan resourceType, resourceId dan requiredCapability. Simpan subject dan matches di server. Periksa keanggotaan setiap kali ada tindakan lalu hapus pemeriksa saat peserta keluar. Pencabutan undangan menolak peserta baru dan peserta lama tetap memerlukan kredensial yang sah.
+
 ### Kontrak Manifest Share
 
 Komponen yang dapat dibagikan mendeklarasikan blok `share` di manifest dengan `shareable`, `mountScriptUrl`, `stringsBaseUrl`, dan `guestApiScopes`. Halaman share memprioritaskan `mountScriptUrl` agar sumber daya bersama dapat memuat komponen halaman asli, bukan kartu statis.

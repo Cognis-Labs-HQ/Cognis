@@ -1,3 +1,5 @@
+import { moduleFlow } from "./module-flow.js";
+import { moduleEngagement } from "./module-engagement.js";
 import { attributeComponentFault } from "../components/fault.js";
 import {
     scopeCapabilityContracts,
@@ -16,7 +18,6 @@ import type {
     FlowRegistration,
     ModuleRuntimeGateway,
     RoleAccessPolicy,
-    FlowApi,
     ModuleNamespacePolicy,
 } from "@cognis/core";
 import path from "node:path";
@@ -34,7 +35,6 @@ import type {
 import {
     assertModuleOwnedCtxRegistration,
     assertModuleOwnedRoute,
-    PRIVILEGED_FLOW_IDS,
     resolveModuleAssurance,
     resolveModulePrivilege,
     type ModuleAssurance,
@@ -165,8 +165,16 @@ export function createModuleExtensionRoutes(
         privilege: ModulePrivilege,
     ): ModuleBootstrapCtx {
         const moduleId = manifest.id;
+        const engagement = moduleEngagement(
+            moduleId,
+            moduleEnabled,
+            requireActiveBootstrap,
+            scope.disposers,
+        );
         function resolveCapability<T>(capabilityId: string): T | undefined {
             const capability = resolveHostCapability<T>(capabilityId);
+            if (capabilityId.startsWith("engagement:"))
+                return engagement(capabilityId, capability) as T | undefined;
             if (capabilityId === "system:contracts" && capability)
                 return scopeCapabilityContracts(
                     capability as unknown as CapabilityContracts,
@@ -317,34 +325,13 @@ export function createModuleExtensionRoutes(
                 moduleId,
             });
         };
-        const baseFlow = options.routeContext.flow;
-        const flow: FlowApi = {
-            exists: baseFlow.exists.bind(baseFlow),
-            run: baseFlow.run.bind(baseFlow),
-            extend(flowId, stageId, hook, handler) {
-                requireActiveBootstrap();
-                if (!moduleEnabled && !scope.flows.includes(flowId)) {
-                    throw new Error("module_disabled_flow_not_owned");
-                }
-                if (PRIVILEGED_FLOW_IDS.has(flowId) && !privilege.requested) {
-                    throw new Error("module_privileged_access_required");
-                }
-                const registered = baseFlow.extend(
-                    flowId,
-                    stageId,
-                    hook,
-                    handler,
-                );
-                if (registered) {
-                    scope.hooks.push({
-                        flowId,
-                        stageId,
-                        hookId: hook.id,
-                    });
-                }
-                return registered;
-            },
-        };
+        const flow = moduleFlow(
+            options.routeContext.flow,
+            scope,
+            moduleEnabled,
+            privilege,
+            requireActiveBootstrap,
+        );
 
         return {
             moduleId,
@@ -856,7 +843,10 @@ export function createModuleExtensionRoutes(
             {
                 moduleId,
                 moduleRoot,
-                getCapability: resolveHostCapability,
+                getCapability: <T>(key: string) =>
+                    key.startsWith("engagement:")
+                        ? undefined
+                        : resolveHostCapability<T>(key),
                 log,
             },
             uninstallOptions,

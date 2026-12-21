@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { LeaderboardService } from "../service.js";
+import { studyLeaderboards } from "../service.js";
+import { createLeaderboards } from "@cognis/core";
 import { bootstrapStudyAdapter } from "../index.js";
 import type {
     LeaderboardDefinition,
     ProgressEvidenceCapability,
-} from "../types.js";
+} from "@cognis/core";
 import { CapabilityStore, createCtx, ScoringEngine } from "@cognis/core";
 import type { StudyAdapterBootstrapCtx } from "../../../../gateways/study/gateway.js";
 import { createDefaultRouteContext } from "../../../../api/reuse/route-context.js";
@@ -67,6 +68,7 @@ test("bootstrap publishes the leaderboard capability for language providers", as
     const capabilities = new CapabilityStore();
     capabilities.contribute("system:ctx", systemCtx);
     capabilities.contribute("engagement:scoring", new ScoringEngine());
+    capabilities.contribute("engagement:leaderboards", createLeaderboards);
     capabilities.contribute("auth:routeContext", createDefaultRouteContext());
     capabilities.contribute("db:executor", {
         ensureTable: async () => {},
@@ -93,7 +95,7 @@ test("bootstrap publishes the leaderboard capability for language providers", as
     assert.equal(spaRoute?.pattern, "^/study/leaderboard$");
     assert.deepEqual(spaRoute?.requiredCapabilities, undefined);
     const capability =
-        capabilities.require<import("../types.js").LeaderboardCapability>(
+        capabilities.require<import("@cognis/core").LeaderboardCapability>(
             "study:leaderboard",
         );
     let registrations = 0;
@@ -135,7 +137,7 @@ test("bootstrap publishes the leaderboard capability for language providers", as
 
 test("leaderboard resolves Progress lazily without changing gateway bootstrap", async () => {
     const capabilities = new CapabilityStore();
-    const service = new LeaderboardService(() =>
+    const service = studyLeaderboards(createLeaderboards, () =>
         capabilities.get<ProgressEvidenceCapability>("study:progress"),
     );
     await service.registerDefinition({ ...definition, minimumCohortSize: 1 });
@@ -157,7 +159,7 @@ test("leaderboard resolves Progress lazily without changing gateway bootstrap", 
 });
 
 async function fixture() {
-    const service = new LeaderboardService(progress);
+    const service = studyLeaderboards(createLeaderboards, progress);
     await service.registerDefinition(definition);
     for (const participant of ["alice", "bob"]) {
         await service.setParticipation(participant, "weekly", {
@@ -246,7 +248,7 @@ test("corrections, expiry, cohort isolation, ties and rollover archives", async 
 });
 
 test("weighted ranking is explicit and rolling observations expire", async () => {
-    const service = new LeaderboardService(progress);
+    const service = studyLeaderboards(createLeaderboards, progress);
     await service.registerDefinition({
         ...definition,
         minimumCohortSize: 1,
@@ -275,7 +277,12 @@ test("weighted ranking is explicit and rolling observations expire", async () =>
 
 test("activity collections score through core and become evidence-backed XP", async () => {
     const scoring = new ScoringEngine();
-    const service = new LeaderboardService(progress, () => true, scoring);
+    const service = studyLeaderboards(
+        createLeaderboards,
+        progress,
+        () => true,
+        scoring,
+    );
     await service.registerDefinition({
         ...definition,
         minimumCohortSize: 1,
@@ -317,7 +324,7 @@ test("activity collections score through core and become evidence-backed XP", as
 });
 
 test("definition validation rejects unsafe cohort thresholds and duplicate IDs", async () => {
-    const service = new LeaderboardService(progress);
+    const service = studyLeaderboards(createLeaderboards, progress);
     await assert.rejects(
         () =>
             service.registerDefinition({ ...definition, minimumCohortSize: 0 }),
@@ -331,7 +338,7 @@ test("definition validation rejects unsafe cohort thresholds and duplicate IDs",
 });
 
 test("evidence is immutable, window-derived, and scored once per criterion", async () => {
-    const service = new LeaderboardService(progress);
+    const service = studyLeaderboards(createLeaderboards, progress);
     await service.registerDefinition({
         ...definition,
         minimumCohortSize: 1,
@@ -371,7 +378,7 @@ test("evidence is immutable, window-derived, and scored once per criterion", asy
 });
 
 test("all participants in a multi-way tie retain the same rank", async () => {
-    const service = new LeaderboardService(progress);
+    const service = studyLeaderboards(createLeaderboards, progress);
     await service.registerDefinition({
         ...definition,
         minimumCohortSize: 1,
@@ -403,8 +410,9 @@ test("all participants in a multi-way tie retain the same rank", async () => {
 });
 
 test("persisted competitive state can be restored after restart", async () => {
-    let saved: import("../store.js").LeaderboardState | undefined;
-    const service = new LeaderboardService(
+    let saved: import("@cognis/core").LeaderboardState | undefined;
+    const service = studyLeaderboards(
+        createLeaderboards,
         progress,
         () => true,
         undefined,
@@ -430,7 +438,7 @@ test("persisted competitive state can be restored after restart", async () => {
         evidenceEventIds: ["a"],
         seasonId: "s1",
     });
-    const restarted = new LeaderboardService(progress);
+    const restarted = studyLeaderboards(createLeaderboards, progress);
     restarted.restoreState(saved!);
     assert.equal(restarted.listDefinitions().length, 1);
     const standings = await restarted.queryStandings({
@@ -444,9 +452,10 @@ test("persisted competitive state can be restored after restart", async () => {
 
 test("a failed leaderboard save does not poison future writes and retrying the observation persists it", async () => {
     let rejectObservation = true;
-    let saved: import("../store.js").LeaderboardState | undefined;
+    let saved: import("@cognis/core").LeaderboardState | undefined;
     const errors: unknown[] = [];
-    const service = new LeaderboardService(
+    const service = studyLeaderboards(
+        createLeaderboards,
         progress,
         () => true,
         undefined,
@@ -501,7 +510,8 @@ test("a failed leaderboard save does not poison future writes and retrying the o
 
 test("metadata saves propagate failure, roll back unpublished changes and remain retryable", async () => {
     let reject = true;
-    const service = new LeaderboardService(
+    const service = studyLeaderboards(
+        createLeaderboards,
         progress,
         () => true,
         undefined,
@@ -542,8 +552,9 @@ test("metadata saves propagate failure, roll back unpublished changes and remain
 });
 
 test("rollover rebuilds final rankings after restart and persists cohort changes atomically", async () => {
-    let saved: import("../store.js").LeaderboardState | undefined;
-    const original = new LeaderboardService(
+    let saved: import("@cognis/core").LeaderboardState | undefined;
+    const original = studyLeaderboards(
+        createLeaderboards,
         progress,
         () => true,
         undefined,
@@ -579,7 +590,8 @@ test("rollover rebuilds final rankings after restart and persists cohort changes
         });
     }
     let fail = true;
-    const restarted = new LeaderboardService(
+    const restarted = studyLeaderboards(
+        createLeaderboards,
         progress,
         () => true,
         undefined,

@@ -1,6 +1,6 @@
 # Penggunaan
 
-Prosedur praktis untuk Profil dan Kiriman.
+Prosedur praktis untuk Profil dan Kiriman. Pilih hingga tiga lencana yang sudah diperoleh di Edit Profil. Hanya orang yang dapat melihat profil lengkapmu yang dapat melihat pilihanmu.
 
 ## Prasyarat
 

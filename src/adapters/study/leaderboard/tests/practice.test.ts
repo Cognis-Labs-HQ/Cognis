@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createCtx, CapabilityStore } from "@cognis/core";
 import type { ActivityScoreInput, ActivityScore } from "@cognis/core";
-import { LeaderboardService } from "../service.js";
+import { studyLeaderboards } from "../service.js";
+import { createLeaderboards } from "@cognis/core";
 import { registerPracticeIntegration } from "../practice.js";
 
 function fixture() {
@@ -18,7 +19,8 @@ function fixture() {
     );
     let enabled = true;
     let persisted: unknown;
-    const service = new LeaderboardService(
+    const service = studyLeaderboards(
+        createLeaderboards,
         {
             listEvents: async (_actor, filters) => {
                 const event = events.get(filters?.eventId ?? "");

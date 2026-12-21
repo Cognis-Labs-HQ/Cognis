@@ -4,6 +4,8 @@ The public interfaces and operational rules of Core.
 
 ## Interfaces
 
+External modules use provider-scoped engagement capabilities. The host sets the provider ID, prefixes evidence and badge IDs, and returns the saved receipt from `engagement:recordActivity`. The module calls `engagement:ledger.summary(participantId)` for its active XP and awards. Register achievement definitions during bootstrap. Removing the module releases definitions and preserves earned awards. The module ledger returns only active receipts from that provider through `history(participantId)`.
+
 ### Extension Points
 
 - Contribute cross-component capabilities via `ctx.contributeCapability(key, value)`.

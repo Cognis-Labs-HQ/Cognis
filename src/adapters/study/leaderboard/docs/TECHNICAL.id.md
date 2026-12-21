@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Papan Peringkat.
 
 ## Antarmuka
 
+`engagement:leaderboards` membuat layanan peringkat terpisah dengan sumber bukti, pemeriksaan akses, label dan penyimpanan. Study menyediakan aktivitas latihan dan izin kelas serta memulihkan data study_leaderboard_state termasuk arsip musim.
+
 study:leaderboard mendaftarkan definisi, kelompok, dan partisipasi serta menyediakan requestTableModel dan queryStandings. GET terautentikasi /api/v1/study/leaderboard/definitions dan /standings menyediakan data.
 
 ## Konfigurasi

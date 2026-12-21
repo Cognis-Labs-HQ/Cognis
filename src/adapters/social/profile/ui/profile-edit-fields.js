@@ -17,7 +17,24 @@ export function createProfileEditFields(profile, i18n) {
         "admin",
         "owner",
     ].includes(profile?.role);
+    const slots = ["first", "second", "third"];
+    const badges = profile?.earnedBadges?.length
+        ? slots.map((slot, index) => ({
+              name: slot + "Badge",
+              type: "select",
+              labelKey: "ui.app.profile.badge." + slot,
+              value: profile.badges?.[index]?.definitionId ?? "",
+              options: [
+                  { value: "", label: i18n.t("ui.app.profile.badge.none") },
+                  ...profile.earnedBadges.map((badge) => ({
+                      value: badge.definitionId,
+                      label: badge.title[i18n.locale] || badge.title.en,
+                  })),
+              ],
+          }))
+        : [];
     return [
+        ...badges,
         {
             name: "displayName",
             required: true,

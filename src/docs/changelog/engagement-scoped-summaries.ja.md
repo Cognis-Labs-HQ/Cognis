@@ -1,0 +1,21 @@
+# ランキングの共通化とモジュールの報酬
+
+**機能ブランチ:** engagement-scoped-summaries
+
+## 提供元ごとに順位と報酬を管理
+
+外部モジュールは提供元ごとに機能を利用します。ホストが提供元を指定し、証拠とバッジの ID に接頭辞を付けます。`engagement:recordActivity` は保存済みの記録を返し、`engagement:ledger.summary(participantId)` で自分のモジュールの有効な経験値と実績を確認できます。起動時に登録した定義は削除時に解除され、獲得済みの実績は残ります。
+
+`engagement:leaderboards` は証拠、権限判定、表示名、保存先を指定して独立したランキングを作成します。Study は練習記録とクラスの権限を提供し、過去のシーズンを含む study_leaderboard_state のデータを復元します。
+
+## 獲得バッジの表示とゲストの参加確認
+
+プロフィールと投稿 の実践的な操作手順です。 プロフィール編集で獲得済みのバッジを最大3個選べます。プロフィール全体を閲覧できる人にだけ表示されます。
+
+対話型リソースでは resourceType、resourceId、requiredCapability を指定して `share:liveGuest(request, target)` を呼びます。subject と matches はサーバーで保持し、操作ごとに参加資格を確認します。退席時に検証関数を破棄します。招待を無効にした後も参加者には有効な認証情報が必要です。
+
+## コミット
+
+- [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)
+- [7a4ced5](https://github.com/Cognis-Labs-HQ/Cognis/commit/7a4ced5c800ca16c5ce8c33cfaa17d533a710b08)
+- [bb00c46](https://github.com/Cognis-Labs-HQ/Cognis/commit/bb00c468737c86e0d9223f861d35b402329f93a8)

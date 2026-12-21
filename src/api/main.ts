@@ -333,6 +333,10 @@ const {
 } = registerEngagementCapabilities(systemCtx, () =>
     capabilities.require<EngagementStore>("engagement:store"),
 );
+capabilities.contribute(
+    "engagement:leaderboards",
+    systemCtx.requireCapability("engagement:leaderboards"),
+);
 capabilities.contribute("engagement:ledger", engagementLedger);
 capabilities.contribute("engagement:scoring", scoringEngine);
 capabilities.contribute("engagement:achievements", achievementRegistry);

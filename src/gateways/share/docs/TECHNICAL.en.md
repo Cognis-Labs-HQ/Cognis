@@ -4,6 +4,8 @@ The public interfaces and operational rules of Sharing.
 
 ## Interfaces
 
+For interactive resources, call `share:liveGuest(request, target)` with resourceType, resourceId and requiredCapability. Keep the returned subject and matches function on the server. Check membership on every action and discard the verifier when the seat ends. Revoking invitations blocks new admissions while seated guests still need their valid credential.
+
 ### Shareable Manifest Contract
 
 Shareable components declare a `share` block in their manifest with `shareable`, `mountScriptUrl`, `stringsBaseUrl`, and `guestApiScopes`. The share page prioritizes `mountScriptUrl` so shared resources can mount real page components instead of static cards.

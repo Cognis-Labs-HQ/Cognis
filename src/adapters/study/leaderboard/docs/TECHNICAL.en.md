@@ -4,6 +4,8 @@ The public interfaces and operational rules of Leaderboard.
 
 ## Interfaces
 
+`engagement:leaderboards` creates an isolated ranking service with injected evidence, access checks, labels and snapshot storage. Study supplies practice events and classroom permissions and restores the existing study_leaderboard_state snapshot, including archived seasons.
+
 study:leaderboard registers definitions, cohorts and participation and provides requestTableModel and queryStandings. Authenticated GET /api/v1/study/leaderboard/definitions and /standings expose the reader interface.
 
 ## Configuration

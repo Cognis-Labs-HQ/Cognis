@@ -6,7 +6,16 @@ export const profileUiClient = Object.freeze({
             `/api/v1/social/users/${encodeURIComponent(handle)}/profile`,
         );
     },
-    updateProfile({ displayName, bio, location, website, visibility }) {
+    updateProfile({
+        displayName,
+        bio,
+        location,
+        website,
+        visibility,
+        firstBadge,
+        secondBadge,
+        thirdBadge,
+    }) {
         return apiFetch("/api/v1/social/profile", {
             method: "PATCH",
             headers: { "content-type": "application/json" },
@@ -16,6 +25,16 @@ export const profileUiClient = Object.freeze({
                 location,
                 website,
                 visibility,
+                pinnedBadges:
+                    firstBadge === undefined
+                        ? undefined
+                        : [
+                              ...new Set(
+                                  [firstBadge, secondBadge, thirdBadge].filter(
+                                      Boolean,
+                                  ),
+                              ),
+                          ],
             }),
         });
     },

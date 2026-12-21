@@ -8,13 +8,13 @@ This index records shipped component versions and explains tested dependency cei
 
 | Component    | Path        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.15` |
+| Core Package | `src/core/` | `0.6.16` |
 
 ### API
 
 | Component  | Path       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.49` |
+| API Server | `src/api/` | `0.13.50` |
 
 ## Configuration
 
@@ -51,7 +51,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.0`  |
+| Profile (Social)      | `src/adapters/social/profile/`      | `4.1.1`  |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.9.0`  |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.42` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
@@ -61,7 +61,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
 | Flashcards Adapter    | `src/adapters/study/flashcards/`    | `1.5.40` |
 | Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
-| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.15` |
+| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.16` |
 | Console Logging       | `src/adapters/logging/console/`     | `1.1.4`  |
 | File Logging          | `src/adapters/logging/file/`        | `1.1.5`  |
 
@@ -71,7 +71,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.49` |
-| Share                 | `src/gateways/share/`         | `1.9.35` |
+| Share                 | `src/gateways/share/`         | `1.9.36` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.29` |
 | Social                | `src/gateways/social/`        | `1.4.10` |

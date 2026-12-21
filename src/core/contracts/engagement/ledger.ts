@@ -22,11 +22,18 @@ export interface EngagementSummary {
 }
 
 export interface EngagementLedgerCapability {
+    history(
+        participantId: string,
+        providerId: string,
+    ): Promise<readonly EngagementReceipt[]>;
     redeemBooster(
         participantId: string,
         modifier: ScoreModifier,
     ): Promise<void>;
-    summary(participantId: string): Promise<EngagementSummary>;
+    summary(
+        participantId: string,
+        providerId?: string,
+    ): Promise<EngagementSummary>;
     invalidate(
         participantId: string,
         providerId: string,
@@ -285,11 +292,23 @@ export function registerEngagementLedger(
                 hydrate(participantId, snapshot);
             });
         },
-        async summary(participantId) {
+        async history(participantId, providerId) {
+            const snapshot = await resolveStore().read(participantId);
+            return structuredClone(
+                activeReceipts(snapshot).filter(
+                    (receipt) => receipt.activity.providerId === providerId,
+                ),
+            );
+        },
+        async summary(participantId, providerId) {
             const store = resolveStore();
             const snapshot = await store.read(participantId);
             hydrate(participantId, snapshot);
-            const receipts = activeReceipts(snapshot);
+            const receipts = activeReceipts(snapshot).filter(
+                ({ activity }) =>
+                    providerId === undefined ||
+                    activity.providerId === providerId,
+            );
             return structuredClone({
                 xp: receipts.reduce((total, { score }) => total + score.xp, 0),
                 activities: receipts.length,
@@ -318,7 +337,12 @@ export function registerEngagementLedger(
             });
         },
     };
-    const actionIds = ["summary", "redeemBooster", "invalidate"] as const;
+    const actionIds = [
+        "summary",
+        "history",
+        "redeemBooster",
+        "invalidate",
+    ] as const;
     for (const action of actionIds)
         ctx.registerFlow({
             id: `engagement:ledger:${action}`,
@@ -339,6 +363,12 @@ export function registerEngagementLedger(
                         /[\u0000-\u001f]/.test(input.participantId)
                     )
                         throw new Error("invalid_participant_id");
+                    if (
+                        input.providerId !== undefined &&
+                        (typeof input.providerId !== "string" ||
+                            !input.providerId.trim())
+                    )
+                        throw new Error("invalid_provider_id");
                 },
                 execute: async () => {
                     result = await execute();
@@ -348,9 +378,13 @@ export function registerEngagementLedger(
         return result;
     };
     const ledger: EngagementLedgerCapability = {
-        summary: (participantId) =>
-            runAction("summary", { participantId }, () =>
-                operations.summary(participantId),
+        history: (participantId, providerId) =>
+            runAction("history", { participantId, providerId }, () =>
+                operations.history(participantId, providerId),
+            ),
+        summary: (participantId, providerId) =>
+            runAction("summary", { participantId, providerId }, () =>
+                operations.summary(participantId, providerId),
             ),
         redeemBooster: (participantId, modifier) =>
             runAction("redeemBooster", { participantId, modifier }, () =>
