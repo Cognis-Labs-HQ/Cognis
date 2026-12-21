@@ -96,7 +96,7 @@ class LeaderboardService implements LeaderboardCapability {
         });
         const log = this.policy.log;
         this.persistence = operation.catch((error) => {
-            log?.("error", "Leaderboard persistence failed.", {
+            log?.("error", "engagement_leaderboard_persistence_failed", {
                 component: "engagement-leaderboards",
                 operation: "persist",
                 errorName: error instanceof Error ? error.name : "Unknown",
