@@ -106,3 +106,36 @@ test("policy sync coalesces identical requests but preserves changed access deci
     assert.equal(await revoked, "revoked");
     assert.equal(state.timers.size, 0);
 });
+
+test("storage pressure defers only optional writes and propagates revocation errors", async () => {
+    const state = fixture();
+    const reply = {
+        data: { error: "offline_catalog_unavailable", storagePressure: true },
+    };
+    for (const type of [
+        "COGNIS_REFRESH_OFFLINE_ROUTES",
+        "COGNIS_OFFLINE_ACCESS",
+        "COGNIS_OFFLINE_PREFERENCE",
+    ]) {
+        const pending = state.module.offlineWorkerRequest(type, {
+            allowed: true,
+            enabled: true,
+        });
+        state.channels.at(-1).port1.onmessage(reply);
+        const outcome = await pending;
+        assert.equal(outcome.stored, false);
+        assert.equal(outcome.storagePressure, true);
+    }
+    for (const type of [
+        "COGNIS_OFFLINE_ACCESS",
+        "COGNIS_OFFLINE_REQUIREMENTS",
+        "COGNIS_INVALIDATE_OFFLINE_ROUTES",
+    ]) {
+        const pending = state.module.offlineWorkerRequest(type, {
+            allowed: false,
+        });
+        state.channels.at(-1).port1.onmessage(reply);
+        await assert.rejects(pending, /offline_catalog_unavailable/);
+    }
+    assert.equal(state.timers.size, 0);
+});

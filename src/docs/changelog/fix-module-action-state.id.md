@@ -10,6 +10,10 @@ Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpi
 
 Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru.
 
+## Batasi Penyimpanan Offline
+
+Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline. Halaman daring tetap dapat digunakan saat penyimpanan peramban penuh.
+
 ## Commit
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

@@ -21,6 +21,8 @@ Der SPA-Router lädt deklarierte Seiten und bricht überholte Mounts ab; direkte
 
 Der Service Worker speichert öffentliche Ressourcen, keine privaten API-Antworten oder authentifizierten Dokumente. Veränderliche Ressourcen können Cache-Daten ausliefern, während eine bedarfsgesteuerte Netzaktualisierung höchstens einmal pro Minute läuft. Inhaltsgehashte Ressourcen verwenden unveränderliche Daten. Worker-Updates warten, bis vorhandene kontrollierte Tabs geschlossen sind. Verbindungswiederherstellung bietet geschütztes Neuladen.
 
+Der Browser legt ein gemeinsames Speicherkontingent für die Website fest. Der Worker speichert bis zu 128 optionale öffentliche Dateien mit jeweils höchstens 1 MiB getrennt von Startdateien und Modulrevisionen. Er prüft nach Möglichkeit den freien Speicher und pausiert bei Platzmangel. Lassen sich erforderliche Berechtigungen nicht speichern, bleibt der geschützte Offline-Zugriff gesperrt. Beim nächsten Versuch wird die aktuelle Zustimmung geprüft. Private Daten und ausstehende Änderungen bleiben erhalten.
+
 Private Offline-Kopien und vorgemerkte Änderungen gehören zu Konto/Sitzung und Eigentümer. Öffentlicher Code im Cache gewährt keine Datenrechte. Hinweise, Ladeanzeigen und Popups folgen dem Host-Lebenszyklus; Anbieterfehler werden über das Gateway protokolliert.
 
 Implizites Absenden gebundener Formulare löst keine Dokumentanfrage des Browsers aus. Komponenten erhalten das Absendeereignis weiterhin. Interne Weiterleitungen verwenden den SPA-Router. Bewusste Wechsel zu serverseitig dargestellten Seiten beachten die Bestätigung ungespeicherter Änderungen und prüfen beim Fortsetzen erneut die Offline-Verfügbarkeit.
