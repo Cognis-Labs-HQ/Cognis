@@ -174,3 +174,66 @@ test("invalid, expired, or cancelled lifetimes are rejected before admission", (
     assert.deepEqual(queue.listQueue(), []);
     queue.close();
 });
+
+test("draining skips expired mail before the expiry timer runs", async (context) => {
+    context.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+    const first = Promise.withResolvers<void>();
+    const sent: string[] = [];
+    const queue = new SmtpNotificationQueue(
+        new SmtpRateLimiter(0),
+        async () => {},
+        async (message) => {
+            sent.push(message.body);
+            if (message.body === "first") await first.promise;
+        },
+        payload.purpose,
+    );
+    context.after(() => queue.close());
+    queue.enqueue({ ...payload, body: "first" });
+    const expired = queue.enqueue({
+        ...payload,
+        signal: new AbortController().signal,
+        expiresAt: 2000,
+    });
+    const next = queue.enqueue({ ...payload, body: "next" });
+    const result = queue.completion(expired.notificationId);
+    // Advancing wall time alone leaves the timer pending behind promise jobs.
+    context.mock.timers.setTime(2001);
+    first.resolve();
+    const receipt = await result;
+    assert.equal(receipt.status, "failed");
+    assert.equal(receipt.error, "smtp_delivery_expired");
+    assert.equal((await queue.completion(next.notificationId)).status, "sent");
+    assert.deepEqual(sent, ["first", "next"]);
+});
+
+test("transport success at the deadline cannot beat a delayed expiry timer or start a cooldown", async (context) => {
+    context.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+    const limiter = new SmtpRateLimiter(15000);
+    const transport = Promise.withResolvers<void>();
+    let signal: AbortSignal | undefined;
+    const queue = new SmtpNotificationQueue(
+        limiter,
+        async () => {},
+        (message) => {
+            signal = message.signal;
+            return transport.promise;
+        },
+        payload.purpose,
+    );
+    context.after(() => queue.close());
+    const entry = queue.enqueue({
+        ...payload,
+        signal: new AbortController().signal,
+        expiresAt: 2000,
+    });
+    const result = queue.completion(entry.notificationId);
+    context.mock.timers.setTime(2000);
+    assert.equal(signal?.aborted, false);
+    transport.resolve();
+    const receipt = await result;
+    assert.equal(receipt.status, "failed");
+    assert.equal(receipt.error, "smtp_delivery_expired");
+    assert.equal(signal?.aborted, true);
+    assert.equal(limiter.isThrottled(payload.recipientEmail), false);
+});

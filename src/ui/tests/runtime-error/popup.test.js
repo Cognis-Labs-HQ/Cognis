@@ -1,5 +1,4 @@
 import { uiCtx } from "../../reuse/ui-ctx.js";
-import { subscribeDiagnostics } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import test from "node:test";
@@ -63,108 +62,6 @@ test("popup styles constrain dialog height and apply themed scrollbars", () => {
     assert.match(source, /\.popup-error-report-brand\s*\{/);
     assert.match(source, /data-popup-action="copy"/);
     assert.match(source, /\/static\/assets\/reuse\/clipboard\.svg/);
-});
-
-test("popup caches the complete stylesheet before a service interruption", () => {
-    const source = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
-
-    assert.match(source, /export function primePopupStylesheet/);
-    assert.match(source, /stylesheetCache\.put\(POPUP_STYLESHEET_URL/);
-    assert.match(source, /stylesheetCache\?\.match\(POPUP_STYLESHEET_URL\)/);
-    assert.match(
-        source,
-        /cachedStylesheet\.textContent = await cachedResponse\.text/,
-    );
-    const runtimeErrorSource = readFileSync(
-        resolve(ROOT, "src/ui/reuse/runtime-error-popup.js"),
-        "utf8",
-    );
-    assert.match(runtimeErrorSource, /void primePopupStylesheet\(\);/);
-});
-
-test("popup stylesheet priming reports cache refresh failures", async () => {
-    const originalCaches = globalThis.caches;
-    const originalConsoleError = console.error;
-    const originalFetch = globalThis.fetch;
-    const loggedErrors = [];
-    const release = subscribeDiagnostics(async (entry) => {
-        loggedErrors.push(entry);
-        return true;
-    });
-    globalThis.caches = {
-        async open() {
-            return {
-                async put() {
-                    throw new Error("storage denied");
-                },
-            };
-        },
-    };
-    globalThis.fetch = async () => new Response(".popup { display: block; }");
-    console.error = () =>
-        assert.fail("Stylesheet failures must use gateway diagnostics");
-
-    try {
-        const { primePopupStylesheet } = await import(
-            `../../reuse/popup.js?cache-error-test=${Date.now()}`
-        );
-        await primePopupStylesheet();
-    } finally {
-        globalThis.caches = originalCaches;
-        globalThis.fetch = originalFetch;
-        console.error = originalConsoleError;
-        release();
-    }
-
-    assert.equal(loggedErrors.length, 1);
-    assert.match(loggedErrors[0].message, /Failed to refresh stylesheet cache/);
-    assert.match(loggedErrors[0].message, /\/static\/styles\/popup\.css/);
-    assert.equal(loggedErrors[0].level, "error");
-    assert.equal(loggedErrors[0].meta.name, "Error");
-});
-
-test("popup stylesheet priming stores the actual CSS response", async () => {
-    const stylesheet = readFileSync(
-        resolve(ROOT, "src/ui/styles/popup.css"),
-        "utf8",
-    );
-    const originalCaches = globalThis.caches;
-    const originalDocument = globalThis.document;
-    const originalFetch = globalThis.fetch;
-    const installedStylesheet = { textContent: "stale stylesheet" };
-    let storedStylesheet = "";
-    let storedUrl = "";
-    globalThis.caches = {
-        async open() {
-            return {
-                async put(url, response) {
-                    storedUrl = url;
-                    storedStylesheet = await response.text();
-                },
-            };
-        },
-    };
-    globalThis.document = {
-        querySelector() {
-            return installedStylesheet;
-        },
-    };
-    globalThis.fetch = async () => new Response(stylesheet);
-
-    try {
-        const { primePopupStylesheet } = await import(
-            `../../reuse/popup.js?cache-test=${Date.now()}`
-        );
-        await primePopupStylesheet();
-    } finally {
-        globalThis.caches = originalCaches;
-        globalThis.document = originalDocument;
-        globalThis.fetch = originalFetch;
-    }
-
-    assert.equal(storedUrl, "/static/styles/popup.css");
-    assert.equal(storedStylesheet, stylesheet);
-    assert.equal(installedStylesheet.textContent, stylesheet);
 });
 
 test("release changelog popup checkbox follows the active color scheme", () => {

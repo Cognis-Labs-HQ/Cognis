@@ -11,6 +11,28 @@ import { MarketplaceRepository } from "./repository.js";
 
 const MARKETPLACE_STRING_LOCALES = ["de", "en", "id", "ja"];
 
+function discoveryFailureReason(error: unknown): string {
+    if (
+        error instanceof Error &&
+        (/^module_(manifest|source)_discovery_failed:\d{3}$/.test(
+            error.message,
+        ) ||
+            [
+                "module_source_pagination_invalid",
+                "module_default_channel_unavailable",
+                "module_channel_identity_mismatch",
+                "module_catalog_english_strings_unavailable",
+                "invalid_module_channel_listing",
+            ].includes(error.message))
+    )
+        return error.message;
+    return "repository_read_failed";
+}
+
+export interface SourceScan extends ModuleDiscoveryResult {
+    inconclusiveCloneUrls: Set<string>;
+}
+
 export class MarketplaceServiceBase extends MarketplaceRepository {
     protected catalogMutation: Promise<void> = Promise.resolve();
 
@@ -37,7 +59,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
     protected async discoverSource(
         source: ModuleSource,
         token?: string,
-    ): Promise<ModuleDiscoveryResult> {
+    ): Promise<SourceScan> {
         const headers: Record<string, string> = {
             accept: "application/json",
             "user-agent": "cognis-module-marketplace",
@@ -86,6 +108,8 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                             this.discoverBranches(source, projectPath, headers),
                             this.discoverReleases(source, projectPath, headers),
                         ]);
+                    if (!previous && discoveredBranches.length === 0)
+                        return { cloneUrl, module: null, failed: false };
                     const defaultChannel = discoveredBranches.find(
                         (channel) => channel.name === defaultBranch,
                     );
@@ -158,6 +182,17 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                             (channel) => channel.name === requestedChannel,
                         ) ?? defaultChannel;
                     const catalogCommit = catalogChannel.commit;
+                    // Version labels belong to immutable commits, never to moving branch names.
+                    const versions = new Map<string, string>();
+                    if (previous?.uuid === manifest.uuid) {
+                        for (const ref of [
+                            ...(previous.branches ?? []),
+                            ...(previous.releases ?? []),
+                        ])
+                            if (ref.version)
+                                versions.set(ref.commit, ref.version);
+                    }
+                    versions.set(defaultChannel.commit, manifest.version);
                     if (
                         requestedChannel &&
                         catalogChannel.name !== requestedChannel
@@ -205,28 +240,38 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         }
                         manifest = channelManifest;
                     }
+                    versions.set(catalogCommit, manifest.version);
                     const [branches, releases] = await Promise.all([
                         this.attachVersions(
                             source,
                             projectPath,
                             discoveredBranches,
+                            versions,
                             headers,
                         ),
                         this.attachVersions(
                             source,
                             projectPath,
                             discoveredReleases,
+                            versions,
                             headers,
                         ),
                     ]);
+                    const rawReadme = this.publicGithubFile(
+                        source,
+                        projectPath,
+                        catalogCommit,
+                        "README.md",
+                    );
                     const readmeResponse = await fetchMarketplaceResource(
-                        this.resolveRepositoryAssetUrl(
-                            source,
-                            projectPath,
-                            catalogCommit,
-                            "README.md",
-                        ),
-                        { headers },
+                        rawReadme ??
+                            this.resolveRepositoryAssetUrl(
+                                source,
+                                projectPath,
+                                catalogCommit,
+                                "README.md",
+                            ),
+                        rawReadme ? {} : { headers },
                     );
                     const hasLicenseFile = await this.hasRootLicenseFile(
                         source,
@@ -355,10 +400,12 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       installedVersion !== channel.version),
                             ),
                             readme: readmeResponse.ok
-                                ? await this.readRepositoryFile(
-                                      source,
-                                      readmeResponse,
-                                  )
+                                ? rawReadme
+                                    ? await readmeResponse.text()
+                                    : await this.readRepositoryFile(
+                                          source,
+                                          readmeResponse,
+                                      )
                                 : undefined,
                         } satisfies MarketplaceModule,
                     };
@@ -381,6 +428,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                         {
                             component: "module-marketplace",
                             operation: "discoverRepository",
+                            reason: discoveryFailureReason(error),
                             sourceUuid: source.uuid,
                             privateRepository,
                             errorName:
@@ -401,11 +449,9 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                 .filter((candidate) => !candidate.module)
                 .map((candidate) => candidate.cloneUrl),
         );
-        const retained = cached.filter((module) =>
-            inconclusiveCloneUrls.has(module.cloneUrl),
-        );
         return {
-            modules: [...retained, ...fresh],
+            modules: fresh,
+            inconclusiveCloneUrls,
             sourceFailures: candidates.some((candidate) => candidate.failed)
                 ? [
                       {
@@ -472,14 +518,21 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
         headers: Record<string, string>,
     ): Promise<boolean> {
         for (const filename of ["LICENSE", "LICENSE.md", "LICENSE.txt"]) {
+            const rawUrl = this.publicGithubFile(
+                source,
+                projectPath,
+                defaultBranch,
+                filename,
+            );
             const response = await fetchMarketplaceResource(
-                this.resolveRepositoryAssetUrl(
-                    source,
-                    projectPath,
-                    defaultBranch,
-                    filename,
-                ),
-                { headers },
+                rawUrl ??
+                    this.resolveRepositoryAssetUrl(
+                        source,
+                        projectPath,
+                        defaultBranch,
+                        filename,
+                    ),
+                rawUrl ? { method: "HEAD" } : { headers },
             ).catch(() => undefined);
             if (response?.ok) return true;
         }

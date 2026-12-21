@@ -165,12 +165,8 @@ async function fixture(
             }
             if (file?.endsWith(".png"))
                 return new Response(`image-${reference}`);
-            if (file === "README.md")
-                return Response.json({
-                    content: Buffer.from(`Readme ${reference}`).toString(
-                        "base64",
-                    ),
-                });
+            if (file === "README.md" && raw)
+                return new Response(`Readme ${reference}`);
             return new Response("", { status: 404 });
         },
     );
@@ -449,4 +445,103 @@ test("fallback update and reinstall use the pinned default commit and replace pr
         assert.equal(cached.updateAvailable, false);
     }
     assert.equal(checkouts, 3);
+});
+
+test("a confirmed update keeps its version through a failed refresh and restart", async (context) => {
+    const state = await fixture(context);
+    state.deleteBranch();
+    state.requests.length = 0;
+    const report = await state.service.discoverWithReport(undefined, true);
+    assert.deepEqual(report.sourceFailures, []);
+    const [updated] = report.modules;
+    assert.equal(updated.updateAvailable, true);
+    assert.deepEqual(updated.branches, [
+        { name: "main", commit: mainCommit, version: "2.1.0" },
+    ]);
+    assert.equal(
+        state.requests.filter((url) => url.includes("manifest.json")).length,
+        1,
+    );
+    assert.ok(
+        state.requests.every(
+            (url) =>
+                !url.includes("/contents/README") &&
+                !url.includes("/contents/LICENSE"),
+        ),
+    );
+    state.fail("branches");
+    const failed = await state.restart().discoverWithReport(undefined, true);
+    assert.equal(
+        failed.sourceFailures[0]?.code,
+        "module_source_refresh_failed",
+    );
+    const snapshot = JSON.parse(JSON.stringify([updated]));
+    assert.deepEqual(failed.modules, snapshot);
+    assert.deepEqual(await state.restart().listCachedModules(), snapshot);
+});
+
+test("a slow failed scan cannot roll back a newer published update", async (context) => {
+    const state = await fixture(context);
+    const original = globalThis.fetch;
+    const firstRead = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    let pending = true;
+    context.mock.method(
+        globalThis,
+        "fetch",
+        async (input: string, init?: RequestInit) => {
+            if (pending && String(input).includes("/repos?")) {
+                pending = false;
+                firstRead.resolve();
+                await release.promise;
+                return new Response("", { status: 503 });
+            }
+            return original(input, init);
+        },
+    );
+    const older = state.service.discoverWithReport(undefined, true);
+    await firstRead.promise;
+    state.deleteBranch();
+    const [updated] = await state.restart().discover(undefined, true);
+    release.resolve();
+    assert.equal(updated.updateAvailable, true);
+    const failed = await older;
+    assert.equal(
+        failed.sourceFailures[0]?.code,
+        "module_source_refresh_failed",
+    );
+    const snapshot = JSON.parse(JSON.stringify([updated]));
+    assert.deepEqual(failed.modules, snapshot);
+    assert.deepEqual(await state.restart().listCachedModules(), snapshot);
+});
+
+test("an organization next link uses the original source URL and keeps updates on later pages", async (context) => {
+    const state = await fixture(context);
+    const original = globalThis.fetch;
+    const pages: string[] = [];
+    context.mock.method(
+        globalThis,
+        "fetch",
+        async (input: string, init?: RequestInit) => {
+            const url = new URL(input);
+            if (url.pathname.endsWith("/repos")) {
+                pages.push(url.pathname + url.search);
+                if (!url.searchParams.has("page"))
+                    return Response.json([], {
+                        headers: {
+                            link: '<https://api.github.com/organizations/287112787/repos?per_page=100&type=all&page=2>; rel="next"',
+                        },
+                    });
+            }
+            return original(input, init);
+        },
+    );
+    state.deleteBranch();
+    const report = await state.service.discoverWithReport(undefined, true);
+    assert.deepEqual(report.sourceFailures, []);
+    assert.equal(report.modules[0].updateAvailable, true);
+    assert.deepEqual(pages, [
+        "/orgs/Cognis-Labs-HQ/repos?per_page=100&type=all",
+        "/orgs/Cognis-Labs-HQ/repos?per_page=100&type=all&page=2",
+    ]);
 });
