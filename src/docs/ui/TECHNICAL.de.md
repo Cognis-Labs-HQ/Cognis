@@ -25,6 +25,8 @@ Der Browser legt ein gemeinsames Speicherkontingent für die Website fest. Der W
 
 Private Offline-Kopien und vorgemerkte Änderungen gehören zu Konto/Sitzung und Eigentümer. Öffentlicher Code im Cache gewährt keine Datenrechte. Hinweise, Ladeanzeigen und Popups folgen dem Host-Lebenszyklus; Anbieterfehler werden über das Gateway protokolliert.
 
+`showToast()` erstellt die Benachrichtigung und gibt die Funktion zum Schließen zurück, ohne auf `toast.css` zu warten. Gleichzeitige Aufrufe nutzen denselben Ladevorgang. Jeder Versuch hat ein Zeitlimit von fünf Sekunden. Bei einem Fehler oder einer Zeitüberschreitung wiederholt der Loader den Versuch einmal. Er entfernt nur selbst erstellte `<link>`-Elemente, bei denen das Laden fehlgeschlagen ist. Scheitern beide Versuche, startet der nächste Aufruf einen neuen Ladevorgang. Der Animationscallback überspringt bereits geschlossene Benachrichtigungen.
+
 Implizites Absenden gebundener Formulare löst keine Dokumentanfrage des Browsers aus. Komponenten erhalten das Absendeereignis weiterhin. Interne Weiterleitungen verwenden den SPA-Router. Bewusste Wechsel zu serverseitig dargestellten Seiten beachten die Bestätigung ungespeicherter Änderungen und prüfen beim Fortsetzen erneut die Offline-Verfügbarkeit.
 
 `openPopup({ signal })` bindet einen Dialog an seinen Besitzer. Das Abbrechen des Signals schließt ihn einschließlich einer Verwerfen-Bestätigung und entfernt Ereignisbehandler, Zeitgeber, Formularüberwachung und Scrollsperren. Beim Entfernen eines ungültigen Seiten- oder Identitätskontexts erscheint keine weitere Nachfrage. Gleichzeitige Abbruchversuche teilen eine Bestätigung.

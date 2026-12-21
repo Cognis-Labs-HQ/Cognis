@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CoreTfaGateway } from "../gateway.js";
-import { createAdapterMock, createStoreMock } from "./reuse/gateway-fixture.js";
+import {
+    createLoginLifetime,
+    createAdapterMock,
+    createStoreMock,
+} from "./reuse/gateway-fixture.js";
 
 test("TFA forwards the adapter's setup and login limits across a restart", async () => {
     const store = createStoreMock();
@@ -48,6 +52,9 @@ test("TFA forwards the adapter's setup and login limits across a restart", async
     assert.equal(result.verified, true);
 
     const restarted = await start();
-    const methods = await restarted.getLoginMethods("alice");
+    const methods = await restarted.getLoginMethods(
+        "alice",
+        createLoginLifetime(),
+    );
     assert.equal(methods[0].challenge?.maxLength, 10);
 });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
+import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
 function clientFixture({
     invalidResend = false,
@@ -66,11 +66,11 @@ function clientFixture({
     const toasts = [];
     const logs = [];
     const exports = loadTestModule(
-        new URL("../ui/login-flow.js", import.meta.url),
+        new URL("../../ui/login-flow.js", import.meta.url),
         {
             "/static/reuse/button-countdown.js": loadTestModule(
                 new URL(
-                    "../../../ui/reuse/button-countdown.js",
+                    "../../../../ui/reuse/button-countdown.js",
                     import.meta.url,
                 ),
                 {},

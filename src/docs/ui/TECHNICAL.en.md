@@ -25,6 +25,8 @@ The browser sets a shared storage quota for the site. The worker keeps up to 128
 
 Private offline snapshots and queued writes belong to their authenticated account/session and owner. Public cached code does not grant offline resource access. Shared banners, loading feedback and popups follow the host lifetime; provider failures are logged through the gateway.
 
+`showToast()` creates the notification and returns its dismiss function without waiting for `toast.css`. Concurrent calls share one load operation. Each attempt times out after five seconds. The loader retries once on error or timeout and removes only the failed `<link>` elements it created. If both attempts fail, the next call starts a new load. The animation callback skips dismissed notifications.
+
 Implicit submissions from attached forms are handled in place and cannot submit a browser document request. Component submit handlers still receive the event. Internal redirects use the SPA router. Navigation to server-rendered pages checks for unsaved changes and rechecks offline availability when resumed.
 
 `openPopup({ signal })` scopes a popup to its owner. Aborting the signal closes the popup and any discard decision and releases listeners, timers, form tracking and scroll locks. Owner disposal does not ask whether to retain content belonging to an expired page or identity. Concurrent cancel paths share one discard decision.

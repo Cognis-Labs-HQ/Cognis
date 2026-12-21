@@ -25,6 +25,8 @@ Peramban menentukan kuota penyimpanan bersama untuk situs. Worker menyimpan hing
 
 Salinan offline pribadi dan antrean perubahan terikat pada akun/sesi serta pemiliknya. Kode publik dalam cache tidak memberikan akses data. Banner, indikator pemuatan, dan popup mengikuti siklus hidup host; kegagalan penyedia dicatat melalui gateway.
 
+`showToast()` membuat pemberitahuan dan mengembalikan fungsi untuk menutupnya tanpa menunggu `toast.css` selesai dimuat. Pemanggilan bersamaan menggunakan satu proses pemuatan. Setiap upaya memiliki batas waktu lima detik. Jika terjadi kesalahan atau batas waktu terlampaui, pemuat mencoba lagi satu kali. Pemuat hanya menghapus elemen `<link>` buatannya sendiri yang gagal memuat lembar gaya. Jika kedua upaya gagal, pemanggilan berikutnya memulai proses pemuatan baru. Fungsi panggil balik animasi melewati pemberitahuan yang sudah ditutup.
+
 Pengiriman implisit formulir yang terikat ditangani di tempat tanpa meminta dokumen browser. Penangan pengiriman komponen tetap menerima kejadian tersebut. Pengalihan internal menggunakan router SPA; tujuan yang dirender server tetap menghormati keputusan perubahan belum tersimpan dan memeriksa kembali ketersediaan offline saat dilanjutkan.
 
 `openPopup({ signal })` mengikat popup pada pemiliknya. Pembatalan sinyal menutup popup beserta konfirmasi pembuangan dan membersihkan pendengar, pewaktu, pelacakan formulir serta kunci gulir. Pembuangan pemilik tidak meminta untuk mempertahankan isi dari halaman atau identitas yang sudah tidak berlaku. Upaya pembatalan bersamaan berbagi satu keputusan.

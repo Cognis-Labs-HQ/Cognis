@@ -1,3 +1,4 @@
+import type { DeliveryLifetime } from "./delivery-lifetime.js";
 import { clampVerificationCodeLength } from "../../../gateways/reuse/verification-codes.js";
 import { bootstrapNotifyAdapter } from "./bootstrap.js";
 
@@ -481,7 +482,12 @@ export class SmtpNotificationSender implements NotificationSender {
                         payload.verifyUrl,
                         payload.verifyButtonLabel,
                         payload.attachments ?? [],
-                        activeController.signal,
+                        payload.signal
+                            ? AbortSignal.any([
+                                  activeController.signal,
+                                  payload.signal,
+                              ])
+                            : activeController.signal,
                         payload.presentation,
                     );
                 },
@@ -530,6 +536,13 @@ export class SmtpNotificationSender implements NotificationSender {
         await this.requireQueue(purpose).waitForResult(notificationId);
     }
 
+    trackEmail(purpose: string, notificationId: string) {
+        const queue = this.requireQueue(purpose);
+        const receipt = queue.getQueueItem(notificationId);
+        if (!receipt) throw new Error("smtp_queue_item_missing");
+        return { receipt, completion: queue.completion(notificationId) };
+    }
+
     async runEmailRequest<T>(
         input: EmailActionInput,
         operation: () => Promise<T>,
@@ -549,6 +562,7 @@ export class SmtpNotificationSender implements NotificationSender {
         input: EmailActionInput,
         message: NotificationActionMessage,
         theme?: "light" | "dark",
+        lifetime?: DeliveryLifetime,
     ): Promise<
         NotificationSenderQueueEntry & { sent: true; notificationId: string }
     > {
@@ -558,6 +572,7 @@ export class SmtpNotificationSender implements NotificationSender {
         const queued = queue.enqueue(
             {
                 purpose: input.purpose,
+                ...lifetime,
                 cooldownScope: input.cooldownScope,
                 recipientEmail: input.recipientEmail,
                 subject: message.subject,
@@ -578,7 +593,7 @@ export class SmtpNotificationSender implements NotificationSender {
             },
             input.interactive,
         );
-        if (input.interactive) {
+        if (input.interactive && !lifetime) {
             await queue.waitForDelivery(queued.notificationId);
         }
         return {

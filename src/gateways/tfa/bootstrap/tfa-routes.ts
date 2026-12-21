@@ -1,4 +1,5 @@
-import { createOperationPoller } from "../../reuse/operation-poller.js";
+import { readLoginLifetime } from "./login-lifetime.js";
+import { createChallengeOperations } from "./challenge-operations.js";
 import {
     deliveryHeaders,
     deliveryRetrySeconds,
@@ -39,45 +40,8 @@ export function createTfaRoutes(
     log?: GatewayBootstrapContext["log"],
     lifetime?: Pick<RouteLifetime, "capture" | "isCurrent">,
 ) {
-    const pollSetup =
-        createOperationPoller<
-            Awaited<ReturnType<CoreTfaGateway["beginMethodSetup"]>>
-        >("setup_not_found");
-    async function beginChallenge(accountId: string, methodId: string) {
-        const challenge = await gateway.beginLoginChallenge(
-            accountId,
-            methodId,
-        );
-        const deadline = new Date(
-            Date.now() + (challenge.retryAfterSeconds ?? 0) * 1000,
-        );
-        return {
-            ...challenge,
-            resendAvailableAt:
-                challenge.resendAvailableAt ??
-                (challenge.retryAfterSeconds &&
-                Number.isFinite(deadline.getTime())
-                    ? deadline.toISOString()
-                    : undefined),
-            published: false,
-        };
-    }
-    const pollLogin = createOperationPoller<
-        Awaited<ReturnType<typeof beginChallenge>>
-    >("challenge_not_found");
-    const requireAuth = capabilities.require<
-        (
-            req: IncomingMessage,
-            res: ServerResponse,
-            minRole: AccessRole,
-        ) => {
-            sub: string;
-            role: AccessRole;
-            providerId?: string;
-            ttlSeconds: number | null;
-            setupPending?: boolean;
-        } | null
-    >("auth:requireAuth");
+    const { pollSetup, pollLogin, beginChallenge, requireAuth } =
+        createChallengeOperations(gateway, capabilities);
     return async (
         req: IncomingMessage,
         res: ServerResponse,
@@ -89,6 +53,32 @@ export function createTfaRoutes(
             method: req.method ?? "GET",
             path: url.pathname,
         };
+        function loginLifetime(loginAttemptId: string, accountId: string) {
+            try {
+                return readLoginLifetime(
+                    capabilities,
+                    loginAttemptId,
+                    accountId,
+                );
+            } catch (error) {
+                log?.("error", "tfa_login_lifetime_unavailable", {
+                    ...logMetadata,
+                    operation: "read_login_lifetime",
+                    errorName:
+                        error instanceof Error ? error.name : "UnknownError",
+                });
+                res.writeHead(503, { "content-type": "application/json" });
+                res.end(
+                    JSON.stringify({
+                        error: {
+                            code: "tfa_unavailable",
+                            message: "tfa_unavailable",
+                        },
+                    }),
+                );
+                return null;
+            }
+        }
 
         if (
             (url.pathname === loginChallengePath ||
@@ -140,8 +130,14 @@ export function createTfaRoutes(
                 );
                 return true;
             }
+            const challengeLifetime = loginLifetime(
+                loginAttemptId,
+                pendingAttempt.accountId,
+            );
+            if (!challengeLifetime) return true;
             const accountId = pendingAttempt.accountId;
-            const start = () => beginChallenge(accountId, methodId);
+            const start = () =>
+                beginChallenge(accountId, methodId, challengeLifetime);
             const contracts = capabilities
                 .get<Ctx>("system:ctx")
                 ?.getCapability<CapabilityContracts>("system:contracts");
@@ -227,9 +223,18 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            const { maxLength, message, retryAfterSeconds, resendAvailableAt } =
-                challenge;
+            const {
+                deliveryStatus,
+                maxLength,
+                message,
+                retryAfterSeconds,
+                resendAvailableAt,
+            } = challenge;
+            const deadline = new Date(
+                Date.now() + (retryAfterSeconds ?? 0) * 1000,
+            );
             const presentation = {
+                ...(deliveryStatus ? { deliveryStatus } : {}),
                 ...(maxLength != null ? { maxLength } : {}),
                 ...(message ? { message } : {}),
                 ...(retryAfterSeconds != null ? { retryAfterSeconds } : {}),
@@ -349,8 +354,18 @@ export function createTfaRoutes(
                 );
                 return true;
             }
+            const challengeLifetime = loginLifetime(
+                loginAttemptId,
+                pendingAttempt.accountId,
+            );
+            if (!challengeLifetime) return true;
             const tfaResult = await gateway
-                .verifyLogin(pendingAttempt.accountId, methodId, body)
+                .verifyLogin(
+                    pendingAttempt.accountId,
+                    methodId,
+                    body,
+                    challengeLifetime,
+                )
                 .catch(
                     (
                         error,
@@ -370,6 +385,7 @@ export function createTfaRoutes(
                         };
                     },
                 );
+            if (rejectExpiredAssurance(res, lifetime, revision)) return true;
             if (!tfaResult.verified) {
                 res.writeHead(401, { "content-type": "application/json" });
                 res.end(
@@ -385,7 +401,6 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            if (rejectExpiredAssurance(res, lifetime, revision)) return true;
             // A concurrent verifier may have consumed this attempt while the factor was checked.
             if (!consumePendingLoginAttempt(loginAttemptId)) {
                 res.writeHead(401, { "content-type": "application/json" });
