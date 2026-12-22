@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import {
     applyModuleFilterSelection,
     createModuleFilters,
+    categoryCounts,
+    moduleCategories,
     filterModules,
     renderModuleFilters,
 } from "../../app/modules/filters.js";
@@ -116,10 +118,10 @@ test("module filters include modules matching any active category", () => {
     const modules = [
         {
             id: "notes",
-            tags: ["productivity", "collaboration"],
+            categories: ["productivity", "collaboration"],
         },
-        { id: "tasks", tags: ["productivity"] },
-        { id: "meetings", tags: ["collaboration"] },
+        { id: "tasks", categories: ["productivity"] },
+        { id: "meetings", categories: ["collaboration"] },
     ];
 
     assert.deepEqual(
@@ -144,12 +146,14 @@ test("module filters expose every selected state", () => {
     applyModuleFilterSelection(filters, { storeCategory: "productivity" });
     applyModuleFilterSelection(filters, { storeCategory: "collaboration" });
     const html = renderModuleFilters(
-        ["productivity", "collaboration"],
+        [
+            { id: "productivity", label: "Productivity", count: 2 },
+            { id: "collaboration", label: "Collaboration", count: 1 },
+        ],
         filters,
         {
             i18n: { t: (key) => key },
             escapeHtml: (value) => value,
-            formatTag: (value) => value,
         },
     );
 
@@ -336,6 +340,19 @@ test("recommended modules retain the published defaults", () => {
         "5bb6105d-14d2-5d9d-a284-b2969fb4e35d",
         "e10c016f-8a15-5ec2-8188-c1657dfbe829",
     ]);
+});
+
+test("legacy category keys stay in the same filter across display languages", async () => {
+    const module = { categories: ["module.example.category"] };
+    await localizeModulePresentation(
+        module,
+        { locale: "de" },
+        async ({ locale }) => ({
+            t: () => (locale === "de" ? "Lernen" : "Learning"),
+        }),
+    );
+    assert.deepEqual(module.localizedPresentation.categories, ["Lernen"]);
+    assert.deepEqual(moduleCategories(module), ["education"]);
 });
 
 test("module presentation resolves manifest localization keys", async () => {
@@ -739,10 +756,9 @@ test("module marketplace opens repository readmes in a full detail view", () => 
     assert.match(presentationSource, /function hasModuleUpdate/);
     assert.match(source, /module\.defaultBranch/);
     assert.match(presentationSource, /module\.installedCommit/);
-    assert.match(source, /filterModules\(modules, \{/);
-    assert.match(source, /categories: new Set\(\)/);
-    assert.match(source, /formatTag,/);
-    assert.match(filterSource, /formatTag\(item\)/);
+    assert.match(source, /categoryCounts\(modules, filters, i18n\)/);
+    assert.match(filterSource, /categories: new Set\(\)/);
+    assert.match(filterSource, /moduleCategories\(module\)/);
     assert.match(source, /capture: true/);
     assert.match(source, /composer\?\.refreshElements\(\["module-store"\]\)/);
     assert.doesNotMatch(source, /composer\.refresh\(elements\(\)\)/);
@@ -897,4 +913,44 @@ test("module marketplace declares its stylesheet bundle for direct and SPA navig
         assert.ok(html.includes(name));
         assert.ok(router.includes(name));
     }
+});
+
+test("category filters use the shared taxonomy, count modules once and ignore free-form tags", () => {
+    const modules = [
+        {
+            categories: ["module.one.category.education", "Education"],
+            tags: ["one", "video"],
+        },
+        { categories: ["Education", "productivity", "security"] },
+        {
+            categories: ["module.voice.category"],
+            localizedPresentation: { categories: ["Audio"] },
+        },
+        { categories: ["arbitrary"], tags: ["education"] },
+        { categories: ["education"], template: true },
+    ];
+    assert.deepEqual(moduleCategories(modules[1]), [
+        "education",
+        "productivity",
+    ]);
+    const filters = createModuleFilters();
+    const options = categoryCounts(modules, filters, {
+        locale: "en",
+        t: (key) => key.split(".").at(-1),
+    });
+    assert.deepEqual(
+        options.map(({ id, count }) => [id, count]),
+        [
+            ["audio", 1],
+            ["education", 2],
+            ["other", 1],
+            ["productivity", 1],
+        ],
+    );
+    assert.equal(
+        applyModuleFilterSelection(filters, { storeCategory: "video" }),
+        false,
+    );
+    applyModuleFilterSelection(filters, { storeCategory: "education" });
+    assert.deepEqual(filterModules(modules, filters), modules.slice(0, 2));
 });

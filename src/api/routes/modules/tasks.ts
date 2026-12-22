@@ -67,12 +67,47 @@ function relatedModules(
 /** Keep active work and a bounded, repeatably readable history for this server. */
 export class ModuleTasks {
     private readonly jobs = new Map<string, Job>();
+    private readonly activity = new Map<string, ModuleTask>();
     private readonly completed: string[] = [];
 
     snapshot() {
-        return Array.from(this.jobs.values(), ({ task }) => ({
+        return Array.from(this.activity.values(), (task) => ({
             ...task,
         })).reverse();
+    }
+
+    private finish(task: ModuleTask) {
+        this.completed.push(task.jobId);
+        if (this.completed.length > 100) {
+            const oldest = this.completed.shift()!;
+            this.jobs.delete(oldest);
+            this.activity.delete(oldest);
+        }
+    }
+
+    /** Track inline scans without retaining their catalog or source credentials. */
+    async trackRefresh<T extends { sourceFailures: readonly unknown[] }>(
+        scheduled: boolean,
+        scan: () => Promise<T>,
+    ): Promise<T> {
+        const task: ModuleTask = {
+            jobId: randomUUID(),
+            moduleId: "",
+            moduleUuid: "",
+            action: "refresh",
+            scheduled,
+            startedAt: Date.now(),
+            status: "running",
+        };
+        this.activity.set(task.jobId, task);
+        try {
+            const report = await scan();
+            task.status = report.sourceFailures.length ? "failed" : "completed";
+            return report;
+        } finally {
+            if (task.status === "running") task.status = "failed";
+            this.finish(task);
+        }
     }
 
     enqueue(
@@ -122,14 +157,13 @@ export class ModuleTasks {
                     };
                     task.status = "failed";
                 }
-                this.completed.push(jobId);
-                if (this.completed.length > 100)
-                    this.jobs.delete(this.completed.shift()!);
+                this.finish(task);
                 resolve(job.outcome);
             });
         });
         const job: Job = { task, finished };
         this.jobs.set(jobId, job);
+        this.activity.set(jobId, task);
         return job;
     }
 

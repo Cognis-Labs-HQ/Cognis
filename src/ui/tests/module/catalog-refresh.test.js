@@ -1,3 +1,4 @@
+import * as storeView from "../../app/modules/store-view.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides, settingsSignal } from "../../app/modules/guides.js";
 import test from "node:test";
@@ -59,6 +60,7 @@ async function fixture(
         name: `module.${id.replaceAll("-", ".")}.name`,
         summary: `module.${id.replaceAll("-", ".")}.summary`,
         description: `module.${id.replaceAll("-", ".")}.description`,
+        categories: [id === "elevenlabs-tts" ? "audio" : "education"],
         tags: [`module.${id.replaceAll("-", ".")}.tag`],
         ui: { stringsBaseUrl: `/catalog/${id}` },
         version,
@@ -176,6 +178,7 @@ async function fixture(
             "./guides.js": { guides, settingsSignal },
             "./catalog.js": catalog,
             "./filters.js": filters,
+            "./store-view.js": storeView,
             "../../reuse/i18n.js": {
                 createI18n: async () => i18n,
                 applyDocumentTitle: (i18n, key) => i18n.t(key),
@@ -422,7 +425,8 @@ test("a Japanese update can redraw safely while another module's catalog transla
         state.messages.some(({ variant }) => variant === "error"),
         false,
     );
-    assert.match(state.sidebar.outerHTML, /Speech/);
+    assert.match(state.sidebar.outerHTML, /Audio/);
+    assert.doesNotMatch(state.sidebar.outerHTML, /Speech/);
     assert.ok(state.operations.includes("master/true/upgrade"));
     release();
     await new Promise(setImmediate);
@@ -568,7 +572,7 @@ for (const failTranslations of ["name", "tag", "bundle"]) {
         );
         assert.match(
             state.sidebar.outerHTML,
-            /data-store-category="module.study.language.ja.tag"/,
+            /data-store-category="education"/,
         );
         assert.doesNotMatch(
             state.sidebar.outerHTML,
@@ -598,10 +602,7 @@ for (const failTranslations of ["name", "tag", "bundle"]) {
         assert.equal(state.isRefreshPending(), false);
         assert.match(state.storeMarkup, /<h3>Japanese/);
         assert.match(state.storeMarkup, /<h3>ElevenLabs Speech/);
-        assert.match(
-            state.sidebar.outerHTML,
-            /data-store-category="module.elevenlabs.tts.tag"/,
-        );
+        assert.match(state.sidebar.outerHTML, /data-store-category="audio"/);
     });
 }
 
@@ -679,7 +680,7 @@ test("a click reserves its module immediately while other actions and shared sta
     tasks[0].status = "completed";
     state.handlers.get("tasks")();
     await new Promise(setImmediate);
-    assert.match(state.storeMarkup, /Recent operations · Completed/);
+    assert.match(state.storeMarkup, /Recent operations[\s\S]*Completed/);
 });
 
 test("a scheduled replacement invalidates the module and disabled dependents once", async (context) => {

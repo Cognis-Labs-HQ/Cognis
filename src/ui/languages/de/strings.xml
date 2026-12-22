@@ -710,7 +710,9 @@
   <string name="ui.tutorial.users.directory.account.actions.body">Das Aktionsmenü enthält Werkzeuge für Passwort, Bestätigung und Speicher; Löschen benötigt eine eigene Bestätigung.</string>
   <string name="ui.tutorial.marketplace.browse.title">Modul-Marktplatz</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Suche und Quellen</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Aktualisieren Sie verfügbare Module und prüfen Sie Quellen in den Marktplatzeinstellungen.</string>
+  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Aktualisieren Sie verfügbare Module und prüfen Sie Quellen in den Marktplatzeinstellungen. Wählen Sie eine Kategorie. Die Anzahl bezieht sich auf die aktuelle Ansicht. Ab der sechsten Zeile können Sie im Katalog scrollen.</string>
+  <string name="ui.tutorial.marketplace.browse.history.title">Letzte Vorgänge prüfen</string>
+  <string name="ui.tutorial.marketplace.browse.history.body">Mit Zurück und Weiter sehen Sie jeweils zehn Ergebnisse, einschließlich automatischer und manueller Katalogaktualisierungen. Laufende Vorgänge bleiben oben sichtbar.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Moduldetails</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Öffnen Sie eine Karte für Dokumentation, Version, Herausgeber und Veröffentlichungskanal.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Installieren und aktualisieren</string>

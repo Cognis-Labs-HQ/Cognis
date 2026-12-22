@@ -56,7 +56,11 @@ Sebelum memindahkan modul yang dibundel ke dalam repositorinya sendiri, salin di
 
 ### Simpan aset dan tag
 
-Sebuah modul dapat mendeklarasikan `tags` bersama dengan `categories` yang lebih luas; keduanya berpartisipasi dalam penyaringan pasar. Simpan karya seni di akar repositori di bawah `assets/`: sediakan `assets/icon.svg` atau `assets/icon.png` untuk ikon katalog, dan `assets/banner.svg`, `assets/banner.png`, atau `assets/banner.jpg` untuk pahlawan halaman detail. Deklarasikan jalur yang dipilih sebagai `assets.icon` dan `assets.banner` di `manifest.json`. Gambar galeri opsional tercantum di `assets.screenshots`. Jaga karya seni bebas dari rahasia dan data pribadi.
+Tentukan satu atau dua kategori berbeda dari daftar berikut. Gunakan ID tetap untuk filter. Kunci terjemahan modul yang berakhiran `.category.<id>` tetap didukung. Entri kosong, duplikat, atau lebih dari dua kategori membuat manifes tidak valid. Modul tanpa kategori yang dikenali masuk ke Lainnya. Tag menjelaskan fitur pada halaman detail dan tidak membuat filter.
+
+`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+
+Simpan karya seni di akar repositori di bawah `assets/`: sediakan `assets/icon.svg` atau `assets/icon.png` untuk ikon katalog, dan `assets/banner.svg`, `assets/banner.png`, atau `assets/banner.jpg` untuk pahlawan halaman detail. Deklarasikan jalur yang dipilih sebagai `assets.icon` dan `assets.banner` di `manifest.json`. Gambar galeri opsional tercantum di `assets.screenshots`. Jaga karya seni bebas dari rahasia dan data pribadi.
 
 Detail modul terpasang memilih README akar berdasarkan locale tepat, bahasa dasar, Inggris, `README.md` akar, konten README katalog, lalu deskripsi lokal atau katalog. Tampilan marketplace ini terpisah dari bundel pembaca Docs yang dideklarasikan melalui `docs/README.en.md`, `docs/USAGE.en.md`, dan `docs/TECHNICAL.en.md`.
 

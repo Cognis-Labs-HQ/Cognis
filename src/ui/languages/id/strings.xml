@@ -710,7 +710,9 @@
   <string name="ui.tutorial.users.directory.account.actions.body">Menu aksi memuat alat kata sandi, verifikasi, dan penyimpanan; penghapusan memerlukan konfirmasi terpisah.</string>
   <string name="ui.tutorial.marketplace.browse.title">Marketplace Modul</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Penemuan dan Sumber</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Perbarui daftar modul dan periksa sumber marketplace melalui pengaturannya.</string>
+  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Perbarui daftar modul dan periksa sumber marketplace melalui pengaturannya. Pilih kategori untuk mempersempit daftar. Jumlah mengikuti tampilan saat ini. Gulir katalog setelah lima baris.</string>
+  <string name="ui.tutorial.marketplace.browse.history.title">Tinjau Operasi Terbaru</string>
+  <string name="ui.tutorial.marketplace.browse.history.body">Gunakan Sebelumnya dan Berikutnya untuk melihat sepuluh hasil sekaligus, termasuk penyegaran katalog otomatis dan manual. Operasi aktif tetap di atas daftar.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Detail Modul</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Buka kartu untuk membaca dokumentasi, versi, penerbit, dan kanal rilis.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Pasang dan Perbarui</string>

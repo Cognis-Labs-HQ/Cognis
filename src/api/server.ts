@@ -1,3 +1,4 @@
+import { ModuleTasks } from "./routes/modules/tasks.js";
 import type { ApiDependencies } from "./server-dependencies.js";
 export type { ApiDependencies } from "./server-dependencies.js";
 import { recoverComponentRequest } from "./components/http-failure.js";
@@ -34,15 +35,23 @@ import { createGatewayRoutes } from "./routes/gateways/index.js";
 import { installComponentManagement } from "./components/bootstrap.js";
 
 export async function discoverModuleSourcesOnStartup(
-    marketplace: Pick<ModuleMarketplaceService, "discover" | "listSources">,
+    marketplace: Pick<
+        ModuleMarketplaceService,
+        "discoverWithReport" | "listSources"
+    >,
     log: BootstrapLog,
+    tasks = new ModuleTasks(),
 ): Promise<void> {
     try {
         const sourceUuids = (await marketplace.listSources()).map(
             (source) => source.uuid,
         );
         const modules = sourceUuids.length
-            ? await marketplace.discover(sourceUuids, true)
+            ? (
+                  await tasks.trackRefresh(true, () =>
+                      marketplace.discoverWithReport(sourceUuids, true),
+                  )
+              ).modules
             : [];
         log("info", "Initial module marketplace discovery completed.", {
             component: "api-modules",
@@ -261,8 +270,13 @@ export function buildServer(dependencies: ApiDependencies) {
             (level, message, meta) => log(level, message, meta),
             routeContext.getCapability<Ctx>("system:ctx"),
         );
+    const moduleTasks = new ModuleTasks();
     if (dependencies.discoverModulesOnStartup) {
-        void discoverModuleSourcesOnStartup(moduleMarketplaceService, log);
+        void discoverModuleSourcesOnStartup(
+            moduleMarketplaceService,
+            log,
+            moduleTasks,
+        );
     }
     const moduleTestService = new ModuleTestService([externalModulesRoot]);
     const healthService = dependencies.healthService ?? new HealthService();
@@ -476,6 +490,7 @@ export function buildServer(dependencies: ApiDependencies) {
         },
         routeContext,
         moduleMarketplaceService,
+        moduleTasks,
     );
     const systemRoutes = createSystemRoutes(
         healthService,

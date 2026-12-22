@@ -43,6 +43,8 @@ Automatic updates use the latest saved catalog and stay on the installed source 
 
 After confirmation, operations continue on the server even if you close the tab. All administrators can see queued and running work and the last 100 results since server startup. Wait for a module’s current action to finish before starting another on that module. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls.
 
+The catalog scrolls after five rows. Select one or more categories to show modules that match any selection. Counts reflect the current view. Active work stays at the top. Recent operations at the bottom shows ten results per page, including manual and automatic catalog refreshes.
+
 ## Expected Results
 
 The module's lifetime owns its routes and registrations; disabling it removes those contributions.

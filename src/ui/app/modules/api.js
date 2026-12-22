@@ -101,13 +101,13 @@ export async function removeModuleSource(uuid) {
 export async function loadAvailableModules(
     sourceUuids,
     forceRefresh = false,
-    { signal } = {},
+    { signal, automatic = false } = {},
 ) {
     const response = await apiFetch("/api/v1/modules/catalog", {
         method: "POST",
         signal,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sourceUuids, forceRefresh }),
+        body: JSON.stringify({ sourceUuids, forceRefresh, automatic }),
     });
     if (!response.ok) await data(response);
     const payload = await response.json();

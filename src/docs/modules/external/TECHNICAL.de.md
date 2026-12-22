@@ -60,7 +60,11 @@ Bevor Sie ein gebündeltes Modul in sein eigenes Repository verschieben, kopiere
 
 ### Speichern Sie Assets und Tags
 
-Ein Modul kann `tags` neben seinem umfassenderen `categories` deklarieren. beide beteiligen sich an der Marktplatzfilterung. Speichern Sie Bildmaterial im Stammverzeichnis des Repositorys unter `assets/`: Geben Sie `assets/icon.svg` oder `assets/icon.png` für das Katalogsymbol und `assets/banner.svg`, `assets/banner.png` oder `assets/banner.jpg` für den Detailseiten-Helden an. Deklarieren Sie die gewählten Pfade als `assets.icon` und `assets.banner` in `manifest.json`. Optionale Galeriebilder sind in `assets.screenshots` aufgeführt. Halten Sie Kunstwerke frei von Geheimnissen und persönlichen Daten. Das Deaktivieren oder Neustarten eines Moduls muss diese gespeicherte Konfiguration erhalten; nur der Deinstallationsablauf darf sie löschen.
+Geben Sie eine oder zwei verschiedene Kategorien aus der folgenden Liste an. Verwenden Sie stabile IDs für Filter. Bestehende Übersetzungsschlüssel mit der Endung `.category.<id>` werden unterstützt. Leere Einträge, Duplikate oder mehr als zwei Kategorien machen das Manifest ungültig. Ist keine Kategorie bekannt, erscheint das Modul unter Sonstiges. Schlagwörter beschreiben Funktionen auf der Detailseite und erzeugen keine Filter.
+
+`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+
+Speichern Sie Bildmaterial im Stammverzeichnis des Repositorys unter `assets/`: Geben Sie `assets/icon.svg` oder `assets/icon.png` für das Katalogsymbol und `assets/banner.svg`, `assets/banner.png` oder `assets/banner.jpg` für den Detailseiten-Helden an. Deklarieren Sie die gewählten Pfade als `assets.icon` und `assets.banner` in `manifest.json`. Optionale Galeriebilder sind in `assets.screenshots` aufgeführt. Halten Sie Kunstwerke frei von Geheimnissen und persönlichen Daten. Das Deaktivieren oder Neustarten eines Moduls muss diese gespeicherte Konfiguration erhalten; nur der Deinstallationsablauf darf sie löschen.
 
 Details installierter Module wählen die Stamm-README nach exakter Sprache, Basissprache, Englisch, `README.md` im Stamm, Katalog-README und schließlich lokalisierter oder Katalogbeschreibung. Diese Marktplatzdarstellung ist vom Docs-Paket mit den deklarierten Dateien `docs/README.en.md`, `docs/USAGE.en.md` und `docs/TECHNICAL.en.md` getrennt.
 

@@ -200,3 +200,116 @@ test(
         );
     },
 );
+
+test(
+    "the grid scrolls after five rows and history pages retain their place across task polls",
+    {
+        skip: !chromium && "Requires Chromium",
+        timeout: 30000,
+    },
+    async (context) => {
+        const modules = Array.from({ length: 24 }, (_, index) => ({
+            id: "notes-" + index,
+            uuid: "module-" + index,
+            name: "Notes " + index,
+            version: "1.0.0",
+            categories: ["module.notes.category.productivity"],
+            tags: ["arbitrary-" + index],
+        }));
+        const tasks = Array.from({ length: 21 }, (_, index) => ({
+            jobId: String(index),
+            moduleId: "",
+            moduleUuid: "",
+            action: "refresh",
+            scheduled: index % 2 === 0,
+            status: "completed",
+        }));
+        const server = await serveBrowserFixture(
+            fileURLToPath(new URL("./fixtures/activation/", import.meta.url)),
+            {
+                apiResponses: {
+                    "/api/v1/system/healthcheck": { ok: true },
+                    "/api/v1/ui/app-routes": { data: [] },
+                    "/api/v1/tutorials/completions": {
+                        data: ["ui.marketplace:browse"],
+                    },
+                    "/api/v1/modules/marketplace-state": {
+                        data: {
+                            cached: modules,
+                            installed: [],
+                            sources: [],
+                            tasks,
+                        },
+                    },
+                    "/api/v1/modules/tasks": { data: tasks },
+                },
+            },
+        );
+        const browser = await launchChromium(chromium);
+        context.after(async () => {
+            await browser.close();
+            await server.close();
+        });
+        await browser.command("Page.navigate", { url: server.url });
+        await browser.waitFor("document.querySelector('#app')");
+        await browser.evaluate(`(async()=>{
+        const link=document.createElement("link");
+        link.rel="stylesheet";
+        link.href="/static/styles/modules.css";
+        document.head.append(link);
+        localStorage.setItem("cognis_account","fixture");
+        localStorage.setItem("cognis_access_token","fixture-noncredential");
+        localStorage.setItem("cognis_role","admin");
+        const {uiCtx}=await import("/static/reuse/ui-ctx.js");
+        uiCtx.capabilities.contribute("session:isAuthenticated",()=>true);
+        const {initializeRouter,navigateTo}=await import("/static/reuse/app-router.js");
+        initializeRouter(document.querySelector("#app"));
+        void navigateTo("/administration/modules");
+    })()`);
+        await browser.waitFor(
+            "document.querySelector('.module-store-grid + [data-module-history] [data-pagination-next]')",
+            { timeoutMs: 15000 },
+        );
+        for (const width of [370, 900]) {
+            await browser.evaluate(
+                `document.querySelector('.module-store-grid').style.width='${width}px'`,
+            );
+            await browser.waitFor(`(()=>{
+            const grid=document.querySelector('.module-store-grid');
+            const rows=[...new Set([...grid.children].map(card=>card.offsetTop))];
+            return rows.length>5 && rows[4]<grid.clientHeight && grid.clientHeight<rows[5] && grid.scrollHeight>grid.clientHeight;
+        })()`);
+        }
+        const history = "document.querySelector('[data-module-history]')";
+        const count = () =>
+            browser.evaluate(history + ".querySelectorAll('li').length");
+        assert.equal(await count(), 10);
+        const text = await browser.evaluate(history + ".textContent");
+        assert.match(text, /Refresh catalog · Manual/);
+        assert.match(text, /Refresh catalog · Automatic/);
+        await browser.evaluate(
+            "document.querySelector('.module-store-grid').scrollTop=120",
+        );
+        const next = () =>
+            browser.evaluate(
+                history + ".querySelector('[data-pagination-next]').click()",
+            );
+        await next();
+        assert.equal(await count(), 10);
+        await next();
+        assert.equal(await count(), 1);
+        tasks[20].status = "failed";
+        await browser.waitFor(history + ".textContent.includes('Failed')");
+        assert.equal(await count(), 1);
+        assert.equal(
+            await browser.evaluate(
+                "document.querySelector('.module-store-grid').scrollTop",
+            ),
+            120,
+        );
+        await browser.evaluate(
+            history + ".querySelector('[data-pagination-previous]').click()",
+        );
+        assert.equal(await count(), 10);
+    },
+);

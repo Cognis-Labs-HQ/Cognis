@@ -62,7 +62,11 @@
 
 ### アセットとタグを保存する
 
-モジュールは、より広範な `categories` と一緒に `tags` を宣言できます。どちらもマーケットプレイスのフィルタリングに参加します。アートワークは `assets/` の下のリポジトリ ルートに保存されます。カタログ アイコンには `assets/icon.svg` または `assets/icon.png` を、詳細ページのヒーローには `assets/banner.svg`、`assets/banner.png`、または `assets/banner.jpg` を指定します。選択したパスを `manifest.json` で `assets.icon` および `assets.banner` として宣言します。オプションのギャラリー画像は `assets.screenshots` にリストされています。アートワークには秘密や個人データが含まれないようにしてください。
+次の一覧から異なるカテゴリーを 1 つまたは 2 つ指定します。フィルターには固定 ID を使用します。末尾が `.category.<id>` の既存の翻訳キーも使用できます。空の値、重複、3 つ以上のカテゴリーがあるマニフェストは無効です。認識できるカテゴリーがないモジュールは「その他」にまとめます。タグは詳細ページで機能を説明するためのもので、フィルターには追加されません。
+
+`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+
+アートワークは `assets/` の下のリポジトリ ルートに保存されます。カタログ アイコンには `assets/icon.svg` または `assets/icon.png` を、詳細ページのヒーローには `assets/banner.svg`、`assets/banner.png`、または `assets/banner.jpg` を指定します。選択したパスを `manifest.json` で `assets.icon` および `assets.banner` として宣言します。オプションのギャラリー画像は `assets.screenshots` にリストされています。アートワークには秘密や個人データが含まれないようにしてください。
 
 導入済みモジュールの詳細表示は、ルートの README を完全一致の言語、基底言語、英語、ルートの `README.md`、カタログの README、言語別またはカタログの説明の順で選択します。このマーケットプレイス表示は、マニフェストで指定する Docs 用の `docs/README.en.md`、`docs/USAGE.en.md`、`docs/TECHNICAL.en.md` 文書群とは別です。
 

@@ -43,6 +43,8 @@ Automatische Updates verwenden den zuletzt gespeicherten Katalog, die installier
 
 Bestätigte Vorgänge laufen nach dem Schließen des Tabs auf dem Server weiter. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten 100 Ergebnisse seit dem Serverstart. Warten Sie vor einer weiteren Aktion für dasselbe Modul auf den Abschluss. Aktionen für Module mit gemeinsamen oder direkten Pflichtabhängigkeiten warten aufeinander. Unabhängige Module können parallel verarbeitet werden. Wenn ein geplantes Update Module deaktiviert, aktualisiert die geöffnete Modulseite die Navigation und entfernt die zugehörigen Bedienelemente im Browser.
 
+Ab der sechsten Zeile können Sie im Katalog scrollen. Wählen Sie eine oder mehrere Kategorien. Ein Treffer in einer Kategorie genügt. Die Anzahl bezieht sich auf die aktuelle Ansicht. Laufende Vorgänge stehen oben. Unten erscheinen die letzten Vorgänge mit zehn Ergebnissen pro Seite, einschließlich manueller und automatischer Katalogaktualisierungen.
+
 ## Erwartete Ergebnisse
 
 Die Modullebensdauer besitzt Routen und Registrierungen; Deaktivieren entfernt diese Beiträge.

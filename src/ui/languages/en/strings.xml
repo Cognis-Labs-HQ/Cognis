@@ -710,7 +710,9 @@
   <string name="ui.tutorial.users.directory.account.actions.body">The action menu contains account tools such as password, verification and storage controls; deletion requires a separate confirmation.</string>
   <string name="ui.tutorial.marketplace.browse.title">Module Marketplace</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Discovery And Sources</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Refresh available modules and review marketplace sources through its settings.</string>
+  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Refresh available modules and review marketplace sources through its settings. Select a category to narrow the list. Counts reflect the current view. Scroll within the catalog after five rows.</string>
+  <string name="ui.tutorial.marketplace.browse.history.title">Review Recent Operations</string>
+  <string name="ui.tutorial.marketplace.browse.history.body">Use Previous and Next to review ten results at a time, including automatic and manual catalog refreshes. Running operations stay above the list.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Module Details</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Open a card to read its documentation, version, publisher and release channel.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Install And Update</string>

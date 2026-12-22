@@ -66,7 +66,11 @@ Before moving a bundled module into its own repository, copy the module director
 
 ### Store assets and tags
 
-A module may declare `tags` alongside its broader `categories`; both participate in marketplace filtering. Store artwork lives at the repository root under `assets/`: provide `assets/icon.svg` or `assets/icon.png` for the catalog icon, and `assets/banner.svg`, `assets/banner.png`, or `assets/banner.jpg` for the detail-page hero. Declare the chosen paths as `assets.icon` and `assets.banner` in `manifest.json`. Optional gallery images are listed in `assets.screenshots`. Keep artwork free of secrets and personal data.
+Declare one or two distinct categories from the following list. Use stable IDs for filters. Existing module translation keys ending in `.category.<id>` are supported. Empty entries, duplicates and lists longer than two invalidate the manifest. Modules without a recognized category appear under Other. Tags describe individual features on the detail page and cannot create filters.
+
+`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+
+Store artwork lives at the repository root under `assets/`: provide `assets/icon.svg` or `assets/icon.png` for the catalog icon, and `assets/banner.svg`, `assets/banner.png`, or `assets/banner.jpg` for the detail-page hero. Declare the chosen paths as `assets.icon` and `assets.banner` in `manifest.json`. Optional gallery images are listed in `assets.screenshots`. Keep artwork free of secrets and personal data.
 
 Installed-module details resolve a root README by exact locale, base language, English, the root `README.md`, catalog README content, then the localized or catalog description. This marketplace presentation is separate from the Docs reader’s manifest-declared `docs/README.en.md`, `docs/USAGE.en.md` and `docs/TECHNICAL.en.md` bundle.
 

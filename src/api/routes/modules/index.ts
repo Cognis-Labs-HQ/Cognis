@@ -105,12 +105,12 @@ export function createModuleRoutes(
     hooks?: ModuleRouteHooks,
     routeContext?: RouteContext,
     marketplace?: ModuleMarketplaceService,
+    tasks = new ModuleTasks(),
 ) {
     const ctx = resolveRouteContext(routeContext);
     const sourceRoutes = marketplace
         ? createModuleSourceRoutes(marketplace, ctx, hooks?.log)
         : null;
-    const tasks = new ModuleTasks();
     const restartRequiredModules = new Set<string>();
     const stateRoute = marketplace
         ? createModuleMarketplaceStateRoute({
@@ -412,21 +412,27 @@ export function createModuleRoutes(
                       (value): value is string => typeof value === "string",
                   )
                 : undefined;
-            const recommended = new Set(
-                await marketplace.listRecommendedModuleUuids(
-                    body.forceRefresh === true,
-                ),
-            );
+            const force = body.forceRefresh === true;
+            const scan = async () => {
+                const recommendations =
+                    await marketplace.listRecommendedModuleUuids(force);
+                const report =
+                    req.method === "POST"
+                        ? await marketplace.discoverWithReport(
+                              sourceUuids,
+                              force,
+                          )
+                        : {
+                              modules: await marketplace.listCachedModules(),
+                              sourceFailures: [],
+                          };
+                return { ...report, recommendations };
+            };
             const discovery =
                 req.method === "POST"
-                    ? await marketplace.discoverWithReport(
-                          sourceUuids,
-                          body.forceRefresh === true,
-                      )
-                    : {
-                          modules: await marketplace.listCachedModules(),
-                          sourceFailures: [],
-                      };
+                    ? await tasks.trackRefresh(body.automatic === true, scan)
+                    : await scan();
+            const recommended = new Set(discovery.recommendations);
             const { modules, sourceFailures } = discovery;
             hooks?.log?.(
                 "info",

@@ -1,4 +1,3 @@
-import { formatDateTime } from "../../reuse/timestamp.js";
 export function renderRepositoryLink({ module, resolveUrl, escapeHtml }) {
     const repositoryUrl = resolveUrl(module);
     if (!repositoryUrl) return "";
@@ -41,42 +40,6 @@ export const createSelectedBranchResolver =
                 module.installedBranch ??
                 module.defaultBranch,
         );
-
-export function renderActivity(tasks, local, modules, i18n, escapeHtml) {
-    const active = tasks.filter((task) =>
-        ["running", "queued"].includes(task.status),
-    );
-    const history = tasks.filter((task) =>
-        ["completed", "failed"].includes(task.status),
-    );
-    for (const task of local.values()) {
-        if (!active.some((entry) => entry.moduleUuid === task.moduleUuid))
-            active.push(task);
-    }
-    if (!active.length && !history.length) return "";
-    const row = (task) => {
-        const module = modules.find((entry) => entry.uuid === task.moduleUuid);
-        const name = module?.localizedPresentation?.name ?? task.moduleId;
-        const actionKey =
-            {
-                "force-update": "ui.app.modules.force_update",
-                "change-channel": "ui.app.modules.change_release_channel",
-                upgrade: "ui.app.modules.upgrade",
-                downgrade: "ui.app.modules.downgrade",
-                check: "ui.app.modules.check_updates",
-            }[task.action] ?? "ui.reuse." + task.action;
-        const label = [
-            name,
-            i18n.t(actionKey),
-            task.scheduled && i18n.t("ui.app.modules.scheduled"),
-            task.startedAt && formatDateTime(task.startedAt),
-        ]
-            .filter(Boolean)
-            .join(" · ");
-        return `<li><span>${escapeHtml(label)}</span><strong>${escapeHtml(i18n.t("ui.app.modules." + task.status))}</strong></li>`;
-    };
-    return `<div class="module-activity" aria-live="polite"><ul>${active.map(row).join("")}</ul>${history.length ? `<details><summary>${escapeHtml(i18n.t("ui.app.modules.recent"))} · ${escapeHtml(i18n.t("ui.app.modules." + history[0].status))}</summary><ul>${history.map(row).join("")}</ul></details>` : ""}</div>`;
-}
 
 export function renderActions(
     module,

@@ -55,6 +55,15 @@ export const guides = [
                             "ui.tutorial.marketplace.browse.install.and.update.body",
                     },
                     {
+                        highlightNext: true,
+                        id: "recent-operations",
+                        selector: "[data-module-history]",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        titleKey:
+                            "ui.tutorial.marketplace.browse.history.title",
+                        bodyKey: "ui.tutorial.marketplace.browse.history.body",
+                    },
+                    {
                         highlightNext: false,
                         id: "review-source",
                         interaction: "target",

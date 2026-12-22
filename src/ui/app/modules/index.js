@@ -1,7 +1,7 @@
 import { bindCapability } from "../../reuse/capabilities.js";
 
 import { guides, settingsSignal } from "./guides.js";
-import { formatModuleTag } from "./filters.js";
+import { createStoreView } from "./store-view.js";
 import {
     prepareInstalledCatalog,
     reconcileLifecycle,
@@ -46,6 +46,9 @@ import {
 import {
     applyModuleFilterSelection,
     createModuleFilters,
+    categoryCounts,
+    categoryLabel,
+    moduleCategories,
     filterModules,
     renderModuleFilters,
 } from "./filters.js";
@@ -78,7 +81,6 @@ import {
 import {
     renderAvailableVersion as renderVersion,
     renderActions,
-    renderActivity,
     renderState,
     createSelectedBranchResolver,
     renderRepositoryLink as renderRepository,
@@ -104,6 +106,7 @@ let pageMountController = null;
 const selectedBranches = new Map();
 const pendingModuleActions = new Map();
 let serverTasks = [];
+let storeView;
 const screenshotIndexes = new Map();
 const selectedBranch = createSelectedBranchResolver(
     selectedBranches,
@@ -124,16 +127,6 @@ function pendingFor(uuid) {
                 task.moduleUuid === uuid &&
                 ["queued", "running"].includes(task.status),
         ) ?? pendingModuleActions.get(uuid)
-    );
-}
-
-function activity() {
-    return renderActivity(
-        serverTasks,
-        pendingModuleActions,
-        modules,
-        i18n,
-        escapeHtml,
     );
 }
 
@@ -251,7 +244,7 @@ function renderModuleDetails(module) {
         })
         .join("");
     const metadata = [
-        ...(module.localizedPresentation?.categories ?? []),
+        ...moduleCategories(module).map((id) => categoryLabel(id, i18n)),
         ...(module.localizedPresentation?.tags ?? []),
     ]
         .filter(Boolean)
@@ -290,13 +283,10 @@ function renderDetailActions(module) {
     return `<button type="button" class="btn-neutral module-icon-button module-detail-back" data-module-back title="${escapeHtml(i18n.t("ui.reuse.back"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.back"))}"><span class="module-icon module-icon-back" aria-hidden="true"></span></button>${renderLifecycleActions(module)}`;
 }
 
-const formatTag = (tag) => formatModuleTag(tag, modules, i18n);
-
 function renderSidebar(categories) {
     return renderModuleFilters(categories, filters, {
         i18n,
         escapeHtml,
-        formatTag,
     });
 }
 
@@ -309,9 +299,14 @@ function renderStore() {
     const refreshBusyAttributes = refreshPending
         ? " disabled" + ' aria-busy="true"'
         : "";
+    const { active, history } = storeView.render(
+        serverTasks,
+        pendingModuleActions,
+        modules,
+    );
     return `<section class="module-store-results">
-        ${selectedModule ? activity() + renderModuleDetails(selectedModule) : `<div class="module-store-toolbar"><h2>${escapeHtml(i18n.t("ui.reuse.modules"))}</h2><div class="module-store-toolbar-actions"><button id="module-source-refresh" class="${refreshButtonClass}" type="button" title="${escapeHtml(i18n.t("ui.reuse.refresh"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.refresh"))}"${refreshBusyAttributes}>${refreshIcon}</button><button id="module-marketplace-settings" class="btn-neutral module-icon-button" type="button" title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button></div></div>${activity()}<div class="module-store-grid">${filterModules(modules, filters).map(renderCard).join("") || `<p>${escapeHtml(i18n.t("ui.app.modules.empty"))}</p>`}</div>`}
-      </section>`;
+        ${selectedModule ? active + renderModuleDetails(selectedModule) : `<div class="module-store-toolbar"><h2>${escapeHtml(i18n.t("ui.reuse.modules"))}</h2><div class="module-store-toolbar-actions"><button id="module-source-refresh" class="${refreshButtonClass}" type="button" title="${escapeHtml(i18n.t("ui.reuse.refresh"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.refresh"))}"${refreshBusyAttributes}>${refreshIcon}</button><button id="module-marketplace-settings" class="btn-neutral module-icon-button" type="button" title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button></div></div>${active}<div class="module-store-grid">${filterModules(modules, filters).map(renderCard).join("") || `<p>${escapeHtml(i18n.t("ui.app.modules.empty"))}</p>`}</div>`}
+      ${history}</section>`;
 }
 
 async function ensureModuleDependenciesReady(module) {
@@ -498,17 +493,11 @@ function refreshMarketplace() {
         left: window.scrollX,
         top: window.scrollY,
     };
-    const modulesWithLabels = modules.filter(
-        (module) => !module.presentationError,
-    );
-    const availableCategories = new Set(
-        modulesWithLabels.flatMap((module) => module.tags ?? []),
-    );
-    for (const category of filters.categories)
-        if (!availableCategories.has(category))
-            filters.categories.delete(category);
-
+    const categories = categoryCounts(modules, filters, i18n);
+    const scrollTop =
+        pageRoot?.querySelector(".module-store-grid")?.scrollTop ?? 0;
     composer?.refreshElements(["module-store"]);
+    storeView?.attach(scrollTop);
     if (selectedModule?.status === "enabled")
         void mountConfigurationLinks(
             pageRoot,
@@ -517,19 +506,7 @@ function refreshMarketplace() {
             pageMountController?.signal,
         );
     const sidebar = pageRoot?.querySelector("[data-module-sidebar]");
-    if (sidebar) {
-        const categories = [
-            ...new Set(
-                filterModules(modules, {
-                    ...filters,
-                    categories: new Set(),
-                })
-                    .filter((module) => !module.presentationError)
-                    .flatMap((module) => module.tags ?? []),
-            ),
-        ].sort((left, right) => left.localeCompare(right));
-        sidebar.outerHTML = renderSidebar(categories);
-    }
+    if (sidebar) sidebar.outerHTML = renderSidebar(categories);
     refreshDetailActions();
     revealLoadedModulePictures(pageRoot);
     refreshScreenshotCarousels();
@@ -606,7 +583,7 @@ async function discoverConfiguredSources(
     const { modules: discovered, sourceFailures } = await loadAvailableModules(
         sources.map((source) => source.uuid),
         forceRefresh,
-        { signal },
+        { signal, automatic: true },
     );
     if (sequence !== discoverySequence || signal?.aborted) return;
     reportSourceFailures(sourceFailures);
@@ -881,6 +858,7 @@ export async function mount(root, { signal } = {}) {
         i18n = await createI18n({
             componentStringBaseUrls: ["/static/app/modules/languages"],
         });
+        storeView = createStoreView(root, i18n, mountSignal);
         applyDocumentTitle(i18n, "ui.page.title.modules");
         composer = createPageComposer(root, {
             tutorials: guides,

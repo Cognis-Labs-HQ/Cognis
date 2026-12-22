@@ -8,7 +8,7 @@ Administratoren können Prüfungen und automatische Updates getrennt planen und 
 
 ## Modulvorgänge verfolgen
 
-Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebrochen. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten Ergebnisse. Aktionen für Module mit gemeinsamen oder direkten Pflichtabhängigkeiten warten aufeinander. Unabhängige Module können parallel verarbeitet werden. Wenn ein geplantes Update Module deaktiviert, aktualisiert die geöffnete Modulseite die Navigation und entfernt die zugehörigen Bedienelemente im Browser. Sie können die Modulseite während eines Vorgangs neu laden und den Fortschritt weiterverfolgen, während die Modulrouten aktualisiert werden.
+Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebrochen. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten Ergebnisse. Aktionen für Module mit gemeinsamen oder direkten Pflichtabhängigkeiten warten aufeinander. Unabhängige Module können parallel verarbeitet werden. Wenn ein geplantes Update Module deaktiviert, aktualisiert die geöffnete Modulseite die Navigation und entfernt die zugehörigen Bedienelemente im Browser. Sie können die Modulseite während eines Vorgangs neu laden und den Fortschritt weiterverfolgen, während die Modulrouten aktualisiert werden. Die letzten Vorgänge enthalten manuelle und automatische Katalogaktualisierungen mit zehn Ergebnissen pro Seite. Der Marktplatz gruppiert Module nach Kategorien und lässt sich ab der sechsten Zeile scrollen.
 
 ## Offline-Speicher begrenzen
 
@@ -21,3 +21,4 @@ Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Be
 - [f1558a7](https://github.com/Cognis-Labs-HQ/Cognis/commit/f1558a74771a5a5e7b3cd50b3678cc89179ba378)
 - [cd29510](https://github.com/Cognis-Labs-HQ/Cognis/commit/cd29510512450c7bbce99184137af4b8ba2a66de)
 - [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
+- [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)

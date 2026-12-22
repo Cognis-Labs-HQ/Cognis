@@ -43,6 +43,8 @@ Pembaruan otomatis menggunakan katalog terakhir yang disimpan serta sumber dan k
 
 Operasi yang dikonfirmasi tetap berjalan di server setelah tab ditutup. Semua administrator dapat melihat antrean, operasi aktif dan 100 hasil terakhir sejak server dimulai. Tunggu hingga operasi selesai sebelum memulai tindakan lain pada modul yang sama. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban.
 
+Gulir katalog setelah lima baris. Pilih satu atau beberapa kategori untuk menampilkan modul yang cocok dengan salah satu pilihan. Jumlah mengikuti tampilan saat ini. Operasi aktif tetap di atas. Operasi terbaru di bawah menampilkan sepuluh hasil per halaman, termasuk penyegaran katalog manual dan otomatis.
+
 ## Hasil yang Diharapkan
 
 Siklus hidup modul memiliki rute dan registrasi; penonaktifan menghapus kontribusinya.

@@ -347,3 +347,42 @@ test("the system context exposes ordered, removable schedule hooks and releases 
     route.tick!.dispose();
     assert.deepEqual(ctx.listFlows(), []);
 });
+
+test("catalog activity records manual and automatic scans without logging reads or private responses", async () => {
+    let fail = false;
+    const route = createModuleRoutes({} as never, undefined, moduleContext(), {
+        listRecommendedModuleUuids: async () => [],
+        listCachedModules: async () => [],
+        discoverWithReport: async () => ({
+            modules: [],
+            sourceFailures: fail ? [{ sourceName: "private source" }] : [],
+        }),
+    } as never);
+    await request(route, "catalog");
+    assert.deepEqual((await request(route, "tasks")).data, []);
+    await request(route, "catalog", "POST", "first", { forceRefresh: true });
+    fail = true;
+    await request(route, "catalog", "POST", "second", {
+        forceRefresh: false,
+        automatic: true,
+    });
+    const events = (await request(route, "tasks")).data;
+    assert.deepEqual(
+        events.map(
+            ({
+                action,
+                scheduled,
+                status,
+            }: {
+                action: string;
+                scheduled: boolean;
+                status: string;
+            }) => [action, scheduled, status],
+        ),
+        [
+            ["refresh", true, "failed"],
+            ["refresh", false, "completed"],
+        ],
+    );
+    assert.doesNotMatch(JSON.stringify(events), /private source/);
+});

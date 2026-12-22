@@ -8,7 +8,7 @@ Administrators can schedule checks and automatic updates separately and exclude 
 
 ## Track Module Operations
 
-Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls. You can reload Modules during an operation and continue following its progress while module routes refresh.
+Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls. You can reload Modules during an operation and continue following its progress while module routes refresh. Recent operations include manual and automatic catalog refreshes, with ten results per page. The marketplace groups modules by category and scrolls after five rows.
 
 ## Keep Offline Storage Bounded
 
@@ -21,3 +21,4 @@ Cognis limits optional public files and reclaims space for offline permissions. 
 - [f1558a7](https://github.com/Cognis-Labs-HQ/Cognis/commit/f1558a74771a5a5e7b3cd50b3678cc89179ba378)
 - [cd29510](https://github.com/Cognis-Labs-HQ/Cognis/commit/cd29510512450c7bbce99184137af4b8ba2a66de)
 - [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
+- [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)

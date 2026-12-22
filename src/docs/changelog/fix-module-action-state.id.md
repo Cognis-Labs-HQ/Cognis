@@ -8,7 +8,7 @@ Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpi
 
 ## Pantau Operasi Modul
 
-Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban. Anda dapat memuat ulang halaman Modul saat operasi berlangsung dan tetap memantau kemajuannya selama rute modul diperbarui.
+Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban. Anda dapat memuat ulang halaman Modul saat operasi berlangsung dan tetap memantau kemajuannya selama rute modul diperbarui. Operasi terbaru mencakup penyegaran katalog manual dan otomatis dengan sepuluh hasil per halaman. Pasar modul mengelompokkan modul menurut kategori dan dapat digulir setelah lima baris.
 
 ## Batasi Penyimpanan Offline
 
@@ -21,3 +21,4 @@ Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline
 - [f1558a7](https://github.com/Cognis-Labs-HQ/Cognis/commit/f1558a74771a5a5e7b3cd50b3678cc89179ba378)
 - [cd29510](https://github.com/Cognis-Labs-HQ/Cognis/commit/cd29510512450c7bbce99184137af4b8ba2a66de)
 - [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
+- [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
