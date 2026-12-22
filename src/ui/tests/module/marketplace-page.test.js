@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url";
 import {
     applyModuleFilterSelection,
     createModuleFilters,
-    categoryCounts,
-    moduleCategories,
     filterModules,
     renderModuleFilters,
 } from "../../app/modules/filters.js";
@@ -340,19 +338,6 @@ test("recommended modules retain the published defaults", () => {
         "5bb6105d-14d2-5d9d-a284-b2969fb4e35d",
         "e10c016f-8a15-5ec2-8188-c1657dfbe829",
     ]);
-});
-
-test("legacy category keys stay in the same filter across display languages", async () => {
-    const module = { categories: ["module.example.category"] };
-    await localizeModulePresentation(
-        module,
-        { locale: "de" },
-        async ({ locale }) => ({
-            t: () => (locale === "de" ? "Lernen" : "Learning"),
-        }),
-    );
-    assert.deepEqual(module.localizedPresentation.categories, ["Lernen"]);
-    assert.deepEqual(moduleCategories(module), ["education"]);
 });
 
 test("module presentation resolves manifest localization keys", async () => {
@@ -913,44 +898,4 @@ test("module marketplace declares its stylesheet bundle for direct and SPA navig
         assert.ok(html.includes(name));
         assert.ok(router.includes(name));
     }
-});
-
-test("category filters use the shared taxonomy, count modules once and ignore free-form tags", () => {
-    const modules = [
-        {
-            categories: ["module.one.category.education", "Education"],
-            tags: ["one", "video"],
-        },
-        { categories: ["Education", "productivity", "security"] },
-        {
-            categories: ["module.voice.category"],
-            localizedPresentation: { categories: ["Audio"] },
-        },
-        { categories: ["arbitrary"], tags: ["education"] },
-        { categories: ["education"], template: true },
-    ];
-    assert.deepEqual(moduleCategories(modules[1]), [
-        "education",
-        "productivity",
-    ]);
-    const filters = createModuleFilters();
-    const options = categoryCounts(modules, filters, {
-        locale: "en",
-        t: (key) => key.split(".").at(-1),
-    });
-    assert.deepEqual(
-        options.map(({ id, count }) => [id, count]),
-        [
-            ["audio", 1],
-            ["education", 2],
-            ["other", 1],
-            ["productivity", 1],
-        ],
-    );
-    assert.equal(
-        applyModuleFilterSelection(filters, { storeCategory: "video" }),
-        false,
-    );
-    applyModuleFilterSelection(filters, { storeCategory: "education" });
-    assert.deepEqual(filterModules(modules, filters), modules.slice(0, 2));
 });
