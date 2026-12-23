@@ -1,9 +1,15 @@
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { formatDateTime } from "/static/reuse/timestamp.js";
 
+import {
+    createPagination,
+    bindPaginationControls,
+    renderPaginationControls,
+} from "/static/reuse/pagination.js";
+
 const log = bindCapability("ui:log");
 
-const MAX_DISPLAYED_LOGS = 400;
+const MAX_BUFFERED_LOGS = 400;
 const RECONNECT_DELAY_MS = 2000;
 const MAX_SILENT_RECONNECT_ATTEMPTS = 2;
 const AUTO_REFRESH_INTERVAL_MS = 5000;
@@ -104,7 +110,9 @@ function isWithinTimeRange(entry, timeRange) {
  */
 export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     let logs = [];
-    let pendingEntries = [];
+    const pagination = createPagination({ perPage: 10 });
+    let controlsElement = null;
+    let controlsMarkup = "";
     let flushFrame = null;
     let streamController = null;
     let reconnectTimer = null;
@@ -138,61 +146,34 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         statusElement.hidden = message === "";
     }
 
-    function removeEmptyState() {
-        resultsElement?.querySelector(".logs-stream-empty")?.remove();
-    }
-
-    function trimRenderedRows() {
-        if (!(resultsElement instanceof HTMLElement)) return;
-        while (resultsElement.childElementCount > MAX_DISPLAYED_LOGS) {
-            resultsElement.lastElementChild?.remove();
-        }
-    }
-
-    function ensureEmptyState() {
-        if (!(resultsElement instanceof HTMLElement) || logs.length > 0) return;
-        resultsElement.innerHTML = `<p class="logs-stream-empty">${i18n.t("ui.app.admin.logs.empty")}</p>`;
-    }
-
-    function flushPendingEntries() {
-        flushFrame = null;
-        if (!(resultsElement instanceof HTMLElement)) return;
-        if (!pendingEntries.length) {
-            ensureEmptyState();
-            return;
-        }
-        removeEmptyState();
-        const fragment = document.createDocumentFragment();
-        for (const entry of pendingEntries) {
-            const wrapper = document.createElement("div");
-            wrapper.innerHTML = renderLogRow(entry, i18n, escapeHtml).trim();
-            if (wrapper.firstElementChild) {
-                fragment.appendChild(wrapper.firstElementChild);
-            }
-        }
-        pendingEntries = [];
-        resultsElement.prepend(fragment);
-        trimRenderedRows();
-    }
-
-    function scheduleFlush() {
-        if (flushFrame !== null) return;
-        flushFrame = requestAnimationFrame(() => {
-            flushPendingEntries();
-        });
-    }
-
     function renderSnapshot() {
         clearFlushFrame();
-        pendingEntries = [];
-        if (!(resultsElement instanceof HTMLElement)) return;
-        if (!logs.length) {
-            ensureEmptyState();
-            return;
-        }
-        resultsElement.innerHTML = logs
-            .map((entry) => renderLogRow(entry, i18n, escapeHtml))
-            .join("");
+        if (!resultsElement || !controlsElement) return;
+        const page = pagination.updateData(logs);
+        resultsElement.innerHTML = page.items.length
+            ? page.items
+                  .map((entry) => renderLogRow(entry, i18n, escapeHtml))
+                  .join("")
+            : `<p class="logs-stream-empty">${escapeHtml(i18n.t("ui.app.admin.logs.empty"))}</p>`;
+        const markup = page.totalCount
+            ? renderPaginationControls({
+                  page,
+                  ariaLabel: i18n.t("ui.app.admin.logs"),
+                  escapeHtml,
+                  labels: {
+                      previous: i18n.t("ui.reuse.previous"),
+                      next: i18n.t("ui.reuse.next"),
+                      status: i18n.t("ui.reuse.pagination.page"),
+                  },
+              })
+            : "";
+        // Keep keyboard focus while the stream updates rows on the current page.
+        if (markup === controlsMarkup) return;
+        controlsMarkup = markup;
+        controlsElement.innerHTML = markup;
+        bindPaginationControls(controlsElement, pagination, {
+            onChange: renderSnapshot,
+        });
     }
 
     function queueLog(entry) {
@@ -200,16 +181,15 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             return;
         }
         logs.unshift(entry);
-        if (logs.length > MAX_DISPLAYED_LOGS) {
+        if (logs.length > MAX_BUFFERED_LOGS) {
             logs.pop();
         }
-        pendingEntries.unshift(entry);
-        scheduleFlush();
+        flushFrame ??= requestAnimationFrame(renderSnapshot);
     }
 
     function resetLogs() {
         logs = [];
-        pendingEntries = [];
+        pagination.setPage(0);
         renderSnapshot();
     }
 
@@ -386,6 +366,8 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     function bindSection(root) {
         panelElement = root.querySelector(".logs-stream-panel");
+        controlsMarkup = "";
+        controlsElement = root.querySelector("[data-log-pagination]");
         resultsElement = root.querySelector(".logs-stream-results");
         statusElement = root.querySelector(".logs-stream-status");
         const severitySelect = root.querySelector('[name="logsSeverity"]');
@@ -395,6 +377,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
         if (
             !(panelElement instanceof HTMLElement) ||
+            !(controlsElement instanceof HTMLElement) ||
             !(resultsElement instanceof HTMLElement) ||
             !(statusElement instanceof HTMLElement) ||
             !(severitySelect instanceof HTMLSelectElement) ||
@@ -446,6 +429,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         detachVisibilityListener();
         stopStream();
         panelElement = null;
+        controlsElement = null;
         resultsElement = null;
         statusElement = null;
     }
@@ -501,6 +485,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                         </div>
                         <p class="logs-stream-status" hidden aria-live="polite"></p>
                         <div class="logs-stream-results"></div>
+                        <div data-log-pagination></div>
                       </section>
                     `,
                 },

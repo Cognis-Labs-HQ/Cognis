@@ -8,7 +8,7 @@ Administrasi log memerlukan akses administrator.
 
 ## Contoh
 
-Filter entri, periksa kegagalan terkait, dan sesuaikan tingkat keluaran atau rotasi dalam pengaturan log.
+Filter entri, periksa kegagalan terkait, dan sesuaikan tingkat keluaran atau rotasi dalam pengaturan log. Gunakan Sebelumnya dan Berikutnya untuk melihat sepuluh entri log per halaman, dari yang terbaru. Penerapan filter membuka kembali halaman pertama.
 
 ## Hasil yang Diharapkan
 

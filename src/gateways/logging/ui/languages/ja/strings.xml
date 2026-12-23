@@ -4,5 +4,5 @@
   <string name="gateway.logging.tutorial.logs.filter.logs.title">ログを絞り込む</string>
   <string name="gateway.logging.tutorial.logs.filter.logs.body">重要度、キーワード、期間で、調査に必要なログを絞り込みます。</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.title">ログの詳細を読む</string>
-  <string name="gateway.logging.tutorial.logs.read.log.details.body">時刻と構造化された詳細を確認し、新しい状態が必要なら更新します。</string>
+  <string name="gateway.logging.tutorial.logs.read.log.details.body">「前へ」と「次へ」で最新のログから順に 10 件ずつ確認できます。フィルターを適用すると最初のページに戻ります。</string>
 </resources>

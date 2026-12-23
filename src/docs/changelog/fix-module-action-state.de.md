@@ -14,6 +14,10 @@ Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebro
 
 Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Berechtigungen. Online-Seiten bleiben bei vollem Browserspeicher nutzbar. Bei einem Update bleiben freigegebene Moduldateien auch dann offline verfügbar, wenn der Platz für eine zweite Kopie fehlt.
 
+## Verwaltungsprotokolle durchblättern
+
+Verwaltungsprotokolle und letzte Vorgänge nutzen dieselbe Seitennavigation wie die Schlüsselbundprotokolle. Wartende und laufende Vorgänge erscheinen zusammen mit abgeschlossenen und fehlgeschlagenen Vorgängen.
+
 ## Commits
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
@@ -24,3 +28,4 @@ Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Be
 - [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
 - [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
+- [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)

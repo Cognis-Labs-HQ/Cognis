@@ -14,6 +14,10 @@ Cards show module state and update direction. Long labels wrap within the contro
 
 Cognis limits optional public files and reclaims space for offline permissions. Online pages remain usable when the browser runs out of storage. Offline upgrades keep authorized module files available even when the browser lacks space for a second copy.
 
+## Browse Administration Logs
+
+Administration Logs and Recent operations use the same page controls as Keyring Logs. Queued and running jobs appear alongside completed and failed jobs.
+
 ## Commits
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
@@ -24,3 +28,4 @@ Cognis limits optional public files and reclaims space for offline permissions. 
 - [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
 - [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
+- [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)

@@ -14,6 +14,10 @@ Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke ba
 
 Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline. Halaman daring tetap dapat digunakan saat penyimpanan peramban penuh. Pembaruan mempertahankan berkas modul yang diizinkan untuk penggunaan offline meski ruang tidak cukup untuk salinan kedua.
 
+## Menelusuri log administrasi
+
+Log administrasi dan operasi terbaru menggunakan navigasi halaman yang sama dengan log Keyring. Operasi dalam antrean dan yang sedang berjalan muncul bersama operasi yang selesai dan gagal.
+
 ## Commit
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
@@ -24,3 +28,4 @@ Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline
 - [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
 - [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
+- [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)

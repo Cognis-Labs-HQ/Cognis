@@ -18,7 +18,6 @@
   <string name="ui.app.modules.catalog.refresh">Katalog aktualisieren</string>
   <string name="ui.app.modules.automatic">Automatisch</string>
   <string name="ui.app.modules.manual">Manuell</string>
-  <string name="ui.app.modules.history.page">Seite {{current}} von {{total}}</string>
   <string name="ui.app.modules.branch">Zweig</string>
   <string name="ui.app.modules.change_release_channel">Veröffentlichungskanal wechseln</string>
   <string name="ui.app.modules.changing_release_channel">Veröffentlichungskanal wird gewechselt</string>

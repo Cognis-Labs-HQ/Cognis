@@ -222,7 +222,8 @@ test(
             moduleUuid: "",
             action: "refresh",
             scheduled: index % 2 === 0,
-            status: "completed",
+            status:
+                index === 0 ? "running" : index === 1 ? "queued" : "completed",
         }));
         const server = await serveBrowserFixture(
             fileURLToPath(new URL("./fixtures/activation/", import.meta.url)),
@@ -285,6 +286,15 @@ test(
             browser.evaluate(history + ".querySelectorAll('li').length");
         assert.equal(await count(), 10);
         const text = await browser.evaluate(history + ".textContent");
+        assert.match(text, /Running/);
+        assert.match(text, /Queued/);
+        assert.match(text, /Page 1 of 3/);
+        assert.equal(
+            await browser.evaluate(
+                "document.querySelectorAll('.module-activity').length",
+            ),
+            1,
+        );
         assert.match(text, /Refresh catalog · Manual/);
         assert.match(text, /Refresh catalog · Automatic/);
         await browser.evaluate(

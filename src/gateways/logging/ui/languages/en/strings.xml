@@ -4,5 +4,5 @@
   <string name="gateway.logging.tutorial.logs.filter.logs.title">Filter Logs</string>
   <string name="gateway.logging.tutorial.logs.filter.logs.body">Use severity, keyword and time-range filters to narrow the logs for an investigation.</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.title">Read Log Details</string>
-  <string name="gateway.logging.tutorial.logs.read.log.details.body">Inspect timestamps and structured details; refresh when you need a new snapshot.</string>
+  <string name="gateway.logging.tutorial.logs.read.log.details.body">Use Previous and Next to inspect ten log entries per page, newest first. Applying filters returns you to the first page.</string>
 </resources>

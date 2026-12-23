@@ -14,6 +14,10 @@
 
 Cognis は任意の公開ファイルの保存量を制限し、オフライン用の権限情報を保存する領域を確保します。ブラウザーの空き容量がなくなってもオンラインページを利用できます。更新時にコピー用の空き容量が不足しても、利用が許可されたモジュールのファイルはオフラインで使用できます。
 
+## 管理ログのページ移動
+
+管理ログと最近の操作でキーリングのログと同じページ操作を使用できます。待機中と実行中の操作も完了・失敗した操作と同じ一覧に表示されます。
+
 ## コミット
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
@@ -24,3 +28,4 @@ Cognis は任意の公開ファイルの保存量を制限し、オフライン�
 - [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
 - [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
+- [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)

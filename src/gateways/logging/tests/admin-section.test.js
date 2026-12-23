@@ -14,9 +14,9 @@ test("logging admin section prepends newer log rows and keeps timestamps precise
 
     assert.match(source, /logs\.unshift\(entry\)/);
     assert.match(source, /logs\.pop\(\)/);
-    assert.match(source, /pendingEntries\.unshift\(entry\)/);
-    assert.match(source, /resultsElement\.prepend\(fragment\)/);
-    assert.match(source, /resultsElement\.lastElementChild\?\.remove\(\)/);
+    assert.match(source, /createPagination\(\{ perPage: 10 \}\)/);
+    assert.match(source, /pagination\.updateData\(logs\)/);
+    assert.match(source, /requestAnimationFrame\(renderSnapshot\)/);
     assert.match(source, /severity:\s*"warn"/);
     assert.match(source, /formatDateTime\(\s*entry\.ts,/);
     assert.match(source, /i18n\.t\("ui\.app\.admin\.logs\.time_unknown"\)/);

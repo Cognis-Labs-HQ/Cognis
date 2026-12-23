@@ -674,7 +674,12 @@ test("a click reserves its module immediately while other actions and shared sta
     });
     state.handlers.get("tasks")();
     await new Promise(setImmediate);
-    assert.match(state.storeMarkup, /Running/);
+    assert.match(
+        state.storeMarkup,
+        /module-detail[\s\S]*Recent operations[\s\S]*Running/,
+    );
+    assert.equal(state.storeMarkup.match(/Japanese · Upgrade/g)?.length, 1);
+    assert.match(state.storeMarkup, /pagination-controls[\s\S]*Page 1 of 1/);
     resolve();
     await first;
     tasks[0].status = "completed";

@@ -99,33 +99,30 @@ export function createStoreView(root, i18n, signal) {
     }
 
     function renderHistory(page) {
-        const controls =
-            page.pageCount > 1
-                ? renderPaginationControls({
-                      page,
-                      ariaLabel: title,
-                      escapeHtml,
-                      labels: {
-                          previous: i18n.t("ui.reuse.previous"),
-                          next: i18n.t("ui.reuse.next"),
-                          status: i18n.t("ui.app.modules.history.page"),
-                      },
-                  })
-                : "";
+        const controls = renderPaginationControls({
+            page,
+            ariaLabel: title,
+            escapeHtml,
+            labels: {
+                previous: i18n.t("ui.reuse.previous"),
+                next: i18n.t("ui.reuse.next"),
+                status: i18n.t("ui.reuse.pagination.page"),
+            },
+        });
         return `<h3>${escapeHtml(title)}</h3><ul>${page.items.map(row).join("")}</ul>${controls}`;
     }
     function render(tasks, local, modules) {
-        const active = tasks.filter((task) =>
-            ["running", "queued"].includes(task.status),
-        );
-        const history = tasks.filter((task) =>
-            ["completed", "failed"].includes(task.status),
-        );
+        const history = [...tasks];
         for (const task of local.values()) {
-            if (!active.some((entry) => entry.moduleUuid === task.moduleUuid))
-                active.push(task);
+            if (
+                !tasks.some(
+                    (entry) =>
+                        entry.moduleUuid === task.moduleUuid &&
+                        ["running", "queued"].includes(entry.status),
+                )
+            )
+                history.unshift(task);
         }
-
         moduleNames = new Map(
             modules.map((module) => [
                 module.uuid,
@@ -133,14 +130,9 @@ export function createStoreView(root, i18n, signal) {
             ]),
         );
         const page = pagination.updateData(history);
-        return {
-            active: active.length
-                ? `<div class="module-activity" aria-live="polite"><ul>${active.map(row).join("")}</ul></div>`
-                : "",
-            history: history.length
-                ? `<section class="module-activity" data-module-history>${renderHistory(page)}</section>`
-                : "",
-        };
+        return history.length
+            ? `<section class="module-activity" data-module-history aria-live="polite">${renderHistory(page)}</section>`
+            : "";
     }
     return { render, attach };
 }

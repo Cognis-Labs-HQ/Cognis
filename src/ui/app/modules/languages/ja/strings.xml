@@ -18,7 +18,6 @@
   <string name="ui.app.modules.catalog.refresh">カタログ更新</string>
   <string name="ui.app.modules.automatic">自動</string>
   <string name="ui.app.modules.manual">手動</string>
-  <string name="ui.app.modules.history.page">{{total}} ページ中 {{current}} ページ</string>
   <string name="ui.app.modules.branch">ブランチ</string>
   <string name="ui.app.modules.change_release_channel">リリースチャンネルを変更</string>
   <string name="ui.app.modules.changing_release_channel">リリースチャンネルを変更中</string>

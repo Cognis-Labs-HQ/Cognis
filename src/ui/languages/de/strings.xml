@@ -67,6 +67,7 @@
   <string name="ui.reuse.add">Hinzufügen</string>
   <string name="ui.reuse.edit">Bearbeiten</string>
   <string name="ui.reuse.back">Zurück</string>
+  <string name="ui.reuse.pagination.page">Seite {{current}} von {{total}}</string>
   <string name="ui.reuse.previous">Zurück</string>
   <string name="ui.reuse.next">Weiter</string>
   <string name="ui.reuse.remove">Entfernen</string>
@@ -712,7 +713,7 @@
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Suche und Quellen</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Aktualisieren Sie verfügbare Module und prüfen Sie Quellen in den Marktplatzeinstellungen. Wählen Sie eine Kategorie. Die Anzahl bezieht sich auf die aktuelle Ansicht. Ab der sechsten Zeile können Sie im Katalog scrollen.</string>
   <string name="ui.tutorial.marketplace.browse.history.title">Letzte Vorgänge prüfen</string>
-  <string name="ui.tutorial.marketplace.browse.history.body">Mit Zurück und Weiter sehen Sie jeweils zehn Ergebnisse, einschließlich automatischer und manueller Katalogaktualisierungen. Laufende Vorgänge bleiben oben sichtbar.</string>
+  <string name="ui.tutorial.marketplace.browse.history.body">Unten sehen Sie wartende, laufende, abgeschlossene und fehlgeschlagene Vorgänge, einschließlich manueller und automatischer Katalogaktualisierungen. Mit Zurück und Weiter sehen Sie jeweils zehn Einträge.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Moduldetails</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Öffnen Sie eine Karte für Dokumentation, Version, Herausgeber und Veröffentlichungskanal.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Installieren und aktualisieren</string>

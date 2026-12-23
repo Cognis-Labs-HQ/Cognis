@@ -67,6 +67,7 @@
   <string name="ui.reuse.add">Tambah</string>
   <string name="ui.reuse.edit">Sunting</string>
   <string name="ui.reuse.back">Kembali</string>
+  <string name="ui.reuse.pagination.page">Halaman {{current}} dari {{total}}</string>
   <string name="ui.reuse.previous">Sebelumnya</string>
   <string name="ui.reuse.next">Berikutnya</string>
   <string name="ui.reuse.remove">Hapus</string>
@@ -712,7 +713,7 @@
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Penemuan dan Sumber</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Perbarui daftar modul dan periksa sumber marketplace melalui pengaturannya. Pilih kategori untuk mempersempit daftar. Jumlah mengikuti tampilan saat ini. Gulir katalog setelah lima baris.</string>
   <string name="ui.tutorial.marketplace.browse.history.title">Tinjau Operasi Terbaru</string>
-  <string name="ui.tutorial.marketplace.browse.history.body">Gunakan Sebelumnya dan Berikutnya untuk melihat sepuluh hasil sekaligus, termasuk penyegaran katalog otomatis dan manual. Operasi aktif tetap di atas daftar.</string>
+  <string name="ui.tutorial.marketplace.browse.history.body">Operasi terbaru di bagian bawah mencakup operasi dalam antrean, berjalan, selesai, dan gagal, termasuk penyegaran katalog manual dan otomatis. Gunakan Sebelumnya dan Berikutnya untuk melihat sepuluh entri per halaman.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Detail Modul</string>
   <string name="ui.tutorial.marketplace.browse.module.details.body">Buka kartu untuk membaca dokumentasi, versi, penerbit, dan kanal rilis.</string>
   <string name="ui.tutorial.marketplace.browse.install.and.update.title">Pasang dan Perbarui</string>

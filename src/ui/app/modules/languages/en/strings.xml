@@ -18,7 +18,6 @@
   <string name="ui.app.modules.catalog.refresh">Refresh catalog</string>
   <string name="ui.app.modules.automatic">Automatic</string>
   <string name="ui.app.modules.manual">Manual</string>
-  <string name="ui.app.modules.history.page">Page {{current}} of {{total}}</string>
   <string name="ui.app.modules.branch">Branch</string>
   <string name="ui.app.modules.change_release_channel">Change Release Channel</string>
   <string name="ui.app.modules.changing_release_channel">Changing Release Channel</string>
