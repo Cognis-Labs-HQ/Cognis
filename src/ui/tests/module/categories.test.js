@@ -21,7 +21,10 @@ test("hyphenated module IDs select the same category in every locale with one bu
         },
     );
     assert.deepEqual(locales, ["de"]);
-    assert.deepEqual(moduleCategories(module), ["communication"]);
+    assert.deepEqual(
+        [...moduleCategories(module)],
+        [["communication", "Kommunikation"]],
+    );
     const filters = createModuleFilters();
     applyModuleFilterSelection(filters, { storeCategory: "communication" });
     assert.deepEqual(filterModules([module], filters), [module]);
@@ -39,45 +42,39 @@ test("generic translation keys never infer a category from the label", async () 
         },
     );
     assert.deepEqual(locales, ["de"]);
-    assert.deepEqual(moduleCategories(module), ["other"]);
+    assert.deepEqual(
+        [...moduleCategories(module)],
+        [["module.example.category", "Audio"]],
+    );
 });
 
-test("category filters use the shared taxonomy, count modules once and ignore free-form tags", () => {
+test("manifest categories share counts across namespaces and keep catalog translations", () => {
     const modules = [
         {
-            categories: ["module.one.category.education", "Education"],
-            tags: ["one", "video"],
+            catalogPresentation: {
+                categories: ["module.one.category.science", "Science"],
+            },
+            localizedPresentation: { categories: ["Wissenschaft", "Science"] },
+            tags: ["video"],
         },
-        { categories: ["Education", "productivity", "security"] },
         {
-            categories: ["module.voice-synth.category.audio"],
-            localizedPresentation: { categories: ["Audio"] },
+            categories: ["module.two.category.science", "Design", "Legacy"],
+            localizedPresentation: {
+                categories: ["Wissenschaft", "Design", "Legacy"],
+            },
         },
-        { categories: ["arbitrary"], tags: ["education"] },
-        { categories: ["education"], template: true },
+        { categories: ["All"], tags: ["Science"] },
+        { categories: ["Science"], template: true },
     ];
-    assert.deepEqual(moduleCategories(modules[1]), [
-        "education",
-        "productivity",
-    ]);
     const filters = createModuleFilters();
-    const options = categoryCounts(modules, filters, {
-        locale: "en",
-        t: (key) => key.split(".").at(-1),
-    });
-    assert.deepEqual(
-        options.map(({ id, count }) => [id, count]),
-        [
-            ["audio", 1],
-            ["education", 2],
-            ["other", 1],
-            ["productivity", 1],
-        ],
-    );
-    assert.equal(
-        applyModuleFilterSelection(filters, { storeCategory: "video" }),
-        false,
-    );
-    applyModuleFilterSelection(filters, { storeCategory: "education" });
+    assert.deepEqual(categoryCounts(modules, filters, { locale: "de" }), [
+        { id: "all", label: "All", count: 1 },
+        { id: "design", label: "Design", count: 1 },
+        { id: "science", label: "Wissenschaft", count: 2 },
+    ]);
+    applyModuleFilterSelection(filters, { storeCategory: "science" });
     assert.deepEqual(filterModules(modules, filters), modules.slice(0, 2));
+    applyModuleFilterSelection(filters, { storeCategory: "" });
+    applyModuleFilterSelection(filters, { storeCategory: "all" });
+    assert.deepEqual(filterModules(modules, filters), [modules[2]]);
 });

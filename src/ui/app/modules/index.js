@@ -47,7 +47,6 @@ import {
     applyModuleFilterSelection,
     createModuleFilters,
     categoryCounts,
-    categoryLabel,
     moduleCategories,
     filterModules,
     renderModuleFilters,
@@ -244,7 +243,7 @@ function renderModuleDetails(module) {
         })
         .join("");
     const metadata = [
-        ...moduleCategories(module).map((id) => categoryLabel(id, i18n)),
+        ...moduleCategories(module).values(),
         ...(module.localizedPresentation?.tags ?? []),
     ]
         .filter(Boolean)

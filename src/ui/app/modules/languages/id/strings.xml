@@ -5,16 +5,6 @@
   <string name="ui.app.modules.installed">Terpasang</string>
   <string name="ui.app.modules.available">Tersedia</string>
   <string name="ui.app.modules.categories">Kategori</string>
-  <string name="ui.app.modules.category.administration">Administrasi</string>
-  <string name="ui.app.modules.category.audio">Audio</string>
-  <string name="ui.app.modules.category.collaboration">Kolaborasi</string>
-  <string name="ui.app.modules.category.communication">Komunikasi</string>
-  <string name="ui.app.modules.category.developer.tools">Alat Pengembang</string>
-  <string name="ui.app.modules.category.education">Pendidikan</string>
-  <string name="ui.app.modules.category.legal">Hukum</string>
-  <string name="ui.app.modules.category.productivity">Produktivitas</string>
-  <string name="ui.app.modules.category.security">Keamanan</string>
-  <string name="ui.app.modules.category.other">Lainnya</string>
   <string name="ui.app.modules.catalog.refresh">Segarkan katalog</string>
   <string name="ui.app.modules.automatic">Otomatis</string>
   <string name="ui.app.modules.manual">Manual</string>
@@ -146,7 +136,7 @@
   <string name="ui.app.modules.updating">Memperbarui</string>
   <string name="ui.tutorial.marketplace.browse.title">Marketplace Modul</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Penemuan dan Sumber</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Perbarui daftar modul dan periksa sumber marketplace melalui pengaturannya. Pilih kategori untuk mempersempit daftar. Jumlah mengikuti tampilan saat ini. Gulir katalog setelah lima baris.</string>
+  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Perbarui daftar modul dan periksa sumber marketplace melalui pengaturannya. Pilih satu atau beberapa kategori yang disediakan modul untuk melihat hasil yang cocok dengan salah satu pilihan. Jumlah mengikuti tampilan saat ini. Gulir katalog setelah lima baris.</string>
   <string name="ui.tutorial.marketplace.browse.history.title">Tinjau Operasi Terbaru</string>
   <string name="ui.tutorial.marketplace.browse.history.body">Operasi terbaru di bagian bawah mencakup operasi dalam antrean, berjalan, selesai, dan gagal, termasuk penyegaran katalog manual dan otomatis. Gunakan Sebelumnya dan Berikutnya untuk melihat sepuluh entri per halaman.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Detail Modul</string>

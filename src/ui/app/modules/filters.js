@@ -1,44 +1,27 @@
 import { isPresentationTranslationKey } from "./presentation.js";
 
-const categoryIds = new Set([
-    "administration",
-    "audio",
-    "collaboration",
-    "communication",
-    "developer.tools",
-    "education",
-    "legal",
-    "productivity",
-    "security",
-    "other",
-]);
-
-function categoryId(value) {
-    if (typeof value !== "string") return;
-    const id = value
-        .trim()
-        .toLowerCase()
-        .replace(/^module\.[a-z0-9.-]+\.category\./, "")
-        .replace(/[-_ ]+/g, ".");
-    if (categoryIds.has(id)) return id;
-}
-
-/** Modules can select two host categories. Free-form tags never create filters. */
+/** Keep filter identities independent of translated labels and free-form tags. */
 export function moduleCategories(module) {
     const values = module.catalogPresentation?.categories ?? module.categories;
-    const ids = new Set();
-    if (Array.isArray(values)) {
-        for (const value of values) {
-            const id = categoryId(value);
-            if (id) ids.add(id);
-            if (ids.size === 2) break;
-        }
+    const categories = new Map();
+    if (!Array.isArray(values)) return categories;
+    for (const [index, value] of values.entries()) {
+        if (typeof value !== "string") continue;
+        const raw = value.trim();
+        const id = raw
+            .toLowerCase()
+            .replace(/^module\.[a-z0-9.-]+\.category\./, "");
+        if (!id || categories.has(id)) continue;
+        const translated = isPresentationTranslationKey(raw);
+        const label = translated
+            ? module.localizedPresentation?.categories?.[index]
+            : formatLiteralTag(raw);
+        if (!label || (translated && label === raw)) continue;
+        categories.set(id, label);
+        // Older cached manifests may predate the two-category contract.
+        if (categories.size === 2) break;
     }
-    return ids.size ? [...ids] : ["other"];
-}
-
-export function categoryLabel(id, i18n) {
-    return i18n.t("ui.app.modules.category." + id);
+    return categories;
 }
 
 export function categoryCounts(modules, filters, i18n) {
@@ -47,16 +30,17 @@ export function categoryCounts(modules, filters, i18n) {
         ...filters,
         categories: new Set(),
     })) {
-        for (const id of moduleCategories(module))
-            counts.set(id, (counts.get(id) ?? 0) + 1);
+        for (const [id, label] of moduleCategories(module)) {
+            const option = counts.get(id) ?? { id, label, count: 0 };
+            option.count++;
+            counts.set(id, option);
+        }
     }
     for (const id of filters.categories)
         if (!counts.has(id)) filters.categories.delete(id);
-    return [...counts]
-        .map(([id, count]) => ({ id, count, label: categoryLabel(id, i18n) }))
-        .sort((left, right) =>
-            left.label.localeCompare(right.label, i18n.locale),
-        );
+    return [...counts.values()].sort((left, right) =>
+        left.label.localeCompare(right.label, i18n.locale),
+    );
 }
 
 export function createModuleFilters() {
@@ -69,8 +53,8 @@ export function applyModuleFilterSelection(filters, dataset) {
         return true;
     }
     const category = dataset.storeCategory;
-    if (category !== "all" && !categoryIds.has(category)) return false;
-    if (category === "all") {
+    if (typeof category !== "string") return false;
+    if (category === "") {
         filters.categories.clear();
     } else if (filters.categories.has(category)) {
         filters.categories.delete(category);
@@ -102,7 +86,9 @@ export function filterModules(modules, filters) {
 
         return (
             filters.categories.size === 0 ||
-            moduleCategories(module).some((id) => filters.categories.has(id))
+            [...moduleCategories(module).keys()].some((id) =>
+                filters.categories.has(id),
+            )
         );
     });
 }
@@ -127,7 +113,7 @@ export function renderModuleFilters(categories, filters, { i18n, escapeHtml }) {
     return `<aside data-module-sidebar>
       ${viewButtons}
       <h3>${escapeHtml(i18n.t("ui.app.modules.categories"))}</h3>
-      <button type="button" class="btn-neutral side-menu-link${allCategoriesActive ? " is-active" : ""}" data-store-category="all" aria-pressed="${allCategoriesActive}">${escapeHtml(i18n.t("ui.reuse.all"))}</button>
+      <button type="button" class="btn-neutral side-menu-link${allCategoriesActive ? " is-active" : ""}" data-store-category="" aria-pressed="${allCategoriesActive}">${escapeHtml(i18n.t("ui.reuse.all"))}</button>
       ${categoryButtons}
     </aside>`;
 }
@@ -141,9 +127,13 @@ export function formatModuleTag(tag, modules, i18n) {
         }
     }
     if (isPresentationTranslationKey(tag)) return i18n.t(tag);
+    return formatLiteralTag(tag);
+}
+
+function formatLiteralTag(tag) {
     return String(tag)
         .split(/[-_\s]+/)
         .filter(Boolean)
-        .map((part) => part[0].toUpperCase() + part.slice(1).toLowerCase())
+        .map((part) => part[0].toUpperCase() + part.slice(1))
         .join(" ");
 }

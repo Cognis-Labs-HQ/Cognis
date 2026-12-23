@@ -56,9 +56,7 @@ Sebelum memindahkan modul yang dibundel ke dalam repositorinya sendiri, salin di
 
 ### Simpan aset dan tag
 
-Tentukan satu atau dua kategori berbeda dari daftar berikut. Gunakan ID tetap untuk filter. Kunci terjemahan modul yang berakhiran `.category.<id>` tetap didukung. Entri kosong, duplikat, atau lebih dari dua kategori membuat manifes tidak valid. Modul tanpa kategori yang dikenali masuk ke Lainnya. Tag menjelaskan fitur pada halaman detail dan tidak membuat filter.
-
-`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+Cantumkan satu atau dua kategori berbeda yang tidak kosong dalam `categories`. Pilih topik umum yang juga sesuai untuk modul lain. Gunakan tag untuk fitur khusus atau nama produk. Modul dapat menyediakan label melalui kunci terjemahannya sendiri. Gunakan akhiran tetap yang sama pada `module.<namespace>.category.<id>` untuk mengelompokkan modul terkait dalam berbagai bahasa.
 
 Simpan karya seni di akar repositori di bawah `assets/`: sediakan `assets/icon.svg` atau `assets/icon.png` untuk ikon katalog, dan `assets/banner.svg`, `assets/banner.png`, atau `assets/banner.jpg` untuk pahlawan halaman detail. Deklarasikan jalur yang dipilih sebagai `assets.icon` dan `assets.banner` di `manifest.json`. Gambar galeri opsional tercantum di `assets.screenshots`. Jaga karya seni bebas dari rahasia dan data pribadi.
 

@@ -5,16 +5,6 @@
   <string name="ui.app.modules.installed">Installiert</string>
   <string name="ui.app.modules.available">Verfügbar</string>
   <string name="ui.app.modules.categories">Kategorien</string>
-  <string name="ui.app.modules.category.administration">Verwaltung</string>
-  <string name="ui.app.modules.category.audio">Audio</string>
-  <string name="ui.app.modules.category.collaboration">Zusammenarbeit</string>
-  <string name="ui.app.modules.category.communication">Kommunikation</string>
-  <string name="ui.app.modules.category.developer.tools">Entwicklerwerkzeuge</string>
-  <string name="ui.app.modules.category.education">Bildung</string>
-  <string name="ui.app.modules.category.legal">Recht</string>
-  <string name="ui.app.modules.category.productivity">Produktivität</string>
-  <string name="ui.app.modules.category.security">Sicherheit</string>
-  <string name="ui.app.modules.category.other">Sonstiges</string>
   <string name="ui.app.modules.catalog.refresh">Katalog aktualisieren</string>
   <string name="ui.app.modules.automatic">Automatisch</string>
   <string name="ui.app.modules.manual">Manuell</string>
@@ -146,7 +136,7 @@
   <string name="ui.app.modules.updating">Wird aktualisiert</string>
   <string name="ui.tutorial.marketplace.browse.title">Modul-Marktplatz</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">Suche und Quellen</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Aktualisieren Sie verfügbare Module und prüfen Sie Quellen in den Marktplatzeinstellungen. Wählen Sie eine Kategorie. Die Anzahl bezieht sich auf die aktuelle Ansicht. Ab der sechsten Zeile können Sie im Katalog scrollen.</string>
+  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">Aktualisieren Sie verfügbare Module und prüfen Sie Quellen in den Marktplatzeinstellungen. Wählen Sie eine oder mehrere von Modulen bereitgestellte Kategorien. Ein Treffer in einer Kategorie genügt. Die Anzahl bezieht sich auf die aktuelle Ansicht. Ab der sechsten Zeile können Sie im Katalog scrollen.</string>
   <string name="ui.tutorial.marketplace.browse.history.title">Letzte Vorgänge prüfen</string>
   <string name="ui.tutorial.marketplace.browse.history.body">Unten sehen Sie wartende, laufende, abgeschlossene und fehlgeschlagene Vorgänge, einschließlich manueller und automatischer Katalogaktualisierungen. Mit Zurück und Weiter sehen Sie jeweils zehn Einträge.</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">Moduldetails</string>

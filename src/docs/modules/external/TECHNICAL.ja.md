@@ -62,9 +62,7 @@
 
 ### アセットとタグを保存する
 
-次の一覧から異なるカテゴリーを 1 つまたは 2 つ指定します。フィルターには固定 ID を使用します。末尾が `.category.<id>` の既存の翻訳キーも使用できます。空の値、重複、3 つ以上のカテゴリーがあるマニフェストは無効です。認識できるカテゴリーがないモジュールは「その他」にまとめます。タグは詳細ページで機能を説明するためのもので、フィルターには追加されません。
-
-`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+`categories` には空でない異なるカテゴリーを 1 つまたは 2 つ指定します。他のモジュールでも使える一般的な分野を選び、個別の機能や製品名にはタグを使います。表示名はモジュール独自の翻訳キーで指定できます。`module.<namespace>.category.<id>` の末尾に共通の固定 ID を使うと、言語にかかわらず関連するモジュールをまとめられます。
 
 アートワークは `assets/` の下のリポジトリ ルートに保存されます。カタログ アイコンには `assets/icon.svg` または `assets/icon.png` を、詳細ページのヒーローには `assets/banner.svg`、`assets/banner.png`、または `assets/banner.jpg` を指定します。選択したパスを `manifest.json` で `assets.icon` および `assets.banner` として宣言します。オプションのギャラリー画像は `assets.screenshots` にリストされています。アートワークには秘密や個人データが含まれないようにしてください。
 

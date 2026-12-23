@@ -66,9 +66,7 @@ Before moving a bundled module into its own repository, copy the module director
 
 ### Store assets and tags
 
-Declare one or two distinct categories from the following list. Use stable IDs for filters. Existing module translation keys ending in `.category.<id>` are supported. Empty entries, duplicates and lists longer than two invalidate the manifest. Modules without a recognized category appear under Other. Tags describe individual features on the detail page and cannot create filters.
-
-`administration`, `audio`, `collaboration`, `communication`, `developer.tools`, `education`, `legal`, `productivity`, `security`, `other`
+Declare one or two distinct, nonempty categories in `categories`. Choose broad topics that other modules can share. Use tags for specific features or product names. Modules can supply localized labels through their own translation keys. Use the same stable suffix in `module.<namespace>.category.<id>` to group related modules across languages.
 
 Store artwork lives at the repository root under `assets/`: provide `assets/icon.svg` or `assets/icon.png` for the catalog icon, and `assets/banner.svg`, `assets/banner.png`, or `assets/banner.jpg` for the detail-page hero. Declare the chosen paths as `assets.icon` and `assets.banner` in `manifest.json`. Optional gallery images are listed in `assets.screenshots`. Keep artwork free of secrets and personal data.
 

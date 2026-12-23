@@ -393,7 +393,7 @@ test("marketplace manifests require one or two distinct category strings", () =>
     ])
         assert.throws(() => parse(invalid), /invalid_module_manifest/);
     assert.deepEqual(
-        parse(["module.notes.category.education", "productivity"]).categories,
-        ["module.notes.category.education", "productivity"],
+        parse(["module.notes.category.science", "Design"]).categories,
+        ["module.notes.category.science", "Design"],
     );
 });

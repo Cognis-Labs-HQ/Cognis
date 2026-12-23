@@ -5,16 +5,6 @@
   <string name="ui.app.modules.installed">インストール済み</string>
   <string name="ui.app.modules.available">利用可能</string>
   <string name="ui.app.modules.categories">カテゴリー</string>
-  <string name="ui.app.modules.category.administration">管理</string>
-  <string name="ui.app.modules.category.audio">音声</string>
-  <string name="ui.app.modules.category.collaboration">共同作業</string>
-  <string name="ui.app.modules.category.communication">コミュニケーション</string>
-  <string name="ui.app.modules.category.developer.tools">開発ツール</string>
-  <string name="ui.app.modules.category.education">教育</string>
-  <string name="ui.app.modules.category.legal">法律</string>
-  <string name="ui.app.modules.category.productivity">生産性</string>
-  <string name="ui.app.modules.category.security">セキュリティ</string>
-  <string name="ui.app.modules.category.other">その他</string>
   <string name="ui.app.modules.catalog.refresh">カタログ更新</string>
   <string name="ui.app.modules.automatic">自動</string>
   <string name="ui.app.modules.manual">手動</string>
@@ -146,7 +136,7 @@
   <string name="ui.app.modules.updating">更新中</string>
   <string name="ui.tutorial.marketplace.browse.title">モジュール一覧</string>
   <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">検索と提供元</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">モジュール一覧を更新し、設定から提供元を確認できます。カテゴリーで一覧を絞り込みます。件数は現在の表示に対応します。6 行目以降はカタログ内をスクロールできます。</string>
+  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">モジュール一覧を更新し、設定から提供元を確認できます。モジュールが提供するカテゴリーを選ぶと、選択したいずれかのカテゴリーに該当するモジュールが表示されます。件数は現在の表示に対応します。6 行目以降はカタログ内をスクロールできます。</string>
   <string name="ui.tutorial.marketplace.browse.history.title">最近の操作を確認</string>
   <string name="ui.tutorial.marketplace.browse.history.body">下部の最近の操作には、手動・自動のカタログ更新を含む待機中、実行中、完了、失敗の操作が表示されます。「前へ」と「次へ」で 10 件ずつ確認できます。</string>
   <string name="ui.tutorial.marketplace.browse.module.details.title">モジュールの詳細</string>
