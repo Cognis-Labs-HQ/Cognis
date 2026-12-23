@@ -435,3 +435,26 @@ test("connection recovery backs off after repeated failures", async () => {
     await state.runNextTimer();
     assert.equal(state.delays.at(-1), 20000);
 });
+
+test("apiFetch passes an explicit limit once and leaves unlimited requests unchanged", async () => {
+    const paths = [];
+    const { apiClient } = loadApiClientForTests({
+        fetchImpl: async (path, options) => {
+            paths.push(path);
+            assert.equal("limit" in options, false);
+            return { ok: true, status: 200 };
+        },
+    });
+    const path = "/api/v1/search?q=note";
+    await apiClient.apiFetch(path);
+    await apiClient.apiFetch(path, { limit: 12001 });
+    await assert.rejects(
+        apiClient.apiFetch(path, { limit: 0 }),
+        /invalid_result_limit/,
+    );
+    await assert.rejects(
+        apiClient.apiFetch(path + "&limit=2", { limit: 3 }),
+        /invalid_result_limit/,
+    );
+    assert.deepEqual(paths, [path, path + "&limit=12001"]);
+});

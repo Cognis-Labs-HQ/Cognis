@@ -40,7 +40,7 @@ test(
             apiFetch: async () => new Response(new ReadableStream({
                 start(controller) {
                     window.addLog = message => controller.enqueue(new TextEncoder().encode("event: log\\ndata: " + JSON.stringify({message}) + "\\n\\n"));
-                    for (let i=1; i<=21; i++) window.addLog("entry " + i);
+                    for (let i=1; i<=401; i++) window.addLog("entry " + i);
                 }
             })),
         }).subComposerOptions;
@@ -53,23 +53,22 @@ test(
         const rows = "document.querySelectorAll('.logs-stream-row').length";
         const first =
             "document.querySelector('.logs-stream-message')?.textContent";
-        await browser.waitFor(status + " === 'Page 1 of 3'");
+        await browser.waitFor(status + " === 'Page 1 of 41'");
         assert.equal(await browser.evaluate(rows), 10);
-        assert.equal(await browser.evaluate(first), "entry 21");
+        assert.equal(await browser.evaluate(first), "entry 401");
         const next = () =>
             browser.evaluate(
                 "document.querySelector('[data-pagination-next]').click()",
             );
-        await next();
-        await next();
+        for (let page = 1; page < 41; page++) await next();
         assert.equal(await browser.evaluate(rows), 1);
-        await browser.evaluate("window.addLog('entry 22')");
+        await browser.evaluate("window.addLog('entry 402')");
         await browser.waitFor(rows + " === 2");
-        assert.equal(await browser.evaluate(status), "Page 3 of 3");
+        assert.equal(await browser.evaluate(status), "Page 41 of 41");
         await browser.evaluate(
             "document.querySelector('.logs-stream-apply').click()",
         );
-        await browser.waitFor(status + " === 'Page 1 of 3'");
+        await browser.waitFor(status + " === 'Page 1 of 41'");
         assert.equal(await browser.evaluate(rows), 10);
         await browser.evaluate("window.closeSection()");
     },

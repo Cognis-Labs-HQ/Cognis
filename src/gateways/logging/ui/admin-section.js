@@ -9,7 +9,6 @@ import {
 
 const log = bindCapability("ui:log");
 
-const MAX_BUFFERED_LOGS = 400;
 const RECONNECT_DELAY_MS = 2000;
 const MAX_SILENT_RECONNECT_ATTEMPTS = 2;
 const AUTO_REFRESH_INTERVAL_MS = 5000;
@@ -110,6 +109,7 @@ function isWithinTimeRange(entry, timeRange) {
  */
 export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     let logs = [];
+    let pendingEntries = [];
     const pagination = createPagination({ perPage: 10 });
     let controlsElement = null;
     let controlsMarkup = "";
@@ -149,6 +149,10 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     function renderSnapshot() {
         clearFlushFrame();
         if (!resultsElement || !controlsElement) return;
+        if (pendingEntries.length) {
+            logs = pendingEntries.reverse().concat(logs);
+            pendingEntries = [];
+        }
         const page = pagination.updateData(logs);
         resultsElement.innerHTML = page.items.length
             ? page.items
@@ -180,15 +184,13 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         if (!isWithinTimeRange(entry, activeFilters.timeRange)) {
             return;
         }
-        logs.unshift(entry);
-        if (logs.length > MAX_BUFFERED_LOGS) {
-            logs.pop();
-        }
+        pendingEntries.push(entry);
         flushFrame ??= requestAnimationFrame(renderSnapshot);
     }
 
     function resetLogs() {
         logs = [];
+        pendingEntries = [];
         pagination.setPage(0);
         renderSnapshot();
     }

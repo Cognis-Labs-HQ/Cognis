@@ -30,12 +30,9 @@ export interface IInternalNotificationStore {
     deleteAll(username: string): Promise<number>;
 }
 
-const MAX_PER_USER = 50;
-
 /**
  * In-memory store for internal (in-app) notifications. Keyed by username.
- * Caps per-user storage at MAX_PER_USER; oldest notifications are evicted
- * when the cap is reached. Notifications are lost on server restart.
+ * Notifications are lost on server restart.
  */
 export class InternalNotificationStore {
     private readonly notifications = new Map<string, InternalNotification[]>();
@@ -56,10 +53,6 @@ export class InternalNotificationStore {
             read: false,
             createdAt: Date.now(),
         });
-
-        if (list.length > MAX_PER_USER) {
-            list.splice(MAX_PER_USER);
-        }
 
         this.notifications.set(username, list);
     }

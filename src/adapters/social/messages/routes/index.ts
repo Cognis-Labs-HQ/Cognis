@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../../../api/reuse/result-limit.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolveRouteContext } from "../../../../api/reuse/route-context.js";
 import { readJson } from "../../../../api/reuse/read-json.js";
@@ -94,9 +95,15 @@ export function createMessagesRoutes(dependencies: MessagesRoutesDependencies) {
                 res.end(JSON.stringify({ data: [] }));
                 return true;
             }
-            const candidates = await profileStore.searchProfiles(query, 10, {
-                includeHidden: hasBypass,
-            });
+            const limit = readResultLimit(url, res);
+            if (limit === null) return true;
+            const candidates = await profileStore.searchProfiles(
+                query,
+                undefined,
+                {
+                    includeHidden: hasBypass,
+                },
+            );
             const results: Array<
                 ReturnType<typeof publicProfileSummary> & {
                     canDirectMessage: boolean;
@@ -133,6 +140,7 @@ export function createMessagesRoutes(dependencies: MessagesRoutesDependencies) {
                     canDirectMessage: canOpenDirect,
                     requiresApproval: !canOpenDirect,
                 });
+                if (results.length === limit) break;
             }
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: results }));
@@ -145,9 +153,11 @@ export function createMessagesRoutes(dependencies: MessagesRoutesDependencies) {
         ) {
             const claims = ctx.requireAuth(req, res, "user");
             if (!claims) return true;
+            const limit = readResultLimit(url, res);
+            if (limit === null) return true;
             const topEmojis = await messagesStore.getTopEmojiUsage(
                 claims.sub,
-                20,
+                limit,
             );
             res.writeHead(200, { "content-type": "application/json" });
             res.end(JSON.stringify({ data: topEmojis }));

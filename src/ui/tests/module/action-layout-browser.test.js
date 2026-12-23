@@ -164,6 +164,7 @@ test(
         };
         await step("Discovery And Sources");
         await step("Module Details");
+        await step("Review Recent Operations");
         await step(
             "Review Marketplace Sources",
             "#module-marketplace-settings",

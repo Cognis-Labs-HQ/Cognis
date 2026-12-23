@@ -12,8 +12,7 @@ test("logging admin section prepends newer log rows and keeps timestamps precise
         "utf8",
     );
 
-    assert.match(source, /logs\.unshift\(entry\)/);
-    assert.match(source, /logs\.pop\(\)/);
+    assert.match(source, /pendingEntries\.reverse\(\)\.concat\(logs\)/);
     assert.match(source, /createPagination\(\{ perPage: 10 \}\)/);
     assert.match(source, /pagination\.updateData\(logs\)/);
     assert.match(source, /requestAnimationFrame\(renderSnapshot\)/);

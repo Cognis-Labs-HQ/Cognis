@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../reuse/result-limit.js";
 import { withMarketplaceAssetUrls } from "./catalog-presentation.js";
 import { createModuleMarketplaceStateRoute } from "./marketplace-state.js";
 import { createModuleSourceRoutes } from "./sources.js";
@@ -373,7 +374,11 @@ export function createModuleRoutes(
         }
         if (url.pathname === "/api/v1/modules/tasks" && req.method === "GET") {
             if (!ctx.requireAuth(req, res, "admin")) return true;
-            const body = JSON.stringify({ data: tasks.snapshot() });
+            const limit = readResultLimit(url, res);
+            if (limit === null) return true;
+            const body = JSON.stringify({
+                data: tasks.snapshot().slice(0, limit),
+            });
             const etag =
                 '"' + createHash("sha256").update(body).digest("hex") + '"';
             const headers = {

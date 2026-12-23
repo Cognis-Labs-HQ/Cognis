@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Log Aplikasi.
 
 ## Antarmuka
 
+Aliran log dimulai dengan semua entri yang cocok dari berkas aktif. Bilangan bulat positif pada `limit` memilih entri terbaru yang cocok untuk tampilan awal. Entri baru yang cocok terus masuk secara langsung.
+
 `logging:recentEntries` mengembalikan salinan maksimal 30 catatan diagnostik yang telah dibersihkan, dengan `timestamp`, `level`, dan `message`. Laporan galat menggunakan kapabilitas publik ini alih-alih membungkus metode konsol dalam Core. Riwayat lokal juga mencakup diagnostik anonim; pengiriman server dan keluaran peramban tetap mengikuti kebijakan gateway yang terpisah.
 
 ### Arsitektur

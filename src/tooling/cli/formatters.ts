@@ -157,17 +157,14 @@ function formatTable(
         return colorize(options?.emptyMessage ?? "No entries found.", "gray");
     }
 
-    const omitted = Math.max(0, rows.length - 20);
-    rows = rows
-        .slice(0, 20)
-        .map((row) =>
-            Object.fromEntries(
-                Object.entries(row).map(([key, value]) => [
-                    key,
-                    conciseText(value),
-                ]),
-            ),
-        );
+    rows = rows.map((row) =>
+        Object.fromEntries(
+            Object.entries(row).map(([key, value]) => [
+                key,
+                conciseText(value),
+            ]),
+        ),
+    );
     const widths = columns.map(({ key, label }) =>
         rows.reduce(
             (width, row) =>
@@ -195,13 +192,7 @@ function formatTable(
             .join("  "),
     );
 
-    return [
-        header,
-        ...body,
-        ...(omitted
-            ? [`… ${omitted} more entries. Use -v for full details.`]
-            : []),
-    ].join("\n");
+    return [header, ...body].join("\n");
 }
 
 function formatSuccessBlock(

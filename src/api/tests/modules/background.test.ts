@@ -386,3 +386,12 @@ test("catalog activity records manual and automatic scans without logging reads 
     );
     assert.doesNotMatch(JSON.stringify(events), /private source/);
 });
+
+test("catalog refreshes keep the entire operation history for the current server", async () => {
+    const tasks = new ModuleTasks();
+    for (let i = 0; i < 105; i++)
+        await tasks.trackRefresh(i !== 0, async () => ({ sourceFailures: [] }));
+    const history = tasks.snapshot();
+    assert.equal(history.length, 105);
+    assert.equal(history.at(-1)?.scheduled, false);
+});

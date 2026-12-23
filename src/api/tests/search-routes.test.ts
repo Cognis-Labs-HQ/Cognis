@@ -15,7 +15,7 @@ test("global search includes hidden profiles for admins", async () => {
     const adminToken = issueAccessToken("admin", "admin", 60);
     const calls: Array<{
         query: string;
-        limit: number;
+        limit?: number;
         options?: { includeHidden?: boolean; requesterAccountId?: string };
     }> = [];
     const route = createSearchRoutes(async (query, limit, options) => {
@@ -51,7 +51,7 @@ test("global search includes hidden profiles for admins", async () => {
     assert.deepEqual(calls, [
         {
             query: "hidden",
-            limit: 10,
+            limit: undefined,
             options: { includeHidden: true, requesterAccountId: "admin" },
         },
     ]);
@@ -65,7 +65,7 @@ test("global search excludes hidden profiles for regular users", async () => {
     const userToken = issueAccessToken("alice", "user", 60);
     const calls: Array<{
         query: string;
-        limit: number;
+        limit?: number;
         options?: { includeHidden?: boolean; requesterAccountId?: string };
     }> = [];
     const route = createSearchRoutes(async (query, limit, options) => {
@@ -101,10 +101,41 @@ test("global search excludes hidden profiles for regular users", async () => {
     assert.deepEqual(calls, [
         {
             query: "hidden",
-            limit: 10,
+            limit: undefined,
             options: { includeHidden: false, requesterAccountId: "alice" },
         },
     ]);
     const parsed = JSON.parse(body);
     assert.deepEqual(parsed.data, []);
+});
+
+test("grouped search accepts an explicit limit and rejects invalid or repeated limits", async () => {
+    const token = issueAccessToken("alice", "user", 60);
+    const calls: (number | undefined)[] = [];
+    const route = createSearchRoutes(async (_query, limit) => {
+        calls.push(limit);
+        return [];
+    });
+    for (const suffix of [
+        "",
+        "&limit=12345",
+        "&limit=0",
+        "&limit=2.5",
+        "&limit=1&limit=2",
+        "&limit=invalid",
+    ]) {
+        let status = 0;
+        await route(
+            makeRequest(token),
+            {
+                writeHead(code: number) {
+                    status = code;
+                },
+                end() {},
+            } as any,
+            new URL("http://localhost/api/v1/search?q=alice" + suffix),
+        );
+        assert.equal(status, !suffix || suffix === "&limit=12345" ? 200 : 400);
+    }
+    assert.deepEqual(calls, [undefined, 12345]);
 });

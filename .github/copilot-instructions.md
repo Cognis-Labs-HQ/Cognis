@@ -147,14 +147,17 @@ whose credential is intrinsically part of the shared link.
 
 ### API result limits are caller-controlled
 
-API endpoints must not impose arbitrary default or maximum result limits in
-their route definitions or indirectly through a store's default arguments.
-Filtering or limiting results is applied only when the caller explicitly sends
-the corresponding parameter. When no limit value is supplied, return every
-matching result. Validate an explicitly supplied limit, but do not silently
-replace, clamp, or default it in the endpoint. When a UI only needs a smaller
-display set, fetch the complete API result and truncate it on the API-caller
-side.
+Never impose arbitrary result-count limits in routes, services, stores, streams,
+client buffers or renderers. Without an explicit caller limit, return and ingest
+every matching record. Apply authorization and filters before limiting results.
+For a specific subset, use the shared `apiFetch(path, { limit })` option.
+Validate the query parameter with `readResultLimit` in
+`src/api/reuse/result-limit.ts`. Reject invalid values. Never silently default
+or clamp them. Use the shared pagination utility for long lists. Page size
+controls presentation only. Keep every result reachable, including live
+arrivals. Test beyond any previous cutoff and cover omitted, explicit and
+invalid limits. Documented storage, security and transport constraints must
+not silently truncate query results.
 
 ### User-specific secrets belong in the keyring
 

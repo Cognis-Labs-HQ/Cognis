@@ -27,20 +27,13 @@ export function summarizeOutput(
         }
         if (Array.isArray(entry)) {
             if (!entry.length) return "No entries found.";
-            const shown = entry.slice(0, 20);
-            abbreviated ||= entry.length > shown.length;
-            return (
-                shown
-                    .map((item) =>
-                        typeof item === "object" && item !== null
-                            ? summarize(item, depth + 1).replace(/\n/g, "; ")
-                            : summarize(item, depth + 1),
-                    )
-                    .join("\n") +
-                (entry.length > shown.length
-                    ? `\n… ${entry.length - shown.length} more entries.`
-                    : "")
-            );
+            return entry
+                .map((item) =>
+                    typeof item === "object" && item !== null
+                        ? summarize(item, depth + 1).replace(/\n/g, "; ")
+                        : summarize(item, depth + 1),
+                )
+                .join("\n");
         }
         const record = entry as Record<string, unknown>;
         const fields = Object.entries(record).filter(
@@ -72,38 +65,31 @@ export function summarizeOutput(
                       .join("; ")
                 : `${fields.length} fields`;
         }
-        const shown = fields.slice(0, 12);
-        abbreviated ||= fields.length > shown.length;
-        return (
-            shown
-                .map(([key, field]) => {
-                    if (
-                        Array.isArray(field) &&
-                        field.some(
-                            (item) => item !== null && typeof item === "object",
+        return fields
+            .map(([key, field]) => {
+                if (
+                    Array.isArray(field) &&
+                    field.some(
+                        (item) => item !== null && typeof item === "object",
+                    )
+                ) {
+                    abbreviated = true;
+                    const names = field
+
+                        .map(
+                            (item) =>
+                                item?.name ??
+                                item?.id ??
+                                item?.key ??
+                                item?.status,
                         )
-                    ) {
-                        abbreviated = true;
-                        const names = field
-                            .slice(0, 5)
-                            .map(
-                                (item) =>
-                                    item?.name ??
-                                    item?.id ??
-                                    item?.key ??
-                                    item?.status,
-                            )
-                            .filter(Boolean);
-                        return `${label(key)}: ${field.length} entries${names.length ? ` (${names.map((item) => conciseText(item, 40)).join(", ")})` : ""}`;
-                    }
-                    const summary = summarize(field, depth + 1);
-                    return `${label(key)}: ${summary.replace(/\n/g, "; ")}`;
-                })
-                .join("\n") +
-            (fields.length > shown.length
-                ? `\n… ${fields.length - shown.length} more fields.`
-                : "")
-        );
+                        .filter(Boolean);
+                    return `${label(key)}: ${field.length} entries${names.length ? ` (${names.map((item) => conciseText(item, 40)).join(", ")})` : ""}`;
+                }
+                const summary = summarize(field, depth + 1);
+                return `${label(key)}: ${summary.replace(/\n/g, "; ")}`;
+            })
+            .join("\n");
     };
     const response =
         value !== null && typeof value === "object" && !Array.isArray(value)

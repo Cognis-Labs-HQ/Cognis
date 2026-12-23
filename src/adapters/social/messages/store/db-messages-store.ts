@@ -296,7 +296,7 @@ class DatabaseMessagesStore {
 
     async listMessages(
         roomId: string,
-        limit: number,
+        limit?: number,
         before?: string,
     ): Promise<MessageRow[]> {
         return listMessages(this.db, roomId, limit, before);
@@ -483,7 +483,7 @@ class DatabaseMessagesStore {
 
     async getTopEmojiUsage(
         accountId: string,
-        limit: number,
+        limit?: number,
     ): Promise<EmojiUsageRow[]> {
         return getTopEmojiUsage(this.db, accountId, limit);
     }

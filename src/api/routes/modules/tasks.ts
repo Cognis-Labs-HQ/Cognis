@@ -64,25 +64,16 @@ function relatedModules(
     return related;
 }
 
-/** Keep active work and a bounded, repeatably readable history for this server. */
+/** Keep active work and a repeatably readable history for this server. */
 export class ModuleTasks {
     private readonly jobs = new Map<string, Job>();
     private readonly activity = new Map<string, ModuleTask>();
-    private readonly completed: string[] = [];
+    private readonly active = new Set<Job>();
 
     snapshot() {
         return Array.from(this.activity.values(), (task) => ({
             ...task,
         })).reverse();
-    }
-
-    private finish(task: ModuleTask) {
-        this.completed.push(task.jobId);
-        if (this.completed.length > 100) {
-            const oldest = this.completed.shift()!;
-            this.jobs.delete(oldest);
-            this.activity.delete(oldest);
-        }
     }
 
     /** Track inline scans without retaining their catalog or source credentials. */
@@ -106,7 +97,6 @@ export class ModuleTasks {
             return report;
         } finally {
             if (task.status === "running") task.status = "failed";
-            this.finish(task);
         }
     }
 
@@ -121,17 +111,13 @@ export class ModuleTasks {
     ) {
         const related = relatedModules(identity, manifests);
         const blockers: Promise<Outcome>[] = [];
-        for (const { task, outcome, finished } of this.jobs.values()) {
+        for (const { task, finished } of this.active) {
             if (
-                !outcome &&
-                (task.moduleUuid === identity.moduleUuid ||
-                    (identity.moduleId && task.moduleId === identity.moduleId))
+                task.moduleUuid === identity.moduleUuid ||
+                (identity.moduleId && task.moduleId === identity.moduleId)
             )
                 return;
-            if (
-                !outcome &&
-                (related.has(task.moduleUuid) || related.has(task.moduleId))
-            )
+            if (related.has(task.moduleUuid) || related.has(task.moduleId))
                 blockers.push(finished);
         }
         const jobId = randomUUID();
@@ -157,12 +143,13 @@ export class ModuleTasks {
                     };
                     task.status = "failed";
                 }
-                this.finish(task);
+                this.active.delete(job);
                 resolve(job.outcome);
             });
         });
         const job: Job = { task, finished };
         this.jobs.set(jobId, job);
+        this.active.add(job);
         this.activity.set(jobId, task);
         return job;
     }

@@ -18,6 +18,10 @@ Cognis は任意の公開ファイルの保存量を制限し、オフライン�
 
 管理ログと最近の操作でキーリングのログと同じページ操作を使用できます。待機中と実行中の操作も完了・失敗した操作と同じ一覧に表示されます。
 
+## すべての検索結果と履歴を表示
+
+件数を明示的に指定しない限り、検索、ログ、通知、モジュールの履歴に一致するすべての結果が含まれます。ページサイズは一度に表示する件数を決めます。
+
 ## コミット
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
@@ -29,3 +33,4 @@ Cognis は任意の公開ファイルの保存量を制限し、オフライン�
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
 - [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
 - [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)
+- [a826641](https://github.com/Cognis-Labs-HQ/Cognis/commit/a826641c9e9e069af0147db1bae935a73a3068f6)

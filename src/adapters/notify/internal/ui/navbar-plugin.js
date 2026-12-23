@@ -160,7 +160,8 @@ async function decryptRoomMessage(roomId) {
     const roomKey = await getRoomKey(roomId);
     if (!roomKey) return null;
     const response = await apiFetch(
-        `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}/messages?limit=1`,
+        `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}/messages`,
+        { limit: 1 },
     );
     if (!response.ok) return null;
     const payload = await response.json().catch(() => null);

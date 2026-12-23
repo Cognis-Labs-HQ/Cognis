@@ -41,7 +41,7 @@ In the marketplace tour, open Settings when prompted to explore both schedules a
 
 Automatic updates use the latest saved catalog and stay on the installed source and channel. When both schedules coincide, the check runs first. Review missing channels, ambiguous versions and downgrades manually. Restart Cognis after updating an enabled module.
 
-After confirmation, operations continue on the server even if you close the tab. All administrators can see queued and running work and the last 100 results since server startup. Wait for a module’s current action to finish before starting another on that module. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls.
+After confirmation, operations continue on the server even if you close the tab. All administrators can see queued and running work and all results since server startup. Wait for a module’s current action to finish before starting another on that module. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls.
 
 The catalog scrolls after five rows. Select one or more categories to show modules that match any selection. Counts reflect the current view. Recent operations at the bottom shows queued, running, completed and failed jobs, including manual and automatic catalog refreshes. Use Previous and Next to review ten entries per page.
 

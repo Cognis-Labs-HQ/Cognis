@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../api/reuse/result-limit.js";
 import { readGatewayManifestVersion } from "../reuse/manifest-version.js";
 import { open, readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -31,7 +32,6 @@ export { SUPPORTED_LOG_LEVELS } from "./ui/reuse/levels.js";
 const DEFAULT_ROTATE_MAX_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ROTATE_MAX_FILES = 10;
 const MAX_KEYWORD_LENGTH = 120;
-const MAX_SNAPSHOT_ENTRIES = 300;
 const STREAM_POLL_INTERVAL_MS = 1500;
 const STREAM_HEARTBEAT_INTERVAL_MS = 15000;
 
@@ -204,6 +204,8 @@ function createLoggingRoutes(
 
         const claims = ctx.requireAuth(req, res, "admin");
         if (!claims) return true;
+        const limit = readResultLimit(url, res);
+        if (limit === null) return true;
         const filePath = getFilePath();
 
         const severityThreshold = parseSeverityThreshold(
@@ -235,9 +237,13 @@ function createLoggingRoutes(
         const sendSnapshot = async () => {
             try {
                 const raw = await readFile(filePath, "utf8");
-                contentLength = raw.length;
+                contentLength = Buffer.byteLength(raw);
                 const lines = raw.split("\n");
                 pendingLine = lines.pop() ?? "";
+                if (limit === undefined) {
+                    processLines(lines);
+                    return;
+                }
                 const entries = lines
                     .map((line) => line.trim())
                     .filter((line) => line.length > 0)
@@ -250,7 +256,7 @@ function createLoggingRoutes(
                             timeRangeMs,
                         ),
                     );
-                for (const entry of entries.slice(-MAX_SNAPSHOT_ENTRIES)) {
+                for (const entry of entries.slice(-limit)) {
                     writeSseEvent(res, "log", {
                         id: sequence++,
                         ...entry,

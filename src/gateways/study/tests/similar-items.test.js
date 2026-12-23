@@ -44,6 +44,7 @@ test("similar items omit hidden candidates and enforce the result limit", () => 
         label: `academy-${index}`,
         hidden: index === 0,
     }));
+    assert.equal(similarEntries(source, candidates).length, 7);
     assert.equal(similarEntries(source, candidates, 3).length, 3);
     assert.ok(!similarEntries(source, candidates).some(({ hidden }) => hidden));
 });

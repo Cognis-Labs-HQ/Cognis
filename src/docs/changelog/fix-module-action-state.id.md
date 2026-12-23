@@ -18,6 +18,10 @@ Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline
 
 Log administrasi dan operasi terbaru menggunakan navigasi halaman yang sama dengan log Keyring. Operasi dalam antrean dan yang sedang berjalan muncul bersama operasi yang selesai dan gagal.
 
+## Daftar hasil lengkap
+
+Pencarian, log, notifikasi, dan riwayat modul menyertakan semua hasil yang cocok kecuali pemanggil meminta sebagian. Ukuran halaman menentukan jumlah entri yang tampil sekaligus.
+
 ## Commit
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
@@ -29,3 +33,4 @@ Log administrasi dan operasi terbaru menggunakan navigasi halaman yang sama deng
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
 - [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
 - [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)
+- [a826641](https://github.com/Cognis-Labs-HQ/Cognis/commit/a826641c9e9e069af0147db1bae935a73a3068f6)

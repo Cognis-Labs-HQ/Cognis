@@ -578,9 +578,9 @@ export function renderSuggestedContacts({ followers, following, i18n }) {
     const followingHandles = new Set(
         following.map((followedUser) => followedUser.handle),
     );
-    const suggestions = followers
-        .filter((follower) => !followingHandles.has(follower.handle))
-        .slice(0, 5);
+    const suggestions = followers.filter(
+        (follower) => !followingHandles.has(follower.handle),
+    );
 
     if (!suggestions.length) {
         return `

@@ -44,7 +44,7 @@ Kategori notifikasi memakai kemampuan `notify:registerCategory` yang sudah ada. 
 
 Penonaktifan gateway dan pelepasan modul menghapus aksi miliknya serta membatalkan pengiriman tertunda. Aktivasi ulang memulihkan antrean baru tanpa mengirim ulang email yang dibatalkan. Kategori bersama tetap aktif selama pemilik terdaftar lainnya masih aktif. Penonaktifan pengirim SMTP juga menutup sesi dan membatalkan pengiriman tertunda; aktivasi ulang hanya memulihkan registrasi yang masih ada.
 
-Setiap antrean menyimpan hingga 200 catatan selesai di memori. Hasil `notify:sendEmail` membedakan pesan dalam antrean dari pesan terkirim. Antrean independen berjalan paralel. Jeda berlaku per alamat penerima yang dinormalisasi dalam setiap antrean.
+Setiap antrean menyimpan bukti pengiriman yang selesai di memori selama antrean aktif. Hasil `notify:sendEmail` membedakan pesan dalam antrean dari pesan terkirim. Antrean independen berjalan paralel. Jeda berlaku per alamat penerima yang dinormalisasi dalam setiap antrean.
 
 Setiap tujuan pengiriman dapat memproses hingga empat pesan sekaligus. Urutan pesan biasa dipertahankan untuk tiap penerima. Dengan `interactive: true`, `notify:sendEmail` menunggu pengiriman SMTP dan menolak permintaan duplikat sebelum masuk antrean. Nilai `cooldownScope` yang stabil memisahkan sumber daya seperti tautan berbagi yang berbeda. Jeda 15 detik dimulai setelah pengiriman berhasil. Kegagalan langsung membebaskan slot. Antarmuka membaca waktu dalam detik dari `RateLimit-Reset` saat berhasil dan `Retry-After` untuk HTTP 429. Jika pengiriman masih berlangsung, pengguna dapat mencoba lagi setelah satu detik.
 

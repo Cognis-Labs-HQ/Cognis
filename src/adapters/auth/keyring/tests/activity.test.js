@@ -3,7 +3,6 @@ import test from "node:test";
 const {
     boundedKeyringActivity,
     MAX_ACTIVITY_BYTES,
-    MAX_ACTIVITY_EVENTS,
     createActivityPersistence,
 } = await import("../ui/activity.js");
 import { values } from "./ui-environment.js";
@@ -69,18 +68,15 @@ test("background persistence coalesces reads, saves later activity and handles r
     assert.equal(staleWrites, 1);
 });
 
-test("activity retains recent events within count and Unicode byte budgets", () => {
-    const events = Array.from(
-        { length: MAX_ACTIVITY_EVENTS + 2 },
-        (_, index) => ({
-            type: "read",
-            identifier: `secret:${index}`,
-        }),
-    );
+test("activity retains recent events within the Unicode byte budget regardless of count", () => {
+    const events = Array.from({ length: 1002 }, (_, index) => ({
+        type: "read",
+        identifier: `secret:${index}`,
+    }));
     const retained = boundedKeyringActivity(events);
-    assert.equal(retained.length, MAX_ACTIVITY_EVENTS);
+    assert.equal(retained.length, events.length);
     assert.equal(retained.at(-1), events.at(-1));
-    assert.equal(retained[0], events[2]);
+    assert.equal(retained[0], events[0]);
     const unicode = events.map((event) => ({
         ...event,
         identifier: "猫𠮷".repeat(100),
@@ -195,7 +191,6 @@ test("an oversized activity history recovers and syncs without losing secrets", 
             Buffer.byteLength(JSON.stringify(recovered.events), "utf8") <=
                 MAX_ACTIVITY_BYTES,
         );
-        assert.ok(recovered.events.length <= MAX_ACTIVITY_EVENTS);
     } finally {
         await keyring.lockKeyring();
         globalThis.fetch = originalFetch;
