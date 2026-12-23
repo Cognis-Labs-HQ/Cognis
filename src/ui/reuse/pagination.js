@@ -113,17 +113,23 @@ export function bindPaginationControls(root, pagination, { onChange } = {}) {
 }
 
 /** Restore only the active pager, switching direction at a page boundary. */
-export function preservePaginationFocus(root, render) {
+export function preservePaginationFocus(root, render, sectionSelector) {
+    // A redraw may replace the section itself along with its controls.
+    const section = () =>
+        sectionSelector ? root.querySelector(sectionSelector) : root;
     const next = "[data-pagination-next]";
     const previous = "[data-pagination-previous]";
-    const focused = root.querySelector(next + ":focus, " + previous + ":focus");
+    const focused = section()?.querySelector(
+        next + ":focus, " + previous + ":focus",
+    );
     const direction = focused?.matches(next) ? next : previous;
     render();
     if (!focused) return;
-    const preferred = root.querySelector(direction + ":enabled");
+    const current = section();
+    const preferred = current?.querySelector(direction + ":enabled");
     const target =
         preferred ??
-        root.querySelector(next + ":enabled, " + previous + ":enabled");
+        current?.querySelector(next + ":enabled, " + previous + ":enabled");
     target?.focus({ preventScroll: true });
 }
 

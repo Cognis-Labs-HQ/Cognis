@@ -31,6 +31,7 @@ export function createSettingsSection({ i18n, root, signal }) {
     const {
         bindPaginationControls,
         createPagination,
+        preservePaginationFocus,
         renderPaginationControls,
     } = pagination;
     const createKeyringScope = uiCtx.capabilities.get("keyring:forComponent");
@@ -453,16 +454,23 @@ export function createSettingsSection({ i18n, root, signal }) {
             ?.addEventListener("toggle", (event) => {
                 logsExpanded = event.currentTarget.open;
             });
-        bindPaginationControls(
-            settingsRoot.querySelector('[data-keyring-section="keys"]'),
-            keyPagination,
-            { onChange: rerender },
-        );
-        bindPaginationControls(
-            settingsRoot.querySelector('[data-keyring-section="logs"]'),
-            eventPagination,
-            { onChange: rerender },
-        );
+        for (const [selector, pager] of [
+            ['[data-keyring-section="keys"]', keyPagination],
+            ['[data-keyring-section="logs"]', eventPagination],
+        ]) {
+            bindPaginationControls(
+                settingsRoot.querySelector(selector),
+                pager,
+                {
+                    onChange: () =>
+                        preservePaginationFocus(
+                            settingsRoot,
+                            rerender,
+                            selector,
+                        ),
+                },
+            );
+        }
         settingsRoot
             .querySelector("#settings-keyring-toggle")
             ?.addEventListener(

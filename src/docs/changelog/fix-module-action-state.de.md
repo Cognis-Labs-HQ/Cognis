@@ -16,7 +16,7 @@ Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Be
 
 ## Verwaltungsprotokolle durchblättern
 
-Verwaltungsprotokolle und letzte Vorgänge nutzen dieselbe Seitennavigation wie die Schlüsselbundprotokolle. Wartende und laufende Vorgänge erscheinen zusammen mit abgeschlossenen und fehlgeschlagenen Vorgängen. Bei Modulvorgängen stehen Startzeit und Status in getrennten Spalten. Schlüssel und Protokolle verwenden dieselben Tabellenstile und jeweils eine eigene Seitennavigation. Beim Eintreffen neuer Protokolleinträge bleibt der Tastaturfokus auf der aktiven Schaltfläche zum Blättern. Auf der ersten oder letzten Seite wechselt er zur verfügbaren Richtung.
+Verwaltungsprotokolle und letzte Vorgänge nutzen dieselbe Seitennavigation wie die Schlüsselbundprotokolle. Wartende und laufende Vorgänge erscheinen zusammen mit abgeschlossenen und fehlgeschlagenen Vorgängen. Bei Modulvorgängen stehen Startzeit und Status in getrennten Spalten. Schlüssel und Protokolle verwenden dieselben Tabellenstile und jeweils eine eigene Seitennavigation. Beim Eintreffen neuer Protokolleinträge bleibt der Tastaturfokus auf der aktiven Schaltfläche zum Blättern. Auf der ersten oder letzten Seite wechselt er zur verfügbaren Richtung. Beim Blättern mit der Tastatur bleibt der Fokus in der Seitennavigation der jeweiligen Tabelle für Schlüssel oder Protokolle.
 
 ## Vollständige Ergebnislisten
 

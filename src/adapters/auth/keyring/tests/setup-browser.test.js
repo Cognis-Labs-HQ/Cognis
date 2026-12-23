@@ -88,7 +88,7 @@ test(
         await import("/static/reuse/pagination.js");
         const {uiCtx} = await import("/static/reuse/ui-ctx.js");
         const {createSettingsSection} = await import("/static/adapters/auth/keyring/settings.js");
-        let entries = Array.from({length:11}, (_,i)=>({id:"key-"+i, label:"Label "+i, source:"Fixture", value:"example-"+i,updatedAt:1}));
+        let entries = Array.from({length:21}, (_,i)=>({id:"key-"+i, label:"Label "+i, source:"Fixture", value:"example-"+i,updatedAt:1}));
         let unlocked = true;
         const events = Array.from({length:21}, (_,i)=>({identifier:"log-"+i,type:"read",timestamp:1}));
         for(const [method,fn] of Object.entries({
@@ -107,9 +107,19 @@ test(
     })()`);
         const keys = "document.querySelector('[data-keyring-section=keys]')";
         const logs = "document.querySelector('[data-keyring-section=logs]')";
-        const next = (section) =>
+        const focusNext = (section) =>
             browser.evaluate(
-                section + ".querySelector('[data-pagination-next]').click()",
+                section + ".querySelector('[data-pagination-next]').focus()",
+            );
+        const assertFocused = async (section, direction) =>
+            assert.equal(
+                await browser.evaluate(
+                    section +
+                        ".querySelector('[data-pagination-" +
+                        direction +
+                        "]') === document.activeElement",
+                ),
+                true,
             );
         const count = () =>
             browser.evaluate(
@@ -128,14 +138,20 @@ test(
             ),
             "collapse",
         );
-        await next(keys);
-        await next(logs);
+        await focusNext(keys);
+        await pressEnter(browser);
+        await assertFocused(keys, "next");
+        await pressEnter(browser);
+        await assertFocused(keys, "previous");
+        await focusNext(logs);
+        await pressEnter(browser);
+        await assertFocused(logs, "next");
         assert.equal(await count(), 1);
         assert.equal(
             await browser.evaluate(
                 keys + ".querySelector('[data-keyring-id]').dataset.keyringId",
             ),
-            "key-10",
+            "key-20",
         );
         assert.equal(
             await browser.evaluate(
