@@ -621,6 +621,45 @@ function limitStorage(fixture, full) {
     return () => attempts;
 }
 
+for (const persistent of [false, true]) {
+    test(`upgrade keeps authorized route assets offline under ${persistent ? "persistent" : "transient"} quota pressure`, async () => {
+        const fixture = workerFixture();
+        const scriptUrl = "/static/modules/demo/page.js?revision=2";
+        const stale = "/static/modules/demo/page.js?revision=1";
+        fixture.routes = [
+            { id: "demo", public: true, scriptUrl, offline: { assets: [] } },
+        ];
+        const name = "cognis-offline-v15";
+        const prior = await fixture.caches.open(name);
+        await prior.put(stale, new Response("obsolete"));
+        await prior.put(scriptUrl, new Response("current"));
+        await fixture.lifecycle("install");
+        let full = true;
+        const attempts = limitStorage(fixture, () => {
+            const fail = full;
+            full = persistent;
+            return fail;
+        });
+        await fixture.lifecycle("activate");
+        assert.equal(attempts(), 2);
+        assert.equal((await fixture.caches.keys()).includes(name), persistent);
+        if (persistent) assert.equal(await prior.match(stale), undefined);
+        fixture.unavailable = true;
+        assert.equal(
+            (await fixture.message("COGNIS_OFFLINE_ROUTES")).result[0]
+                .offlineAvailable,
+            true,
+        );
+        assert.equal(
+            await (await fixture.request(scriptUrl)).text(),
+            "current",
+        );
+        await fixture.message("COGNIS_INVALIDATE_OFFLINE_ROUTES");
+        await assert.rejects(fixture.request(scriptUrl), /server_unreachable/);
+        assert.ok(!(await fixture.caches.keys()).includes(name));
+    });
+}
+
 test("unchanged controls need no free space and revocation works at quota", async () => {
     const fixture = workerFixture();
     fixture.guards = ["guard"];

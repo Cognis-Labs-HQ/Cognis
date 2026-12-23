@@ -32,30 +32,7 @@ export async function localizeModulePresentation(
               requireAvailableBundle: true,
           })
         : baseI18n;
-    // Older manifests used one generic translation key without a category ID.
-    // Resolve its stable English value for filtering across display languages.
-    const categories = presentation.categories ?? [];
-    const legacyCategory = categories.some(
-        (value) =>
-            isPresentationTranslationKey(value) && value.endsWith(".category"),
-    );
-    const categoryI18n =
-        legacyCategory && (baseI18n.locale ?? "en") !== "en"
-            ? await extend({ ...baseI18n, locale: "en" }, stringsBaseUrl, {
-                  revision: presentation.ui?.stringsRevision,
-              })
-            : moduleI18n;
     module.localizedPresentation = {
-        ...(categoryI18n !== moduleI18n
-            ? {
-                  categoryKeys: categories.map((value) =>
-                      isPresentationTranslationKey(value) &&
-                      value.endsWith(".category")
-                          ? categoryI18n.t(value)
-                          : value,
-                  ),
-              }
-            : {}),
         name: resolveManifestString(moduleI18n, presentation.name),
         summary: resolveManifestString(moduleI18n, presentation.summary),
         description: resolveManifestString(

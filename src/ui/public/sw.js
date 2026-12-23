@@ -203,7 +203,16 @@ async function reclaimSpace(routes, generation, except) {
     return pruneModules(routes, generation);
 }
 
-async function pruneModules(routes, generation) {
+// Only activation can leave older generations containing protected assets.
+// Never touch a newer worker's staging caches or another worker's controls.
+async function retainedCaches() {
+    return (await caches.keys()).reverse().filter((name) => {
+        const version = /^cognis-offline-v(\d+)(?:-runtime)?$/.exec(name);
+        return version && Number(version[1]) < Number(CACHE_VERSION.slice(1));
+    });
+}
+
+async function pruneModules(routes, generation, includeRetained = false) {
     const cache = await caches.open(CACHE_NAME);
     const allowed = new Set(routes.flatMap(routeAssets).map(assetKey));
     let removed = false;
@@ -214,6 +223,17 @@ async function pruneModules(routes, generation) {
             !allowed.has(request.url)
         )
             removed = (await cache.delete(request)) || removed;
+    }
+    if (includeRetained) {
+        for (const name of await retainedCaches()) {
+            const prior = await caches.open(name);
+            for (const request of await prior.keys()) {
+                if (generation !== catalogGeneration) return removed;
+                if (!allowed.has(assetKey(request)))
+                    await prior.delete(request);
+            }
+            if (!(await prior.keys()).length) await caches.delete(name);
+        }
     }
     return removed;
 }
@@ -286,7 +306,7 @@ async function refreshCatalog(waitUntil) {
     await writeControl(control, CATALOG_URL, routes, routes, generation);
     if (generation !== catalogGeneration) return [];
     catalogPromise = Promise.resolve(routes);
-    const cleanup = pruneModules(routes, generation);
+    const cleanup = pruneModules(routes, generation, Boolean(waitUntil));
     if (waitUntil) waitUntil(cleanup);
     else await cleanup;
     return routes;
@@ -434,9 +454,9 @@ self.addEventListener("install", (event) => {
 // storage. Controls and module access receipts always come from the new worker.
 async function preservePublicAssets() {
     const destination = await caches.open(CACHE_NAME);
-    const allowedModules = new Set(
-        (await catalog()).flatMap(routeAssets).map(assetKey),
-    );
+    const routes = await catalog();
+    const allowedModules = new Set(routes.flatMap(routeAssets).map(assetKey));
+    const preserved = new Set();
     for (const name of (await caches.keys()).reverse()) {
         if (
             !name.startsWith(CACHE_PREFIX) ||
@@ -447,29 +467,38 @@ async function preservePublicAssets() {
             continue;
         if (!name.endsWith("-control")) {
             const source = await caches.open(name);
-            for (const request of await source.keys()) {
+            const entries = await source.keys();
+            const retained = new Set();
+            for (const request of entries) {
                 const url = new URL(request.url);
+                const key = assetKey(request);
+                const protectedAsset = allowedModules.has(key);
                 if (
+                    preserved.has(key) ||
                     url.origin !== self.location.origin ||
                     (!/^\/(?:static|assets)\//.test(url.pathname) &&
                         url.pathname !== "/manifest.webmanifest") ||
                     (url.pathname.startsWith("/static/modules/") &&
-                        !allowedModules.has(assetKey(request)))
+                        !protectedAsset)
                 )
                     continue;
                 // Installation already populated every hashed output in this
                 // build. Copying retired bundles accumulates every past release.
-                if (
-                    IMMUTABLE_ASSET.test(url.pathname) &&
-                    !allowedModules.has(assetKey(request))
-                )
+                if (IMMUTABLE_ASSET.test(url.pathname) && !protectedAsset)
                     continue;
-                if (await destination.match(request)) continue;
+                if (await destination.match(key)) continue;
                 const response = await source.match(request);
                 if (!cacheable(response)) continue;
                 try {
-                    if (url.pathname.startsWith("/static/modules/")) {
-                        await destination.put(request, response);
+                    if (protectedAsset) {
+                        try {
+                            await destination.put(key, response.clone());
+                        } catch (error) {
+                            if (error?.name !== "QuotaExceededError")
+                                throw error;
+                            await reclaimSpace(routes, catalogGeneration);
+                            await destination.put(key, response);
+                        }
                     } else {
                         const runtime = await caches.open(RUNTIME_CACHE_NAME);
                         if (!(await runtime.match(request)))
@@ -478,8 +507,16 @@ async function preservePublicAssets() {
                 } catch (error) {
                     if (error?.name !== "QuotaExceededError") throw error;
                     assetWritesPausedUntil = Date.now() + QUOTA_RETRY_MS;
-                    break;
+                    if (protectedAsset) {
+                        retained.add(request);
+                        preserved.add(key);
+                    }
                 }
+            }
+            if (retained.size) {
+                for (const entry of entries)
+                    if (!retained.has(entry)) await source.delete(entry);
+                continue;
             }
         }
         await caches.delete(name);
@@ -559,20 +596,7 @@ self.addEventListener("message", (event) => {
                 .catch(() => {})
                 .then(() => control.delete(ACCESS_URL));
             await policyWrite;
-            event.waitUntil(
-                (async () => {
-                    const cache = await caches.open(CACHE_NAME);
-                    for (const request of await cache.keys()) {
-                        if (generation !== catalogGeneration) return;
-                        if (
-                            new URL(request.url).pathname.startsWith(
-                                "/static/modules/",
-                            )
-                        )
-                            await cache.delete(request);
-                    }
-                })(),
-            );
+            event.waitUntil(pruneModules([], generation, true));
             return [];
         }
         if (event.data?.type === "COGNIS_REFRESH_OFFLINE_ROUTES") {
@@ -647,9 +671,21 @@ async function replacePublicAsset(cache, key, response, previous) {
         pressureReported = false;
 }
 
+async function lookupAsset(cache, key) {
+    const cached = await cache.match(key);
+    if (!cached) {
+        for (const name of await retainedCaches()) {
+            const prior = await caches.open(name);
+            const response = await prior.match(key);
+            if (response) return { cache: prior, cached: response };
+        }
+    }
+    return { cache, cached };
+}
+
 async function matchPublicAsset(cache, key) {
     return (
-        (await cache.match(key)) ??
+        (await lookupAsset(cache, key)).cached ??
         (await caches.open(RUNTIME_CACHE_NAME)).match(key)
     );
 }
@@ -686,9 +722,11 @@ async function assetResponse(request, moduleAsset, event) {
     const parameters = new URL(request.url).searchParams;
     if ([...parameters.keys()].some((key) => !["v", "revision"].includes(key)))
         return fetch(request);
-    let cache = await caches.open(CACHE_NAME);
     const cacheKey = assetKey(request);
-    let cached = await cache.match(cacheKey);
+    let { cache, cached } = await lookupAsset(
+        await caches.open(CACHE_NAME),
+        cacheKey,
+    );
     const optional = !cached && !moduleAsset;
     if (optional) {
         cache = await caches.open(RUNTIME_CACHE_NAME);

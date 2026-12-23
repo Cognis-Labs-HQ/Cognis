@@ -12,7 +12,7 @@ Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebro
 
 ## Offline-Speicher begrenzen
 
-Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Berechtigungen. Online-Seiten bleiben bei vollem Browserspeicher nutzbar.
+Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Berechtigungen. Online-Seiten bleiben bei vollem Browserspeicher nutzbar. Bei einem Update bleiben freigegebene Moduldateien auch dann offline verfügbar, wenn der Platz für eine zweite Kopie fehlt.
 
 ## Commits
 
@@ -23,3 +23,4 @@ Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Be
 - [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
 - [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
+- [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)

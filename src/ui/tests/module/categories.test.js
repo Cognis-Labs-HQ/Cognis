@@ -9,17 +9,37 @@ import {
 } from "../../app/modules/filters.js";
 import { localizeModulePresentation } from "../../app/modules/presentation.js";
 
-test("legacy category keys stay in the same filter across display languages", async () => {
-    const module = { categories: ["module.example.category"] };
+test("hyphenated module IDs select the same category in every locale with one bundle lookup", async () => {
+    const module = { categories: ["module.jitsi-meet.category.communication"] };
+    const locales = [];
     await localizeModulePresentation(
         module,
         { locale: "de" },
-        async ({ locale }) => ({
-            t: () => (locale === "de" ? "Lernen" : "Learning"),
-        }),
+        async ({ locale }) => {
+            locales.push(locale);
+            return { t: () => "Kommunikation" };
+        },
     );
-    assert.deepEqual(module.localizedPresentation.categories, ["Lernen"]);
-    assert.deepEqual(moduleCategories(module), ["education"]);
+    assert.deepEqual(locales, ["de"]);
+    assert.deepEqual(moduleCategories(module), ["communication"]);
+    const filters = createModuleFilters();
+    applyModuleFilterSelection(filters, { storeCategory: "communication" });
+    assert.deepEqual(filterModules([module], filters), [module]);
+});
+
+test("generic translation keys never infer a category from the label", async () => {
+    const module = { categories: ["module.example.category"] };
+    const locales = [];
+    await localizeModulePresentation(
+        module,
+        { locale: "de" },
+        async ({ locale }) => {
+            locales.push(locale);
+            return { t: () => "Audio" };
+        },
+    );
+    assert.deepEqual(locales, ["de"]);
+    assert.deepEqual(moduleCategories(module), ["other"]);
 });
 
 test("category filters use the shared taxonomy, count modules once and ignore free-form tags", () => {
@@ -30,7 +50,7 @@ test("category filters use the shared taxonomy, count modules once and ignore fr
         },
         { categories: ["Education", "productivity", "security"] },
         {
-            categories: ["module.voice.category"],
+            categories: ["module.voice-synth.category.audio"],
             localizedPresentation: { categories: ["Audio"] },
         },
         { categories: ["arbitrary"], tags: ["education"] },

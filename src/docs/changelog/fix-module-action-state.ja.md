@@ -12,7 +12,7 @@
 
 ## オフラインストレージの制限
 
-Cognis は任意の公開ファイルの保存量を制限し、オフライン用の権限情報を保存する領域を確保します。ブラウザーの空き容量がなくなってもオンラインページを利用できます。
+Cognis は任意の公開ファイルの保存量を制限し、オフライン用の権限情報を保存する領域を確保します。ブラウザーの空き容量がなくなってもオンラインページを利用できます。更新時にコピー用の空き容量が不足しても、利用が許可されたモジュールのファイルはオフラインで使用できます。
 
 ## コミット
 
@@ -23,3 +23,4 @@ Cognis は任意の公開ファイルの保存量を制限し、オフライン�
 - [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
 - [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
 - [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
+- [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)

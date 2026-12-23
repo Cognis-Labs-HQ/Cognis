@@ -18,26 +18,18 @@ function categoryId(value) {
     const id = value
         .trim()
         .toLowerCase()
-        .replace(/^module\.[a-z0-9.]+\.category\./, "")
+        .replace(/^module\.[a-z0-9.-]+\.category\./, "")
         .replace(/[-_ ]+/g, ".");
-    if (id === "learning") return "education";
     if (categoryIds.has(id)) return id;
 }
 
 /** Modules can select two host categories. Free-form tags never create filters. */
 export function moduleCategories(module) {
-    const values =
-        module.localizedPresentation?.categoryKeys ??
-        module.catalogPresentation?.categories ??
-        module.categories;
+    const values = module.catalogPresentation?.categories ?? module.categories;
     const ids = new Set();
     if (Array.isArray(values)) {
-        for (const [index, value] of values.entries()) {
-            let id = categoryId(value);
-            if (!id && typeof value === "string" && value.endsWith(".category"))
-                id = categoryId(
-                    module.localizedPresentation?.categories?.[index],
-                );
+        for (const value of values) {
+            const id = categoryId(value);
             if (id) ids.add(id);
             if (ids.size === 2) break;
         }
