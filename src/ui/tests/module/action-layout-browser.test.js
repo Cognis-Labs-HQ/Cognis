@@ -268,6 +268,34 @@ test(
             "document.querySelector('.module-store-grid + [data-module-history] [data-pagination-next]')",
             { timeoutMs: 15000 },
         );
+        for (const [width, columns] of [
+            [900, 2],
+            [1300, 3],
+            [1800, 4],
+        ]) {
+            const sizes = await browser.evaluate(`(() => {
+                const grid = document.querySelector(".module-store-grid").cloneNode(true);
+                grid.style.width = "${width}px";
+                document.body.append(grid);
+                const sizes = [];
+                while (grid.children.length > 0) {
+                    if (grid.children.length <= ${columns} + 1) {
+                        const card = grid.firstElementChild;
+                        sizes.push({
+                            wrapped: grid.lastElementChild.offsetTop > card.offsetTop,
+                            card: card.offsetWidth,
+                            button: card.querySelector(".module-store-card-actions button").offsetWidth,
+                        });
+                    }
+                    grid.lastElementChild.remove();
+                }
+                grid.remove();
+                return sizes;
+            })()`);
+            assert.equal(sizes.shift().wrapped, true);
+            assert.equal(sizes[0].wrapped, false);
+            for (const size of sizes) assert.deepEqual(size, sizes[0]);
+        }
         for (const width of [370, 900]) {
             await browser.evaluate(
                 `document.querySelector('.module-store-grid').style.width='${width}px'`,

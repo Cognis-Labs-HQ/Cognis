@@ -200,7 +200,7 @@ test("module marketplace cards keep consistent content and action geometry", () 
     assert.match(marketplaceStyles, /-webkit-line-clamp: 2/);
     assert.match(
         marketplaceStyles,
-        /\.module-store-grid[\s\S]*minmax\(min\(100%, 22rem\), 1fr\)/,
+        /\.module-store-grid[\s\S]*repeat\(auto-fill, minmax\(min\(100%, 22rem\), 1fr\)/,
     );
     assert.match(
         marketplaceStyles,

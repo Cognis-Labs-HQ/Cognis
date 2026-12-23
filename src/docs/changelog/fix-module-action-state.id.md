@@ -8,7 +8,7 @@ Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpi
 
 ## Pantau Operasi Modul
 
-Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban. Anda dapat memuat ulang halaman Modul saat operasi berlangsung dan tetap memantau kemajuannya selama rute modul diperbarui. Operasi terbaru mencakup penyegaran katalog manual dan otomatis dengan sepuluh hasil per halaman. Pasar modul mengelompokkan modul menurut kategori dan dapat digulir setelah lima baris.
+Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban. Anda dapat memuat ulang halaman Modul saat operasi berlangsung dan tetap memantau kemajuannya selama rute modul diperbarui. Operasi terbaru mencakup penyegaran katalog manual dan otomatis dengan sepuluh hasil per halaman. Pasar modul mengelompokkan modul menurut kategori dan dapat digulir setelah lima baris. Saat pasar modul difilter, lebar kartu dan tombol tetap sama seperti pada baris penuh.
 
 ## Batasi Penyimpanan Offline
 
