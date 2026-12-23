@@ -43,23 +43,6 @@
     width: 100%;
 }
 
-.settings-keyring-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.settings-keyring-table th,
-.settings-keyring-table td {
-    padding: 0.8rem;
-    text-align: left;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--border-color, currentColor);
-}
-
-.settings-keyring-table code {
-    overflow-wrap: anywhere;
-}
-
 .settings-keyring-entry {
     cursor: pointer;
 }
@@ -96,6 +79,7 @@
     gap: 0.5rem;
 }
 
+#settings-keyring-entries,
 .settings-keyring-log {
     display: grid;
     gap: 0.75rem;
@@ -127,10 +111,10 @@
         text-align: center;
     }
 
-    .settings-keyring-table th:nth-child(3),
-    .settings-keyring-table td:nth-child(3),
-    .settings-keyring-table th:nth-child(4),
-    .settings-keyring-table td:nth-child(4) {
+    .settings-keyring-entries th:nth-child(3),
+    .settings-keyring-entries td:nth-child(3),
+    .settings-keyring-entries th:nth-child(4),
+    .settings-keyring-entries td:nth-child(4) {
         display: none;
     }
 }

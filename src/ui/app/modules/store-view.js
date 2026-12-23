@@ -91,11 +91,11 @@ export function createStoreView(root, i18n, signal) {
                           : "ui.app.modules.scheduled",
                   )
                 : i18n.t("ui.app.modules.manual"),
-            task.startedAt && formatDateTime(task.startedAt),
         ]
             .filter(Boolean)
             .join(" · ");
-        return `<li><span>${escapeHtml(label)}</span><strong>${escapeHtml(i18n.t("ui.app.modules." + task.status))}</strong></li>`;
+        const started = task.startedAt ? formatDateTime(task.startedAt) : "";
+        return `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(started)}</td><td><strong>${escapeHtml(i18n.t("ui.app.modules." + task.status))}</strong></td></tr>`;
     }
 
     function renderHistory(page) {
@@ -109,7 +109,17 @@ export function createStoreView(root, i18n, signal) {
                 status: i18n.t("ui.reuse.pagination.page"),
             },
         });
-        return `<h3>${escapeHtml(title)}</h3><ul>${page.items.map(row).join("")}</ul>${controls}`;
+        return `<h3 id="module-history-title">${escapeHtml(title)}</h3>
+            <div class="pagination-table-wrap">
+                <table class="pagination-table" aria-labelledby="module-history-title">
+                    <thead><tr>
+                        <th scope="col">${escapeHtml(i18n.t("ui.app.modules.history.operation"))}</th>
+                        <th scope="col">${escapeHtml(i18n.t("ui.app.modules.history.started"))}</th>
+                        <th scope="col">${escapeHtml(i18n.t("ui.reuse.status"))}</th>
+                    </tr></thead>
+                    <tbody>${page.items.map(row).join("")}</tbody>
+                </table>
+            </div>${controls}`;
     }
     function render(tasks, local, modules) {
         const history = [...tasks];

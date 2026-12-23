@@ -131,6 +131,8 @@
   <string name="ui.app.modules.running">Running</string>
   <string name="ui.app.modules.completed">Completed</string>
   <string name="ui.app.modules.failed">Failed</string>
+  <string name="ui.app.modules.history.operation">Operation</string>
+  <string name="ui.app.modules.history.started">Started</string>
   <string name="ui.app.modules.recent">Recent operations</string>
   <string name="ui.app.modules.scheduled">Scheduled</string>
   <string name="ui.app.modules.check_updates">Check for updates</string>

@@ -131,6 +131,8 @@
   <string name="ui.app.modules.running">Berjalan</string>
   <string name="ui.app.modules.completed">Selesai</string>
   <string name="ui.app.modules.failed">Gagal</string>
+  <string name="ui.app.modules.history.operation">Operasi</string>
+  <string name="ui.app.modules.history.started">Dimulai</string>
   <string name="ui.app.modules.recent">Operasi terbaru</string>
   <string name="ui.app.modules.scheduled">Terjadwal</string>
   <string name="ui.app.modules.check_updates">Periksa pembaruan</string>

@@ -16,7 +16,7 @@ Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline
 
 ## Menelusuri log administrasi
 
-Log administrasi dan operasi terbaru menggunakan navigasi halaman yang sama dengan log Keyring. Operasi dalam antrean dan yang sedang berjalan muncul bersama operasi yang selesai dan gagal.
+Log administrasi dan operasi terbaru menggunakan navigasi halaman yang sama dengan log Keyring. Operasi dalam antrean dan yang sedang berjalan muncul bersama operasi yang selesai dan gagal. Operasi modul menampilkan waktu mulai dan status di kolom terpisah. Kunci dan log Keyring memakai gaya tabel yang sama dengan kontrol halaman terpisah.
 
 ## Daftar hasil lengkap
 

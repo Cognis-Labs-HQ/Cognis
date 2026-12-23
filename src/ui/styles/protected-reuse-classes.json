@@ -194,6 +194,8 @@
     "page-subnav",
     "page-subnav-list",
     "pagination-controls",
+    "pagination-table",
+    "pagination-table-wrap",
     "panel",
     "pill-active",
     "pill-available",

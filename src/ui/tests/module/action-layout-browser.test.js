@@ -255,10 +255,6 @@ test(
         await browser.command("Page.navigate", { url: server.url });
         await browser.waitFor("document.querySelector('#app')");
         await browser.evaluate(`(async()=>{
-        const link=document.createElement("link");
-        link.rel="stylesheet";
-        link.href="/static/styles/modules.css";
-        document.head.append(link);
         localStorage.setItem("cognis_account","fixture");
         localStorage.setItem("cognis_access_token","fixture-noncredential");
         localStorage.setItem("cognis_role","admin");
@@ -284,8 +280,18 @@ test(
         }
         const history = "document.querySelector('[data-module-history]')";
         const count = () =>
-            browser.evaluate(history + ".querySelectorAll('li').length");
+            browser.evaluate(history + ".querySelectorAll('tbody tr').length");
         assert.equal(await count(), 10);
+        assert.ok(
+            await browser.evaluate(`(() => {
+            const table = document.querySelector("[data-module-history] table");
+            const row = table.tBodies[0].rows[0];
+            return table.tHead.rows[0].cells.length === 3 && row.cells.length === 3 &&
+                getComputedStyle(table).borderCollapse === "collapse" &&
+                parseFloat(getComputedStyle(row.cells[2]).paddingLeft) > 0 &&
+                getComputedStyle(document.querySelector("[data-module-history] nav")).justifyContent === "center";
+        })()`),
+        );
         const text = await browser.evaluate(history + ".textContent");
         assert.match(text, /Running/);
         assert.match(text, /Queued/);
@@ -322,5 +328,67 @@ test(
             history + ".querySelector('[data-pagination-previous]').click()",
         );
         assert.equal(await count(), 10);
+    },
+);
+
+test(
+    "direct Modules loads the shared table styles without visiting Settings",
+    {
+        skip: !chromium && "Requires Chromium",
+        timeout: 30000,
+    },
+    async (context) => {
+        const tasks = [
+            {
+                jobId: "1",
+                action: "refresh",
+                status: "completed",
+                startedAt: Date.UTC(2026, 0, 1, 12, 34),
+            },
+        ];
+        const server = await serveBrowserFixture(
+            fileURLToPath(new URL("../../public/pages/", import.meta.url)),
+            {
+                apiResponses: {
+                    "/api/v1/system/healthcheck": { ok: true },
+                    "/api/v1/ui/app-routes": { data: [] },
+                    "/api/v1/tutorials/completions": {
+                        data: ["ui.marketplace:browse"],
+                    },
+                    "/api/v1/modules/marketplace-state": {
+                        data: { cached: [], installed: [], sources: [], tasks },
+                    },
+                    "/api/v1/modules/tasks": { data: tasks },
+                },
+            },
+        );
+        context.after(() => server.close());
+        const browser = await launchChromium(chromium);
+        context.after(() => browser.close());
+        await browser.command("Page.addScriptToEvaluateOnNewDocument", {
+            source: `
+        localStorage.setItem("cognis_account","fixture");
+        localStorage.setItem("cognis_access_token","fixture-noncredential");
+        localStorage.setItem("cognis_role","admin");
+        history.replaceState(null,"","/administration/modules");
+    `,
+        });
+        await browser.command("Page.navigate", {
+            url: server.url + "/modules.html",
+        });
+        await browser.waitFor(
+            "document.querySelector('[data-module-history] tbody tr')",
+            { timeoutMs: 15000 },
+        );
+        assert.ok(
+            await browser.evaluate(`(() => {
+        const row = document.querySelector("[data-module-history] tbody tr");
+        return row.cells[0].textContent.includes("Refresh catalog") &&
+            row.cells[1].textContent.trim().length > 0 &&
+            row.cells[2].textContent === "Completed" &&
+            parseFloat(getComputedStyle(row.cells[2]).paddingLeft)>0 &&
+            getComputedStyle(document.querySelector("[data-module-history] nav")).display==="flex";
+    })()`),
+        );
     },
 );

@@ -8,7 +8,7 @@ Verwende ein Konto mit Tresor und geschützten Inhalten, etwa einem verschlüsse
 
 ## Beispiele
 
-Öffne geschützte Inhalte, prüfe die anfragende Funktion und entsperre den Tresor. Prüfe Einträge und Aktivitäten in Einstellungen und sperre ihn anschließend.
+Öffne geschützte Inhalte, prüfe die anfragende Funktion und entsperre den Tresor. Prüfe Einträge und Aktivitäten in Einstellungen und sperre ihn anschließend. Schlüssel und Protokolle zeigen jeweils zehn Einträge pro Seite. Mit Zurück und Weiter wechseln Sie die Seite nur im jeweiligen Bereich.
 
 ## Erwartete Ergebnisse
 

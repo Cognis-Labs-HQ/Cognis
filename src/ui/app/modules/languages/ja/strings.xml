@@ -131,6 +131,8 @@
   <string name="ui.app.modules.running">実行中</string>
   <string name="ui.app.modules.completed">完了</string>
   <string name="ui.app.modules.failed">失敗</string>
+  <string name="ui.app.modules.history.operation">操作</string>
+  <string name="ui.app.modules.history.started">開始日時</string>
   <string name="ui.app.modules.recent">最近の操作</string>
   <string name="ui.app.modules.scheduled">定期実行</string>
   <string name="ui.app.modules.check_updates">更新の確認</string>
