@@ -179,6 +179,16 @@ async function fixture(
             "./catalog.js": catalog,
             "./filters.js": filters,
             "./store-view.js": storeView,
+            "../../reuse/template-loader.js": {
+                loadTemplate: async (name) =>
+                    readFileSync(
+                        new URL(
+                            `../../public/templates/${name}.html`,
+                            import.meta.url,
+                        ),
+                        "utf8",
+                    ),
+            },
             "../../reuse/i18n.js": {
                 createI18n: async () => i18n,
                 applyDocumentTitle: (i18n, key) => i18n.t(key),

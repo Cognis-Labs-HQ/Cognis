@@ -310,6 +310,14 @@ test(
         const count = () =>
             browser.evaluate(history + ".querySelectorAll('tbody tr').length");
         assert.equal(await count(), 10);
+        assert.deepEqual(
+            await browser.evaluate(`(() => {
+                const table = document.querySelector("[data-module-history] table");
+                const heading = document.getElementById(table.getAttribute("aria-labelledby"));
+                return [heading.textContent, ...Array.from(table.tHead.rows[0].cells, cell => cell.textContent)];
+            })()`),
+            ["Recent operations", "Operation", "Started", "Status"],
+        );
         assert.ok(
             await browser.evaluate(`(() => {
             const table = document.querySelector("[data-module-history] table");

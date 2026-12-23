@@ -1,3 +1,4 @@
+import { formatTemplate } from "../../reuse/format-template.js";
 import { formatDateTime } from "../../reuse/timestamp.js";
 import {
     createPagination,
@@ -23,7 +24,7 @@ function sizeGrid(grid) {
     if (grid.style.maxHeight !== limit) grid.style.maxHeight = limit;
 }
 
-export function createStoreView(root, i18n, signal) {
+export function createStoreView(root, i18n, signal, activityTemplate) {
     const pagination = createPagination({ perPage: 10 });
     const observer =
         typeof ResizeObserver === "function"
@@ -100,17 +101,14 @@ export function createStoreView(root, i18n, signal) {
                 status: i18n.t("ui.reuse.pagination_page"),
             },
         });
-        return `<h3 id="module-history-title">${escapeHtml(title)}</h3>
-            <div class="pagination-table-wrap">
-                <table class="pagination-table" aria-labelledby="module-history-title">
-                    <thead><tr>
-                        <th scope="col">${escapeHtml(i18n.t("ui.app.modules.history.operation"))}</th>
-                        <th scope="col">${escapeHtml(i18n.t("ui.app.modules.history.started"))}</th>
-                        <th scope="col">${escapeHtml(i18n.t("ui.reuse.status"))}</th>
-                    </tr></thead>
-                    <tbody>${page.items.map(row).join("")}</tbody>
-                </table>
-            </div>${controls}`;
+        return formatTemplate(activityTemplate, {
+            title: escapeHtml(title),
+            operation: escapeHtml(i18n.t("ui.app.modules.history.operation")),
+            started: escapeHtml(i18n.t("ui.app.modules.history.started")),
+            status: escapeHtml(i18n.t("ui.reuse.status")),
+            rows: page.items.map(row).join(""),
+            controls,
+        });
     }
     function render(tasks, local, modules) {
         const history = [...tasks];

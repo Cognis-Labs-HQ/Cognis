@@ -1,3 +1,4 @@
+import { loadTemplate } from "../../reuse/template-loader.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
 import { guides, settingsSignal } from "./guides.js";
@@ -854,10 +855,15 @@ export async function mount(root, { signal } = {}) {
     const finishPageLoading = beginPageLoading();
     try {
         pageRoot = root;
-        i18n = await createI18n({
-            componentStringBaseUrls: ["/static/app/modules/languages"],
-        });
-        storeView = createStoreView(root, i18n, mountSignal);
+        const [translations, activityTemplate] = await Promise.all([
+            createI18n({
+                componentStringBaseUrls: ["/static/app/modules/languages"],
+            }),
+            loadTemplate("modules/activity"),
+        ]);
+        if (mountSignal.aborted) return;
+        i18n = translations;
+        storeView = createStoreView(root, i18n, mountSignal, activityTemplate);
         applyDocumentTitle(i18n, "ui.page.title.modules");
         composer = createPageComposer(root, {
             tutorials: guides,
