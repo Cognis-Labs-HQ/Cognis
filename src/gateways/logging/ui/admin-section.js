@@ -4,6 +4,7 @@ import { formatDateTime } from "/static/reuse/timestamp.js";
 import {
     createPagination,
     bindPaginationControls,
+    preservePaginationFocus,
     renderPaginationControls,
 } from "/static/reuse/pagination.js";
 
@@ -167,16 +168,18 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                   labels: {
                       previous: i18n.t("ui.reuse.previous"),
                       next: i18n.t("ui.reuse.next"),
-                      status: i18n.t("ui.reuse.pagination.page"),
+                      status: i18n.t("ui.reuse.pagination_page"),
                   },
               })
             : "";
         // Keep keyboard focus while the stream updates rows on the current page.
         if (markup === controlsMarkup) return;
         controlsMarkup = markup;
-        controlsElement.innerHTML = markup;
-        bindPaginationControls(controlsElement, pagination, {
-            onChange: renderSnapshot,
+        preservePaginationFocus(controlsElement, () => {
+            controlsElement.innerHTML = markup;
+            bindPaginationControls(controlsElement, pagination, {
+                onChange: renderSnapshot,
+            });
         });
     }
 

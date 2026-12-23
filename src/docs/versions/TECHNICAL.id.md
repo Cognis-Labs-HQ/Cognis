@@ -47,7 +47,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
-| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.14` |
+| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.15` |
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
@@ -85,7 +85,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
 | Registration          | `src/gateways/registration/`  | `1.2.26` |
-| Logging               | `src/gateways/logging/`       | `1.5.28` |
+| Logging               | `src/gateways/logging/`       | `1.5.29` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.31` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.41` |

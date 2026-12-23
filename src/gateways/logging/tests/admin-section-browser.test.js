@@ -7,6 +7,8 @@ import {
 } from "../../../ui/tests/integration/chromium.js";
 import { serveBrowserFixture } from "../../../ui/tests/integration/fixture-server.js";
 
+import { pressEnter } from "../../../ui/tests/integration/reuse/workspace.js";
+
 const chromium = process.env.COGNIS_BROWSER_TESTS === "1" && findChromium();
 
 test(
@@ -36,7 +38,7 @@ test(
         const root = document.querySelector("main");
         const section = createAdminSection({
             escapeHtml: String,
-            i18n: {t: key => key === "ui.reuse.pagination.page" ? "Page {{current}} of {{total}}" : key},
+            i18n: {t: key => key === "ui.reuse.pagination_page" ? "Page {{current}} of {{total}}" : key},
             apiFetch: async () => new Response(new ReadableStream({
                 start(controller) {
                     window.addLog = message => controller.enqueue(new TextEncoder().encode("event: log\\ndata: " + JSON.stringify({message}) + "\\n\\n"));
@@ -56,15 +58,44 @@ test(
         await browser.waitFor(status + " === 'Page 1 of 41'");
         assert.equal(await browser.evaluate(rows), 10);
         assert.equal(await browser.evaluate(first), "entry 401");
+        const focused = (direction) =>
+            browser.evaluate(
+                `document.activeElement.matches('[data-pagination-${direction}]')`,
+            );
+        await browser.evaluate(
+            "document.querySelector('[data-pagination-next]').focus()",
+        );
+        await pressEnter(browser);
+        assert.equal(await browser.evaluate(status), "Page 2 of 41");
+        assert.ok(await focused("next"));
+        await pressEnter(browser);
+        assert.equal(await browser.evaluate(status), "Page 3 of 41");
         const next = () =>
             browser.evaluate(
                 "document.querySelector('[data-pagination-next]').click()",
             );
-        for (let page = 1; page < 41; page++) await next();
+        for (let page = 3; page < 40; page++) await next();
+        await pressEnter(browser);
+        assert.ok(await focused("previous"));
         assert.equal(await browser.evaluate(rows), 1);
         await browser.evaluate("window.addLog('entry 402')");
         await browser.waitFor(rows + " === 2");
         assert.equal(await browser.evaluate(status), "Page 41 of 41");
+        await browser.evaluate(
+            "for(let i=403; i<=411; i++) window.addLog('entry ' + i)",
+        );
+        await browser.waitFor(status + " === 'Page 41 of 42'");
+        assert.ok(await focused("previous"));
+        await pressEnter(browser);
+        assert.equal(await browser.evaluate(status), "Page 40 of 42");
+        await browser.evaluate(
+            "document.querySelector('[name=logsKeyword]').focus(); for(let i=412; i<=421; i++) window.addLog('entry ' + i)",
+        );
+        await browser.waitFor(status + " === 'Page 40 of 43'");
+        assert.equal(
+            await browser.evaluate("document.activeElement.name"),
+            "logsKeyword",
+        );
         await browser.evaluate(
             "document.querySelector('.logs-stream-apply').click()",
         );

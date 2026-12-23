@@ -5,6 +5,7 @@
  *   createPagination(options) — creates a stateful paginator for array records.
  *   renderPaginationControls(options) — renders Previous, status, and Next controls.
  *   bindPaginationControls(root, pagination, options) — binds rendered controls.
+ *   preservePaginationFocus(root, render) — keeps focus inside an active pager during a redraw.
  *
  * Usage:
  *   const pagination = createPagination({ data: records, perPage: 10 });
@@ -111,7 +112,23 @@ export function bindPaginationControls(root, pagination, { onChange } = {}) {
     );
 }
 
+/** Restore only the active pager, switching direction at a page boundary. */
+export function preservePaginationFocus(root, render) {
+    const next = "[data-pagination-next]";
+    const previous = "[data-pagination-previous]";
+    const focused = root.querySelector(next + ":focus, " + previous + ":focus");
+    const direction = focused?.matches(next) ? next : previous;
+    render();
+    if (!focused) return;
+    const preferred = root.querySelector(direction + ":enabled");
+    const target =
+        preferred ??
+        root.querySelector(next + ":enabled, " + previous + ":enabled");
+    target?.focus({ preventScroll: true });
+}
+
 uiCtx.capabilities.contribute("ui:pagination", {
+    preservePaginationFocus,
     createPagination,
     renderPaginationControls,
     bindPaginationControls,

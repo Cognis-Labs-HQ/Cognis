@@ -163,9 +163,9 @@ export function createSettingsSection({ i18n, root, signal }) {
         return renderPaginationControls({
             page,
             labels: {
-                previous: i18n.t("gateway.auth.keyring.previous"),
-                next: i18n.t("gateway.auth.keyring.next"),
-                status: i18n.t("gateway.auth.keyring.page"),
+                previous: i18n.t("ui.reuse.previous"),
+                next: i18n.t("ui.reuse.next"),
+                status: i18n.t("ui.reuse.pagination_page"),
             },
             ariaLabel: i18n.t(labelKey),
             escapeHtml,

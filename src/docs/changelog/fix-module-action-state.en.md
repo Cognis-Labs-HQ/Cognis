@@ -16,7 +16,7 @@ Cognis limits optional public files and reclaims space for offline permissions. 
 
 ## Browse Administration Logs
 
-Administration Logs and Recent operations use the same page controls as Keyring Logs. Queued and running jobs appear alongside completed and failed jobs. Module operations now show start times and status in separate columns. Keyring keys and logs use the same table styles and independent page controls.
+Administration Logs and Recent operations use the same page controls as Keyring Logs. Queued and running jobs appear alongside completed and failed jobs. Module operations now show start times and status in separate columns. Keyring keys and logs use the same table styles and independent page controls. Keyboard focus stays on the active paging button as log entries arrive and moves to the available direction at the first or last page.
 
 ## Keep complete result lists
 

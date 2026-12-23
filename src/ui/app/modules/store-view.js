@@ -3,6 +3,7 @@ import {
     createPagination,
     renderPaginationControls,
     bindPaginationControls,
+    preservePaginationFocus,
 } from "../../reuse/pagination.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 
@@ -48,20 +49,10 @@ export function createStoreView(root, i18n, signal) {
         function bind() {
             bindPaginationControls(history, pagination, {
                 onChange(page) {
-                    const next =
-                        history.querySelector("[data-pagination-next]") ===
-                        document.activeElement;
-                    history.innerHTML = renderHistory(page);
-                    bind();
-                    const focusNext =
-                        page.hasNext && (next || !page.hasPrevious);
-                    history
-                        .querySelector(
-                            focusNext
-                                ? "[data-pagination-next]"
-                                : "[data-pagination-previous]",
-                        )
-                        ?.focus({ preventScroll: true });
+                    preservePaginationFocus(history, () => {
+                        history.innerHTML = renderHistory(page);
+                        bind();
+                    });
                 },
             });
         }
@@ -106,7 +97,7 @@ export function createStoreView(root, i18n, signal) {
             labels: {
                 previous: i18n.t("ui.reuse.previous"),
                 next: i18n.t("ui.reuse.next"),
-                status: i18n.t("ui.reuse.pagination.page"),
+                status: i18n.t("ui.reuse.pagination_page"),
             },
         });
         return `<h3 id="module-history-title">${escapeHtml(title)}</h3>
