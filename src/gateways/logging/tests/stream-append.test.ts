@@ -105,6 +105,58 @@ async function makeContext(
     };
 }
 
+test("log snapshots include every matching entry unless an explicit limit selects the latest", async () => {
+    const directory = await mkdtemp(
+        path.join(tmpdir(), "cognis-logging-results-"),
+    );
+    const previous = process.env.LOG_FILE;
+    process.env.LOG_FILE = path.join(directory, "app.log");
+    try {
+        const rows = Array.from({ length: 402 }, (_, index) =>
+            JSON.stringify({
+                level: index === 401 ? "info" : "error",
+                message: "entry-" + index,
+            }),
+        );
+        await writeFile(process.env.LOG_FILE, rows.join("\n") + "\n");
+        const ctx = await makeContext();
+        await bootstrap(ctx as any);
+        const handler = ctx.routeRegistry.getHandlers()[0];
+        const token = issueAccessToken("admin-test", "admin", 300);
+        for (const [suffix, count] of [
+            ["", 401],
+            ["&limit=2", 2],
+            ["&limit=0", 0],
+        ] as const) {
+            const req = new RequestRecorder("GET", token);
+            const res = new ResponseRecorder();
+            try {
+                await handler(
+                    req as any,
+                    res as any,
+                    new URL(
+                        "http://localhost/api/v1/logging/stream?severity=error" +
+                            suffix,
+                    ),
+                );
+                assert.equal(res.statusCode, count ? 200 : 400);
+                assert.equal(
+                    res.payload.match(/entry-\d+/g)?.length ?? 0,
+                    count,
+                );
+                if (count) assert.match(res.payload, /entry-400/);
+            } finally {
+                req.emit("close");
+                res.emit("close");
+            }
+        }
+    } finally {
+        if (previous === undefined) delete process.env.LOG_FILE;
+        else process.env.LOG_FILE = previous;
+        await rm(directory, { recursive: true, force: true });
+    }
+});
+
 test("logging stream route emits appended log entries during an open stream", async () => {
     const temporaryRoot = await mkdtemp(
         path.join(tmpdir(), "cognis-logging-test-"),

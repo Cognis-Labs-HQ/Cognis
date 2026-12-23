@@ -1,0 +1,43 @@
+# Module Update Schedules
+
+**Feature Branch:** fix-module-action-state
+
+## Schedule Checks and Updates
+
+Administrators can schedule checks and automatic updates separately and exclude individual modules without losing manual updates. The marketplace tour explains both schedules and exclusions. Activity times follow your time preferences and translated errors suggest how to retry.
+
+## Track Module Operations
+
+Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls. You can reload Modules during an operation and continue following its progress while module routes refresh. Recent operations include manual and automatic catalog refreshes, with ten results per page. The marketplace groups modules by category and scrolls after five rows. Filtering the marketplace keeps cards and buttons the same width as in a full row. The marketplace uses the categories supplied by each module. Authors can specify up to two general categories.
+
+## Keep Offline Storage Bounded
+
+Cognis limits optional public files and reclaims space for offline permissions. Online pages remain usable when the browser runs out of storage. Offline upgrades keep authorized module files available even when the browser lacks space for a second copy.
+
+## Browse Administration Logs
+
+Administration Logs and Recent operations use the same page controls as Keyring Logs. Queued and running jobs appear alongside completed and failed jobs. Module operations now show start times and status in separate columns. Keyring keys and logs use the same table styles and independent page controls. Keyboard focus stays on the active paging button as log entries arrive and moves to the available direction at the first or last page. When you page through keys or logs with the keyboard, focus stays in the same table’s page controls.
+
+## Keep complete result lists
+
+Search, logs, notifications and module history keep all matching results unless the caller explicitly requests a subset. Page size controls how many entries appear together.
+
+## Commits
+
+- [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
+- [015287e](https://github.com/Cognis-Labs-HQ/Cognis/commit/015287ecd09ca013799f9356a13bc3670fb39dbb)
+- [f1558a7](https://github.com/Cognis-Labs-HQ/Cognis/commit/f1558a74771a5a5e7b3cd50b3678cc89179ba378)
+- [cd29510](https://github.com/Cognis-Labs-HQ/Cognis/commit/cd29510512450c7bbce99184137af4b8ba2a66de)
+- [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
+- [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
+- [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
+- [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
+- [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)
+- [a826641](https://github.com/Cognis-Labs-HQ/Cognis/commit/a826641c9e9e069af0147db1bae935a73a3068f6)
+- [3ad4441](https://github.com/Cognis-Labs-HQ/Cognis/commit/3ad44412ea36d7e0ad6cc6ec8ca8ab208b65ddbd)
+- [c831624](https://github.com/Cognis-Labs-HQ/Cognis/commit/c8316241c06dea2482fdf47df815b75a1a0aa8a7)
+- [1c4b697](https://github.com/Cognis-Labs-HQ/Cognis/commit/1c4b697b46e78a06503d058f26cb8c3d82a49064)
+- [1f66750](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f66750f5b55b4f42e68b140f4f7de787e888cc4)
+- [0bb99eb](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bb99ebaf5d4489d71b4d60c377d70681f2e21c1)
+- [5fd7d06](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd7d0680a10ae8a99434fe5b29a525516fbaeee)
+- [841d514](https://github.com/Cognis-Labs-HQ/Cognis/commit/841d51496d08a487e8e51deaa0ec4d40d9fc8ba1)

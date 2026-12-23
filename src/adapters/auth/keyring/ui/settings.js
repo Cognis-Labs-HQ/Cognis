@@ -31,6 +31,7 @@ export function createSettingsSection({ i18n, root, signal }) {
     const {
         bindPaginationControls,
         createPagination,
+        preservePaginationFocus,
         renderPaginationControls,
     } = pagination;
     const createKeyringScope = uiCtx.capabilities.get("keyring:forComponent");
@@ -86,6 +87,7 @@ export function createSettingsSection({ i18n, root, signal }) {
     actions.signal.addEventListener("abort", () => unbindSecretVisibility?.(), {
         once: true,
     });
+    const keyPagination = createPagination({ data: [], perPage: 10 });
     const eventPagination = createPagination({ data: [], perPage: 10 });
     let keysExpanded = true;
     let logsExpanded = true;
@@ -105,8 +107,9 @@ export function createSettingsSection({ i18n, root, signal }) {
 
     function renderEntries(unlocked = isKeyringUnlocked()) {
         if (!unlocked) {
+            keyPagination.updateData([]);
             const obscured = `<span class="settings-keyring-obscured" aria-hidden="true">••••••••</span>`;
-            return `<div class="settings-table-wrap settings-keyring-entries"><table class="settings-keyring-table">
+            return `<div class="pagination-table-wrap settings-keyring-entries"><table class="pagination-table settings-keyring-table">
               <thead><tr>
                 <th>${escapeHtml(i18n.t("gateway.auth.keyring.label"))}</th>
                 <th>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</th>
@@ -120,8 +123,11 @@ export function createSettingsSection({ i18n, root, signal }) {
             </table></div>`;
         }
         const entries = listKeyringEntries();
-        const rows = entries.length
-            ? entries
+        // The paginator outlives a render. Only retain positions, never secret values.
+        const page = keyPagination.updateData(Array.from(entries.keys()));
+        const rows = page.items.length
+            ? page.items
+                  .map((index) => entries[index])
                   .map(
                       (
                           entry,
@@ -142,7 +148,7 @@ export function createSettingsSection({ i18n, root, signal }) {
                   )
                   .join("")
             : `<tr><td colspan="5" class="profile-empty">${escapeHtml(i18n.t("gateway.auth.keyring.empty"))}</td></tr>`;
-        return `<div class="settings-table-wrap settings-keyring-entries"><table class="settings-keyring-table">
+        return `<div class="pagination-table-wrap settings-keyring-entries"><table class="pagination-table settings-keyring-table">
           <thead><tr>
             <th>${escapeHtml(i18n.t("gateway.auth.keyring.label"))}</th>
             <th>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</th>
@@ -150,7 +156,21 @@ export function createSettingsSection({ i18n, root, signal }) {
             <th>${escapeHtml(i18n.t("gateway.auth.keyring.updated"))}</th>
             <th>${escapeHtml(i18n.t("gateway.auth.keyring.actions"))}</th>
           </tr></thead><tbody class="${unlocked ? "" : "is-locked"}">${rows}</tbody>
-        </table></div>`;
+        </table></div>${renderPager(page, "gateway.auth.keyring.keys")}`;
+    }
+
+    function renderPager(page, labelKey) {
+        if (!page.items.length) return "";
+        return renderPaginationControls({
+            page,
+            labels: {
+                previous: i18n.t("ui.reuse.previous"),
+                next: i18n.t("ui.reuse.next"),
+                status: i18n.t("ui.reuse.pagination_page"),
+            },
+            ariaLabel: i18n.t(labelKey),
+            escapeHtml,
+        });
     }
 
     function renderManager() {
@@ -215,24 +235,11 @@ export function createSettingsSection({ i18n, root, signal }) {
             : `<tr><td colspan="3" class="profile-empty">${escapeHtml(i18n.t(unlocked ? "gateway.auth.keyring.event_empty" : "gateway.auth.keyring.event_locked"))}</td></tr>`;
         return `<section class="settings-keyring-log" aria-labelledby="settings-keyring-log-title">
           <h4 id="settings-keyring-log-title" class="structured-content__subheading">${escapeHtml(i18n.t("gateway.auth.keyring.event_log"))}</h4>
-          <div class="settings-table-wrap"><table class="settings-keyring-table">
+          <div class="pagination-table-wrap"><table class="pagination-table settings-keyring-table">
             <thead><tr><th>${escapeHtml(i18n.t("gateway.auth.keyring.event"))}</th><th>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</th><th>${escapeHtml(i18n.t("gateway.auth.keyring.updated"))}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table></div>
-          ${
-              unlocked && events.length
-                  ? renderPaginationControls({
-                        page: eventPage,
-                        labels: {
-                            previous: i18n.t("gateway.auth.keyring.previous"),
-                            next: i18n.t("gateway.auth.keyring.next"),
-                            status: i18n.t("gateway.auth.keyring.page"),
-                        },
-                        ariaLabel: i18n.t("gateway.auth.keyring.log_pages"),
-                        escapeHtml,
-                    })
-                  : ""
-          }
+          ${renderPager(eventPage, "gateway.auth.keyring.log_pages")}
         </section>`;
     }
 
@@ -447,9 +454,23 @@ export function createSettingsSection({ i18n, root, signal }) {
             ?.addEventListener("toggle", (event) => {
                 logsExpanded = event.currentTarget.open;
             });
-        bindPaginationControls(settingsRoot, eventPagination, {
-            onChange: rerender,
-        });
+        for (const [selector, pager] of [
+            ['[data-keyring-section="keys"]', keyPagination],
+            ['[data-keyring-section="logs"]', eventPagination],
+        ]) {
+            bindPaginationControls(
+                settingsRoot.querySelector(selector),
+                pager,
+                {
+                    onChange: () =>
+                        preservePaginationFocus(
+                            settingsRoot,
+                            rerender,
+                            selector,
+                        ),
+                },
+            );
+        }
         settingsRoot
             .querySelector("#settings-keyring-toggle")
             ?.addEventListener(

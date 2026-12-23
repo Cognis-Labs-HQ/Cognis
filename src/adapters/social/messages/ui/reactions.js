@@ -8,8 +8,6 @@ import { resolveMemberDisplayName } from "/static/reuse/member-display-name.js";
 
 const log = bindCapability("ui:log");
 
-const MAX_EMOJI_PICKER_DISPLAY_COUNT = 80;
-
 async function loadAllEmojis(cache) {
     if (cache.emojiList) return cache.emojiList;
     try {
@@ -52,7 +50,6 @@ function emojiDisplayName(emoji, i18n, cache) {
  *
  * @param {{
  *   i18n: { t: (key: string) => string },
- *   maxEmojiDisplayCount?: number,
  *   onReactionUpdated?: (input: { roomId: string, messageId: string, emoji: string }) => Promise<void> | void
  * }} [options]
  * @returns {{
@@ -69,7 +66,6 @@ function emojiDisplayName(emoji, i18n, cache) {
  */
 export function createMessageReactionsController({
     i18n,
-    maxEmojiDisplayCount = MAX_EMOJI_PICKER_DISPLAY_COUNT,
     onReactionUpdated,
 } = {}) {
     const stateCache = {
@@ -315,7 +311,6 @@ export function createMessageReactionsController({
 
         function buildEmojiGridHtml(entries) {
             return entries
-                .slice(0, maxEmojiDisplayCount)
                 .map((entry) => {
                     const resolvedName = i18n.t(entry.name) ?? entry.name;
                     return `<button type="button" class="messages-emoji-picker-btn" data-emoji="${escapeHtml(entry.emoji)}" title="${escapeHtml(resolvedName)}">${escapeHtml(entry.emoji)}</button>`;

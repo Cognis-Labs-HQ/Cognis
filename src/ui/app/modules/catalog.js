@@ -58,7 +58,7 @@ export function prepareInstalledCatalog(
             (module) => module.uuid === installedModule.uuid,
         );
         if (!known) {
-            modules.push({ ...installedModule });
+            modules.push({ ...installedModule, installed: true });
             continue;
         }
         const catalogPresentation = Object.fromEntries(
@@ -101,4 +101,32 @@ export function prepareDiscoveredCatalog(
         if (status) known.status = status;
     }
     return prepareCatalog(modules, i18n, signal);
+}
+
+/** A single server operation can change several providers, including dependents without tasks. */
+export function reconcileLifecycle(previous, installed, dispatch) {
+    const current = new Map(installed.map((module) => [module.uuid, module]));
+    const changes = [];
+    for (const prior of previous) {
+        const module = current.get(prior.uuid);
+        if (!module) {
+            if (prior.status === "enabled")
+                changes.push([{ ...prior, status: "available" }, "uninstall"]);
+            continue;
+        }
+        if (module.restartRequired && !prior.restartRequired)
+            changes.push([module, "update"]);
+        else if (module.status === "enabled" && prior.status !== "enabled")
+            changes.push([module, "enable"]);
+        else if (prior.status === "enabled" && module.status !== "enabled")
+            changes.push([module, "disable"]);
+        current.delete(prior.uuid);
+    }
+    for (const module of current.values())
+        if (module.status === "enabled") changes.push([module, "enable"]);
+
+    // Notify each module, then invalidate routes and reload providers once.
+    changes.forEach(([module, action], index) =>
+        dispatch(module, action, index === changes.length - 1),
+    );
 }

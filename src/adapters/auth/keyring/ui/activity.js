@@ -7,7 +7,6 @@ import { loadKeyringI18n } from "./resources.js";
 
 const log = bindCapability("ui:log");
 
-export const MAX_ACTIVITY_EVENTS = 1000;
 export const MAX_ACTIVITY_BYTES = 64 * 1024;
 
 /** Retain recent activity within a separate budget without touching secrets. */
@@ -15,7 +14,7 @@ export function boundedKeyringActivity(events = []) {
     const retained = [];
     const encoder = new TextEncoder();
     let bytes = 2;
-    for (const event of events.slice(-MAX_ACTIVITY_EVENTS).reverse()) {
+    for (const event of events.toReversed()) {
         const size = encoder.encode(JSON.stringify(event)).byteLength;
         const separator = retained.length ? 1 : 0;
         if (bytes + size + separator > MAX_ACTIVITY_BYTES) continue;

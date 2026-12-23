@@ -7,9 +7,6 @@ import type { BootstrapLog } from "@cognis/core";
  * with a per-user AES-256-GCM key (see ../../../api/reuse/crypto.ts). Only the
  * account ID, read flag, and creation timestamp are stored in plaintext.
  *
- * Eviction mirrors the in-memory store: at most MAX_PER_USER rows per user are
- * kept; the oldest are deleted when the cap is exceeded.
- *
  * @module adapters/notify/internal/db-store
  */
 import { randomUUID } from "node:crypto";
@@ -35,8 +32,6 @@ interface EncryptedPayload {
     actionUrl?: string;
     metadata?: Record<string, unknown>;
 }
-
-const MAX_PER_USER = 50;
 
 class DatabaseInternalNotificationStore implements IInternalNotificationStore {
     constructor(
@@ -110,41 +105,6 @@ class DatabaseInternalNotificationStore implements IInternalNotificationStore {
                 created_at: now,
             },
         });
-
-        await this.evictOldest(envelope.recipientUsername);
-    }
-
-    private async evictOldest(accountId: string): Promise<void> {
-        const countResult = await this.db.executeCommand({
-            option: "SELECT",
-            table: "internal_notifications",
-            count: true,
-            where: [{ column: "account_id", value: accountId }],
-        });
-        const total = Number(
-            (countResult.rows?.[0] as Record<string, unknown>)?.cnt ?? 0,
-        );
-        if (total <= MAX_PER_USER) return;
-
-        const excess = total - MAX_PER_USER;
-        const idsResult = await this.db.executeCommand({
-            option: "SELECT",
-            table: "internal_notifications",
-            columns: ["id"],
-            where: [{ column: "account_id", value: accountId }],
-            orderBy: [{ column: "created_at", direction: "ASC" }],
-            limit: excess,
-        });
-        const ids = (idsResult.rows ?? []).map(
-            (row) => (row as Record<string, unknown>).id as string,
-        );
-        for (const id of ids) {
-            await this.db.executeCommand({
-                option: "DELETE",
-                table: "internal_notifications",
-                where: [{ column: "id", value: id }],
-            });
-        }
     }
 
     async list(username: string): Promise<InternalNotification[]> {

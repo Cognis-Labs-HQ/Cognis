@@ -21,6 +21,8 @@ The SPA router loads declared pages and cancels superseded mounts; direct URLs u
 
 The service worker caches public assets, not private API responses or authenticated documents. Mutable public resources may return cached bytes while an on-demand network refresh runs, bounded to once per minute. Content-hashed resources reuse immutable bytes. Worker updates wait for existing controlled tabs to close. Connection recovery offers a guarded refresh.
 
+The browser sets a shared storage quota for the site. The worker keeps up to 128 optional public files of at most 1 MiB each, separately from the boot files and module revisions. It checks available space when possible and pauses writes under pressure. If required permissions cannot be saved, protected offline navigation stays blocked. The next retry checks current consent. Cache cleanup leaves private snapshots and queued changes alone. The worker checks whether each file is still cached at write time so delayed refreshes count toward the same limit.
+
 Private offline snapshots and queued writes belong to their authenticated account/session and owner. Public cached code does not grant offline resource access. Shared banners, loading feedback and popups follow the host lifetime; provider failures are logged through the gateway.
 
 `showToast()` creates the notification and returns its dismiss function without waiting for `toast.css`. Concurrent calls share one load operation. Each attempt times out after five seconds. The loader retries once on error or timeout and removes only the failed `<link>` elements it created. If both attempts fail, the next call starts a new load. The animation callback skips dismissed notifications.

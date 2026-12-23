@@ -142,9 +142,15 @@ function renderSourceForm(i18n, source) {
     return sourceFormBuilder.render();
 }
 
-function renderMarketplaceSettingsForm(i18n, settings) {
+function renderMarketplaceSettingsForm(i18n, settings, installed) {
+    const options = [0, 1, 6, 12, 24].map((hours) => ({
+        value: String(hours),
+        label: hours
+            ? i18n.t("ui.app.modules.every_" + hours)
+            : i18n.t("ui.reuse.disabled"),
+    }));
     settingsFormBuilder = createFormBuilder(
-        { i18n, escapeHtml },
+        { i18n, escapeHtml, renderInfoTooltip },
         {
             formId: "module-marketplace-settings-form",
             formClassName: "module-source-form",
@@ -157,6 +163,35 @@ function renderMarketplaceSettingsForm(i18n, settings) {
                     value: settings.recommendedModulesUrl,
                     required: true,
                 },
+                ...["checkHours", "applyHours"].map((name) => ({
+                    type: "select",
+                    name,
+                    options,
+                    labelKey:
+                        name === "checkHours"
+                            ? "ui.app.modules.check_updates"
+                            : "ui.app.modules.apply_updates",
+                    value: String(settings[name] ?? 0),
+                    infoTooltip: {
+                        text: i18n.t("ui.app.modules.schedule_hint"),
+                        ariaLabel: i18n.t("ui.reuse.more_information"),
+                    },
+                })),
+                ...installed.map((module) => ({
+                    name: "exclude-" + module.uuid,
+                    type: "checkbox",
+                    slider: true,
+                    label: i18n
+                        .t("ui.app.modules.exclude")
+                        .replace(
+                            "{{module}}",
+                            module.localizedPresentation?.name ?? module.id,
+                        ),
+                    value: String(
+                        settings.excludedModuleUuids?.includes(module.uuid) ??
+                            false,
+                    ),
+                })),
             ],
         },
     );
@@ -166,8 +201,9 @@ function renderMarketplaceSettingsForm(i18n, settings) {
 export async function openMarketplaceSettings(
     i18n,
     initialPage = "settings",
-    { signal } = {},
+    { signal, modules = [] } = {},
 ) {
+    const installed = modules.filter((module) => module.installed);
     signal?.throwIfAborted();
     sources = await loadModuleSources();
     let settings = await loadModuleMarketplaceSettings();
@@ -182,7 +218,7 @@ export async function openMarketplaceSettings(
                 id: "settings",
                 title: i18n.t("ui.reuse.settings"),
                 body: () =>
-                    `${renderMarketplaceSettingsForm(i18n, settings)}<section class="module-settings-sources"><h3>${escapeHtml(i18n.t("ui.app.modules.sources"))}</h3>${renderSourceManager(i18n)}</section>`,
+                    `${renderMarketplaceSettingsForm(i18n, settings, installed)}<section class="module-settings-sources"><h3>${escapeHtml(i18n.t("ui.app.modules.sources"))}</h3>${renderSourceManager(i18n)}</section>`,
                 actions: [
                     {
                         id: "save-settings",
@@ -211,6 +247,10 @@ export async function openMarketplaceSettings(
         ],
         initialPageId: initialPage,
         onOpen: (overlay, _close, api) => {
+            overlay.toggleAttribute?.(
+                "data-marketplace-settings",
+                api.pageId === "settings",
+            );
             if (api.pageId === "editor") {
                 sourceFormController?.detach();
                 sourceFormController = sourceFormBuilder?.attach(
@@ -286,9 +326,22 @@ export async function openMarketplaceSettings(
                     "#module-marketplace-settings-form",
                 );
                 if (!settingsFormController?.validateAll(true)) return false;
-                settings = await saveModuleMarketplaceSettings(
-                    Object.fromEntries(new FormData(form)),
-                );
+                const values = Object.fromEntries(new FormData(form));
+                const exclusions = new Set(settings.excludedModuleUuids);
+                for (const module of installed) {
+                    if (
+                        form.elements.namedItem("exclude-" + module.uuid)
+                            .checked
+                    )
+                        exclusions.add(module.uuid);
+                    else exclusions.delete(module.uuid);
+                }
+                settings = await saveModuleMarketplaceSettings({
+                    recommendedModulesUrl: values.recommendedModulesUrl,
+                    checkHours: Number(values.checkHours),
+                    applyHours: Number(values.applyHours),
+                    excludedModuleUuids: [...exclusions],
+                });
                 showToast(i18n.t("ui.app.modules.settings_saved"), {
                     variant: "success",
                 });

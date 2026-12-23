@@ -41,16 +41,20 @@ export function areModuleDependenciesSatisfied(module, modules) {
     ].every(isSatisfied);
 }
 
-export function resolveModuleDependencyErrorMessage(error, i18n) {
-    if (
-        ![
-            "module_dependency_disabled",
-            "module_dependency_unavailable",
-        ].includes(error?.code)
-    ) {
-        return null;
-    }
-    return i18n.t("ui.app.modules.hard_dependency_blocked");
+const lifecycleErrorKeys = new Map([
+    ["module_dependency_disabled", "ui.app.modules.hard_dependency_blocked"],
+    ["module_dependency_unavailable", "ui.app.modules.hard_dependency_blocked"],
+    ["github_connection_timeout", "ui.app.modules.github_timeout_warning"],
+    ["module_install_timeout", "ui.app.modules.install_timeout"],
+    ["module_validation_failed", "ui.app.modules.validation_failed"],
+    ["module_busy", "ui.app.modules.task.busy"],
+    ["module_action_failed", "ui.app.modules.task.activation.failed"],
+    ["module_uninstall_failed", "ui.app.modules.task.uninstall.failed"],
+]);
+
+export function resolveModuleLifecycleErrorMessage(error, i18n) {
+    const key = lifecycleErrorKeys.get(error?.code);
+    return key ? i18n.t(key) : null;
 }
 
 function actionState(hard, soft) {
@@ -208,7 +212,7 @@ export async function confirmModuleDependencies(
                                 i18n.t("ui.app.modules.dependencies_ready");
                         } catch (error) {
                             showToast(
-                                resolveModuleDependencyErrorMessage(
+                                resolveModuleLifecycleErrorMessage(
                                     error,
                                     i18n,
                                 ) ??

@@ -65,9 +65,6 @@
   <string name="gateway.auth.keyring.keys">Keys</string>
   <string name="gateway.auth.keyring.logs">Logs</string>
   <string name="gateway.auth.keyring.log_pages">Keyring log pages</string>
-  <string name="gateway.auth.keyring.previous">Previous</string>
-  <string name="gateway.auth.keyring.next">Next</string>
-  <string name="gateway.auth.keyring.page">Page {{current}} of {{total}}</string>
   <string name="gateway.auth.keyring.event_log">Keyring activity</string>
   <string name="gateway.auth.keyring.event">Event</string>
   <string name="gateway.auth.keyring.event_empty">No keyring activity has been recorded.</string>

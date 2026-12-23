@@ -63,3 +63,121 @@ test(
         assert.equal(await browser.evaluate("window.result"), "separate");
     },
 );
+
+test(
+    "Keys and Logs paginate independently, clamp after deletion and clear on lock",
+    { skip: workspaceBrowserSkip, timeout: 30000 },
+    async (context) => {
+        const server = await serveBrowserFixture(
+            resolve(import.meta.dirname, "fixtures"),
+            {
+                staticRoots: {
+                    "/static/adapters/auth/keyring/": resolve(
+                        import.meta.dirname,
+                        "../ui",
+                    ),
+                },
+            },
+        );
+        context.after(() => server.close());
+        const browser = await launchChromium(findChromium());
+        context.after(() => browser.close());
+        await browser.command("Page.navigate", { url: server.url });
+        await browser.waitFor('document.title === "Keyring setup"');
+        await browser.evaluate(`(async () => {
+        await import("/static/reuse/pagination.js");
+        const {uiCtx} = await import("/static/reuse/ui-ctx.js");
+        const {createSettingsSection} = await import("/static/adapters/auth/keyring/settings.js");
+        let entries = Array.from({length:21}, (_,i)=>({id:"key-"+i, label:"Label "+i, source:"Fixture", value:"example-"+i,updatedAt:1}));
+        let unlocked = true;
+        const events = Array.from({length:21}, (_,i)=>({identifier:"log-"+i,type:"read",timestamp:1}));
+        for(const [method,fn] of Object.entries({
+            forComponent:()=>({}),
+            isUnlocked:()=>unlocked,
+            getRelockMinutes:()=>5,
+            readState:async()=>({exists:true,unlocked}),
+            list:()=>entries,
+            listEvents:()=>events,
+            delete:async id=>{entries=entries.filter(entry=>entry.id!==id);},
+        })) uiCtx.capabilities.contribute("keyring:"+method,fn);
+        const section = createSettingsSection({root:document.body,i18n:{t:key=>key}});
+        document.body.innerHTML=section.renderContent();
+        window.lockFixture=()=>{unlocked=false; window.dispatchEvent(new CustomEvent("cognis:keyring-event",{detail:{type:"locked"}}));};
+        await section.onRender();
+    })()`);
+        const keys = "document.querySelector('[data-keyring-section=keys]')";
+        const logs = "document.querySelector('[data-keyring-section=logs]')";
+        const focusNext = (section) =>
+            browser.evaluate(
+                section + ".querySelector('[data-pagination-next]').focus()",
+            );
+        const assertFocused = async (section, direction) =>
+            assert.equal(
+                await browser.evaluate(
+                    section +
+                        ".querySelector('[data-pagination-" +
+                        direction +
+                        "]') === document.activeElement",
+                ),
+                true,
+            );
+        const count = () =>
+            browser.evaluate(
+                keys + ".querySelectorAll('[data-keyring-id]').length",
+            );
+        assert.equal(await count(), 10);
+        assert.equal(
+            await browser.evaluate(
+                logs + ".querySelectorAll('tbody tr').length",
+            ),
+            10,
+        );
+        assert.equal(
+            await browser.evaluate(
+                "getComputedStyle(document.querySelector('.pagination-table')).borderCollapse",
+            ),
+            "collapse",
+        );
+        await focusNext(keys);
+        await pressEnter(browser);
+        await assertFocused(keys, "next");
+        await pressEnter(browser);
+        await assertFocused(keys, "previous");
+        await focusNext(logs);
+        await pressEnter(browser);
+        await assertFocused(logs, "next");
+        assert.equal(await count(), 1);
+        assert.equal(
+            await browser.evaluate(
+                keys + ".querySelector('[data-keyring-id]').dataset.keyringId",
+            ),
+            "key-20",
+        );
+        assert.equal(
+            await browser.evaluate(
+                logs + ".querySelector('tbody code').textContent",
+            ),
+            "log-10",
+        );
+        await browser.evaluate(
+            keys + ".querySelector('[data-keyring-delete]').click()",
+        );
+        await browser.waitFor(
+            "document.querySelectorAll('[data-keyring-id]').length===10",
+        );
+        assert.equal(
+            await browser.evaluate(
+                logs + ".querySelector('tbody code').textContent",
+            ),
+            "log-10",
+        );
+        await browser.evaluate("window.lockFixture()");
+        assert.equal(await count(), 0);
+        assert.equal(
+            await browser.evaluate(
+                "document.querySelectorAll('.pagination-controls').length",
+            ),
+            0,
+        );
+    },
+);

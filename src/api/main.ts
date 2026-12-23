@@ -1,7 +1,7 @@
 import type { Dirent } from "node:fs";
 import { registerSecretEncryption } from "./bootstrap/secret-encryption.js";
 import type { EngagementStore } from "@cognis/core";
-import { buildServer, discoverModuleSourcesOnStartup } from "./server.js";
+import { buildServer } from "./server.js";
 import type {
     ModuleManifest,
     ModuleRuntimeGateway,
@@ -571,7 +571,7 @@ const profileStore = capabilities.get<{
     ) => Promise<unknown>;
     searchProfiles: (
         query: string,
-        limit: number,
+        limit?: number,
         options?: { includeHidden?: boolean; requesterAccountId?: string },
     ) => Promise<
         Array<{
@@ -600,9 +600,9 @@ const moduleMarketplaceService = new ModuleMarketplaceService(
     (level, message, meta) => log(level, message, meta),
     systemCtx,
 );
-void discoverModuleSourcesOnStartup(moduleMarketplaceService, log);
 
 const server = buildServer({
+    discoverModulesOnStartup: true,
     moduleMarketplaceService,
     moduleRuntimeGateway: runtime,
     accountStore,

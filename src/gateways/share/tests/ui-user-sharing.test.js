@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 import test from "node:test";
+import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 
 const bootstrapSource = await readFile(
     new URL("../bootstrap/index.ts", import.meta.url),
@@ -126,11 +127,27 @@ test("share popup callbacks use only share gateway recipient and token routes", 
     assert.match(apiSource, /payload\?\.error\?\.code/);
 });
 
-test("share recipient search truncates results on the API-caller side", () => {
-    assert.match(
-        apiSource,
-        /searchUsers:[\s\S]*\/recipients\/users[\s\S]*payload\.data\.slice\(0, 10\)/,
+test("share recipient search returns every match from the API", async () => {
+    const data = Array.from({ length: 15 }, (_, index) => ({
+        id: String(index),
+    }));
+    const { buildShareTokenCallbacks } = loadTestModule(
+        new URL("../ui/reuse/share-api.js", import.meta.url),
+        {
+            "/static/reuse/api-client.js": {
+                apiFetch: async (path) => {
+                    assert.equal(path, "/api/v1/share/recipients/users?q=Jane");
+                    return Response.json({ data });
+                },
+            },
+        },
+        { encodeURIComponent },
     );
+    const callbacks = buildShareTokenCallbacks({
+        resourceType: "meeting",
+        resourceId: "example",
+    });
+    assert.deepEqual(await callbacks.searchUsers("Jane"), data);
 });
 
 test("share popup adds a created token to history before refetching", () => {

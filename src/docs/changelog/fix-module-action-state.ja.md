@@ -1,0 +1,43 @@
+# モジュールの定期更新
+
+**機能ブランチ:** fix-module-action-state
+
+## 更新の確認と適用を個別に設定
+
+管理者は確認と自動更新を個別に設定できます。除外したモジュールも手動で更新できます。 マーケットプレイスのツアーで両方のスケジュールと除外方法を説明します。操作時刻には個人の時刻設定が反映され、エラー時には再試行の手順が選択した言語で表示されます。
+
+## モジュールの操作状況を確認
+
+カードに状態と更新の方向を表示し、長いラベルは折り返します。すべての管理者が待機中と実行中の操作や最近の結果を確認できます。必須の依存関係でつながるモジュールの操作は順番に実行されます。無関係なモジュールは並行して処理できます。定期更新でモジュールが無効になると、開いているモジュールページでナビゲーションが更新され、対象モジュールの操作項目がブラウザーから消えます。モジュールのルートを更新している間も、モジュールページを再読み込みして操作の進捗を確認できます。最近の操作には手動・自動のカタログ更新が含まれ、1 ページに 10 件ずつ表示されます。カテゴリーでモジュールを絞り込み、6 行目以降はカタログ内をスクロールできます。絞り込み後も、カードとボタンの幅はモジュールが一列を埋めるときと同じです。マーケットプレイスでは各モジュールが提供するカテゴリーを使用します。作成者は一般的なカテゴリーを最大 2 つ指定できます。
+
+## オフラインストレージの制限
+
+Cognis は任意の公開ファイルの保存量を制限し、オフライン用の権限情報を保存する領域を確保します。ブラウザーの空き容量がなくなってもオンラインページを利用できます。更新時にコピー用の空き容量が不足しても、利用が許可されたモジュールのファイルはオフラインで使用できます。
+
+## 管理ログのページ移動
+
+管理ログと最近の操作でキーリングのログと同じページ操作を使用できます。待機中と実行中の操作も完了・失敗した操作と同じ一覧に表示されます。モジュールの操作の開始日時と状態を別々の列に表示します。キーリングのキーとログも同じ表の形式で表示され、ページを個別に切り替えられます。新しいログが届いてもページ移動ボタンのフォーカスを維持します。最初と最後のページでは使用できる方向のボタンに移動します。キーやログのページをキーボードで切り替えても、フォーカスは操作中の表のページ移動ボタンに残ります。
+
+## すべての検索結果と履歴を表示
+
+件数を明示的に指定しない限り、検索、ログ、通知、モジュールの履歴に一致するすべての結果が含まれます。ページサイズは一度に表示する件数を決めます。
+
+## コミット
+
+- [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)
+- [015287e](https://github.com/Cognis-Labs-HQ/Cognis/commit/015287ecd09ca013799f9356a13bc3670fb39dbb)
+- [f1558a7](https://github.com/Cognis-Labs-HQ/Cognis/commit/f1558a74771a5a5e7b3cd50b3678cc89179ba378)
+- [cd29510](https://github.com/Cognis-Labs-HQ/Cognis/commit/cd29510512450c7bbce99184137af4b8ba2a66de)
+- [dd16a5b](https://github.com/Cognis-Labs-HQ/Cognis/commit/dd16a5b6420ff1272cd21decb4e520510def143e)
+- [b9a590f](https://github.com/Cognis-Labs-HQ/Cognis/commit/b9a590ff739ed60e0f666b77af62c8673ff18ecf)
+- [6b41a32](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b41a3257a3cf6885e8bd3380f5365c32dc04f08)
+- [73e9886](https://github.com/Cognis-Labs-HQ/Cognis/commit/73e98867128d3886b519c5a70b436a374f73a027)
+- [0f246c0](https://github.com/Cognis-Labs-HQ/Cognis/commit/0f246c0d6030a6d32f6cfe024f16720a7510b134)
+- [a826641](https://github.com/Cognis-Labs-HQ/Cognis/commit/a826641c9e9e069af0147db1bae935a73a3068f6)
+- [3ad4441](https://github.com/Cognis-Labs-HQ/Cognis/commit/3ad44412ea36d7e0ad6cc6ec8ca8ab208b65ddbd)
+- [c831624](https://github.com/Cognis-Labs-HQ/Cognis/commit/c8316241c06dea2482fdf47df815b75a1a0aa8a7)
+- [1c4b697](https://github.com/Cognis-Labs-HQ/Cognis/commit/1c4b697b46e78a06503d058f26cb8c3d82a49064)
+- [1f66750](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f66750f5b55b4f42e68b140f4f7de787e888cc4)
+- [0bb99eb](https://github.com/Cognis-Labs-HQ/Cognis/commit/0bb99ebaf5d4489d71b4d60c377d70681f2e21c1)
+- [5fd7d06](https://github.com/Cognis-Labs-HQ/Cognis/commit/5fd7d0680a10ae8a99434fe5b29a525516fbaeee)
+- [841d514](https://github.com/Cognis-Labs-HQ/Cognis/commit/841d51496d08a487e8e51deaa0ec4d40d9fc8ba1)

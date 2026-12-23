@@ -8,7 +8,7 @@ Use an account with a vault and a feature that stores protected content, such as
 
 ## Examples
 
-Open protected content, check which feature requests access, and unlock the vault. In Settings, inspect entries and recent activity, then lock it again.
+Open protected content, check which feature requests access, and unlock the vault. In Settings, inspect entries and recent activity, then lock it again. Keys and Logs each show ten entries per page. Use Previous and Next in either section without changing the other section’s page.
 
 ## Expected Results
 

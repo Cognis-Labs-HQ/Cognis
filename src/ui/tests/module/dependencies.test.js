@@ -6,7 +6,7 @@ import {
     dependencyLifecycleAction,
     dependencyMessage,
     moduleDependencyActionState,
-    resolveModuleDependencyErrorMessage,
+    resolveModuleLifecycleErrorMessage,
     resolveInstallDependencies,
 } from "../../app/modules/dependencies.js";
 
@@ -45,23 +45,39 @@ test("module dependencies are satisfied only when every dependency is enabled", 
 test("dependency enablement failures resolve to a localized toast message", () => {
     const i18n = { t: (key) => `translated:${key}` };
     assert.equal(
-        resolveModuleDependencyErrorMessage(
+        resolveModuleLifecycleErrorMessage(
             { code: "module_dependency_disabled" },
             i18n,
         ),
         "translated:ui.app.modules.hard_dependency_blocked",
     );
     assert.equal(
-        resolveModuleDependencyErrorMessage(
+        resolveModuleLifecycleErrorMessage(
             { code: "module_dependency_unavailable" },
             i18n,
         ),
         "translated:ui.app.modules.hard_dependency_blocked",
     );
     assert.equal(
-        resolveModuleDependencyErrorMessage({ code: "other_failure" }, i18n),
+        resolveModuleLifecycleErrorMessage({ code: "other_failure" }, i18n),
         null,
     );
+});
+
+test("task failures use localized recovery instructions", () => {
+    for (const [code, key] of [
+        ["module_busy", "busy"],
+        ["module_action_failed", "activation.failed"],
+        ["module_uninstall_failed", "uninstall.failed"],
+    ]) {
+        assert.equal(
+            resolveModuleLifecycleErrorMessage(
+                { code, message: "Server message" },
+                { t: (key) => key },
+            ),
+            "ui.app.modules.task." + key,
+        );
+    }
 });
 
 test("dependency popup actions follow the requested module state", () => {
@@ -109,7 +125,7 @@ test("module dependency popup renders navigable cards and action-specific labels
     assert.match(source, /updateDependencyAction/);
     assert.match(
         source,
-        /resolveModuleDependencyErrorMessage\(\s*error,\s*i18n,?\s*\)/,
+        /resolveModuleLifecycleErrorMessage\(\s*error,\s*i18n,?\s*\)/,
     );
     assert.match(source, /label: i18n\.t\(`ui\.reuse\.\$\{action\}`\)/);
 
@@ -154,7 +170,7 @@ test("module dependency popup renders navigable cards and action-specific labels
     );
     assert.match(
         marketplaceSource,
-        /ensureModuleDependenciesReady\(module\)[\s\S]*pendingModuleActions\.set\(module\.uuid, action\)[\s\S]*beginButtonLoading\(target\)/,
+        /pendingModuleActions\.set\(module\.uuid,[\s\S]*refreshMarketplace\(\)[\s\S]*ensureModuleDependenciesReady\(module\)/,
     );
     assert.match(
         marketplaceSource,
@@ -172,7 +188,11 @@ test("installation and enablement both run dependency preflight", async () => {
     const preflightChecks = source.match(
         /\["install", "enable"\]\.includes\(action\)/g,
     );
-    assert.equal(preflightChecks?.length, 2);
+    assert.equal(preflightChecks?.length, 1);
+    assert.match(
+        source,
+        /ensureModuleDependenciesReady\(module\)[\s\S]*submitLifecycleAction\(module, action, signal\)/,
+    );
 });
 
 test("dependency guidance distinguishes optional, required, mixed and ready states", () => {

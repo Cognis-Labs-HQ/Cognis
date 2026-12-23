@@ -4,5 +4,5 @@
   <string name="gateway.logging.tutorial.logs.filter.logs.title">Protokolle filtern</string>
   <string name="gateway.logging.tutorial.logs.filter.logs.body">Grenzen Sie Protokolle mit Schweregrad, Stichwort und Zeitraum für die Untersuchung ein.</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.title">Protokolldetails lesen</string>
-  <string name="gateway.logging.tutorial.logs.read.log.details.body">Prüfen Sie Zeitstempel und strukturierte Details; aktualisieren Sie für einen neuen Stand.</string>
+  <string name="gateway.logging.tutorial.logs.read.log.details.body">Mit Zurück und Weiter sehen Sie jeweils zehn Protokolleinträge, die neuesten zuerst. Nach dem Anwenden von Filtern erscheint die erste Seite.</string>
 </resources>

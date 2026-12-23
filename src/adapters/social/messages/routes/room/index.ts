@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../../../../api/reuse/result-limit.js";
 import { jsonError } from "../../../../../api/reuse/json-responses.js";
 import { readMessageInput, readReceiptTime } from "./input.js";
 import {
@@ -235,10 +236,8 @@ export function createRoomHandler(dependencies: MessagesRoutesDependencies) {
                     );
                     return true;
                 }
-                const limit = Math.max(
-                    1,
-                    Math.min(100, Number(url.searchParams.get("limit") ?? 50)),
-                );
+                const limit = readResultLimit(url, res);
+                if (limit === null) return true;
                 const before = url.searchParams.get("before") ?? undefined;
                 const messages = await messagesStore.listMessages(
                     roomId,

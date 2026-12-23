@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../../../api/reuse/result-limit.js";
 import { hasMinRole, isAccessRole } from "@cognis/core";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
@@ -8,7 +9,6 @@ import type { DatabaseProfileStore, AccountProfile } from "../store.js";
 import { visibilityRank } from "../store.js";
 import { createFollowersCapability } from "../follow-membership.js";
 
-const SEARCH_RESULTS_LIMIT = 10;
 const SOCIAL_NOTIFICATION_CATEGORY = "social";
 
 export interface SocialNotificationDispatcher {
@@ -126,9 +126,11 @@ export function createSocialRoutes(
                 res.end(JSON.stringify({ data: [] }));
                 return true;
             }
+            const limit = readResultLimit(url, res);
+            if (limit === null) return true;
             const results = await profileStore.searchProfiles(
                 query,
-                SEARCH_RESULTS_LIMIT,
+                undefined,
                 {
                     includeHidden: hasAdminBypass(claims.role),
                     requesterAccountId: claims.sub,
@@ -138,7 +140,11 @@ export function createSocialRoutes(
                 (profile) => profile.accountId !== claims.sub,
             );
             res.writeHead(200, { "content-type": "application/json" });
-            res.end(JSON.stringify({ data: filtered.map(publicProfile) }));
+            res.end(
+                JSON.stringify({
+                    data: filtered.slice(0, limit).map(publicProfile),
+                }),
+            );
             return true;
         }
 

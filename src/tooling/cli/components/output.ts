@@ -65,12 +65,8 @@ export function renderComponentResults(payload: unknown): string {
                 ? `Channels: ${
                       raw.data.length
                           ? raw.data
-                                .slice(0, 10)
                                 .map((choice) => conciseText(choice, 60))
-                                .join(", ") +
-                            (raw.data.length > 10
-                                ? ", … (use -v for all channels)"
-                                : "")
+                                .join(", ")
                           : "none (managed by host)"
                   }.`
                 : undefined,

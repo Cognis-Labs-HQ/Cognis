@@ -55,7 +55,7 @@ export interface ApiDependencies {
     setProfileRole?: (accountId: string, role: string) => Promise<void>;
     searchProfiles?: (
         query: string,
-        limit: number,
+        limit?: number,
         options?: { includeHidden?: boolean; requesterAccountId?: string },
     ) => Promise<
         Array<{

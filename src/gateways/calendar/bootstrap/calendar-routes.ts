@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../../api/reuse/result-limit.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { validateOperationId } from "../../../api/reuse/operation-id.js";
 import { hasMinRole } from "@cognis/core";
@@ -107,21 +108,8 @@ export function createCalendarCoreRoutes({
         ) {
             const claims = ctx.requireAuth(req, res, "user");
             if (!claims) return true;
-            const limitParameter = url.searchParams.get("limit");
-            const limit =
-                limitParameter === null ? undefined : Number(limitParameter);
-            if (
-                limit !== undefined &&
-                (!Number.isSafeInteger(limit) || limit < 1)
-            ) {
-                sendCalendarError(
-                    res,
-                    "bad_request",
-                    "The limit parameter must be a positive integer.",
-                    400,
-                );
-                return true;
-            }
+            const limit = readResultLimit(url, res);
+            if (limit === null) return true;
             const results = await runUpcomingEventsFlow({
                 accountId: claims.sub,
                 limit,

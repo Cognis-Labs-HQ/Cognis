@@ -45,7 +45,7 @@ export async function incrementEmojiUsage(
 export async function getTopEmojiUsage(
     db: DatabaseExecutor,
     accountId: string,
-    limit: number,
+    limit?: number,
 ): Promise<EmojiUsageRow[]> {
     const result = await db.executeCommand({
         option: "SELECT",

@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+サーバーは `modules:schedule` を `plan`、`check`、`apply`、`after` の順に実行します。確認時刻には `modules:schedule:check` の `sources`、`discover`、`after` を、更新時刻には `modules:schedule:apply` の `select`、`enqueue`、`after` を実行します。`enqueue` でインストールを予約します。最終結果はモジュールの操作履歴で確認できます。
+
 ### リポジトリ契約
 
 1 つの Git リポジトリは 1 つのモジュールを提供します。そのルートには、`manifest.json`、`package.json`、`routes.json`、および必須の `bootstrap.js` と任意のエントリポイント`api/index.js`、`ui/index.js`、`cli/index.js` が含まれます。`bootstrap.js` は唯一のシステム統合エントリであり、`ctx` を受け取ります。インポートはリポジトリ内のファイルに限定し、ホストと他のコンポーネントの動作は ctx の機能とフローを通じて取得します。公開するケイパビリティとフローステージでは、ライフサイクルのクリーンアップが追跡できるよう、必ず `ctx` を使用します。セキュリティ上重要な登録は引き続き制限され、`privileged: true` が必要です。通常のインポート、API URL、共有スタイルクラスによってモジュールが特権扱いになることはありません。
@@ -60,7 +62,9 @@
 
 ### アセットとタグを保存する
 
-モジュールは、より広範な `categories` と一緒に `tags` を宣言できます。どちらもマーケットプレイスのフィルタリングに参加します。アートワークは `assets/` の下のリポジトリ ルートに保存されます。カタログ アイコンには `assets/icon.svg` または `assets/icon.png` を、詳細ページのヒーローには `assets/banner.svg`、`assets/banner.png`、または `assets/banner.jpg` を指定します。選択したパスを `manifest.json` で `assets.icon` および `assets.banner` として宣言します。オプションのギャラリー画像は `assets.screenshots` にリストされています。アートワークには秘密や個人データが含まれないようにしてください。
+`categories` には空でない異なるカテゴリーを 1 つまたは 2 つ指定します。他のモジュールでも使える一般的な分野を選び、個別の機能や製品名にはタグを使います。表示名はモジュール独自の翻訳キーで指定できます。`module.<namespace>.category.<id>` の末尾に共通の固定 ID を使うと、言語にかかわらず関連するモジュールをまとめられます。
+
+アートワークは `assets/` の下のリポジトリ ルートに保存されます。カタログ アイコンには `assets/icon.svg` または `assets/icon.png` を、詳細ページのヒーローには `assets/banner.svg`、`assets/banner.png`、または `assets/banner.jpg` を指定します。選択したパスを `manifest.json` で `assets.icon` および `assets.banner` として宣言します。オプションのギャラリー画像は `assets.screenshots` にリストされています。アートワークには秘密や個人データが含まれないようにしてください。
 
 導入済みモジュールの詳細表示は、ルートの README を完全一致の言語、基底言語、英語、ルートの `README.md`、カタログの README、言語別またはカタログの説明の順で選択します。このマーケットプレイス表示は、マニフェストで指定する Docs 用の `docs/README.en.md`、`docs/USAGE.en.md`、`docs/TECHNICAL.en.md` 文書群とは別です。
 

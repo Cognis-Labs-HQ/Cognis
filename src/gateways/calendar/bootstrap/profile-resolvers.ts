@@ -35,9 +35,13 @@ export function createCalendarProfileResolvers(
         ? async (input: { ownerAccountId: string; query: string }) => {
               const query = input.query.trim();
               if (!query) return [];
-              const candidates = await profileStore.searchProfiles(query, 25, {
-                  includeHidden: false,
-              });
+              const candidates = await profileStore.searchProfiles(
+                  query,
+                  undefined,
+                  {
+                      includeHidden: false,
+                  },
+              );
               const permitted = await Promise.all(
                   candidates
                       .filter(

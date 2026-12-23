@@ -8,7 +8,7 @@ Log administration requires administrator access.
 
 ## Examples
 
-Filter logs by the available controls, inspect a relevant failure and adjust output levels or rotation through logging settings.
+Filter logs by the available controls, inspect a relevant failure and adjust output levels or rotation through logging settings. Use Previous and Next to inspect ten log entries per page, newest first. Applying filters returns you to the first page.
 
 ## Expected Results
 

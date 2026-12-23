@@ -67,6 +67,7 @@
   <string name="ui.reuse.add">追加</string>
   <string name="ui.reuse.edit">編集</string>
   <string name="ui.reuse.back">戻る</string>
+  <string name="ui.reuse.pagination_page">{{total}} ページ中 {{current}} ページ</string>
   <string name="ui.reuse.previous">前へ</string>
   <string name="ui.reuse.next">次へ</string>
   <string name="ui.reuse.remove">削除</string>
@@ -708,13 +709,6 @@
   <string name="ui.tutorial.users.directory.roles.and.access.body">役割と有効状態でアクセスを管理します。自分のアカウントの操作は保護される場合があります。</string>
   <string name="ui.tutorial.users.directory.account.actions.title">アカウントへの操作</string>
   <string name="ui.tutorial.users.directory.account.actions.body">操作メニューにはパスワード、確認、保存容量などの管理機能があります。削除には別の確認が必要です。</string>
-  <string name="ui.tutorial.marketplace.browse.title">モジュール一覧</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.title">検索と提供元</string>
-  <string name="ui.tutorial.marketplace.browse.discovery.and.sources.body">モジュール一覧を更新し、設定から提供元を確認できます。</string>
-  <string name="ui.tutorial.marketplace.browse.module.details.title">モジュールの詳細</string>
-  <string name="ui.tutorial.marketplace.browse.module.details.body">カードを開くと、説明、バージョン、発行元、リリースチャンネルを確認できます。</string>
-  <string name="ui.tutorial.marketplace.browse.install.and.update.title">導入と更新</string>
-  <string name="ui.tutorial.marketplace.browse.install.and.update.body">導入、更新、削除の前に、依存関係と再起動の案内を確認します。</string>
   <string name="ui.tutorial.docs.read.title">ドキュメント</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.title">ページを読む</string>
   <string name="ui.tutorial.docs.read.read.the.current.page.body">選択した文書を読み、関連する操作は文書内のリンクから確認します。</string>
@@ -729,8 +723,6 @@
   <string name="ui.tutorial.settings.general.release.notes.body">更新後にリリースノートを表示するかを選びます。変更履歴のページからも各コンポーネントの履歴を読めます。</string>
   <string name="ui.tutorial.users.directory.find.account.title">アカウントを選ぶ</string>
   <string name="ui.tutorial.users.directory.find.account.body">アカウント名を確認し、行を展開して詳細を調べます。アクセスの変更やアカウント操作の前に、対象の本人確認を行ってください。</string>
-  <string name="ui.tutorial.marketplace.browse.review.source.title">提供元を確認する</string>
-  <string name="ui.tutorial.marketplace.browse.review.source.body">マーケットプレイスの設定でリポジトリーの提供元を確認します。変更後は一覧を更新し、インストール前に発行元を確認します。</string>
   <string name="ui.tutorial.workspace.query.title">ページを検索する</string>
   <string name="ui.tutorial.workspace.query.body">ページ名や設定名を二文字以上入力すると、下に候補が表示されます。</string>
   <string name="ui.tutorial.workspace.options.title">検索を絞り込む</string>
@@ -745,13 +737,6 @@
   <string name="ui.tutorial.workspace.widgets.body">ワークスペースにはアカウント情報、デジタル時計、今後の予定が表示されます。アナログ時計はウィジェットの配置操作から任意で追加できます。予定のリンクから対応するカレンダー項目を開けます。</string>
   <string name="ui.tutorial.workspace.replay.title">ページのガイドを再生する</string>
   <string name="ui.tutorial.workspace.replay.body">ページ見出しの疑問符からガイドを再生できます。複数ある場合は、学びたい作業を選びます。</string>
-  <string name="ui.tutorial.marketplace.details.title">モジュールの詳細とリリース</string>
-  <string name="ui.tutorial.marketplace.details.review.release.title">リリースを確認する</string>
-  <string name="ui.tutorial.marketplace.details.review.release.body">インストールや更新の前にバージョンとチャンネルを確認します。反映に再起動が必要な場合は案内に従います。</string>
-  <string name="ui.tutorial.marketplace.details.configure.module.title">プロバイダーを設定する</string>
-  <string name="ui.tutorial.marketplace.details.configure.module.body">設定からモジュールの構成を確認します。必須項目と認証情報を確認してから保存します。</string>
-  <string name="ui.tutorial.marketplace.details.manage.lifecycle.title">インストールと更新を管理する</string>
-  <string name="ui.tutorial.marketplace.details.manage.lifecycle.body">詳細操作からチャンネル変更や削除を行えます。削除前に依存関係とデータ削除の選択を確認します。</string>
   <string name="ui.tutorial.workspace.notification.pane.body">このパネルで更新を確認します。項目からリンクを開く、すべて既読にして未読数を消す、クリアで通知を削除する操作ができます。</string>
   <string name="ui.tutorial.workspace.account.options.title">アカウントメニューのリンク</string>
   <string name="ui.tutorial.workspace.account.options.body">設定からアカウント、言語、表示を調整し、ドキュメントからヘルプを開けます。プロフィールのリンクが表示されていれば、自分のページを開けます。</string>

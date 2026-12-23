@@ -161,12 +161,12 @@ test("InternalNotificationStore: isolates by username", () => {
     assert.equal(store.list("judy").length, 0);
 });
 
-test("InternalNotificationStore: respects MAX_PER_USER cap (50)", () => {
+test("InternalNotificationStore: keeps every notification until removed", () => {
     const store = new InternalNotificationStore();
     for (let i = 0; i < 60; i++) {
         store.add(makeEnvelope("maxed", `Msg ${i}`));
     }
-    assert.equal(store.list("maxed").length, 50);
+    assert.equal(store.list("maxed").length, 60);
     assert.equal(store.list("maxed")[0].subject, "Msg 59");
 });
 

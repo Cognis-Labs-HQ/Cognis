@@ -523,6 +523,13 @@ export class MarketplaceRepository {
             !Array.isArray(manifest.capabilities) ||
             !Array.isArray(manifest.categories) ||
             manifest.categories.length === 0 ||
+            manifest.categories.length > 2 ||
+            !manifest.categories.every(
+                (value) => typeof value === "string" && value.trim().length > 0,
+            ) ||
+            new Set(
+                manifest.categories.map((value) => value.trim().toLowerCase()),
+            ).size !== manifest.categories.length ||
             !Array.isArray(manifest.tags) ||
             manifest.tags.length === 0 ||
             !this.isDependencyList(manifest.hardDependencies) ||

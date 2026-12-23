@@ -658,7 +658,28 @@ body:not([data-theme="light"]) .markdown-code-inline code {
     transform: rotate(180deg);
 }
 
+.pagination-table-wrap {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.pagination-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pagination-table th,
+.pagination-table td {
+    padding: 0.8rem;
+    text-align: start;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--border-color, currentColor);
+}
+
 .pagination-controls {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     justify-content: center;

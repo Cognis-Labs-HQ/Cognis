@@ -252,6 +252,7 @@ export function registerOfflineRuntime(ctx) {
     let blocker;
     let dismissBlocker;
     let lastPolicySync;
+    let policyRetry;
     const syncAccess = () => {
         const worker = globalThis.navigator?.serviceWorker?.controller;
         const allowed = offlinePolicy.allows();
@@ -261,19 +262,30 @@ export function registerOfflineRuntime(ctx) {
             lastPolicySync.allowed === allowed
         )
             return;
+        clearTimeout(policyRetry);
         const sync = { worker, allowed };
         lastPolicySync = sync;
         void offlineWorkerRequest("COGNIS_OFFLINE_ACCESS", {
             allowed,
-        }).catch((error) => {
-            if (lastPolicySync === sync) lastPolicySync = undefined;
-            void log("error", "[offline] worker policy sync failed", {
-                operation: "syncAccess",
-                errorName: error?.name,
-                code: error?.message,
-                workerState: worker?.state,
+        })
+            .then((result) => {
+                if (!result?.storagePressure || lastPolicySync !== sync) return;
+                // Re-evaluate consent at retry time, including account changes.
+                policyRetry = setTimeout(() => {
+                    if (lastPolicySync !== sync) return;
+                    lastPolicySync = undefined;
+                    syncAccess();
+                }, 60_000);
+            })
+            .catch((error) => {
+                if (lastPolicySync === sync) lastPolicySync = undefined;
+                void log("error", "offline_worker_policy_sync_failed", {
+                    operation: "syncAccess",
+                    errorName: error?.name,
+                    code: error?.message,
+                    workerState: worker?.state,
+                });
             });
-        });
     };
     globalThis.navigator?.serviceWorker?.addEventListener?.(
         "controllerchange",

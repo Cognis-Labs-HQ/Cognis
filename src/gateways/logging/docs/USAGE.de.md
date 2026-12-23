@@ -8,7 +8,7 @@ Protokollverwaltung benötigt Administratorrechte.
 
 ## Beispiele
 
-Filtere Einträge, untersuche einen Fehler und passe Ausgabe oder Rotation in den Protokolleinstellungen an.
+Filtere Einträge, untersuche einen Fehler und passe Ausgabe oder Rotation in den Protokolleinstellungen an. Mit Zurück und Weiter sehen Sie jeweils zehn Protokolleinträge, die neuesten zuerst. Nach dem Anwenden von Filtern erscheint die erste Seite.
 
 ## Erwartete Ergebnisse
 

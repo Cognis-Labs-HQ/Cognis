@@ -1,3 +1,4 @@
+import { readResultLimit } from "../../../api/reuse/result-limit.js";
 import { createShareEmailHandler } from "./share-email.js";
 import type { ContentRequirement } from "./load-content.js";
 import { isGuestSessionClosed } from "./guest-session-status.js";
@@ -726,6 +727,8 @@ export function createShareRoutes(input: {
             const claims = routeContext.requireAuth(req, res, "user");
             if (!claims) return true;
             const query = String(url.searchParams.get("q") ?? "").trim();
+            const limit = readResultLimit(url, res);
+            if (limit === null) return true;
             const profileStore = input.gateway.getCapability<{
                 searchProfiles?: (
                     query: string,
@@ -747,6 +750,7 @@ export function createShareRoutes(input: {
             sendJson(res, 200, {
                 data: profiles
                     .filter((profile) => profile.accountId !== claims.sub)
+                    .slice(0, limit)
                     .map((profile) => ({
                         type: "user",
                         id: profile.accountId,

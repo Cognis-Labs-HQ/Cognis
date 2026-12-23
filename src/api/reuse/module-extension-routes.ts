@@ -864,16 +864,20 @@ export function createModuleExtensionRoutes(
         return true;
     }
 
+    function findHandler(req: IncomingMessage, url: URL) {
+        const method = (req.method || "GET").toUpperCase();
+        return handlers.find(
+            (entry) =>
+                entry.method === method && entry.routePath === url.pathname,
+        );
+    }
+
     async function handle(
         req: IncomingMessage,
         res: ServerResponse,
         url: URL,
     ): Promise<boolean> {
-        const method = (req.method || "GET").toUpperCase();
-        const match = handlers.find(
-            (entry) =>
-                entry.method === method && entry.routePath === url.pathname,
-        );
+        const match = findHandler(req, url);
         if (!match) return false;
         if (!isModuleEnabled(match.moduleId) && !match.allowWhenDisabled) {
             res.writeHead(503, { "content-type": "application/json" });
@@ -918,6 +922,9 @@ export function createModuleExtensionRoutes(
     return {
         uninstall,
         handle(req, res, url) {
+            // Only published extension routes need to wait for teardown. Look up
+            // the handler again after refresh so a disposed handler never runs.
+            if (!findHandler(req, url)) return Promise.resolve(false);
             return refreshQueue.then(() => {
                 const pending = handle(req, res, url);
                 activeRequests.add(pending);

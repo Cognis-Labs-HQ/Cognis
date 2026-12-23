@@ -68,7 +68,7 @@ During login, the adapter opportunistically attempts to decrypt an existing vaul
 
 ### Recover Activity Growth
 
-The encrypted vault retains at most 1,000 recent activity events within a 64 KiB history budget; secret values are never removed to meet that budget. Repeated background reads share pending persistence. Authenticated GET can return an existing vault up to the 8 MiB hard limit so the client can compact its history, even when the configured write limit is lower. PUT still enforces the configured limit. A failed background sync shows an error toast and retains the encrypted local copy.
+The encrypted vault retains recent activity events within a 64 KiB history budget; secret values are never removed to meet that budget. Repeated background reads share pending persistence. Authenticated GET can return an existing vault up to the 8 MiB hard limit so the client can compact its history, even when the configured write limit is lower. PUT still enforces the configured limit. A failed background sync shows an error toast and retains the encrypted local copy.
 
 ### Current State on Entry
 

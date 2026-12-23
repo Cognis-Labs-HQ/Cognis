@@ -33,7 +33,7 @@ function overlap(left, right) {
 }
 
 /** Rank concise same-layer suggestions from labels, vocabulary metadata, and shared references. */
-export function similarEntries(entry, entries, limit = 6) {
+export function similarEntries(entry, entries, limit) {
     const sourceLabel = units(entry.label);
     const sourceFields = units(primitiveFieldText(entry));
     const sourceReferences = new Set(
