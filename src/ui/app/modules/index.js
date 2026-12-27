@@ -494,10 +494,7 @@ function refreshMarketplace() {
         top: window.scrollY,
     };
     const categories = categoryCounts(modules, filters, i18n);
-    const scrollTop =
-        pageRoot?.querySelector(".module-store-grid")?.scrollTop ?? 0;
-    composer?.refreshElements(["module-store"]);
-    storeView?.attach(scrollTop);
+    storeView?.refresh(() => composer?.refreshElements(["module-store"]));
     if (selectedModule?.status === "enabled")
         void mountConfigurationLinks(
             pageRoot,

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { findChromium, launchChromium } from "../integration/chromium.js";
+import { pressEnter } from "../integration/reuse/workspace.js";
 import { serveBrowserFixture } from "../integration/fixture-server.js";
 
 const chromium = process.env.COGNIS_BROWSER_TESTS === "1" && findChromium();
@@ -203,7 +204,7 @@ test(
 );
 
 test(
-    "the grid scrolls after five rows and history pages retain their place across task polls",
+    "the grid scrolls after five rows and history retains its page and keyboard focus across task polls",
     {
         skip: !chromium && "Requires Chromium",
         timeout: 30000,
@@ -343,13 +344,12 @@ test(
         await browser.evaluate(
             "document.querySelector('.module-store-grid').scrollTop=120",
         );
-        const next = () =>
-            browser.evaluate(
-                history + ".querySelector('[data-pagination-next]').click()",
-            );
-        await next();
+        await browser.evaluate(
+            history + ".querySelector('[data-pagination-next]').focus()",
+        );
+        await pressEnter(browser);
         assert.equal(await count(), 10);
-        await next();
+        await pressEnter(browser);
         assert.equal(await count(), 1);
         tasks[20].status = "failed";
         await browser.waitFor(history + ".textContent.includes('Failed')");
@@ -360,9 +360,14 @@ test(
             ),
             120,
         );
-        await browser.evaluate(
-            history + ".querySelector('[data-pagination-previous]').click()",
+        assert.equal(
+            await browser.evaluate(
+                history +
+                    ".querySelector('[data-pagination-previous]') === document.activeElement",
+            ),
+            true,
         );
+        await pressEnter(browser);
         assert.equal(await count(), 10);
     },
 );

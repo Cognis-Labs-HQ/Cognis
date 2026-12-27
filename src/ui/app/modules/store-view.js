@@ -36,7 +36,10 @@ export function createStoreView(root, i18n, signal, activityTemplate) {
     signal.addEventListener("abort", () => observer?.disconnect(), {
         once: true,
     });
-    function attach(scrollTop) {
+    function refresh(redraw) {
+        const scrollTop =
+            root.querySelector(".module-store-grid")?.scrollTop ?? 0;
+        preservePaginationFocus(root, redraw, "[data-module-history]");
         observer?.disconnect();
         const grid = root.querySelector(".module-store-grid");
         if (grid) {
@@ -133,5 +136,5 @@ export function createStoreView(root, i18n, signal, activityTemplate) {
             ? `<section class="module-activity" data-module-history aria-live="polite">${renderHistory(page)}</section>`
             : "";
     }
-    return { render, attach };
+    return { render, refresh };
 }
