@@ -28,7 +28,7 @@ Search, logs, notifications and module history keep all matching results unless 
 
 ## Log History
 
-Open Logs to see ten entries per page from the active file. Select dates to include matching retained archives. Choose one day or two dates for a range. Only days with logs are selectable. Info is the default. Select All for debug entries. If a log archive cannot be indexed, the warning follows the configured console format and the separate console and file thresholds. Active logs remain available.
+Open Logs to see ten entries per page from the active file. Select dates to include matching retained archives. Choose one day or two dates for a range. Only days with logs are selectable. Info is the default. Select All for debug entries. If creating or removing an archive index fails, the warning follows the configured console format and the separate console and file thresholds. Active logs remain available.
 
 ## Storage and Registration
 

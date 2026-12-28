@@ -71,7 +71,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.13` |
 | Registration          | `src/gateways/registration/`  | `1.2.29` |
-| Logging               | `src/gateways/logging/`       | `1.5.34` |
+| Logging               | `src/gateways/logging/`       | `1.5.35` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.31` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.42` |

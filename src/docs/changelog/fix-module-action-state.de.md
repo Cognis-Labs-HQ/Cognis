@@ -28,7 +28,7 @@ Suche, Protokolle, Benachrichtigungen und Modulverlauf zeigen alle Treffer an, s
 
 ## Protokollverlauf
 
-Protokolle zeigt zehn Einträge der aktiven Datei pro Seite. Wählen Sie Daten aus, um passende aufbewahrte Archive einzubeziehen. Wählen Sie einen Tag oder zwei Daten für einen Zeitraum. Nur Tage mit Protokollen sind wählbar. Die Standardstufe ist Info. Alle zeigt auch Debug-Einträge. Kann ein Protokollarchiv nicht indexiert werden, gelten für die Warnung das konfigurierte Konsolenformat und die getrennten Schwellenwerte für Konsole und Datei. Aktuelle Protokolle bleiben verfügbar.
+Protokolle zeigt zehn Einträge der aktiven Datei pro Seite. Wählen Sie Daten aus, um passende aufbewahrte Archive einzubeziehen. Wählen Sie einen Tag oder zwei Daten für einen Zeitraum. Nur Tage mit Protokollen sind wählbar. Die Standardstufe ist Info. Alle zeigt auch Debug-Einträge. Schlägt das Erstellen oder Entfernen eines Archivindexes fehl, gelten für die Warnung das konfigurierte Konsolenformat und die getrennten Schwellenwerte für Konsole und Datei. Aktuelle Protokolle bleiben verfügbar.
 
 ## Speicher und Registrierung
 

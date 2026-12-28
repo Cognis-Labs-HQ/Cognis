@@ -177,22 +177,44 @@ export class Logger {
         };
     }
 
+    private routeEntry(
+        level: LogLevel,
+        message: string,
+        meta?: Record<string, unknown>,
+    ): string {
+        if (LEVEL_PRIORITY[level] >= LEVEL_PRIORITY[this.consoleLevel]) {
+            writeConsoleLog(level, message, meta, this.consoleFormat);
+        }
+        if (LEVEL_PRIORITY[level] < LEVEL_PRIORITY[this.fileLevel]) return "";
+        return serializeLogEntry(createLogEntry(level, message, meta)) + "\n";
+    }
+
     async log(
         level: LogLevel,
         message: string,
         meta?: Record<string, unknown>,
     ): Promise<void> {
-        const entry = createLogEntry(level, message, meta);
-        const line = `${serializeLogEntry(entry)}\n`;
-        if (LEVEL_PRIORITY[level] >= LEVEL_PRIORITY[this.consoleLevel]) {
-            writeConsoleLog(level, message, meta, this.consoleFormat);
-        }
-        if (LEVEL_PRIORITY[level] < LEVEL_PRIORITY[this.fileLevel]) {
-            return;
-        }
+        const line = this.routeEntry(level, message, meta);
+        if (!line) return;
         const appendLogEntry = async () => {
-            await this.rotateIfNeeded(Buffer.byteLength(line, "utf8"));
-            await this.fileAppend(this.filePath, line);
+            // Append diagnostics in this write. Re-entering log() would wait
+            // on this same queue and could trigger another rotation.
+            let content = line;
+            await this.rotateIfNeeded(
+                Buffer.byteLength(line, "utf8"),
+                (error) => {
+                    content += this.routeEntry(
+                        "warn",
+                        "logging_archive_index_failed",
+                        {
+                            component: "logging-gateway",
+                            operation: "rotation",
+                            code: error.code,
+                        },
+                    );
+                },
+            );
+            await this.fileAppend(this.filePath, content);
         };
         await this.enqueueWrite(appendLogEntry);
     }
@@ -213,7 +235,10 @@ export class Logger {
         await pendingWrite;
     }
 
-    private async rotateIfNeeded(incomingBytes: number): Promise<void> {
+    private async rotateIfNeeded(
+        incomingBytes: number,
+        indexFailure: (error: NodeJS.ErrnoException) => void,
+    ): Promise<void> {
         if (this.rotationOptions.maxBytes <= 0) {
             return;
         }
@@ -241,17 +266,6 @@ export class Logger {
         await mkdir(path.dirname(this.filePath), { recursive: true });
         await rename(this.filePath, rotatedPath);
         // A missing calendar can be rebuilt on demand and must never block a log write.
-        const indexFailure = (error: NodeJS.ErrnoException) =>
-            writeConsoleLog(
-                "warn",
-                "logging_archive_index_failed",
-                {
-                    component: "logging-gateway",
-                    operation: "rotation",
-                    code: error.code,
-                },
-                this.consoleFormat,
-            );
         if (this.rotationOptions.compressRotated) {
             const rotatedContent = await readFile(rotatedPath);
             const compressed = gzipSync(rotatedContent);
