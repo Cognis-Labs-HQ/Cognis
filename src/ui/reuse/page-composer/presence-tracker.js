@@ -26,6 +26,8 @@
  * @returns {{ mount(container: HTMLElement): void, refresh(): void, destroy(): void }}
  */
 
+import { uiCtx } from "../ui-ctx.js";
+import { buildProfileInitialImage } from "../profile-initials.js";
 import { apiFetch } from "../api-client.js";
 import { escapeHtml } from "../escape-html.js";
 import { createPointerTracker } from "../pointer-tracker.js";
@@ -135,14 +137,28 @@ function defaultRenderPresenceEntry(entry) {
     );
     const handle = String(entry.handle || "").replace(/^[@#]+/, "");
     const active = Boolean(entry.active);
-    const initials = String(entry.initials || "?");
-    const color = String(entry.color || "hsl(0, 0%, 42%)");
     const classes = ["page-presence__avatar", active ? "is-active" : ""]
         .filter(Boolean)
         .join(" ");
     const label =
         entry.guest || !handle ? displayName : `${displayName} (@${handle})`;
-    const inner = `<span class="${classes}" style="--initials-bg: ${escapeHtml(color)};" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${escapeHtml(initials)}</span>`;
+    const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
+    if (handle && !entry.guest && renderer)
+        return renderer.buildMarkup({
+            label: displayName,
+            accessibleLabel: label,
+            profileHandle: handle,
+            avatarClass: "page-presence__profile",
+            imageClass: classes,
+            fallbackClass: classes,
+            showAvailability: false,
+        });
+    const inner = buildProfileInitialImage({
+        label: entry.guest ? displayName : "?",
+        colorSeed: entry.guest ? displayName : "?",
+        accessibleLabel: label,
+        className: classes,
+    });
     if (entry.guest || !handle) return inner;
     return `<a class="page-presence__profile" href="/profile/${encodeURIComponent(handle)}" aria-label="${escapeHtml(label)}">${inner}</a>`;
 }
@@ -159,7 +175,8 @@ export function createPresenceTracker({
     pointerOverlayRoot = null,
     onPresenceUpdate = null,
     renderPresenceEntry = defaultRenderPresenceEntry,
-    hydratePresenceEntries = null,
+    hydratePresenceEntries = (root) =>
+        uiCtx.capabilities.get("ui:profileAvatarRenderer")?.hydrate(root),
     i18n = null,
 } = {}) {
     const sessionId = createSessionId(storageKey);

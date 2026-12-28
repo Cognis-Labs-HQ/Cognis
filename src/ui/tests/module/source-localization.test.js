@@ -8,6 +8,8 @@ import { createFormBuilder } from "../../reuse/form-builder.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { workerFixture } from "../fixtures/offline-worker.js";
 
+import { guides } from "../../app/modules/guides.js";
+
 const catalogBase = "/static/app/modules/languages";
 const hintKey = "ui.app.modules.credential_shared_hint";
 const hints = {
@@ -171,6 +173,31 @@ function sourcePopup(i18n, { configured = true, trusted = false } = {}) {
 }
 
 for (const locale of Object.keys(hints)) {
+    test(`marketplace owns the guide translations and uses the shared page label in ${locale}`, async (context) => {
+        const { i18n } = await loadCatalog(context, locale);
+        const shared = readCatalogXml(
+            `/static/languages/${locale}/strings.xml`,
+        );
+        const owned = readCatalogXml(`${catalogBase}/${locale}/strings.xml`);
+        assert.ok(shared.includes('name="ui.reuse.pagination_page"'));
+        assert.match(i18n.t("ui.reuse.pagination_page"), /\{\{current\}\}/);
+        for (const { definitions } of guides) {
+            for (const guide of definitions) {
+                const keys = [
+                    guide.titleKey,
+                    ...guide.steps.flatMap((step) => [
+                        step.titleKey,
+                        step.bodyKey,
+                    ]),
+                ];
+                for (const key of keys) {
+                    assert.ok(!shared.includes(`name="${key}"`), key);
+                    assert.ok(owned.includes(`name="${key}"`), key);
+                    assert.ok(i18n.t(key).trim(), key);
+                }
+            }
+        }
+    });
     for (const configured of [false, true]) {
         test(`source popup resolves ${locale} copy through add, back and edit (stored=${configured})`, async (context) => {
             const { i18n, requests } = await loadCatalog(context, locale);

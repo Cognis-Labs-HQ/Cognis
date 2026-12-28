@@ -1,3 +1,12 @@
+import {
+    registerBootstrapFlow,
+    CTX_CAPABILITY,
+    type Ctx,
+    type FlowApi,
+} from "@cognis/core";
+import { createHistoryReader, historyReadFlow } from "./history.js";
+import { jsonError } from "../../api/reuse/json-responses.js";
+import { readResultLimit } from "../../api/reuse/result-limit.js";
 import { readGatewayManifestVersion } from "../reuse/manifest-version.js";
 import { open, readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -31,7 +40,6 @@ export { SUPPORTED_LOG_LEVELS } from "./ui/reuse/levels.js";
 const DEFAULT_ROTATE_MAX_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ROTATE_MAX_FILES = 10;
 const MAX_KEYWORD_LENGTH = 120;
-const MAX_SNAPSHOT_ENTRIES = 300;
 const STREAM_POLL_INTERVAL_MS = 1500;
 const STREAM_HEARTBEAT_INTERVAL_MS = 15000;
 
@@ -146,7 +154,8 @@ async function readFileChunk(
 
 function createLoggingRoutes(
     getFilePath: () => string,
-    log?: BootstrapLog,
+    flow: FlowApi,
+    log: BootstrapLog,
     routeContext?: RouteContext,
     browserConsoleAllowed: (level: LogLevel) => boolean = () => false,
 ) {
@@ -204,6 +213,8 @@ function createLoggingRoutes(
 
         const claims = ctx.requireAuth(req, res, "admin");
         if (!claims) return true;
+        const limit = readResultLimit(url, res);
+        if (limit === null) return true;
         const filePath = getFilePath();
 
         const severityThreshold = parseSeverityThreshold(
@@ -213,6 +224,120 @@ function createLoggingRoutes(
         const timeRangeMs = parseTimeRangeFilter(
             url.searchParams.get("timeRange"),
         );
+        const requested = url.searchParams.getAll("page");
+        if (requested.length) {
+            const page = Number(requested[0]);
+            const from = url.searchParams.get("from") ?? "";
+            const endDate = url.searchParams.get("to") ?? from;
+            const validDay = (day: string) =>
+                /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+                Number.isFinite(Date.parse(day)) &&
+                new Date(day).toISOString().startsWith(day);
+            let format: Intl.DateTimeFormat;
+            try {
+                format = new Intl.DateTimeFormat("sv-SE", {
+                    timeZone: url.searchParams.get("timezone") ?? "UTC",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                });
+            } catch {
+                jsonError(res, 400, "bad_request", "Invalid timezone.");
+                return true;
+            }
+            if (
+                (from || endDate) &&
+                (!validDay(from) || !validDay(endDate) || from > endDate)
+            ) {
+                jsonError(res, 400, "bad_request", "Invalid calendar range.");
+                return true;
+            }
+            if (
+                !limit ||
+                requested.length !== 1 ||
+                !/^\d+$/.test(requested[0]) ||
+                !Number.isSafeInteger(page) ||
+                page < 1
+            ) {
+                jsonError(
+                    res,
+                    400,
+                    "bad_request",
+                    "A positive page and limit are required.",
+                );
+                return true;
+            }
+            const controller = new AbortController();
+            const historyHandlers = createHistoryReader(
+                filePath,
+                normalizeLogEntry,
+                (entry) =>
+                    matchesFilters(
+                        entry,
+                        severityThreshold,
+                        keyword,
+                        timeRangeMs,
+                    ),
+                timeRangeMs,
+                controller.signal,
+                log,
+                { from, to: endDate, format },
+            );
+            res.writeHead(200, {
+                "content-type": "text/event-stream; charset=utf-8",
+                "cache-control": "no-store",
+            });
+            res.flushHeaders?.();
+            let polling = false;
+            const update = async () => {
+                if (polling || controller.signal.aborted) return;
+                polling = true;
+                try {
+                    await flow.run(
+                        historyReadFlow,
+                        { page, limit },
+                        {
+                            handlers: historyHandlers(page, limit, (snapshot) =>
+                                writeSseEvent(res, "page", snapshot),
+                            ),
+                        },
+                    );
+                } catch (error) {
+                    if (!controller.signal.aborted) {
+                        writeSseEvent(res, "snapshot_error", {
+                            code: "snapshot_unavailable",
+                        });
+                        log?.("error", "logging_history_read_failed", {
+                            component: "logging-gateway",
+                            operation: "history",
+                            code: (error as NodeJS.ErrnoException).code,
+                        });
+                        res.end();
+                    }
+                } finally {
+                    polling = false;
+                }
+            };
+            const poll = setInterval(
+                () => void update(),
+                STREAM_POLL_INTERVAL_MS,
+            );
+            const heartbeat = setInterval(
+                () => res.write(": keepalive\n\n"),
+                STREAM_HEARTBEAT_INTERVAL_MS,
+            );
+            poll.unref?.();
+            heartbeat.unref?.();
+            const close = () => {
+                controller.abort();
+                clearInterval(poll);
+                clearInterval(heartbeat);
+            };
+            res.once("close", close);
+            req.once("close", close);
+            await update();
+            return true;
+        }
         let sequence = 0;
         let contentLength = 0;
         let pendingLine = "";
@@ -235,9 +360,13 @@ function createLoggingRoutes(
         const sendSnapshot = async () => {
             try {
                 const raw = await readFile(filePath, "utf8");
-                contentLength = raw.length;
+                contentLength = Buffer.byteLength(raw);
                 const lines = raw.split("\n");
                 pendingLine = lines.pop() ?? "";
+                if (limit === undefined) {
+                    processLines(lines);
+                    return;
+                }
                 const entries = lines
                     .map((line) => line.trim())
                     .filter((line) => line.length > 0)
@@ -250,7 +379,7 @@ function createLoggingRoutes(
                             timeRangeMs,
                         ),
                     );
-                for (const entry of entries.slice(-MAX_SNAPSHOT_ENTRIES)) {
+                for (const entry of entries.slice(-limit)) {
                     writeSseEvent(res, "log", {
                         id: sequence++,
                         ...entry,
@@ -372,6 +501,7 @@ type LoggingAdapterContract = {
     schema: Array<{
         key: string;
         labelKey: string;
+        sizeUnit?: string;
         type: "select" | "text" | "number" | "boolean";
         options?: string[];
     }>;
@@ -637,11 +767,17 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         void logger.log(logLevel, message, meta);
     };
 
+    const runtime = ctx.capabilities.require<Ctx>(CTX_CAPABILITY);
+    registerBootstrapFlow(runtime, {
+        id: historyReadFlow,
+        stages: ["discover", "calendarIndex", "filter", "publish"],
+    });
     ctx.capabilities.contribute("logging:logger", logger);
     ctx.capabilities.contribute("logging:log", runtimeLog);
     ctx.routeRegistry.register(
         createLoggingRoutes(
             () => logger.getConfiguration().filePath,
+            runtime.flow,
             runtimeLog,
             routeContext,
             (entryLevel) =>
@@ -700,6 +836,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         id: "logs",
         label: "Logs",
         scriptUrl: "/static/gateways/logging/admin-section.js",
+        stringsBaseUrl: "/static/gateways/logging/languages",
     });
     ctx.uiRegistry?.registerStaticDirectory("logging", uiDirectory);
 

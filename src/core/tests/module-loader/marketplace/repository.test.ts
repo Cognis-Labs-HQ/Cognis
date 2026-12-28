@@ -379,3 +379,21 @@ for (const releases of [false, true]) {
         }
     });
 }
+
+test("marketplace manifests require one or two distinct category strings", () => {
+    const repository = new TestMarketplaceRepository("sources.json", "modules");
+    const parse = (categories: unknown) =>
+        repository.parse(JSON.stringify({ ...validManifest, categories }));
+    for (const invalid of [
+        [],
+        [" "],
+        [4],
+        ["Audio", " audio "],
+        ["education", "audio", "legal"],
+    ])
+        assert.throws(() => parse(invalid), /invalid_module_manifest/);
+    assert.deepEqual(
+        parse(["module.notes.category.science", "Design"]).categories,
+        ["module.notes.category.science", "Design"],
+    );
+});

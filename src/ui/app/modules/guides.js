@@ -1,3 +1,18 @@
+// Bind even a slow settings request to the guide branch that opened it.
+const settingsGroups = new WeakMap();
+
+function ownSettings({ target, groupSignal }) {
+    settingsGroups.set(target, groupSignal);
+    groupSignal.addEventListener("abort", () => settingsGroups.delete(target), {
+        once: true,
+    });
+}
+
+export function settingsSignal(button, pageSignal) {
+    const group = settingsGroups.get(button);
+    return group ? AbortSignal.any([group, pageSignal]) : pageSignal;
+}
+
 export const guides = [
     {
         owner: "ui.marketplace",
@@ -19,6 +34,7 @@ export const guides = [
                     {
                         highlightNext: true,
                         id: "module-details",
+                        when: ({ targetAvailable }) => targetAvailable,
                         selector: ".module-store-card",
                         targetMatch: "first",
                         titleKey:
@@ -40,12 +56,71 @@ export const guides = [
                     },
                     {
                         highlightNext: true,
+                        id: "recent-operations",
+                        selector: "[data-module-history]",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        titleKey:
+                            "ui.tutorial.marketplace.browse.history.title",
+                        bodyKey: "ui.tutorial.marketplace.browse.history.body",
+                    },
+                    {
+                        highlightNext: false,
                         id: "review-source",
+                        interaction: "target",
+                        group: "marketplace-settings",
+                        popup: "[data-marketplace-settings]",
+                        enter: ownSettings,
+                        advance: { event: "click" },
                         selector: "#module-marketplace-settings",
                         titleKey:
                             "ui.tutorial.marketplace.browse.review.source.title",
                         bodyKey:
                             "ui.tutorial.marketplace.browse.review.source.body",
+                    },
+                    {
+                        highlightNext: true,
+                        id: "schedule-checks",
+                        selector: "[data-form-builder-field=checkHours]",
+                        portal: "[data-marketplace-settings]",
+                        popup: "[data-marketplace-settings]",
+                        layer: "overlay",
+                        group: "marketplace-settings",
+                        dependsOn: ["review-source"],
+                        missing: { timeoutMs: 15000, action: "skip" },
+                        titleKey:
+                            "ui.tutorial.marketplace.browse.schedule.checks.title",
+                        bodyKey:
+                            "ui.tutorial.marketplace.browse.schedule.checks.body",
+                    },
+                    {
+                        highlightNext: true,
+                        id: "schedule-updates",
+                        selector: "[data-form-builder-field=applyHours]",
+                        portal: "[data-marketplace-settings]",
+                        popup: "[data-marketplace-settings]",
+                        layer: "overlay",
+                        group: "marketplace-settings",
+                        dependsOn: ["review-source"],
+                        titleKey:
+                            "ui.tutorial.marketplace.browse.schedule.updates.title",
+                        bodyKey:
+                            "ui.tutorial.marketplace.browse.schedule.updates.body",
+                    },
+                    {
+                        highlightNext: true,
+                        id: "schedule-exclusions",
+                        selector: "[data-form-builder-field^=exclude-]",
+                        portal: "[data-marketplace-settings]",
+                        popup: "[data-marketplace-settings]",
+                        layer: "overlay",
+                        group: "marketplace-settings",
+                        dependsOn: ["review-source"],
+                        targetMatch: "first",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        titleKey:
+                            "ui.tutorial.marketplace.browse.schedule.exclusions.title",
+                        bodyKey:
+                            "ui.tutorial.marketplace.browse.schedule.exclusions.body",
                     },
                 ],
                 scope: ".module-store-results:has(.module-store-grid)",

@@ -1,3 +1,4 @@
+import * as persistence from "../../../services/module-loader/marketplace/persistence.js";
 import * as filesystem from "node:fs/promises";
 import * as crypto from "node:crypto";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.js";
@@ -349,6 +350,7 @@ test("fallback update and reinstall use the pinned default commit and replace pr
         ),
         {
             "./recommendations.js": recommendations,
+            "./persistence.js": persistence,
             "./request.js": request,
             "./sources.js": sources,
             "node:crypto": crypto,

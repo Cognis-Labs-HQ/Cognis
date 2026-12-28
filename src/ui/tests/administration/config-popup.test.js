@@ -1,3 +1,4 @@
+import * as fileSize from "../../reuse/file-size.js";
 import { createFormDirtyTracker } from "../../reuse/unsaved-changes.js";
 import { requestDelivery } from "../../reuse/delivery-request.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
@@ -66,9 +67,11 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     };
     form.querySelectorAll = (selector) =>
         [...fields.values()].filter((field) =>
-            selector === "[data-provider-test-field]"
-                ? field.testField
-                : !field.testField,
+            selector === "[data-size-storage]"
+                ? false
+                : selector === "[data-provider-test-field]"
+                  ? field.testField
+                  : !field.testField,
         );
     overlay.querySelector = (selector) =>
         selector === ".popup-body" ? content : form;
@@ -78,6 +81,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             import.meta.url,
         ),
         {
+            "../../reuse/file-size.js": fileSize,
             "../../reuse/delivery-request.js": { requestDelivery },
             "../../reuse/capabilities.js": {
                 bindCapability:
