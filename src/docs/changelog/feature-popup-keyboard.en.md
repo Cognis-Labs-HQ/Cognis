@@ -18,3 +18,4 @@ Delegated callbacks are synchronous, and `contains` must return a boolean. A thr
 
 - [4fff1ed](https://github.com/Cognis-Labs-HQ/Cognis/commit/4fff1ed5620f6cd3ca53799bbd0115032a1901b0)
 - [be84854](https://github.com/Cognis-Labs-HQ/Cognis/commit/be848544b9653d6f7ccf80cee57a2b151a5eb1ed)
+- [6af1b17](https://github.com/Cognis-Labs-HQ/Cognis/commit/6af1b1794f5a2bd89468926ade8a8926252d01c6)
