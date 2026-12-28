@@ -395,3 +395,38 @@ test("catalog refreshes keep the entire operation history for the current server
     assert.equal(history.length, 105);
     assert.equal(history.at(-1)?.scheduled, false);
 });
+
+test("queued uninstall stops before cleanup when enabling a dependency restores the module", async () => {
+    let restored = false;
+    const changes: string[] = [];
+    const route = createModuleRoutes(
+        {
+            list: async () => [
+                { ...notes, hardDependencies: [maps.uuid] },
+                maps,
+            ],
+            enable: async () => ({ moduleId: maps.id, enabled: true }),
+        } as never,
+        {
+            getStatus: () => (restored ? "enabled" : "disabled"),
+            onEnabled: () => {
+                restored = true;
+            },
+            beforeUninstall: async () => {
+                changes.push("cleanup");
+                return true;
+            },
+        },
+        moduleContext(),
+        { uninstall: async () => changes.push("uninstall") } as never,
+    );
+    await request(route, "maps/enable", "POST");
+    const receipt = await request(route, notes.uuid + "/uninstall", "DELETE");
+    assert.equal(receipt.status, 202);
+    await setImmediate();
+    assert.ok(restored);
+    const result = await request(route, "tasks/" + receipt.data.jobId);
+    assert.equal(result.status, 409);
+    assert.equal(result.error.code, "module_enabled");
+    assert.deepEqual(changes, []);
+});

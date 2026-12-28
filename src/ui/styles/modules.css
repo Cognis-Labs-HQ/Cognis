@@ -158,18 +158,8 @@ body[data-theme="dark"] .module-icon-settings {
 }
 :is(.module-store-card-actions, [data-floating-slot="module-actions"])
     > .button-loading::after {
-    content: none;
-}
-.module-action-spinner {
-    flex: 0 0 1em;
-    width: 1em;
-    height: 1em;
-    animation: button-loading-spin 0.65s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-    .module-action-spinner {
-        animation-duration: 1.5s;
-    }
+    flex: none;
+    margin-inline-start: 0;
 }
 .module-state {
     display: block;

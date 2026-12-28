@@ -1,3 +1,4 @@
+import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
 import { loadTemplate } from "/static/reuse/template-loader.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { createTransferTables } from "/static/reuse/transfer-tables.js";
@@ -9,6 +10,9 @@ export function createAdminSection({
     onDirtyChange,
 }) {
     let template;
+    const stylesheetReady = ensurePageStylesheet(
+        "/static/gateways/registration/administration.css",
+    );
     const ready = loadTemplate(
         "administration",
         "/static/gateways/registration/templates",
@@ -122,7 +126,7 @@ export function createAdminSection({
     return {
         id: "registration",
         label: i18n.t("ui.reuse.registration"),
-        dataReady: Promise.all([ready, dataReady]),
+        dataReady: Promise.all([stylesheetReady, ready, dataReady]),
         isDirty,
         async save() {
             if (!isOwner || !isDirty()) return;

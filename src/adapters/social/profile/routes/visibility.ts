@@ -1,3 +1,4 @@
+import { registerBootstrapFlow, type Ctx } from "@cognis/core";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { RouteContext } from "../../../../api/reuse/route-context.js";
 import type {
@@ -67,6 +68,15 @@ async function canReadAvatar(
     return canViewFullProfile(viewer.sub, viewer.role, target, store, ctx);
 }
 
+export const avatarReadFlow = "social:profile:read-avatar";
+
+export function registerAvatarReadFlow(ctx: Ctx) {
+    registerBootstrapFlow(ctx, {
+        id: avatarReadFlow,
+        stages: ["authenticate", "lookup", "authorize", "project"],
+    });
+}
+
 /** Expose only avatar fields. A verified Share guest may read community initials without receiving file keys. */
 export async function serveProfileAvatar(
     req: IncomingMessage,
@@ -79,27 +89,55 @@ export async function serveProfileAvatar(
         /^\/api\/v1\/social\/users\/([^/]+)\/avatar$/,
     );
     if (!match || req.method !== "GET") return false;
-    const guest = ctx.getAuthClaims(req)
-        ? null
-        : await ctx.getCapability<
-              (request: IncomingMessage) => Promise<{ purpose: "share" } | null>
-          >("share:getGuestClaims")?.(req);
-    const isGuest = guest?.purpose === "share";
-    const viewer = isGuest ? null : ctx.requireAuth(req, res, "user");
-    if (!viewer && !isGuest) return true;
-    const target = await store.getProfileByHandle(decodeURIComponent(match[1]));
-    const data =
-        target && (await canReadAvatar(viewer, target, store, ctx))
-            ? {
-                  handle: target.handle,
-                  displayName: target.displayName || target.handle,
-                  avatarKey: isGuest ? null : target.avatarKey,
-              }
-            : null;
-    res.writeHead(200, {
-        "content-type": "application/json",
-        "cache-control": "private, no-store",
-    });
-    res.end(JSON.stringify({ data }));
+    const handle = decodeURIComponent(match[1]);
+    let viewer: ReturnType<RouteContext["getAuthClaims"]> = null;
+    let isGuest = false;
+    let target: AccountProfile | null = null;
+    let allowed = false;
+    await ctx.flow.run(
+        avatarReadFlow,
+        { handle },
+        {
+            handlers: {
+                authenticate: async () => {
+                    const guest = ctx.getAuthClaims(req)
+                        ? null
+                        : await ctx.getCapability<
+                              (
+                                  request: IncomingMessage,
+                              ) => Promise<{ purpose: "share" } | null>
+                          >("share:getGuestClaims")?.(req);
+                    isGuest = guest?.purpose === "share";
+                    if (!isGuest) viewer = ctx.requireAuth(req, res, "user");
+                },
+                lookup: async () => {
+                    if (viewer || isGuest)
+                        target = await store.getProfileByHandle(handle);
+                },
+                authorize: async () => {
+                    allowed =
+                        !!target &&
+                        (await canReadAvatar(viewer, target, store, ctx));
+                },
+                project: () => {
+                    if (!viewer && !isGuest) return;
+                    const data =
+                        target && allowed
+                            ? {
+                                  handle: target.handle,
+                                  displayName:
+                                      target.displayName || target.handle,
+                                  avatarKey: isGuest ? null : target.avatarKey,
+                              }
+                            : null;
+                    res.writeHead(200, {
+                        "content-type": "application/json",
+                        "cache-control": "private, no-store",
+                    });
+                    res.end(JSON.stringify({ data }));
+                },
+            },
+        },
+    );
     return true;
 }

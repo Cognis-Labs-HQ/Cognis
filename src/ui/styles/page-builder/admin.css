@@ -434,32 +434,3 @@ body[data-theme="light"] .slider::before {
     min-width: 0;
     box-sizing: border-box;
 }
-[data-files-quota-admin] .users-table-wrap,
-[data-log-calendar] {
-    max-width: 100%;
-    overflow-x: auto;
-}
-[data-files-quota-admin] .file-size-control {
-    min-width: 12rem;
-}
-#registration-policy-form[aria-disabled="true"] {
-    opacity: 0.5;
-}
-[data-log-calendar]:not([open]) > :not(summary) {
-    display: none;
-}
-[data-log-calendar] summary {
-    width: fit-content;
-    cursor: pointer;
-}
-[data-log-days] :is(td, th) {
-    text-align: center;
-    padding: 0.125rem;
-}
-[data-log-days] button {
-    width: 100%;
-    padding: 0.4rem;
-}
-[data-log-days] button:disabled {
-    opacity: 0.35;
-}

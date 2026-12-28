@@ -1,3 +1,4 @@
+import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
 import { loadTemplate } from "/static/reuse/template-loader.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { createLogCalendar } from "./calendar.js";
@@ -90,6 +91,9 @@ function renderLogRow(entry, i18n, escapeHtml) {
  */
 export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     let template;
+    const stylesheetReady = ensurePageStylesheet(
+        "/static/gateways/logging/administration.css",
+    );
     const ready = loadTemplate(
         "administration",
         "/static/gateways/logging/templates",
@@ -387,7 +391,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     return {
         id: "logs",
         label: i18n.t("ui.app.admin.logs"),
-        dataReady: ready,
+        dataReady: Promise.all([stylesheetReady, ready]),
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-logs-layout",

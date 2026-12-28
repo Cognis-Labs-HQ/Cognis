@@ -1,3 +1,4 @@
+import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
 import { loadTemplate } from "/static/reuse/template-loader.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { renderFileSize, readFileSize } from "/static/reuse/file-size.js";
@@ -11,6 +12,9 @@ import {
 
 export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     let template;
+    const stylesheetReady = ensurePageStylesheet(
+        "/static/gateways/files/administration.css",
+    );
     const ready = loadTemplate(
         "administration",
         "/static/gateways/files/templates",
@@ -119,7 +123,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     return {
         id: "file-namespace-quotas",
         label: i18n.t("gateway.files.admin.title"),
-        dataReady: Promise.all([ready, dataReady]),
+        dataReady: Promise.all([stylesheetReady, ready, dataReady]),
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-file-namespace-quotas-layout",

@@ -49,6 +49,7 @@ const lifecycleErrorKeys = new Map([
     ["module_validation_failed", "ui.app.modules.validation_failed"],
     ["module_busy", "ui.app.modules.task.busy"],
     ["module_action_failed", "ui.app.modules.task.activation.failed"],
+    ["module_enabled", "ui.app.modules.task.uninstall.failed"],
     ["module_uninstall_failed", "ui.app.modules.task.uninstall.failed"],
 ]);
 

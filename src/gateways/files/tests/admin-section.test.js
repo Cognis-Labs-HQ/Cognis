@@ -100,6 +100,13 @@ test("quota administration renders current defaults and saves the chosen namespa
             new URL("../ui/admin-section.js", import.meta.url),
             {
                 "./client.js": context,
+                "/static/reuse/page-styles.js": {
+                    ensurePageStylesheet: async (url) =>
+                        assert.equal(
+                            url,
+                            "/static/gateways/files/administration.css",
+                        ),
+                },
                 "/static/reuse/file-size.js": fileSize,
                 "/static/reuse/format-template.js": { formatTemplate },
                 "/static/reuse/template-loader.js": {

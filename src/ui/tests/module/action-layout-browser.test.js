@@ -537,10 +537,10 @@ test(
  const group=document.querySelector(".module-store-card-actions");
  group.style.width="235px";group.style.fontSize="20px";
  const busy=group.querySelector("[aria-busy]");
- const spinner=busy.querySelector("svg");
+ const spinner=getComputedStyle(busy,"::after");
  return busy.textContent==="Changing Release Channel" && busy.scrollWidth<=busy.clientWidth+1 &&
- busy.offsetWidth===group.clientWidth && spinner?.clientWidth>0 && spinner.clientWidth===spinner.clientHeight &&
- getComputedStyle(spinner).animationName!=="none";
+ busy.offsetWidth===group.clientWidth && spinner.content!=="none" && parseFloat(spinner.width)>0 && spinner.width===spinner.height && spinner.flexShrink==="0" &&
+ spinner.animationName==="button-loading-spin";
  })()`),
         );
     },

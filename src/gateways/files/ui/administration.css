@@ -1,0 +1,7 @@
+[data-files-quota-admin] .users-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+}
+[data-files-quota-admin] .file-size-control {
+    min-width: 12rem;
+}

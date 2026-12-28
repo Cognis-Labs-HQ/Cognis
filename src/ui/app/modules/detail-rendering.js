@@ -71,7 +71,7 @@ export function renderActions(
     function buttonContent(label, pending) {
         const text = escapeHtml(label);
         if (!pending) return text;
-        return `<span>${text}</span><svg class="module-action-spinner" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="42 16"/></svg>`;
+        return `<span>${text}</span>`;
     }
     const installedState = `<button type="button" class="btn-neutral${installedPending ? " button-loading" : ""}" disabled${installedPending ? ' aria-busy="true"' : ""}>${buttonContent(installedLabel, installedPending)}</button>`;
     if (module.status === "enabled") {

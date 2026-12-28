@@ -593,14 +593,16 @@ export function createModuleRoutes(
                 sendRestartRequired(res);
                 return true;
             }
-            if (manifest && hooks?.getStatus?.(manifest.id) === "enabled") {
+            const enabled = () =>
+                manifest && hooks?.getStatus?.(manifest.id) === "enabled";
+            const disableFirst = "Disable the module before uninstalling it.";
+            if (enabled()) {
                 res.writeHead(409, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
                         error: {
                             code: "module_enabled",
-                            message:
-                                "Disable the module before uninstalling it.",
+                            message: disableFirst,
                         },
                     }),
                 );
@@ -614,6 +616,12 @@ export function createModuleRoutes(
                     scheduled: false,
                 },
                 async () => {
+                    // A related enable can restore this dependent while the uninstall waits.
+                    if (enabled())
+                        throw new ModuleTaskError(
+                            "module_enabled",
+                            disableFirst,
+                        );
                     if (manifest) {
                         const cleanupSupported = await hooks?.beforeUninstall?.(
                             manifest.id,

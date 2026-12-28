@@ -4,7 +4,13 @@ import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
-import { GatewayRegistry, CapabilityStore, createCtx } from "@cognis/core";
+import {
+    GatewayRegistry,
+    CapabilityStore,
+    createCtx,
+    CTX_CAPABILITY,
+    runBootstrapScope,
+} from "@cognis/core";
 import { RouteRegistry } from "../../../../api/reuse/route-registry.js";
 import { UIRegistry } from "../../../../api/reuse/ui-registry.js";
 import { bootstrapSocialAdapter } from "../index.js";
@@ -18,9 +24,11 @@ function makeAdapterCtx(
         uiRegistry?: UIRegistry;
     } = {},
 ) {
+    const runtime = createCtx();
     const gatewayRegistry = overrides.gatewayRegistry ?? new GatewayRegistry();
     const routeRegistry = overrides.routeRegistry ?? new RouteRegistry();
     const capabilities = overrides.capabilities ?? new CapabilityStore();
+    capabilities.contribute(CTX_CAPABILITY, runtime);
     capabilities.contribute(
         "auth:getUsername",
         async (accountId: string) => accountId,
@@ -38,55 +46,54 @@ function makeAdapterCtx(
             registeredAdapters.push(adapter);
         },
     };
+    const ctx = {
+        gateway,
+        flow: runtime.flow,
+        adapterId: "profile",
+        adapterRoot: "/nonexistent",
+        capabilities,
+        gatewayRegistry,
+        registerRoute: (
+            handler: (
+                req: import("node:http").IncomingMessage,
+                res: import("node:http").ServerResponse,
+                url: URL,
+            ) => Promise<boolean>,
+            gatewayId?: string,
+        ) => routeRegistry.register(handler, gatewayId ?? "social"),
+        registerNavbarPlugin: (
+            scriptUrl: string,
+            isEnabled?: () => boolean,
+            providesCapabilities?: string[],
+        ) =>
+            uiRegistry?.registerNavbarPlugin({
+                scriptUrl,
+                isEnabled,
+                providesCapabilities,
+            }),
+        registerCapabilityProvider: (
+            provider: Parameters<UIRegistry["registerCapabilityProvider"]>[0],
+        ) => uiRegistry?.registerCapabilityProvider(provider),
+        registerStaticDirectory: (prefix: string, dir: string) =>
+            uiRegistry?.registerStaticDirectory(prefix, dir),
+        registerAdapterStaticDirectory: (
+            gatewayId: string,
+            adapter: string,
+            dir: string,
+        ) =>
+            uiRegistry?.registerAdapterStaticDirectory(gatewayId, adapter, dir),
+        registerAuthTypingMessage: (
+            message: Parameters<UIRegistry["registerAuthTypingMessage"]>[0],
+        ) => uiRegistry?.registerAuthTypingMessage(message),
+        isGatewayEnabled: () => true,
+        isAdapterEnabled: () => true,
+    };
     return {
-        ctx: {
-            gateway,
-            flow: createCtx().flow,
-            adapterId: "profile",
-            adapterRoot: "/nonexistent",
-            capabilities,
-            gatewayRegistry,
-            registerRoute: (
-                handler: (
-                    req: import("node:http").IncomingMessage,
-                    res: import("node:http").ServerResponse,
-                    url: URL,
-                ) => Promise<boolean>,
-                gatewayId?: string,
-            ) => routeRegistry.register(handler, gatewayId ?? "social"),
-            registerNavbarPlugin: (
-                scriptUrl: string,
-                isEnabled?: () => boolean,
-                providesCapabilities?: string[],
-            ) =>
-                uiRegistry?.registerNavbarPlugin({
-                    scriptUrl,
-                    isEnabled,
-                    providesCapabilities,
-                }),
-            registerCapabilityProvider: (
-                provider: Parameters<
-                    UIRegistry["registerCapabilityProvider"]
-                >[0],
-            ) => uiRegistry?.registerCapabilityProvider(provider),
-            registerStaticDirectory: (prefix: string, dir: string) =>
-                uiRegistry?.registerStaticDirectory(prefix, dir),
-            registerAdapterStaticDirectory: (
-                gatewayId: string,
-                adapter: string,
-                dir: string,
-            ) =>
-                uiRegistry?.registerAdapterStaticDirectory(
-                    gatewayId,
-                    adapter,
-                    dir,
-                ),
-            registerAuthTypingMessage: (
-                message: Parameters<UIRegistry["registerAuthTypingMessage"]>[0],
-            ) => uiRegistry?.registerAuthTypingMessage(message),
-            isGatewayEnabled: () => true,
-            isAdapterEnabled: () => true,
-        },
+        runtime,
+        bootstrap: () =>
+            runBootstrapScope(runtime, "adapter:social:profile", () =>
+                bootstrapSocialAdapter(ctx),
+            ),
         gateway,
         registeredAdapters,
         gatewayRegistry,
@@ -97,8 +104,9 @@ function makeAdapterCtx(
 }
 
 test("profile adapter bootstrap contributes profile capabilities", async () => {
-    const { ctx, capabilities } = makeAdapterCtx();
-    await bootstrapSocialAdapter(ctx);
+    const { bootstrap, capabilities, runtime } = makeAdapterCtx();
+    await bootstrap();
+    assert.ok(runtime.flow.exists("social:profile:read-avatar"));
 
     assert.ok(
         capabilities.get("profile:createProfile"),
@@ -135,8 +143,8 @@ test("external profile synchronization applies requested profile visibility", as
     try {
         const capabilities = new CapabilityStore();
         capabilities.contribute("db:executor", executor);
-        const { ctx } = makeAdapterCtx({ capabilities });
-        await bootstrapSocialAdapter(ctx);
+        const { bootstrap } = makeAdapterCtx({ capabilities });
+        await bootstrap();
         const createProfile = capabilities.get<
             (accountId: string, handle: string) => Promise<void>
         >("profile:createProfile");
@@ -181,8 +189,8 @@ test("profile lifecycle capability creates a profile row when missing", async ()
     try {
         const capabilities = new CapabilityStore();
         capabilities.contribute("db:executor", executor);
-        const { ctx } = makeAdapterCtx({ capabilities });
-        await bootstrapSocialAdapter(ctx);
+        const { bootstrap } = makeAdapterCtx({ capabilities });
+        await bootstrap();
 
         const lifecycle = capabilities.get<{
             getState(accountId: string): Promise<string>;
@@ -203,8 +211,8 @@ test("profile lifecycle capability creates a profile row when missing", async ()
 
 test("profile adapter bootstrap registers static dir and navbar.js exists on disk", async () => {
     const uiRegistry = new UIRegistry();
-    const { ctx } = makeAdapterCtx({ uiRegistry });
-    await bootstrapSocialAdapter(ctx);
+    const { bootstrap } = makeAdapterCtx({ uiRegistry });
+    await bootstrap();
 
     const staticDirectory = uiRegistry.getAdapterStaticDirectory(
         "social",
@@ -241,8 +249,8 @@ test("profile adapter bootstrap registers static dir and navbar.js exists on dis
 
 test("profile adapter registers standalone capabilities and navbar behavior", async () => {
     const uiRegistry = new UIRegistry();
-    const { ctx } = makeAdapterCtx({ uiRegistry });
-    await bootstrapSocialAdapter(ctx);
+    const { bootstrap } = makeAdapterCtx({ uiRegistry });
+    await bootstrap();
 
     const plugins = uiRegistry.listNavbarPlugins();
     assert.ok(
@@ -304,8 +312,8 @@ test("user availability capability resolves calendar-aware status", async () => 
                       }
                     : null,
         );
-        const { ctx } = makeAdapterCtx({ capabilities });
-        await bootstrapSocialAdapter(ctx);
+        const { bootstrap } = makeAdapterCtx({ capabilities });
+        await bootstrap();
 
         const profileStore = capabilities.get<{
             createProfile(accountId: string, handle: string): Promise<unknown>;
@@ -342,8 +350,10 @@ test("registered availability URLs reach the adapter and return status without 4
             getAuthClaims: () => ({ sub: requester, role: "user" }),
             requireAuth: () => ({ sub: requester, role: "user" }),
         });
-        const { ctx, routeRegistry } = makeAdapterCtx({ capabilities });
-        await bootstrapSocialAdapter(ctx);
+        const { bootstrap, routeRegistry } = makeAdapterCtx({
+            capabilities,
+        });
+        await bootstrap();
         const store = capabilities.get<{
             createProfile(accountId: string, handle: string): Promise<unknown>;
         }>("social:profileStore");
@@ -389,12 +399,12 @@ test("account role synchronization resolves the profile handle from the immutabl
     try {
         const capabilities = new CapabilityStore();
         capabilities.contribute("db:executor", executor);
-        const { ctx } = makeAdapterCtx({ capabilities });
+        const { bootstrap } = makeAdapterCtx({ capabilities });
         capabilities.contribute(
             "auth:getUsername",
             async () => "public-person",
         );
-        await bootstrapSocialAdapter(ctx);
+        await bootstrap();
         await capabilities.require<
             (accountId: string, handle: string) => Promise<void>
         >("profile:createProfile")("u_private", "public-person");

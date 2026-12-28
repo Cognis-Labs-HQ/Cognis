@@ -68,6 +68,7 @@ test("task failures use localized recovery instructions", () => {
     for (const [code, key] of [
         ["module_busy", "busy"],
         ["module_action_failed", "activation.failed"],
+        ["module_enabled", "uninstall.failed"],
         ["module_uninstall_failed", "uninstall.failed"],
     ]) {
         assert.equal(
