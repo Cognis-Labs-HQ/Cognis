@@ -36,6 +36,10 @@ Quotas — Choose a size and unit for the global default or a namespace, then sa
 
 The header, presence lists and profile previews show the same initials and colour. Verified guests can see Community initials. Profiles outside your visibility show a question mark.
 
+## Administration and account menu
+
+Open Calendar to select log dates, then choose Refresh. The calendar stays closed until you open it. The account menu centres initials and refreshes them when the display name arrives.
+
 ## Commits
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

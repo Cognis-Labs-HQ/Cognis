@@ -18,16 +18,13 @@ const log = bindCapability("ui:log");
 
 const RECONNECT_DELAY_MS = 2000;
 const MAX_SILENT_RECONNECT_ATTEMPTS = 2;
-function buildQuery(severity, keyword, timeRange) {
+function buildQuery(severity, keyword) {
     const params = new URLSearchParams();
     if (severity && severity !== "all") {
         params.set("severity", severity);
     }
     if (keyword) {
         params.set("keyword", keyword);
-    }
-    if (timeRange && timeRange !== "all") {
-        params.set("timeRange", timeRange);
     }
     const query = params.toString();
     return query ? `?${query}` : "";
@@ -114,7 +111,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     let activeFilters = {
         severity: "info",
         keyword: "",
-        timeRange: "all",
     };
 
     function isPanelActive() {
@@ -257,7 +253,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             const query = buildQuery(
                 activeFilters.severity,
                 activeFilters.keyword,
-                activeFilters.timeRange,
             );
             const params = new URLSearchParams(query);
             const { pageNumber, perPage } = pagination.getPage();
@@ -327,7 +322,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         statusElement = root.querySelector(".logs-stream-status");
         const severitySelect = root.querySelector('[name="logsSeverity"]');
         const keywordInput = root.querySelector('[name="logsKeyword"]');
-        const timeRangeSelect = root.querySelector('[name="logsTimeRange"]');
         const applyButton = root.querySelector(".logs-stream-apply");
 
         if (
@@ -337,7 +331,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             !(statusElement instanceof HTMLElement) ||
             !(severitySelect instanceof HTMLSelectElement) ||
             !(keywordInput instanceof HTMLInputElement) ||
-            !(timeRangeSelect instanceof HTMLSelectElement) ||
             !(applyButton instanceof HTMLButtonElement)
         ) {
             return;
@@ -346,19 +339,17 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         calendar = createLogCalendar(
             root.querySelector("[data-log-calendar]"),
             i18n,
-            timeRangeSelect,
         );
         severitySelect.value = activeFilters.severity;
         keywordInput.value = activeFilters.keyword;
-        timeRangeSelect.value = activeFilters.timeRange;
         renderSnapshot();
 
         const applyFilters = () => {
+            calendar.close();
             activeFilters = {
                 ...calendar.selection(),
                 severity: severitySelect.value || "all",
                 keyword: keywordInput.value.trim(),
-                timeRange: timeRangeSelect.value || "all",
             };
             reconnectAttempts = 0;
             resetLogs();
@@ -431,27 +422,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                                 i18n.t(
                                     "ui.app.admin.logs.filter_keyword_placeholder",
                                 ),
-                            ),
-                            filter_time_range: escapeHtml(
-                                i18n.t("ui.app.admin.logs.filter_time_range"),
-                            ),
-                            time_range_all: escapeHtml(
-                                i18n.t("ui.app.admin.logs.time_range.all"),
-                            ),
-                            "5m": escapeHtml(
-                                i18n.t("ui.app.admin.logs.time_range.5m"),
-                            ),
-                            "15m": escapeHtml(
-                                i18n.t("ui.app.admin.logs.time_range.15m"),
-                            ),
-                            "1h": escapeHtml(
-                                i18n.t("ui.app.admin.logs.time_range.1h"),
-                            ),
-                            "6h": escapeHtml(
-                                i18n.t("ui.app.admin.logs.time_range.6h"),
-                            ),
-                            "24h": escapeHtml(
-                                i18n.t("ui.app.admin.logs.time_range.24h"),
                             ),
                             calendar: escapeHtml(
                                 i18n.t("gateway.logging.calendar"),

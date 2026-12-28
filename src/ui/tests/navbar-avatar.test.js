@@ -121,6 +121,12 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         assert.equal(visible, false);
         assert.match(
             button.querySelector(".avatar-initials").innerHTML,
+            />BS<\/text>/,
+        );
+        account.set("cognis_access_token", "new-session");
+        await updateNavbarAvatar();
+        assert.match(
+            button.querySelector(".avatar-initials").innerHTML,
             />B<\/text>/,
         );
     } finally {

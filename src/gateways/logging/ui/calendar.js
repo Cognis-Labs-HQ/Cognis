@@ -1,5 +1,5 @@
 /** Pick an inclusive range. Only dates reported by the server can be endpoints. */
-export function createLogCalendar(root, i18n, timeRange) {
+export function createLogCalendar(root, i18n) {
     const month = root.querySelector("[data-log-month]");
     const table = root.querySelector("[data-log-days]");
     const summary = root.querySelector("summary");
@@ -67,7 +67,6 @@ export function createLogCalendar(root, i18n, timeRange) {
         display();
     }
     month.addEventListener("change", render);
-    timeRange.addEventListener("change", clear);
     root.querySelector("[data-log-clear]").addEventListener("click", clear);
     table.addEventListener("click", (event) => {
         const date = event.target.dataset.date;
@@ -76,13 +75,15 @@ export function createLogCalendar(root, i18n, timeRange) {
             from = date;
             endDate = "";
         } else [from, endDate] = [from, date].sort();
-        timeRange.value = "all";
         display();
         table
             .querySelector('[data-date="' + date + '"]')
             ?.focus({ preventScroll: true });
     });
     return {
+        close() {
+            root.open = false;
+        },
         selection: () => ({ from, to: endDate || from }),
         update(dates) {
             if (

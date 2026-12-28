@@ -71,7 +71,8 @@ let currentProfile;
 export function rememberNavbarProfile(profile) {
     currentProfile = profile && {
         account: localStorage.getItem("cognis_account"),
-        storedName: localStorage.getItem("cognis_display_name"),
+        token: localStorage.getItem("cognis_access_token"),
+        storedName: localStorage.getItem("cognis_display_name")?.trim(),
         label: profile.displayName,
         handle: profile.handle,
     };
@@ -80,16 +81,24 @@ export function rememberNavbarProfile(profile) {
 /** Render the signed-in user without a network request. */
 export function currentUserInitials() {
     const account = localStorage.getItem("cognis_account");
-    const storedName = localStorage.getItem("cognis_display_name");
+    const storedName = localStorage.getItem("cognis_display_name")?.trim();
     const profile =
-        account && currentProfile?.account === account ? currentProfile : null;
+        account &&
+        currentProfile?.account === account &&
+        currentProfile.token === localStorage.getItem("cognis_access_token")
+            ? currentProfile
+            : null;
+    const label = [
+        profile?.storedName === storedName && profile?.label,
+        storedName,
+        profile?.handle,
+        account,
+    ].find(
+        (value) =>
+            typeof value === "string" && value.trim() && value.trim() !== "?",
+    );
     return buildProfileInitialImage({
-        label:
-            account &&
-            ((profile?.storedName === storedName && profile?.label) ||
-                storedName ||
-                profile?.handle ||
-                account),
-        colorSeed: profile?.handle || account,
+        label: label || "?",
+        colorSeed: profile?.handle || account || label,
     });
 }

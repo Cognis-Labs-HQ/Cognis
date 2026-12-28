@@ -130,12 +130,28 @@ test(
                 "document.querySelector('[data-date=\"2026-12-02\"]').disabled",
             ),
         );
-        await browser.evaluate(`document.querySelector("[data-log-calendar]").open=true;
+        assert.ok(
+            await browser.evaluate(
+                `!document.querySelector('[name="logsTimeRange"]') && !document.querySelector('[data-log-days]').getClientRects().length`,
+            ),
+        );
+        await browser.evaluate(
+            `document.querySelector("[data-log-calendar] summary").click()`,
+        );
+        await browser.waitFor(
+            "document.querySelector('[data-log-days]').getClientRects().length",
+        );
+        await browser.evaluate(`
         document.querySelector('[data-date="2026-12-03"]').click();
         document.querySelector('[data-date="2026-12-01"]').click();
         document.querySelector(".logs-stream-apply").click()`);
         await browser.waitFor(
             "requestedLogPage.from==='2026-12-01' && requestedLogPage.to==='2026-12-03'",
+        );
+        assert.ok(
+            await browser.evaluate(
+                "!document.querySelector('[data-log-calendar]').open",
+            ),
         );
         await browser.evaluate("window.closeSection()");
     },

@@ -445,7 +445,11 @@ body[data-theme="light"] .slider::before {
 #registration-policy-form[aria-disabled="true"] {
     opacity: 0.5;
 }
+[data-log-calendar]:not([open]) > :not(summary) {
+    display: none;
+}
 [data-log-calendar] summary {
+    width: fit-content;
     cursor: pointer;
 }
 [data-log-days] :is(td, th) {

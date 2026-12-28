@@ -47,13 +47,26 @@ test(
         await new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;document.head.append(link)});
         localStorage.setItem("cognis_account","admin");
         const {uiCtx} = await import("/static/reuse/ui-ctx.js");
-        const {updateNavbarAvatar} = await import("/static/layouts/navbar-avatar.js");
+        const {updateNavbarAvatar,refreshNavbarFallback} = await import("/static/layouts/navbar-avatar.js");
         await import("/static/adapters/social/profile/profile-avatar.js");
         const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
         const host = document.querySelector("#app");
         host.className="app-shell";
         host.innerHTML='<button class="avatar-button"></button><div id="presence"></div><div class="profile-mini-preview__avatar"></div>';
+        history.replaceState(null,"","/whiteboard");
+        localStorage.removeItem("cognis_account");
         await updateNavbarAvatar();
+        const centered=()=>{
+            const outer=host.querySelector(".avatar-button").getBoundingClientRect();
+            const inner=host.querySelector(".avatar-button svg").getBoundingClientRect();
+            return Math.abs(inner.left+inner.right-outer.left-outer.right)<1 && Math.abs(inner.top+inner.bottom-outer.top-outer.bottom)<1;
+        };
+        const unknown=centered() && host.querySelector(".avatar-button").textContent==="?";
+        localStorage.setItem("cognis_display_name","admin");
+        refreshNavbarFallback();
+        const restored=centered() && host.querySelector(".avatar-button").textContent==="A";
+        localStorage.setItem("cognis_account","admin");
+        localStorage.removeItem("cognis_display_name");
         const surface = { username:"admin", label:"admin (@admin)", avatarClass:"avatar", fallbackClass:"fallback", imageClass:"photo", showAvailability:false };
         host.querySelector("#presence").innerHTML=renderer.buildMarkup({...surface,profileHandle:"admin"});
         host.querySelector(".profile-mini-preview__avatar").innerHTML=renderer.buildMarkup({...surface,label:"admin",fallbackClass:"profile-mini-preview__avatar-initials"});
@@ -63,6 +76,20 @@ test(
             const style=getComputedStyle(image);
             return [image.textContent,box.width,box.height,style.borderRadius,style.backgroundColor,getComputedStyle(image.firstElementChild).fontSize];
         });
+        history.replaceState(null,"","/dashboard");
+        localStorage.setItem("cognis_access_token","test-session");
+        const provider=async()=>({profileAvailable:true,profile:{displayName:"Ada Example",handle:"admin"}});
+        uiCtx.capabilities.contribute("ui:navbarAvatarProvider",provider);
+        await updateNavbarAvatar();
+        uiCtx.capabilities.remove("ui:navbarAvatarProvider",provider);
+        const pages=[];
+        for (const route of ["/meetings","/whiteboard"]) {
+            history.replaceState(null,"",route);
+            await updateNavbarAvatar();
+            pages.push(host.querySelector(".avatar-button").textContent);
+        }
+        localStorage.removeItem("cognis_access_token");
+        await updateNavbarAvatar();
         const own=await renderer.getInitials();
         const other=await renderer.getInitials("@other");
         const denied=await renderer.getInitials("hidden");
@@ -70,8 +97,10 @@ test(
         await renderer.hydrate(host);
         const hidden=host.textContent;
         localStorage.setItem("cognis_account","bob");
-        return {images,own,other,denied,hidden,switched:await renderer.getInitials()};
+        return {pages,unknown,restored,images,own,other,denied,hidden,switched:await renderer.getInitials()};
     })()`);
+        assert.deepEqual(results.pages, ["AE", "AE"]);
+        assert.ok(results.unknown && results.restored);
         assert.equal(results.images.length, 3);
         for (const image of results.images) {
             assert.deepEqual(image, results.images[0]);

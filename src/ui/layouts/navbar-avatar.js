@@ -13,6 +13,7 @@ const log = bindCapability("ui:log");
  * Keeps unchanged avatar nodes mounted and ignores superseded provider results.
  */
 let avatarRefreshSequence = 0;
+const mountedAvatars = new WeakMap();
 
 export async function updateNavbarAvatar() {
     const refreshSequence = ++avatarRefreshSequence;
@@ -54,6 +55,23 @@ export async function updateNavbarAvatar() {
     )
         return;
 
+    const previous = mountedAvatars.get(avatarButton);
+    const sameViewer =
+        handle &&
+        accessToken &&
+        previous?.handle === handle &&
+        previous.accessToken === accessToken;
+    // Provider registration can briefly disappear while switching module pages.
+    if (!profile && !avatarBlobUrl && sameViewer) {
+        profile = previous.profile;
+        avatarBlobUrl = previous.avatarBlobUrl;
+    }
+    mountedAvatars.set(avatarButton, {
+        handle,
+        accessToken,
+        profile,
+        avatarBlobUrl,
+    });
     rememberNavbarProfile(profile);
     if (profileLink) {
         profileLink.closest("li")?.toggleAttribute("hidden", !profileAvailable);
@@ -74,6 +92,20 @@ export async function updateNavbarAvatar() {
         return;
     }
 
+    renderNavbarFallback(avatarButton, availabilityIndicator);
+}
+
+/** Refresh a mounted fallback without replacing a loaded profile photo. */
+export function refreshNavbarFallback() {
+    const button = document.querySelector(".avatar-button");
+    if (button?.querySelector(".avatar-initials"))
+        renderNavbarFallback(
+            button,
+            button.querySelector(".availability-indicator"),
+        );
+}
+
+function renderNavbarFallback(avatarButton, availabilityIndicator) {
     const markup = currentUserInitials();
     const existingInitials = avatarButton.querySelector(".avatar-initials");
     if (existingInitials?.innerHTML === markup) return;

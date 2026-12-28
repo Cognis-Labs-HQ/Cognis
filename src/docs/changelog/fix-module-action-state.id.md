@@ -36,6 +36,10 @@ Kuota — Pilih ukuran dan satuan untuk kuota global atau ruang nama lalu simpan
 
 Kepala halaman, daftar peserta, dan pratinjau profil menampilkan inisial dan warna yang sama. Tamu terverifikasi dapat melihat inisial profil Komunitas. Profil yang tidak dapat diakses menampilkan tanda tanya.
 
+## Administrasi dan menu akun
+
+Buka Kalender untuk memilih tanggal log, lalu pilih Segarkan. Kalender tetap tertutup sampai dibuka. Menu akun menampilkan inisial di tengah dan memperbaruinya saat nama tampilan dimuat.
+
 ## Commit
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

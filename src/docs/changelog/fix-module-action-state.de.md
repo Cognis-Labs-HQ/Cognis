@@ -36,6 +36,10 @@ Kontingente — Wählen Sie Größe und Einheit für den globalen Standard oder 
 
 Kopfzeile, Anwesenheitslisten und Profilvorschau zeigen dieselben Initialen und Farben. Verifizierte Gäste sehen die Initialen von Community-Profilen. Bei nicht sichtbaren Profilen erscheint ein Fragezeichen.
 
+## Verwaltung und Kontomenü
+
+Öffnen Sie den Kalender, wählen Sie die Protokolltage und klicken Sie auf Aktualisieren. Der Kalender bleibt bis zum Öffnen geschlossen. Das Kontomenü zentriert die Initialen und aktualisiert sie, wenn der Anzeigename geladen ist.
+
 ## Commits
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

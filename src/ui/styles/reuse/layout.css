@@ -446,8 +446,13 @@ svg.profile-initials > text {
 }
 
 .avatar-initials {
-    width: 100%;
-    height: 100%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--profile-avatar-size, 32px);
+    height: var(--profile-avatar-size, 32px);
+    line-height: 1;
+    text-align: center;
 }
 .dropdown {
     position: absolute;
