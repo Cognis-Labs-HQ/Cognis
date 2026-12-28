@@ -57,3 +57,4 @@ Kepala halaman, daftar peserta, dan pratinjau profil menampilkan inisial dan war
 - [841d514](https://github.com/Cognis-Labs-HQ/Cognis/commit/841d51496d08a487e8e51deaa0ec4d40d9fc8ba1)
 - [5b93525](https://github.com/Cognis-Labs-HQ/Cognis/commit/5b935259c166be6c37e79f88794fd1a22609e6ad)
 - [58f8ef2](https://github.com/Cognis-Labs-HQ/Cognis/commit/58f8ef2368ed7e55e5eea38499aeed2d6f83ac4a)
+- [770d54c](https://github.com/Cognis-Labs-HQ/Cognis/commit/770d54caa3fd2064d4c629ecda3cee4e9d86f365)
