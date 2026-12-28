@@ -152,6 +152,13 @@ function startShareStatusMonitor(shareId) {
     stopShareStatusMonitor();
     if (!shareId) return;
     watchShareStatus(shareId, (response) => {
+        // Admission-only providers own seat authorization. Link invalidation
+        // is not evidence that the admitted guest's credential is invalid.
+        if (
+            isLiveGuestAdmission(activeShareSession) &&
+            [401, 403, 404].includes(response.status)
+        )
+            return;
         if (
             [401, 404, 410].includes(response.status) &&
             isLiveGuestShare(activeShareSession)
@@ -178,6 +185,13 @@ function isLiveGuestShare(activeSession) {
         activeSession?.session?.isGuestSession === true &&
         activeSession.session.shareContext?.page?.liveSession === true &&
         isViewingAsGuest()
+    );
+}
+
+function isLiveGuestAdmission(activeSession) {
+    return (
+        isLiveGuestShare(activeSession) &&
+        activeSession.session.shareContext?.page?.liveGuestAdmission === true
     );
 }
 
@@ -453,7 +467,11 @@ listenForShareRevocation((shareId) => {
     if (!shareId || shareId !== activeShareId) return;
     // A live resource authorizes an admitted account on every action.
     // Its invitation is not the lifetime of that account's seat.
-    if (isLiveAccountShare(activeShareSession)) return;
+    if (
+        isLiveAccountShare(activeShareSession) ||
+        isLiveGuestAdmission(activeShareSession)
+    )
+        return;
     const shareToken = activeShareSession?.shareToken;
     if (!shareToken) return;
     sessionStorage.setItem(ACCESS_DENIED_TOKEN_KEY, shareToken);

@@ -8,6 +8,10 @@ Untuk sumber daya interaktif, panggil `share:liveGuest(request, target)` dengan 
 
 Penyedia langsung dapat mengizinkan akses langsung bagi akun terverifikasi. Setelah tautan, kata sandi, persyaratan konten dan perender langsung dikonfirmasi, Bagikan mencatat izin masuk terikat akun selama 60 detik. Panggil `share:liveAccount(request, { shareId, resourceType, resourceId, requiredCapability })` sebelum menerima akun itu. Pemeriksaan memastikan sesi saat ini dan catatan Bagikan aktif tidak berubah; kredensial tamu tidak menggantikan sesi akun. Tindakan berikutnya membutuhkan keanggotaan pada sumber daya dan autentikasi akun saat ini. Tautan hanya berlaku untuk masuk, bukan untuk masa berlaku kursi. Untuk izin masuk akun langsung yang terkonfirmasi, halaman Bagikan memasang perender sumber daya dengan konteks Bagikan, bukan mengarahkan ke tujuan umum. Pemantauan undangan tidak menggantikan pemeriksaan keanggotaan sumber daya.
 
+Rute pembaruan Bagikan membaca hasil penyimpanan kanonis meskipun hook validasi sumber daya opsional dijalankan terlebih dahulu tanpa hasil. Perubahan label, kedaluwarsa, dan izin yang berhasil mengembalikan token yang diperbarui, bukan kesalahan 404 yang keliru.
+
+Perender langsung dapat mendeklarasikan `page.liveGuestAdmission: true` jika sumber daya mengelola otorisasi kursi selanjutnya melalui `share:liveGuest`. Peramban mengabaikan status tautan 401, 403, dan 404 serta pemberitahuan pencabutan tautan untuk tamu tersebut. Penutupan sesi 410 tetap berlaku. Sumber daya harus memverifikasi keanggotaan aktif dan kredensial terkini pada setiap tindakan serta menangani penutupan kursi; berbagi statis dan perender langsung lain mempertahankan pemantauan tautan biasa.
+
 ### Kontrak Manifest Share
 
 Komponen yang dapat dibagikan mendeklarasikan blok `share` di manifest dengan `shareable`, `mountScriptUrl`, `stringsBaseUrl`, dan `guestApiScopes`. Halaman share memprioritaskan `mountScriptUrl` agar sumber daya bersama dapat memuat komponen halaman asli, bukan kartu statis.

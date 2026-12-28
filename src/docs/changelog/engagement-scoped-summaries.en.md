@@ -30,6 +30,14 @@ Signed-in participants retain their account, including for public live links. Sh
 
 Confirmed account deletion removes the host-owned engagement records and in-memory rewards. A replacement account cannot inherit deleted XP, awards or boosters. The operation waits behind in-flight record writes and the database erases snapshot chunks atomically.
 
+## Report the actual invitation update result
+
+The Share update route reads the canonical persistence result even when an optional resource validation hook runs first and returns no result. Successful label, expiry and permission changes return the updated token instead of a false 404.
+
+## Keep valid guest seats after link expiry
+
+A live renderer may additionally declare `page.liveGuestAdmission: true` when the resource owns subsequent seat authorization through `share:liveGuest`. The browser ignores link-status 401, 403 and 404 responses and link-revocation notifications for that live guest. A 410 closure remains authoritative. The resource must verify its active membership and the current credential on every action and handle seat closure; static shares and other live renderers keep normal link monitoring.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

@@ -8,6 +8,10 @@ For interactive resources, call `share:liveGuest(request, target)` with resource
 
 A live provider can approve direct access for verified account requesters. After the link, password, content requirements and live renderer are confirmed, Share records a 60-second account-bound admission. Call `share:liveAccount(request, { shareId, resourceType, resourceId, requiredCapability })` before admitting that account. It verifies the current session and unchanged active Share record; no guest credential is substituted. Subsequent actions require resource-owned membership and current account authentication. The live link is admission-only, not the lifetime of an admitted seat. For confirmed live account admissions, the Share page mounts the resource renderer with its Share context instead of redirecting to a generic destination. Invitation monitoring does not replace the resource's membership checks.
 
+The Share update route reads the canonical persistence result even when an optional resource validation hook runs first and returns no result. Successful label, expiry and permission changes return the updated token instead of a false 404.
+
+A live renderer may additionally declare `page.liveGuestAdmission: true` when the resource owns subsequent seat authorization through `share:liveGuest`. The browser ignores link-status 401, 403 and 404 responses and link-revocation notifications for that live guest. A 410 closure remains authoritative. The resource must verify its active membership and the current credential on every action and handle seat closure; static shares and other live renderers keep normal link monitoring.
+
 ### Shareable Manifest Contract
 
 Shareable components declare a `share` block in their manifest with `shareable`, `mountScriptUrl`, `stringsBaseUrl`, and `guestApiScopes`. The share page prioritizes `mountScriptUrl` so shared resources can mount real page components instead of static cards.

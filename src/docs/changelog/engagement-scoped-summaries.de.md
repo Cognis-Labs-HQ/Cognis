@@ -30,6 +30,14 @@ Angemeldete Teilnehmer behalten ihr Konto auch bei öffentlichen Live-Links. Tei
 
 Die bestätigte Kontolöschung entfernt Engagement-Daten des Hosts und Belohnungen im Arbeitsspeicher. Ein neues Konto übernimmt keine gelöschten EP, Auszeichnungen oder Booster. Die Löschung wartet auf laufende Schreibvorgänge und entfernt Snapshot-Blöcke atomar.
 
+## Das tatsächliche Ergebnis einer Einladungsänderung melden
+
+Die Freigabe-Route liest das kanonische Ergebnis der Speicherung, auch wenn ein optionaler Validierungshook zuerst ausgeführt wird und kein Ergebnis liefert. Erfolgreiche Änderungen an Bezeichnung, Ablaufzeit und Berechtigungen geben den aktualisierten Token statt eines falschen 404-Fehlers zurück.
+
+## Gültige Gastplätze nach Ablauf des Links behalten
+
+Ein Live-Renderer kann zusätzlich `page.liveGuestAdmission: true` deklarieren, wenn die Ressource die weitere Platzberechtigung über `share:liveGuest` selbst verwaltet. Der Browser ignoriert für diesen Gast die Linkstatuscodes 401, 403 und 404 sowie Link-Widerrufsbenachrichtigungen. Eine 410-Sitzungsschließung bleibt maßgeblich. Die Ressource muss Mitgliedschaft und aktuelle Zugangsdaten bei jeder Aktion prüfen und Platzschließungen behandeln; statische Freigaben und andere Live-Renderer behalten die normale Linküberwachung.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

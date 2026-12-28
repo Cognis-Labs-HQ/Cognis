@@ -20,6 +20,7 @@ function fixture(
         liveSession = false,
         directAccess = false,
         liveAccountAdmission = directAccess && liveSession,
+        liveGuestAdmission = false,
         pausePrompt = false,
         pauseActivation = false,
         requireResponse = false,
@@ -155,7 +156,11 @@ function fixture(
                           passphrase: "fixture-secret",
                       },
                       directAccess,
-                      page: { liveSession, liveAccountAdmission },
+                      page: {
+                          liveSession,
+                          liveAccountAdmission,
+                          liveGuestAdmission,
+                      },
                   },
               })
             : Response.json(
@@ -315,6 +320,24 @@ test("direct live account shares preserve the account and leave seat lifetime to
     assert.equal(account.calls.watches, 0);
     account.revoke();
     assert.deepEqual(account.calls.navigations, []);
+});
+
+test("admission-only live guest shares leave seat authorization to the resource", async (context) => {
+    const guest = fixture(context, {
+        liveSession: true,
+        liveGuestAdmission: true,
+    });
+    const result = await guest.run();
+    assert.equal(result.isGuestSession, true);
+    assert.equal(guest.calls.watches, 1);
+    await guest.reportUnavailable(401);
+    await guest.reportUnavailable(403);
+    await guest.reportUnavailable(404);
+    guest.revoke();
+    assert.deepEqual(guest.calls.navigations, []);
+    assert.equal(guest.calls.ends, 0);
+    await guest.run("/dashboard");
+    assert.equal(guest.calls.ends, 1);
 });
 
 test("closed live shares end the temporary guest session and route to the account prompt", async (context) => {

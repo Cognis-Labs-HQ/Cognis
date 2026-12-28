@@ -8,6 +8,10 @@ Für interaktive Inhalte prüft `share:liveGuest(request, target)` resourceType,
 
 Ein Live-Anbieter kann direkten Zugriff für verifizierte Konten erlauben. Sobald Link, Passwort, Inhaltsanforderungen und Live-Renderer bestätigt sind, speichert Teilen eine 60 Sekunden gültige kontogebundene Zugangsbestätigung. Rufe vor dem Beitritt `share:liveAccount(request, { shareId, resourceType, resourceId, requiredCapability })` auf. Die Prüfung erfordert die aktuelle Sitzung und einen unveränderten aktiven Freigabeeintrag; es werden keine Gastzugangsdaten eingesetzt. Weitere Aktionen erfordern die Mitgliedschaft in der Ressource und eine aktuelle Kontoauthentifizierung. Der Link betrifft nur den Beitritt, nicht die Dauer des Platzes. Bei bestätigtem Live-Kontozugang bindet die Freigabeseite den Ressourcenrenderer mit Freigabekontext ein, statt auf ein allgemeines Ziel umzuleiten. Die Überwachung der Einladung ersetzt die Mitgliedschaftsprüfung der Ressource nicht.
 
+Die Freigabe-Route liest das kanonische Ergebnis der Speicherung, auch wenn ein optionaler Validierungshook zuerst ausgeführt wird und kein Ergebnis liefert. Erfolgreiche Änderungen an Bezeichnung, Ablaufzeit und Berechtigungen geben den aktualisierten Token statt eines falschen 404-Fehlers zurück.
+
+Ein Live-Renderer kann zusätzlich `page.liveGuestAdmission: true` deklarieren, wenn die Ressource die weitere Platzberechtigung über `share:liveGuest` selbst verwaltet. Der Browser ignoriert für diesen Gast die Linkstatuscodes 401, 403 und 404 sowie Link-Widerrufsbenachrichtigungen. Eine 410-Sitzungsschließung bleibt maßgeblich. Die Ressource muss Mitgliedschaft und aktuelle Zugangsdaten bei jeder Aktion prüfen und Platzschließungen behandeln; statische Freigaben und andere Live-Renderer behalten die normale Linküberwachung.
+
 ### Manifest-Vertrag
 
 Freigabefähige Komponenten deklarieren in ihrem Manifest einen `share`-Block mit `shareable`, `mountScriptUrl`, `stringsBaseUrl` und `guestApiScopes`. Die Share-Seite priorisiert `mountScriptUrl`, damit geteilte Ressourcen echte Seitenkomponenten statt statischer Karten laden.

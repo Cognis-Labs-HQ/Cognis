@@ -30,6 +30,14 @@ Peserta yang masuk tetap menggunakan akunnya, termasuk melalui tautan langsung p
 
 Penghapusan akun yang dikonfirmasi menghapus catatan engagement milik host dan imbalan dalam memori. Akun pengganti tidak mewarisi XP, penghargaan, atau booster yang telah dihapus. Penghapusan menunggu penulisan aktif dan menghapus potongan snapshot secara atomik.
 
+## Laporkan hasil pembaruan undangan yang sebenarnya
+
+Rute pembaruan Bagikan membaca hasil penyimpanan kanonis meskipun hook validasi sumber daya opsional dijalankan terlebih dahulu tanpa hasil. Perubahan label, kedaluwarsa, dan izin yang berhasil mengembalikan token yang diperbarui, bukan kesalahan 404 yang keliru.
+
+## Pertahankan kursi tamu yang sah setelah tautan kedaluwarsa
+
+Perender langsung dapat mendeklarasikan `page.liveGuestAdmission: true` jika sumber daya mengelola otorisasi kursi selanjutnya melalui `share:liveGuest`. Peramban mengabaikan status tautan 401, 403, dan 404 serta pemberitahuan pencabutan tautan untuk tamu tersebut. Penutupan sesi 410 tetap berlaku. Sumber daya harus memverifikasi keanggotaan aktif dan kredensial terkini pada setiap tindakan serta menangani penutupan kursi; berbagi statis dan perender langsung lain mempertahankan pemantauan tautan biasa.
+
 ## Komit
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)
