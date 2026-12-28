@@ -6,7 +6,7 @@ Antarmuka publik dan aturan operasional Log Aplikasi.
 
 Dengan `page` dan `limit`, `/api/v1/logging/stream` mengirim halaman terkini, jumlah total, dan tanggal yang tersedia. Rentang mencakup `from` dan `to` dalam zona waktu `timezone`. Server mencatat menit yang berisi log di berkas `.dates` saat rotasi atau sekali untuk arsip lama. Setelah itu, server hanya membaca arsip yang cocok saat tanggal dipilih. Indeks dihapus bersama arsip.
 
-Setiap permintaan berkala menjalankan alur `logging:read-history` milik gateway pencatatan untuk menemukan berkas, mengindeks tanggal, menyaring hasil, dan menerbitkan halaman yang diminta.
+Setiap permintaan berkala menjalankan alur `logging:readHistory` milik gateway pencatatan untuk menemukan berkas, mengindeks tanggal, menyaring hasil, dan menerbitkan halaman yang diminta. Jika indeks arsip log gagal dibuat, peringatan mengikuti format konsol serta ambang batas konsol dan berkas masing-masing. Log aktif tetap tersedia.
 
 Aliran log dimulai dengan semua entri yang cocok dari berkas aktif. Bilangan bulat positif pada `limit` memilih entri terbaru yang cocok untuk tampilan awal. Entri baru yang cocok terus masuk secara langsung.
 

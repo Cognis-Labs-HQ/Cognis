@@ -155,7 +155,7 @@ async function readFileChunk(
 function createLoggingRoutes(
     getFilePath: () => string,
     flow: FlowApi,
-    log?: BootstrapLog,
+    log: BootstrapLog,
     routeContext?: RouteContext,
     browserConsoleAllowed: (level: LogLevel) => boolean = () => false,
 ) {
@@ -280,6 +280,7 @@ function createLoggingRoutes(
                     ),
                 timeRangeMs,
                 controller.signal,
+                log,
                 { from, to: endDate, format },
             );
             res.writeHead(200, {

@@ -106,7 +106,7 @@ function makeAdapterCtx(
 test("profile adapter bootstrap contributes profile capabilities", async () => {
     const { bootstrap, capabilities, runtime } = makeAdapterCtx();
     await bootstrap();
-    assert.ok(runtime.flow.exists("social:profile:read-avatar"));
+    assert.ok(runtime.flow.exists("social:profile:readAvatar"));
 
     assert.ok(
         capabilities.get("profile:createProfile"),

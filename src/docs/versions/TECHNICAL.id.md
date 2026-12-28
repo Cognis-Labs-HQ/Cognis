@@ -59,7 +59,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.30` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.31` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.7.69` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
@@ -85,7 +85,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Social                | `src/gateways/social/`        | `1.4.10` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.13` |
 | Registration          | `src/gateways/registration/`  | `1.2.29` |
-| Logging               | `src/gateways/logging/`       | `1.5.33` |
+| Logging               | `src/gateways/logging/`       | `1.5.34` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.31` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.42` |

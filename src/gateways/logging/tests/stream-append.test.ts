@@ -1,3 +1,4 @@
+import type { Logger } from "../logger.js";
 import { gzipSync } from "node:zlib";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -62,7 +63,7 @@ test("log snapshots include every matching entry unless an explicit limit select
         for (const stage of expected)
             assert.ok(
                 ctx.runtime.flow.extend(
-                    "logging:read-history",
+                    "logging:readHistory",
                     stage,
                     { id: "observer" },
                     ({ stageId }) => stages.push(stageId),
@@ -187,5 +188,71 @@ test("logging stream route emits appended log entries during an open stream", as
             process.env.LOG_FILE = previousLogFile;
         }
         await rm(temporaryRoot, { recursive: true, force: true });
+    }
+});
+
+test("damaged archive warnings follow console and file policy without hiding active logs", async (context) => {
+    const directory = await mkdtemp(path.join(tmpdir(), "cognis-log-policy-"));
+    context.after(() => rm(directory, { recursive: true, force: true }));
+    const filePath = path.join(directory, "app.log");
+    await writeFile(
+        filePath,
+        '{"ts":"2026-12-02T00:00:00Z","level":"info","message":"active entry"}\n',
+    );
+    await writeFile(filePath + ".2026-12-01T00-00-00-000Z-abc.gz", "damaged");
+    const ctx = await makeContext();
+    const writes: string[] = [];
+    ctx.capabilities.contribute(
+        "file:append",
+        async (_path: string, line: string) => {
+            writes.push(line);
+        },
+    );
+    await bootstrap(ctx);
+    const logger = ctx.capabilities.require<Logger>("logging:logger");
+    const handler = ctx.routeRegistry.getHandlers()[0];
+    const output: string[] = [];
+    const original = process.stdout.write;
+    try {
+        process.stdout.write = ((chunk: string | Uint8Array) => {
+            output.push(String(chunk));
+            return true;
+        }) as typeof process.stdout.write;
+        for (const consoleLevel of ["error", "warn"] as const) {
+            logger.configure({
+                filePath,
+                consoleLevel,
+                consoleFormat: "json",
+                fileLevel: "info",
+            });
+            const res = new ResponseRecorder();
+            try {
+                await handler(
+                    new RequestRecorder("GET", "admin-fixture") as any,
+                    res as any,
+                    new URL(
+                        "http://localhost/api/v1/logging/stream?page=1&limit=10",
+                    ),
+                );
+                assert.match(res.payload, /active entry/);
+            } finally {
+                res.emit("close");
+            }
+            assert.equal(output.length, consoleLevel === "error" ? 0 : 1);
+        }
+    } finally {
+        process.stdout.write = original;
+    }
+    // Await the same write queue before checking both file records.
+    await logger.info("test_log_flush");
+    const warnings = writes
+        .map((line) => JSON.parse(line))
+        .filter((entry) => entry.message === "logging_calendar_unavailable");
+    assert.equal(warnings.length, 2);
+    for (const entry of [JSON.parse(output[0]), ...warnings]) {
+        assert.equal(entry.level, "warn");
+        assert.equal(entry.message, "logging_calendar_unavailable");
+        assert.equal(entry.operation, "calendar");
+        assert.equal(entry.code, "Z_DATA_ERROR");
     }
 });

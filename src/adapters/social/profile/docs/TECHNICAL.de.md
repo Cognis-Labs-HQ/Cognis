@@ -16,7 +16,7 @@
 
 Das Profil-Navbar-Plugin stellt `ui:profileAvatarRenderer` bereit. Module, die Profilbilder darstellen, müssen diese ID in `requiresCapabilities` deklarieren; Cognis lädt den Anbieter dann vor dem Einhängen ihrer SPA-Routen.
 
-Der Profiladapter registriert `social:profile:read-avatar` für `GET /api/v1/social/users/{handle}/avatar`. Er authentifiziert den Betrachter, lädt das Profil, prüft die Sichtbarkeit und gibt nur die zulässigen Avatarfelder zurück.
+Der Profiladapter registriert `social:profile:readAvatar` für `GET /api/v1/social/users/{handle}/avatar`. Er authentifiziert den Betrachter, lädt das Profil, prüft die Sichtbarkeit und gibt nur die zulässigen Avatarfelder zurück.
 
 `await ctx.capabilities.get("ui:profileAvatarRenderer").getInitials(username)` liefert SVG-Markup mit der zentralen Klasse `.profile-initials`. Ohne Benutzernamen gilt die aktuelle Sitzung. Für andere Benutzer prüft `GET /api/v1/social/users/{handle}/avatar` Sichtbarkeit und Sperren. Verifizierte Freigabegäste erhalten nur Name und Kennung aktiver Community-Profile. Bei fehlenden oder nicht zugänglichen Profilen erscheint `?`. Rufen Sie nach dem Einfügen der Ausgabe von `buildMarkup` für verlinkte Bilder `hydrate(container)` auf.
 

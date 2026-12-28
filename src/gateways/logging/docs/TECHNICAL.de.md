@@ -6,7 +6,7 @@
 
 Mit `page` und `limit` liefert `/api/v1/logging/stream` die aktuelle Seite, die Gesamtzahl und verfügbare Tage. Die Grenzen `from` und `to` gelten einschließlich in der Zeitzone `timezone`. Der Server speichert Minuten mit Einträgen bei der Rotation oder einmalig für alte Archive in einer `.dates`-Datei. Danach liest er passende Archive nur bei Datumsauswahl. Beim Löschen des Archivs entfällt auch der Index.
 
-Bei jeder Abfrage ermittelt der Ablauf `logging:read-history` des Logging-Gateways die Dateien, indexiert Kalendertage, filtert Treffer und veröffentlicht die angeforderte Seite.
+Bei jeder Abfrage ermittelt der Ablauf `logging:readHistory` des Logging-Gateways die Dateien, indexiert Kalendertage, filtert Treffer und veröffentlicht die angeforderte Seite. Kann ein Protokollarchiv nicht indexiert werden, gelten für die Warnung das konfigurierte Konsolenformat und die getrennten Schwellenwerte für Konsole und Datei. Aktuelle Protokolle bleiben verfügbar.
 
 Der Protokollstream beginnt mit allen passenden Einträgen der aktiven Datei. Eine positive ganze Zahl für `limit` wählt die neuesten passenden Einträge für die erste Ansicht aus. Neue Treffer erscheinen weiterhin live.
 

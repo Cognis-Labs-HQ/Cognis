@@ -28,7 +28,7 @@ Pencarian, log, notifikasi, dan riwayat modul menyertakan semua hasil yang cocok
 
 ## Riwayat Log
 
-Log menampilkan sepuluh entri berkas aktif per halaman. Pilih tanggal untuk menyertakan arsip tersimpan yang sesuai. Pilih satu hari atau dua tanggal untuk rentang. Hanya hari dengan log yang dapat dipilih. Tingkat awal adalah Info. Pilih Semua untuk entri debug.
+Log menampilkan sepuluh entri berkas aktif per halaman. Pilih tanggal untuk menyertakan arsip tersimpan yang sesuai. Pilih satu hari atau dua tanggal untuk rentang. Hanya hari dengan log yang dapat dipilih. Tingkat awal adalah Info. Pilih Semua untuk entri debug. Jika indeks arsip log gagal dibuat, peringatan mengikuti format konsol serta ambang batas konsol dan berkas masing-masing. Log aktif tetap tersedia.
 
 ## Penyimpanan dan Pendaftaran
 

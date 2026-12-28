@@ -68,7 +68,7 @@ async function canReadAvatar(
     return canViewFullProfile(viewer.sub, viewer.role, target, store, ctx);
 }
 
-export const avatarReadFlow = "social:profile:read-avatar";
+export const avatarReadFlow = "social:profile:readAvatar";
 
 export function registerAvatarReadFlow(ctx: Ctx) {
     registerBootstrapFlow(ctx, {

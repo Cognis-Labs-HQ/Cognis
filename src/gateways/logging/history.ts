@@ -1,11 +1,12 @@
+import type { BootstrapLog } from "../shared.js";
 import { archiveMinutes } from "./archive-calendar.js";
 import { createReadStream } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { createGunzip } from "node:zlib";
-import { ROTATED_LOG_SUFFIX_PATTERN, writeConsoleLog } from "./logger.js";
+import { ROTATED_LOG_SUFFIX_PATTERN } from "./logger.js";
 
-export const historyReadFlow = "logging:read-history";
+export const historyReadFlow = "logging:readHistory";
 
 type Entry = Record<string, unknown>;
 type Match = { start: number; end: number; expires: number };
@@ -95,6 +96,7 @@ export function createHistoryReader(
     matches: (entry: Entry) => boolean,
     range: number | null,
     signal: AbortSignal,
+    log: BootstrapLog,
     calendar: { from: string; to: string; format: Intl.DateTimeFormat },
 ) {
     const archiveDays = new Map<string, Set<string>>();
@@ -126,7 +128,7 @@ export function createHistoryReader(
                             (
                                 await archiveMinutes(file).catch((error) => {
                                     // Keep active logs available even if an older archive is damaged.
-                                    writeConsoleLog(
+                                    log(
                                         "warn",
                                         "logging_calendar_unavailable",
                                         {
