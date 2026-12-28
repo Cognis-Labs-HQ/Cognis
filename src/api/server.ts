@@ -385,6 +385,7 @@ export function buildServer(dependencies: ApiDependencies) {
             },
             beforeEnable: validateModuleForEnable,
             onEnabled: async (moduleId) => {
+                const moduleIds = [moduleId];
                 enabledModules.add(moduleId);
                 try {
                     await dependencies.onModuleStateChanged?.(moduleId, true);
@@ -399,6 +400,7 @@ export function buildServer(dependencies: ApiDependencies) {
                         await moduleService.enable(dependentModuleId, {
                             acknowledgeExternalDisclaimer: true,
                         });
+                        moduleIds.push(dependentModuleId);
                         enabledModules.add(dependentModuleId);
                         await dependencies.onModuleStateChanged?.(
                             dependentModuleId,
@@ -411,13 +413,14 @@ export function buildServer(dependencies: ApiDependencies) {
                     }
                     temporarilyDisabledDependents.delete(moduleId);
                     await moduleExtensionRoutes.refresh({
+                        moduleIds,
                         throwOnFailure: true,
                     });
                 } catch (error) {
                     enabledModules.delete(moduleId);
                     await dependencies.onModuleStateChanged?.(moduleId, false);
                     await dependencies.persistModuleState?.(moduleId, false);
-                    await moduleExtensionRoutes.refresh();
+                    await moduleExtensionRoutes.refresh({ moduleIds });
                     throw error;
                 }
             },
@@ -465,15 +468,17 @@ export function buildServer(dependencies: ApiDependencies) {
                 dependencies.uiRegistry?.unregisterModuleContributions(
                     moduleId,
                 );
-                await moduleExtensionRoutes.refresh();
+                await moduleExtensionRoutes.refresh({
+                    moduleIds: [moduleId, ...dependentModuleIds],
+                });
                 await dependencies.onModuleStateChanged?.(moduleId, false);
                 if (!preserveEnabledState) {
                     await dependencies.persistModuleState?.(moduleId, false);
                 }
             },
-            onImported: async () => {
+            onImported: async (moduleId) => {
                 await dependencies.moduleRuntimeGateway.refresh?.();
-                await moduleExtensionRoutes.refresh();
+                await moduleExtensionRoutes.refresh({ moduleIds: [moduleId] });
             },
             beforeUninstall: (moduleId, options) =>
                 moduleExtensionRoutes.uninstall(moduleId, options),
@@ -481,7 +486,7 @@ export function buildServer(dependencies: ApiDependencies) {
                 enabledModules.delete(moduleId);
                 await dependencies.persistModuleState?.(moduleId, false);
                 await dependencies.moduleRuntimeGateway.refresh?.();
-                await moduleExtensionRoutes.refresh();
+                await moduleExtensionRoutes.refresh({ moduleIds: [moduleId] });
             },
             getStatus: (moduleId) =>
                 enabledModules.has(moduleId) ? "enabled" : "disabled",

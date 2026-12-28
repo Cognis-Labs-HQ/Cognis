@@ -10,7 +10,7 @@ Administrators can schedule checks and automatic updates separately and exclude 
 
 Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls. You can reload Modules during an operation and continue following its progress while module routes refresh. Recent operations include manual and automatic catalog refreshes, with ten results per page. The marketplace groups modules by category and scrolls after five rows. Filtering the marketplace keeps cards and buttons the same width as in a full row. The marketplace uses the categories supplied by each module. Authors can specify up to two general categories.
 
-If a dependency restores a module while its uninstall is queued, Cognis stops the uninstall before deleting any content. Disable the module before retrying.
+If a dependency restores a module while its uninstall is queued, Cognis stops the uninstall before deleting any content. Disable the module before retrying. Meetings stays in the navigation menu during a Whiteboard upgrade.
 
 When you return from module details, the release channel button keeps its spinning indicator and the label wraps inside the card.
 
