@@ -63,3 +63,4 @@ Buka Kalender untuk memilih tanggal log, lalu pilih Segarkan. Kalender tetap ter
 - [58f8ef2](https://github.com/Cognis-Labs-HQ/Cognis/commit/58f8ef2368ed7e55e5eea38499aeed2d6f83ac4a)
 - [770d54c](https://github.com/Cognis-Labs-HQ/Cognis/commit/770d54caa3fd2064d4c629ecda3cee4e9d86f365)
 - [c719812](https://github.com/Cognis-Labs-HQ/Cognis/commit/c7198126f5981580a2b75728a65cdf34aee73f27)
+- [05081f0](https://github.com/Cognis-Labs-HQ/Cognis/commit/05081f0ab3e984ac1e775285a25d9e67b629bdd1)
