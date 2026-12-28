@@ -235,7 +235,15 @@ export async function mount(
     });
     if (signal?.aborted) return;
 
-    if (shareContext.contentUrl && shareContext.directAccess === true) {
+    const directPage =
+        shareContext.contentUrl && shareContext.directAccess === true;
+    if (
+        directPage &&
+        !(
+            shareContext.page?.liveSession === true &&
+            shareContext.page?.liveAccountAdmission === true
+        )
+    ) {
         const navigated = await navigateTo(shareContext.contentUrl);
         if (signal?.aborted) return;
         if (navigated) return;

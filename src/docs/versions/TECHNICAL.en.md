@@ -71,7 +71,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.6`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.49` |
-| Share                 | `src/gateways/share/`         | `1.9.36` |
+| Share                 | `src/gateways/share/`         | `1.9.37` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.29` |
 | Social                | `src/gateways/social/`        | `1.4.10` |

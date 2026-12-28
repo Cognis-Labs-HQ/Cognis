@@ -6,6 +6,7 @@ import {
 } from "@cognis/core";
 import type { GatewayBootstrapContext } from "../../shared.js";
 import type { CoreShareGateway } from "../gateway/index.js";
+import type { LiveAccountTarget } from "../gateway/live-account-access.js";
 import {
     resolveShareGuestId,
     resolveShareGuestSessionId,
@@ -38,9 +39,13 @@ export function registerGuestCredentialAccess(
         "share:getGuestProfileForSubject",
         gateway.getGuestProfileForSubject.bind(gateway),
     );
-    const verify = ctx.capabilities.require<
-        (req: IncomingMessage, purpose: "share") => GuestClaims | null
-    >("auth:readCredentialClaims");
+    const verify = ctx.capabilities.require<{
+        (req: IncomingMessage, purpose: "share"): GuestClaims | null;
+        (
+            req: IncomingMessage,
+            purpose: "session",
+        ): { sub: string; purpose: "session"; setupPending: boolean } | null;
+    }>("auth:readCredentialClaims");
     root.requireCapability<CapabilityContracts>("system:contracts").define(
         "share:getGuestClaims",
         {
@@ -111,6 +116,31 @@ export function registerGuestCredentialAccess(
     }
 
     ctx.capabilities.contribute("share:getGuestClaims", authenticate);
+    root.requireCapability<CapabilityContracts>("system:contracts").define(
+        "share:liveAccount",
+        {
+            version: 1,
+            kind: "function",
+            description:
+                "Verify a current account credential and a recently resolved direct live Share grant.",
+        },
+    );
+    ctx.capabilities.contribute(
+        "share:liveAccount",
+        async (request: IncomingMessage, target: LiveAccountTarget) => {
+            const claims = verify(request, "session");
+            if (!claims || claims.purpose !== "session" || claims.setupPending)
+                return { authorized: false };
+            const authorized = await gateway.authorizeLiveAccount(
+                claims.sub,
+                target,
+            );
+            return authorized
+                ? { authorized: true, accountId: claims.sub }
+                : { authorized: false };
+        },
+    );
+
     root.requireCapability<CapabilityContracts>("system:contracts").define(
         "share:liveGuest",
         {

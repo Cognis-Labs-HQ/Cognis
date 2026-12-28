@@ -6,6 +6,8 @@ The public interfaces and operational rules of Sharing.
 
 For interactive resources, call `share:liveGuest(request, target)` with resourceType, resourceId and requiredCapability. Keep the returned subject and matches function on the server. Check membership on every action and discard the verifier when the seat ends. Revoking invitations blocks new admissions while seated guests still need their valid credential.
 
+A live provider can approve direct access for verified account requesters. After the link, password, content requirements and live renderer are confirmed, Share records a 60-second account-bound admission. Call `share:liveAccount(request, { shareId, resourceType, resourceId, requiredCapability })` before admitting that account. It verifies the current session and unchanged active Share record; no guest credential is substituted. Subsequent actions require resource-owned membership and current account authentication. The live link is admission-only, not the lifetime of an admitted seat. For confirmed live account admissions, the Share page mounts the resource renderer with its Share context instead of redirecting to a generic destination. Invitation monitoring does not replace the resource's membership checks.
+
 ### Shareable Manifest Contract
 
 Shareable components declare a `share` block in their manifest with `shareable`, `mountScriptUrl`, `stringsBaseUrl`, and `guestApiScopes`. The share page prioritizes `mountScriptUrl` so shared resources can mount real page components instead of static cards.

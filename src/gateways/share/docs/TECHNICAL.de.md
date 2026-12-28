@@ -6,6 +6,8 @@
 
 Für interaktive Inhalte prüft `share:liveGuest(request, target)` resourceType, resourceId und requiredCapability. Bewahre subject und matches auf dem Server auf. Prüfe die Mitgliedschaft bei jeder Aktion und entferne die Prüfung beim Austritt. Nach dem Widerruf einer Einladung benötigen bestehende Gäste weiterhin gültige Zugangsdaten.
 
+Ein Live-Anbieter kann direkten Zugriff für verifizierte Konten erlauben. Sobald Link, Passwort, Inhaltsanforderungen und Live-Renderer bestätigt sind, speichert Teilen eine 60 Sekunden gültige kontogebundene Zugangsbestätigung. Rufe vor dem Beitritt `share:liveAccount(request, { shareId, resourceType, resourceId, requiredCapability })` auf. Die Prüfung erfordert die aktuelle Sitzung und einen unveränderten aktiven Freigabeeintrag; es werden keine Gastzugangsdaten eingesetzt. Weitere Aktionen erfordern die Mitgliedschaft in der Ressource und eine aktuelle Kontoauthentifizierung. Der Link betrifft nur den Beitritt, nicht die Dauer des Platzes. Bei bestätigtem Live-Kontozugang bindet die Freigabeseite den Ressourcenrenderer mit Freigabekontext ein, statt auf ein allgemeines Ziel umzuleiten. Die Überwachung der Einladung ersetzt die Mitgliedschaftsprüfung der Ressource nicht.
+
 ### Manifest-Vertrag
 
 Freigabefähige Komponenten deklarieren in ihrem Manifest einen `share`-Block mit `shareable`, `mountScriptUrl`, `stringsBaseUrl` und `guestApiScopes`. Die Share-Seite priorisiert `mountScriptUrl`, damit geteilte Ressourcen echte Seitenkomponenten statt statischer Karten laden.

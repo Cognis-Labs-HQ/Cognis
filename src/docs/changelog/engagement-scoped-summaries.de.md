@@ -18,6 +18,14 @@ Für interaktive Inhalte prüft `share:liveGuest(request, target)` resourceType,
 
 Gleichzeitige Übermittlungen können denselben Nachweis je Definition und Kriterium nicht doppelt werten. Schlägt das Speichern einer Ungültigerklärung fehl, bleibt die bestätigte Rangliste bis zum erfolgreichen erneuten Versuch erhalten.
 
+## Live-Sitzungen bei kurzen Verbindungsabbrüchen erhalten
+
+Der Host kann eine dafür registrierte Live-Seite ausblenden, ohne ihre Sitzung zu verwerfen. Bis zur Wiederherstellung sind Inhalte nicht sichtbar oder bedienbar; die Offline-Navigation und Zugriffsregeln bleiben unverändert.
+
+## Angemeldete Teilnehmer ohne Gastwechsel zulassen
+
+Angemeldete Teilnehmer behalten ihr Konto auch bei öffentlichen Live-Links. Teilen prüft eine kurzlebige kontogebundene Zugangsbestätigung; anonyme Besucher verwenden weiter begrenzte Gastzugangsdaten.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

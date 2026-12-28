@@ -165,6 +165,14 @@ function startShareStatusMonitor(shareId) {
     });
 }
 
+function isLiveAccountShare(activeSession) {
+    return (
+        activeSession?.session?.isGuestSession === false &&
+        activeSession.session.shareContext?.page?.liveSession === true &&
+        activeSession.session.shareContext?.page?.liveAccountAdmission === true
+    );
+}
+
 function isLiveGuestShare(activeSession) {
     return (
         activeSession?.session?.isGuestSession === true &&
@@ -443,6 +451,9 @@ listenForShareRevocation((shareId) => {
         activeShareSession?.session?.shareContext?.shareId ?? "",
     );
     if (!shareId || shareId !== activeShareId) return;
+    // A live resource authorizes an admitted account on every action.
+    // Its invitation is not the lifetime of that account's seat.
+    if (isLiveAccountShare(activeShareSession)) return;
     const shareToken = activeShareSession?.shareToken;
     if (!shareToken) return;
     sessionStorage.setItem(ACCESS_DENIED_TOKEN_KEY, shareToken);
@@ -733,7 +744,9 @@ async function resolveShareSession(stageCtx, shareToken, resolution) {
             session: accountSession,
             identity: sessionIdentity(),
         };
-        startShareStatusMonitor(shareContext.shareId);
+        if (!isLiveAccountShare(activeShareSession))
+            startShareStatusMonitor(shareContext.shareId);
+        else stopShareStatusMonitor();
         return accountSession;
     }
 

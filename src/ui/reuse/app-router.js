@@ -51,6 +51,7 @@ import {
 } from "./offline-navigation.js";
 import { prepareOfflineRouteAssets } from "./offline-route-assets.js";
 import { showOfflineUnavailable } from "./offline-unavailable.js";
+import { installLiveViewRegistry } from "./offline-live-view.js";
 import { isMountSignal } from "./mount-scope.js";
 import { adoptPageStylesheets, preparePageStylesheets } from "./page-styles.js";
 import {
@@ -84,6 +85,18 @@ import {
 const log = bindCapability("ui:log");
 
 observePerformance();
+
+installLiveViewRegistry(uiCtx, {
+    getPath: getCurrentRoutePath,
+    isOffline,
+    events: window,
+    report(error) {
+        void log("error", "offline_live_view_suspension_failed", {
+            operation: "holdLiveView",
+            errorName: error?.name,
+        });
+    },
+});
 
 const ROUTE_STYLE_BUNDLES = {
     pageSections: [
@@ -902,6 +915,13 @@ async function recoverActivePage(updateControls) {
     const path = getCurrentRoutePath();
     const route = await resolveRoute(path);
     if (!isOffline() || path !== getCurrentRoutePath()) return;
+    if (
+        uiCtx.capabilities.get("offline:holdLiveView")?.(
+            resolveRouterRoot(),
+            path,
+        ) === true
+    )
+        return;
     if (await allowOfflineRoute(route, path)) return;
     if (!lifecycle.isCurrent(generation) || path !== getCurrentRoutePath())
         return;

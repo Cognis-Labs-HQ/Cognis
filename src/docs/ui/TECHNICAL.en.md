@@ -21,6 +21,8 @@ Cross-component password forms use `ui.reuse.password_requirements` and `ui.reus
 
 ## Behavior
 
+An online-only live page may register its currently mounted content through `ctx.capabilities.get("offline:registerLiveView")(root, { signal, active, view })`. The predicate is true only while its live session is active; the view callback returns the owned content descendant. While disconnected, the host keeps that mount, hides and makes its content inert, and resumes after shared connectivity/session recovery for the same route and identity. It does not make routes available for offline navigation, cache private content, or authorize requests. The owner must continue read-only reconnection checks and respect the server's session expiry.
+
 The SPA router loads declared pages and cancels superseded mounts; direct URLs use the same page entrypoints. Core shell assets are separate from gateway/adapter-owned pages.
 
 The service worker caches public assets, not private API responses or authenticated documents. Mutable public resources may return cached bytes while an on-demand network refresh runs, bounded to once per minute. Content-hashed resources reuse immutable bytes. Worker updates wait for existing controlled tabs to close. Connection recovery offers a guarded refresh.

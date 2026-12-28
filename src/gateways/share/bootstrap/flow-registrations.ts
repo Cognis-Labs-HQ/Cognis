@@ -530,6 +530,31 @@ export async function registerShareBootstrapHooks(input: {
                         );
                     },
                 ) as Record<string, unknown> | null) ?? {};
+            const requesterClaims = (
+                stageCtx.input as {
+                    requesterClaims?: {
+                        sub?: string;
+                        purpose?: string;
+                        setupPending?: boolean;
+                    } | null;
+                }
+            ).requesterClaims;
+            let liveAccountAdmission = false;
+            if (
+                rendererResult.liveSession === true &&
+                accessResult?.directAccess === true &&
+                tokenResult.tokenRecord &&
+                requesterClaims?.purpose === "session" &&
+                !requesterClaims.setupPending &&
+                typeof requesterClaims.sub === "string" &&
+                requesterClaims.sub.trim()
+            ) {
+                input.gateway.rememberLiveAccount(
+                    tokenResult.tokenRecord,
+                    requesterClaims.sub,
+                );
+                liveAccountAdmission = true;
+            }
             return {
                 resolved: true,
                 shareId: String(tokenResult.tokenRecord?.id ?? ""),
@@ -565,6 +590,7 @@ export async function registerShareBootstrapHooks(input: {
                 page: {
                     ...shellResult,
                     ...rendererResult,
+                    liveAccountAdmission,
                 },
             };
         },

@@ -18,6 +18,14 @@ Untuk sumber daya interaktif, panggil `share:liveGuest(request, target)` dengan 
 
 Pengiriman bersamaan tidak dapat menghitung bukti yang sama dua kali untuk definisi dan kriteria yang sama. Kegagalan menyimpan pembatalan mempertahankan peringkat terkonfirmasi hingga percobaan ulang berhasil.
 
+## Pertahankan sesi langsung saat koneksi terputus singkat
+
+Host dapat menangguhkan halaman langsung terdaftar tanpa membuang sesinya. Konten tersembunyi dan tidak dapat dioperasikan hingga pemulihan selesai; navigasi dan akses offline tetap sama.
+
+## Terima peserta yang masuk tanpa mengubahnya menjadi tamu
+
+Peserta yang masuk tetap menggunakan akunnya, termasuk melalui tautan langsung publik. Bagikan memeriksa izin masuk terikat akun yang berumur singkat; pengunjung anonim tetap memakai kredensial tamu terbatas.
+
 ## Komit
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

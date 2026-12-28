@@ -18,6 +18,14 @@ For interactive resources, call `share:liveGuest(request, target)` with resource
 
 Concurrent submissions cannot score the same evidence twice for a definition and criterion. Failed invalidation saves preserve confirmed standings until a retry succeeds.
 
+## Retain live sessions during brief connection loss
+
+The host can suspend an opted-in mounted live page without discarding its session. Content is hidden and inert until shared recovery completes; offline navigation and access remain unchanged.
+
+## Admit signed-in players without turning them into guests
+
+Signed-in participants retain their account, including for public live links. Share verifies a short-lived account-bound admission; anonymous visitors continue using scoped guest credentials.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

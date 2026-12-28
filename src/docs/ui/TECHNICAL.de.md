@@ -21,6 +21,8 @@ Komponentenübergreifende Passwortformulare verwenden `ui.reuse.password_require
 
 ## Verhalten
 
+Eine nur online nutzbare Live-Seite kann ihren aktuell eingebundenen Inhalt über `ctx.capabilities.get("offline:registerLiveView")(root, { signal, active, view })` registrieren. Das Prädikat gilt nur bei aktiver Live-Sitzung; der View-Callback liefert das eigene Inhaltselement. Bei Verbindungsabbruch bleibt die Einbindung erhalten, wird ausgeblendet und deaktiviert und erst nach gemeinsamer Verbindungs- und Sitzungswiederherstellung für denselben Pfad und dieselbe Identität fortgesetzt. Dies erlaubt weder Offline-Navigation noch das Zwischenspeichern privater Inhalte oder Anfragen. Der Besitzer prüft die Wiederverbindung lesend und beachtet den serverseitigen Sitzungsablauf.
+
 Der SPA-Router lädt deklarierte Seiten und bricht überholte Mounts ab; direkte URLs verwenden dieselben Einstiegspunkte. Shell-Ressourcen sind von Gateway-/Adapterseiten getrennt.
 
 Der Service Worker speichert öffentliche Ressourcen, keine privaten API-Antworten oder authentifizierten Dokumente. Veränderliche Ressourcen können Cache-Daten ausliefern, während eine bedarfsgesteuerte Netzaktualisierung höchstens einmal pro Minute läuft. Inhaltsgehashte Ressourcen verwenden unveränderliche Daten. Worker-Updates warten, bis vorhandene kontrollierte Tabs geschlossen sind. Verbindungswiederherstellung bietet geschütztes Neuladen.
