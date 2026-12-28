@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -114,6 +115,7 @@ test("log snapshots include every matching entry unless an explicit limit select
     try {
         const rows = Array.from({ length: 402 }, (_, index) =>
             JSON.stringify({
+                ts: "2026-12-02T00:00:00Z",
                 level: index === 401 ? "info" : "error",
                 message: "entry-" + index,
             }),
@@ -147,6 +149,50 @@ test("log snapshots include every matching entry unless an explicit limit select
                 if (count) assert.match(res.payload, /entry-400/);
             } finally {
                 req.emit("close");
+                res.emit("close");
+            }
+        }
+        const archive = process.env.LOG_FILE + ".2026-12-01T00-00-00-000Z-abc";
+        await writeFile(
+            archive + ".gz",
+            gzipSync(
+                '{"ts":"2026-11-28T04:00:00Z","level":"debug","message":"archived"}\n',
+            ),
+        );
+        for (const [page, dates] of [
+            [1, ""],
+            [41, "&from=2026-11-28&to=2026-12-02"],
+            [41, "&from=2026-11-28&to=2026-12-02"],
+            [1, "&from=2026-12-02&to=2026-12-02"],
+            [1, ""],
+        ] as const) {
+            if (page === 1 && dates) {
+                await access(archive + ".gz.dates");
+                // Calendar metadata remains usable without opening unrelated gzip data.
+                await writeFile(archive + ".gz", "unreadable");
+            }
+            const req = new RequestRecorder("GET", token);
+            const res = new ResponseRecorder();
+            try {
+                await handler(
+                    req as any,
+                    res as any,
+                    new URL(
+                        "http://localhost/api/v1/logging/stream?page=" +
+                            page +
+                            "&limit=10" +
+                            dates,
+                    ),
+                );
+                const result = JSON.parse(res.payload.split("data: ")[1]);
+                assert.deepEqual(result.dates, ["2026-11-28", "2026-12-02"]);
+                assert.equal(result.total, page === 1 ? 402 : 403);
+                assert.equal(result.items.length, page === 1 ? 10 : 3);
+                assert.equal(
+                    result.items.at(-1).message,
+                    page === 1 ? "entry-392" : "archived",
+                );
+            } finally {
                 res.emit("close");
             }
         }

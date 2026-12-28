@@ -777,4 +777,6 @@
   <string name="ui.reuse.enabled">Diaktifkan</string>
   <string name="ui.reuse.disabled">Dinonaktifkan</string>
   <string name="ui.app.admin.started">Dimulai</string>
+  <string name="ui.reuse.size_unit">Satuan Ukuran</string>
+  <string name="ui.reuse.invalid_size">Masukkan ukuran positif yang setara dengan jumlah byte bulat.</string>
 </resources>

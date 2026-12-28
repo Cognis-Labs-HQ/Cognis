@@ -10,6 +10,8 @@ Administratoren können Prüfungen und automatische Updates getrennt planen und 
 
 Karten zeigen Status und Update-Richtung an. Lange Beschriftungen werden umgebrochen. Alle Administratoren sehen wartende und laufende Vorgänge sowie die letzten Ergebnisse. Aktionen für Module mit gemeinsamen oder direkten Pflichtabhängigkeiten warten aufeinander. Unabhängige Module können parallel verarbeitet werden. Wenn ein geplantes Update Module deaktiviert, aktualisiert die geöffnete Modulseite die Navigation und entfernt die zugehörigen Bedienelemente im Browser. Sie können die Modulseite während eines Vorgangs neu laden und den Fortschritt weiterverfolgen, während die Modulrouten aktualisiert werden. Die letzten Vorgänge enthalten manuelle und automatische Katalogaktualisierungen mit zehn Ergebnissen pro Seite. Der Marktplatz gruppiert Module nach Kategorien und lässt sich ab der sechsten Zeile scrollen. Beim Filtern bleiben Karten und Schaltflächen so breit wie in einer vollen Reihe. Der Marktplatz verwendet die Kategorien der Module. Pro Modul sind bis zu zwei allgemeine Kategorien möglich.
 
+Beim Zurückkehren aus der Detailansicht bleibt die Fortschrittsanzeige animiert und der Text zum Kanalwechsel bricht innerhalb der Karte um.
+
 ## Offline-Speicher begrenzen
 
 Cognis begrenzt optionale öffentliche Dateien und schafft Platz für Offline-Berechtigungen. Online-Seiten bleiben bei vollem Browserspeicher nutzbar. Bei einem Update bleiben freigegebene Moduldateien auch dann offline verfügbar, wenn der Platz für eine zweite Kopie fehlt.
@@ -21,6 +23,14 @@ Verwaltungsprotokolle und letzte Vorgänge nutzen dieselbe Seitennavigation wie 
 ## Vollständige Ergebnislisten
 
 Suche, Protokolle, Benachrichtigungen und Modulverlauf zeigen alle Treffer an, sofern keine Teilmenge angefordert wurde. Die Seitengröße bestimmt die Anzahl der gleichzeitig sichtbaren Einträge.
+
+## Protokollverlauf
+
+Protokolle zeigt zehn Einträge der aktiven Datei pro Seite. Wählen Sie Daten aus, um passende aufbewahrte Archive einzubeziehen. Wählen Sie einen Tag oder zwei Daten für einen Zeitraum. Nur Tage mit Protokollen sind wählbar. Die Standardstufe ist Info. Alle zeigt auch Debug-Einträge.
+
+## Speicher und Registrierung
+
+Kontingente — Wählen Sie Größe und Einheit für den globalen Standard oder einen Namensraum und speichern Sie die Einstellung. Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie die native Registrierung, um Einladungen zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
 
 ## Commits
 

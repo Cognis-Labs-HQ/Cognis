@@ -1,0 +1,54 @@
+<section class="logs-stream-panel">
+    <div class="logs-stream-filters">
+        <label class="logs-stream-filter">
+            {filter_severity}
+            <select name="logsSeverity" class="theme-select">
+                <option value="all">{all}</option>
+                <option value="debug">{debug}</option>
+                <option value="info">{info}</option>
+                <option value="warn">{warn}</option>
+                <option value="error">{error}</option>
+            </select>
+        </label>
+        <label class="logs-stream-filter logs-stream-filter--keyword">
+            {filter_keyword}
+            <input
+                type="search"
+                name="logsKeyword"
+                placeholder="{filter_keyword_placeholder}"
+            />
+        </label>
+        <label class="logs-stream-filter">
+            {filter_time_range}
+            <select name="logsTimeRange" class="theme-select">
+                <option value="all">{time_range_all}</option>
+                <option value="5m">{5m}</option>
+                <option value="15m">{15m}</option>
+                <option value="1h">{1h}</option>
+                <option value="6h">{6h}</option>
+                <option value="24h">{24h}</option>
+            </select>
+        </label>
+        <details data-log-calendar>
+            <summary>{calendar}</summary>
+            <select
+                data-log-month
+                class="theme-select"
+                aria-label="{month}"
+            ></select>
+            <table data-log-days aria-label="{calendar}"></table>
+            <button type="button" data-log-clear class="btn-neutral">
+                {clear}
+            </button>
+        </details>
+        <button
+            type="button"
+            class="btn-confirm btn-animated logs-stream-apply"
+        >
+            {refresh}
+        </button>
+    </div>
+    <p class="logs-stream-status" hidden aria-live="polite"></p>
+    <div class="logs-stream-results"></div>
+    <div data-log-pagination></div>
+</section>

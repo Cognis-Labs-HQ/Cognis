@@ -777,4 +777,6 @@
   <string name="ui.reuse.enabled">Enabled</string>
   <string name="ui.reuse.disabled">Disabled</string>
   <string name="ui.app.admin.started">Started</string>
+  <string name="ui.reuse.size_unit">Size Unit</string>
+  <string name="ui.reuse.invalid_size">Enter a positive size that represents a whole number of bytes.</string>
 </resources>

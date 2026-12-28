@@ -24,23 +24,30 @@ export function createPagination({ data = [], perPage, initialPage = 0 } = {}) {
         throw new Error("Pagination perPage must be a positive integer.");
     }
     let records = Array.isArray(data) ? data : [];
+    let remoteTotal;
     let pageIndex = Number.isInteger(initialPage)
         ? Math.max(0, initialPage)
         : 0;
 
     function getPage() {
-        const pageCount = Math.max(1, Math.ceil(records.length / perPage));
+        const pageCount = Math.max(
+            1,
+            Math.ceil((remoteTotal ?? records.length) / perPage),
+        );
         pageIndex = Math.min(pageIndex, pageCount - 1);
         return Object.freeze({
-            items: records.slice(
-                pageIndex * perPage,
-                (pageIndex + 1) * perPage,
-            ),
+            items:
+                remoteTotal !== undefined
+                    ? records
+                    : records.slice(
+                          pageIndex * perPage,
+                          (pageIndex + 1) * perPage,
+                      ),
             pageIndex,
             pageNumber: pageIndex + 1,
             pageCount,
             perPage,
-            totalCount: records.length,
+            totalCount: remoteTotal ?? records.length,
             hasPrevious: pageIndex > 0,
             hasNext: pageIndex + 1 < pageCount,
         });
@@ -50,6 +57,8 @@ export function createPagination({ data = [], perPage, initialPage = 0 } = {}) {
         if (!Number.isInteger(nextPageIndex)) {
             throw new Error("Pagination page index must be an integer.");
         }
+        if (remoteTotal !== undefined && pageIndex !== nextPageIndex)
+            records = [];
         pageIndex = Math.max(0, nextPageIndex);
         return getPage();
     }
@@ -58,11 +67,28 @@ export function createPagination({ data = [], perPage, initialPage = 0 } = {}) {
         if (!Array.isArray(nextData)) {
             throw new Error("Pagination data must be an array.");
         }
+        remoteTotal = undefined;
         records = nextData;
         return getPage();
     }
 
     return {
+        /** Bind a server page without allocating placeholder rows for the other pages. */
+        updatePage({ items, total, page }) {
+            if (
+                !Array.isArray(items) ||
+                items.length > perPage ||
+                !Number.isSafeInteger(total) ||
+                total < items.length ||
+                !Number.isSafeInteger(page) ||
+                page < 1
+            )
+                throw new Error("invalid_pagination_page");
+            remoteTotal = total;
+            records = items;
+            pageIndex = page - 1;
+            return getPage();
+        },
         getPage,
         next: () => setPage(pageIndex + 1),
         previous: () => setPage(pageIndex - 1),

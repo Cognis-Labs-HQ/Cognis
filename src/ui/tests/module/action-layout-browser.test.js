@@ -433,3 +433,115 @@ test(
         );
     },
 );
+
+test(
+    "a channel change started in details keeps a round spinner and wrapped label after Back",
+    {
+        skip: !chromium && "Requires Chromium",
+        timeout: 30000,
+    },
+    async (context) => {
+        const module = {
+            id: "notes",
+            uuid: "65767584-c720-4130-8069-c7f94855f996",
+            name: "Notes",
+            version: "1.0.0",
+            installed: true,
+            status: "enabled",
+            installedBranch: "main",
+            defaultBranch: "main",
+            branches: [{ name: "main" }, { name: "preview" }],
+        };
+        const tasks = [];
+        const server = await serveBrowserFixture(
+            fileURLToPath(new URL("./fixtures/activation/", import.meta.url)),
+            {
+                apiResponses: {
+                    "/api/v1/system/healthcheck": { ok: true },
+                    "/api/v1/ui/app-routes": { data: [] },
+                    "/api/v1/tutorials/completions": {
+                        data: [
+                            "ui.marketplace:browse",
+                            "ui.marketplace:details",
+                        ],
+                    },
+                    "/api/v1/modules/marketplace-state": {
+                        data: {
+                            cached: [module],
+                            installed: [module],
+                            sources: [],
+                            tasks,
+                        },
+                    },
+                    "/api/v1/modules/tasks": { data: tasks },
+                    "/api/v1/modules/install/job": {
+                        data: { status: "running" },
+                    },
+                },
+                async apiHandler(request, response, { pathname }) {
+                    if (pathname !== "/api/v1/modules/install") return false;
+                    let body = "";
+                    for await (const part of request) body += part;
+                    const { action } = JSON.parse(body);
+                    tasks.push({
+                        jobId: "job",
+                        moduleUuid: module.uuid,
+                        moduleId: module.id,
+                        status: "running",
+                        action,
+                    });
+                    response.end(JSON.stringify({ data: { jobId: "job" } }));
+                    return true;
+                },
+            },
+        );
+        const browser = await launchChromium(chromium);
+        context.after(async () => {
+            await browser.close();
+            await server.close();
+        });
+        await browser.command("Page.navigate", { url: server.url });
+        await browser.waitFor("document.querySelector('#app')");
+        await browser.evaluate(`(async()=>{
+ localStorage.setItem("cognis_account","fixture");
+ localStorage.setItem("cognis_access_token","fixture-noncredential");
+ localStorage.setItem("cognis_role","admin");
+ const {uiCtx}=await import("/static/reuse/ui-ctx.js");
+ uiCtx.capabilities.contribute("session:isAuthenticated",()=>true);
+ const {initializeRouter,navigateTo}=await import("/static/reuse/app-router.js");
+ initializeRouter(document.querySelector("#app"));
+ await navigateTo("/administration/modules");
+ })()`);
+        for (const selector of [
+            ".module-store-card",
+            "[data-module-menu]",
+            "[data-action-id=change-channel]",
+            "[data-release-channel=preview]",
+            "[data-popup-action=confirm]",
+        ]) {
+            await browser.waitFor(`document.querySelector('${selector}')`);
+            await browser.evaluate(
+                `document.querySelector('${selector}').click()`,
+            );
+        }
+        await browser.waitFor(
+            "document.querySelector('.module-activity')?.textContent.includes('Running')",
+        );
+        assert.equal(tasks[0].action, "change-channel");
+        await browser.evaluate("history.back()");
+        await browser.waitFor(
+            "document.querySelector('.module-store-card-actions [aria-busy]')",
+        );
+        assert.ok(
+            await browser.evaluate(`(()=>{
+ const group=document.querySelector(".module-store-card-actions");
+ group.style.width="235px";group.style.fontSize="20px";
+ const busy=group.querySelector("[aria-busy]");
+ const spinner=busy.querySelector("svg");
+ return busy.textContent==="Changing Release Channel" && busy.scrollWidth<=busy.clientWidth+1 &&
+ busy.offsetWidth===group.clientWidth && spinner?.clientWidth>0 && spinner.clientWidth===spinner.clientHeight &&
+ getComputedStyle(spinner).animationName!=="none";
+ })()`),
+        );
+    },
+);

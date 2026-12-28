@@ -2,7 +2,10 @@
 <resources>
   <string name="gateway.logging.tutorial.logs.title">Log Inspection</string>
   <string name="gateway.logging.tutorial.logs.filter.logs.title">Filter Logs</string>
-  <string name="gateway.logging.tutorial.logs.filter.logs.body">Use severity, keyword and time-range filters to narrow the logs for an investigation.</string>
+  <string name="gateway.logging.tutorial.logs.filter.logs.body">Choose one day or two dates for a range. Only days with logs are selectable. Info is the default. Select All for debug entries.</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.title">Read Log Details</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.body">Use Previous and Next to inspect ten log entries per page, newest first. Applying filters returns you to the first page.</string>
+  <string name="gateway.logging.calendar">Calendar</string>
+  <string name="gateway.logging.month">Month</string>
+  <string name="gateway.logging.clear">Clear Dates</string>
 </resources>

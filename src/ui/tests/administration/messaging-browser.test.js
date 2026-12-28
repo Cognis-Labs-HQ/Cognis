@@ -216,6 +216,14 @@ test(
         ]);
         await browser.evaluate(`(async()=>{
  await mount("registration/admin-section");
+ window.moveRow=selector=>find(selector+" tr").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
+ moveRow("#registration-active");
+ if(!find("#registration-policy-form").inert)throw Error("invites should be disabled");
+ section.discard();
+ if(find("#registration-policy-form").inert)throw Error("invites should be enabled");
+ moveRow("#invites-available");
+ if(!section.isDirty() || find("#invites-active").querySelectorAll("[data-transfer-id]").length!==2)throw Error("invite selection");
+ section.discard();
  window.transfer=()=>find("#registration-available tr").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
  transfer();
  })()`);
@@ -270,7 +278,7 @@ test(
                 "invitation-permissions",
                 "apply-registration-rules",
             ],
-            ["invitation-permissions", "apply-registration-rules"],
+            ["apply-registration-rules"],
             ["apply-registration-rules"],
         ]);
         for (const leave of [

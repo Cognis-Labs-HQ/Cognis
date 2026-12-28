@@ -777,4 +777,6 @@
   <string name="ui.reuse.enabled">有効</string>
   <string name="ui.reuse.disabled">無効</string>
   <string name="ui.app.admin.started">起動日時</string>
+  <string name="ui.reuse.size_unit">サイズの単位</string>
+  <string name="ui.reuse.invalid_size">正の整数バイトに換算できるサイズを入力してください。</string>
 </resources>

@@ -36,16 +36,28 @@ test(
         await browser.evaluate(`(async () => {
         const { createAdminSection } = await import("/static/gateways/logging/admin-section.js");
         const root = document.querySelector("main");
-        const section = createAdminSection({
+        const definition = createAdminSection({
             escapeHtml: String,
             i18n: {t: key => key === "ui.reuse.pagination_page" ? "Page {{current}} of {{total}}" : key},
-            apiFetch: async () => new Response(new ReadableStream({
+            apiFetch: async (path,{limit}) => new Response(new ReadableStream({
                 start(controller) {
-                    window.addLog = message => controller.enqueue(new TextEncoder().encode("event: log\\ndata: " + JSON.stringify({message}) + "\\n\\n"));
-                    for (let i=1; i<=401; i++) window.addLog("entry " + i);
+                    const params=new URL(path,location.href).searchParams;
+                    window.requestedLogPage=Object.fromEntries(params);
+                    const page=Number(params.get("page"));
+                    window.logCount ??= 401;
+                    window.addLog = () => {window.logCount++;send();};
+                    function send(){
+                        const total=params.has("keyword")?401:window.logCount;
+                        const last=total-(page-1)*limit;
+                        const items=Array.from({length:Math.min(limit,last)},(_,i)=>({message:"entry "+(last-i)}));
+                        controller.enqueue(new TextEncoder().encode("event: page\\ndata: " + JSON.stringify({items,total,page,dates:["2026-12-01","2026-12-03"]}) + "\\n\\n"));
+                    }
+                    send();
                 }
             })),
-        }).subComposerOptions;
+        });
+        await definition.dataReady;
+        const section=definition.subComposerOptions;
         root.innerHTML = section.elements[0].render();
         section.onRender(root);
         window.closeSection = section.onUnmount;
@@ -97,10 +109,34 @@ test(
             "logsKeyword",
         );
         await browser.evaluate(
-            "document.querySelector('.logs-stream-apply').click()",
+            "document.querySelector('[name=logsKeyword]').value='entry';document.querySelector('.logs-stream-apply').click()",
         );
         await browser.waitFor(status + " === 'Page 1 of 41'");
         assert.equal(await browser.evaluate(rows), 10);
+        assert.equal(
+            await browser.evaluate(
+                "document.querySelector('[name=logsSeverity]').value",
+            ),
+            "info",
+        );
+        assert.equal(
+            await browser.evaluate(
+                "document.querySelectorAll('[data-log-days] button:enabled').length",
+            ),
+            2,
+        );
+        assert.ok(
+            await browser.evaluate(
+                "document.querySelector('[data-date=\"2026-12-02\"]').disabled",
+            ),
+        );
+        await browser.evaluate(`document.querySelector("[data-log-calendar]").open=true;
+        document.querySelector('[data-date="2026-12-03"]').click();
+        document.querySelector('[data-date="2026-12-01"]').click();
+        document.querySelector(".logs-stream-apply").click()`);
+        await browser.waitFor(
+            "requestedLogPage.from==='2026-12-01' && requestedLogPage.to==='2026-12-03'",
+        );
         await browser.evaluate("window.closeSection()");
     },
 );

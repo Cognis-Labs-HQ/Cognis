@@ -30,7 +30,7 @@
   <string name="gateway.registration.invite.revoke_success">招待を取り消しました。</string>
   <string name="gateway.registration.invite.revoke_failed">招待の取り消しに失敗しました。</string>
   <string name="gateway.registration.invite.method">方式</string>
-  <string name="gateway.registration.public_registration_enabled">公開登録を許可</string>
+  <string name="gateway.registration.public_registration_enabled">ネイティブ登録</string>
   <string name="ui.page.title.register">Cognis - 登録招待</string>
   <string name="ui.app.register.form_title">アカウント作成</string>
   <string name="ui.app.register.page_subtitle">Cognisにアクセスするための新しいアカウントを作成します。</string>
@@ -80,13 +80,14 @@
   <string name="gateway.registration.tutorial.invitations.invitation.history.body">状態と有効期限を確認します。トークンは招待する相手にだけ渡し、不要な招待は取り消せます。</string>
   <string name="gateway.registration.tutorial.policy.title">登録の方針</string>
   <string name="gateway.registration.tutorial.policy.registration.access.title">登録方法を選ぶ</string>
-  <string name="gateway.registration.tutorial.policy.registration.access.body">新規登録を許可するには、公開登録または SSO プロバイダーを「利用可能」から「有効」へドラッグします。行にフォーカスして Enter キーまたはスペースキーを押すことでも移動できます。元に戻すと、その方法での新規登録を停止できます。変更を保存して適用します。</string>
+  <string name="gateway.registration.tutorial.policy.registration.access.body">ネイティブ登録または登録済みの SSO プロバイダーを有効な一覧に移動して保存します。SSO にはログイン用プロバイダーの有効化も必要です。</string>
   <string name="gateway.registration.tutorial.policy.invitation.permissions.title">招待権限</string>
-  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">創設ユーザーと管理者のそれぞれについて、招待の発行を許可するかどうかを選びます。</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">ネイティブ登録を有効にすると招待を編集できます。創設ユーザーや管理者をドラッグまたは Enter キーやスペースキーで一覧間で移動します。</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">招待を管理する</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">「招待」を開くと、登録トークンや利用できる招待方法を確認できます。</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">発行した招待を管理する</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">招待をコピー・共有する前に宛先と状態を確認し、不要な招待は無効にします。</string>
   <string name="gateway.registration.available">利用可能</string>
   <string name="gateway.registration.active">有効</string>
+  <string name="gateway.registration.invites">招待</string>
 </resources>

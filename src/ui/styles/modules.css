@@ -132,15 +132,44 @@ body[data-theme="dark"] .module-icon-settings {
     white-space: normal;
     overflow-wrap: anywhere;
 }
+.module-store-card-actions > button[aria-busy="true"],
 .module-store-card-actions:has(.button-loading) button {
     grid-column: 1 / -1;
 }
 [data-floating-slot="module-actions"] > .button-loading {
     flex-basis: 100%;
 }
-.module-store-card-actions .button-loading::after,
-[data-floating-slot="module-actions"] > .button-loading::after {
-    flex-shrink: 0;
+:is(.module-store-card-actions, [data-floating-slot="module-actions"])
+    > button[aria-busy="true"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+:is(.module-store-card-actions, [data-floating-slot="module-actions"])
+    > button[aria-busy="true"]
+    > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+:is(.module-store-card-actions, [data-floating-slot="module-actions"])
+    > .button-loading::after {
+    content: none;
+}
+.module-action-spinner {
+    flex: 0 0 1em;
+    width: 1em;
+    height: 1em;
+    animation: button-loading-spin 0.65s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .module-action-spinner {
+        animation-duration: 1.5s;
+    }
 }
 .module-state {
     display: block;

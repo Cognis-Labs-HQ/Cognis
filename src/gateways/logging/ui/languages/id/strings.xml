@@ -2,7 +2,10 @@
 <resources>
   <string name="gateway.logging.tutorial.logs.title">Pemeriksaan Log</string>
   <string name="gateway.logging.tutorial.logs.filter.logs.title">Saring Log</string>
-  <string name="gateway.logging.tutorial.logs.filter.logs.body">Gunakan filter tingkat keparahan, kata kunci, dan rentang waktu untuk mempersempit log pemeriksaan.</string>
+  <string name="gateway.logging.tutorial.logs.filter.logs.body">Pilih satu hari atau dua tanggal untuk rentang. Hanya hari dengan log yang dapat dipilih. Tingkat awal adalah Info. Pilih Semua untuk entri debug.</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.title">Baca Detail Log</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.body">Gunakan Sebelumnya dan Berikutnya untuk melihat sepuluh entri log per halaman, dari yang terbaru. Penerapan filter membuka kembali halaman pertama.</string>
+  <string name="gateway.logging.calendar">Kalender</string>
+  <string name="gateway.logging.month">Bulan</string>
+  <string name="gateway.logging.clear">Hapus Tanggal</string>
 </resources>

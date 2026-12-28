@@ -10,6 +10,8 @@ Administrator dapat menjadwalkan pemeriksaan dan pembaruan otomatis secara terpi
 
 Kartu menampilkan status dan arah perubahan versi. Label panjang berlanjut ke baris berikutnya. Semua administrator dapat melihat antrean, operasi aktif, dan hasil terbaru. Tindakan pada modul yang terhubung melalui dependensi wajib saling menunggu. Modul yang tidak terkait dapat diproses secara paralel. Saat pembaruan terjadwal menonaktifkan modul, halaman Modul yang terbuka menyegarkan navigasi dan menghapus kontrol modul tersebut dari peramban. Anda dapat memuat ulang halaman Modul saat operasi berlangsung dan tetap memantau kemajuannya selama rute modul diperbarui. Operasi terbaru mencakup penyegaran katalog manual dan otomatis dengan sepuluh hasil per halaman. Pasar modul mengelompokkan modul menurut kategori dan dapat digulir setelah lima baris. Saat pasar modul difilter, lebar kartu dan tombol tetap sama seperti pada baris penuh. Pasar modul menggunakan kategori yang disediakan setiap modul. Penulis dapat menentukan hingga dua kategori umum per modul.
 
+Saat kembali dari detail modul, indikator perubahan kanal rilis tetap berputar dan teks tetap berada di dalam kartu.
+
 ## Batasi Penyimpanan Offline
 
 Cognis membatasi berkas publik opsional dan menyediakan ruang untuk izin offline. Halaman daring tetap dapat digunakan saat penyimpanan peramban penuh. Pembaruan mempertahankan berkas modul yang diizinkan untuk penggunaan offline meski ruang tidak cukup untuk salinan kedua.
@@ -21,6 +23,14 @@ Log administrasi dan operasi terbaru menggunakan navigasi halaman yang sama deng
 ## Daftar hasil lengkap
 
 Pencarian, log, notifikasi, dan riwayat modul menyertakan semua hasil yang cocok kecuali pemanggil meminta sebagian. Ukuran halaman menentukan jumlah entri yang tampil sekaligus.
+
+## Riwayat Log
+
+Log menampilkan sepuluh entri berkas aktif per halaman. Pilih tanggal untuk menyertakan arsip tersimpan yang sesuai. Pilih satu hari atau dua tanggal untuk rentang. Hanya hari dengan log yang dapat dipilih. Tingkat awal adalah Info. Pilih Semua untuk entri debug.
+
+## Penyimpanan dan Pendaftaran
+
+Kuota — Pilih ukuran dan satuan untuk kuota global atau ruang nama lalu simpan pengaturan tersebut. Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan. Aktifkan Pendaftaran Lokal untuk mengedit Undangan. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.
 
 ## Commit
 

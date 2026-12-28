@@ -2,7 +2,10 @@
 <resources>
   <string name="gateway.logging.tutorial.logs.title">ログの確認</string>
   <string name="gateway.logging.tutorial.logs.filter.logs.title">ログを絞り込む</string>
-  <string name="gateway.logging.tutorial.logs.filter.logs.body">重要度、キーワード、期間で、調査に必要なログを絞り込みます。</string>
+  <string name="gateway.logging.tutorial.logs.filter.logs.body">ログがある日のみ選択できます。1 日または期間の開始日と終了日を選びます。既定は Info です。デバッグログを表示するには「すべて」を選びます。</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.title">ログの詳細を読む</string>
   <string name="gateway.logging.tutorial.logs.read.log.details.body">「前へ」と「次へ」で最新のログから順に 10 件ずつ確認できます。フィルターを適用すると最初のページに戻ります。</string>
+  <string name="gateway.logging.calendar">カレンダー</string>
+  <string name="gateway.logging.month">月</string>
+  <string name="gateway.logging.clear">日付をクリア</string>
 </resources>

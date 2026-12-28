@@ -68,7 +68,12 @@ export function renderActions(
     const installedPending = ["change-channel", "force-update"].includes(
         pendingAction,
     );
-    const installedState = `<button type="button" class="btn-neutral${installedPending ? " button-loading" : ""}" disabled${installedPending ? ' aria-busy="true"' : ""}>${escapeHtml(installedLabel)}</button>`;
+    function buttonContent(label, pending) {
+        const text = escapeHtml(label);
+        if (!pending) return text;
+        return `<span>${text}</span><svg class="module-action-spinner" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="42 16"/></svg>`;
+    }
+    const installedState = `<button type="button" class="btn-neutral${installedPending ? " button-loading" : ""}" disabled${installedPending ? ' aria-busy="true"' : ""}>${buttonContent(installedLabel, installedPending)}</button>`;
     if (module.status === "enabled") {
         return `${installedState}${hasModuleUpdate(module, selectedBranch(module)) ? renderLifecycleButton(module, "update", "confirm") : ""}${renderLifecycleButton(module, "disable", "cancel")}`;
     }
@@ -101,7 +106,7 @@ export function renderActions(
         const hint = ["enable", "install"].includes(action)
             ? dependencyHint()
             : "";
-        return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
+        return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${buttonContent(i18n.t(labelKey), isPending)}</button>`;
     }
 }
 

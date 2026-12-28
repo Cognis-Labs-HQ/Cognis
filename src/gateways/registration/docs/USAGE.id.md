@@ -8,7 +8,7 @@ Pemilik mengatur kebijakan; penerbitan bergantung pada peran dan penyedia.
 
 ## Contoh
 
-Di Administrasi → Pendaftaran, pindahkan opsi pendaftaran publik atau penyedia SSO dari Tersedia ke Aktif lalu simpan. Seret baris atau fokuskan lalu tekan Enter atau Spasi. Memindahkannya kembali menghentikan pendaftaran baru tanpa undangan. Akun lama tetap dapat masuk.
+Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan. Aktifkan Pendaftaran Lokal untuk mengedit Undangan. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.
 
 Periksa izin undangan Anda dan buat undangan. Penerima harus menggunakan alamat yang diundang untuk menukarkannya.
 

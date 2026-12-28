@@ -1,3 +1,5 @@
+import { createHistoryReader } from "./history.js";
+import { jsonError } from "../../api/reuse/json-responses.js";
 import { readResultLimit } from "../../api/reuse/result-limit.js";
 import { readGatewayManifestVersion } from "../reuse/manifest-version.js";
 import { open, readFile, stat } from "node:fs/promises";
@@ -215,6 +217,113 @@ function createLoggingRoutes(
         const timeRangeMs = parseTimeRangeFilter(
             url.searchParams.get("timeRange"),
         );
+        const requested = url.searchParams.getAll("page");
+        if (requested.length) {
+            const page = Number(requested[0]);
+            const from = url.searchParams.get("from") ?? "";
+            const endDate = url.searchParams.get("to") ?? from;
+            const validDay = (day: string) =>
+                /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+                Number.isFinite(Date.parse(day)) &&
+                new Date(day).toISOString().startsWith(day);
+            let format: Intl.DateTimeFormat;
+            try {
+                format = new Intl.DateTimeFormat("sv-SE", {
+                    timeZone: url.searchParams.get("timezone") ?? "UTC",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                });
+            } catch {
+                jsonError(res, 400, "bad_request", "Invalid timezone.");
+                return true;
+            }
+            if (
+                (from || endDate) &&
+                (!validDay(from) || !validDay(endDate) || from > endDate)
+            ) {
+                jsonError(res, 400, "bad_request", "Invalid calendar range.");
+                return true;
+            }
+            if (
+                !limit ||
+                requested.length !== 1 ||
+                !/^\d+$/.test(requested[0]) ||
+                !Number.isSafeInteger(page) ||
+                page < 1
+            ) {
+                jsonError(
+                    res,
+                    400,
+                    "bad_request",
+                    "A positive page and limit are required.",
+                );
+                return true;
+            }
+            const controller = new AbortController();
+            const readPage = createHistoryReader(
+                filePath,
+                normalizeLogEntry,
+                (entry) =>
+                    matchesFilters(
+                        entry,
+                        severityThreshold,
+                        keyword,
+                        timeRangeMs,
+                    ),
+                timeRangeMs,
+                controller.signal,
+                { from, to: endDate, format },
+            );
+            res.writeHead(200, {
+                "content-type": "text/event-stream; charset=utf-8",
+                "cache-control": "no-store",
+            });
+            res.flushHeaders?.();
+            let polling = false;
+            const update = async () => {
+                if (polling || controller.signal.aborted) return;
+                polling = true;
+                try {
+                    const snapshot = await readPage(page, limit);
+                    if (snapshot && !controller.signal.aborted)
+                        writeSseEvent(res, "page", snapshot);
+                } catch (error) {
+                    if (!controller.signal.aborted) {
+                        writeSseEvent(res, "snapshot_error", {
+                            code: "snapshot_unavailable",
+                        });
+                        log?.("error", "logging_history_read_failed", {
+                            component: "logging-gateway",
+                            operation: "history",
+                            code: (error as NodeJS.ErrnoException).code,
+                        });
+                        res.end();
+                    }
+                } finally {
+                    polling = false;
+                }
+            };
+            const poll = setInterval(
+                () => void update(),
+                STREAM_POLL_INTERVAL_MS,
+            );
+            const heartbeat = setInterval(
+                () => res.write(": keepalive\n\n"),
+                STREAM_HEARTBEAT_INTERVAL_MS,
+            );
+            poll.unref?.();
+            heartbeat.unref?.();
+            const close = () => {
+                controller.abort();
+                clearInterval(poll);
+                clearInterval(heartbeat);
+            };
+            res.once("close", close);
+            req.once("close", close);
+            await update();
+            return true;
+        }
         let sequence = 0;
         let contentLength = 0;
         let pendingLine = "";
@@ -378,6 +487,7 @@ type LoggingAdapterContract = {
     schema: Array<{
         key: string;
         labelKey: string;
+        sizeUnit?: string;
         type: "select" | "text" | "number" | "boolean";
         options?: string[];
     }>;
@@ -706,6 +816,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         id: "logs",
         label: "Logs",
         scriptUrl: "/static/gateways/logging/admin-section.js",
+        stringsBaseUrl: "/static/gateways/logging/languages",
     });
     ctx.uiRegistry?.registerStaticDirectory("logging", uiDirectory);
 

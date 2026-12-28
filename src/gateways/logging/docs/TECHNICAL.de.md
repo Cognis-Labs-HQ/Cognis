@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Mit `page` und `limit` liefert `/api/v1/logging/stream` die aktuelle Seite, die Gesamtzahl und verfügbare Tage. Die Grenzen `from` und `to` gelten einschließlich in der Zeitzone `timezone`. Der Server speichert Minuten mit Einträgen bei der Rotation oder einmalig für alte Archive in einer `.dates`-Datei. Danach liest er passende Archive nur bei Datumsauswahl. Beim Löschen des Archivs entfällt auch der Index.
+
 Der Protokollstream beginnt mit allen passenden Einträgen der aktiven Datei. Eine positive ganze Zahl für `limit` wählt die neuesten passenden Einträge für die erste Ansicht aus. Neue Treffer erscheinen weiterhin live.
 
 `logging:recentEntries` liefert Kopien von höchstens 30 bereinigten Diagnoseeinträgen mit `timestamp`, `level` und `message`. Fehlerberichte nutzen diese öffentliche Fähigkeit, statt Konsolenmethoden in Core umzuleiten. Der lokale Verlauf enthält auch anonyme Diagnosen; Serverübertragung und Browserausgabe folgen weiterhin den getrennten Gateway-Richtlinien.

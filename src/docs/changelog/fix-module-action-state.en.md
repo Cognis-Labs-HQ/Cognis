@@ -10,6 +10,8 @@ Administrators can schedule checks and automatic updates separately and exclude 
 
 Cards show module state and update direction. Long labels wrap within the controls. Administrators can follow queued and running work and review recent results after leaving the page. Actions on modules connected by hard dependencies wait for one another. Unrelated modules can run in parallel. When a scheduled update disables modules, the open Modules page refreshes navigation and removes their browser controls. You can reload Modules during an operation and continue following its progress while module routes refresh. Recent operations include manual and automatic catalog refreshes, with ten results per page. The marketplace groups modules by category and scrolls after five rows. Filtering the marketplace keeps cards and buttons the same width as in a full row. The marketplace uses the categories supplied by each module. Authors can specify up to two general categories.
 
+When you return from module details, the release channel button keeps its spinning indicator and the label wraps inside the card.
+
 ## Keep Offline Storage Bounded
 
 Cognis limits optional public files and reclaims space for offline permissions. Online pages remain usable when the browser runs out of storage. Offline upgrades keep authorized module files available even when the browser lacks space for a second copy.
@@ -21,6 +23,14 @@ Administration Logs and Recent operations use the same page controls as Keyring 
 ## Keep complete result lists
 
 Search, logs, notifications and module history keep all matching results unless the caller explicitly requests a subset. Page size controls how many entries appear together.
+
+## Log History
+
+Open Logs to see ten entries per page from the active file. Select dates to include matching retained archives. Choose one day or two dates for a range. Only days with logs are selectable. Info is the default. Select All for debug entries.
+
+## Storage and Registration
+
+Quotas — Choose a size and unit for the global default or a namespace, then save that setting. Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration to edit Invites. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
 
 ## Commits
 
