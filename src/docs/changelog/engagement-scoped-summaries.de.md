@@ -46,3 +46,4 @@ Ein Live-Renderer kann zusätzlich `page.liveGuestAdmission: true` deklarieren, 
 - [17db918](https://github.com/Cognis-Labs-HQ/Cognis/commit/17db91892c2ed5df8c68ecae5d097882f092988c)
 - [1dd6a86](https://github.com/Cognis-Labs-HQ/Cognis/commit/1dd6a8676c0c1c9a7223d8670b64546972a28a9f)
 - [8cd3790](https://github.com/Cognis-Labs-HQ/Cognis/commit/8cd37907e26f42ff8fa36ed893dfb80d641cff26)
+- [320d99d](https://github.com/Cognis-Labs-HQ/Cognis/commit/320d99d1e176074c43e1246757abc3b4c75537ae)
