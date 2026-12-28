@@ -1,3 +1,8 @@
+import {
+    renderFileSize,
+    readFileSize,
+    setFileSize,
+} from "../../reuse/file-size.js";
 import { requestDelivery } from "../../reuse/delivery-request.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
@@ -46,7 +51,14 @@ export function createAdapterConfigPopup({
             } = descriptor;
             const attributes = `id="${escapeHtml(name)}" name="${escapeHtml(name)}"${test ? " data-provider-test-field data-form-dirty-ignore" : ""}`;
             let input;
-            if (type === "select") {
+            if (descriptor.sizeUnit) {
+                input = renderFileSize(
+                    attributes,
+                    value,
+                    escapeHtml(i18n.t("ui.reuse.size_unit")),
+                    descriptor.sizeUnit,
+                );
+            } else if (type === "select") {
                 input = `<select ${attributes} class="theme-select">${(
                     descriptor.schemaOptions ?? []
                 )
@@ -114,10 +126,11 @@ export function createAdapterConfigPopup({
                     if (field.type === "number" && field.value.trim() === "") {
                         return;
                     }
-                    config[field.name] =
-                        field.type === "number"
-                            ? Number(field.value)
-                            : field.value;
+                    config[field.name] = field.dataset?.sizeStorage
+                        ? readFileSize(field)
+                        : field.type === "number"
+                          ? Number(field.value)
+                          : field.value;
                     return;
                 }
                 if (field instanceof HTMLSelectElement) {
@@ -133,7 +146,8 @@ export function createAdapterConfigPopup({
                 `[name="${CSS.escape(fieldName)}"]`,
             );
             if (field instanceof HTMLInputElement) {
-                if (field.type === "checkbox") {
+                if (field.dataset?.sizeStorage) setFileSize(field, value);
+                else if (field.type === "checkbox") {
                     field.checked = value === true || value === "true";
                 } else {
                     field.value = value == null ? "" : String(value);
@@ -263,6 +277,7 @@ export function createAdapterConfigPopup({
                         databaseValue !== environmentValue,
                     required: requiredFields.includes(field),
                     schemaType: schemaEntry?.type ?? null,
+                    sizeUnit: schemaEntry?.sizeUnit,
                     schemaLabel: i18n.t(schemaEntry.label),
                     infoKey: schemaEntry.infoKey,
                     schemaOptions: schemaEntry?.options ?? null,
@@ -428,6 +443,18 @@ export function createAdapterConfigPopup({
                             i18n.t("ui.app.admin.notif.required_field"),
                         );
                         return false;
+                    }
+                    for (const field of popupFormElement.querySelectorAll(
+                        "[data-size-storage]",
+                    )) {
+                        if (field.value && readFileSize(field) === null) {
+                            markPopupFieldInvalid(
+                                overlay,
+                                field.name,
+                                i18n.t("ui.reuse.invalid_size"),
+                            );
+                            return false;
+                        }
                     }
                     const config = buildConfigPayload(popupFormElement, {
                         omitBlankPasswords: true,

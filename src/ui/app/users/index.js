@@ -1,3 +1,8 @@
+import {
+    splitFileSize,
+    fileSizeOptions,
+    parseFileSize,
+} from "../../reuse/file-size.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
@@ -36,14 +41,6 @@ let leadingControlsHtml = "";
 let providerIcons = new Map();
 let readUserDetails;
 let pageSignal;
-
-const QUOTA_UNITS = [
-    { id: "B", multiplier: 1 },
-    { id: "KiB", multiplier: 1024 },
-    { id: "MiB", multiplier: 1024 ** 2 },
-    { id: "GiB", multiplier: 1024 ** 3 },
-    { id: "TiB", multiplier: 1024 ** 4 },
-];
 
 function getCurrentRole() {
     return (localStorage.getItem("cognis_role") ?? "user").trim();
@@ -122,32 +119,8 @@ async function fetchUserQuotas(username) {
     return payload?.data ?? { namespaces: [], globalQuota: undefined };
 }
 
-function splitQuotaBytes(quotaBytes) {
-    const safeBytes =
-        Number.isFinite(quotaBytes) && quotaBytes > 0 ? quotaBytes : 0;
-    const unit =
-        [...QUOTA_UNITS]
-            .reverse()
-            .find(
-                (entry) =>
-                    safeBytes >= entry.multiplier &&
-                    safeBytes % entry.multiplier === 0,
-            ) ?? QUOTA_UNITS[0];
-    return {
-        value: safeBytes ? safeBytes / unit.multiplier : "",
-        unit: unit.id,
-    };
-}
-
-function quotaUnitOptions(selectedUnit) {
-    return QUOTA_UNITS.map(
-        (unit) =>
-            `<option value="${unit.id}"${unit.id === selectedUnit ? " selected" : ""}>${unit.id}</option>`,
-    ).join("");
-}
-
 function renderQuotaControl(namespaceId, quotaBytes) {
-    const quota = splitQuotaBytes(quotaBytes);
+    const quota = splitFileSize(quotaBytes);
     return `
         <div class="users-quota-control">
           <span>${escapeHtml(namespaceId === "global" ? i18n.t("ui.app.users.storage_quota_global") : namespaceId)}</span>
@@ -155,22 +128,19 @@ function renderQuotaControl(namespaceId, quotaBytes) {
             class="users-quota-input"
             type="number"
             min="1"
-            step="0.01"
+            step="any"
             data-namespace-id="${escapeHtml(namespaceId)}"
             value="${escapeHtml(String(quota.value))}"
           />
           <select
-            class="users-quota-unit-select theme-select"
+            class="users-quota-unit-select theme-select" aria-label="${escapeHtml(i18n.t("ui.reuse.size_unit"))}"
             data-namespace-id="${escapeHtml(namespaceId)}"
-          >${quotaUnitOptions(quota.unit)}</select>
+          >${fileSizeOptions(quota.unit)}</select>
         </div>`;
 }
 
 function parseQuotaBytes(input, select) {
-    const unit = QUOTA_UNITS.find((entry) => entry.id === select.value);
-    const value = Number(input.value);
-    const quotaBytes = unit ? value * unit.multiplier : NaN;
-    return Number.isInteger(quotaBytes) && quotaBytes > 0 ? quotaBytes : null;
+    return parseFileSize(input.value, select.value);
 }
 
 async function saveStorageQuota(username, namespaceId, quotaBytes) {

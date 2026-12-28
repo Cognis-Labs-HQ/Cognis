@@ -1,3 +1,5 @@
+import { formatTemplate } from "../../../ui/reuse/format-template.js";
+import * as fileSize from "../../../ui/reuse/file-size.js";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -96,7 +98,28 @@ test("quota administration renders current defaults and saves the chosen namespa
         context,
         loadTestModule(
             new URL("../ui/admin-section.js", import.meta.url),
-            { "./client.js": context },
+            {
+                "./client.js": context,
+                "/static/reuse/page-styles.js": {
+                    ensurePageStylesheet: async (url) =>
+                        assert.equal(
+                            url,
+                            "/static/gateways/files/administration.css",
+                        ),
+                },
+                "/static/reuse/file-size.js": fileSize,
+                "/static/reuse/format-template.js": { formatTemplate },
+                "/static/reuse/template-loader.js": {
+                    loadTemplate: (name) =>
+                        readFile(
+                            new URL(
+                                `../ui/templates/${name}.html`,
+                                import.meta.url,
+                            ),
+                            "utf8",
+                        ),
+                },
+            },
             context,
         ),
     );
@@ -108,11 +131,19 @@ test("quota administration renders current defaults and saves the chosen namespa
     });
     await section.dataReady;
     const html = section.subComposerOptions.elements[0].render();
-    assert.match(html, /value="2048"/);
+    assert.match(html, /value="2"/);
     let save;
     const panel = {
         querySelector: (selector) =>
-            selector === "[data-files-save-global]" ? null : { value: "4096" },
+            selector === "[data-files-save-global]"
+                ? null
+                : {
+                      value: "4",
+                      dataset: { sizeStorage: "B" },
+                      parentElement: {
+                          querySelector: () => ({ value: "KiB" }),
+                      },
+                  },
         querySelectorAll: () => [
             {
                 dataset: { filesSaveNamespace: "study" },

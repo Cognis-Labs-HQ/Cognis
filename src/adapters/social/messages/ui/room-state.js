@@ -508,7 +508,7 @@ export function createMessagesRoomState({
 
         function buildEmojiGridHtml(entries) {
             return entries
-                .slice(0, 80)
+
                 .map((entry) => {
                     const resolvedName = i18n.t(entry.name) ?? entry.name;
                     return `<button type="button" class="messages-emoji-picker-btn" data-emoji="${escapeHtml(entry.emoji)}" title="${escapeHtml(resolvedName)}">${escapeHtml(entry.emoji)}</button>`;
