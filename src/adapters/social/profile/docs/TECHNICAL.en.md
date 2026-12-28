@@ -58,6 +58,8 @@ The adapter bootstrap in `src/adapters/social/profile/index.ts`:
 
 The profile navbar plugin provides `ui:profileAvatarRenderer`. Modules that render profile avatars must declare this ID in `requiresCapabilities`; Cognis then loads the provider before mounting their SPA routes.
 
+Use `await ctx.capabilities.get("ui:profileAvatarRenderer").getInitials(username)` for SVG markup styled by the core `.profile-initials` class. Omit the username for the current session. For other users, `GET /api/v1/social/users/{handle}/avatar` checks profile visibility and blocks. Verified Share guests receive only the name and handle of active Community profiles. Missing, inaccessible or unavailable profiles render as `?`. For linked avatars, call `hydrate(container)` after inserting `buildMarkup` output.
+
 ### Browser client capability
 
 `social:profileUiClient` is contributed by a standalone profile provider before dependent pages mount and exposes `getCurrentProfile()` so browser modules obtain profile data through the owning adapter client.

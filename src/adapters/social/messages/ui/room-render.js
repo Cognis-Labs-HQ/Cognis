@@ -10,8 +10,6 @@ const profileAvatars = () => {
 };
 const buildProfileAvatarMarkup = (options) =>
     profileAvatars().buildMarkup(options);
-const getInitialsText = (label) => profileAvatars().getInitials(label);
-const pickInitialsColor = (seed) => profileAvatars().getInitialsColor(seed);
 const isProfileAvatarUnavailable = (key) => profileAvatars().isUnavailable(key);
 
 export function messageRenderSignature(messages, pendingRequest) {
@@ -134,8 +132,14 @@ function randomSample(values, count) {
 
 function renderMemberAvatar(member) {
     const label = resolveMemberDisplayName(member);
-    const color = pickInitialsColor(member.handle || member.accountId || label);
-    return `<span class="messages-classroom-collage-tile" style="--initials-bg: ${escapeHtml(color)};">${escapeHtml(getInitialsText(label))}</span>`;
+    return buildProfileAvatarMarkup({
+        username: member.handle || member.accountId,
+        label,
+        avatarClass: "messages-classroom-collage-tile",
+        imageClass: "messages-thread-avatar-img",
+        fallbackClass: "messages-thread-initials",
+        showAvailability: false,
+    });
 }
 
 function renderRoomAvatar(room, currentAccountId) {
@@ -173,6 +177,7 @@ function renderRoomAvatar(room, currentAccountId) {
         avatarClass: "messages-thread-avatar",
         imageClass: "messages-thread-avatar-img",
         fallbackClass: "messages-thread-initials",
+        username: room.avatarKey ? null : other?.handle || other?.accountId,
         profileHandle: other?.handle || null,
         linkClass: "messages-avatar-link",
         showAvailability: false,

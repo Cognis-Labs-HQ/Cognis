@@ -32,6 +32,10 @@ Open Logs to see ten entries per page from the active file. Select dates to incl
 
 Quotas — Choose a size and unit for the global default or a namespace, then save that setting. Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration to edit Invites. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
 
+## Profile initials
+
+The header, presence lists and profile previews show the same initials and colour. Verified guests can see Community initials. Profiles outside your visibility show a question mark.
+
 ## Commits
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

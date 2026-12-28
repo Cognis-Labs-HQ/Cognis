@@ -1,3 +1,7 @@
+import {
+    currentUserInitials,
+    rememberNavbarProfile,
+} from "../reuse/profile-initials.js";
 import { bindCapability } from "../reuse/capabilities.js";
 
 import { uiCtx } from "../reuse/ui-ctx.js";
@@ -24,8 +28,7 @@ export async function updateNavbarAvatar() {
 
     let profileAvailable = false;
     let avatarBlobUrl = null;
-    let avatarInitials = "?";
-    let avatarColor = null;
+    let profile;
     const avatarProvider = uiCtx.capabilities.get("ui:navbarAvatarProvider");
 
     if (avatarProvider) {
@@ -33,8 +36,7 @@ export async function updateNavbarAvatar() {
             const result = await avatarProvider();
             profileAvailable = result?.profileAvailable ?? false;
             avatarBlobUrl = result?.avatarBlobUrl ?? null;
-            avatarInitials = result?.avatarInitials ?? avatarInitials;
-            avatarColor = result?.avatarColor ?? avatarColor;
+            profile = result?.profile;
         } catch (error) {
             void log("error", "[dashboard-layout]:avatar-provider-failed", {
                 error,
@@ -52,6 +54,7 @@ export async function updateNavbarAvatar() {
     )
         return;
 
+    rememberNavbarProfile(profile);
     if (profileLink) {
         profileLink.closest("li")?.toggleAttribute("hidden", !profileAvailable);
     }
@@ -71,15 +74,12 @@ export async function updateNavbarAvatar() {
         return;
     }
 
+    const markup = currentUserInitials();
     const existingInitials = avatarButton.querySelector(".avatar-initials");
-    if (existingInitials?.textContent === avatarInitials) {
-        existingInitials.style.background = avatarColor ?? "";
-        return;
-    }
+    if (existingInitials?.innerHTML === markup) return;
     const initialsElement = document.createElement("span");
     initialsElement.className = "avatar-initials";
-    initialsElement.textContent = avatarInitials;
-    if (avatarColor) initialsElement.style.background = avatarColor;
+    initialsElement.innerHTML = markup;
     avatarButton.replaceChildren(initialsElement);
     if (availabilityIndicator) avatarButton.append(availabilityIndicator);
 }

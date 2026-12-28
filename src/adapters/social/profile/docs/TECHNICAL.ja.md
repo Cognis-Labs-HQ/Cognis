@@ -62,6 +62,8 @@ Profileの設定保存が成功すると、再送時やオンライン専用の�
 
 プロフィールのナビゲーションバープラグインは `ui:profileAvatarRenderer` を提供します。プロフィール画像を描画するモジュールは、この ID を `requiresCapabilities` で宣言する必要があり、Cognis は SPA ルートのマウント前にプロバイダーを読み込みます。
 
+`await ctx.capabilities.get("ui:profileAvatarRenderer").getInitials(username)` はコアの `.profile-initials` クラスを使った SVG を返します。ユーザー名を省略すると現在のセッションを使用します。他のユーザーについては `GET /api/v1/social/users/{handle}/avatar` が公開範囲とブロックを確認します。確認済みの共有ゲストに返すのは有効なコミュニティ公開プロフィールの表示名とハンドルだけです。取得または閲覧できない場合は `?` を表示します。リンク付きの画像には `buildMarkup` の出力を挿入してから `hydrate(container)` を呼び出します。
+
 ### ブラウザークライアント機能
 
 `social:profileUiClient` は依存ページのマウント前に独立したプロフィールプロバイダーが提供し、ブラウザーモジュールが所有アダプターのクライアント経由でプロフィールデータを取得できる `getCurrentProfile()` を公開します。

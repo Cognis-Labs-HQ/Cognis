@@ -32,6 +32,10 @@ Protokolle zeigt zehn Einträge der aktiven Datei pro Seite. Wählen Sie Daten a
 
 Kontingente — Wählen Sie Größe und Einheit für den globalen Standard oder einen Namensraum und speichern Sie die Einstellung. Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie die native Registrierung, um Einladungen zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
 
+## Profilinitialen
+
+Kopfzeile, Anwesenheitslisten und Profilvorschau zeigen dieselben Initialen und Farben. Verifizierte Gäste sehen die Initialen von Community-Profilen. Bei nicht sichtbaren Profilen erscheint ein Fragezeichen.
+
 ## Commits
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

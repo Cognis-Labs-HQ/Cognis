@@ -32,6 +32,10 @@ Log menampilkan sepuluh entri berkas aktif per halaman. Pilih tanggal untuk meny
 
 Kuota — Pilih ukuran dan satuan untuk kuota global atau ruang nama lalu simpan pengaturan tersebut. Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan. Aktifkan Pendaftaran Lokal untuk mengedit Undangan. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.
 
+## Inisial profil
+
+Kepala halaman, daftar peserta, dan pratinjau profil menampilkan inisial dan warna yang sama. Tamu terverifikasi dapat melihat inisial profil Komunitas. Profil yang tidak dapat diakses menampilkan tanda tanya.
+
 ## Commit
 
 - [6b1d64b](https://github.com/Cognis-Labs-HQ/Cognis/commit/6b1d64b244036bef7187fdce311e009f993ad55f)

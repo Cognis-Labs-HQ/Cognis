@@ -11,8 +11,8 @@ function element() {
         isConnected: true,
         querySelector(selector) {
             return (
-                this.children.find(
-                    (child) => `.${child.className}` === selector,
+                this.children.find((child) =>
+                    child.className.split(" ").includes(selector.slice(1)),
                 ) ?? null
             );
         },
@@ -93,11 +93,11 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         account.set("cognis_access_token", "bob-token");
         result = {
             profileAvailable: true,
-            avatarInitials: "B",
-            avatarColor: "blue",
+            profile: { displayName: "Bob Smith", handle: "bob" },
         };
         await updateNavbarAvatar();
         const initials = button.querySelector(".avatar-initials");
+        assert.match(initials.innerHTML, />BS<\/text>/);
         stale.resolve({
             profileAvailable: true,
             avatarBlobUrl: "blob:stale-alice",
@@ -119,7 +119,10 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         assert.equal(button.querySelector(".avatar-initials"), initials);
         await updateNavbarAvatar();
         assert.equal(visible, false);
-        assert.equal(button.querySelector(".avatar-initials").textContent, "?");
+        assert.match(
+            button.querySelector(".avatar-initials").innerHTML,
+            />B<\/text>/,
+        );
     } finally {
         release();
         globalThis.document = previousDocument;
