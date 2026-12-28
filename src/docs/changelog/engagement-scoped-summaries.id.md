@@ -26,6 +26,10 @@ Host dapat menangguhkan halaman langsung terdaftar tanpa membuang sesinya. Konte
 
 Peserta yang masuk tetap menggunakan akunnya, termasuk melalui tautan langsung publik. Bagikan memeriksa izin masuk terikat akun yang berumur singkat; pengunjung anonim tetap memakai kredensial tamu terbatas.
 
+## Hapus imbalan saat akun dihapus
+
+Penghapusan akun yang dikonfirmasi menghapus catatan engagement milik host dan imbalan dalam memori. Akun pengganti tidak mewarisi XP, penghargaan, atau booster yang telah dihapus. Penghapusan menunggu penulisan aktif dan menghapus potongan snapshot secara atomik.
+
 ## Komit
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

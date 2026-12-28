@@ -66,8 +66,10 @@ export function registerEngagementLedger(
 ): {
     record: (input: ActivityScoreInput) => Promise<FlowRunResult>;
     ledger: EngagementLedgerCapability;
+    deleteParticipant: (participantId: string) => Promise<void>;
 } {
     const pending = new Map<string, Promise<unknown>>();
+    const summaryReads = new Map<string, Set<{ invalidated: boolean }>>();
     const serialize = async <Result>(
         participantId: string,
         operation: () => Promise<Result>,
@@ -301,19 +303,32 @@ export function registerEngagementLedger(
             );
         },
         async summary(participantId, providerId) {
-            const store = resolveStore();
-            const snapshot = await store.read(participantId);
-            hydrate(participantId, snapshot);
-            const receipts = activeReceipts(snapshot).filter(
-                ({ activity }) =>
-                    providerId === undefined ||
-                    activity.providerId === providerId,
-            );
-            return structuredClone({
-                xp: receipts.reduce((total, { score }) => total + score.xp, 0),
-                activities: receipts.length,
-                achievements: receipts.flatMap(({ awards }) => awards),
-            });
+            const reads = summaryReads.get(participantId) ?? new Set();
+            summaryReads.set(participantId, reads);
+            const read = { invalidated: false };
+            reads.add(read);
+            try {
+                const snapshot = await resolveStore().read(participantId);
+                // A snapshot read before account erasure must not rehydrate
+                // its old scoring or badge state after cleanup.
+                if (!read.invalidated) hydrate(participantId, snapshot);
+                const receipts = activeReceipts(snapshot).filter(
+                    ({ activity }) =>
+                        providerId === undefined ||
+                        activity.providerId === providerId,
+                );
+                return structuredClone({
+                    xp: receipts.reduce(
+                        (total, { score }) => total + score.xp,
+                        0,
+                    ),
+                    activities: receipts.length,
+                    achievements: receipts.flatMap(({ awards }) => awards),
+                });
+            } finally {
+                reads.delete(read);
+                if (!reads.size) summaryReads.delete(participantId);
+            }
         },
         async invalidate(participantId, providerId, activityId) {
             await serialize(participantId, async () => {
@@ -408,5 +423,13 @@ export function registerEngagementLedger(
                 ctx.flow.run("engagement:scoreActivity", input),
             ),
         ledger,
+        deleteParticipant: (participantId) =>
+            serialize(participantId, async () => {
+                await resolveStore().deleteParticipant(participantId);
+                for (const read of summaryReads.get(participantId) ?? [])
+                    read.invalidated = true;
+                scoring.deleteParticipant(participantId);
+                achievements.restoreParticipant(participantId, []);
+            }),
     };
 }

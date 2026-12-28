@@ -314,6 +314,12 @@ export class ScoringEngine implements ScoringCapability {
         return fork;
     }
 
+    deleteParticipant(participantId: string): void {
+        this.boosters.delete(participantId);
+        for (const key of this.bests.keys())
+            if (key.startsWith(`${participantId}\0`)) this.bests.delete(key);
+    }
+
     restoreParticipant(
         participantId: string,
         receipts: readonly EngagementReceipt[],
@@ -347,6 +353,8 @@ export interface EngagementCapabilities {
     scoring: ScoringCapability;
     achievements: AchievementCapability;
     ledger: EngagementLedgerCapability;
+    /** Host-only account cleanup, never part of the provider-scoped ledger. */
+    deleteParticipant(participantId: string): Promise<void>;
 }
 
 /** Registers the public engagement capabilities and their staged orchestration flows. */
@@ -357,7 +365,7 @@ export function registerEngagementCapabilities(
     const scoring = new ScoringEngine();
     const achievements = new AchievementRegistry();
     const memory = new MemoryEngagementStore();
-    const { record, ledger } = registerEngagementLedger(
+    const { record, ledger, deleteParticipant } = registerEngagementLedger(
         ctx,
         scoring,
         achievements,
@@ -377,7 +385,7 @@ export function registerEngagementCapabilities(
         ENGAGEMENT_RECORD_ACTIVITY_CAPABILITY,
         record,
     );
-    return { scoring, achievements, ledger };
+    return { scoring, achievements, ledger, deleteParticipant };
 }
 
 export class AchievementRegistry implements AchievementCapability {

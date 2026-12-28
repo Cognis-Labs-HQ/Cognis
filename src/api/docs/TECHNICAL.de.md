@@ -85,6 +85,8 @@ Eine verlorene oder unlesbare Antwort lässt das Ergebnis für den Aufrufer unbe
 
 Die API erfasst die Identität der Ergebnis-Map des echten Aufrufs durch einen aufrufsbezogenen Handler vor den registrierten Autorisierungshooks. Die bestehenden Hooks behalten ihre Reihenfolge und werden normal ausgeführt. Nur der vorab gebundene, aktuelle Leser `auth:deprovisionOutcome` kann ein Ergebnis für die ursprüngliche Eingabe und die exakte Aufrufidentität bestätigen. Öffentliche Stufenwerte, kopierte Ergebnisse und Nachweise anderer Anfragen beweisen keine Löschung.
 
+Nach der Gateway-Initialisierung verbindet die API die hosteigene Engagement-Löschung mit der bestätigten Auth-Kontolöschung nach der Anbieterbereinigung. Der Abgleich von Auth-Kontoinstanzen nutzt denselben Vorgang, um veraltete Engagement-Daten bei einer bekannten ersetzten Kontoinstanz zu entfernen.
+
 Die normale 200-Antwort bestätigt die Löschung nach Rückkehr des Ablaufs; sie gibt keine zusätzliche Zusicherung über sämtliche abhängigen Arbeiten. Ein fehlgeschlagener Ablauf mit passendem Persistenznachweis bestätigt die Löschung und meldet unvollständige Bereinigung. Die API protokolliert eine sichere Fehlerkategorie, schreibt genau eine strukturierte Antwort und wirft die ursprüngliche Ausnahme erneut, damit die bestehende Komponentenwiederherstellung Zuordnung und Erfassung beibehält. Interne Ausnahmedetails werden nie zurückgegeben.
 
 ### Kompatibilität

@@ -91,6 +91,8 @@ Respons yang hilang atau tidak terbaca membuat hasil bagi pemanggil tetap tidak 
 
 API menangkap identitas peta hasil pemanggilan nyata melalui handler per pemanggilan sebelum hook otorisasi terdaftar. Hook yang ada mempertahankan urutannya dan tetap berjalan. Hanya pembaca `auth:deprovisionOutcome` yang telah diikat sebelumnya dan masih berlaku yang dapat mengonfirmasi hasil untuk input asli dan identitas pemanggilan yang tepat. Nilai tahap publik, salinan hasil, dan bukti permintaan lain tidak membuktikan penghapusan.
 
+Setelah inisialisasi gateway, API menghubungkan operasi penghapusan engagement milik host ke penghapusan akun Auth yang dikonfirmasi, setelah pembersihan penyedia aktivitas. Rekonsiliasi instans akun Auth menggunakan operasi yang sama untuk menghapus data engagement lama ketika instans akun yang dikenal diganti.
+
 Respons normal 200 mengonfirmasi penghapusan setelah alur kembali; respons tersebut tidak membuat klaim baru tentang penyelesaian seluruh pekerjaan komponen terkait. Alur yang melempar kesalahan dengan bukti persistensi yang sesuai mengonfirmasi penghapusan sambil melaporkan pembersihan yang belum selesai. API mencatat kategori kegagalan yang aman, menulis satu respons terstruktur, lalu melempar ulang kesalahan asli agar batas pemulihan komponen tetap mempertahankan atribusi dan pencatatannya. Detail internal kesalahan tidak pernah dikembalikan.
 
 ### Kompatibilitas

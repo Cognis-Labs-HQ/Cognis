@@ -8,13 +8,13 @@ Indeks ini mencatat versi komponen yang dikirim serta menjelaskan batas versi de
 
 | Komponen     | Jalur       | Versi    |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.17` |
+| Core Package | `src/core/` | `0.6.18` |
 
 ### API
 
 | Komponen   | Jalur      | Versi     |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.50` |
+| API Server | `src/api/` | `0.13.51` |
 
 ## Konfigurasi
 
@@ -77,7 +77,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 
 | Komponen              | Jalur                         | Versi    |
 | --------------------- | ----------------------------- | -------- |
-| Database (db)         | `src/gateways/db/`            | `1.4.6`  |
+| Database (db)         | `src/gateways/db/`            | `1.4.7`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.49` |
 | Share                 | `src/gateways/share/`         | `1.9.37` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |

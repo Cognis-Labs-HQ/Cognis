@@ -207,6 +207,8 @@ The core engagement engine computes evidence-backed XP and awards registered ach
 
 Language and activity providers extend engagement only through public `ctx` capabilities. During bootstrap, require `engagement:scoring` to register fallback activity weights, scheduled scoped modifiers, and redeemable boosters. Require `engagement:achievements` to register normal, rare, or legendary badge definitions. Submit a completed collection through `engagement:recordActivity`; do not award XP for individual self-paced item views.
 
+When an account is confirmed deleted, the host erases its entire engagement ledger after provider cleanup, using the same participant serialization as activity writes. Receipts, invalidations, boosters, cached personal bests and awards are removed for that participant only. A summary already in flight cannot restore deleted cache entries. Module removal alone still preserves actual earned rewards.
+
 An activity supplies unique evidence event IDs, provider and participant IDs, content difficulty, completion time, optional provider weight, and scopes such as `language` and `activity`. Explicit provider weights override the activity-type fallback. Difficulty, weights, modifiers, hints, accuracy, independent answers, first completion, repeat status, and provider timing targets all contribute to the score. Repeats use one discrete reduced rate rather than continual decay.
 
 ### Orchestration

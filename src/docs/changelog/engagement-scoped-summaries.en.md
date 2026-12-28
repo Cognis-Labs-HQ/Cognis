@@ -26,6 +26,10 @@ The host can suspend an opted-in mounted live page without discarding its sessio
 
 Signed-in participants retain their account, including for public live links. Share verifies a short-lived account-bound admission; anonymous visitors continue using scoped guest credentials.
 
+## Erase rewards when an account is deleted
+
+Confirmed account deletion removes the host-owned engagement records and in-memory rewards. A replacement account cannot inherit deleted XP, awards or boosters. The operation waits behind in-flight record writes and the database erases snapshot chunks atomically.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

@@ -26,6 +26,10 @@ Der Host kann eine dafür registrierte Live-Seite ausblenden, ohne ihre Sitzung 
 
 Angemeldete Teilnehmer behalten ihr Konto auch bei öffentlichen Live-Links. Teilen prüft eine kurzlebige kontogebundene Zugangsbestätigung; anonyme Besucher verwenden weiter begrenzte Gastzugangsdaten.
 
+## Belohnungen bei Kontolöschung entfernen
+
+Die bestätigte Kontolöschung entfernt Engagement-Daten des Hosts und Belohnungen im Arbeitsspeicher. Ein neues Konto übernimmt keine gelöschten EP, Auszeichnungen oder Booster. Die Löschung wartet auf laufende Schreibvorgänge und entfernt Snapshot-Blöcke atomar.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

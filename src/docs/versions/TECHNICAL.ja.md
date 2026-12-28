@@ -8,13 +8,13 @@
 
 | コンポーネント | パス        | バージョン |
 | -------------- | ----------- | ---------- |
-| Core Package   | `src/core/` | `0.6.17`   |
+| Core Package   | `src/core/` | `0.6.18`   |
 
 ### API
 
 | コンポーネント | パス       | バージョン |
 | -------------- | ---------- | ---------- |
-| API Server     | `src/api/` | `0.13.50`  |
+| API Server     | `src/api/` | `0.13.51`  |
 
 ## 設定
 
@@ -77,7 +77,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 
 | コンポーネント        | パス                          | バージョン |
 | --------------------- | ----------------------------- | ---------- |
-| Database (db)         | `src/gateways/db/`            | `1.4.6`    |
+| Database (db)         | `src/gateways/db/`            | `1.4.7`    |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.49`   |
 | Share                 | `src/gateways/share/`         | `1.9.37`   |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32`   |
