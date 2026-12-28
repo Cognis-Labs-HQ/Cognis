@@ -30,7 +30,7 @@ Log menampilkan sepuluh entri berkas aktif per halaman. Pilih tanggal untuk meny
 
 ## Penyimpanan dan Pendaftaran
 
-Kuota — Pilih ukuran dan satuan untuk kuota global atau ruang nama lalu simpan pengaturan tersebut. Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan. Aktifkan Pendaftaran Lokal untuk mengedit Undangan. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.
+Kuota — Pilih ukuran dan satuan untuk kuota global atau ruang nama lalu simpan pengaturan tersebut. Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan. Aktifkan Pendaftaran Lokal di bagian Metode untuk mengedit bagian Dapat Mengundang. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.
 
 ## Inisial profil
 

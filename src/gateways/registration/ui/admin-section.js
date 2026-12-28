@@ -107,10 +107,9 @@ export function createAdminSection({
     }
     function renderContent() {
         const edit = isOwner && invitationPolicy;
-        const title = i18n.t("gateway.registration.invites");
         return `
-        ${edit && catalog().length ? `<div data-registration-options>${tables("registration", i18n.t("ui.reuse.registration"))}</div>` : ""}
-        ${edit ? `<section id="registration-policy-form"><h2>${escapeHtml(title)}</h2>${tables("invites", title)}</section>` : ""}
+        ${edit && catalog().length ? `<div data-registration-options>${tables("registration", i18n.t("gateway.registration.methods"))}</div>` : ""}
+        ${edit ? `<section id="registration-policy-form">${tables("invites", i18n.t("gateway.registration.can_invite"))}</section>` : ""}
       <div class="stack">
         <p>${escapeHtml(i18n.t("gateway.registration.invite.page_subtitle"))}</p>
         <div class="controls">

@@ -5,8 +5,8 @@
   <string name="gateway.registration.token_tab">Token</string>
   <string name="gateway.registration.create_invite">Buat undangan</string>
   <string name="gateway.registration.token_copied">Tautan pendaftaran disalin.</string>
-  <string name="gateway.registration.allow_founder_invites">Izinkan pengguna pendiri mengundang</string>
-  <string name="gateway.registration.allow_admin_invites">Izinkan administrator mengundang</string>
+  <string name="gateway.registration.allow_founder_invites">Pengguna pendiri</string>
+  <string name="gateway.registration.allow_admin_invites">Administrator</string>
   <string name="gateway.registration.reset_founder_limit">Reset kuota undangan pendiri</string>
   <string name="gateway.registration.founder_limit_reset">Kuota undangan pendiri telah direset.</string>
   <string name="gateway.registration.token_description">Buat tautan pendaftaran untuk dibagikan kepada seseorang yang akan mendaftar secara manual atau dengan SSO.</string>
@@ -82,12 +82,13 @@
   <string name="gateway.registration.tutorial.policy.registration.access.title">Pilih metode pendaftaran</string>
   <string name="gateway.registration.tutorial.policy.registration.access.body">Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan.</string>
   <string name="gateway.registration.tutorial.policy.invitation.permissions.title">Izin mengundang</string>
-  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Aktifkan Pendaftaran Lokal untuk mengedit Undangan. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Aktifkan Pendaftaran Lokal di bagian Metode untuk mengedit bagian Dapat Mengundang. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Kelola undangan</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Buka Undang untuk meninjau token pendaftaran dan melihat opsi undangan yang dapat Anda gunakan.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Kelola Undangan Terkirim</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Periksa penerima dan status undangan sebelum menyalin atau membagikannya. Cabut undangan yang tidak boleh digunakan lagi.</string>
   <string name="gateway.registration.available">Tersedia</string>
   <string name="gateway.registration.active">Aktif</string>
-  <string name="gateway.registration.invites">Undangan</string>
+  <string name="gateway.registration.methods">Metode</string>
+  <string name="gateway.registration.can_invite">Dapat Mengundang</string>
 </resources>

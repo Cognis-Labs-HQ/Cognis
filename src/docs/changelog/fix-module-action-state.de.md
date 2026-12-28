@@ -30,7 +30,7 @@ Protokolle zeigt zehn Einträge der aktiven Datei pro Seite. Wählen Sie Daten a
 
 ## Speicher und Registrierung
 
-Kontingente — Wählen Sie Größe und Einheit für den globalen Standard oder einen Namensraum und speichern Sie die Einstellung. Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie die native Registrierung, um Einladungen zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
+Kontingente — Wählen Sie Größe und Einheit für den globalen Standard oder einen Namensraum und speichern Sie die Einstellung. Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie unter „Methoden“ die native Registrierung, um „Einladungsberechtigte“ zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
 
 ## Profilinitialen
 

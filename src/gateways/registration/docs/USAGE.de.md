@@ -8,7 +8,7 @@ Inhaber verwalten Einladungsrichtlinien; Ausstellung hängt von Rolle und Anbiet
 
 ## Beispiele
 
-Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie die native Registrierung, um Einladungen zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
+Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie unter „Methoden“ die native Registrierung, um „Einladungsberechtigte“ zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
 
 Prüfe deine Einladungsrechte und stelle eine Einladung aus. Der Empfänger löst sie mit der eingeladenen Adresse ein.
 

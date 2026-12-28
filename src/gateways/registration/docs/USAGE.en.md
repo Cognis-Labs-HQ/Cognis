@@ -8,7 +8,7 @@ Owners manage invitation policy; issuance depends on role and enabled providers.
 
 ## Examples
 
-Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration to edit Invites. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
+Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration under Methods to edit Can Invite. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
 
 To invite a user, check your invitation permissions, issue an invitation and ask the recipient to redeem it with the invited address.
 

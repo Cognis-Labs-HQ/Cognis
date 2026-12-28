@@ -30,7 +30,7 @@ Open Logs to see ten entries per page from the active file. Select dates to incl
 
 ## Storage and Registration
 
-Quotas — Choose a size and unit for the global default or a namespace, then save that setting. Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration to edit Invites. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
+Quotas — Choose a size and unit for the global default or a namespace, then save that setting. Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration under Methods to edit Can Invite. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
 
 ## Profile initials
 

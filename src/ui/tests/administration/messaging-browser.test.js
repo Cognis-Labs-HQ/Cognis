@@ -54,15 +54,13 @@ test(
     return new Promise(resolve=>{window.completeDelivery=resolve;});
  }
  if(url.endsWith("/send"))return new Response("{}",{status:window.sendStatus});
- const data=url.endsWith("/policy")?{publicRegistrationLabel:window.emptyCatalog?null:"public",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:window.emptyCatalog?[]:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
+ const data=url.endsWith("/policy")?{publicRegistrationLabel:window.emptyCatalog?null:"gateway.registration.public_registration_enabled",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:window.emptyCatalog?[]:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
  :url.endsWith("/users")?[{username:"Alice"}]:url.endsWith("/categories")?[{id:"test",label:"Test"}]
  :url.endsWith("/broadcasts")?[{id:"row",title:"Long".repeat(40),message:"Hello",enabled:true,requireAcknowledgement:true,targetRoles:["user","admin","owner"]}]:[];
  return Response.json({data,availableRoles:["user","admin","owner"]});
  };
  window.lifetime=new AbortController();
- const i18n=path==="notify/broadcast-admin-section" ?
- await (await import("/static/reuse/i18n.js")).createI18n({preferredLanguages:[language],persistLocale:false,componentStringBaseUrls:["/static/gateways/notify/languages"]})
- : {t:key=>key.split(".").pop()};
+ const i18n=await (await import("/static/reuse/i18n.js")).createI18n({preferredLanguages:[language],persistLocale:false,componentStringBaseUrls:["/static/gateways/"+path.split("/")[0]+"/languages"]});
  window.strings=i18n;
  const section=createAdminSection({signal:lifetime.signal,openPopup:async config=>{prompts.push(config);return window.choice;},i18n,apiFetch,escapeHtml:String,showToast:message=>toasts.push(message)});
  await section.dataReady;
@@ -216,6 +214,8 @@ test(
         ]);
         await browser.evaluate(`(async()=>{
  await mount("registration/admin-section");
+ if(find("[data-registration-options] h2").textContent!=="Methods" || find("#registration-policy-form h2").textContent!=="Can Invite")throw Error("registration headings");
+ if(find("#invites-active td").textContent.trim()!=="Founding users" || find("#invites-available td").textContent.trim()!=="Administrators")throw Error("invite group labels");
  window.moveRow=selector=>find(selector+" tr").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
  moveRow("#registration-active");
  if(!find("#registration-policy-form").inert)throw Error("invites should be disabled");

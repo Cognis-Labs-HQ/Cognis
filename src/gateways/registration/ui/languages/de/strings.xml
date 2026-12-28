@@ -5,8 +5,8 @@
   <string name="gateway.registration.token_tab">Token</string>
   <string name="gateway.registration.create_invite">Einladung erstellen</string>
   <string name="gateway.registration.token_copied">Registrierungslink kopiert.</string>
-  <string name="gateway.registration.allow_founder_invites">Gründungsbenutzern Einladungen erlauben</string>
-  <string name="gateway.registration.allow_admin_invites">Administratoren Einladungen erlauben</string>
+  <string name="gateway.registration.allow_founder_invites">Gründungsbenutzer</string>
+  <string name="gateway.registration.allow_admin_invites">Administratoren</string>
   <string name="gateway.registration.reset_founder_limit">Einladungskontingent des Gründers zurücksetzen</string>
   <string name="gateway.registration.founder_limit_reset">Einladungskontingent des Gründers zurückgesetzt.</string>
   <string name="gateway.registration.token_description">Erstellen Sie einen Registrierungslink für eine Person, die sich manuell oder per SSO registriert.</string>
@@ -82,12 +82,13 @@
   <string name="gateway.registration.tutorial.policy.registration.access.title">Registrierungswege auswählen</string>
   <string name="gateway.registration.tutorial.policy.registration.access.body">Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein.</string>
   <string name="gateway.registration.tutorial.policy.invitation.permissions.title">Einladungsrechte</string>
-  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Aktivieren Sie die native Registrierung, um Einladungen zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Aktivieren Sie unter „Methoden“ die native Registrierung, um „Einladungsberechtigte“ zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Einladungen verwalten</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Öffnen Sie „Einladen“, um Registrierungstoken und die für Sie verfügbaren Einladungsoptionen zu prüfen.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Ausgestellte Einladungen</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Prüfen Sie Empfänger und Status, bevor Sie eine Einladung kopieren oder weitergeben. Widerrufen Sie nicht mehr benötigte Einladungen.</string>
   <string name="gateway.registration.available">Verfügbar</string>
   <string name="gateway.registration.active">Aktiv</string>
-  <string name="gateway.registration.invites">Einladungen</string>
+  <string name="gateway.registration.methods">Methoden</string>
+  <string name="gateway.registration.can_invite">Einladungsberechtigte</string>
 </resources>
