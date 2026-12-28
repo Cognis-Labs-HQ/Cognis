@@ -14,6 +14,10 @@ Praktische Abläufe für Profile und Beiträge. Wähle unter Profil bearbeiten b
 
 Für interaktive Inhalte prüft `share:liveGuest(request, target)` resourceType, resourceId und requiredCapability. Bewahre subject und matches auf dem Server auf. Prüfe die Mitgliedschaft bei jeder Aktion und entferne die Prüfung beim Austritt. Nach dem Widerruf einer Einladung benötigen bestehende Gäste weiterhin gültige Zugangsdaten.
 
+## Ranglistennachweise bei gleichzeitigem Spielen schützen
+
+Gleichzeitige Übermittlungen können denselben Nachweis je Definition und Kriterium nicht doppelt werten. Schlägt das Speichern einer Ungültigerklärung fehl, bleibt die bestätigte Rangliste bis zum erfolgreichen erneuten Versuch erhalten.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

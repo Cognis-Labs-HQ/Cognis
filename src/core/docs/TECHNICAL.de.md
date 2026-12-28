@@ -6,6 +6,8 @@
 
 Externe Module verwenden anbieterspezifische Funktionen. Der Host setzt die Anbieterkennung, ergänzt Nachweis- und Abzeichenkennungen und liefert über `engagement:recordActivity` den gespeicherten Beleg. `engagement:ledger.summary(participantId)` zeigt aktive EP und Auszeichnungen des Moduls. Beim Start registrierte Definitionen werden beim Entfernen freigegeben. Verdiente Abzeichen bleiben erhalten. Das Modul erhält über `history(participantId)` nur aktive Belege des eigenen Anbieters.
 
+Ranglistenbeobachtungen beanspruchen Nachweise atomar je Definition und Kriterium, auch bei gleichzeitigen Übermittlungen. Schlägt das Speichern einer Ungültigerklärung fehl, bleibt die zuvor bestätigte Beobachtung für einen erneuten Versuch aktiv.
+
 ### Erweiterungspunkte
 
 - Cross-Component-Capabilities über `ctx.contributeCapability(key, value)` beitragen.

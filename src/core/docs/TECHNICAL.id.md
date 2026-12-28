@@ -6,6 +6,8 @@ Antarmuka publik dan aturan operasional Sistem Inti.
 
 Modul eksternal memakai kapabilitas sesuai penyedia. Host menetapkan ID penyedia, memberi awalan pada ID bukti dan lencana, lalu mengembalikan bukti tersimpan lewat `engagement:recordActivity`. Modul membaca XP dan penghargaan aktifnya lewat `engagement:ledger.summary(participantId)`. Daftarkan definisi saat modul dimulai. Penghapusan modul melepaskan definisi tanpa menghapus penghargaan yang diraih. Modul hanya menerima bukti aktif milik penyedianya melalui `history(participantId)`.
 
+Observasi papan peringkat mengklaim bukti secara atomik untuk setiap definisi dan kriteria, termasuk pengiriman bersamaan. Jika penyimpanan pembatalan gagal, observasi yang telah dikonfirmasi tetap aktif agar dapat dicoba ulang.
+
 ### Rute API
 
 Komponen ini tidak mendaftarkan rute HTTP secara langsung.

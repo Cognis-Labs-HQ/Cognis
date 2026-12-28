@@ -330,15 +330,6 @@ class LeaderboardService implements LeaderboardCapability {
                         occurredAt >= Date.parse(definition.season.endsAt)))
             )
                 throw new Error("evidence_outside_window");
-            const duplicate = [...this.observations.values()].find(
-                (candidate) =>
-                    !this.invalid.has(candidate.id) &&
-                    candidate.id !== observation.id &&
-                    candidate.definitionId === definition.id &&
-                    candidate.criterionId === criterion.id &&
-                    candidate.evidenceEventIds.includes(eventId),
-            );
-            if (duplicate) throw new Error("evidence_already_scored");
             evidenceTimes.push(event.occurredAt);
         }
         const normalized = {
@@ -370,6 +361,18 @@ class LeaderboardService implements LeaderboardCapability {
                     throw new Error("observation_id_conflict");
                 return () => {};
             }
+            // Evidence reads happen asynchronously; enforce uniqueness again
+            // under the same serialized write as insertion.
+            const duplicate = [...this.observations.values()].some(
+                (candidate) =>
+                    !this.invalid.has(candidate.id) &&
+                    candidate.definitionId === definition.id &&
+                    candidate.criterionId === criterion.id &&
+                    candidate.evidenceEventIds.some((eventId) =>
+                        uniqueEvidence.includes(eventId),
+                    ),
+            );
+            if (duplicate) throw new Error("evidence_already_scored");
             this.observations.set(observation.id, structuredClone(normalized));
             return () => {
                 this.observations.delete(observation.id);
@@ -406,8 +409,13 @@ class LeaderboardService implements LeaderboardCapability {
             !privileged.has(actor.role)
         )
             throw new Error("forbidden_actor");
-        this.invalid.add(observationId);
-        await this.persist();
+        await this.persist(() => {
+            const wasInvalid = this.invalid.has(observationId);
+            this.invalid.add(observationId);
+            return () => {
+                if (!wasInvalid) this.invalid.delete(observationId);
+            };
+        });
         await this.policy.log?.(
             "info",
             "Invalidated leaderboard observation.",

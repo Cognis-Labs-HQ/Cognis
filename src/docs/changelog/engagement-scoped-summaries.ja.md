@@ -14,6 +14,10 @@
 
 対話型リソースでは resourceType、resourceId、requiredCapability を指定して `share:liveGuest(request, target)` を呼びます。subject と matches はサーバーで保持し、操作ごとに参加資格を確認します。退席時に検証関数を破棄します。招待を無効にした後も参加者には有効な認証情報が必要です。
 
+## 同時プレイ時のランキング証拠を保護
+
+同時送信でも同じ定義と評価基準で証拠が二重計上されません。無効化の保存に失敗した場合は、再試行が成功するまで確認済みランキングを維持します。
+
 ## コミット
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)
