@@ -67,3 +67,4 @@ Cognis は任意の公開ファイルの保存量を制限し、オフライン�
 - [c719812](https://github.com/Cognis-Labs-HQ/Cognis/commit/c7198126f5981580a2b75728a65cdf34aee73f27)
 - [05081f0](https://github.com/Cognis-Labs-HQ/Cognis/commit/05081f0ab3e984ac1e775285a25d9e67b629bdd1)
 - [ed4726d](https://github.com/Cognis-Labs-HQ/Cognis/commit/ed4726dfffbcf46093dea3c070f63ec2e1be725f)
+- [2064f79](https://github.com/Cognis-Labs-HQ/Cognis/commit/2064f79d8820e3e1b3f6e616b2e5b286ee056b6f)
