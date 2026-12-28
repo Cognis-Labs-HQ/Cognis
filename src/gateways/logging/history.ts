@@ -5,6 +5,8 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import { ROTATED_LOG_SUFFIX_PATTERN, writeConsoleLog } from "./logger.js";
 
+export const historyReadFlow = "logging:read-history";
+
 type Entry = Record<string, unknown>;
 type Match = { start: number; end: number; expires: number };
 type Index = {
@@ -101,147 +103,168 @@ export function createHistoryReader(
         day >= calendar.from && day <= calendar.to;
     const indexes = new Map<string, Index>();
     let lastRevision = "";
-    return async (requested: number, limit: number) => {
-        const retained = await retainedFiles(active);
+    return (
+        requested: number,
+        limit: number,
+        publishPage: (snapshot: Record<string, unknown>) => void,
+    ) => {
+        let retained: string[] = [];
+        async function discover() {
+            retained = await retainedFiles(active);
+        }
         const files = [active];
         const days = new Set<string>();
-        for (const file of archiveDays.keys())
-            if (!retained.includes(file)) archiveDays.delete(file);
-        for (const file of retained.slice(1)) {
-            if (signal.aborted) return;
-            if (!archiveDays.has(file))
-                archiveDays.set(
-                    file,
-                    new Set(
-                        (
-                            await archiveMinutes(file).catch((error) => {
-                                // Keep active logs available even if an older archive is damaged.
-                                writeConsoleLog(
-                                    "warn",
-                                    "logging_calendar_unavailable",
-                                    {
-                                        component: "logging-gateway",
-                                        operation: "calendar",
-                                        code: error.code,
-                                    },
-                                );
-                                return [];
-                            })
-                        ).map(dayOf),
-                    ),
-                );
-            const archive = archiveDays.get(file)!;
-            for (const date of archive) days.add(date);
-            if (calendar.from && [...archive].some(selected)) files.push(file);
+        async function calendarIndex() {
+            for (const file of archiveDays.keys())
+                if (!retained.includes(file)) archiveDays.delete(file);
+            for (const file of retained.slice(1)) {
+                if (signal.aborted) return;
+                if (!archiveDays.has(file))
+                    archiveDays.set(
+                        file,
+                        new Set(
+                            (
+                                await archiveMinutes(file).catch((error) => {
+                                    // Keep active logs available even if an older archive is damaged.
+                                    writeConsoleLog(
+                                        "warn",
+                                        "logging_calendar_unavailable",
+                                        {
+                                            component: "logging-gateway",
+                                            operation: "calendar",
+                                            code: error.code,
+                                        },
+                                    );
+                                    return [];
+                                })
+                            ).map(dayOf),
+                        ),
+                    );
+                const archive = archiveDays.get(file)!;
+                for (const date of archive) days.add(date);
+                if (calendar.from && [...archive].some(selected))
+                    files.push(file);
+            }
         }
-        for (const file of indexes.keys())
-            if (!files.includes(file)) indexes.delete(file);
         let total = 0;
-        const now = Date.now();
-        for (const file of files) {
-            const stats = await stat(file).catch((error) => {
-                if (error.code === "ENOENT") return null;
-                throw error;
-            });
-            if (!stats) {
-                indexes.delete(file);
-                continue;
+        async function filter() {
+            if (signal.aborted) return;
+            for (const file of indexes.keys())
+                if (!files.includes(file)) indexes.delete(file);
+            const now = Date.now();
+            for (const file of files) {
+                const stats = await stat(file).catch((error) => {
+                    if (error.code === "ENOENT") return null;
+                    throw error;
+                });
+                if (!stats) {
+                    indexes.delete(file);
+                    continue;
+                }
+                const compressed = file !== active && file.endsWith(".gz");
+                let index = indexes.get(file);
+                if (
+                    !index ||
+                    index.inode !== stats.ino ||
+                    stats.size < index.size ||
+                    (index.modified !== stats.mtimeMs &&
+                        (compressed || index.size === stats.size))
+                ) {
+                    index = {
+                        inode: stats.ino,
+                        size: 0,
+                        modified: stats.mtimeMs,
+                        offset: 0,
+                        matches: [],
+                        days: new Set(),
+                    };
+                    indexes.set(file, index);
+                }
+                if (index.size !== stats.size) {
+                    for await (const line of lines(
+                        file,
+                        compressed,
+                        index.offset,
+                        compressed ? Infinity : stats.size,
+                        signal,
+                    )) {
+                        index.offset = line.end;
+                        if (!line.text) continue;
+                        const entry = parse(line.text);
+                        const time = Date.parse(String(entry.ts));
+                        const day = Number.isFinite(time) ? dayOf(time) : "";
+                        if (day) index.days.add(day);
+                        if (matches(entry) && (!calendar.from || selected(day)))
+                            index.matches.push({
+                                start: line.start,
+                                end: line.end,
+                                expires: range
+                                    ? Date.parse(String(entry.ts)) + range
+                                    : Infinity,
+                            });
+                    }
+                    index.size = stats.size;
+                    index.modified = stats.mtimeMs;
+                }
+                if (range)
+                    index.matches = index.matches.filter(
+                        (match) => match.expires >= now,
+                    );
+                for (const day of index.days) days.add(day);
+                total += index.matches.length;
             }
-            const compressed = file !== active && file.endsWith(".gz");
-            let index = indexes.get(file);
-            if (
-                !index ||
-                index.inode !== stats.ino ||
-                stats.size < index.size ||
-                (index.modified !== stats.mtimeMs &&
-                    (compressed || index.size === stats.size))
-            ) {
-                index = {
-                    inode: stats.ino,
-                    size: 0,
-                    modified: stats.mtimeMs,
-                    offset: 0,
-                    matches: [],
-                    days: new Set(),
-                };
-                indexes.set(file, index);
-            }
-            if (index.size !== stats.size) {
+        }
+        async function publish() {
+            if (signal.aborted) return;
+            const dates = [...days].sort();
+            const revision =
+                dates.join() +
+                JSON.stringify(
+                    [...indexes].map(([file, index]) => [
+                        file,
+                        index.inode,
+                        index.size,
+                        index.modified,
+                        index.matches.length,
+                    ]),
+                );
+            if (lastRevision === revision) return;
+            const page = Math.min(
+                requested,
+                Math.max(1, Math.ceil(total / limit)),
+            );
+            let skip = (page - 1) * limit;
+            const items: Entry[] = [];
+            for (const file of files) {
+                const hits = indexes.get(file)?.matches ?? [];
+                if (skip >= hits.length) {
+                    skip -= hits.length;
+                    continue;
+                }
+                const stop = hits.length - skip;
+                const selected = hits.slice(
+                    Math.max(0, stop - (limit - items.length)),
+                    stop,
+                );
+                const offsets = new Set(selected.map((match) => match.start));
+                const rows: Entry[] = [];
                 for await (const line of lines(
                     file,
-                    compressed,
-                    index.offset,
-                    compressed ? Infinity : stats.size,
+                    file !== active && file.endsWith(".gz"),
+                    selected[0].start,
+                    selected[selected.length - 1].end,
                     signal,
                 )) {
-                    index.offset = line.end;
-                    if (!line.text) continue;
-                    const entry = parse(line.text);
-                    const time = Date.parse(String(entry.ts));
-                    const day = Number.isFinite(time) ? dayOf(time) : "";
-                    if (day) index.days.add(day);
-                    if (matches(entry) && (!calendar.from || selected(day)))
-                        index.matches.push({
-                            start: line.start,
-                            end: line.end,
-                            expires: range
-                                ? Date.parse(String(entry.ts)) + range
-                                : Infinity,
-                        });
+                    if (offsets.has(line.start)) rows.push(parse(line.text));
                 }
-                index.size = stats.size;
-                index.modified = stats.mtimeMs;
+                items.push(...rows.reverse());
+                if (items.length === limit) break;
+                skip = 0;
             }
-            if (range)
-                index.matches = index.matches.filter(
-                    (match) => match.expires >= now,
-                );
-            for (const day of index.days) days.add(day);
-            total += index.matches.length;
+            if (signal.aborted) return;
+            publishPage({ items, total, page, dates });
+            lastRevision = revision;
         }
-        const dates = [...days].sort();
-        const revision =
-            dates.join() +
-            JSON.stringify(
-                [...indexes].map(([file, index]) => [
-                    file,
-                    index.inode,
-                    index.size,
-                    index.modified,
-                    index.matches.length,
-                ]),
-            );
-        if (lastRevision === revision) return;
-        const page = Math.min(requested, Math.max(1, Math.ceil(total / limit)));
-        let skip = (page - 1) * limit;
-        const items: Entry[] = [];
-        for (const file of files) {
-            const hits = indexes.get(file)?.matches ?? [];
-            if (skip >= hits.length) {
-                skip -= hits.length;
-                continue;
-            }
-            const stop = hits.length - skip;
-            const selected = hits.slice(
-                Math.max(0, stop - (limit - items.length)),
-                stop,
-            );
-            const offsets = new Set(selected.map((match) => match.start));
-            const rows: Entry[] = [];
-            for await (const line of lines(
-                file,
-                file !== active && file.endsWith(".gz"),
-                selected[0].start,
-                selected[selected.length - 1].end,
-                signal,
-            )) {
-                if (offsets.has(line.start)) rows.push(parse(line.text));
-            }
-            items.push(...rows.reverse());
-            if (items.length === limit) break;
-            skip = 0;
-        }
-        lastRevision = revision;
-        return { items, total, page, dates };
+        return { discover, calendarIndex, filter, publish };
     };
 }

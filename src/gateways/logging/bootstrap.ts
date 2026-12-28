@@ -1,4 +1,10 @@
-import { createHistoryReader } from "./history.js";
+import {
+    registerBootstrapFlow,
+    CTX_CAPABILITY,
+    type Ctx,
+    type FlowApi,
+} from "@cognis/core";
+import { createHistoryReader, historyReadFlow } from "./history.js";
 import { jsonError } from "../../api/reuse/json-responses.js";
 import { readResultLimit } from "../../api/reuse/result-limit.js";
 import { readGatewayManifestVersion } from "../reuse/manifest-version.js";
@@ -148,6 +154,7 @@ async function readFileChunk(
 
 function createLoggingRoutes(
     getFilePath: () => string,
+    flow: FlowApi,
     log?: BootstrapLog,
     routeContext?: RouteContext,
     browserConsoleAllowed: (level: LogLevel) => boolean = () => false,
@@ -261,7 +268,7 @@ function createLoggingRoutes(
                 return true;
             }
             const controller = new AbortController();
-            const readPage = createHistoryReader(
+            const historyHandlers = createHistoryReader(
                 filePath,
                 normalizeLogEntry,
                 (entry) =>
@@ -285,9 +292,15 @@ function createLoggingRoutes(
                 if (polling || controller.signal.aborted) return;
                 polling = true;
                 try {
-                    const snapshot = await readPage(page, limit);
-                    if (snapshot && !controller.signal.aborted)
-                        writeSseEvent(res, "page", snapshot);
+                    await flow.run(
+                        historyReadFlow,
+                        { page, limit },
+                        {
+                            handlers: historyHandlers(page, limit, (snapshot) =>
+                                writeSseEvent(res, "page", snapshot),
+                            ),
+                        },
+                    );
                 } catch (error) {
                     if (!controller.signal.aborted) {
                         writeSseEvent(res, "snapshot_error", {
@@ -753,11 +766,17 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         void logger.log(logLevel, message, meta);
     };
 
+    const runtime = ctx.capabilities.require<Ctx>(CTX_CAPABILITY);
+    registerBootstrapFlow(runtime, {
+        id: historyReadFlow,
+        stages: ["discover", "calendarIndex", "filter", "publish"],
+    });
     ctx.capabilities.contribute("logging:logger", logger);
     ctx.capabilities.contribute("logging:log", runtimeLog);
     ctx.routeRegistry.register(
         createLoggingRoutes(
             () => logger.getConfiguration().filePath,
+            runtime.flow,
             runtimeLog,
             routeContext,
             (entryLevel) =>
