@@ -3,7 +3,7 @@ import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 import { formatDateTime } from "/static/reuse/timestamp.js";
 import { fetchCalendarState, fetchEvents } from "./calendar-api.js";
 
-async function collectCalendarSearchGroups() {
+async function collectCalendarSearchGroups({ i18n }) {
     const calendarState = await fetchCalendarState();
     const eventResults = await Promise.allSettled(
         calendarState.calendars.map(async (calendar) => ({
@@ -39,7 +39,15 @@ async function collectCalendarSearchGroups() {
                 };
             });
         });
-    return items.length ? [{ category: "Calendar Events", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: "Calendar Events",
+                  categoryLabel: i18n.t("ui.layout.search.events"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 export async function mountProvider(ctx) {

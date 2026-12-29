@@ -107,11 +107,16 @@ function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
         }
         return [
             documentsItems.length
-                ? { category: i18n.t("ui.reuse.docs"), items: documentsItems }
+                ? {
+                      category: "Docs",
+                      categoryLabel: i18n.t("ui.reuse.docs"),
+                      items: documentsItems,
+                  }
                 : null,
             changelogItems.length
                 ? {
-                      category: i18n.t("ui.layout.footer.changelogs"),
+                      category: "Changelogs",
+                      categoryLabel: i18n.t("ui.layout.footer.changelogs"),
                       items: changelogItems,
                   }
                 : null,

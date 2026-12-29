@@ -3,6 +3,7 @@ import { parsers } from "prettier/plugins/typescript";
 
 const visibleFields = new Set([
     "label",
+    "categoryLabel",
     "title",
     "message",
     "description",

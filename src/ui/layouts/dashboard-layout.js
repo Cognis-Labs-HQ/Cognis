@@ -721,6 +721,7 @@ function initializeSearchBar(i18n) {
 
     const navigationSearchGroup = {
         category: "Pages",
+        categoryLabel: i18n.t("ui.reuse.pages"),
         items: [
             {
                 id: "page-dashboard",
@@ -788,7 +789,8 @@ function initializeSearchBar(i18n) {
     };
 
     const settingsLocalSearchGroup = {
-        category:
+        category: "administration-preferences",
+        categoryLabel:
             i18n.t("ui.reuse.administration") +
             " / " +
             i18n.t("ui.app.settings.preferences"),

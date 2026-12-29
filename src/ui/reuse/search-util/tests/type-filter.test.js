@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { normalizeApiGroup } from "../api-results.js";
 import { buildSearchUrl, filterSearchGroupsForType } from "../matching.js";
 
 test("singular user filter requests the users API result type", () => {
@@ -29,4 +30,23 @@ test("user filter excludes unrelated registered result categories", () => {
         groups[0],
         { ...groups[2], items: [groups[2].items[0]] },
     ]);
+});
+
+test("server category keys localize labels without changing type filters", () => {
+    const group = normalizeApiGroup(
+        {
+            category: "Users",
+            categoryLabelKey: "ui.reuse.users",
+            items: [{ id: "alice", label: "Alice" }],
+        },
+        {
+            t(key) {
+                assert.equal(key, "ui.reuse.users");
+                return "ユーザー";
+            },
+        },
+    );
+    assert.equal(group.categoryLabel, "ユーザー");
+    assert.equal(group.category, "Users");
+    assert.deepEqual(filterSearchGroupsForType([group], "user"), [group]);
 });

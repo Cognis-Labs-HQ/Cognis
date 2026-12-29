@@ -646,7 +646,11 @@ test("docs changelogs and study subpages are indexed as pages", () => {
         "utf8",
     );
 
-    assert.match(documentsSource, /category: i18n\.t\("ui\.reuse\.docs"\)/);
+    assert.match(documentsSource, /category: "Docs"/);
+    assert.match(
+        documentsSource,
+        /categoryLabel: i18n\.t\("ui\.reuse\.docs"\)/,
+    );
     assert.match(documentsSource, /ui\.layout\.footer\.changelogs/);
     assert.match(studySource, /category: "Pages"/);
     assert.match(

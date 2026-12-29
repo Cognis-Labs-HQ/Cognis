@@ -174,7 +174,7 @@ function collectSettingsElementSearchItems(section) {
     });
 }
 
-export function collectSettingsSearchGroups(sections, loadedPreferences) {
+export function collectSettingsSearchGroups(sections, loadedPreferences, i18n) {
     const items = [];
     for (const section of sections ?? []) {
         const label = String(
@@ -199,5 +199,11 @@ export function collectSettingsSearchGroups(sections, loadedPreferences) {
         items.push(...collectPreferenceSearchItems(loadedPreferences));
     }
 
-    return [{ category: "Settings", items: dedupeSettingsSearchItems(items) }];
+    return [
+        {
+            category: "Settings",
+            categoryLabel: i18n.t("ui.reuse.settings"),
+            items: dedupeSettingsSearchItems(items),
+        },
+    ];
 }

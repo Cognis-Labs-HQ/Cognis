@@ -60,14 +60,13 @@ export function selectSearchResult(item, onSelect, closeOverlay) {
 }
 
 export function resolveResultCategories(groups) {
-    return Array.from(
-        new Set(
-            (groups ?? [])
-                .filter((group) => group.items?.length > 0)
-                .map((group) => String(group.category ?? "").trim())
-                .filter(Boolean),
-        ),
-    );
+    const categories = new Map();
+    for (const group of groups ?? []) {
+        const category = String(group.category ?? "").trim();
+        if (category && group.items?.length)
+            categories.set(category, group.categoryLabel || category);
+    }
+    return categories;
 }
 
 export function getCategoryFilterState(categoriesContainer) {
@@ -85,54 +84,33 @@ export function filterGroupsBySelectedCategories(groups, selectedCategories) {
     );
 }
 
-const categoryKeys = new Map([
-    ["Pages", "ui.reuse.pages"],
-    ["Settings", "ui.reuse.settings"],
-    ["Messages", "ui.reuse.messages"],
-    ["Notifications", "ui.reuse.notifications"],
-    ["Users", "ui.reuse.users"],
-    ["Posts", "ui.layout.search.posts"],
-    ["Chats", "ui.layout.search.chats"],
-    ["Visible Content", "ui.layout.search.visible"],
-    ["Calendar Events", "ui.layout.search.events"],
-    ["Docs", "ui.reuse.docs"],
-    ["Changelogs", "ui.layout.footer.changelogs"],
-    ["Search", "ui.layout.search.aria"],
-]);
-
-function categoryLabel(category, i18n) {
-    const key = categoryKeys.get(category);
-    return key ? i18n.t(key) : category;
-}
-
 export function renderResultCategorySummary(
     categoriesContainer,
     groups,
     onCategoryFilterChange,
-    i18n,
 ) {
     if (!categoriesContainer) return;
     categoriesContainer.innerHTML = "";
     const categories = resolveResultCategories(groups);
     const selectedCategories = getCategoryFilterState(categoriesContainer);
     for (const selectedCategory of Array.from(selectedCategories)) {
-        if (!categories.includes(selectedCategory)) {
+        if (!categories.has(selectedCategory)) {
             selectedCategories.delete(selectedCategory);
         }
     }
-    if (categories.length < 2) {
+    if (categories.size < 2) {
         categoriesContainer.hidden = true;
         return;
     }
     categoriesContainer.hidden = false;
-    for (const category of categories) {
+    for (const [category, categoryLabel] of categories) {
         const categoryPill = document.createElement("button");
         const isSelected = selectedCategories.has(category);
         categoryPill.type = "button";
         categoryPill.className = `search-popup-result-category-pill${
             isSelected ? " search-popup-result-category-pill--active" : ""
         }`;
-        categoryPill.textContent = categoryLabel(category, i18n);
+        categoryPill.textContent = categoryLabel;
         categoryPill.setAttribute("aria-pressed", String(isSelected));
         categoryPill.addEventListener("click", () => {
             if (selectedCategories.has(category)) {
@@ -152,7 +130,6 @@ export function renderGroupedResults(
     onSelect,
     closeOverlay,
     categoriesContainer = null,
-    i18n,
 ) {
     const renderFilteredGroups = () =>
         renderGroupedResults(
@@ -161,13 +138,11 @@ export function renderGroupedResults(
             onSelect,
             closeOverlay,
             categoriesContainer,
-            i18n,
         );
     renderResultCategorySummary(
         categoriesContainer,
         groups,
         renderFilteredGroups,
-        i18n,
     );
     const visibleGroups = filterGroupsBySelectedCategories(
         groups,
@@ -178,7 +153,7 @@ export function renderGroupedResults(
         if (!group.items?.length) continue;
         const heading = document.createElement("h3");
         heading.className = "search-popup-category";
-        heading.textContent = categoryLabel(group.category, i18n);
+        heading.textContent = group.categoryLabel || group.category;
         resultsContainer.appendChild(heading);
 
         const list = document.createElement("ul");

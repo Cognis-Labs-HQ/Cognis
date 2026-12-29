@@ -153,13 +153,21 @@ async function collectRoomMessageSearchItems(room) {
         });
 }
 
-async function collectMessageSearchGroups() {
+async function collectMessageSearchGroups({ i18n }) {
     const items = (
         await Promise.all(
             (searchableRooms ?? []).map(collectRoomMessageSearchItems),
         )
     ).flat();
-    return items.length ? [{ category: "Messages", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: "Messages",
+                  categoryLabel: i18n.t("ui.reuse.messages"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 registerSearchIndex("messages", collectMessageSearchGroups);

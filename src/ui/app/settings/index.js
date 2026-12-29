@@ -693,10 +693,11 @@ export async function mount(root, { signal } = {}) {
     settingsSearchSections = elements;
     registerSearchIndex(
         "settings-index",
-        () =>
+        ({ i18n }) =>
             collectSettingsSearchGroups(
                 settingsSearchSections,
                 loadedPreferences,
+                i18n,
             ),
         { stageId: "settings-index" },
     );

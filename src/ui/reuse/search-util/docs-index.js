@@ -88,7 +88,8 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
     const groups = () =>
         [
             {
-                category: i18n.t("ui.reuse.docs"),
+                category: "Docs",
+                categoryLabel: i18n.t("ui.reuse.docs"),
                 items: entries
                     .filter((entry) => !entry.changelog)
                     .map((entry) => ({
@@ -97,7 +98,8 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
                     })),
             },
             {
-                category: i18n.t("ui.layout.footer.changelogs"),
+                category: "Changelogs",
+                categoryLabel: i18n.t("ui.layout.footer.changelogs"),
                 items: entries
                     .filter((entry) => entry.changelog)
                     .map((entry) => ({

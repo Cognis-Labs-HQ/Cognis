@@ -139,3 +139,25 @@ test("grouped search accepts an explicit limit and rejects invalid or repeated l
     }
     assert.deepEqual(calls, [undefined, 12345]);
 });
+
+test("grouped profile results publish the category translation key", async () => {
+    const route = createSearchRoutes(async () => [
+        { accountId: "alice", handle: "alice" },
+    ]);
+    let body = "";
+    await route(
+        makeRequest(issueAccessToken("alice", "user", 60)),
+        {
+            writeHead(status: number) {
+                assert.equal(status, 200);
+            },
+            end(payload: string) {
+                body = payload;
+            },
+        } as any,
+        new URL("http://localhost/api/v1/search?q=alice"),
+    );
+    const [group] = JSON.parse(body).data;
+    assert.equal(group.category, "Users");
+    assert.equal(group.categoryLabelKey, "ui.reuse.users");
+});

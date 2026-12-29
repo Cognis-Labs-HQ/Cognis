@@ -167,9 +167,19 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
         )
     ).flat();
     return [
-        chatItems.length ? { category: "Chats", items: chatItems } : null,
+        chatItems.length
+            ? {
+                  category: "Chats",
+                  categoryLabel: i18n.t("ui.layout.search.chats"),
+                  items: chatItems,
+              }
+            : null,
         messageItems.length
-            ? { category: "Messages", items: messageItems }
+            ? {
+                  category: "Messages",
+                  categoryLabel: i18n.t("ui.reuse.messages"),
+                  items: messageItems,
+              }
             : null,
     ].filter(Boolean);
 }

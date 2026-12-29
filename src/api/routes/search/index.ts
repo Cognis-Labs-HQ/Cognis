@@ -27,6 +27,7 @@ interface SearchResultItem {
 
 interface SearchResultGroup {
     category: string;
+    categoryLabelKey: string;
     items: SearchResultItem[];
 }
 
@@ -127,6 +128,7 @@ export function createSearchRoutes(
                 if (profiles.length > 0) {
                     groups.push({
                         category: "Users",
+                        categoryLabelKey: "ui.reuse.users",
                         items: profiles.map((profile) => ({
                             id: profile.handle ?? profile.accountId ?? "",
                             label:

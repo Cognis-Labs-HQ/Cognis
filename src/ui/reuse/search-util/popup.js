@@ -41,12 +41,12 @@ import {
     filterVisibleSearchGroups,
     isSearchResultVisibleToUser,
     mergeSearchGroups,
-    normalizeSearchGroup,
     normalizeSearchOptions,
     resolvePopupPlaceholder,
 } from "./matching.js";
 import {
     filterApiFlatMatches,
+    normalizeApiGroup,
     filterApiGroupMatches,
     filterNavigableGroups,
     hasSelectableTarget,
@@ -119,7 +119,6 @@ async function runSearch({
                 onSelect,
                 closeOverlay,
                 categoriesContainer,
-                i18n,
             );
             return;
         }
@@ -206,7 +205,9 @@ async function runSearch({
                 typeof responseData[0] === "object" &&
                 "category" in responseData[0];
             const apiGroups = isGrouped
-                ? responseData.map(normalizeSearchGroup).filter(Boolean)
+                ? responseData
+                      .map((group) => normalizeApiGroup(group, i18n))
+                      .filter(Boolean)
                 : [];
             const matchedApiGroups = filterSearchGroupsForType(
                 filterVisibleSearchGroups(
@@ -274,6 +275,8 @@ export function registerSearchCategory(categoryId, provider, options = {}) {
 
 /**
  * Registers a component-owned content index with the global search popup.
+ * Providers receive the active i18n resolver. Return groups with a stable
+ * category for matching and a localized categoryLabel for headings and filters.
  *
  * @param {string} categoryId
  * @param {() => object|object[]} provider

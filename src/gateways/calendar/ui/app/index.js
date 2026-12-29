@@ -271,7 +271,7 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         );
     }
 
-    function collectCalendarSearchGroups() {
+    function collectCalendarSearchGroups({ i18n }) {
         const items = allCalendarEvents().map((event) => {
             const timeLabel = `${formatDateTime(event.startAt)} - ${formatDateTime(event.endAt)}`;
             return {
@@ -295,7 +295,15 @@ export async function mount(root, { signal, shareContext = null } = {}) {
                     .join(" "),
             };
         });
-        return items.length ? [{ category: "Calendar Events", items }] : [];
+        return items.length
+            ? [
+                  {
+                      category: "Calendar Events",
+                      categoryLabel: i18n.t("ui.layout.search.events"),
+                      items,
+                  },
+              ]
+            : [];
     }
 
     function allUpcomingEvents() {

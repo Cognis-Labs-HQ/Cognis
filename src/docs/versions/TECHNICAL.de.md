@@ -29,7 +29,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
 | SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.18` |
-| Internal Notification | `src/adapters/notify/internal/`     | `0.5.43` |
+| Internal Notification | `src/adapters/notify/internal/`     | `0.5.44` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
@@ -74,7 +74,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Logging               | `src/gateways/logging/`       | `1.5.35` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.32` |
-| Calendar              | `src/gateways/calendar/`      | `1.7.42` |
+| Calendar              | `src/gateways/calendar/`      | `1.7.43` |
 
 ### Kernverträge
 

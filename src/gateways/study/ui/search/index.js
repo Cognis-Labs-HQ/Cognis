@@ -99,7 +99,9 @@ export async function buildSearchResults({ i18n: base } = {}) {
             visible: true,
         },
     ];
-    return [{ category: "Pages", items }];
+    return [
+        { category: "Pages", categoryLabel: i18n.t("ui.reuse.pages"), items },
+    ];
 }
 
 export function collectStudyGatewaySearchGroups(context) {

@@ -291,7 +291,7 @@ let relativeTimeNodes = [];
 
 registerSearchIndex("notifications", collectNotificationSearchGroups);
 
-function collectNotificationSearchGroups() {
+function collectNotificationSearchGroups({ i18n }) {
     const items = currentNotifications.map((notification) => {
         const timeLabel = formatRelativeTime(notification.createdAt);
         return {
@@ -313,7 +313,15 @@ function collectNotificationSearchGroups() {
             visible: true,
         };
     });
-    return items.length ? [{ category: "Notifications", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: "Notifications",
+                  categoryLabel: i18n.t("ui.reuse.notifications"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 function tickRelativeTimes() {

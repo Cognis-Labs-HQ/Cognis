@@ -504,7 +504,15 @@ async function mountSettings(
                 i18n.t("gateway.study.language_settings"),
             ].join(" "),
         });
-        return items.length ? [{ category: "Pages", items }] : [];
+        return items.length
+            ? [
+                  {
+                      category: "Pages",
+                      categoryLabel: i18n.t("ui.reuse.pages"),
+                      items,
+                  },
+              ]
+            : [];
     }
 
     registerSearchIndex("study-contents", collectStudySearchGroups);

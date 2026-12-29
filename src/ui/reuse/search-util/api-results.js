@@ -15,9 +15,18 @@
 import {
     attachSearchMatch,
     createSearchMatchResolver,
+    normalizeSearchGroup,
     normalizeSearchItem,
     normalizeSearchOptions,
 } from "./matching.js";
+
+/** Resolve a server-supplied category key in the active UI language. */
+export function normalizeApiGroup(group, i18n) {
+    const normalized = normalizeSearchGroup(group);
+    if (normalized && group.categoryLabelKey)
+        normalized.categoryLabel = i18n.t(group.categoryLabelKey);
+    return normalized;
+}
 
 /**
  * Determine whether an API result identifies a selectable target.

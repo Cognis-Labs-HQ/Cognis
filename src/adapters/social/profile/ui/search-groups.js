@@ -24,7 +24,15 @@ export function collectProfilePostSearchGroups({
             visible: true,
         };
     });
-    return items.length ? [{ category: "Posts", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: "Posts",
+                  categoryLabel: i18n.t("ui.layout.search.posts"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 export function registerProfilePostSearchIndex(readState) {

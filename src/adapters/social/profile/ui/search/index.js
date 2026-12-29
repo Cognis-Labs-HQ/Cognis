@@ -44,7 +44,15 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
             content: post.content,
         });
     });
-    return items.length ? [{ category: "Posts", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: "Posts",
+                  categoryLabel: i18n.t("ui.layout.search.posts"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 export function registerSearchIndexing() {
