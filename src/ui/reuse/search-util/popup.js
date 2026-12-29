@@ -15,6 +15,7 @@
  * @module reuse/search-util/popup
  */
 
+import { bindPopupFocus } from "../popup/focus.js";
 import { lockPageScroll } from "../page-scroll-lock.js";
 import { transientSurfaces } from "../transient-surfaces.js";
 import { uiCtx } from "../ui-ctx.js";
@@ -339,7 +340,9 @@ export function openSearchPopup({
     searchingText = "Searching…",
     errorText = "Search failed. Please try again.",
 }) {
-    const existingOverlay = document.querySelector(".search-popup-overlay");
+    const existingOverlay = document.querySelector(
+        ".search-popup-overlay[data-popup-active]",
+    );
     if (existingOverlay) {
         existingOverlay.__closeSearchPopup?.();
     }
@@ -527,7 +530,9 @@ export function openSearchPopup({
     };
 
     overlay.appendChild(popup);
+    const invoker = document.activeElement;
     document.body.appendChild(overlay);
+    const focusLifecycle = bindPopupFocus(overlay, invoker);
     lockSearchPopupScroll();
     renderSearchPendingMessage(resultsContainer, categoriesContainer);
 
@@ -535,7 +540,7 @@ export function openSearchPopup({
     const closeOverlay = () => {
         if (closeStarted) return;
         closeStarted = true;
-        overlay.inert = true;
+        focusLifecycle.release();
         latestSearchRunId += 1;
         activeSearchController?.abort();
         clearTimeout(debounceTimer);
@@ -553,6 +558,7 @@ export function openSearchPopup({
     overlay.__closeSearchPopup = closeOverlay;
 
     const onKeyDown = (event) => {
+        if (!focusLifecycle.isTopmost()) return;
         if (event.key === "Escape") {
             closeOverlay();
             return;
@@ -653,7 +659,7 @@ export function openSearchPopup({
     document.addEventListener("keydown", onKeyDown, {
         signal: eventController.signal,
     });
-    requestAnimationFrame(() => input.focus());
+    focusLifecycle.activate();
 
     return closeOverlay;
 }
@@ -687,19 +693,23 @@ export function createSearchBar({
 
     toggleButton.addEventListener("click", (event) => {
         event.stopPropagation();
-        if (typeof closePopup === "function") {
+        if (
+            closePopup &&
+            document.querySelector(".search-popup-overlay[data-popup-active]")
+                ?.__closeSearchPopup === closePopup
+        ) {
             closePopup();
             closePopup = null;
             return;
         }
-        closePopup = openSearchPopup({
+        const close = openSearchPopup({
             endpoint,
             onSelect: (result) => {
                 closePopup = null;
                 onSelect(result);
             },
             onClose: () => {
-                closePopup = null;
+                if (closePopup === close) closePopup = null;
             },
             placeholder,
             category,
@@ -708,6 +718,7 @@ export function createSearchBar({
             typeFilter,
             localGroups,
         });
+        closePopup = close;
     });
 
     return wrapper;

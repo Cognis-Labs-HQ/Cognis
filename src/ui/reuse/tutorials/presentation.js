@@ -5,6 +5,7 @@
  * @example const view = createTutorialView({ document, hostI18n, loadStyles, ctx });
  */
 import { createFloatingMenu } from "../floating-menu.js";
+import { activePopup } from "../popup/focus-ownership.js";
 import { usableTarget } from "./targets.js";
 import {
     calloutViewport,
@@ -269,7 +270,13 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         let disposed = false,
             frame,
             resize;
+        let advanceTimer;
         function dispose() {
+            window.clearTimeout(advanceTimer);
+            releaseControls();
+        }
+
+        function releaseControls() {
             if (disposed) return;
             disposed = true;
             controls.abort();
@@ -278,11 +285,27 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             menu.dispose();
             root.remove();
         }
-        const isPopup = () => {
-            return [
-                ...document.querySelectorAll(".popup-overlay--visible"),
-            ].some((popup) => !(step.popup && popup.matches(step.popup)));
-        };
+        let openingPopup;
+        function popupOwnsFocus() {
+            const active = activePopup(document);
+            if (!active || active === acceptedPopup) return false;
+            // A warm popup can focus before the trigger's deferred click runs.
+            // Leave focus with that exact popup until the next step delegates it.
+            if (
+                !acceptedPopup &&
+                !openingPopup &&
+                interactionPending &&
+                step.popup &&
+                active.matches(step.popup)
+            )
+                openingPopup = active;
+            if (active !== openingPopup) {
+                dispose();
+                actions.modal();
+            }
+            return true;
+        }
+
         const isBroadcast = (node, event) =>
             Boolean(
                 node?.closest?.("#site-top-banners") ||
@@ -295,11 +318,29 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             menu.element.contains(node) ||
             isBroadcast(node);
         const contains = (node, event) =>
-            containsControls(node) ||
-            (step.interaction !== "none" &&
-                target &&
-                (target.contains(node) ||
-                    event?.composedPath?.().includes(target)));
+            Boolean(
+                containsControls(node) ||
+                (step.interaction !== "none" &&
+                    target &&
+                    (target.contains(node) ||
+                        event?.composedPath?.().includes(target))),
+            );
+        const candidatePopup = step.popup ? activePopup(document) : null;
+        const acceptedPopup = candidatePopup?.matches(step.popup)
+            ? candidatePopup
+            : null;
+        if (acceptedPopup) {
+            const ownership = ctx.capabilities.get("ui:popupFocus");
+            if (!ownership) throw new Error("popup_focus_owner_unavailable");
+            ownership.delegate(acceptedPopup, {
+                signal: scoped,
+                surfaces: [panel, menu.element],
+                contains,
+                focus: focusPanel,
+                // Dismissal releases focus synchronously. The step still owns its click.
+                onRevoke: releaseControls,
+            });
+        }
         const candidates = () =>
             [
                 ...(target && step.interaction !== "none"
@@ -320,10 +361,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             panel.focus({ preventScroll: true });
         }
         function block(event) {
-            if (isPopup()) {
-                actions.modal();
-                return;
-            }
+            if (popupOwnsFocus()) return;
             if (!contains(event.target, event)) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
@@ -332,9 +370,16 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         }
         function update() {
             if (disposed || scoped.aborted) return;
-            if (isPopup()) {
+            if (
+                !root.isConnected ||
+                !panel.isConnected ||
+                !menu.element.isConnected
+            ) {
                 dispose();
-                actions.modal();
+                return;
+            }
+            if (popupOwnsFocus()) {
+                if (!disposed) frame = window.requestAnimationFrame(update);
                 return;
             }
             try {
@@ -489,8 +534,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
                     behavior: "instant",
                 });
             if (step.advance) {
-                let advanceTimer;
-                scoped.addEventListener(
+                signal.addEventListener(
                     "abort",
                     () => window.clearTimeout(advanceTimer),
                     { once: true },
@@ -500,15 +544,19 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
                     (event) => {
                         if (
                             !contains(event.target, event) ||
-                            panel.contains(event.target) ||
-                            menu.element.contains(event.target)
+                            containsControls(event.target) ||
+                            (step.advance.key && event.key !== step.advance.key)
                         )
                             return;
                         window.clearTimeout(advanceTimer);
                         interactionPending = true;
                         advanceTimer = window.setTimeout(() => {
                             if (
-                                scoped.aborted ||
+                                signal.aborted ||
+                                (scoped.aborted &&
+                                    acceptedPopup?.hasAttribute(
+                                        "data-popup-active",
+                                    )) ||
                                 (event.defaultPrevented && !step.advance.accept)
                             ) {
                                 interactionPending = false;
@@ -611,10 +659,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         document.addEventListener(
             "keydown",
             (event) => {
-                if (isPopup()) {
-                    actions.modal();
-                    return;
-                }
+                if (popupOwnsFocus()) return;
                 if (isBroadcast(event.target, event) && event.key !== "Tab")
                     return;
                 if (event.key === "Escape") {
@@ -660,7 +705,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             resize.observe(menu.element);
             if (target) resize.observe(target);
         }
-        scoped.addEventListener("abort", dispose, { once: true });
+        scoped.addEventListener("abort", releaseControls, { once: true });
         update();
         if (!waiting || missing) focusPanel();
         return { dispose };
