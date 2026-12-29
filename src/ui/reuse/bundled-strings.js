@@ -1,7 +1,7 @@
-import de from "../languages/de/strings.json" with { type: "json" };
-import en from "../languages/en/strings.json" with { type: "json" };
-import id from "../languages/id/strings.json" with { type: "json" };
-import ja from "../languages/ja/strings.json" with { type: "json" };
+import germanStrings from "../languages/de/strings.json" with { type: "json" };
+import englishStrings from "../languages/en/strings.json" with { type: "json" };
+import indonesianStrings from "../languages/id/strings.json" with { type: "json" };
+import japaneseStrings from "../languages/ja/strings.json" with { type: "json" };
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./locale-policy.js";
 import {
     readDisplayLanguages,
@@ -11,7 +11,12 @@ import {
 import { bindCapability } from "./capabilities.js";
 
 const log = bindCapability("ui:log");
-const catalogs = { de, en, id, ja };
+const catalogs = {
+    de: germanStrings,
+    en: englishStrings,
+    id: indonesianStrings,
+    ja: japaneseStrings,
+};
 
 /** Resolve startup and failure messages without waiting for a network request. */
 export function bundledStrings(preferredLanguages) {
