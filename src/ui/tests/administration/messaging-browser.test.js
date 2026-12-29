@@ -176,7 +176,7 @@ test(
             'window.choice="delete";window.actionStatus=500;find(".notif-broadcast-delete").click()',
         );
         await browser.waitFor(
-            'toasts.at(-1)===strings.t("gateway.notify.admin.broadcast_delete_failed") && !find(".notif-broadcast-delete").disabled',
+            'toasts.at(-1)===strings.translate("gateway.notify.admin.broadcast_delete_failed") && !find(".notif-broadcast-delete").disabled',
         );
         assert.deepEqual(
             await browser.evaluate(

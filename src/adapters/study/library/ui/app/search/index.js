@@ -109,13 +109,13 @@ export async function mount(root, { signal: routerSignal } = {}) {
             : "";
     const render =
         () => `<section class="library-dictionary-results" data-library-dictionary-results>
-        ${results.length === 1 ? "" : `<header class="library-dictionary-heading"><h2>${escapeHtml(input?.query || i18n.t("gateway.study.library_search_results"))}</h2></header>`}
-        ${loading ? `<p role="status">${escapeHtml(i18n.t("ui.reuse.loading"))}</p>` : ""}
-        ${failed ? `<p role="alert">${escapeHtml(i18n.t("gateway.study.library_dictionary_error"))}</p>` : ""}
-        ${response?.cached ? `<p>${escapeHtml(i18n.t("gateway.study.library_dictionary_cached").replace("{{ time }}", formatDateTime(response.cachedAt)))}</p>` : ""}
+        ${results.length === 1 ? "" : `<header class="library-dictionary-heading"><h2>${escapeHtml(input?.query || i18n.translate("gateway.study.library_search_results"))}</h2></header>`}
+        ${loading ? `<p role="status">${escapeHtml(i18n.translate("ui.reuse.loading"))}</p>` : ""}
+        ${failed ? `<p role="alert">${escapeHtml(i18n.translate("gateway.study.library_dictionary_error"))}</p>` : ""}
+        ${response?.cached ? `<p>${escapeHtml(i18n.translate("gateway.study.library_dictionary_cached").replace("{{ time }}", formatDateTime(response.cachedAt)))}</p>` : ""}
         ${
             results.length > 1
-                ? `<div class="library-dictionary-cards" role="group" aria-label="${escapeHtml(i18n.t("gateway.study.library_lookup_multiple_title"))}">${results
+                ? `<div class="library-dictionary-cards" role="group" aria-label="${escapeHtml(i18n.translate("gateway.study.library_lookup_multiple_title"))}">${results
                       .map((result, index) => {
                           const entry = entryFor(result, index),
                               schema = schemas.find(
@@ -139,7 +139,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                           const content = `${renderCardContents(entry, layer, entries, schema, i18n)}${definition ? `<span class="library-card-definition">${escapeHtml(definition)}</span>` : ""}`;
                           const url = resultUrl(result);
                           if (url)
-                              return `<a class="library-entry-card btn-neutral" href="${escapeHtml(url)}">${content}<span>${escapeHtml(i18n.t("gateway.study.library_open_explore"))}</span></a>`;
+                              return `<a class="library-entry-card btn-neutral" href="${escapeHtml(url)}">${content}<span>${escapeHtml(i18n.translate("gateway.study.library_open_explore"))}</span></a>`;
                           return `<button class="library-entry-card btn-neutral${index === selected ? " active" : ""}" type="button" data-dictionary-result="${index}" aria-pressed="${index === selected}">${content}</button>`;
                       })
                       .join("")}</div>`
@@ -198,7 +198,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                             ]),
                     ),
                 )}
-                ${result.definitions?.length ? `<h4>${escapeHtml(i18n.t("gateway.study.library_definitions"))}</h4>` : ""}
+                ${result.definitions?.length ? `<h4>${escapeHtml(i18n.translate("gateway.study.library_definitions"))}</h4>` : ""}
                 <ul>${(result.definitions ?? [])
                     .map(
                         (definition) =>
@@ -215,16 +215,18 @@ export async function mount(root, { signal: routerSignal } = {}) {
                 ${
                     related.length
                         ? relationSection(
-                              i18n.t("gateway.study.library_relation_parents"),
+                              i18n.translate(
+                                  "gateway.study.library_relation_parents",
+                              ),
                               related,
                               "",
                           )
                         : ""
                 }
-                ${url ? `<a class="btn-neutral" href="${escapeHtml(url)}">${escapeHtml(i18n.t("gateway.study.library_open_explore"))}</a>` : canCreateLayerEntries(layer) ? `<button class="btn-confirm" type="button" data-dictionary-create>${escapeHtml(i18n.t("gateway.study.library_create"))}</button>` : ""}</section>`;
+                ${url ? `<a class="btn-neutral" href="${escapeHtml(url)}">${escapeHtml(i18n.translate("gateway.study.library_open_explore"))}</a>` : canCreateLayerEntries(layer) ? `<button class="btn-confirm" type="button" data-dictionary-create>${escapeHtml(i18n.translate("gateway.study.library_create"))}</button>` : ""}</section>`;
                   })()
                 : response
-                  ? `<p>${escapeHtml(i18n.t("gateway.study.library_lookup_empty"))}</p>`
+                  ? `<p>${escapeHtml(i18n.translate("gateway.study.library_lookup_empty"))}</p>`
                   : ""
         }
     </section>`;
@@ -269,9 +271,12 @@ export async function mount(root, { signal: routerSignal } = {}) {
                 entries = [];
                 response = undefined;
                 failed = true;
-                showToast(i18n.t("gateway.study.library_dictionary_error"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_dictionary_error"),
+                    {
+                        variant: "error",
+                    },
+                );
             }
         } finally {
             loading = false;
@@ -287,13 +292,15 @@ export async function mount(root, { signal: routerSignal } = {}) {
         preferenceKey: "study-library-search-layout",
         i18n,
         pageContext: {
-            title: i18n.t("gateway.study.library_search_results"),
-            subtitle: i18n.t("gateway.study.library_search_results_subtitle"),
+            title: i18n.translate("gateway.study.library_search_results"),
+            subtitle: i18n.translate(
+                "gateway.study.library_search_results_subtitle",
+            ),
         },
         elements: [
             {
                 id: "dictionary-results",
-                label: i18n.t("gateway.study.library_search_results"),
+                label: i18n.translate("gateway.study.library_search_results"),
                 pinned: true,
                 width: "fill",
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
@@ -332,9 +339,12 @@ export async function mount(root, { signal: routerSignal } = {}) {
                         );
                     }
                 } catch {
-                    showToast(i18n.t("gateway.study.library_load_error"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("gateway.study.library_load_error"),
+                        {
+                            variant: "error",
+                        },
+                    );
                 }
                 return;
             }
@@ -385,9 +395,12 @@ export async function mount(root, { signal: routerSignal } = {}) {
                     if (url) await navigateTo(url);
                 } catch {
                     if (signal.aborted) return;
-                    showToast(i18n.t("gateway.study.library_create_error"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("gateway.study.library_create_error"),
+                        {
+                            variant: "error",
+                        },
+                    );
                 } finally {
                     create.disabled = false;
                 }

@@ -12,8 +12,8 @@ export async function getMetadata() {
     );
     const metadataI18n = await metadataI18nPromise;
     return {
-        name: metadataI18n.t("adapter.share.link.name"),
-        description: metadataI18n.t("adapter.share.link.description"),
+        name: metadataI18n.translate("adapter.share.link.name"),
+        description: metadataI18n.translate("adapter.share.link.description"),
     };
 }
 

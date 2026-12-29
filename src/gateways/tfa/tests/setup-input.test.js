@@ -1,3 +1,4 @@
+import * as methodOrder from "../ui/method-order.js";
 import * as countdown from "../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -58,6 +59,7 @@ function fixture({ maxLength, cancel = false }) {
             "/static/reuse/page-styles.js": {
                 ensurePageStylesheet: async () => {},
             },
+            "./method-order.js":methodOrder,
             "/static/gateways/tfa/security-api.js": {
                 loadTfaStatus: async () => ({
                     availableMethods: [{ id: "synthetic-provider" }],
@@ -103,7 +105,7 @@ function fixture({ maxLength, cancel = false }) {
         },
     );
     const section = module.createSettingsSection({
-        i18n: { t: (key) => `translated:${key}` },
+        i18n: { translate: (key) => `translated:${key}` },
         root: {
             querySelector: () => null,
             querySelectorAll: (selector) =>

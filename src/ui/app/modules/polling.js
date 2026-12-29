@@ -44,7 +44,7 @@ export function reportMarketplaceSourceFailures({
             continue;
         showToast(
             i18n
-                .t(`ui.app.modules.${failure.code}`)
+                .translate(`ui.app.modules.${failure.code}`)
                 .replace("{{source}}", String(failure.sourceName ?? "")),
             { variant: "warning" },
         );

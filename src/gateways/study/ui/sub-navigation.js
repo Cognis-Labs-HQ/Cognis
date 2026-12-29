@@ -397,7 +397,7 @@ export { loadStudyNestedNavigationModel };
 function createStudyNestedNavigationSlot(model, i18n) {
     return {
         id: "study-subnav",
-        label: i18n.t("ui.reuse.study"),
+        label: i18n.translate("ui.reuse.study"),
         render: () =>
             renderStudyNestedNavigation({
                 model,
@@ -427,7 +427,7 @@ export { createStudyNestedNavigationSlot };
  *     languagePageUrlsByCode: Map<string, string>
  *   },
  *   currentPath: string,
- *   i18n: { t: (key: string) => string }
+ *   i18n: { translate: (key: string) => string }
  * }} options - Render context for the shared Study child-page sub-navigation.
  * @returns {string} HTML string for the Study child-page sub-navigation.
  */
@@ -452,7 +452,7 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
             if (!rawPageUrl) return "";
             const pageUrl = rawPageUrl;
             const translatedLabel = component?.labelKey
-                ? i18n.t(component.labelKey)
+                ? i18n.translate(component.labelKey)
                 : "";
             const label =
                 translatedLabel && translatedLabel !== component?.labelKey
@@ -461,7 +461,7 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
             const activeClass = rawPageUrl === activePageUrl ? " active" : "";
             return `
                 <li>
-                    <a class="dropdown-item${activeClass}" href="${escapeHtml(pageUrl)}"${isManagementPage(pageUrl) ? managementDisabledAttributes() : ""} data-search-category="${SEARCH_CATEGORY.pages}" data-search-label="${escapeHtml(label)}" data-search-description="${escapeHtml(i18n.t("ui.reuse.study"))}">
+                    <a class="dropdown-item${activeClass}" href="${escapeHtml(pageUrl)}"${isManagementPage(pageUrl) ? managementDisabledAttributes() : ""} data-search-category="${SEARCH_CATEGORY.pages}" data-search-label="${escapeHtml(label)}" data-search-description="${escapeHtml(i18n.translate("ui.reuse.study"))}">
                         ${escapeHtml(label)}
                     </a>
                 </li>
@@ -472,8 +472,8 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
         isAdminScope() && !hasLibraryModule
             ? `
             <li>
-                <a class="dropdown-item${activePageUrl === libraryUrl ? " active" : ""}" href="${escapeHtml(libraryUrl)}"${managementDisabledAttributes()} data-search-category="${SEARCH_CATEGORY.pages}" data-search-label="${escapeHtml(i18n.t("gateway.study.library_label"))}" data-search-description="${escapeHtml(i18n.t("ui.reuse.study"))}">
-                    ${escapeHtml(i18n.t("gateway.study.library_label"))}
+                <a class="dropdown-item${activePageUrl === libraryUrl ? " active" : ""}" href="${escapeHtml(libraryUrl)}"${managementDisabledAttributes()} data-search-category="${SEARCH_CATEGORY.pages}" data-search-label="${escapeHtml(i18n.translate("gateway.study.library_label"))}" data-search-description="${escapeHtml(i18n.translate("ui.reuse.study"))}">
+                    ${escapeHtml(i18n.translate("gateway.study.library_label"))}
                 </a>
             </li>
         `
@@ -505,7 +505,7 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
                         ${model.enrolledLanguages?.includes(languageCode) ? "data-study-enrolled" : ""}
                         data-search-category="${SEARCH_CATEGORY.pages}"
                         data-search-label="${label}"
-                        data-search-description="${escapeHtml(i18n.t("ui.reuse.study"))}">
+                        data-search-description="${escapeHtml(i18n.translate("ui.reuse.study"))}">
                         <span class="study-language-flag" aria-hidden="true">${escapeHtml(language.flag)}</span>
                         <span class="study-language-name" aria-hidden="true">${label}</span>
                         <span class="study-language-code" aria-hidden="true">${escapeHtml(languageCode.toUpperCase())}</span>
@@ -535,10 +535,10 @@ function renderStudyNestedNavigation({ model, currentPath, i18n }) {
                         href="${escapeHtml(settingsUrl)}"
                         data-study-settings
                         data-search-category="${SEARCH_CATEGORY.pages}"
-                        data-search-label="${escapeHtml(i18n.t("gateway.study.language_settings"))}"
-                        data-search-description="${escapeHtml(i18n.t("ui.reuse.study"))}"
-                        aria-label="${escapeHtml(i18n.t("gateway.study.language_settings"))}"
-                        title="${escapeHtml(i18n.t("gateway.study.language_settings"))}"
+                        data-search-label="${escapeHtml(i18n.translate("gateway.study.language_settings"))}"
+                        data-search-description="${escapeHtml(i18n.translate("ui.reuse.study"))}"
+                        aria-label="${escapeHtml(i18n.translate("gateway.study.language_settings"))}"
+                        title="${escapeHtml(i18n.translate("gateway.study.language_settings"))}"
                     >
                         ${SETTINGS_GEAR_ICON}
                     </a>

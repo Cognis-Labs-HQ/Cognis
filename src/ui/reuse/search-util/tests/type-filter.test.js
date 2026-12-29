@@ -40,7 +40,7 @@ test("server category keys localize labels without changing type filters", () =>
             items: [{ id: "alice", label: "Alice" }],
         },
         {
-            t(key) {
+            translate(key) {
                 assert.equal(key, "ui.reuse.users");
                 return "ユーザー";
             },

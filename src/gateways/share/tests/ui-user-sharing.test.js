@@ -208,7 +208,7 @@ test("share buttons always render the gateway-localized label with a share icon"
         shareButtonSource,
         /componentStringBaseUrls:[\s\S]*gateways\/share\/languages/,
     );
-    assert.match(shareButtonSource, /shareI18n\.t\("share\.action"\)/);
+    assert.match(shareButtonSource, /shareI18n\.translate\("share\.action"\)/);
     assert.match(shareButtonSource, /share-button-icon/);
     assert.match(shareButtonSource, /icon\.textContent = "🔗"/);
     assert.match(shareButtonSource, /share-button\.css/);

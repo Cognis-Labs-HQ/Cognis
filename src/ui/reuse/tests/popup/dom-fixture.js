@@ -72,7 +72,7 @@ export async function popupFixture(
                 bundledStrings:
                     resolveStrings ??
                     (() => ({
-                        t: (key) => {
+                        translate: (key) => {
                             assert.ok(translations[key], key);
                             return translations[key];
                         },

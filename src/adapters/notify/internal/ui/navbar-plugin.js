@@ -295,7 +295,7 @@ function collectNotificationSearchGroups({ i18n }) {
         ? [
               {
                   category: NOTIFICATIONS_CATEGORY,
-                  categoryLabel: i18n.t("ui.reuse.notifications"),
+                  categoryLabel: i18n.translate("ui.reuse.notifications"),
                   items,
               },
           ]
@@ -347,7 +347,8 @@ function renderNotificationItem(notification, i18n) {
             closePanel();
             navigateNotification(url);
         },
-        reportError: (key) => showToast(i18n.t(key), { variant: "error" }),
+        reportError: (key) =>
+            showToast(i18n.translate(key), { variant: "error" }),
         afterDismiss: async (id) => {
             currentNotifications = currentNotifications.filter(
                 (notification) => notification.id !== id,
@@ -479,7 +480,7 @@ function buildButton(i18n) {
     const button = document.createElement("button");
     button.id = "notification-toggle";
     button.className = "notification-button";
-    button.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+    button.setAttribute("aria-label", i18n.translate("ui.reuse.notifications"));
     button.setAttribute("type", "button");
     button.innerHTML =
         '<span class="notification-badge-wrap">' +
@@ -493,20 +494,22 @@ function buildButton(i18n) {
     panel.className = "notification-panel";
     panel.hidden = true;
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+    panel.setAttribute("aria-label", i18n.translate("ui.reuse.notifications"));
 
     const header = document.createElement("div");
     header.className = "notification-panel-header";
 
     const title = document.createElement("h2");
     title.className = "notification-panel-title";
-    title.textContent = i18n.t("ui.reuse.notifications");
+    title.textContent = i18n.translate("ui.reuse.notifications");
     header.appendChild(title);
 
     markAllButton = document.createElement("button");
     markAllButton.className = "notification-mark-all-read";
     markAllButton.type = "button";
-    markAllButton.textContent = i18n.t("adapter.notify.internal.mark_all_read");
+    markAllButton.textContent = i18n.translate(
+        "adapter.notify.internal.mark_all_read",
+    );
     markAllButton.addEventListener("click", async () => {
         try {
             await markAllRead();
@@ -523,9 +526,12 @@ function buildButton(i18n) {
             });
             updateBadge(0);
         } catch {
-            showToast(i18n.t("adapter.notify.internal.error_mark_all_read"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("adapter.notify.internal.error_mark_all_read"),
+                {
+                    variant: "error",
+                },
+            );
         }
     });
     header.appendChild(markAllButton);
@@ -535,29 +541,31 @@ function buildButton(i18n) {
     clearAllButton.type = "button";
     clearAllButton.setAttribute(
         "aria-label",
-        i18n.t("adapter.notify.internal.clear_all"),
+        i18n.translate("adapter.notify.internal.clear_all"),
     );
-    clearAllButton.title = i18n.t("adapter.notify.internal.clear_all");
+    clearAllButton.title = i18n.translate("adapter.notify.internal.clear_all");
     clearAllButton.disabled = true;
     clearAllButton.innerHTML = "&#x1F5D1;";
     clearAllButton.addEventListener("click", async () => {
         if (currentNotifications.length === 0) return;
 
         const result = await openPopup({
-            title: i18n.t("adapter.notify.internal.clear_all"),
+            title: i18n.translate("adapter.notify.internal.clear_all"),
             body: escapeHtml(
-                i18n.t("adapter.notify.internal.clear_all_confirm_body"),
+                i18n.translate(
+                    "adapter.notify.internal.clear_all_confirm_body",
+                ),
             ),
             variant: "danger",
             actions: [
                 {
                     id: "confirm",
-                    label: i18n.t("adapter.notify.internal.clear_all"),
+                    label: i18n.translate("adapter.notify.internal.clear_all"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -570,9 +578,12 @@ function buildButton(i18n) {
             seenIds?.clear();
             renderPanelContents(i18n);
         } catch {
-            showToast(i18n.t("adapter.notify.internal.error_clear_all"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("adapter.notify.internal.error_clear_all"),
+                {
+                    variant: "error",
+                },
+            );
         }
     });
     header.appendChild(clearAllButton);
@@ -587,7 +598,7 @@ function buildButton(i18n) {
 
     const empty = document.createElement("p");
     empty.className = "notification-empty";
-    empty.textContent = i18n.t("adapter.notify.internal.empty");
+    empty.textContent = i18n.translate("adapter.notify.internal.empty");
     empty.hidden = true;
     panel.appendChild(empty);
     emptyElement = empty;
@@ -601,7 +612,7 @@ function buildButton(i18n) {
     mobileBackdrop.setAttribute("role", "button");
     mobileBackdrop.tabIndex = 0;
     mobileBackdrop.hidden = true;
-    mobileBackdrop.setAttribute("aria-label", i18n.t("ui.reuse.close"));
+    mobileBackdrop.setAttribute("aria-label", i18n.translate("ui.reuse.close"));
     mobileBackdrop.addEventListener("click", () => closePanel());
     mobileBackdrop.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -790,7 +801,9 @@ async function showArrivalToast(notification, i18n) {
     let toastSubject = notification.subject;
     let toastPreview = notification.body;
     if (notification.category === "messages") {
-        const genericMessage = i18n.t("adapter.notify.internal.new_message");
+        const genericMessage = i18n.translate(
+            "adapter.notify.internal.new_message",
+        );
         toastSubject = genericMessage;
         toastPreview = genericMessage;
         const roomId = parseRoomId(notification.actionUrl);
@@ -807,7 +820,7 @@ async function showArrivalToast(notification, i18n) {
             ? toastPreview.slice(0, TOAST_BODY_PREVIEW_LENGTH) + "\u2026"
             : toastPreview;
 
-    const sender = notification.senderName ?? i18n.t("ui.reuse.system");
+    const sender = notification.senderName ?? i18n.translate("ui.reuse.system");
 
     const isPersistent = notification.metadata?.continuous === true;
     toast.classList.toggle("arrival-toast--persistent", isPersistent);
@@ -820,7 +833,7 @@ async function showArrivalToast(notification, i18n) {
         "</div>" +
         (isPersistent
             ? renderNotificationActions(notification)
-            : `<button class="arrival-toast-dismiss" type="button" aria-label="${i18n.t("ui.reuse.dismiss")}">&#215;</button>`);
+            : `<button class="arrival-toast-dismiss" type="button" aria-label="${i18n.translate("ui.reuse.dismiss")}">&#215;</button>`);
 
     const dismiss = () => {
         toast.classList.add("arrival-toast--out");

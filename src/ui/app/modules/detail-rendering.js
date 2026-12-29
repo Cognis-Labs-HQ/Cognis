@@ -7,7 +7,9 @@ export function renderRepositoryLink({ module, resolveUrl, escapeHtml }) {
 
 export function renderRestartWarning({ module, i18n, escapeHtml }) {
     if (!module.restartRequired) return "";
-    const message = escapeHtml(i18n.t("ui.app.modules.restart_required"));
+    const message = escapeHtml(
+        i18n.translate("ui.app.modules.restart_required"),
+    );
     return `<span class="module-restart-warning" role="img" aria-label="${message}" title="${message}">!</span>`;
 }
 
@@ -54,17 +56,17 @@ export function renderActions(
     },
 ) {
     if (module.restartRequired) {
-        return `<button type="button" class="btn-neutral" disabled>${escapeHtml(i18n.t("ui.app.modules.restart_required"))}</button>`;
+        return `<button type="button" class="btn-neutral" disabled>${escapeHtml(i18n.translate("ui.app.modules.restart_required"))}</button>`;
     }
     if (!module.installed && !module.status) {
         return renderLifecycleButton(module, "install", "confirm");
     }
     const installedLabel =
         pendingAction === "change-channel"
-            ? i18n.t("ui.app.modules.changing_release_channel")
+            ? i18n.translate("ui.app.modules.changing_release_channel")
             : pendingAction === "force-update"
-              ? i18n.t("ui.app.modules.installing")
-              : i18n.t("ui.reuse.installed");
+              ? i18n.translate("ui.app.modules.installing")
+              : i18n.translate("ui.reuse.installed");
     const installedPending = ["change-channel", "force-update"].includes(
         pendingAction,
     );
@@ -106,7 +108,7 @@ export function renderActions(
         const hint = ["enable", "install"].includes(action)
             ? dependencyHint()
             : "";
-        return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${buttonContent(i18n.t(labelKey), isPending)}</button>`;
+        return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${buttonContent(i18n.translate(labelKey), isPending)}</button>`;
     }
 }
 
@@ -130,11 +132,11 @@ export function renderState(
             : null;
     const label =
         direction && direction !== "none"
-            ? i18n.t(
+            ? i18n.translate(
                   direction === "update"
                       ? "ui.reuse.update"
                       : "ui.app.modules." + direction,
               )
             : "";
-    return `<span class="module-state">${escapeHtml(i18n.t(state))}${label ? " · " + escapeHtml(label) : ""}</span>`;
+    return `<span class="module-state">${escapeHtml(i18n.translate(state))}${label ? " · " + escapeHtml(label) : ""}</span>`;
 }

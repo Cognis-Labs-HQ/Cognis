@@ -84,7 +84,7 @@ test("Messages prepares its sidebar before first navigation and renders it from 
     );
     const html = await sidebar.renderMessagesSidebar({
         signal: fixture.controller.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         rooms: [{ name: "Cached conversation" }],
     });
     assert.match(html, /Cached conversation/);

@@ -294,7 +294,7 @@ function updateMarkdownCodeCopyLabels(root, i18n) {
         },
     );
     copyButtons.forEach((copyButton) => {
-        const copyLabel = i18n.t("ui.reuse.copy");
+        const copyLabel = i18n.translate("ui.reuse.copy");
         copyButton.setAttribute("aria-label", copyLabel);
         const labelElement = copyButton.querySelector(
             ".markdown-code-copy-label",
@@ -380,9 +380,9 @@ export function initializeMarkdownCodeCopy() {
         }
         if (!latestLoad) refreshLabels();
         const i18n = resolver;
-        copyButton.setAttribute("aria-label", i18n.t("ui.reuse.copy"));
+        copyButton.setAttribute("aria-label", i18n.translate("ui.reuse.copy"));
         showToast(
-            i18n.t(
+            i18n.translate(
                 copied
                     ? "ui.reuse.markdown_code_copied"
                     : "ui.reuse.markdown_code_copy_failed",

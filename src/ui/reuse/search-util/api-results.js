@@ -25,7 +25,7 @@ import {
 export function normalizeApiGroup(group, i18n) {
     const normalized = normalizeSearchGroup(group);
     if (normalized && group.categoryLabelKey)
-        normalized.categoryLabel = i18n.t(group.categoryLabelKey);
+        normalized.categoryLabel = i18n.translate(group.categoryLabelKey);
     return normalized;
 }
 

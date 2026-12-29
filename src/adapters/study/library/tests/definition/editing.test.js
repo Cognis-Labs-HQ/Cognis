@@ -55,7 +55,7 @@ test("committed definitions edit through the existing editor with refreshed perm
             relationships: [{ id: "definitions", targetLayer: "definitions" }],
         },
         entries,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
     });
     const button = { dataset: { libraryEditDefinition: "definition" } };
     await listener({ target: { closest: () => button } });
@@ -87,7 +87,7 @@ test("definitions without edit permission are not written", async () => {
                 listener = callback;
             },
         },
-        { entries: [], i18n: { t: (key) => key } },
+        { entries: [], i18n: { translate: (key) => key } },
     );
     await listener({
         target: {

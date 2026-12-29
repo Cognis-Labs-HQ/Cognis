@@ -335,15 +335,15 @@ export function openSearchPopup({
     placeholder = "",
     category = "",
     i18n,
-    ariaLabel = i18n.t("ui.layout.search.aria"),
-    noResultsText = i18n.t("ui.layout.search.no_results"),
-    confirmLabel = i18n.t("ui.layout.search.confirm"),
+    ariaLabel = i18n.translate("ui.layout.search.aria"),
+    noResultsText = i18n.translate("ui.layout.search.no_results"),
+    confirmLabel = i18n.translate("ui.layout.search.confirm"),
     typeFilter = "",
     localGroups = [],
     multiSelect = false,
     showOptions = true,
-    searchingText = i18n.t("ui.layout.search.searching"),
-    errorText = i18n.t("ui.layout.search.failed"),
+    searchingText = i18n.translate("ui.layout.search.searching"),
+    errorText = i18n.translate("ui.layout.search.failed"),
 }) {
     const existingOverlay = document.querySelector(
         ".search-popup-overlay[data-popup-active]",
@@ -369,7 +369,10 @@ export function openSearchPopup({
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.className = "search-popup-close btn-cancel";
-    closeButton.setAttribute("aria-label", i18n.t("ui.layout.search.close"));
+    closeButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.close"),
+    );
     const closeIcon = document.createElement("span");
     closeIcon.className = "search-popup-close-icon";
     closeIcon.setAttribute("aria-hidden", "true");
@@ -385,7 +388,10 @@ export function openSearchPopup({
     const clearButton = document.createElement("button");
     clearButton.type = "button";
     clearButton.className = "search-popup-clear btn-neutral";
-    clearButton.setAttribute("aria-label", i18n.t("ui.layout.search.clear"));
+    clearButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.clear"),
+    );
     const clearIcon = document.createElement("span");
     clearIcon.className = "search-popup-clear-icon";
     clearIcon.setAttribute("aria-hidden", "true");
@@ -414,13 +420,16 @@ export function openSearchPopup({
     previousFindButton.className = "search-popup-page-find-nav";
     previousFindButton.setAttribute(
         "aria-label",
-        i18n.t("ui.layout.search.previous"),
+        i18n.translate("ui.layout.search.previous"),
     );
     previousFindButton.textContent = "↑";
     const nextFindButton = document.createElement("button");
     nextFindButton.type = "button";
     nextFindButton.className = "search-popup-page-find-nav";
-    nextFindButton.setAttribute("aria-label", i18n.t("ui.layout.search.next"));
+    nextFindButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.next"),
+    );
     nextFindButton.textContent = "↓";
     pageFindControls.append(
         pageFindCounter,
@@ -435,10 +444,13 @@ export function openSearchPopup({
         const optionsBar = document.createElement("div");
         optionsBar.className = "search-popup-options";
         const optionConfigs = [
-            ["wholeWord", i18n.t("ui.layout.search.whole_word")],
-            ["regex", i18n.t("ui.layout.search.regex")],
-            ["caseSensitive", i18n.t("ui.layout.search.case_sensitive")],
-            ["onThisPage", i18n.t("ui.layout.search.on_page")],
+            ["wholeWord", i18n.translate("ui.layout.search.whole_word")],
+            ["regex", i18n.translate("ui.layout.search.regex")],
+            [
+                "caseSensitive",
+                i18n.translate("ui.layout.search.case_sensitive"),
+            ],
+            ["onThisPage", i18n.translate("ui.layout.search.on_page")],
         ];
         for (const [optionName, label] of optionConfigs) {
             const button = document.createElement("button");
@@ -683,8 +695,8 @@ export function createSearchBar({
     placeholder = "",
     category = "",
     i18n,
-    ariaLabel = i18n.t("ui.layout.search.aria"),
-    noResultsText = i18n.t("ui.layout.search.no_results"),
+    ariaLabel = i18n.translate("ui.layout.search.aria"),
+    noResultsText = i18n.translate("ui.layout.search.no_results"),
     typeFilter = "",
     localGroups = [],
 }) {

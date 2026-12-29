@@ -35,7 +35,7 @@ export function bundledStrings(preferredLanguages) {
     const catalog = catalogs[locale];
     return {
         locale,
-        t(key) {
+        translate(key) {
             const value = Object.hasOwn(catalog, key)
                 ? catalog[key]
                 : undefined;

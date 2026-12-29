@@ -42,7 +42,7 @@ function fixture({ deferred = false, fallback } = {}) {
             "./capabilities.js": createDiagnosticFixture(),
             "./bundled-strings.js": {
                 bundledStrings: fallback
-                    ? () => ({ t: (key) => fallback[key] })
+                    ? () => ({ translate: (key) => fallback[key] })
                     : bundledStrings,
             },
             "./i18n.js": {
@@ -50,7 +50,10 @@ function fixture({ deferred = false, fallback } = {}) {
                 createI18n(options) {
                     assert.equal(options.persistLocale, false);
                     const locale = options.preferredLanguages[0];
-                    const value = { locale, t: (key) => `${locale}:${key}` };
+                    const value = {
+                        locale,
+                        translate: (key) => `${locale}:${key}`,
+                    };
                     if (!deferred) return Promise.resolve(value);
                     return new Promise((resolve, reject) =>
                         requests.push({
@@ -193,12 +196,12 @@ test("fallback rotation continues while localization is stalled", async () => {
     await loading.tick(1800);
     assert.equal(
         loading.message(),
-        bundledStrings(["en"]).t("ui.reuse.loading_joke_2"),
+        bundledStrings(["en"]).translate("ui.reuse.loading_joke_2"),
     );
     await loading.tick(1800);
     assert.equal(
         loading.message(),
-        bundledStrings(["en"]).t("ui.reuse.loading_joke_3"),
+        bundledStrings(["en"]).translate("ui.reuse.loading_joke_3"),
     );
     loading.requests[0].resolve();
     await loading.tick(0);
@@ -225,7 +228,7 @@ test("loading uses the preferred catalog before the network responds", async () 
     await loading.tick(120);
     assert.equal(
         loading.message(),
-        bundledStrings(["ja"]).t("ui.reuse.loading_joke_1"),
+        bundledStrings(["ja"]).translate("ui.reuse.loading_joke_1"),
     );
     finish();
 });
@@ -247,17 +250,26 @@ test("the active selection wins over saved English during rotation, network fall
     const finish = loading.begin();
     await loading.tick(120);
     const japanese = bundledStrings(["ja"]);
-    assert.equal(loading.message(), japanese.t("ui.reuse.loading_joke_1"));
-    loading.requests[0].resolve({ locale: "en", t: (key) => "en:" + key });
+    assert.equal(
+        loading.message(),
+        japanese.translate("ui.reuse.loading_joke_1"),
+    );
+    loading.requests[0].resolve({
+        locale: "en",
+        translate: (key) => "en:" + key,
+    });
     await loading.tick(1680);
-    assert.equal(loading.message(), japanese.t("ui.reuse.loading_joke_2"));
+    assert.equal(
+        loading.message(),
+        japanese.translate("ui.reuse.loading_joke_2"),
+    );
     rollback();
     await loading.tick(1800);
     loading.requests[1].reject(new Error("offline"));
     await loading.tick(0);
     assert.equal(
         loading.message(),
-        bundledStrings(["en"]).t("ui.reuse.loading_joke_3"),
+        bundledStrings(["en"]).translate("ui.reuse.loading_joke_3"),
     );
     finish();
 });

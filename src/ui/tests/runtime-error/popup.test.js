@@ -117,7 +117,7 @@ test("runtime error popup suppresses crash dialogs for connection-interruption f
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -195,7 +195,7 @@ test("runtime error popup uses full navigation fallback after reload-origin fail
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -289,7 +289,7 @@ test("runtime error popup preserves SPA back navigation when main boilerplate is
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -384,7 +384,7 @@ test("runtime error popup keeps users on loaded pages after post-load crashes", 
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -458,7 +458,7 @@ test("runtime error popup caches main boilerplate lookup across recovery actions
         applyTheme() {},
         getStoredTheme: () => "light",
         shouldSuppressConnectionRecoveryPopup: () => false,
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         escapeHtml: String,
         getCurrentRoutePath: () => "/broken",
         normalizeSameOriginRoutePath: (value) => value,
@@ -535,7 +535,7 @@ test("runtime error popup copy action writes full crash detail text", async () =
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -671,7 +671,7 @@ test("runtime error popup copy action adds and removes copied class on success",
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -772,7 +772,7 @@ test("runtime error popup copy action skips class toggle when overlay is not an 
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });

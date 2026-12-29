@@ -27,7 +27,7 @@ export async function loadCalendarMount({ hold, signal }) {
             createI18n: async () => {
                 reached.push("locale");
                 await hold("locale");
-                return { t: (key) => key };
+                return { translate: (key) => key };
             },
             applyDocumentTitle: () => reached.push("title"),
         },

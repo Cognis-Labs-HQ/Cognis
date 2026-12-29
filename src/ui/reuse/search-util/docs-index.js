@@ -70,7 +70,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
                 item: {
                     id: `global-docs:${slug}`,
                     label: title,
-                    description: i18n.t(
+                    description: i18n.translate(
                         changelog
                             ? "ui.layout.footer.changelogs"
                             : "ui.reuse.docs",
@@ -90,7 +90,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
         [
             {
                 category: SEARCH_CATEGORY.documents,
-                categoryLabel: i18n.t("ui.reuse.docs"),
+                categoryLabel: i18n.translate("ui.reuse.docs"),
                 items: entries
                     .filter((entry) => !entry.changelog)
                     .map((entry) => ({
@@ -100,7 +100,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
             },
             {
                 category: SEARCH_CATEGORY.changelogs,
-                categoryLabel: i18n.t("ui.layout.footer.changelogs"),
+                categoryLabel: i18n.translate("ui.layout.footer.changelogs"),
                 items: entries
                     .filter((entry) => entry.changelog)
                     .map((entry) => ({

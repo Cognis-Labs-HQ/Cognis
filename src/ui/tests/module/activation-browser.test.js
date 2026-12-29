@@ -259,7 +259,7 @@ test(
             const {presentActivationGuidance}=await import("/static/app/modules/activation-guidance.js");
             const moduleRecord=${JSON.stringify(moduleRecord)};
             moduleRecord.ui.activationGuidance.steps[0].targets.push({kind:"adapter", gatewayId:"notify",adapterId:"smtp"});
-            await presentActivationGuidance(moduleRecord,{t:key=>key});
+            await presentActivationGuidance(moduleRecord,{translate:key=>key});
         })()`);
         assert.equal(
             await browser.evaluate(

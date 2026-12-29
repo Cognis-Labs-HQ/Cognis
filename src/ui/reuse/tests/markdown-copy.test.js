@@ -41,7 +41,10 @@ function fixture(locale = "de") {
                 },
             },
             "./bundled-strings.js": {
-                bundledStrings: () => ({ locale, t: (key) => "local:" + key }),
+                bundledStrings: () => ({
+                    locale,
+                    translate: (key) => "local:" + key,
+                }),
             },
             "./toast.js": { showToast: (message) => toasts.push(message) },
         },
@@ -69,7 +72,7 @@ test("Markdown copies immediately during a stalled load and retries rejected tra
     await settle();
     await click();
     assert.equal(loads.length, 2);
-    loads[1].resolve({ locale: "de", t: (key) => "de:" + key });
+    loads[1].resolve({ locale: "de", translate: (key) => "de:" + key });
     await settle();
     assert.equal(button.label, "de:ui.reuse.copy");
     await click();
@@ -79,7 +82,7 @@ test("Markdown copies immediately during a stalled load and retries rejected tra
 
 test("Markdown keeps the working resolver through failed and superseded refreshes", async () => {
     const { loads, click, refresh, toasts } = fixture("ja");
-    loads[0].resolve({ locale: "ja", t: (key) => "ja:" + key });
+    loads[0].resolve({ locale: "ja", translate: (key) => "ja:" + key });
     await settle();
     refresh();
     refresh();

@@ -43,7 +43,7 @@ export function renderHorizontalCarousel({
     const order = new Map(
         selectedValues.map((value, index) => [value, index + 1]),
     );
-    return `<section class="horizontal-carousel" data-horizontal-carousel="${escapeHtml(id)}"><header><span>${escapeHtml(label)}</span><output data-carousel-selection aria-live="polite"></output></header><div class="horizontal-carousel-row"><div class="horizontal-carousel-viewport"><div class="horizontal-carousel-track">${items.map((item) => carouselItemMarkup(item, order.has(item.value), order.get(item.value))).join("")}</div></div>${allowAdd ? `<button class="btn-confirm horizontal-carousel-add" type="button" data-carousel-add aria-label="${escapeHtml(addLabel ?? bundledStrings().t("ui.reuse.add"))}">+</button>` : ""}</div></section>`;
+    return `<section class="horizontal-carousel" data-horizontal-carousel="${escapeHtml(id)}"><header><span>${escapeHtml(label)}</span><output data-carousel-selection aria-live="polite"></output></header><div class="horizontal-carousel-row"><div class="horizontal-carousel-viewport"><div class="horizontal-carousel-track">${items.map((item) => carouselItemMarkup(item, order.has(item.value), order.get(item.value))).join("")}</div></div>${allowAdd ? `<button class="btn-confirm horizontal-carousel-add" type="button" data-carousel-add aria-label="${escapeHtml(addLabel ?? bundledStrings().translate("ui.reuse.add"))}">+</button>` : ""}</div></section>`;
 }
 
 /**

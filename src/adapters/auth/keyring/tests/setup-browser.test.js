@@ -100,7 +100,7 @@ test(
             listEvents:()=>events,
             delete:async id=>{entries=entries.filter(entry=>entry.id!==id);},
         })) uiCtx.capabilities.contribute("keyring:"+method,fn);
-        const section = createSettingsSection({root:document.body,i18n:{t:key=>key}});
+        const section = createSettingsSection({root:document.body,i18n:{translate:key=>key}});
         document.body.innerHTML=section.renderContent();
         window.lockFixture=()=>{unlocked=false; window.dispatchEvent(new CustomEvent("cognis:keyring-event",{detail:{type:"locked"}}));};
         await section.onRender();

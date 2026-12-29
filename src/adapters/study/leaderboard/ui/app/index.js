@@ -46,16 +46,16 @@ export async function mount(root, { signal } = {}) {
     const definitionLabel = (definition) =>
         definition.metadata?.labels?.[document.documentElement.lang] ||
         definition.metadata?.labels?.[DEFAULT_LOCALE] ||
-        i18n.t("gateway.study.leaderboard_heading");
+        i18n.translate("gateway.study.leaderboard_heading");
     const renderLeaderboard = () => {
         const selector =
             definitions.length > 1
-                ? `<label class="study-leaderboard-selector"><span>${escapeHtml(i18n.t("gateway.study.leaderboard_select"))}</span><select class="theme-select" data-leaderboard-definition>${definitions.map((definition) => `<option value="${escapeHtml(definition.id)}"${definition.id === selectedDefinition?.id ? " selected" : ""}>${escapeHtml(definitionLabel(definition))}</option>`).join("")}</select></label>`
+                ? `<label class="study-leaderboard-selector"><span>${escapeHtml(i18n.translate("gateway.study.leaderboard_select"))}</span><select class="theme-select" data-leaderboard-definition>${definitions.map((definition) => `<option value="${escapeHtml(definition.id)}"${definition.id === selectedDefinition?.id ? " selected" : ""}>${escapeHtml(definitionLabel(definition))}</option>`).join("")}</select></label>`
                 : "";
         if (requestFailed)
-            return `<section class="study-leaderboard-empty">${selector}<h2>${escapeHtml(i18n.t("gateway.study.leaderboard_heading"))}</h2><p>${escapeHtml(i18n.t("gateway.study.leaderboard_error"))}</p></section>`;
+            return `<section class="study-leaderboard-empty">${selector}<h2>${escapeHtml(i18n.translate("gateway.study.leaderboard_heading"))}</h2><p>${escapeHtml(i18n.translate("gateway.study.leaderboard_error"))}</p></section>`;
         if (!table?.rows?.length) {
-            return `<section class="study-leaderboard-empty">${selector}<h2>${escapeHtml(i18n.t("gateway.study.leaderboard_heading"))}</h2><p>${escapeHtml(i18n.t("gateway.study.leaderboard_empty"))}</p></section>`;
+            return `<section class="study-leaderboard-empty">${selector}<h2>${escapeHtml(i18n.translate("gateway.study.leaderboard_heading"))}</h2><p>${escapeHtml(i18n.translate("gateway.study.leaderboard_empty"))}</p></section>`;
         }
         const headings = table.columns
             .map((column) => `<th scope="col">${escapeHtml(column.label)}</th>`)
@@ -99,7 +99,7 @@ export async function mount(root, { signal } = {}) {
         elements: [
             {
                 id: "study-leaderboard",
-                label: i18n.t("gateway.study.leaderboard_label"),
+                label: i18n.translate("gateway.study.leaderboard_label"),
                 pinned: true,
                 width: "fill",
                 render: renderLeaderboard,
@@ -107,8 +107,8 @@ export async function mount(root, { signal } = {}) {
         ],
         i18n,
         pageContext: {
-            title: i18n.t("gateway.study.leaderboard_label"),
-            subtitle: i18n.t("gateway.study.leaderboard_subtitle"),
+            title: i18n.translate("gateway.study.leaderboard_label"),
+            subtitle: i18n.translate("gateway.study.leaderboard_subtitle"),
         },
         preferenceKey: "study-leaderboard-layout",
         subNavigation: [createStudyNestedNavigationSlot(model, i18n)],
@@ -117,7 +117,7 @@ export async function mount(root, { signal } = {}) {
     await composer.init();
     signal?.throwIfAborted();
     if (requestFailed)
-        showToast(i18n.t("gateway.study.leaderboard_error"), {
+        showToast(i18n.translate("gateway.study.leaderboard_error"), {
             variant: "error",
         });
     root.addEventListener(
@@ -136,7 +136,7 @@ export async function mount(root, { signal } = {}) {
                 document.documentElement.lang || DEFAULT_LOCALE,
             ).catch(() => {
                 requestFailed = true;
-                showToast(i18n.t("gateway.study.leaderboard_error"), {
+                showToast(i18n.translate("gateway.study.leaderboard_error"), {
                     variant: "error",
                 });
                 return null;

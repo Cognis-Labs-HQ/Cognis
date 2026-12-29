@@ -75,7 +75,7 @@ function createChatSearchItem(room, i18n) {
     return {
         id: `chat:${roomId}`,
         label: roomLabel,
-        description: i18n.t("ui.layout.search.chat"),
+        description: i18n.translate("ui.layout.search.chat"),
         url: `/messages/${encodeURIComponent(roomId)}`,
         resultClass: "chat",
         category: CHATS_CATEGORY,
@@ -171,14 +171,14 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
         chatItems.length
             ? {
                   category: CHATS_CATEGORY,
-                  categoryLabel: i18n.t("ui.layout.search.chats"),
+                  categoryLabel: i18n.translate("ui.layout.search.chats"),
                   items: chatItems,
               }
             : null,
         messageItems.length
             ? {
                   category: MESSAGES_CATEGORY,
-                  categoryLabel: i18n.t("ui.reuse.messages"),
+                  categoryLabel: i18n.translate("ui.reuse.messages"),
                   items: messageItems,
               }
             : null,

@@ -28,9 +28,9 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     const input = (name, value) =>
         renderFileSize(
-            `name="${escapeHtml(name)}" required aria-label="${escapeHtml(name === "global" ? i18n.t("gateway.files.admin.global_default") : name.slice("namespace:".length))}"`,
+            `name="${escapeHtml(name)}" required aria-label="${escapeHtml(name === "global" ? i18n.translate("gateway.files.admin.global_default") : name.slice("namespace:".length))}"`,
             value,
-            escapeHtml(i18n.t("ui.reuse.size_unit")),
+            escapeHtml(i18n.translate("ui.reuse.size_unit")),
         );
 
     function renderContent() {
@@ -41,21 +41,29 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     <td>${escapeHtml(namespace.ownerComponent)}</td>
                     <td>${escapeHtml(namespace.visibility)}</td>
                     <td>${input(`namespace:${namespace.namespaceId}`, namespace.quotaBytes)}</td>
-                    <td><button class="btn-confirm btn-animated" type="button" data-files-save-namespace="${escapeHtml(namespace.namespaceId)}">${escapeHtml(i18n.t("ui.reuse.save"))}</button></td>
+                    <td><button class="btn-confirm btn-animated" type="button" data-files-save-namespace="${escapeHtml(namespace.namespaceId)}">${escapeHtml(i18n.translate("ui.reuse.save"))}</button></td>
                 </tr>`,
             )
             .join("");
         return formatTemplate(template, {
-            description: escapeHtml(i18n.t("gateway.files.admin.description")),
-            global_default: escapeHtml(
-                i18n.t("gateway.files.admin.global_default"),
+            description: escapeHtml(
+                i18n.translate("gateway.files.admin.description"),
             ),
-            save: escapeHtml(i18n.t("ui.reuse.save")),
-            namespace: escapeHtml(i18n.t("gateway.files.admin.namespace")),
-            owner: escapeHtml(i18n.t("gateway.files.admin.owner")),
-            visibility: escapeHtml(i18n.t("gateway.files.admin.visibility")),
-            quota_bytes: escapeHtml(i18n.t("gateway.files.admin.quota_bytes")),
-            actions: escapeHtml(i18n.t("ui.reuse.actions")),
+            global_default: escapeHtml(
+                i18n.translate("gateway.files.admin.global_default"),
+            ),
+            save: escapeHtml(i18n.translate("ui.reuse.save")),
+            namespace: escapeHtml(
+                i18n.translate("gateway.files.admin.namespace"),
+            ),
+            owner: escapeHtml(i18n.translate("gateway.files.admin.owner")),
+            visibility: escapeHtml(
+                i18n.translate("gateway.files.admin.visibility"),
+            ),
+            quota_bytes: escapeHtml(
+                i18n.translate("gateway.files.admin.quota_bytes"),
+            ),
+            actions: escapeHtml(i18n.translate("ui.reuse.actions")),
             namespaces,
             globalInput: input("global", model.globalDefault),
         });
@@ -80,13 +88,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     const nextDefault = quotaValue(panel, "global");
                     await updateGlobalQuotaDefault(apiFetch, nextDefault);
                     model.globalDefault = nextDefault;
-                    showToast(i18n.t("gateway.files.admin.saved"), {
+                    showToast(i18n.translate("gateway.files.admin.saved"), {
                         variant: "success",
                     });
                 } catch {
-                    showToast(i18n.t("gateway.files.admin.save_failed"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("gateway.files.admin.save_failed"),
+                        {
+                            variant: "error",
+                        },
+                    );
                 }
             });
         panel
@@ -108,13 +119,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                             (item) => item.namespaceId === namespaceId,
                         );
                         if (namespace) namespace.quotaBytes = quotaBytes;
-                        showToast(i18n.t("gateway.files.admin.saved"), {
+                        showToast(i18n.translate("gateway.files.admin.saved"), {
                             variant: "success",
                         });
                     } catch {
-                        showToast(i18n.t("gateway.files.admin.save_failed"), {
-                            variant: "error",
-                        });
+                        showToast(
+                            i18n.translate("gateway.files.admin.save_failed"),
+                            {
+                                variant: "error",
+                            },
+                        );
                     }
                 });
             });
@@ -122,16 +136,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     return {
         id: "file-namespace-quotas",
-        label: i18n.t("gateway.files.admin.title"),
+        label: i18n.translate("gateway.files.admin.title"),
         dataReady: Promise.all([stylesheetReady, ready, dataReady]),
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-file-namespace-quotas-layout",
-            heading: i18n.t("gateway.files.admin.title"),
+            heading: i18n.translate("gateway.files.admin.title"),
             elements: [
                 {
                     id: "defaults",
-                    label: i18n.t("gateway.files.admin.title"),
+                    label: i18n.translate("gateway.files.admin.title"),
                     pinned: true,
                     render: renderContent,
                 },

@@ -60,7 +60,7 @@ let loadingMessages = resolveLoadingMessages(bundledStrings());
 
 function resolveLoadingMessages(strings) {
     return LOADING_MESSAGE_KEYS.map((key) => {
-        const value = strings.t(key);
+        const value = strings.translate(key);
         if (typeof value !== "string" || !value.trim())
             throw new Error(`Missing translation: ${key}`);
         return value;

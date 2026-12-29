@@ -27,7 +27,9 @@ uiCtx.extendFlow(
         };
         const key = eventKeys[input.event?.eventType];
         if (key)
-            data.text = input.i18n.t(key).replace("{name}", input.subjectLabel);
+            data.text = input.i18n
+                .translate(key)
+                .replace("{name}", input.subjectLabel);
     },
 );
 

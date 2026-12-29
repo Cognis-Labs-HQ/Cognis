@@ -64,8 +64,8 @@ export async function buildSearchResults({ i18n: base } = {}) {
         persistLocale: !base,
         componentStringBaseUrls: ["/static/gateways/study/languages"],
     });
-    const study = i18n.t("ui.reuse.study");
-    const settings = i18n.t("gateway.study.language_settings");
+    const study = i18n.translate("ui.reuse.study");
+    const settings = i18n.translate("gateway.study.language_settings");
     const languagesPayload = await fetchJson(
         "/api/v1/study/registered-languages",
     );
@@ -83,7 +83,7 @@ export async function buildSearchResults({ i18n: base } = {}) {
         {
             id: "study-page",
             label: study,
-            description: i18n.t("ui.reuse.pages"),
+            description: i18n.translate("ui.reuse.pages"),
             url: "/study",
             resultClass: "page",
             searchText: study,
@@ -103,7 +103,7 @@ export async function buildSearchResults({ i18n: base } = {}) {
     return [
         {
             category: SEARCH_CATEGORY.pages,
-            categoryLabel: i18n.t("ui.reuse.pages"),
+            categoryLabel: i18n.translate("ui.reuse.pages"),
             items,
         },
     ];

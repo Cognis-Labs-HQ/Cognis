@@ -206,7 +206,7 @@ test("Study renders Requests from route translations without an adapter locale b
             fallbackLanguageCode: "ja",
         });
         const slot = context.createStudyNestedNavigationSlot(model, {
-            t(key) {
+            translate(key) {
                 lookups.push(key);
                 const value = preferred.get(key) || english.get(key);
                 if (!value) throw new Error(`missing_translation:${key}`);
@@ -267,7 +267,7 @@ test("Study management links follow connectivity while Explore remains available
     });
     const english = localeStrings("en");
     const slot = context.createStudyNestedNavigationSlot(model, {
-        t: (key) => {
+        translate: (key) => {
             const text = english.get(key);
             assert.ok(text, key);
             return text;

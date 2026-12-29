@@ -26,7 +26,7 @@ export function resolvePopupPlaceholder(rawPlaceholder, category, i18n) {
     const prompt = rawPlaceholder?.trim();
     if (prompt && (category || !prompt.includes("{{category}}")))
         return prompt.replace("{{category}}", () => category);
-    return i18n.t("ui.layout.search.generic");
+    return i18n.translate("ui.layout.search.generic");
 }
 
 export function normalizeSearchOptions(options = {}) {
@@ -306,7 +306,7 @@ const BROWSER_PREFERENCE_LABELS = new Map([
 export function collectBrowserPreferenceSearchGroups({ i18n }) {
     const items = [];
     for (const [key, labelKey] of BROWSER_PREFERENCE_LABELS) {
-        const label = i18n.t(labelKey);
+        const label = i18n.translate(labelKey);
         const value = localStorage.getItem(key);
         if (!value) continue;
         items.push(
@@ -321,7 +321,7 @@ export function collectBrowserPreferenceSearchGroups({ i18n }) {
         ? [
               {
                   category: SEARCH_CATEGORY.settings,
-                  categoryLabel: i18n.t("ui.reuse.settings"),
+                  categoryLabel: i18n.translate("ui.reuse.settings"),
                   items,
               },
           ]
@@ -329,7 +329,7 @@ export function collectBrowserPreferenceSearchGroups({ i18n }) {
 }
 
 export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
-    const settings = i18n.t("ui.reuse.settings");
+    const settings = i18n.translate("ui.reuse.settings");
     const token = localStorage.getItem("cognis_access_token");
     const response = await fetch("/api/v1/ui/settings-sections", {
         credentials: "same-origin",
@@ -345,9 +345,10 @@ export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
             description: settings,
             url: "/settings",
             resultClass: "page",
-            searchText: [settings, i18n.t("ui.app.settings.preferences")].join(
-                " ",
-            ),
+            searchText: [
+                settings,
+                i18n.translate("ui.app.settings.preferences"),
+            ].join(" "),
             visible: true,
         },
     ];
@@ -355,7 +356,9 @@ export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
         const rawLabel = String(
             section?.label ?? section?.heading ?? section?.id ?? "",
         ).trim();
-        const label = rawLabel.startsWith("ui.") ? i18n.t(rawLabel) : rawLabel;
+        const label = rawLabel.startsWith("ui.")
+            ? i18n.translate(rawLabel)
+            : rawLabel;
         if (!label) continue;
         const heading = String(section?.heading ?? label).trim();
         const sectionId = String(section?.id ?? label).trim();
@@ -374,7 +377,7 @@ export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
     return [
         {
             category: SEARCH_CATEGORY.settings,
-            categoryLabel: i18n.t("ui.reuse.settings"),
+            categoryLabel: i18n.translate("ui.reuse.settings"),
             items,
         },
     ];
@@ -420,7 +423,7 @@ export function collectVisibleNavigationSearchGroups({ i18n }) {
         ? [
               {
                   category: SEARCH_CATEGORY.pages,
-                  categoryLabel: i18n.t("ui.reuse.pages"),
+                  categoryLabel: i18n.translate("ui.reuse.pages"),
                   items,
               },
           ]
@@ -441,7 +444,7 @@ export function collectVisiblePostSearchGroups({ i18n }) {
             postCard.getAttribute("data-search-label") ||
             String(
                 postCard.querySelector(".profile-post-title")?.textContent ??
-                    i18n.t("ui.layout.search.post"),
+                    i18n.translate("ui.layout.search.post"),
             ).trim();
         const description =
             postCard.getAttribute("data-search-description") ||
@@ -465,7 +468,7 @@ export function collectVisiblePostSearchGroups({ i18n }) {
         ? [
               {
                   category: postCards[0].dataset.searchCategory,
-                  categoryLabel: i18n.t("ui.layout.search.posts"),
+                  categoryLabel: i18n.translate("ui.layout.search.posts"),
                   items,
               },
           ]
@@ -527,7 +530,7 @@ export function collectVisibleContentSearchGroups({ i18n }) {
                 category,
                 categoryLabel:
                     candidate.dataset.searchCategoryLabel ||
-                    i18n.t("ui.layout.search.visible"),
+                    i18n.translate("ui.layout.search.visible"),
                 items: [],
             });
         groups.get(category).items.push(item);
@@ -542,7 +545,7 @@ function currentSearchPageUrl() {
 
 function currentSearchPageLabel(i18n) {
     if (window.location.pathname === "/whiteboard")
-        return i18n.t("ui.layout.search.whiteboards");
+        return i18n.translate("ui.layout.search.whiteboards");
     return document.title?.trim() || window.location.pathname;
 }
 
@@ -562,7 +565,7 @@ export function collectVisiblePageSearchGroups({ i18n }) {
         ? [
               {
                   category: SEARCH_CATEGORY.pages,
-                  categoryLabel: i18n.t("ui.reuse.pages"),
+                  categoryLabel: i18n.translate("ui.reuse.pages"),
                   items: [pageItem],
               },
           ]

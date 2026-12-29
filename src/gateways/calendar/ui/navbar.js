@@ -44,7 +44,7 @@ async function collectCalendarSearchGroups({ i18n }) {
         ? [
               {
                   category: EVENTS_CATEGORY,
-                  categoryLabel: i18n.t("ui.layout.search.events"),
+                  categoryLabel: i18n.translate("ui.layout.search.events"),
                   items,
               },
           ]
@@ -60,7 +60,7 @@ export async function mountProvider(ctx) {
     if (!navbar) throw new Error("navbar_links_unavailable");
     const releaseLink = navbar.contribute("calendar", {
         href: "/calendar",
-        label: i18n.t("ui.reuse.calendar"),
+        label: i18n.translate("ui.reuse.calendar"),
         labelKey: "ui.reuse.calendar",
     });
     try {

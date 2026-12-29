@@ -69,7 +69,7 @@ function fixture() {
     );
     const controller = new AbortController();
     const work = maybeShowReleaseChangelogPopup(
-        { t: (key) => key },
+        { translate: (key) => key },
         { signal: controller.signal },
     );
     return { response, closed, writes, controller, work, popup: () => popup };

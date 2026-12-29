@@ -164,12 +164,12 @@ if (!uiCtx.flowExists(recoveryFlow)) {
             if (input.notify === false) return;
             const i18n = await createI18n();
             await openPopup({
-                title: i18n.t("ui.reuse.offline_mode_active"),
-                body: `<p>${escapeHtml(i18n.t("ui.reuse.offline_page_unavailable"))}</p>`,
+                title: i18n.translate("ui.reuse.offline_mode_active"),
+                body: `<p>${escapeHtml(i18n.translate("ui.reuse.offline_page_unavailable"))}</p>`,
                 actions: [
                     {
                         id: "back",
-                        label: i18n.t("ui.reuse.back"),
+                        label: i18n.translate("ui.reuse.back"),
                         variant: "neutral",
                     },
                 ],

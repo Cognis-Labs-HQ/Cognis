@@ -43,7 +43,7 @@ async function fixture(
             strings.set(key, value);
     const i18n = {
         locale: "en",
-        t: (key) => {
+        translate: (key) => {
             if (!strings.has(key)) throw missing(key);
             return strings.get(key);
         },
@@ -127,7 +127,7 @@ async function fixture(
                             `module.elevenlabs.tts.${translationFailure}`,
                         );
                     return {
-                        t: (key) => {
+                        translate: (key) => {
                             if (!bundle.has(key)) throw missing(key);
                             return bundle.get(key);
                         },
@@ -193,7 +193,7 @@ async function fixture(
             },
             "../../reuse/i18n.js": {
                 createI18n: async () => i18n,
-                applyDocumentTitle: (i18n, key) => i18n.t(key),
+                applyDocumentTitle: (i18n, key) => i18n.translate(key),
             },
             "../../reuse/page-composer/index.js": {
                 createPageComposer: (_root, options) => {
@@ -620,7 +620,7 @@ for (const failTranslations of ["name", "tag", "bundle"]) {
 
 test("an unresolved translation key fails explicitly and literal tags remain usable", () => {
     const i18n = {
-        t: (key) => {
+        translate: (key) => {
             throw missing(key);
         },
     };

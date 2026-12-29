@@ -14,7 +14,7 @@ async function registerSharesMenuEntry() {
         componentStringBaseUrls: ["/static/gateways/share/languages"],
     });
     if (request !== revision || !dropdown.isConnected) return;
-    const label = i18n.t("share.shares.title");
+    const label = i18n.translate("share.shares.title");
     const existing = dropdown.querySelector('a[href="/shares"]');
     if (existing) {
         existing.textContent = label;

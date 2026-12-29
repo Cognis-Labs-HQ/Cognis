@@ -340,7 +340,7 @@ function practiceHarness(filter, status = "due", options = {}) {
         progress: {},
         filter,
         mode: "reading",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         signal: controller.signal,
         onNext: async (grade) => grades.push(grade),
         ...options,

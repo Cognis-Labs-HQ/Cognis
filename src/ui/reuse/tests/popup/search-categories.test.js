@@ -16,7 +16,7 @@ test("registered search categories keep independent filters when their translate
         provider: ({ i18n }) =>
             ["recent", "archived"].map((category) => ({
                 category,
-                categoryLabel: i18n.t(category),
+                categoryLabel: i18n.translate(category),
                 items: [{ id: category, label: "Record " + category }],
             })),
     });
@@ -33,7 +33,7 @@ test("registered search categories keep independent filters when their translate
                 },
             ],
             "Record",
-            { i18n: { t: translate } },
+            { i18n: { translate } },
             (partial) => groups.push(...partial),
         );
         const merged = mergeSearchGroups(groups);

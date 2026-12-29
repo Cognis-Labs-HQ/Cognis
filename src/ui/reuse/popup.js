@@ -593,7 +593,7 @@ export async function openPopup({
               : [
                     {
                         id: "close",
-                        label: i18n.t("ui.reuse.done"),
+                        label: i18n.translate("ui.reuse.done"),
                         variant: "confirm",
                     },
                 ];
@@ -643,7 +643,7 @@ export async function openPopup({
               })
               .join(
                   "",
-              )}${mandatory ? "" : `<button class="${closeButtonClass}" data-popup-action="close" type="button" aria-label="${escapeHtml(i18n.t("ui.reuse.close"))}">&#x2715;</button>`}</div>
+              )}${mandatory ? "" : `<button class="${closeButtonClass}" data-popup-action="close" type="button" aria-label="${escapeHtml(i18n.translate("ui.reuse.close"))}">&#x2715;</button>`}</div>
         </div>
         <div class="popup-body">${resolvedBody}</div>
         ${actionButtons ? `<div class="popup-footer">${actionButtons}</div>` : ""}

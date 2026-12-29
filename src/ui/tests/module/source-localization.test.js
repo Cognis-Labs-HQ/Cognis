@@ -180,7 +180,10 @@ for (const locale of Object.keys(hints)) {
         );
         const owned = readCatalogXml(`${catalogBase}/${locale}/strings.xml`);
         assert.ok(shared.includes('name="ui.reuse.pagination_page"'));
-        assert.match(i18n.t("ui.reuse.pagination_page"), /\{\{current\}\}/);
+        assert.match(
+            i18n.translate("ui.reuse.pagination_page"),
+            /\{\{current\}\}/,
+        );
         for (const { definitions } of guides) {
             for (const guide of definitions) {
                 const keys = [
@@ -193,7 +196,7 @@ for (const locale of Object.keys(hints)) {
                 for (const key of keys) {
                     assert.ok(!shared.includes(`name="${key}"`), key);
                     assert.ok(owned.includes(`name="${key}"`), key);
-                    assert.ok(i18n.t(key).trim(), key);
+                    assert.ok(i18n.translate(key).trim(), key);
                 }
             }
         }
@@ -203,7 +206,7 @@ for (const locale of Object.keys(hints)) {
             const { i18n, requests } = await loadCatalog(context, locale);
             const host = sourcePopup(i18n, { configured });
             assert.equal(i18n.locale, locale);
-            assert.equal(i18n.t(hintKey), hints[locale]);
+            assert.equal(i18n.translate(hintKey), hints[locale]);
             for (let opening = 0; opening < 2; opening++) {
                 await host.open();
                 host.add();
@@ -218,22 +221,22 @@ for (const locale of Object.keys(hints)) {
                 assert.equal(
                     token.placeholder,
                     configured
-                        ? i18n.t("ui.app.modules.credential_stored")
+                        ? i18n.translate("ui.app.modules.credential_stored")
                         : "",
                 );
                 assert.equal(
                     token.infoTooltip.text,
-                    `${i18n.t("ui.app.modules.pat_permissions_hint")} ${hints[locale]}`,
+                    `${i18n.translate("ui.app.modules.pat_permissions_hint")} ${hints[locale]}`,
                 );
                 assert.equal(
                     host.tooltips.at(-1).ariaLabel,
-                    i18n.t("ui.reuse.more_information"),
+                    i18n.translate("ui.reuse.more_information"),
                 );
                 assert.ok(
                     host.pages
                         .at(-1)
                         .html.includes(
-                            escapeHtml(i18n.t("ui.app.modules.pat")),
+                            escapeHtml(i18n.translate("ui.app.modules.pat")),
                         ),
                 );
                 assert.match(host.pages.at(-1).html, /type="password"/);
@@ -295,7 +298,7 @@ for (const replacement of [null, " "]) {
         await host.open();
         host.edit();
         assert.ok(host.tooltips.at(-1).text.endsWith(hints.en));
-        assert.equal(i18n.t(hintKey), hints.en);
+        assert.equal(i18n.translate(hintKey), hints.en);
         assert.equal(i18n.locale, "de");
     });
 

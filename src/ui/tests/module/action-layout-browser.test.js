@@ -42,7 +42,7 @@ test(
             group.style.width=width+"px";
             group.innerHTML=renderActions({installed:true,status:"disabled"}, {
                 pendingAction:"change-channel",escapeHtml:String,
-                i18n:{t:key=>key.endsWith("changing_release_channel")?"Changing Release Channel":key.split(".").pop()},
+                i18n:{translate:key=>key.endsWith("changing_release_channel")?"Changing Release Channel":key.split(".").pop()},
                 selectedBranch:()=> "main", hasModuleUpdate:()=>false,dependencyHint:()=>"",
             });
             document.querySelector("#app").append(group);

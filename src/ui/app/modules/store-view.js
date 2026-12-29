@@ -63,7 +63,7 @@ export function createStoreView(root, i18n, signal, activityTemplate) {
         bind();
     }
 
-    const title = i18n.t("ui.app.modules.recent");
+    const title = i18n.translate("ui.app.modules.recent");
     let moduleNames;
     function row(task) {
         const name = moduleNames.get(task.moduleUuid) ?? task.moduleId;
@@ -78,19 +78,19 @@ export function createStoreView(root, i18n, signal, activityTemplate) {
             }[task.action] ?? "ui.reuse." + task.action;
         const label = [
             name,
-            i18n.t(actionKey),
+            i18n.translate(actionKey),
             task.scheduled
-                ? i18n.t(
+                ? i18n.translate(
                       task.action === "refresh"
                           ? "ui.app.modules.automatic"
                           : "ui.app.modules.scheduled",
                   )
-                : i18n.t("ui.app.modules.manual"),
+                : i18n.translate("ui.app.modules.manual"),
         ]
             .filter(Boolean)
             .join(" · ");
         const started = task.startedAt ? formatDateTime(task.startedAt) : "";
-        return `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(started)}</td><td><strong>${escapeHtml(i18n.t("ui.app.modules." + task.status))}</strong></td></tr>`;
+        return `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(started)}</td><td><strong>${escapeHtml(i18n.translate("ui.app.modules." + task.status))}</strong></td></tr>`;
     }
 
     function renderHistory(page) {
@@ -99,16 +99,20 @@ export function createStoreView(root, i18n, signal, activityTemplate) {
             ariaLabel: title,
             escapeHtml,
             labels: {
-                previous: i18n.t("ui.reuse.previous"),
-                next: i18n.t("ui.reuse.next"),
-                status: i18n.t("ui.reuse.pagination_page"),
+                previous: i18n.translate("ui.reuse.previous"),
+                next: i18n.translate("ui.reuse.next"),
+                status: i18n.translate("ui.reuse.pagination_page"),
             },
         });
         return formatTemplate(activityTemplate, {
             title: escapeHtml(title),
-            operation: escapeHtml(i18n.t("ui.app.modules.history.operation")),
-            started: escapeHtml(i18n.t("ui.app.modules.history.started")),
-            status: escapeHtml(i18n.t("ui.reuse.status")),
+            operation: escapeHtml(
+                i18n.translate("ui.app.modules.history.operation"),
+            ),
+            started: escapeHtml(
+                i18n.translate("ui.app.modules.history.started"),
+            ),
+            status: escapeHtml(i18n.translate("ui.reuse.status")),
             rows: page.items.map(row).join(""),
             controls,
         });

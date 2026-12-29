@@ -302,7 +302,7 @@ export function renderSearchPendingMessage(
         resultsContainer,
         categoriesContainer,
         i18n
-            .t("ui.layout.search.minimum")
+            .translate("ui.layout.search.minimum")
             .replace("{{count}}", String(MIN_SEARCH_QUERY_LENGTH)),
     );
 }

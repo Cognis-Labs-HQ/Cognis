@@ -65,7 +65,7 @@ export function renderNotificationItem(notification, i18n, actions) {
         '<span class="notification-item-dot" aria-hidden="true"></span>' +
         '<span class="notification-item-body">' +
         `<span class="notification-item-subject">${escapeHtml(notification.subject)}</span>` +
-        `<span class="notification-item-sender">${escapeHtml(notification.senderName ?? i18n.t("ui.reuse.system"))}</span>` +
+        `<span class="notification-item-sender">${escapeHtml(notification.senderName ?? i18n.translate("ui.reuse.system"))}</span>` +
         `<span class="notification-item-preview">${escapeHtml(notification.body)}</span>` +
         "</span>" +
         `<span class="notification-item-time" data-relative-time="${notification.createdAt}">${escapeHtml(formatRelativeTime(notification.createdAt))}</span>` +
@@ -73,7 +73,7 @@ export function renderNotificationItem(notification, i18n, actions) {
         (notification.actionUrl
             ? '<span class="notification-item-link-arrow" aria-hidden="true">&#8250;</span>'
             : "") +
-        `<button class="notification-dismiss" data-search-exclude="true" type="button" aria-label="${i18n.t("ui.reuse.remove")}">&#215;</button>`;
+        `<button class="notification-dismiss" data-search-exclude="true" type="button" aria-label="${i18n.translate("ui.reuse.remove")}">&#215;</button>`;
     item.addEventListener("click", async (event) => {
         if (event.target.closest(".notification-dismiss")) return;
         const actionButton = event.target.closest("[data-notification-action]");

@@ -11,7 +11,7 @@ import * as styleOptions from "../../../../ui/reuse/message-style-options.js";
 const examples = JSON.parse(
     readFileSync(new URL("./fixtures/message-text.json", import.meta.url)),
 );
-const i18n = { t: (key) => key };
+const i18n = { translate: (key) => key };
 
 function createRenderer(style, theme, messageList) {
     const avatarRequests = [];

@@ -34,7 +34,7 @@ function getDisplayName(entry, i18n) {
         entry?.displayName ||
             entry?.handle ||
             entry?.id ||
-            i18n?.t("ui.reuse.guest") ||
+            i18n?.translate("ui.reuse.guest") ||
             "?",
     )
         .replace(/^#+/, "")
@@ -129,8 +129,8 @@ export function createPointerTracker({
             button.hidden = true;
             return;
         }
-        const label = i18n.t("ui.reuse.pointer_style");
-        const styleLabel = i18n.t(`ui.reuse.pointer_${pointerStyle}`);
+        const label = i18n.translate("ui.reuse.pointer_style");
+        const styleLabel = i18n.translate(`ui.reuse.pointer_${pointerStyle}`);
         button.title = `${label}: ${styleLabel}`;
         button.setAttribute("aria-label", button.title);
         button.dataset.pointerStyle = pointerStyle;

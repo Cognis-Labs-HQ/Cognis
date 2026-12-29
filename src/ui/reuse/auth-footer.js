@@ -113,7 +113,7 @@ export function mountAuthFooter(root, { i18n, signal } = {}) {
     if (i18n)
         root.querySelector(".auth-footer")?.setAttribute(
             "aria-label",
-            i18n.t("ui.layout.footer.navigation"),
+            i18n.translate("ui.layout.footer.navigation"),
         );
     const unmount = mountFooterLinks(root, {
         i18n,

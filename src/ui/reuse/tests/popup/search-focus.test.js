@@ -27,7 +27,7 @@ for (const modifier of ["ctrlKey", "metaKey"]) {
             document.body.append(
                 createSearchBar({
                     i18n: {
-                        t: (key) =>
+                        translate: (key) =>
                             catalog.querySelector(`string[name="${key}"]`)
                                 .textContent,
                     },

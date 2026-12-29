@@ -124,7 +124,7 @@ test("quota administration renders current defaults and saves the chosen namespa
         ),
     );
     const section = context.createAdminSection({
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         apiFetch: recorder.apiFetch,
         escapeHtml: String,
         showToast: (...args) => toasts.push(args),

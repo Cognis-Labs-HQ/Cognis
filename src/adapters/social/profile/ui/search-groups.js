@@ -15,7 +15,8 @@ export function collectProfilePostSearchGroups({
         const timeLabel = formatDate(post.createdAt, "");
         return {
             id: `post:${post.id}`,
-            label: post.title || author || i18n.t("ui.layout.search.post"),
+            label:
+                post.title || author || i18n.translate("ui.layout.search.post"),
             description: [author, timeLabel].filter(Boolean).join(" — "),
             url: `${pathname}${search}#post-${encodeURIComponent(post.id)}`,
             resultClass: "text",
@@ -29,7 +30,7 @@ export function collectProfilePostSearchGroups({
         ? [
               {
                   category: POSTS_CATEGORY,
-                  categoryLabel: i18n.t("ui.layout.search.posts"),
+                  categoryLabel: i18n.translate("ui.layout.search.posts"),
                   items,
               },
           ]

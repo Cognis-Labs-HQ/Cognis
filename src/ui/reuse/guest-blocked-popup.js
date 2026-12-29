@@ -65,30 +65,30 @@ export async function openGuestBlockedPopup({
     try {
         const i18n = await createI18n();
         const actionId = await openPopup({
-            title: title ?? i18n.t("ui.reuse.guest_blocked_title"),
+            title: title ?? i18n.translate("ui.reuse.guest_blocked_title"),
             variant: "warning",
             mandatory,
             signal,
             body: () =>
-                `<p>${escapeHtml(message ?? i18n.t("ui.reuse.guest_blocked_message"))}</p>`,
+                `<p>${escapeHtml(message ?? i18n.translate("ui.reuse.guest_blocked_message"))}</p>`,
             actions: [
                 ...(!mandatory
                     ? [
                           {
                               id: "close",
-                              label: i18n.t("ui.reuse.dismiss"),
+                              label: i18n.translate("ui.reuse.dismiss"),
                               variant: "neutral",
                           },
                       ]
                     : []),
                 {
                     id: "login",
-                    label: i18n.t("ui.reuse.login"),
+                    label: i18n.translate("ui.reuse.login"),
                     variant: "neutral",
                 },
                 {
                     id: "register",
-                    label: i18n.t("ui.reuse.register"),
+                    label: i18n.translate("ui.reuse.register"),
                     variant: "neutral",
                 },
             ],

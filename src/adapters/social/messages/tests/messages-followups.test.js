@@ -306,7 +306,7 @@ test("messages templates are opened from sidebar in a popup", () => {
     );
     assert.match(
         appSource,
-        /await openPopup\(\{[\s\S]*title:\s*i18n\.t\("module\.social\.messages\.templates"\)/,
+        /await openPopup\(\{[\s\S]*title:\s*i18n\.translate\("module\.social\.messages\.templates"\)/,
     );
     assert.match(appSource, /formId: "messages-template-editor"/);
     assert.match(appSource, /data-template-token="\{username\}"/);

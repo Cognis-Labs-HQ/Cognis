@@ -47,7 +47,9 @@ function createPostFormBuilder(
                     maxCharacters: POST_TITLE_MAX_CHARACTERS,
                     attributes: {
                         id: "post-title",
-                        placeholder: i18n.t("ui.app.profile.post_title"),
+                        placeholder: i18n.translate(
+                            "ui.app.profile.post_title",
+                        ),
                     },
                 },
                 {
@@ -59,7 +61,9 @@ function createPostFormBuilder(
                     attributes: {
                         id: "post-content",
                         rows: 3,
-                        placeholder: i18n.t("ui.app.profile.post_content"),
+                        placeholder: i18n.translate(
+                            "ui.app.profile.post_content",
+                        ),
                     },
                 },
                 {
@@ -73,42 +77,42 @@ function createPostFormBuilder(
                     options: [
                         {
                             value: "only_me",
-                            label: i18n.t(
+                            label: i18n.translate(
                                 "ui.app.profile.post_visibility.only_me",
                             ),
                         },
                         {
                             value: "private",
-                            label: i18n.t(
+                            label: i18n.translate(
                                 "ui.app.profile.post_visibility.private",
                             ),
                             disabled: !canFollowers,
                             title: !canFollowers
-                                ? i18n.t(
+                                ? i18n.translate(
                                       "ui.app.profile.post_visibility.locked.followers",
                                   )
                                 : "",
                         },
                         {
                             value: "friends",
-                            label: i18n.t(
+                            label: i18n.translate(
                                 "ui.app.profile.post_visibility.friends",
                             ),
                             disabled: !canFriends,
                             title: !canFriends
-                                ? i18n.t(
+                                ? i18n.translate(
                                       "ui.app.profile.post_visibility.locked.followers",
                                   )
                                 : "",
                         },
                         {
                             value: "community",
-                            label: i18n.t(
+                            label: i18n.translate(
                                 "ui.app.profile.post_visibility.community",
                             ),
                             disabled: !canEveryone,
                             title: !canEveryone
-                                ? i18n.t(
+                                ? i18n.translate(
                                       "ui.app.profile.post_visibility.locked.everyone",
                                   )
                                 : "",
@@ -194,7 +198,7 @@ export function renderAvatarBadge(roleValue, i18n) {
 
 function renderAvatarContent({ avatarBlobUrl, profile, i18n }) {
     if (avatarBlobUrl) {
-        return `<img src="${escapeHtml(avatarBlobUrl)}" class="profile-hero-avatar-img" alt="${i18n.t("ui.layout.avatar.alt")}" />`;
+        return `<img src="${escapeHtml(avatarBlobUrl)}" class="profile-hero-avatar-img" alt="${i18n.translate("ui.layout.avatar.alt")}" />`;
     }
     if (profile?.canViewDetails === false)
         return buildProfileInitialImage({ label: "?" });
@@ -252,8 +256,8 @@ export function renderHero({
         <button
           class="btn-cancel profile-banner-remove-btn"
           type="button"
-          aria-label="${escapeHtml(i18n.t("ui.app.profile.remove_banner"))}"
-          title="${escapeHtml(i18n.t("ui.app.profile.remove_banner"))}"
+          aria-label="${escapeHtml(i18n.translate("ui.app.profile.remove_banner"))}"
+          title="${escapeHtml(i18n.translate("ui.app.profile.remove_banner"))}"
         >&#215;</button>
     `
         : "";
@@ -263,14 +267,14 @@ export function renderHero({
       <button
         class="profile-hero-banner-btn"
         type="button"
-        aria-label="${escapeHtml(i18n.t("ui.app.profile.change_banner"))}"
+        aria-label="${escapeHtml(i18n.translate("ui.app.profile.change_banner"))}"
       >${bannerContent}</button>
       <div class="profile-banner-menu-wrap">
         ${bannerRemoveButton}
         <button
           class="profile-banner-menu-btn"
           type="button"
-          aria-label="${escapeHtml(i18n.t("ui.app.profile.banner_menu_label"))}"
+          aria-label="${escapeHtml(i18n.translate("ui.app.profile.banner_menu_label"))}"
           aria-haspopup="true"
           aria-expanded="false"
         ><span class="profile-banner-options-icon" aria-hidden="true"></span></button>
@@ -282,7 +286,7 @@ export function renderHero({
               value="half"
               ${bannerHeight !== "full" ? "checked" : ""}
             >
-            ${escapeHtml(i18n.t("ui.app.profile.banner_height.half"))}
+            ${escapeHtml(i18n.translate("ui.app.profile.banner_height.half"))}
           </label>
           <label class="profile-banner-menu-item profile-banner-height-label">
             <input
@@ -291,11 +295,11 @@ export function renderHero({
               value="full"
               ${bannerHeight === "full" ? "checked" : ""}
             >
-            ${escapeHtml(i18n.t("ui.app.profile.banner_height.full"))}
+            ${escapeHtml(i18n.translate("ui.app.profile.banner_height.full"))}
           </label>
           ${
               externalProviderLabel
-                  ? `<button class="profile-banner-menu-item profile-provider-sync-btn btn-cancel" type="button">${escapeHtml(i18n.t("ui.app.profile.provider_sync").replace("{{ provider }}", externalProviderLabel))}</button>`
+                  ? `<button class="profile-banner-menu-item profile-provider-sync-btn btn-cancel" type="button">${escapeHtml(i18n.translate("ui.app.profile.provider_sync").replace("{{ provider }}", externalProviderLabel))}</button>`
                   : ""
           }
         </div>
@@ -309,7 +313,7 @@ export function renderHero({
         <button
           class="profile-hero-avatar-btn"
           type="button"
-          aria-label="${escapeHtml(i18n.t("ui.app.profile.change_avatar"))}"
+          aria-label="${escapeHtml(i18n.translate("ui.app.profile.change_avatar"))}"
         >${renderAvatarContent({ avatarBlobUrl, profile, i18n })}</button>
         ${renderAvatarBadge(profile?.role, i18n)}
         ${
@@ -318,7 +322,7 @@ export function renderHero({
           <button
             class="profile-avatar-remove-btn"
             type="button"
-            aria-label="${escapeHtml(i18n.t("ui.app.profile.remove_avatar"))}"
+            aria-label="${escapeHtml(i18n.translate("ui.app.profile.remove_avatar"))}"
           >&#x2715;</button>
         `
                 : ""
@@ -335,10 +339,10 @@ export function renderHero({
     const renderedDisplayName =
         profile?.displayName ?? (profile?.handle ?? "").replace(/^@/, "");
     const visibleToText = i18n
-        .t("ui.app.profile.visible_to")
+        .translate("ui.app.profile.visible_to")
         .replace(
             "{visibility}",
-            i18n.t(
+            i18n.translate(
                 `ui.app.profile.visibility.${profile?.visibility ?? "hidden"}`,
             ),
         );
@@ -346,7 +350,7 @@ export function renderHero({
     <div class="profile-hero-name-block">
       <div class="profile-hero-display-row">
         <span class="profile-hero-display-name">${escapeHtml(renderedDisplayName)}</span>
-        ${isOwnProfile ? `<span class="profile-its-you-pill">${i18n.t("ui.app.profile.its_you")}</span>` : ""}
+        ${isOwnProfile ? `<span class="profile-its-you-pill">${i18n.translate("ui.app.profile.its_you")}</span>` : ""}
         <span class="visibility-badge ${visibilityClass(profile?.visibility ?? "hidden")}">${escapeHtml(visibleToText)}</span>
       </div>
       <em class="profile-hero-handle">@${escapeHtml(profile?.handle ?? "")}</em>
@@ -357,14 +361,14 @@ export function renderHero({
     const isBlocked = Boolean(relationship?.blocked);
     const isFollowedByTarget = Boolean(relationship?.followedBy);
     const followLabel = isFollowingTarget
-        ? i18n.t("ui.app.profile.following")
+        ? i18n.translate("ui.app.profile.following")
         : isFollowedByTarget
-          ? i18n.t("ui.app.profile.suggested.follow_back")
-          : i18n.t("ui.app.profile.follow");
+          ? i18n.translate("ui.app.profile.suggested.follow_back")
+          : i18n.translate("ui.app.profile.follow");
     const actionRow = isOwnProfile
         ? `
       <div class="profile-hero-action-row">
-        <button class="profile-hero-edit-btn" type="button">${escapeHtml(i18n.t("ui.app.profile.edit_profile"))}</button>
+        <button class="profile-hero-edit-btn" type="button">${escapeHtml(i18n.translate("ui.app.profile.edit_profile"))}</button>
       </div>
     `
         : `
@@ -380,26 +384,26 @@ export function renderHero({
                     class="profile-message-button"
                     type="button"
                     data-message-target="${escapeHtml(profile?.handle ?? "")}"
-                    aria-label="${escapeHtml(i18n.t("ui.reuse.message"))}"
-                    title="${escapeHtml(i18n.t("ui.reuse.message"))}"
+                    aria-label="${escapeHtml(i18n.translate("ui.reuse.message"))}"
+                    title="${escapeHtml(i18n.translate("ui.reuse.message"))}"
                   ><img src="/static/adapters/social/profile/assets/message-light.svg" alt="" class="profile-message-icon profile-message-icon--light" /><img src="/static/adapters/social/profile/assets/message-dark.svg" alt="" class="profile-message-icon profile-message-icon--dark" /></button>`
                 : ""
         }
         <button
           class="${isBlocked ? "profile-hero-unblock-btn" : "profile-hero-block-btn btn-cancel"}"
           type="button"
-          aria-label="${escapeHtml(i18n.t(isBlocked ? "ui.app.profile.unblock_user" : "ui.app.profile.block_user"))}"
+          aria-label="${escapeHtml(i18n.translate(isBlocked ? "ui.app.profile.unblock_user" : "ui.app.profile.block_user"))}"
         >${isBlocked ? "🔓" : "🚫"}</button>
       </div>
     `;
 
     const blockedOverlay = isBlocked
         ? `<div class="profile-blocked-overlay">
-        <span class="profile-blocked-label">${escapeHtml(i18n.t("ui.app.profile.blocked_overlay_label"))}</span>
+        <span class="profile-blocked-label">${escapeHtml(i18n.translate("ui.app.profile.blocked_overlay_label"))}</span>
         <button
           class="profile-hero-unblock-btn"
           type="button"
-        >${escapeHtml(i18n.t("ui.app.profile.unblock_user_action"))}</button>
+        >${escapeHtml(i18n.translate("ui.app.profile.unblock_user_action"))}</button>
       </div>`
         : "";
 
@@ -407,23 +411,23 @@ export function renderHero({
     <div class="profile-hero-stats">
       <div class="profile-stat-block">
         <span class="profile-stat-number">${posts.length}</span>
-        <span class="profile-stat-label">${i18n.t("ui.reuse.posts")}</span>
+        <span class="profile-stat-label">${i18n.translate("ui.reuse.posts")}</span>
       </div>
       <div class="profile-stat-block">
         <span class="profile-stat-number">${following.length}</span>
-        <span class="profile-stat-label">${i18n.t("ui.reuse.following")}</span>
+        <span class="profile-stat-label">${i18n.translate("ui.reuse.following")}</span>
       </div>
       <div class="profile-stat-block">
         <span class="profile-stat-number">${followers.length}</span>
-        <span class="profile-stat-label">${i18n.t("ui.reuse.followers")}</span>
+        <span class="profile-stat-label">${i18n.translate("ui.reuse.followers")}</span>
       </div>
     </div>
   `;
 
-    const achievementRow = `<div class="profile-achievement-row" aria-label="${i18n.t("ui.app.profile.achievements")}"></div>`;
+    const achievementRow = `<div class="profile-achievement-row" aria-label="${i18n.translate("ui.app.profile.achievements")}"></div>`;
     const archivedBanner =
         profile?.lifecycleState === "archived"
-            ? `<div class="profile-archived-banner">${escapeHtml(i18n.t("ui.app.profile.archived_banner"))}</div>`
+            ? `<div class="profile-archived-banner">${escapeHtml(i18n.translate("ui.app.profile.archived_banner"))}</div>`
             : "";
 
     const heroClass =
@@ -510,7 +514,7 @@ function renderUserRoleIcons(user, i18n) {
 
 function renderUserList(users, emptyKey, i18n) {
     if (!users.length) {
-        return `<p class="profile-empty">${i18n.t(emptyKey)}</p>`;
+        return `<p class="profile-empty">${i18n.translate(emptyKey)}</p>`;
     }
     return `
     <div class="profile-user-card-grid">
@@ -535,7 +539,7 @@ export function renderFollowers({ followers, i18n }) {
     return `
     <div class="profile-social-col">
       <h3 class="profile-social-heading">
-        ${i18n.t("ui.app.profile.followers")}
+        ${i18n.translate("ui.app.profile.followers")}
         <span class="profile-count-badge">${followers.length}</span>
       </h3>
       ${renderUserList(followers, "ui.app.profile.no_followers", i18n)}
@@ -547,7 +551,7 @@ export function renderFollowing({ following, i18n }) {
     return `
     <div class="profile-social-col">
       <h3 class="profile-social-heading">
-        ${i18n.t("ui.app.profile.following")}
+        ${i18n.translate("ui.app.profile.following")}
         <span class="profile-count-badge">${following.length}</span>
       </h3>
       ${renderUserList(following, "ui.app.profile.no_following", i18n)}
@@ -563,10 +567,10 @@ export function renderSocialLinks({ profile, i18n }) {
         class="profile-social-link-item"
         target="_blank"
         rel="noopener noreferrer"
-      ><span class="profile-globe-icon" aria-hidden="true"></span><span class="profile-social-link-label">${escapeHtml(i18n.t("ui.app.profile.social_links.website"))}</span>
+      ><span class="profile-globe-icon" aria-hidden="true"></span><span class="profile-social-link-label">${escapeHtml(i18n.translate("ui.app.profile.social_links.website"))}</span>
         <span class="profile-social-link-url">${escapeHtml(website)}</span>
       </a>`
-        : `<p class="profile-empty">${escapeHtml(i18n.t("ui.app.profile.social_links.empty"))}</p>`;
+        : `<p class="profile-empty">${escapeHtml(i18n.translate("ui.app.profile.social_links.empty"))}</p>`;
 
     return `
     <div class="profile-social-links-section">
@@ -586,7 +590,7 @@ export function renderSuggestedContacts({ followers, following, i18n }) {
     if (!suggestions.length) {
         return `
       <div class="profile-suggested-section">
-        <p class="profile-empty">${escapeHtml(i18n.t("ui.app.profile.suggested.empty"))}</p>
+        <p class="profile-empty">${escapeHtml(i18n.translate("ui.app.profile.suggested.empty"))}</p>
       </div>
     `;
     }
@@ -601,7 +605,7 @@ export function renderSuggestedContacts({ followers, following, i18n }) {
         type="button"
         class="btn-confirm btn-animated profile-follow-btn"
         data-handle="${escapeHtml(suggestedUser.handle)}"
-      >${escapeHtml(i18n.t("ui.app.profile.suggested.follow_back"))}</button>
+      >${escapeHtml(i18n.translate("ui.app.profile.suggested.follow_back"))}</button>
     </div>
   `,
         )
@@ -612,17 +616,17 @@ export function renderSuggestedContacts({ followers, following, i18n }) {
 
 function renderPostsList({ posts, isOwnProfile, i18n }) {
     if (!posts.length) {
-        return `<p class="profile-empty">${i18n.t("ui.app.profile.no_posts")}</p>`;
+        return `<p class="profile-empty">${i18n.translate("ui.app.profile.no_posts")}</p>`;
     }
     return `
     <ul class="profile-post-list">
       ${posts
           .map(
               (post) => `
-        <li id="post-${escapeHtml(encodeURIComponent(post.id))}" class="profile-post-card" data-post-id="${escapeHtml(post.id)}" data-search-category="${POSTS_CATEGORY}" data-search-label="${escapeHtml(post.title || i18n.t("ui.reuse.posts"))}" data-search-description="${escapeHtml(formatDate(post.createdAt, ""))}" data-search-text="${escapeHtml([post.title, post.content, formatDate(post.createdAt, "")].filter(Boolean).join(" "))}">
+        <li id="post-${escapeHtml(encodeURIComponent(post.id))}" class="profile-post-card" data-post-id="${escapeHtml(post.id)}" data-search-category="${POSTS_CATEGORY}" data-search-label="${escapeHtml(post.title || i18n.translate("ui.reuse.posts"))}" data-search-description="${escapeHtml(formatDate(post.createdAt, ""))}" data-search-text="${escapeHtml([post.title, post.content, formatDate(post.createdAt, "")].filter(Boolean).join(" "))}">
           <div class="profile-post-header">
             ${post.title ? `<strong class="profile-post-title">${escapeHtml(post.title)}</strong>` : ""}
-            ${post.visibility ? `<span class="visibility-badge ${visibilityClass(post.visibility)}">${escapeHtml(i18n.t(`ui.app.profile.post_visibility.${post.visibility}`) || post.visibility)}</span>` : ""}
+            ${post.visibility ? `<span class="visibility-badge ${visibilityClass(post.visibility)}">${escapeHtml(i18n.translate(`ui.app.profile.post_visibility.${post.visibility}`) || post.visibility)}</span>` : ""}
             <time class="profile-post-date" datetime="${escapeHtml(post.createdAt ?? "")}">${formatDate(post.createdAt)}</time>
           </div>
           <div class="profile-post-body profile-markdown">${renderMarkdown(post.content ?? "")}</div>
@@ -630,7 +634,7 @@ function renderPostsList({ posts, isOwnProfile, i18n }) {
               isOwnProfile
                   ? `<div class="profile-post-actions">
             <button type="button" class="btn-cancel btn-animated post-delete-btn" data-post-id="${escapeHtml(post.id)}">
-              ${i18n.t("ui.app.profile.delete_post")}
+              ${i18n.translate("ui.app.profile.delete_post")}
             </button>
           </div>`
                   : ""
@@ -650,7 +654,7 @@ export function renderNewPost({ profile, i18n }) {
 
     const visibilityHint =
         !canFollowers || !canEveryone
-            ? `<span class="profile-visibility-tooltip">${renderInfoTooltip(i18n.t("ui.app.profile.post_visibility_hint"), i18n.t("ui.reuse.more_information"))}</span>`
+            ? `<span class="profile-visibility-tooltip">${renderInfoTooltip(i18n.translate("ui.app.profile.post_visibility_hint"), i18n.translate("ui.reuse.more_information"))}</span>`
             : "";
     const postFormBuilder = createPostFormBuilderForVisibility(
         profileVisibility,
@@ -660,7 +664,7 @@ export function renderNewPost({ profile, i18n }) {
     return `
     <div class="profile-posts-section">
       <h3 class="profile-posts-heading">
-        ${i18n.t("ui.app.profile.new_post")}
+        ${i18n.translate("ui.app.profile.new_post")}
       </h3>
       <div class="new-post-form-wrap">
         ${postFormBuilder.render()}
@@ -670,20 +674,20 @@ export function renderNewPost({ profile, i18n }) {
             id="profile-post-compose-toggle"
             class="profile-compose-mode-toggle"
             aria-pressed="true"
-          >${escapeHtml(i18n.t("ui.app.profile.compose"))}</button>
+          >${escapeHtml(i18n.translate("ui.app.profile.compose"))}</button>
           <button
             type="button"
             id="profile-post-preview-toggle"
             class="profile-compose-mode-toggle"
             aria-pressed="false"
-          >${escapeHtml(i18n.t("ui.app.profile.preview"))}</button>
+          >${escapeHtml(i18n.translate("ui.app.profile.preview"))}</button>
         </div>
         <div
           id="profile-post-preview"
           class="profile-compose-preview profile-compose-preview--hidden"
           hidden
           aria-live="polite"
-        >${renderComposerMarkdownPreview("", i18n.t("ui.app.profile.post_preview_placeholder"))}</div>
+        >${renderComposerMarkdownPreview("", i18n.translate("ui.app.profile.post_preview_placeholder"))}</div>
         ${visibilityHint}
       </div>
     </div>
@@ -694,7 +698,7 @@ export function renderPosts({ posts, isOwnProfile, i18n }) {
     return `
     <div class="profile-posts-section" data-profile-post-list>
       <h3 class="profile-posts-heading">
-        ${i18n.t("ui.app.profile.section.posts")}
+        ${i18n.translate("ui.app.profile.section.posts")}
         <span class="profile-count-badge">${posts.length}</span>
       </h3>
       ${renderPostsList({ posts, isOwnProfile, i18n })}
@@ -705,7 +709,7 @@ export function renderPosts({ posts, isOwnProfile, i18n }) {
 export function renderFollowRequests({ i18n }) {
     return `
     <div class="profile-follow-requests-section">
-      <p class="profile-empty">${escapeHtml(i18n.t("ui.app.profile.follow_requests.empty"))}</p>
+      <p class="profile-empty">${escapeHtml(i18n.translate("ui.app.profile.follow_requests.empty"))}</p>
     </div>
   `;
 }

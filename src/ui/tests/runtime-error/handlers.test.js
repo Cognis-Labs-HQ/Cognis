@@ -45,7 +45,7 @@ test("runtime error handlers ignore benign ResizeObserver loop errors", async ()
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });

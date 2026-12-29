@@ -75,29 +75,16 @@ import {
 
 const log = bindCapability("ui:log");
 
-async function loadSettingsSections() {
-    if (isOffline()) return [];
+async function loadSettingsData(path) {
+    if (isOffline()) return null;
     try {
-        const res = await apiFetch("/api/v1/ui/settings-sections");
-        if (!res.ok) return [];
-        const payload = await res.json();
-        return payload.data ?? [];
-    } catch {
-        return [];
-    }
-}
-
-async function loadAuthSetupRequirement() {
-    if (isOffline()) return false;
-    try {
-        const response = await apiFetch("/api/v1/auth/setup-status");
-        if (!response.ok) {
-            return false;
-        }
-        const payload = await response.json().catch(() => null);
-        return payload?.data?.requiresSetup === true;
-    } catch {
-        return false;
+        const response = await apiFetch(path);
+        if (!response.ok) return null;
+        const payload = await response.json();
+        return payload?.data;
+    } catch (error) {
+        log("warn", "settings_read_failed", { path, errorName: error?.name });
+        return null;
     }
 }
 
@@ -108,7 +95,9 @@ export async function mount(root, { signal } = {}) {
         await Promise.all([
             loadPreferences().catch(() => null),
             loadEditorAcknowledgement().catch(() => false),
-            loadAuthSetupRequirement(),
+            loadSettingsData("/api/v1/auth/setup-status").then(
+                (data) => data?.requiresSetup === true,
+            ),
         ]);
     if (signal?.aborted) return;
     const storedLanguagePriorityMode = readLanguagePriorityMode();
@@ -138,7 +127,9 @@ export async function mount(root, { signal } = {}) {
     }
     const [i18n, sectionDescriptors] = await Promise.all([
         createI18n({ preferredLanguages: languagePriority }),
-        loadSettingsSections(),
+        loadSettingsData("/api/v1/ui/settings-sections").then(
+            (data) => data ?? [],
+        ),
     ]);
     if (signal?.aborted) return;
     applyDocumentTitle(i18n, "ui.page.title.settings");
@@ -146,11 +137,11 @@ export async function mount(root, { signal } = {}) {
     const refreshOnlineControls = bindOnlineSettingsControls(root, signal);
     const reportGeneralFailure = (error) => {
         if (signal?.aborted) return;
-        void log("error", i18n.t("ui.app.settings.emails_add_failed"), {
+        void log("error", i18n.translate("ui.app.settings.emails_add_failed"), {
             operation: "loadEmailSettings",
             errorName: error.name,
         });
-        showToast(i18n.t("ui.app.settings.emails_add_failed"), {
+        showToast(i18n.translate("ui.app.settings.emails_add_failed"), {
             variant: "error",
         });
     };
@@ -317,34 +308,34 @@ export async function mount(root, { signal } = {}) {
     const elements = [
         {
             id: "general",
-            label: i18n.t("ui.app.settings.general"),
+            label: i18n.translate("ui.app.settings.general"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "settings-general-layout",
-                heading: i18n.t("ui.app.settings.general"),
+                heading: i18n.translate("ui.app.settings.general"),
                 elements: [
                     {
                         id: "general-prefs",
-                        label: i18n.t("ui.app.settings.general"),
+                        label: i18n.translate("ui.app.settings.general"),
                         render: () => {
-                            const tooltipAria = i18n.t(
+                            const tooltipAria = i18n.translate(
                                 "ui.reuse.more_information",
                             );
                             return `
             <div class="components-section">
-              <h3 class="components-section-heading">${i18n.t("ui.app.settings.emails")}</h3>
+              <h3 class="components-section-heading">${i18n.translate("ui.app.settings.emails")}</h3>
               <div class="components-section-body">
                 <ul id="email-list" class="email-list"></ul>
                 <div class="email-add-row">
-                  <input id="email-add-input" type="email" placeholder="${i18n.t("ui.app.settings.emails_add_placeholder")}" />
-                  <button id="email-add-btn" class="btn-confirm btn-animated" type="button">${i18n.t("ui.app.settings.emails_add")}</button>
+                  <input id="email-add-input" type="email" placeholder="${i18n.translate("ui.app.settings.emails_add_placeholder")}" />
+                  <button id="email-add-btn" class="btn-confirm btn-animated" type="button">${i18n.translate("ui.app.settings.emails_add")}</button>
                 </div>
               </div>
             </div>
             <div class="components-section">
               <h3 class="components-section-heading">
-                ${escapeHtml(i18n.t("ui.app.settings.show_changelogs"))}
-                ${renderInfoTooltip(i18n.t("ui.app.settings.show_changelogs_hint"), tooltipAria)}
+                ${escapeHtml(i18n.translate("ui.app.settings.show_changelogs"))}
+                ${renderInfoTooltip(i18n.translate("ui.app.settings.show_changelogs_hint"), tooltipAria)}
               </h3>
               <div class="components-section-body">
                 <label class="switch">
@@ -355,20 +346,20 @@ export async function mount(root, { signal } = {}) {
             </div>
             <div class="components-section">
               <h3 class="components-section-heading">
-                ${escapeHtml(i18n.t("ui.app.settings.offline_enabled"))}
-                ${renderInfoTooltip(i18n.t("ui.app.settings.offline_enabled_hint"), tooltipAria)}
+                ${escapeHtml(i18n.translate("ui.app.settings.offline_enabled"))}
+                ${renderInfoTooltip(i18n.translate("ui.app.settings.offline_enabled_hint"), tooltipAria)}
               </h3>
               <div class="components-section-body">
                 <label class="switch">
-                  <input id="pref-offline-enabled" type="checkbox" aria-label="${escapeHtml(i18n.t("ui.app.settings.offline_enabled"))}" />
+                  <input id="pref-offline-enabled" type="checkbox" aria-label="${escapeHtml(i18n.translate("ui.app.settings.offline_enabled"))}" />
                   <span class="slider"></span>
                 </label>
               </div>
             </div>
             ${renderContributedSections(generalContributions)}
             <section class="settings-danger-zone" aria-labelledby="settings-danger-zone-title">
-              <h3 id="settings-danger-zone-title" class="components-section-heading">${escapeHtml(i18n.t("ui.app.settings.danger_zone"))}</h3>
-              <p>${escapeHtml(i18n.t("ui.app.settings.danger_zone_body"))}</p>
+              <h3 id="settings-danger-zone-title" class="components-section-heading">${escapeHtml(i18n.translate("ui.app.settings.danger_zone"))}</h3>
+              <p>${escapeHtml(i18n.translate("ui.app.settings.danger_zone_body"))}</p>
               <div class="settings-danger-actions">
                 ${renderAccountOperationButton(i18n, "archive", "ui.app.settings.danger_archive", "ui.app.settings.danger_archive_warning")}
                 ${renderAccountOperationButton(i18n, "deactivate", "ui.app.settings.danger_deactivate", "ui.app.settings.danger_deactivate_warning")}
@@ -432,52 +423,52 @@ export async function mount(root, { signal } = {}) {
         },
         {
             id: "appearance",
-            label: i18n.t("ui.reuse.appearance"),
+            label: i18n.translate("ui.reuse.appearance"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "settings-appearance-layout",
-                heading: i18n.t("ui.reuse.appearance"),
+                heading: i18n.translate("ui.reuse.appearance"),
                 elements: [
                     {
                         id: "appearance-prefs",
-                        label: i18n.t("ui.reuse.appearance"),
+                        label: i18n.translate("ui.reuse.appearance"),
                         render: () => `
             <div class="components-section">
             <h3 class="font-heading-row components-section-heading">
-              ${i18n.t("ui.app.settings.font")}
-              <button id="pref-font-reset" type="button" disabled>${i18n.t("ui.reuse.reset")}</button>
+              ${i18n.translate("ui.app.settings.font")}
+              <button id="pref-font-reset" type="button" disabled>${i18n.translate("ui.reuse.reset")}</button>
             </h3>
             <div class="components-section-body">
             <div class="font-picker-row">
               <label class="font-picker-label">
-                ${i18n.t("ui.app.settings.font")}
+                ${i18n.translate("ui.app.settings.font")}
                 <div id="pref-font-picker"></div>
               </label>
               <div class="font-size-stepper">
-                <button id="pref-font-size-up" class="font-size-btn" type="button" aria-label="${i18n.t("ui.app.settings.font_size")} +">▲</button>
+                <button id="pref-font-size-up" class="font-size-btn" type="button" aria-label="${i18n.translate("ui.app.settings.font_size")} +">▲</button>
                 <span id="pref-font-size-value">${DEFAULT_FONT_SIZE} pt</span>
-                <button id="pref-font-size-down" class="font-size-btn" type="button" aria-label="${i18n.t("ui.app.settings.font_size")} -">▼</button>
+                <button id="pref-font-size-down" class="font-size-btn" type="button" aria-label="${i18n.translate("ui.app.settings.font_size")} -">▼</button>
               </div>
             </div>
             <div class="font-preview-box">
-              <h4>${i18n.t("ui.app.settings.font_preview")}</h4>
-              <span id="pref-font-preview">${i18n.t("ui.app.settings.font_preview_sample")}</span>
+              <h4>${i18n.translate("ui.app.settings.font_preview")}</h4>
+              <span id="pref-font-preview">${i18n.translate("ui.app.settings.font_preview_sample")}</span>
             </div>
             </div>
             </div>
             <div class="theme-subsection components-section">
-              <h3 class="components-section-heading">${i18n.t("ui.app.settings.theme")}</h3>
+              <h3 class="components-section-heading">${i18n.translate("ui.app.settings.theme")}</h3>
               <div class="theme-selector" id="pref-theme-selector">
-                <button type="button" class="theme-btn" data-theme-value="dark">${i18n.t("ui.app.settings.theme_dark")}</button>
-                <button type="button" class="theme-btn" data-theme-value="light">${i18n.t("ui.app.settings.theme_light")}</button>
+                <button type="button" class="theme-btn" data-theme-value="dark">${i18n.translate("ui.app.settings.theme_dark")}</button>
+                <button type="button" class="theme-btn" data-theme-value="light">${i18n.translate("ui.app.settings.theme_light")}</button>
               </div>
             </div>
             <div class="message-style-subsection components-section">
-              <h3 class="components-section-heading">${i18n.t("ui.app.settings.message_style")}</h3>
+              <h3 class="components-section-heading">${i18n.translate("ui.app.settings.message_style")}</h3>
               <div class="message-style-selector" id="pref-message-style-selector">
-                <button type="button" class="message-style-btn" data-message-style-value="default">${i18n.t("ui.app.settings.message_style_default")}</button>
-                <button type="button" class="message-style-btn" data-message-style-value="speech_bubbles">${i18n.t("ui.app.settings.message_style_speech_bubbles")}</button>
-                <button type="button" class="message-style-btn" data-message-style-value="irc">${i18n.t("ui.app.settings.message_style_irc")}</button>
+                <button type="button" class="message-style-btn" data-message-style-value="default">${i18n.translate("ui.app.settings.message_style_default")}</button>
+                <button type="button" class="message-style-btn" data-message-style-value="speech_bubbles">${i18n.translate("ui.app.settings.message_style_speech_bubbles")}</button>
+                <button type="button" class="message-style-btn" data-message-style-value="irc">${i18n.translate("ui.app.settings.message_style_irc")}</button>
               </div>
             </div>
           `,
@@ -504,19 +495,19 @@ export async function mount(root, { signal } = {}) {
         },
         {
             id: "language",
-            label: i18n.t("ui.reuse.language"),
+            label: i18n.translate("ui.reuse.language"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "settings-language-layout",
-                heading: i18n.t("ui.reuse.language"),
+                heading: i18n.translate("ui.reuse.language"),
                 elements: [
                     {
                         id: "language-preferences",
-                        label: i18n.t("ui.reuse.language"),
+                        label: i18n.translate("ui.reuse.language"),
                         render: () => `
             <div class="settings-language-block">
               <div class="settings-language-switcher-preference">
-                <h3>${i18n.t("ui.app.settings.always_show_language_switcher")}</h3>
+                <h3>${i18n.translate("ui.app.settings.always_show_language_switcher")}</h3>
                 <label class="switch">
                   <input id="pref-always-show-language-switcher" data-ui-language-online type="checkbox" />
                   <span class="slider"></span>
@@ -525,14 +516,14 @@ export async function mount(root, { signal } = {}) {
               <div class="settings-language-tables">
                 <div>
                   <div class="settings-language-heading-row components-section-heading">
-                    <h3>${i18n.t("ui.app.settings.available_languages")}</h3>
+                    <h3>${i18n.translate("ui.app.settings.available_languages")}</h3>
                   </div>
                   <table id="available-languages" class="language-table"></table>
                 </div>
                 <div>
                   <div class="settings-language-heading-row components-section-heading">
-                    <h3>${i18n.t("ui.app.settings.preferred_languages")}</h3>
-                    <button id="pref-language-sync-from-browser" data-ui-language-online type="button" class="btn-neutral btn-animated">${i18n.t("ui.app.settings.sync_from_browser")}</button>
+                    <h3>${i18n.translate("ui.app.settings.preferred_languages")}</h3>
+                    <button id="pref-language-sync-from-browser" data-ui-language-online type="button" class="btn-neutral btn-animated">${i18n.translate("ui.app.settings.sync_from_browser")}</button>
                   </div>
                   <table id="preferred-languages" class="language-table"></table>
                 </div>
@@ -602,30 +593,30 @@ export async function mount(root, { signal } = {}) {
         })),
         {
             id: "datetime",
-            label: i18n.t("ui.app.settings.datetime"),
+            label: i18n.translate("ui.app.settings.datetime"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "settings-datetime-layout",
-                heading: i18n.t("ui.app.settings.datetime"),
+                heading: i18n.translate("ui.app.settings.datetime"),
                 elements: [
                     {
                         id: "datetime-prefs",
-                        label: i18n.t("ui.app.settings.datetime"),
+                        label: i18n.translate("ui.app.settings.datetime"),
                         render: () => `
             <section class="components-section">
-              <h3 class="components-section-heading">${i18n.t("ui.app.settings.datetime_tz_heading")}</h3>
+              <h3 class="components-section-heading">${i18n.translate("ui.app.settings.datetime_tz_heading")}</h3>
               <div class="components-section-body">
                 <label class="timezone-label">
-                  ${i18n.t("ui.app.settings.datetime_tz_label")}
+                  ${i18n.translate("ui.app.settings.datetime_tz_label")}
                   <select id="pref-timezone-select" class="theme-select"></select>
                 </label>
               </div>
             </section>
             <section class="components-section">
-              <h3 class="components-section-heading">${i18n.t("ui.app.settings.datetime_time_format_heading")}</h3>
+              <h3 class="components-section-heading">${i18n.translate("ui.app.settings.datetime_time_format_heading")}</h3>
               <div class="components-section-body">
                 <label class="timezone-label">
-                  ${i18n.t("ui.app.settings.datetime_time_format_label")}
+                  ${i18n.translate("ui.app.settings.datetime_time_format_label")}
                   <select id="pref-time-format-select" class="theme-select"></select>
                 </label>
               </div>
@@ -645,19 +636,19 @@ export async function mount(root, { signal } = {}) {
         },
         {
             id: "advanced",
-            label: i18n.t("ui.app.settings.advanced"),
+            label: i18n.translate("ui.app.settings.advanced"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "settings-advanced-layout",
-                heading: i18n.t("ui.app.settings.advanced"),
+                heading: i18n.translate("ui.app.settings.advanced"),
                 elements: [
                     {
                         id: "prefs-dump",
-                        label: i18n.t("ui.app.settings.preferences"),
+                        label: i18n.translate("ui.app.settings.preferences"),
                         pinned: true,
                         render: () => `
-            <h3 class="components-section-heading">${i18n.t("ui.app.settings.preferences")}</h3>
-            <textarea id="prefs-dump" class="prefs-dump" aria-label="${escapeHtml(i18n.t("ui.app.settings.preferences"))}" spellcheck="false" readonly>${i18n.t("ui.app.settings.prefs_loading")}</textarea>
+            <h3 class="components-section-heading">${i18n.translate("ui.app.settings.preferences")}</h3>
+            <textarea id="prefs-dump" class="prefs-dump" aria-label="${escapeHtml(i18n.translate("ui.app.settings.preferences"))}" spellcheck="false" readonly>${i18n.translate("ui.app.settings.prefs_loading")}</textarea>
           `,
                     },
                 ],
@@ -711,8 +702,8 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "settings-layout",
         i18n,
         pageContext: {
-            title: i18n.t("ui.reuse.settings"),
-            subtitle: i18n.t("ui.app.settings.page_subtitle"),
+            title: i18n.translate("ui.reuse.settings"),
+            subtitle: i18n.translate("ui.app.settings.page_subtitle"),
         },
         pageOverrides: {
             appearance: { showThemeToggle: false },
@@ -721,21 +712,21 @@ export async function mount(root, { signal } = {}) {
         toolbar: [
             {
                 id: "settings-nav",
-                label: i18n.t("ui.reuse.settings"),
+                label: i18n.translate("ui.reuse.settings"),
                 render: () => `
-      <h2>${i18n.t("ui.reuse.settings")}</h2>
+      <h2>${i18n.translate("ui.reuse.settings")}</h2>
       <ul>
-        <li><button data-composer-scroll="general">${i18n.t("ui.app.settings.general")}</button></li>
-        <li><button data-composer-scroll="appearance">${i18n.t("ui.reuse.appearance")}</button></li>
-        <li><button data-composer-scroll="language">${i18n.t("ui.reuse.language")}</button></li>
+        <li><button data-composer-scroll="general">${i18n.translate("ui.app.settings.general")}</button></li>
+        <li><button data-composer-scroll="appearance">${i18n.translate("ui.reuse.appearance")}</button></li>
+        <li><button data-composer-scroll="language">${i18n.translate("ui.reuse.language")}</button></li>
         ${standaloneContributions
             .map(
                 (section) =>
                     `<li><button data-composer-scroll="${escapeHtml(section.id)}">${section.label}</button></li>`,
             )
             .join(" ")}
-        <li><button data-composer-scroll="datetime">${i18n.t("ui.app.settings.datetime")}</button></li>
-        <li><button data-composer-scroll="advanced">${i18n.t("ui.app.settings.advanced")}</button></li>
+        <li><button data-composer-scroll="datetime">${i18n.translate("ui.app.settings.datetime")}</button></li>
+        <li><button data-composer-scroll="advanced">${i18n.translate("ui.app.settings.advanced")}</button></li>
       </ul>
     `,
             },
@@ -743,11 +734,11 @@ export async function mount(root, { signal } = {}) {
         floatingMenu: [
             {
                 id: "settings-changes-bar",
-                label: i18n.t("ui.reuse.unsaved_changes"),
+                label: i18n.translate("ui.reuse.unsaved_changes"),
                 render: () => `
-      <span>${i18n.t("ui.reuse.unsaved_changes")}</span>
-      <button class="btn-cancel btn-animated" type="button" data-action="discard">${i18n.t("ui.reuse.discard")}</button>
-      <button class="btn-confirm btn-animated" type="button" data-action="save">${i18n.t("ui.reuse.save")}</button>
+      <span>${i18n.translate("ui.reuse.unsaved_changes")}</span>
+      <button class="btn-cancel btn-animated" type="button" data-action="discard">${i18n.translate("ui.reuse.discard")}</button>
+      <button class="btn-confirm btn-animated" type="button" data-action="save">${i18n.translate("ui.reuse.save")}</button>
     `,
             },
         ],
@@ -778,9 +769,12 @@ export async function mount(root, { signal } = {}) {
                     ? advancedPreferences.getPreferences()
                     : { ...(loadedPreferences ?? {}) };
             } catch {
-                showToast(i18n.t("ui.app.settings.preferences_invalid_json"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.settings.preferences_invalid_json"),
+                    {
+                        variant: "error",
+                    },
+                );
                 throw new Error("invalid_preferences_json");
             }
             const selectedPreferences = {
@@ -863,9 +857,12 @@ export async function mount(root, { signal } = {}) {
                     preferences,
                 )
             ) {
-                showToast(i18n.t("ui.app.settings.language_offline_locked"), {
-                    variant: "warning",
-                });
+                showToast(
+                    i18n.translate("ui.app.settings.language_offline_locked"),
+                    {
+                        variant: "warning",
+                    },
+                );
                 throw new Error("offline_language_settings_readonly");
             }
             await savePreferences(preferences);
@@ -916,7 +913,7 @@ export async function mount(root, { signal } = {}) {
             for (const section of contributedSections) {
                 section.commit();
             }
-            showToast(i18n.t("ui.app.settings.saved_alert"), {
+            showToast(i18n.translate("ui.app.settings.saved_alert"), {
                 variant: "success",
             });
             const next = preferences.languagePriority ?? [];

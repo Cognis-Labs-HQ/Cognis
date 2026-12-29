@@ -319,7 +319,7 @@ test("clear-all click does not open popup when empty inbox is rendered", async (
             },
         },
         createI18n: async () => ({
-            t(key) {
+            translate(key) {
                 return key;
             },
         }),
@@ -379,7 +379,7 @@ test("clear-all click does not open popup when empty inbox is rendered", async (
     });
 
     const i18n = {
-        t(key) {
+        translate(key) {
             return key;
         },
     };

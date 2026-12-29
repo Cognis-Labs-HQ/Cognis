@@ -216,7 +216,7 @@ export function showToast(
             : ""
     }<span class="toast-icon" aria-hidden="true">${icon}</span><span class="toast-message">${messageHtml}</span>${
         permanent
-            ? `<button class="toast-dismiss" type="button" aria-label="${escapeHtml(dismissLabel ?? bundledStrings().t("ui.reuse.dismiss"))}">&#x2715;</button>`
+            ? `<button class="toast-dismiss" type="button" aria-label="${escapeHtml(dismissLabel ?? bundledStrings().translate("ui.reuse.dismiss"))}">&#x2715;</button>`
             : ""
     }`;
 

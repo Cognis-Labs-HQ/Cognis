@@ -192,7 +192,7 @@ export async function createEntryFixture(context, { direct = false } = {}) {
         },
         globals,
     );
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     host.ctx.capabilities.contribute("ui:log", (...args) =>
         state.logs.push(args),
     );

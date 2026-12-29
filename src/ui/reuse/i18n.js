@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE } from "./locale-policy.js";
  * Lightweight i18n layer backed by per-locale strings.xml files.
  *
  * - createI18n(options)              — loads locale strings for the user's preferred language(s)
- *                                      and returns a `{ t(key) }` resolver.
+ *                                      and returns a `{ translate(key) }` resolver.
  *                                      Pass `componentStringBaseUrls` to merge additional per-component
  *                                      strings alongside the core locale file. Missing or empty
  *                                      locale values fall back to English XML; unresolved keys throw.
@@ -22,7 +22,7 @@ import { DEFAULT_LOCALE } from "./locale-policy.js";
  *
  * Usage:
  *   const i18n = await createI18n({ preferredLanguages: ['es', 'en'], componentStringBaseUrls: ['/static/my-component/languages'] });
- *   i18n.t('ui.reuse.save');   // → 'Guardar'
+ *   i18n.translate('ui.reuse.save');   // → 'Guardar'
  *   applyStaticTranslations(i18n);
  */
 
@@ -563,7 +563,7 @@ export async function createI18n(options = {}) {
 
     return {
         locale: activeLocale,
-        t(key) {
+        translate(key) {
             const value = strings.get(key);
             return requireTranslation(value, key);
         },
@@ -574,28 +574,28 @@ export function applyStaticTranslations(i18n, root = document) {
     root.querySelectorAll("[data-i18n]").forEach((element) => {
         const key = element.getAttribute("data-i18n");
         if (!key) return;
-        const value = i18n.t(key);
+        const value = i18n.translate(key);
         if (value) element.textContent = value;
     });
 
     root.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
         const key = element.getAttribute("data-i18n-placeholder");
         if (!key) return;
-        const value = i18n.t(key);
+        const value = i18n.translate(key);
         if (value) element.setAttribute("placeholder", value);
     });
 
     root.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
         const key = element.getAttribute("data-i18n-aria-label");
         if (!key) return;
-        const value = i18n.t(key);
+        const value = i18n.translate(key);
         if (value) element.setAttribute("aria-label", value);
     });
 
     root.querySelectorAll("[data-i18n-alt]").forEach((element) => {
         const key = element.getAttribute("data-i18n-alt");
         if (!key) return;
-        const value = i18n.t(key);
+        const value = i18n.translate(key);
         if (value) element.setAttribute("alt", value);
     });
 }
@@ -604,14 +604,14 @@ export function applyStaticTranslations(i18n, root = document) {
  * Returns a new i18n resolver backed by `baseI18n` for core strings, with
  * component-specific strings loaded from `stringsBaseUrl` taking precedence.
  * Component strings are kept in a separate map; base strings are accessed via
- * `baseI18n.t()` at lookup time. Falls back to the default catalog when the
+ * `baseI18n.translate()` at lookup time. Falls back to the default catalog when the
  * preferred-locale key is absent or empty. Missing English fallback keys throw
  * `missing_translation:<key>`; extending a resolver does not change language preferences.
  *
- * @param {{ locale: string, t: Function }} baseI18n
+ * @param {{ locale: string, translate: Function }} baseI18n
  * @param {string|string[]|null|undefined} stringsBaseUrl - Base URL or URLs for component strings
  * @param {{revision?: string, requireAvailableBundle?: boolean}} options - Content revision and whether each configured bundle must load in at least one resolution locale.
- * @returns {Promise<{ locale: string, t: Function }>}
+ * @returns {Promise<{ locale: string, translate: Function }>}
  */
 export async function extendI18n(baseI18n, stringsBaseUrl, options = {}) {
     const baseUrls = Array.isArray(stringsBaseUrl)
@@ -628,9 +628,9 @@ export async function extendI18n(baseI18n, stringsBaseUrl, options = {}) {
     );
     return {
         locale: baseI18n.locale,
-        t(key) {
+        translate(key) {
             return requireTranslation(
-                extra.has(key) ? extra.get(key) : baseI18n.t(key),
+                extra.has(key) ? extra.get(key) : baseI18n.translate(key),
                 key,
             );
         },
@@ -638,7 +638,7 @@ export async function extendI18n(baseI18n, stringsBaseUrl, options = {}) {
 }
 
 export function applyDocumentTitle(i18n, key) {
-    const value = i18n.t(key);
+    const value = i18n.translate(key);
     if (value) document.title = value;
 }
 

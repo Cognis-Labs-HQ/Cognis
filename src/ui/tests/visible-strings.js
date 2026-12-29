@@ -85,8 +85,9 @@ export function visibleStrings(source) {
                 node.type === "LogicalExpression" &&
                 field === "right" &&
                 (node.left.object?.name === "labels" ||
-                    key(node.left.callee?.property) === "t" ||
-                    key(node.left.expression?.callee?.property) === "t") &&
+                    key(node.left.callee?.property) === "translate" ||
+                    key(node.left.expression?.callee?.property) ===
+                        "translate") &&
                 node.operator !== "&&"
             )
                 display = true;

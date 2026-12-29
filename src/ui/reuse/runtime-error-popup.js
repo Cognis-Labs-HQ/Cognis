@@ -197,7 +197,7 @@ function getConsoleEntriesMarkup(i18n, consoleEntries = null) {
               -MAX_CONSOLE_ENTRY_COUNT,
           );
     if (!effectiveConsoleEntries.length) {
-        return `<p>${escapeHtml(i18n.t("ui.reuse.runtime_error_popup_console_empty"))}</p>`;
+        return `<p>${escapeHtml(i18n.translate("ui.reuse.runtime_error_popup_console_empty"))}</p>`;
     }
     const renderedEntries = effectiveConsoleEntries
         .map(
@@ -215,7 +215,7 @@ function getConsoleEntriesText(i18n, consoleEntries = null) {
               -MAX_CONSOLE_ENTRY_COUNT,
           );
     if (!effectiveConsoleEntries.length) {
-        return i18n.t("ui.reuse.runtime_error_popup_console_empty");
+        return i18n.translate("ui.reuse.runtime_error_popup_console_empty");
     }
     return effectiveConsoleEntries
         .map(
@@ -230,11 +230,11 @@ function buildCrashDetailText(
     { errorMessage, context, pageUrl, errorStack, consoleEntriesText } = {},
 ) {
     return [
-        `${i18n.t("ui.reuse.runtime_error_popup_summary")}\n${errorMessage}`,
-        `${i18n.t("ui.reuse.runtime_error_popup_context")}\n${context}`,
-        `${i18n.t("ui.reuse.runtime_error_popup_page_url")}\n${pageUrl}`,
-        `${i18n.t("ui.reuse.runtime_error_popup_stack")}\n${errorStack}`,
-        `${i18n.t("ui.reuse.runtime_error_popup_console")}\n${consoleEntriesText}`,
+        `${i18n.translate("ui.reuse.runtime_error_popup_summary")}\n${errorMessage}`,
+        `${i18n.translate("ui.reuse.runtime_error_popup_context")}\n${context}`,
+        `${i18n.translate("ui.reuse.runtime_error_popup_page_url")}\n${pageUrl}`,
+        `${i18n.translate("ui.reuse.runtime_error_popup_stack")}\n${errorStack}`,
+        `${i18n.translate("ui.reuse.runtime_error_popup_console")}\n${consoleEntriesText}`,
     ].join("\n\n");
 }
 
@@ -273,14 +273,14 @@ export async function openRuntimeErrorPopup({
             return bundledStrings();
         });
         const normalizedErrorMessage =
-            message || i18n.t("ui.reuse.unknown_error");
+            message || i18n.translate("ui.reuse.unknown_error");
         const contextParts = [];
-        const localizedContext = contextKey ? i18n.t(contextKey) : "";
+        const localizedContext = contextKey ? i18n.translate(contextKey) : "";
         if (localizedContext) contextParts.push(localizedContext);
         else if (context) contextParts.push(context);
         if (contextDetail) contextParts.push(contextDetail);
         const resolvedContext =
-            contextParts.join(": ") || i18n.t("ui.reuse.unknown");
+            contextParts.join(": ") || i18n.translate("ui.reuse.unknown");
         const resolvedPageUrl =
             typeof window === "undefined" ? "" : window.location.href;
         const resolvedStack = normalizedErrorStack || normalizedErrorMessage;
@@ -295,7 +295,7 @@ export async function openRuntimeErrorPopup({
             errorStack: resolvedStack,
             consoleEntriesText: resolvedConsoleEntriesText,
         });
-        const brandName = i18n.t("ui.shared.brand.name");
+        const brandName = i18n.translate("ui.shared.brand.name");
 
         const popupBody = () => `
             <div class="popup-error-report">
@@ -304,41 +304,41 @@ export async function openRuntimeErrorPopup({
                     <span class="popup-error-report-brand-name">${escapeHtml(brandName)}</span>
                 </div>
                 <section>
-                    <h3>${escapeHtml(i18n.t("ui.reuse.runtime_error_popup_summary"))}</h3>
+                    <h3>${escapeHtml(i18n.translate("ui.reuse.runtime_error_popup_summary"))}</h3>
                     <pre class="popup-error-report-trace">${escapeHtml(normalizedErrorMessage)}</pre>
                 </section>
                 <section>
-                    <h3>${escapeHtml(i18n.t("ui.reuse.runtime_error_popup_context"))}</h3>
+                    <h3>${escapeHtml(i18n.translate("ui.reuse.runtime_error_popup_context"))}</h3>
                     <pre class="popup-error-report-trace">${escapeHtml(resolvedContext)}</pre>
                 </section>
                 <section>
-                    <h3>${escapeHtml(i18n.t("ui.reuse.runtime_error_popup_page_url"))}</h3>
+                    <h3>${escapeHtml(i18n.translate("ui.reuse.runtime_error_popup_page_url"))}</h3>
                     <pre class="popup-error-report-trace">${escapeHtml(resolvedPageUrl)}</pre>
                 </section>
                 <section>
-                    <h3>${escapeHtml(i18n.t("ui.reuse.runtime_error_popup_stack"))}</h3>
+                    <h3>${escapeHtml(i18n.translate("ui.reuse.runtime_error_popup_stack"))}</h3>
                     <pre class="popup-error-report-trace">${escapeHtml(resolvedStack)}</pre>
                 </section>
                 <section>
-                    <h3>${escapeHtml(i18n.t("ui.reuse.runtime_error_popup_console"))}</h3>
+                    <h3>${escapeHtml(i18n.translate("ui.reuse.runtime_error_popup_console"))}</h3>
                     ${getConsoleEntriesMarkup(i18n, consoleEntries)}
                 </section>
             </div>
         `;
 
         const popupAction = await openPopup({
-            title: i18n.t("ui.reuse.runtime_error_popup_title"),
+            title: i18n.translate("ui.reuse.runtime_error_popup_title"),
             body: popupBody,
             variant: "danger",
             maxWidth: "960px",
             actions: [
                 {
                     id: "copy",
-                    label: i18n.t("ui.reuse.copy"),
+                    label: i18n.translate("ui.reuse.copy"),
                 },
                 {
                     id: "close",
-                    label: i18n.t("ui.reuse.dismiss"),
+                    label: i18n.translate("ui.reuse.dismiss"),
                     variant: "confirm",
                 },
             ],

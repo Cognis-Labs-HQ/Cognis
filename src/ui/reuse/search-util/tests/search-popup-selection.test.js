@@ -287,7 +287,7 @@ test("settings search exposes archive action by name and description", () => {
         .join("\n");
     assert.match(
         source,
-        /"data-search-category-label": i18n\.t\("ui\.reuse\.operations"\)/,
+        /"data-search-category-label": i18n\.translate\("ui\.reuse\.operations"\)/,
     );
     assert.match(source, /renderAccountOperationButton/);
     assert.match(source, /ui\.app\.settings\.danger_archive/);
@@ -550,7 +550,7 @@ test("createSearchBar stores shortcut button through search state", async () => 
         const { createSearchBar } =
             await import("../popup.js?create-search-bar-state-test");
         const searchBar = createSearchBar({
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             endpoint: "/api/v1/search",
             onSelect() {},
         });
@@ -652,7 +652,7 @@ test("docs changelogs and study subpages are indexed as pages", () => {
     assert.match(documentsSource, /category: SEARCH_CATEGORY\.documents/);
     assert.match(
         documentsSource,
-        /categoryLabel: i18n\.t\("ui\.reuse\.docs"\)/,
+        /categoryLabel: i18n\.translate\("ui\.reuse\.docs"\)/,
     );
     assert.match(documentsSource, /ui\.layout\.footer\.changelogs/);
     assert.match(studySource, /category: SEARCH_CATEGORY\.pages/);
@@ -681,7 +681,7 @@ test("global pages and messages indexes register from shared surfaces", () => {
     assert.match(layoutSource, /id: "page-profile"/);
     assert.doesNotMatch(
         layoutSource,
-        /category: i18n\.t\("ui\.reuse\.navigation"\)/,
+        /category: i18n\.translate\("ui\.reuse\.navigation"\)/,
     );
     const messagesIndexSource = readFileSync(
         resolve(ROOT, "src/adapters/social/messages/ui/search/index.js"),

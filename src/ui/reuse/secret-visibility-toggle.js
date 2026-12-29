@@ -53,7 +53,9 @@ export function renderSecretVisibilityField({
     id,
     value,
     label = "",
-    toggleLabel = bundledStrings().t("ui.reuse.toggle_secret_visibility"),
+    toggleLabel = bundledStrings().translate(
+        "ui.reuse.toggle_secret_visibility",
+    ),
     escapeHtml = defaultEscapeHtml,
 }) {
     ensureSecretVisibilityStyles();

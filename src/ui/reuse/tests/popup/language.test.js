@@ -27,7 +27,7 @@ test("shared controls follow display changes without a network request", async (
             popup.overlay
                 .querySelector('[data-popup-action="close"]')
                 .getAttribute("aria-label"),
-            strings.t("ui.reuse.close"),
+            strings.translate("ui.reuse.close"),
         );
         const root = fixture.document.createElement("div");
         root.innerHTML =
@@ -37,13 +37,13 @@ test("shared controls follow display changes without a network request", async (
             root
                 .querySelector("[data-carousel-add]")
                 .getAttribute("aria-label"),
-            strings.t("ui.reuse.add"),
+            strings.translate("ui.reuse.add"),
         );
         assert.equal(
             root
                 .querySelector("[data-secret-visibility-toggle]")
                 .getAttribute("aria-label"),
-            strings.t("ui.reuse.toggle_secret_visibility"),
+            strings.translate("ui.reuse.toggle_secret_visibility"),
         );
         popup.dismiss();
         await popup.result;

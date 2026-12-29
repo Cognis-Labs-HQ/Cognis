@@ -14,7 +14,7 @@ for (const role of ["user", "teacher", "admin", "owner"]) {
                     website: "https://example.com",
                     visibility: "friends",
                 },
-                { t: (key) => key },
+                { translate: (key) => key },
             ).map((field) => [field.name, field]),
         );
         assert.equal(fields.get("displayName").maxCharacters, 80);

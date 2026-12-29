@@ -47,7 +47,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | Local File Storage         | `src/adapters/file/local/`          | `0.1.30`   |
 | File Quota                 | `src/adapters/file/quota/`          | `1.0.28`   |
 | Local Auth                 | `src/adapters/auth/local/`          | `0.4.6`    |
-| User Keyring               | `src/adapters/auth/keyring/`        | `2.1.17`   |
+| User Keyring               | `src/adapters/auth/keyring/`        | `2.1.18`   |
 | LDAP Auth                  | `src/adapters/auth/ldap/`           | `0.5.43`   |
 | OIDC Auth                  | `src/adapters/auth/oidc/`           | `0.1.27`   |
 | SAML Auth                  | `src/adapters/auth/saml/`           | `0.1.27`   |
@@ -57,7 +57,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | MariaDB Database           | `src/adapters/db/mariadb/`          | `0.5.37`   |
 | SQLite Database            | `src/adapters/db/sqlite/`           | `0.3.32`   |
 | Memory Database            | `src/adapters/db/memory/`           | `0.1.27`   |
-| Registration Token         | `src/adapters/registration/token/`  | `0.1.46`   |
+| Registration Token         | `src/adapters/registration/token/`  | `0.1.47`   |
 | Public Registration        | `src/adapters/registration/public/` | `0.1.28`   |
 | Profile (Social)           | `src/adapters/social/profile/`      | `3.0.32`   |
 | Messages (Social)          | `src/adapters/social/messages/`     | `2.7.70`   |
@@ -82,7 +82,7 @@ Cognis 内部コンポーネントの依存関係は `<=<tested-version>` の範
 | Share                 | `src/gateways/share/`         | `1.9.37`   |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31`   |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.29`   |
-| Social                | `src/gateways/social/`        | `1.4.10`   |
+| Social                | `src/gateways/social/`        | `1.4.11`   |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.14`   |
 | Registration          | `src/gateways/registration/`  | `1.2.30`   |
 | Logging               | `src/gateways/logging/`       | `1.5.36`   |

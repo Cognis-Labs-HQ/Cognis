@@ -229,7 +229,7 @@ export function createRoomFixture() {
     state.renderThread = dependencies["./message-render.js"].renderThread;
     state.create = () =>
         load("room-state.js").createMessagesRoomState({
-            i18n: { t: String },
+            i18n: { translate: String },
             currentAccountId: "reader",
             signal: controller.signal,
             getRoomKey: (...args) => state.key(...args),

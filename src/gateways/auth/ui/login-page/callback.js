@@ -20,8 +20,8 @@ export async function mount(root) {
         i18n,
         preferenceKey: "sso-callback-layout",
         pageContext: {
-            title: i18n.t("ui.app.login.title"),
-            subtitle: i18n.t("ui.app.login.page_subtitle"),
+            title: i18n.translate("ui.app.login.title"),
+            subtitle: i18n.translate("ui.app.login.page_subtitle"),
         },
         showTopbar: false,
         showNavbar: false,
@@ -32,14 +32,16 @@ export async function mount(root) {
         elements: [
             {
                 id: "sso-callback-error",
-                label: i18n.t("ui.app.login.sso_callback_failed"),
+                label: i18n.translate("ui.app.login.sso_callback_failed"),
                 pinned: true,
                 gridSize: { default: [12, 4], min: [8, 3], max: "full" },
                 render: () =>
                     renderInPageCallout({
                         variant: "danger",
-                        title: i18n.t("ui.app.login.sso_callback_failed"),
-                        bodyHtml: `<a class="btn-neutral btn-animated" href="/login">${escapeHtml(i18n.t("ui.reuse.back"))}</a>`,
+                        title: i18n.translate(
+                            "ui.app.login.sso_callback_failed",
+                        ),
+                        bodyHtml: `<a class="btn-neutral btn-animated" href="/login">${escapeHtml(i18n.translate("ui.reuse.back"))}</a>`,
                     }),
             },
         ],

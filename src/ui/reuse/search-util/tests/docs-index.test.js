@@ -40,7 +40,9 @@ test("documentation titles arrive before content, content concurrency is bounded
                 loadDocumentsIndex: loadDocumentsIndex,
                 readDocumentsLanguages: readDocumentsLanguages,
             },
-            "../i18n.js": { createI18n: async () => ({ t: (key) => key }) },
+            "../i18n.js": {
+                createI18n: async () => ({ translate: (key) => key }),
+            },
         },
         {
             localStorage: { getItem: () => null },

@@ -40,7 +40,7 @@ function createCriteriaCheckId() {
 export function attachCriteriaCheck(field, criteria, options = {}) {
     const genericMessage =
         options.genericMessage ??
-        bundledStrings().t("ui.reuse.field_requirements");
+        bundledStrings().translate("ui.reuse.field_requirements");
 
     const indicatorId = `criteria-check-${field.name || field.id || createCriteriaCheckId()}`;
     const indicator = document.createElement("p");

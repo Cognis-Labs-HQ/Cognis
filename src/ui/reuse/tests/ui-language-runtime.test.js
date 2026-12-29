@@ -143,7 +143,7 @@ test("enabled component strings are warmed and active-language redraw resolves l
         persistLocale: false,
         preferredLanguages: ["en"],
     });
-    assert.equal(before.t("title"), "English");
+    assert.equal(before.translate("title"), "English");
     const requests = host.requests.length;
     disconnected = true;
     state.selectUiLanguage("de");
@@ -154,9 +154,9 @@ test("enabled component strings are warmed and active-language redraw resolves l
         componentStringBaseUrls: ["/static/component/languages"],
     });
     assert.equal(after.locale, "de");
-    assert.equal(after.t("title"), "Deutsch");
-    assert.equal(after.t("fallback"), "English fallback");
-    assert.throws(() => after.t("missing"), {
+    assert.equal(after.translate("title"), "Deutsch");
+    assert.equal(after.translate("fallback"), "English fallback");
+    assert.throws(() => after.translate("missing"), {
         code: "missing_translation",
         key: "missing",
     });
@@ -218,7 +218,7 @@ test("language shortcut commits after two seconds, coalesces clicks and releases
         globals,
     );
     const options = {
-        i18n: { locale: "en", t: (key) => key },
+        i18n: { locale: "en", translate: (key) => key },
         preferences: { languagePriority: ["en", "de", "ja"] },
         showToast: () => assert.fail("no error toast"),
         navigateTo: () => {},

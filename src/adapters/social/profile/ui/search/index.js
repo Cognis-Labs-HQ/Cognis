@@ -12,7 +12,7 @@ function postAuthorLabel(post, i18n) {
         post.author?.handle ||
         post.authorHandle ||
         post.accountId ||
-        i18n.t("ui.layout.search.post")
+        i18n.translate("ui.layout.search.post")
     );
 }
 
@@ -49,7 +49,7 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
         ? [
               {
                   category: POSTS_CATEGORY,
-                  categoryLabel: i18n.t("ui.layout.search.posts"),
+                  categoryLabel: i18n.translate("ui.layout.search.posts"),
                   items,
               },
           ]

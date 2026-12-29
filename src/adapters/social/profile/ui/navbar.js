@@ -35,7 +35,7 @@ function translateOptions(container) {
         "[data-availability-option]",
     )) {
         option.querySelector("[data-availability-label]").textContent =
-            menuTranslations.t(
+            menuTranslations.translate(
                 `ui.app.profile.availability.${option.dataset.availabilityOption}`,
             );
     }
@@ -168,7 +168,7 @@ function mountAvailabilityControl() {
 }
 
 function updateAvailabilitySelection(container, indicator, status, i18n) {
-    const label = i18n.t(`ui.app.profile.availability.${status}`);
+    const label = i18n.translate(`ui.app.profile.availability.${status}`);
     const value = container.querySelector(".availability-menu-value");
     const currentDot = container.querySelector(
         ".availability-menu-toggle .availability-menu-dot",

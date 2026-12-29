@@ -128,7 +128,7 @@ function defaultRenderPresenceEntry(entry, i18n) {
         String(entry.displayName || entry.handle || "")
             .replace(/^#+/, "")
             .trim() ||
-        i18n?.t("ui.reuse.guest") ||
+        i18n?.translate("ui.reuse.guest") ||
         "?";
     const handle = String(entry.handle || "").replace(/^[@#]+/, "");
     const active = Boolean(entry.active);
@@ -335,7 +335,10 @@ export function createPresenceTracker({
         container = document.createElement("section");
         container.className = "page-presence";
         if (i18n)
-            container.setAttribute("aria-label", i18n.t("ui.layout.presence"));
+            container.setAttribute(
+                "aria-label",
+                i18n.translate("ui.layout.presence"),
+            );
         container.hidden = true;
         const contentGrid = parent.querySelector(".content-grid");
         const presenceSlot = parent.querySelector("#page-presence-section");

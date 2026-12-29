@@ -31,12 +31,12 @@ for (const locale of SUPPORTED_LOCALES) {
         const bundled = bundledStrings(["xx", locale + "-XX"]);
         assert.equal(bundled.locale, locale);
         for (const [key, value] of Object.entries(expected))
-            assert.equal(bundled.t(key), value, key);
+            assert.equal(bundled.translate(key), value, key);
     });
 }
 
 test("bundled labels reject keys missing from the fallback catalog", () => {
-    assert.throws(() => bundledStrings(["ja"]).t("missing.test.key"), {
+    assert.throws(() => bundledStrings(["ja"]).translate("missing.test.key"), {
         code: "missing_translation",
         key: "missing.test.key",
     });
@@ -50,7 +50,7 @@ test("a blank bundled translation uses the default locale", (context) => {
     });
     japanese[key] = " ";
     assert.equal(
-        bundledStrings(["ja"]).t(key),
-        bundledStrings([DEFAULT_LOCALE]).t(key),
+        bundledStrings(["ja"]).translate(key),
+        bundledStrings([DEFAULT_LOCALE]).translate(key),
     );
 });

@@ -115,7 +115,7 @@ test("Back from Explore remounts the complete locked-mode deck at the saved card
         location,
         window: { addEventListener() {} },
         document: { documentElement: { lang: "en" } },
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         applyDocumentTitle() {},
         loadStudyNestedNavigationModel: async () => ({
             selectedLanguageCode: "ja",

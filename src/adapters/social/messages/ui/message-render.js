@@ -164,7 +164,7 @@ async function collectMessageSearchGroups({ i18n }) {
         ? [
               {
                   category: MESSAGES_CATEGORY,
-                  categoryLabel: i18n.t("ui.reuse.messages"),
+                  categoryLabel: i18n.translate("ui.reuse.messages"),
                   items,
               },
           ]
@@ -239,12 +239,12 @@ function renderMessageStatus(
     }
     if (!isDelivered) {
         const titleAttribute = escapeHtml(
-            i18n.t("module.social.messages.receipt_sent"),
+            i18n.translate("module.social.messages.receipt_sent"),
         );
         return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--sent">${statusUnknownSvgMarkup()}</span></span>`;
     }
     const titleAttribute = escapeHtml(
-        i18n.t("module.social.messages.receipt_delivered"),
+        i18n.translate("module.social.messages.receipt_delivered"),
     );
     return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--delivered">${statusSentSvgMarkup()}</span></span>`;
 }
@@ -374,12 +374,13 @@ function renderReactionRows(message, i18n, isOwn = false) {
         ),
     );
     const detailsButtonLabel =
-        i18n?.t("module.social.messages.emoji_more") ?? "···";
+        i18n?.translate("module.social.messages.emoji_more") ?? "···";
     const detailsButton =
         hiddenReactionCount > 0
             ? `<button type="button" class="messages-reaction-chip messages-reaction-more-btn messages-reaction-more-btn--details" data-reaction-details="1" data-reaction-details-payload="${escapeHtml(reactionDetailsPayload)}" data-message-id="${escapeHtml(message.id)}" title="${escapeHtml(detailsButtonLabel)}">+${escapeHtml(String(hiddenReactionCount))}</button>`
             : "";
-    const moreLabel = i18n?.t("module.social.messages.emoji_more") ?? "···";
+    const moreLabel =
+        i18n?.translate("module.social.messages.emoji_more") ?? "···";
     const moreButton = `<button type="button" class="messages-reaction-more-btn" title="${escapeHtml(moreLabel)}" data-message-id="${escapeHtml(message.id)}" data-reaction-more="1">···</button>`;
     const activeRowClass = hasChips
         ? "messages-reactions-row messages-reactions-row--has-active"
@@ -490,7 +491,7 @@ export function showReadReceiptHoverPopup(statusElement, readers, i18n) {
         return;
     }
     const heading = i18n
-        .t("module.social.messages.receipt_seen_by_count")
+        .translate("module.social.messages.receipt_seen_by_count")
         .replace("{count}", String(readers.length));
     const readerItems = readers
         .map((reader) => {
@@ -538,30 +539,11 @@ export function destroyMessageHoverPopups() {
     readReceiptHoverPopup.destroy();
 }
 
-export function parseEncodedPayload(rawPayload) {
-    const normalizedRawPayload = String(rawPayload ?? "[]");
-    const parseCandidates = [normalizedRawPayload];
-    try {
-        parseCandidates.unshift(decodeURIComponent(normalizedRawPayload));
-    } catch {
-        // continue with raw payload candidate below
-    }
-    for (const candidate of parseCandidates) {
-        try {
-            const parsed = JSON.parse(candidate);
-            if (Array.isArray(parsed)) return parsed;
-        } catch {
-            // continue to next candidate
-        }
-    }
-    return [];
-}
-
 export async function openReactionDetailsPopup(reactionDetailsRows, i18n) {
     const rows = Array.isArray(reactionDetailsRows) ? reactionDetailsRows : [];
     if (rows.length === 0) return;
-    const heading = i18n.t("adapter.social.messages.reactions");
-    const closeLabel = i18n.t("ui.reuse.close");
+    const heading = i18n.translate("adapter.social.messages.reactions");
+    const closeLabel = i18n.translate("ui.reuse.close");
     const detailRows = rows.flatMap((row) => {
         const emoji = String(row?.emoji ?? "").trim();
         const emojiLabel = emojiDisplayName(emoji, i18n);
@@ -896,7 +878,7 @@ export async function renderThread(
     if (hasMore && oldestCreatedAt) {
         container.insertAdjacentHTML(
             "afterbegin",
-            `<button type="button" class="messages-load-earlier-btn" data-before-time="${escapeHtml(oldestCreatedAt)}">${escapeHtml(i18n.t("module.social.messages.load_earlier"))}</button>`,
+            `<button type="button" class="messages-load-earlier-btn" data-before-time="${escapeHtml(oldestCreatedAt)}">${escapeHtml(i18n.translate("module.social.messages.load_earlier"))}</button>`,
         );
     }
 
@@ -925,7 +907,7 @@ export async function loadRooms(i18n, { getRoomKey, isCurrent = () => true }) {
             ) {
                 return {
                     ...room,
-                    lastMessagePreview: i18n.t(
+                    lastMessagePreview: i18n.translate(
                         "module.social.messages.preview_event",
                     ),
                 };
@@ -938,7 +920,9 @@ export async function loadRooms(i18n, { getRoomKey, isCurrent = () => true }) {
                 ...room,
                 lastMessagePreview: previewText
                     ? previewText.slice(0, 90)
-                    : i18n.t("module.social.messages.preview_encrypted"),
+                    : i18n.translate(
+                          "module.social.messages.preview_encrypted",
+                      ),
             };
         }),
     );

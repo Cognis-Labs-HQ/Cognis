@@ -135,12 +135,12 @@ test("single-word labels are checked in visible contexts only", () => {
         'const group = {category: "Pages"};',
         'item.dataset.searchCategory = "Chats";',
         'item.innerHTML = `<a data-search-category="Posts"></a>`;',
-        'const title = i18n?.t("calendar.meeting") ?? "Meeting";',
+        'const title = i18n?.translate("calendar.meeting") ?? "Meeting";',
         'let dismissLabel = "Dismiss";',
         'function render({toggleLabel = "Reveal"}) {}',
         'const genericMessage = options.genericMessage ?? "Try again";',
         'item.dataset.status = "free";',
-        'item.title = i18n.t("ui.title");',
+        'item.title = i18n.translate("ui.title");',
     ].join("\n");
     assert.deepEqual(
         visibleStrings(source).map((issue) => issue.text),

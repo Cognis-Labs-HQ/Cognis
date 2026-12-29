@@ -54,11 +54,11 @@ export function renderReminderField({
         }
     }
     options.sort((left, right) => left.minutes - right.minutes);
-    const reminderHeading = `${escapeHtml(i18n.t("gateway.calendar.event_reminders"))}${showDefaultTooltip ? ` ${renderInfoTooltip(i18n.t("gateway.calendar.reminders_default_tooltip"), i18n.t("ui.reuse.more_information"), "calendar-reminders-default")}` : ""}`;
+    const reminderHeading = `${escapeHtml(i18n.translate("gateway.calendar.event_reminders"))}${showDefaultTooltip ? ` ${renderInfoTooltip(i18n.translate("gateway.calendar.reminders_default_tooltip"), i18n.translate("ui.reuse.more_information"), "calendar-reminders-default")}` : ""}`;
     return `<div class="form-builder-field calendar-reminder-field">
       <span class="form-builder-label-text">${reminderHeading}</span>
-      <div id="calendar-popup-reminder-offsets" class="calendar-reminder-options" role="group" aria-label="${escapeHtml(i18n.t("gateway.calendar.event_reminders"))}">
-        ${options.map((option) => `<label class="calendar-checkbox-row calendar-checkbox-row--styled"><input class="choice-checkbox" type="checkbox" name="calendar-popup-reminder-offset" value="${option.minutes}"${selectedSet.has(option.minutes) ? " checked" : ""} /><span>${escapeHtml(i18n.t(option.key).replace("{minutes}", String(option.minutes)))}</span></label>`).join("")}
+      <div id="calendar-popup-reminder-offsets" class="calendar-reminder-options" role="group" aria-label="${escapeHtml(i18n.translate("gateway.calendar.event_reminders"))}">
+        ${options.map((option) => `<label class="calendar-checkbox-row calendar-checkbox-row--styled"><input class="choice-checkbox" type="checkbox" name="calendar-popup-reminder-offset" value="${option.minutes}"${selectedSet.has(option.minutes) ? " checked" : ""} /><span>${escapeHtml(i18n.translate(option.key).replace("{minutes}", String(option.minutes)))}</span></label>`).join("")}
       </div>
     </div>`;
 }

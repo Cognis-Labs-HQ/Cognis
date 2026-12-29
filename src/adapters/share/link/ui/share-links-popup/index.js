@@ -143,52 +143,59 @@ async function openLocalizedShareLinksPopup(options) {
     return openShareLinksPopup({
         ...options,
         labels: {
-            cancel: i18n.t("ui.reuse.cancel"),
-            empty: i18n.t("adapter.share.link.popup.empty"),
-            statusActive: i18n.t("adapter.share.link.popup.active"),
-            statusExpired: i18n.t("adapter.share.link.popup.expired"),
-            expiresAtLabel: i18n.t("adapter.share.link.popup.expires"),
-            expiredAtLabel: i18n.t("adapter.share.link.popup.expired"),
-            copyLink: i18n.t("adapter.share.link.popup.copy"),
-            revoke: i18n.t("adapter.share.link.popup.revoke"),
-            copySuccess: i18n.t("adapter.share.link.popup.copied"),
-            copyFailed: i18n.t("adapter.share.link.popup.copy_failed"),
-            createFailed: i18n.t("adapter.share.link.popup.create_failed"),
-            deleteFailed: i18n.t("adapter.share.link.popup.delete_failed"),
-            close: options.labels?.done || i18n.t("ui.reuse.close"),
-            linkMethod: i18n.t("adapter.share.link.name"),
-            userMethod: i18n.t("adapter.share.link.popup.user"),
-            methods: i18n.t("share.shares.popup_options"),
-            createdAtLabel: i18n.t("share.shares.popup_created"),
-            createLinkShare: i18n.t("adapter.share.link.popup.create"),
-            updateLinkShare: i18n.t("share.shares.popup_update"),
-            updateUserShare: i18n.t("share.shares.popup_update"),
-            shareWithPrefix: i18n.t("share.shares.popup_share_with"),
-            usersCountLabel: i18n.t("share.shares.popup_users_count"),
-            permission: i18n.t("share.shares.popup_permission"),
-            readPermission: i18n.t("share.shares.popup_read"),
-            writePermission: i18n.t("share.shares.popup_write"),
-            users: i18n.t("share.shares.popup_users"),
-            userSearchPlaceholder: i18n.t("share.shares.popup_user_search"),
+            cancel: i18n.translate("ui.reuse.cancel"),
+            empty: i18n.translate("adapter.share.link.popup.empty"),
+            statusActive: i18n.translate("adapter.share.link.popup.active"),
+            statusExpired: i18n.translate("adapter.share.link.popup.expired"),
+            expiresAtLabel: i18n.translate("adapter.share.link.popup.expires"),
+            expiredAtLabel: i18n.translate("adapter.share.link.popup.expired"),
+            copyLink: i18n.translate("adapter.share.link.popup.copy"),
+            revoke: i18n.translate("adapter.share.link.popup.revoke"),
+            copySuccess: i18n.translate("adapter.share.link.popup.copied"),
+            copyFailed: i18n.translate("adapter.share.link.popup.copy_failed"),
+            createFailed: i18n.translate(
+                "adapter.share.link.popup.create_failed",
+            ),
+            deleteFailed: i18n.translate(
+                "adapter.share.link.popup.delete_failed",
+            ),
+            close: options.labels?.done || i18n.translate("ui.reuse.close"),
+            linkMethod: i18n.translate("adapter.share.link.name"),
+            userMethod: i18n.translate("adapter.share.link.popup.user"),
+            methods: i18n.translate("share.shares.popup_options"),
+            createdAtLabel: i18n.translate("share.shares.popup_created"),
+            createLinkShare: i18n.translate("adapter.share.link.popup.create"),
+            updateLinkShare: i18n.translate("share.shares.popup_update"),
+            updateUserShare: i18n.translate("share.shares.popup_update"),
+            shareWithPrefix: i18n.translate("share.shares.popup_share_with"),
+            usersCountLabel: i18n.translate("share.shares.popup_users_count"),
+            permission: i18n.translate("share.shares.popup_permission"),
+            readPermission: i18n.translate("share.shares.popup_read"),
+            writePermission: i18n.translate("share.shares.popup_write"),
+            users: i18n.translate("share.shares.popup_users"),
+            userSearchPlaceholder: i18n.translate(
+                "share.shares.popup_user_search",
+            ),
             ...options.labels,
             send:
-                options.labels?.send || i18n.t("adapter.share.link.email.send"),
+                options.labels?.send ||
+                i18n.translate("adapter.share.link.email.send"),
             emailRecipients:
                 options.labels?.emailRecipients ||
-                i18n.t("adapter.share.link.email.recipients"),
+                i18n.translate("adapter.share.link.email.recipients"),
             emailRecipientsPlaceholder:
                 options.labels?.emailRecipientsPlaceholder ||
-                i18n.t("adapter.share.link.email.placeholder"),
+                i18n.translate("adapter.share.link.email.placeholder"),
             emailRecipientsRequired:
                 options.labels?.emailRecipientsRequired ||
-                i18n.t("adapter.share.link.email.required"),
+                i18n.translate("adapter.share.link.email.required"),
             emailSent:
                 options.labels?.emailSent ||
-                i18n.t("adapter.share.link.email.sent"),
-            emailUnknown: i18n.t("adapter.share.link.email.unknown"),
+                i18n.translate("adapter.share.link.email.sent"),
+            emailUnknown: i18n.translate("adapter.share.link.email.unknown"),
             emailFailed:
                 options.labels?.emailFailed ||
-                i18n.t("adapter.share.link.email.failed"),
+                i18n.translate("adapter.share.link.email.failed"),
         },
     });
 }

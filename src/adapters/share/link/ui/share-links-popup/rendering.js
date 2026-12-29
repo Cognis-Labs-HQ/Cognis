@@ -177,7 +177,7 @@ export function renderPasswordProtectionField(labels, state) {
     const formMarkup = createFormBuilder(
         {
             i18n: {
-                t: () => labels.password,
+                translate: () => labels.password,
             },
             escapeHtml,
             renderInfoTooltip,

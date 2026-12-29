@@ -33,7 +33,7 @@ export function mountNavbar(
                         "application/xml",
                     );
                     return {
-                        t: (key) =>
+                        translate: (key) =>
                             catalog.querySelector(`string[name="${key}"]`)
                                 .textContent,
                     };

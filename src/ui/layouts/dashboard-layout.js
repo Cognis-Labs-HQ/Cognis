@@ -335,7 +335,9 @@ function scheduleDeferredLoginSetup(i18n, signal) {
                         errorName: error?.name,
                     },
                 );
-                showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+                showToast(i18n.translate("ui.reuse.error"), {
+                    variant: "error",
+                });
             }
         },
     );
@@ -722,38 +724,38 @@ function initializeSearchBar(i18n) {
 
     const navigationSearchGroup = {
         category: SEARCH_CATEGORY.pages,
-        categoryLabel: i18n.t("ui.reuse.pages"),
+        categoryLabel: i18n.translate("ui.reuse.pages"),
         items: [
             {
                 id: "page-dashboard",
-                label: i18n.t("ui.reuse.dashboard"),
+                label: i18n.translate("ui.reuse.dashboard"),
                 url: "/dashboard",
             },
             {
                 id: "page-messages",
-                label: i18n.t("ui.reuse.messages"),
+                label: i18n.translate("ui.reuse.messages"),
                 url: "/messages",
             },
             {
                 id: "page-settings",
-                label: i18n.t("ui.reuse.settings"),
+                label: i18n.translate("ui.reuse.settings"),
                 url: "/settings",
             },
             {
                 id: "page-profile",
-                label: i18n.t("ui.reuse.profile"),
+                label: i18n.translate("ui.reuse.profile"),
                 url: "/profile",
             },
             {
                 id: "page-docs",
-                label: i18n.t("ui.reuse.docs"),
+                label: i18n.translate("ui.reuse.docs"),
                 url: "/docs",
             },
             ...(globalThis.__studyGatewayAvailable
                 ? [
                       {
                           id: "page-study",
-                          label: i18n.t("ui.reuse.study"),
+                          label: i18n.translate("ui.reuse.study"),
                           url: "/study",
                       },
                   ]
@@ -762,7 +764,7 @@ function initializeSearchBar(i18n) {
                 ? [
                       {
                           id: "page-classes",
-                          label: i18n.t("ui.reuse.classes"),
+                          label: i18n.translate("ui.reuse.classes"),
                           url: "/classes",
                       },
                   ]
@@ -771,17 +773,17 @@ function initializeSearchBar(i18n) {
                 ? [
                       {
                           id: "page-administration",
-                          label: i18n.t("ui.reuse.administration"),
+                          label: i18n.translate("ui.reuse.administration"),
                           url: "/administration",
                       },
                       {
                           id: "page-users",
-                          label: i18n.t("ui.reuse.users"),
+                          label: i18n.translate("ui.reuse.users"),
                           url: "/users",
                       },
                       {
                           id: "page-modules",
-                          label: `${i18n.t("ui.reuse.administration")} → ${i18n.t("ui.reuse.modules")}`,
+                          label: `${i18n.translate("ui.reuse.administration")} → ${i18n.translate("ui.reuse.modules")}`,
                           url: "/administration/modules",
                       },
                   ]
@@ -792,25 +794,25 @@ function initializeSearchBar(i18n) {
     const settingsLocalSearchGroup = {
         category: SEARCH_CATEGORY.preferences,
         categoryLabel:
-            i18n.t("ui.reuse.administration") +
+            i18n.translate("ui.reuse.administration") +
             " / " +
-            i18n.t("ui.app.settings.preferences"),
+            i18n.translate("ui.app.settings.preferences"),
         items: [
             {
                 id: "settings-general",
-                label: i18n.t("ui.app.settings.general"),
+                label: i18n.translate("ui.app.settings.general"),
                 url: "/settings",
             },
             {
                 id: "settings-language",
-                label: i18n.t("ui.reuse.language"),
+                label: i18n.translate("ui.reuse.language"),
                 url: "/settings#language",
             },
             ...(globalThis.__studyGatewayAvailable
                 ? [
                       {
                           id: "settings-study",
-                          label: i18n.t("ui.reuse.study"),
+                          label: i18n.translate("ui.reuse.study"),
                           url: "/study",
                       },
                   ]
@@ -821,8 +823,8 @@ function initializeSearchBar(i18n) {
     const bar = createSearchBar({
         i18n,
         endpoint: "/api/v1/search",
-        ariaLabel: i18n.t("ui.layout.search.aria"),
-        noResultsText: i18n.t("ui.layout.search.no_results"),
+        ariaLabel: i18n.translate("ui.layout.search.aria"),
+        noResultsText: i18n.translate("ui.layout.search.no_results"),
         localGroups: [navigationSearchGroup, settingsLocalSearchGroup],
         onSelect: async (result) => {
             if (result?.handle) {

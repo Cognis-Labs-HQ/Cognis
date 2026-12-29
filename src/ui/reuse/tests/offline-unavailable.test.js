@@ -39,7 +39,7 @@ function fixture({ headerAvailable = true } = {}) {
         },
         finish: () =>
             finish({
-                t: (key) =>
+                translate: (key) =>
                     key === "ui.reuse.offline_mode_active"
                         ? "Offline"
                         : "Unavailable offline",
