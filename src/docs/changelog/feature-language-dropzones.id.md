@@ -14,7 +14,7 @@ Simpan dan Buang tetap mengendalikan penyimpanan. Pilihan bahasa antarmuka tetap
 
 ## Penyelesaian sesuai masa aktif
 
-Fungsi bantu gestur tetap berada dalam Pengaturan. Kesalahan kelayakan membersihkan penangkapan dan penanda sebelum melaporkan kegagalan. Pelepasan penangkapan tidak menerapkan penempatan setelah pembatalan, penggantian pengendali, atau perubahan baris sumber dan tujuan.
+Pengaturan dan pendaftaran menggunakan tabel pemindahan yang sama. Kesalahan kelayakan membersihkan penangkapan dan penanda sebelum melaporkan kegagalan. Pelepasan penangkapan tidak menerapkan penempatan setelah pembatalan, penggantian pengendali, atau perubahan baris sumber dan tujuan.
 
 ## Komit
 

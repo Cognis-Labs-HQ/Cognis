@@ -1,8 +1,8 @@
-import { bindCapability } from "../../reuse/capabilities.js";
+import { bindCapability } from "./capabilities.js";
 
 const writeDiagnostic = bindCapability("ui:log");
 
-/** Settings list gestures share native and captured-pointer target resolution and cleanup. */
+/** List gestures share native and captured-pointer target resolution and cleanup. */
 const owners = new WeakMap();
 
 /** @param {object} options Owned list selectors and callbacks. @returns {object} Cancel and dispose operations. */
@@ -17,7 +17,10 @@ export function bindListDropzones({
     signal,
     draggingClass,
 }) {
-    const previousOwner = owners.get(root);
+    const bindings = owners.get(root) ?? new Map();
+    owners.set(root, bindings);
+    const previousOwner = bindings.get(zoneSelector);
+    let marker = null;
     const view = root.ownerDocument.defaultView;
     const lifetime = new view.AbortController();
     let active = null;
@@ -37,11 +40,8 @@ export function bindListDropzones({
     }
 
     function clearMarkers() {
-        root.querySelectorAll(
-            ".drop-target-before, .drop-target-after",
-        ).forEach((row) => {
-            row.classList.remove("drop-target-before", "drop-target-after");
-        });
+        marker?.classList.remove("drop-target-before", "drop-target-after");
+        marker = null;
     }
 
     function cancel() {
@@ -108,9 +108,9 @@ export function bindListDropzones({
     function preview(target) {
         clearMarkers();
         if (!target || target.row === active?.row) return;
-        const row =
+        marker =
             target.row ?? target.zone.querySelector("[data-drop-placeholder]");
-        row?.classList.add(
+        marker?.classList.add(
             target.after ? "drop-target-after" : "drop-target-before",
         );
     }
@@ -120,7 +120,7 @@ export function bindListDropzones({
             revision === expectedRevision &&
             !lifetime.signal.aborted &&
             !signal?.aborted &&
-            owners.get(root) === controller &&
+            bindings.get(zoneSelector) === controller &&
             root.isConnected
         );
     }
@@ -166,7 +166,7 @@ export function bindListDropzones({
             } catch (error) {
                 cancel();
                 writeDiagnostic("error", "list_gesture_failed", {
-                    component: "ui.settings",
+                    component: "ui.transferTables",
                     operation: "listGesture",
                     errorName: error?.name,
                 });
@@ -240,9 +240,11 @@ export function bindListDropzones({
     const listeners = {
         pointerdown: onPointerDown,
         dragstart: onDragStart,
-        dragend: cancel,
+        dragend() {
+            if (active && !active.handle) cancel();
+        },
         dragover(event) {
-            if (active?.handle) return;
+            if (!active || active.handle) return;
             const target = resolve(event);
             preview(target);
             if (target) event.preventDefault();
@@ -251,7 +253,7 @@ export function bindListDropzones({
             if (!root.contains(event.relatedTarget)) clearMarkers();
         },
         drop(event) {
-            if (active?.handle) return;
+            if (!active || active.handle) return;
             complete(event);
         },
     };
@@ -276,7 +278,8 @@ export function bindListDropzones({
         cancel();
         observer.disconnect();
         signal?.removeEventListener("abort", dispose);
-        if (owners.get(root) === controller) owners.delete(root);
+        if (bindings.get(zoneSelector) === controller)
+            bindings.delete(zoneSelector);
     }
 
     const observer = new view.MutationObserver(
@@ -285,8 +288,8 @@ export function bindListDropzones({
         }),
     );
     observer.observe(root, { childList: true, subtree: true });
-    const controller = { cancel, dispose };
-    owners.set(root, controller);
+    const controller = { cancel, dispose, signal: lifetime.signal };
+    bindings.set(zoneSelector, controller);
     signal?.addEventListener("abort", dispose, { once: true });
     if (signal?.aborted) dispose();
     previousOwner?.dispose();

@@ -14,7 +14,7 @@ Save and Discard retain ownership of persistence. Language selection remains sep
 
 ## Lifecycle-safe completion
 
-The gesture helper stays within Settings. Eligibility errors clear capture and indicators before reporting failure. Capture release cannot apply a drop after cancellation, owner replacement, or changes to the source and destination rows.
+Settings and registration share the same transfer tables. Eligibility errors clear capture and indicators before reporting failure. Capture release cannot apply a drop after cancellation, owner replacement, or changes to the source and destination rows.
 
 ## Commits
 

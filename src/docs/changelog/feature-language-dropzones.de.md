@@ -14,7 +14,7 @@ Speichern und Verwerfen steuern weiterhin die dauerhafte Übernahme. Die Oberfl�
 
 ## Lebenszyklusgerechter Abschluss
 
-Die Gestenhilfe bleibt in den Einstellungen. Fehler bei der Zulässigkeitsprüfung lösen Zeigerbindung und Markierungen vor der Fehlermeldung. Nach Abbruch, Austausch der Steuerung oder Änderungen an Quell- und Zielzeilen übernimmt die Freigabe der Zeigerbindung keine Ablage.
+Einstellungen und Registrierung verwenden dieselben Übertragungstabellen. Fehler bei der Zulässigkeitsprüfung lösen Zeigerbindung und Markierungen vor der Fehlermeldung. Nach Abbruch, Austausch der Steuerung oder Änderungen an Quell- und Zielzeilen übernimmt die Freigabe der Zeigerbindung keine Ablage.
 
 ## Commits
 
