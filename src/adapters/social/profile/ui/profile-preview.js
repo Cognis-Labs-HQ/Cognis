@@ -53,6 +53,7 @@ function renderAvatar(profile) {
     const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
     return renderer.buildMarkup({
         avatarKey: profile?.avatarKey,
+        username: profile?.handle,
         label: profile?.displayName || profile?.handle || "",
         colorSeed: profile?.handle || profile?.displayName || "",
         avatarClass: "profile-mini-preview__avatar-content",

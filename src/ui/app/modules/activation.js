@@ -115,7 +115,11 @@ function assertSavedRequiredPreferences(module, values, message) {
     throw validationError;
 }
 
-export function dispatchLifecycleRefresh(module, action) {
+export function dispatchLifecycleRefresh(
+    module,
+    action,
+    refreshNavigation = true,
+) {
     window.dispatchEvent(
         new CustomEvent("cognis:module-lifecycle-changed", {
             detail: {
@@ -126,6 +130,7 @@ export function dispatchLifecycleRefresh(module, action) {
             },
         }),
     );
+    if (!refreshNavigation) return;
     window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
     window.dispatchEvent(new Event("cognis:navbar-refresh"));
 }

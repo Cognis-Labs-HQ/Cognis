@@ -1,30 +1,31 @@
+import { ensurePageStylesheet } from "/static/reuse/page-styles.js";
+import { loadTemplate } from "/static/reuse/template-loader.js";
+import { formatTemplate } from "/static/reuse/format-template.js";
+import { createLogCalendar } from "./calendar.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
-import { formatDateTime } from "/static/reuse/timestamp.js";
+import {
+    formatDateTime,
+    getEffectiveTimezone,
+} from "/static/reuse/timestamp.js";
+
+import {
+    createPagination,
+    bindPaginationControls,
+    preservePaginationFocus,
+    renderPaginationControls,
+} from "/static/reuse/pagination.js";
 
 const log = bindCapability("ui:log");
 
-const MAX_DISPLAYED_LOGS = 400;
 const RECONNECT_DELAY_MS = 2000;
 const MAX_SILENT_RECONNECT_ATTEMPTS = 2;
-const AUTO_REFRESH_INTERVAL_MS = 5000;
-const TIME_RANGE_MS_BY_KEY = {
-    "5m": 5 * 60 * 1000,
-    "15m": 15 * 60 * 1000,
-    "1h": 60 * 60 * 1000,
-    "6h": 6 * 60 * 60 * 1000,
-    "24h": 24 * 60 * 60 * 1000,
-};
-
-function buildQuery(severity, keyword, timeRange) {
+function buildQuery(severity, keyword) {
     const params = new URLSearchParams();
     if (severity && severity !== "all") {
         params.set("severity", severity);
     }
     if (keyword) {
         params.set("keyword", keyword);
-    }
-    if (timeRange && timeRange !== "all") {
-        params.set("timeRange", timeRange);
     }
     const query = params.toString();
     return query ? `?${query}` : "";
@@ -79,20 +80,6 @@ function renderLogRow(entry, i18n, escapeHtml) {
     `;
 }
 
-function parseEntryTimestampMs(entry) {
-    const parsed = Date.parse(String(entry?.ts ?? ""));
-    if (Number.isNaN(parsed)) return null;
-    return parsed;
-}
-
-function isWithinTimeRange(entry, timeRange) {
-    const rangeMs = TIME_RANGE_MS_BY_KEY[timeRange];
-    if (!rangeMs) return true;
-    const timestampMs = parseEntryTimestampMs(entry);
-    if (timestampMs === null) return false;
-    return Date.now() - timestampMs <= rangeMs;
-}
-
 /**
  * Logging gateway admin section.
  *
@@ -103,33 +90,35 @@ function isWithinTimeRange(entry, timeRange) {
  * @returns {{ id: string, label: string, dataReady: Promise<void>, subComposerOptions: object }}
  */
 export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
-    let logs = [];
-    let pendingEntries = [];
-    let flushFrame = null;
+    let template;
+    const stylesheetReady = ensurePageStylesheet(
+        "/static/gateways/logging/administration.css",
+    );
+    const ready = loadTemplate(
+        "administration",
+        "/static/gateways/logging/templates",
+    ).then((html) => {
+        template = html;
+    });
+    const pagination = createPagination({ perPage: 10 });
+    let controlsElement = null;
+    let controlsMarkup = "";
     let streamController = null;
     let reconnectTimer = null;
-    let autoRefreshTimer = null;
     let panelElement = null;
     let resultsElement = null;
     let statusElement = null;
     let visibilityListenerAttached = false;
     let reconnectAttempts = 0;
     let activeSession = 0;
+    let calendar;
     let activeFilters = {
-        severity: "warn",
+        severity: "info",
         keyword: "",
-        timeRange: "all",
     };
 
     function isPanelActive() {
         return !!panelElement?.isConnected;
-    }
-
-    function clearFlushFrame() {
-        if (flushFrame !== null) {
-            cancelAnimationFrame(flushFrame);
-            flushFrame = null;
-        }
     }
 
     function setStatus(message = "") {
@@ -138,78 +127,39 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         statusElement.hidden = message === "";
     }
 
-    function removeEmptyState() {
-        resultsElement?.querySelector(".logs-stream-empty")?.remove();
-    }
-
-    function trimRenderedRows() {
-        if (!(resultsElement instanceof HTMLElement)) return;
-        while (resultsElement.childElementCount > MAX_DISPLAYED_LOGS) {
-            resultsElement.lastElementChild?.remove();
-        }
-    }
-
-    function ensureEmptyState() {
-        if (!(resultsElement instanceof HTMLElement) || logs.length > 0) return;
-        resultsElement.innerHTML = `<p class="logs-stream-empty">${i18n.t("ui.app.admin.logs.empty")}</p>`;
-    }
-
-    function flushPendingEntries() {
-        flushFrame = null;
-        if (!(resultsElement instanceof HTMLElement)) return;
-        if (!pendingEntries.length) {
-            ensureEmptyState();
-            return;
-        }
-        removeEmptyState();
-        const fragment = document.createDocumentFragment();
-        for (const entry of pendingEntries) {
-            const wrapper = document.createElement("div");
-            wrapper.innerHTML = renderLogRow(entry, i18n, escapeHtml).trim();
-            if (wrapper.firstElementChild) {
-                fragment.appendChild(wrapper.firstElementChild);
-            }
-        }
-        pendingEntries = [];
-        resultsElement.prepend(fragment);
-        trimRenderedRows();
-    }
-
-    function scheduleFlush() {
-        if (flushFrame !== null) return;
-        flushFrame = requestAnimationFrame(() => {
-            flushPendingEntries();
+    function renderSnapshot() {
+        if (!resultsElement || !controlsElement) return;
+        const page = pagination.getPage();
+        resultsElement.innerHTML = page.items.length
+            ? page.items
+                  .map((entry) => renderLogRow(entry, i18n, escapeHtml))
+                  .join("")
+            : `<p class="logs-stream-empty">${escapeHtml(i18n.t("ui.app.admin.logs.empty"))}</p>`;
+        const markup = page.totalCount
+            ? renderPaginationControls({
+                  page,
+                  ariaLabel: i18n.t("ui.app.admin.logs"),
+                  escapeHtml,
+                  labels: {
+                      previous: i18n.t("ui.reuse.previous"),
+                      next: i18n.t("ui.reuse.next"),
+                      status: i18n.t("ui.reuse.pagination_page"),
+                  },
+              })
+            : "";
+        // Keep keyboard focus while the stream updates rows on the current page.
+        if (markup === controlsMarkup) return;
+        controlsMarkup = markup;
+        preservePaginationFocus(controlsElement, () => {
+            controlsElement.innerHTML = markup;
+            bindPaginationControls(controlsElement, pagination, {
+                onChange: () => void startStream(),
+            });
         });
     }
 
-    function renderSnapshot() {
-        clearFlushFrame();
-        pendingEntries = [];
-        if (!(resultsElement instanceof HTMLElement)) return;
-        if (!logs.length) {
-            ensureEmptyState();
-            return;
-        }
-        resultsElement.innerHTML = logs
-            .map((entry) => renderLogRow(entry, i18n, escapeHtml))
-            .join("");
-    }
-
-    function queueLog(entry) {
-        if (!isWithinTimeRange(entry, activeFilters.timeRange)) {
-            return;
-        }
-        logs.unshift(entry);
-        if (logs.length > MAX_DISPLAYED_LOGS) {
-            logs.pop();
-        }
-        pendingEntries.unshift(entry);
-        scheduleFlush();
-    }
-
     function resetLogs() {
-        logs = [];
-        pendingEntries = [];
+        pagination.updateData([]);
         renderSnapshot();
     }
 
@@ -224,7 +174,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     function stopStream() {
         activeSession++;
-        clearFlushFrame();
         if (reconnectTimer) {
             clearTimeout(reconnectTimer);
             reconnectTimer = null;
@@ -235,32 +184,6 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         }
         reconnectAttempts = 0;
         setStatus("");
-    }
-
-    function stopAutoRefresh() {
-        if (autoRefreshTimer) {
-            clearInterval(autoRefreshTimer);
-            autoRefreshTimer = null;
-        }
-    }
-
-    function refreshByTimeRangeWindow() {
-        if (!(resultsElement instanceof HTMLElement)) return;
-        const nextLogs = logs.filter((entry) =>
-            isWithinTimeRange(entry, activeFilters.timeRange),
-        );
-        if (nextLogs.length === logs.length) {
-            return;
-        }
-        logs = nextLogs;
-        renderSnapshot();
-    }
-
-    function startAutoRefresh() {
-        stopAutoRefresh();
-        autoRefreshTimer = setInterval(() => {
-            refreshByTimeRangeWindow();
-        }, AUTO_REFRESH_INTERVAL_MS);
     }
 
     function scheduleReconnect(sessionId) {
@@ -280,7 +203,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
         let buffer = "";
         while (sessionId === activeSession) {
             const { done, value } = await reader.read();
-            if (done) break;
+            if (done || sessionId !== activeSession) break;
             buffer += decoder.decode(value, { stream: true });
             let marker = buffer.indexOf("\n\n");
             while (marker !== -1) {
@@ -305,14 +228,17 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     marker = buffer.indexOf("\n\n");
                     continue;
                 }
-                if (parsed.eventName === "log") {
+                if (parsed.eventName === "page") {
                     try {
-                        queueLog(JSON.parse(parsed.data));
+                        const snapshot = JSON.parse(parsed.data);
+                        pagination.updatePage(snapshot);
+                        calendar.update(snapshot.dates);
+                        renderSnapshot();
                         setStatus("");
                     } catch (parseError) {
                         void log(
                             "warn",
-                            "[logs] Ignoring malformed SSE log event.",
+                            "logging_invalid_page_event",
                             parseError,
                         );
                     }
@@ -331,14 +257,26 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             const query = buildQuery(
                 activeFilters.severity,
                 activeFilters.keyword,
-                activeFilters.timeRange,
             );
-            const response = await apiFetch(`/api/v1/logging/stream${query}`, {
-                signal: streamController.signal,
-                headers: {
-                    accept: "text/event-stream",
+            const params = new URLSearchParams(query);
+            const { pageNumber, perPage } = pagination.getPage();
+            params.set("page", String(pageNumber));
+            params.set("timezone", getEffectiveTimezone());
+            if (activeFilters.from) {
+                params.set("from", activeFilters.from);
+                params.set("to", activeFilters.to);
+            }
+            const response = await apiFetch(
+                `/api/v1/logging/stream?${params}`,
+                {
+                    limit: perPage,
+                    signal: streamController.signal,
+                    headers: {
+                        accept: "text/event-stream",
+                    },
                 },
-            });
+            );
+            if (sessionId !== activeSession) return;
             if (!response.ok || !response.body) {
                 throw new Error(`stream_http_${response.status}`);
             }
@@ -353,11 +291,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             ) {
                 return;
             }
-            void log(
-                "warn",
-                "[logs] Log stream connection failed.",
-                streamError,
-            );
+            void log("warn", "logging_stream_failed", streamError);
             reconnectAttempts += 1;
             setStatus(i18n.t("ui.app.admin.logs.stream_failed"));
             if (reconnectAttempts > MAX_SILENT_RECONNECT_ATTEMPTS) {
@@ -386,35 +320,40 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     function bindSection(root) {
         panelElement = root.querySelector(".logs-stream-panel");
+        controlsMarkup = "";
+        controlsElement = root.querySelector("[data-log-pagination]");
         resultsElement = root.querySelector(".logs-stream-results");
         statusElement = root.querySelector(".logs-stream-status");
         const severitySelect = root.querySelector('[name="logsSeverity"]');
         const keywordInput = root.querySelector('[name="logsKeyword"]');
-        const timeRangeSelect = root.querySelector('[name="logsTimeRange"]');
         const applyButton = root.querySelector(".logs-stream-apply");
 
         if (
             !(panelElement instanceof HTMLElement) ||
+            !(controlsElement instanceof HTMLElement) ||
             !(resultsElement instanceof HTMLElement) ||
             !(statusElement instanceof HTMLElement) ||
             !(severitySelect instanceof HTMLSelectElement) ||
             !(keywordInput instanceof HTMLInputElement) ||
-            !(timeRangeSelect instanceof HTMLSelectElement) ||
             !(applyButton instanceof HTMLButtonElement)
         ) {
             return;
         }
 
+        calendar = createLogCalendar(
+            root.querySelector("[data-log-calendar]"),
+            i18n,
+        );
         severitySelect.value = activeFilters.severity;
         keywordInput.value = activeFilters.keyword;
-        timeRangeSelect.value = activeFilters.timeRange;
         renderSnapshot();
 
         const applyFilters = () => {
+            calendar.close();
             activeFilters = {
+                ...calendar.selection(),
                 severity: severitySelect.value || "all",
                 keyword: keywordInput.value.trim(),
-                timeRange: timeRangeSelect.value || "all",
             };
             reconnectAttempts = 0;
             resetLogs();
@@ -437,15 +376,14 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             visibilityListenerAttached = true;
         }
 
-        startAutoRefresh();
         void startStream();
     }
 
     function unbindSection() {
-        stopAutoRefresh();
         detachVisibilityListener();
         stopStream();
         panelElement = null;
+        controlsElement = null;
         resultsElement = null;
         statusElement = null;
     }
@@ -453,7 +391,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
     return {
         id: "logs",
         label: i18n.t("ui.app.admin.logs"),
-        dataReady: Promise.resolve(),
+        dataReady: Promise.all([stylesheetReady, ready]),
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-logs-layout",
@@ -463,46 +401,39 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     id: "logs-stream",
                     label: i18n.t("ui.app.admin.logs.stream"),
                     pinned: true,
-                    render: () => `
-                      <section class="logs-stream-panel">
-                        <div class="logs-stream-filters">
-                          <label class="logs-stream-filter">
-                            ${i18n.t("ui.app.admin.logs.filter_severity")}
-                            <select name="logsSeverity" class="theme-select">
-                              <option value="all">${i18n.t("ui.app.admin.logs.severity.all")}</option>
-                              <option value="debug">${i18n.t("ui.reuse.debug")}</option>
-                              <option value="info">${i18n.t("ui.app.admin.logs.severity.info")}</option>
-                              <option value="warn">${i18n.t("ui.app.admin.logs.severity.warn")}</option>
-                              <option value="error">${i18n.t("ui.app.admin.logs.severity.error")}</option>
-                            </select>
-                          </label>
-                          <label class="logs-stream-filter logs-stream-filter--keyword">
-                            ${i18n.t("ui.app.admin.logs.filter_keyword")}
-                            <input
-                              type="search"
-                              name="logsKeyword"
-                              placeholder="${escapeHtml(i18n.t("ui.app.admin.logs.filter_keyword_placeholder"))}"
-                            />
-                          </label>
-                          <label class="logs-stream-filter">
-                            ${i18n.t("ui.app.admin.logs.filter_time_range")}
-                            <select name="logsTimeRange" class="theme-select">
-                              <option value="all">${i18n.t("ui.app.admin.logs.time_range.all")}</option>
-                              <option value="5m">${i18n.t("ui.app.admin.logs.time_range.5m")}</option>
-                              <option value="15m">${i18n.t("ui.app.admin.logs.time_range.15m")}</option>
-                              <option value="1h">${i18n.t("ui.app.admin.logs.time_range.1h")}</option>
-                              <option value="6h">${i18n.t("ui.app.admin.logs.time_range.6h")}</option>
-                              <option value="24h">${i18n.t("ui.app.admin.logs.time_range.24h")}</option>
-                            </select>
-                          </label>
-                          <button type="button" class="btn-confirm btn-animated logs-stream-apply">
-                            ${i18n.t("ui.reuse.refresh")}
-                          </button>
-                        </div>
-                        <p class="logs-stream-status" hidden aria-live="polite"></p>
-                        <div class="logs-stream-results"></div>
-                      </section>
-                    `,
+                    render: () =>
+                        formatTemplate(template, {
+                            filter_severity: escapeHtml(
+                                i18n.t("ui.app.admin.logs.filter_severity"),
+                            ),
+                            all: escapeHtml(
+                                i18n.t("ui.app.admin.logs.severity.all"),
+                            ),
+                            debug: escapeHtml(i18n.t("ui.reuse.debug")),
+                            info: escapeHtml(
+                                i18n.t("ui.app.admin.logs.severity.info"),
+                            ),
+                            warn: escapeHtml(
+                                i18n.t("ui.app.admin.logs.severity.warn"),
+                            ),
+                            error: escapeHtml(
+                                i18n.t("ui.app.admin.logs.severity.error"),
+                            ),
+                            filter_keyword: escapeHtml(
+                                i18n.t("ui.app.admin.logs.filter_keyword"),
+                            ),
+                            filter_keyword_placeholder: escapeHtml(
+                                i18n.t(
+                                    "ui.app.admin.logs.filter_keyword_placeholder",
+                                ),
+                            ),
+                            calendar: escapeHtml(
+                                i18n.t("gateway.logging.calendar"),
+                            ),
+                            month: escapeHtml(i18n.t("gateway.logging.month")),
+                            clear: escapeHtml(i18n.t("gateway.logging.clear")),
+                            refresh: escapeHtml(i18n.t("ui.reuse.refresh")),
+                        }),
                 },
             ],
             onRender: (root) => {

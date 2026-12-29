@@ -5,7 +5,7 @@ import { replaceMountScope } from "../reuse/mount-scope.js";
 import { registerPageReadinessBlocker } from "../reuse/page-readiness.js";
 import { mountOfflineStatus } from "../reuse/offline-status.js";
 import { isOffline } from "../reuse/offline-state.js";
-import { updateNavbarAvatar } from "./navbar-avatar.js";
+import { refreshNavbarFallback, updateNavbarAvatar } from "./navbar-avatar.js";
 export { updateNavbarAvatar } from "./navbar-avatar.js";
 import { apiFetch } from "../reuse/api-client.js";
 import { escapeHtml } from "../reuse/escape-html.js";
@@ -91,6 +91,7 @@ function getDisplayName() {
 function updateDisplayedName(displayName = getDisplayName()) {
     const nameElement = document.querySelector("#profile-name");
     if (nameElement) nameElement.textContent = displayName;
+    refreshNavbarFallback();
 }
 
 function storeProfileDisplayName(displayName) {
@@ -101,7 +102,8 @@ function storeProfileDisplayName(displayName) {
 }
 
 async function refreshDisplayNameFromProfile() {
-    if (!localStorage.getItem("cognis_access_token")) return;
+    const token = localStorage.getItem("cognis_access_token");
+    if (!token) return;
     const profileEndpoint =
         uiCtx.capabilities.get("session:isGuest")?.() === true
             ? "/api/v1/share/guest-profile"
@@ -110,7 +112,8 @@ async function refreshDisplayNameFromProfile() {
         const response = await apiFetch(profileEndpoint);
         if (!response.ok) return;
         const payload = await response.json().catch(() => null);
-        storeProfileDisplayName(payload?.data?.displayName);
+        if (token === localStorage.getItem("cognis_access_token"))
+            storeProfileDisplayName(payload?.data?.displayName);
     } catch {
         // Keep the login-provided name when profile refresh is unavailable.
     }

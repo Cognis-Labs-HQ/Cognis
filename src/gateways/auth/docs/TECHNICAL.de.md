@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Mit `includeRegistered` liefert `auth:listRegistrationProviders` registrierte SSO-Module für die Richtlinie. Die Kontoerstellung erfordert weiterhin einen aktiven Anbieter.
+
 Die CTX-Abfrage `auth:listAccessRoles` liefert alle Kontorollen. `auth:listRegistrationProviders` nennt aktive Anmeldeadapter mit ID, Name und SSO-Einstufung. Über `auth:registerProvider` eingetragene Anbieter folgen dem Lebenszyklus des Adapters.
 
 ### Architektur

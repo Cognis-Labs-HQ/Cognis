@@ -164,7 +164,7 @@ test("users storage quotas open from the hamburger menu with unit selectors", ()
     assert.match(source, /await promptStorageQuotas\(username\)/);
     assert.match(source, /class="users-quota-input"/);
     assert.match(source, /class="users-quota-unit-select theme-select"/);
-    assert.match(source, /const QUOTA_UNITS = \[/);
+    assert.match(source, /fileSizeOptions\(quota.unit\)/);
     assert.match(source, /id: "storage-quotas"/);
     assert.doesNotMatch(
         source,

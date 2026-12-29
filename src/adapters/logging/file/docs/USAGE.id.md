@@ -8,6 +8,8 @@ Lokasi log harus dapat ditulis dan bertahan sesuai kebijakan retensi.
 
 ## Contoh
 
+Pilih satuan ukuran rotasi. Cognis menyimpan ambang dalam bita.
+
 Atur tingkat, ukuran rotasi, jumlah arsip, dan kompresi; periksa keluaran baru serta berkas rotasi.
 
 ## Hasil yang Diharapkan

@@ -214,6 +214,7 @@ function renderMessageStatus(
                     reader.displayName || reader.handle || reader.accountId;
                 return buildProfileAvatarMarkup({
                     avatarKey: reader.avatarKey || null,
+                    username: reader.handle || reader.accountId,
                     label,
                     colorSeed: reader.handle || reader.accountId || label,
                     avatarClass: "messages-status-avatar",
@@ -491,6 +492,7 @@ export function showReadReceiptHoverPopup(statusElement, readers, i18n) {
             const timeLabel = [readDay, readTime].filter(Boolean).join(" ");
             const avatarMarkup = buildProfileAvatarMarkup({
                 avatarKey: reader.avatarKey || null,
+                username: reader.handle || reader.accountId,
                 label: readerLabel,
                 colorSeed: reader.handle || reader.accountId || readerLabel,
                 avatarClass: "messages-receipt-popup-avatar",
@@ -621,6 +623,9 @@ export function formatRoomListAvatar(room, displayedMember, titleSource) {
         avatarClass: "messages-room-avatar",
         imageClass: "messages-room-avatar-img",
         fallbackClass: "messages-room-avatar-fallback",
+        username: room?.avatarKey
+            ? null
+            : displayedMember?.handle || displayedMember?.accountId,
         profileHandle: displayedMember?.handle || null,
         linkClass: "messages-avatar-link",
         showAvailability: false,
@@ -641,6 +646,7 @@ function renderMemberSummaryItem(
           avatarClass,
           imageClass,
           fallbackClass,
+          username: member.handle || member.accountId,
           profileHandle: member.handle || null,
           linkClass: "messages-avatar-link",
       })}
@@ -687,6 +693,7 @@ function formatMessageAvatar(message) {
         avatarClass: "messages-message-avatar",
         imageClass: "messages-message-avatar-img",
         fallbackClass: "messages-message-avatar-fallback",
+        username: message.senderHandle || message.senderId,
         profileHandle: message.senderHandle || null,
         linkClass: "messages-avatar-link",
         showAvailability: false,
@@ -703,6 +710,7 @@ function formatMessageBubbleAvatar(message) {
         avatarClass: "messages-message-bubble-avatar",
         imageClass: "messages-message-bubble-avatar-img",
         fallbackClass: "messages-message-bubble-avatar-fallback",
+        username: message.senderHandle || message.senderId,
         profileHandle: message.senderHandle || null,
         linkClass: "messages-avatar-link",
         showAvailability: false,
