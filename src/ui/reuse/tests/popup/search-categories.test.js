@@ -23,7 +23,7 @@ test("registered search categories keep independent filters when their translate
     context.after(release);
     const results = document.createElement("div");
     const filters = document.createElement("div");
-    async function render(t) {
+    async function render(translate) {
         const groups = [];
         await filterLocalGroupsIncrementally(
             [
@@ -33,7 +33,7 @@ test("registered search categories keep independent filters when their translate
                 },
             ],
             "Record",
-            { i18n: { t } },
+            { i18n: { t: translate } },
             (partial) => groups.push(...partial),
         );
         const merged = mergeSearchGroups(groups);
