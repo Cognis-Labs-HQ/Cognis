@@ -10,6 +10,10 @@ Status ketersediaan dan menu berbagi langsung mengikuti perubahan bahasa. Pencar
 
 Halaman, layanan, dan notifikasi menggunakan bahasa bawaan yang sama. Identitas filter pencarian tetap sama saat label berubah. Judul halaman, label tamu, dan pesan kesalahan mengikuti bahasa tampilan. Core 0.6.15 menyediakan bahasa bawaan dan daftar bahasa yang didukung untuk adaptor.
 
+## Pesan pemuatan mengikuti bahasa yang dipilih
+
+Pesan pemuatan, tombol dialog, dan label pembaca layar menggunakan bahasa yang dipilih sebelum server merespons. Kode Markdown tetap dapat disalin saat terjemahan dimuat atau gagal diambil. Setiap bahasa memiliki berkas strings.json yang dibuat dari strings.xml.
+
 ## Komit
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)
@@ -18,3 +22,4 @@ Halaman, layanan, dan notifikasi menggunakan bahasa bawaan yang sama. Identitas 
 - [84c5e62](https://github.com/Cognis-Labs-HQ/Cognis/commit/84c5e6241c71950a56da3810be890511487fafa0)
 - [01af62d](https://github.com/Cognis-Labs-HQ/Cognis/commit/01af62de536e4f6d22a83530f1404085774499bb)
 - [aa49842](https://github.com/Cognis-Labs-HQ/Cognis/commit/aa4984210b0d5ca040e984ec2877956ec479316f)
+- [8bf5654](https://github.com/Cognis-Labs-HQ/Cognis/commit/8bf5654d5e6823b02a2f64842ea609d71b18240d)

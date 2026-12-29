@@ -10,6 +10,10 @@ Verfügbarkeit und Freigaben folgen dem Sprachwechsel sofort. Auch die Suche und
 
 Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. Suchfilter behalten ihre Kennungen bei einem Sprachwechsel. Seitentitel, Gastbezeichnungen und Fehlermeldungen folgen der Anzeigesprache. Core 0.6.15 stellt Adaptern die Standardsprache und die unterstützten Sprachen bereit.
 
+## Ladetexte in der ausgewählten Sprache
+
+Ladetexte, Schaltflächen in Dialogen und Beschriftungen für Bildschirmleseprogramme erscheinen schon vor der Serverantwort in der ausgewählten Sprache. Markdown-Code lässt sich auch während des Ladens oder nach einem fehlgeschlagenen Abruf der Übersetzungen kopieren. Für jede Sprache wird strings.json aus strings.xml erzeugt.
+
 ## Commits
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)
@@ -18,3 +22,4 @@ Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. S
 - [84c5e62](https://github.com/Cognis-Labs-HQ/Cognis/commit/84c5e6241c71950a56da3810be890511487fafa0)
 - [01af62d](https://github.com/Cognis-Labs-HQ/Cognis/commit/01af62de536e4f6d22a83530f1404085774499bb)
 - [aa49842](https://github.com/Cognis-Labs-HQ/Cognis/commit/aa4984210b0d5ca040e984ec2877956ec479316f)
+- [8bf5654](https://github.com/Cognis-Labs-HQ/Cognis/commit/8bf5654d5e6823b02a2f64842ea609d71b18240d)
