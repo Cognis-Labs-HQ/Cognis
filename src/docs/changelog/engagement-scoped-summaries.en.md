@@ -38,6 +38,12 @@ The Share update route reads the canonical persistence result even when an optio
 
 A live renderer may additionally declare `page.liveGuestAdmission: true` when the resource owns subsequent seat authorization through `share:liveGuest`. The browser ignores link-status 401, 403 and 404 responses and link-revocation notifications for that live guest. A 410 closure remains authoritative. The resource must verify its active membership and the current credential on every action and handle seat closure; static shares and other live renderers keep normal link monitoring.
 
+## Authorized practice content
+
+Server language providers may call `study:library:provider.readPracticeContent(actor, schemaId)` with the verified account ID and role. The result contains entries only from the current global, personal and readable class locations of that schema, including referenced hidden definitions, and canonical generated transformation nodes keyed by entry ID. The Library rechecks locations before returning, rejects stale reads across disable/re-enable and never grants class membership. Consumers must not publish private entries in global catalogues or shared rooms. The read runs through `study:library:practiceContent`.
+
+Use `resolvePracticeForms(schemaId, records)` on that same provider to resolve supplied bundled base records with the registered schema, without reading any account data. This keeps public game packs on the canonical transformation path as well.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

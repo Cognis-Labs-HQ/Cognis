@@ -51,7 +51,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Link Share            | `src/adapters/share/link/`          | `1.1.49` |
 | User Share            | `src/adapters/share/user/`          | `1.1.22` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.18` |
-| Library (Study)       | `src/adapters/study/library/`       | `4.1.42` |
+| Library (Study)       | `src/adapters/study/library/`       | `4.1.43` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
 | Lernkartenadapter     | `src/adapters/study/flashcards/`    | `1.5.40` |
 | Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
@@ -73,7 +73,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Registration          | `src/gateways/registration/`  | `1.2.28` |
 | Logging               | `src/gateways/logging/`       | `1.5.27` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.30` |
+| Study                 | `src/gateways/study/`         | `2.6.31` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.41` |
 
 ### Kernverträge

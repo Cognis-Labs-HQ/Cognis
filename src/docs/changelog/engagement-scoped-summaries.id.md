@@ -38,6 +38,12 @@ Rute pembaruan Bagikan membaca hasil penyimpanan kanonis meskipun hook validasi 
 
 Perender langsung dapat mendeklarasikan `page.liveGuestAdmission: true` jika sumber daya mengelola otorisasi kursi selanjutnya melalui `share:liveGuest`. Peramban mengabaikan status tautan 401, 403, dan 404 serta pemberitahuan pencabutan tautan untuk tamu tersebut. Penutupan sesi 410 tetap berlaku. Sumber daya harus memverifikasi keanggotaan aktif dan kredensial terkini pada setiap tindakan serta menangani penutupan kursi; berbagi statis dan perender langsung lain mempertahankan pemantauan tautan biasa.
 
+## Konten latihan terotorisasi
+
+Penyedia bahasa server dapat memanggil `study:library:provider.readPracticeContent(actor, schemaId)` dengan ID akun dan peran terverifikasi. Hasil hanya berisi entri dari lokasi global, pribadi, dan kelas yang dapat dibaca untuk skema tersebut, termasuk definisi tersembunyi yang dirujuk, beserta bentuk kanonis yang dihasilkan menurut ID entri. Pustaka memeriksa ulang lokasi sebelum mengembalikan hasil, menolak pembacaan lama setelah dinonaktifkan dan diaktifkan kembali, dan tidak memberikan keanggotaan kelas. Jangan terbitkan entri pribadi dalam katalog global atau ruang bersama. Pembacaan berjalan melalui `study:library:practiceContent`.
+
+Gunakan `resolvePracticeForms(schemaId, records)` dari penyedia yang sama untuk menyelesaikan bentuk kartu dasar bawaan dengan skema terdaftar tanpa membaca data akun. Paket permainan publik juga menggunakan jalur transformasi kanonis.
+
 ## Komit
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)

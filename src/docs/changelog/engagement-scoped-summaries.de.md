@@ -38,6 +38,12 @@ Die Freigabe-Route liest das kanonische Ergebnis der Speicherung, auch wenn ein 
 
 Ein Live-Renderer kann zusätzlich `page.liveGuestAdmission: true` deklarieren, wenn die Ressource die weitere Platzberechtigung über `share:liveGuest` selbst verwaltet. Der Browser ignoriert für diesen Gast die Linkstatuscodes 401, 403 und 404 sowie Link-Widerrufsbenachrichtigungen. Eine 410-Sitzungsschließung bleibt maßgeblich. Die Ressource muss Mitgliedschaft und aktuelle Zugangsdaten bei jeder Aktion prüfen und Platzschließungen behandeln; statische Freigaben und andere Live-Renderer behalten die normale Linküberwachung.
 
+## Autorisierte Übungsinhalte
+
+Server-Sprachanbieter können `study:library:provider.readPracticeContent(actor, schemaId)` mit verifizierter Konto-ID und Rolle aufrufen. Das Ergebnis enthält nur Einträge aus den aktuell globalen, persönlichen und lesbaren Klassenbereichen dieses Schemas einschließlich referenzierter versteckter Definitionen sowie kanonische erzeugte Formen nach Eintrags-ID. Die Bibliothek prüft die Bereiche vor der Rückgabe erneut und lehnt veraltete Lesevorgänge nach Deaktivierung und erneuter Aktivierung ab. Klassenmitgliedschaften werden nicht erteilt. Private Einträge dürfen nicht in globalen Katalogen oder geteilten Räumen erscheinen. Der Lesevorgang läuft über `study:library:practiceContent`.
+
+Mit `resolvePracticeForms(schemaId, records)` desselben Anbieters lassen sich mitgelieferte Basiskarten anhand des registrierten Schemas auflösen, ohne Kontodaten zu lesen. So nutzen auch öffentliche Spielpakete den kanonischen Transformationspfad.
+
 ## Commits
 
 - [a2462d5](https://github.com/Cognis-Labs-HQ/Cognis/commit/a2462d577f5f69abb882b8a91df541d30e67201a)
