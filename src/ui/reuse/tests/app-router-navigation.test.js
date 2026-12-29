@@ -11,6 +11,7 @@ import vm from "node:vm";
 
 function createRouter({
     allowNavigation = true,
+    authorizePage = async () => true,
     routes,
     prepareStyles,
     onError,
@@ -149,6 +150,7 @@ function createRouter({
         "./page-styles.js": sandbox,
         "./mount-scope.js": sandbox,
         "./page-entry.js": sandbox,
+        "./page-access.js": { authorizePage },
         "./document-page-lifecycle.js": { documentPageLifecycle },
         "./route-path.js": loadTestModule(
             new URL("../route-path.js", import.meta.url),
@@ -779,4 +781,28 @@ test("a navigation waiting for authorization cannot resume across document suspe
     assert.equal(await navigation, false);
     assert.equal(router.location.pathname, "/login");
     assert.deepEqual(router.mounted, []);
+});
+
+test("a blocked SPA destination never mounts", async () => {
+    const checked = [];
+    const router = createRouter({
+        authorizePage: async (path) => {
+            checked.push(path);
+            return false;
+        },
+        routes: [
+            {
+                base: "/blocked",
+                pattern: /^\/blocked$/,
+                load: async () => ({
+                    mount() {
+                        assert.fail("denied mount");
+                    },
+                }),
+            },
+        ],
+    });
+    await router.navigateTo("/blocked");
+    assert.deepEqual(checked, ["/blocked"]);
+    assert.equal(router.root.textContent, "Login");
 });

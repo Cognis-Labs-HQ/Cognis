@@ -461,3 +461,57 @@ test("a persisted direct page restores with a fresh owner and releases the previ
     assert.equal(signals.length, 2);
     assert.equal(releases, 2);
 });
+
+test.before(() => {
+    Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        value: { getItem: () => null, setItem() {}, removeItem() {} },
+    });
+    globalThis.fetch = async (path) =>
+        Response.json({
+            data: path === "/api/v1/ui/page-access" ? { allowed: true } : [],
+        });
+});
+
+test("direct entry rejects denied, failed and stale access decisions before mount", async (context) => {
+    const original = globalThis.fetch;
+    const previous = globalThis.window;
+    const priorDocument = globalThis.document;
+    context.after(() => {
+        globalThis.fetch = original;
+        globalThis.window = previous;
+        globalThis.document = priorDocument;
+    });
+    globalThis.window = Object.assign(new EventTarget(), {
+        location: new URL("https://cognis.test/private?secret=1"),
+    });
+    globalThis.document = {
+        body: createMockBody(),
+        createElement: createMockElement,
+        querySelector: () => ({}),
+    };
+    let mounts = 0;
+    const checked = [];
+    for (const status of [403, 503, 200]) {
+        globalThis.fetch = async (path, options) => {
+            checked.push([path, options.body]);
+            if (status === 200)
+                window.dispatchEvent(new Event("cognis:route-will-change"));
+            return Response.json(
+                { data: { allowed: status === 200 } },
+                { status },
+            );
+        };
+        await mountWhenDirect(async () => {
+            mounts++;
+        });
+    }
+    assert.equal(mounts, 0);
+    assert.deepEqual(
+        checked,
+        Array(3).fill([
+            "/api/v1/ui/page-access",
+            JSON.stringify({ path: "/private" }),
+        ]),
+    );
+});

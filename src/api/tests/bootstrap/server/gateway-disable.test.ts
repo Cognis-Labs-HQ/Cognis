@@ -517,3 +517,92 @@ test("buildServer serves system health from the injected health service", async 
         await close(server);
     }
 });
+
+test("request policies precede all dispatch, including static, health and page entry", async () => {
+    const system = createCtx();
+    system.contributeCapability("system:ctx", system);
+    const context = createDefaultRouteContext({
+        getCapability: (id) => system.getCapability(id),
+        flow: system.flow,
+    });
+    context.getAuthClaims = () => ({ sub: "member", role: "user" });
+    const server = buildServer({
+        routeContext: context,
+        moduleRuntimeGateway: {
+            listManifests: async () => [],
+        } as unknown as ModuleRuntimeGateway,
+    });
+    const seen: unknown[] = [];
+    system.flow.extend(
+        "access:request",
+        "authorize",
+        { id: "test:deny" },
+        ({ input }) => {
+            seen.push(input);
+            const { path } = input as { path: string };
+            if (path === "/error") throw new Error("private details");
+            if (path === "/bad") return null;
+            return {
+                allowed: false,
+                redirectTo: path === "/unsafe" ? "//outside.invalid" : "/renew",
+            };
+        },
+    );
+    system.flow.extend(
+        "access:request",
+        "authorize",
+        { id: "test:allow" },
+        () => ({ allowed: true }),
+    );
+    try {
+        const base = "http://127.0.0.1:" + (await listen(server));
+        for (const path of [
+            "/api/v1/system/health",
+            "/api/v1/modules",
+            "/api/v1/users",
+            "/api/v1/ui/app-routes",
+        ]) {
+            const response = await fetch(base + path + "?secret=hidden");
+            assert.equal(response.status, 403);
+            assert.deepEqual(seen.at(-1), {
+                kind: "api",
+                method: "GET",
+                path,
+                account: { accountId: "member", role: "user" },
+            });
+        }
+        for (const path of ["/dashboard", "/static/a.js"]) {
+            const response = await fetch(base + path, { redirect: "manual" });
+            assert.equal(response.status, 303);
+            assert.equal(response.headers.get("location"), "/renew");
+        }
+        const check = (path: string) =>
+            fetch(base + "/api/v1/ui/page-access", {
+                method: "POST",
+                body: JSON.stringify({ path, account: { role: "owner" } }),
+            });
+        const blocked = await check("/profile");
+        assert.equal(blocked.status, 403);
+        assert.equal((await blocked.json()).redirectTo, "/renew");
+        assert.deepEqual(seen.at(-1), {
+            kind: "page",
+            method: "GET",
+            path: "/profile",
+            account: { accountId: "member", role: "user" },
+        });
+        assert.equal((await check("//external")).status, 400);
+        assert.equal(
+            (await (await check("/unsafe")).json()).redirectTo,
+            undefined,
+        );
+        for (const path of ["/error", "/bad"]) {
+            const response = await check(path);
+            assert.equal(response.status, 503);
+            assert.doesNotMatch(await response.text(), /private details/);
+        }
+        system.removeFlowStageHook("access:request", "authorize", "test:deny");
+        assert.equal((await check("/profile")).status, 200);
+    } finally {
+        await close(server);
+    }
+});

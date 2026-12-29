@@ -54,6 +54,7 @@ export const BROWSER_FLOW_CONTRACTS = Object.freeze({
         "mount-page",
     ]),
     "share:respondToContentRequirement": Object.freeze(["respond"]),
+    "page:authorize": Object.freeze(["check"]),
     "load-page": Object.freeze(["authenticate", "mount-page"]),
     "page:mounted": Object.freeze(["publish"]),
     "page:ready": Object.freeze(["prepare", "blocking", "ready", "afterReady"]),

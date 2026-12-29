@@ -1,3 +1,4 @@
+import { authorizePage } from "./page-access.js";
 /**
  * Resolves and explicitly spawns pages exposed for component embedding.
  *
@@ -271,6 +272,14 @@ export function installComponentPageBroker({
         "prepare",
         { id: "core:prepare-component-page-stage" },
         async ({ data }) => {
+            if (
+                data.route &&
+                !(await authorizePage(
+                    data.route.base ?? "/" + data.request.routeId,
+                    data.request.signal,
+                ))
+            )
+                return;
             if (!data.route) return;
             const stage = document.getElementById(data.request.elementId);
             if (!stage) return;

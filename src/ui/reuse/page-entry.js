@@ -1,3 +1,4 @@
+import { authorizePage } from "./page-access.js";
 /**
  * Page-entry loading helpers for direct page mounts and SPA transitions.
  *
@@ -378,6 +379,14 @@ async function mountDirectPage(mount, { rootSelector, publicPage }) {
                 );
                 return;
             }
+            if (
+                !(await authorizePage(
+                    globalThis.window?.location?.pathname ?? "/",
+                    controller.signal,
+                    navigateToDocument,
+                ))
+            )
+                return;
             return mount(mountRoot, {
                 signal: controller.signal,
                 sessionResolution,

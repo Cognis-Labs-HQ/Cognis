@@ -72,6 +72,9 @@ interface RefreshOptions {
 }
 
 export interface ModuleExtensionRoutes {
+    duringRegistrationScope(
+        operation: () => Promise<boolean>,
+    ): Promise<boolean>;
     handle(
         req: IncomingMessage,
         res: ServerResponse,
@@ -903,19 +906,25 @@ export function createModuleExtensionRoutes(
         return true;
     }
 
+    // Keep authorization hooks live until the decision settles, including during reload.
+    function duringRegistrationScope(operation: () => Promise<boolean>) {
+        return refreshQueue.then(() => {
+            const pending = operation();
+            activeRequests.add(pending);
+            const remove = () => activeRequests.delete(pending);
+            void pending.then(remove, remove);
+            return pending;
+        });
+    }
+
     return {
+        duringRegistrationScope,
         uninstall,
         handle(req, res, url) {
             // Only published extension routes need to wait for teardown. Look up
             // the handler again after refresh so a disposed handler never runs.
             if (!findHandler(req, url)) return Promise.resolve(false);
-            return refreshQueue.then(() => {
-                const pending = handle(req, res, url);
-                activeRequests.add(pending);
-                const remove = () => activeRequests.delete(pending);
-                void pending.then(remove, remove);
-                return pending;
-            });
+            return duringRegistrationScope(() => handle(req, res, url));
         },
         refresh(refreshOptions) {
             const pendingRefresh = refreshQueue.then(() =>

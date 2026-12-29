@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+HTTP の振り分け前に特権モジュールは `access:request` の authorize 段階を拡張できます。変更不可の入力には kind（api、document、page）、method、クエリなしの path、検証済みのアカウント（accountId と role）または null が入ります。各処理は `{allowed: boolean, redirectTo?: string}` を返します。一つでも拒否すれば要求を遮断し、不正な結果や障害には 503 を返します。ローカル転送はページと GET 文書に限ります。オンラインの直接表示、埋め込み、SPA 遷移では表示前に POST `/api/v1/ui/page-access` を通じて `page:authorize` を実行します。オフラインでは既存のポリシーに従います。各ルートの認可も引き続き行います。
+
 ### ドキュメントの閲覧
 
 | メソッド | パス                                    | 結果                                               |

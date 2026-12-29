@@ -1,3 +1,4 @@
+import { accessFlow } from "./request-access.js";
 import type { ModuleNamespacePolicy } from "@cognis/core";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -17,6 +18,7 @@ export interface ModuleAssurance extends ModulePrivilege {
 }
 
 export const PRIVILEGED_FLOW_IDS = new Set([
+    accessFlow,
     "gateAccountCreation",
     "login",
     "startSsoLogin",

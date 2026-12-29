@@ -1,3 +1,4 @@
+import { authorizePage } from "./page-access.js";
 import { installOfflineNavigationControls } from "./offline-navigation-controls.js";
 import { documentPageLifecycle } from "./document-page-lifecycle.js";
 import { bindCapability } from "./capabilities.js";
@@ -54,6 +55,7 @@ import { showOfflineUnavailable } from "./offline-unavailable.js";
 import { isMountSignal } from "./mount-scope.js";
 import { adoptPageStylesheets, preparePageStylesheets } from "./page-styles.js";
 import {
+    navigateToDocument,
     beginPageLoading,
     ensureHostUiProviders,
     loadWithSpaImportGuard,
@@ -514,6 +516,7 @@ async function loadRouteContent(
         return loadRoute(enforcedPath);
     }
 
+    if (!(await authorizePage(path, signal, navigateToDocument))) return false;
     let commitPageStylesheets = null;
     let observer = null;
     let commit = null;

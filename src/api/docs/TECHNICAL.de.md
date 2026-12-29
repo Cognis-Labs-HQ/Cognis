@@ -4,6 +4,8 @@
 
 ## Schnittstellen
 
+Vor der HTTP-Verteilung können privilegierte Module die Phase authorize von `access:request` erweitern. Die unveränderliche Eingabe enthält kind (api, document oder page), method, path ohne Abfrage und das geprüfte Konto (accountId und role) oder null. Jeder Aufruf liefert `{allowed: boolean, redirectTo?: string}`. Jede Ablehnung sperrt die Anfrage. Fehler und ungültige Ergebnisse liefern 503. Lokale Weiterleitungen gelten nur für Seiten und GET-Dokumente. Direktaufrufe, eingebettete Seiten und SPA-Wechsel nutzen online vor der Anzeige `page:authorize` über POST `/api/v1/ui/page-access`. Offline gilt die bestehende Richtlinie. Die Routenprüfung bleibt aktiv.
+
 ### Dokumentationsleser
 
 | Methode | Pfad                                    | Ergebnis                                            |
