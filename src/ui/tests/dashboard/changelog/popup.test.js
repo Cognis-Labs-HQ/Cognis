@@ -36,7 +36,7 @@ function fixture() {
             "../../reuse/markdown-renderer.js": {
                 renderMarkdown: (value) => value,
             },
-            "../../reuse/i18n.js": { readPreferredLanguages: () => ["en"] },
+            "../../reuse/i18n.js": { readDisplayLanguages: () => ["en"] },
             "../../reuse/popup.js": {
                 openPopup: async (options) => {
                     popup = options;

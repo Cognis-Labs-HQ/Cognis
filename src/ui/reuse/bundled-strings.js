@@ -1,0 +1,43 @@
+import de from "../languages/de/strings.json" with { type: "json" };
+import en from "../languages/en/strings.json" with { type: "json" };
+import id from "../languages/id/strings.json" with { type: "json" };
+import ja from "../languages/ja/strings.json" with { type: "json" };
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./locale-policy.js";
+import {
+    readDisplayLanguages,
+    selectSupportedLanguage,
+    requireTranslation,
+} from "./i18n.js";
+import { bindCapability } from "./capabilities.js";
+
+const log = bindCapability("ui:log");
+const catalogs = { de, en, id, ja };
+
+/** Resolve startup and failure messages without waiting for a network request. */
+export function bundledStrings(preferredLanguages) {
+    let locale = DEFAULT_LOCALE;
+    try {
+        locale = selectSupportedLanguage(
+            preferredLanguages ?? readDisplayLanguages(),
+            SUPPORTED_LOCALES,
+        );
+    } catch (error) {
+        log("error", "preferred_languages_read_failed", {
+            operation: "bundledStrings",
+            errorName: error?.name,
+        });
+    }
+    const catalog = catalogs[locale];
+    return {
+        locale,
+        t(key) {
+            const value = Object.hasOwn(catalog, key)
+                ? catalog[key]
+                : undefined;
+            return requireTranslation(
+                value?.trim() ? value : catalogs[DEFAULT_LOCALE][key],
+                key,
+            );
+        },
+    };
+}

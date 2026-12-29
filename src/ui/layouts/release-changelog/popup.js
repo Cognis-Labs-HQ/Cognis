@@ -18,7 +18,7 @@ import { apiFetch } from "../../reuse/api-client.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { linkShortCommitReferences } from "../../reuse/commit-links.js";
 import { renderMarkdown } from "../../reuse/markdown-renderer.js";
-import { readPreferredLanguages } from "../../reuse/i18n.js";
+import { readDisplayLanguages } from "../../reuse/i18n.js";
 import { openPopup } from "../../reuse/popup.js";
 import { navigateTo } from "../../reuse/app-router.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
@@ -93,7 +93,7 @@ export async function maybeShowReleaseChangelogPopup(i18n, { signal } = {}) {
 
     let changelogPayload;
     try {
-        const languages = readPreferredLanguages().join(",");
+        const languages = readDisplayLanguages().join(",");
         const response = await apiFetch(
             `/api/v1/system/release-changelog?langs=${encodeURIComponent(languages)}`,
             { signal },

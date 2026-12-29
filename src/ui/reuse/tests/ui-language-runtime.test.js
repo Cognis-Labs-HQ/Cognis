@@ -147,6 +147,9 @@ test("enabled component strings are warmed and active-language redraw resolves l
     const requests = host.requests.length;
     disconnected = true;
     state.selectUiLanguage("de");
+    assert.deepEqual(i18n.readDisplayLanguages(["en", "de"]), ["de", "en"]);
+    const background = await i18n.createI18n({ persistLocale: false });
+    assert.equal(background.locale, "de");
     const after = await i18n.createI18n({
         componentStringBaseUrls: ["/static/component/languages"],
     });

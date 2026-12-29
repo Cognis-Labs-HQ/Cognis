@@ -32,6 +32,10 @@
   <string name="ui.reuse.private_messages">Private Messages</string>
   <string name="ui.reuse.message_requests">Message Requests</string>
   <string name="ui.reuse.calendar_events">Calendar Events</string>
+  <string name="ui.reuse.follow_presenter">Follow Presenter</string>
+  <string name="ui.reuse.close_focused_content">Close Focused Content</string>
+  <string name="ui.reuse.focus_started">Focused content started.</string>
+  <string name="ui.reuse.field_requirements">This field does not meet the requirements.</string>
   <string name="ui.reuse.unknown">Unknown</string>
   <string name="ui.reuse.yes">Yes</string>
   <string name="ui.reuse.no">No</string>

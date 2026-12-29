@@ -7,6 +7,7 @@ export async function popupFixture(
     context,
     existingWindow,
     capabilities = new Map(),
+    resolveStrings,
 ) {
     const window =
         existingWindow ??
@@ -66,14 +67,16 @@ export async function popupFixture(
     const boundaries = new Map([
         ["flow-registry.js", {}],
         [
-            "i18n.js",
+            "bundled-strings.js",
             {
-                createI18n: async () => ({
-                    t: (key) => {
-                        assert.ok(translations[key], key);
-                        return translations[key];
-                    },
-                }),
+                bundledStrings:
+                    resolveStrings ??
+                    (() => ({
+                        t: (key) => {
+                            assert.ok(translations[key], key);
+                            return translations[key];
+                        },
+                    })),
             },
         ],
         [

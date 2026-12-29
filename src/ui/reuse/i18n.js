@@ -252,6 +252,12 @@ export function readPreferredLanguages() {
     );
 }
 
+/** Keep the active display language ahead of the saved order without persisting it. */
+export function readDisplayLanguages(priority = readPreferredLanguages()) {
+    const selected = activeUiLanguage();
+    return selected ? [...new Set([selected, ...priority])] : priority;
+}
+
 function detectLocale() {
     const preferredList = readPreferredLanguages();
     if (preferredList?.[0]) return preferredList[0].toLowerCase();
@@ -470,7 +476,7 @@ async function loadComponentStrings(activeLocale, baseUrls, options) {
     return new Map(bundles.flatMap((bundle) => [...bundle]));
 }
 
-function requireTranslation(value, key) {
+export function requireTranslation(value, key) {
     if (typeof value === "string" && value.trim()) return value;
     throw Object.assign(new Error(`missing_translation:${key}`), {
         code: "missing_translation",
@@ -485,10 +491,10 @@ export async function createI18n(options = {}) {
         requested,
         DEFAULT_LOCALE,
     ];
-    const selected = options.persistLocale !== false && activeUiLanguage();
-    const preferredLanguages = selected
-        ? [selected, ...configuredPriority]
-        : configuredPriority;
+    const preferredLanguages =
+        options.persistLocale === false && options.preferredLanguages
+            ? configuredPriority
+            : readDisplayLanguages(configuredPriority);
     const normalizedPriority = [
         ...new Set(
             preferredLanguages

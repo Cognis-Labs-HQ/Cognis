@@ -53,6 +53,11 @@ export function visibleStrings(source) {
             return;
         issues.push({ line: node.loc.start.line, text: text.trim() });
     }
+    function isCopyVariable(name) {
+        return /(?:Label|Message|Tooltip|Placeholder|Heading|Title)$/.test(
+            name ?? "",
+        );
+    }
     function inspect(node, visible = false) {
         if (!node?.type) return;
         if (node.type === "Literal" || node.type === "TemplateLiteral") {
@@ -61,8 +66,9 @@ export function visibleStrings(source) {
                     ? node.value
                     : node.quasis.map((part) => part.value.cooked).join("{{}}");
             if (typeof text !== "string") return;
-            if (visible) report(node, text);
-            if (/<\/?[A-Za-z]/.test(text)) {
+            const markup = /<\/?[A-Za-z]/.test(text);
+            if (visible && !markup) report(node, text);
+            if (markup) {
                 for (const match of text.matchAll(/>([^<>]+)</g))
                     report(node, match[1]);
                 for (const match of text.matchAll(
@@ -85,11 +91,17 @@ export function visibleStrings(source) {
             )
                 display = true;
             if (node.type === "AssignmentExpression" && field === "right")
-                display = visibleFields.has(key(node.left.property));
+                display =
+                    visibleFields.has(key(node.left.property)) ||
+                    isCopyVariable(key(node.left));
             if (node.type === "Property" && field === "value")
                 display = visibleFields.has(key(node.key));
             if (node.type === "AssignmentPattern" && field === "right")
-                display = visibleFields.has(key(node.left));
+                display =
+                    visibleFields.has(key(node.left)) ||
+                    isCopyVariable(key(node.left));
+            if (node.type === "VariableDeclarator" && field === "init")
+                display = isCopyVariable(key(node.id));
             if (
                 visible &&
                 ((node.type === "ConditionalExpression" && field !== "test") ||

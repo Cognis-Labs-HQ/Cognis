@@ -62,7 +62,7 @@ function relationshipEditor(
     {
         carousel = false,
         hiddenOnly = false,
-        addLabel = "Add",
+        addLabel,
         allowAdd = true,
         ordersPronunciation = false,
         excludedTags = new Set(),

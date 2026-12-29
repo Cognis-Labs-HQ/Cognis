@@ -14,11 +14,11 @@
 import { copyTextToClipboard } from "./clipboard.js";
 import { bindCapability } from "./capabilities.js";
 import { createI18n } from "./i18n.js";
+import { bundledStrings } from "./bundled-strings.js";
 import { showToast } from "./toast.js";
 
 const log = bindCapability("ui:log");
 let markdownCodeCopyReady = false;
-let markdownCodeCopyI18n = null;
 let markdownCodeCopyLabelObserver = null;
 
 function escapeHtml(value) {
@@ -328,18 +328,31 @@ export function initializeMarkdownCodeCopy() {
     if (markdownCodeCopyReady) return;
     if (typeof document === "undefined") return;
     markdownCodeCopyReady = true;
+    let latestLoad = null;
+    let resolver;
+
+    function applyLabels(i18n) {
+        markdownCodeCopyLabelObserver?.disconnect();
+        markdownCodeCopyLabelObserver = null;
+        updateMarkdownCodeCopyLabels(document, i18n);
+        observeMarkdownCodeCopyLabels(i18n);
+        resolver = i18n;
+    }
+
     function refreshLabels() {
-        const pending = createI18n();
-        markdownCodeCopyI18n = pending;
+        const bundled = bundledStrings();
+        if (!resolver || resolver.locale !== bundled.locale)
+            applyLabels(bundled);
+        const pending = createI18n({ persistLocale: false });
+        latestLoad = pending;
         pending
             .then((i18n) => {
-                if (pending !== markdownCodeCopyI18n) return;
-                markdownCodeCopyLabelObserver?.disconnect();
-                markdownCodeCopyLabelObserver = null;
-                updateMarkdownCodeCopyLabels(document, i18n);
-                observeMarkdownCodeCopyLabels(i18n);
+                if (pending !== latestLoad) return;
+                if (i18n.locale === bundled.locale) applyLabels(i18n);
             })
             .catch((error) => {
+                if (pending !== latestLoad) return;
+                latestLoad = null;
                 log("error", "markdown_translation_failed", {
                     operation: "translateCopy",
                     errorName: error?.name,
@@ -356,8 +369,6 @@ export function initializeMarkdownCodeCopy() {
         const copyButton = event.target?.closest?.("[data-markdown-code-copy]");
         if (!copyButton) return;
         event.preventDefault();
-        const i18n = await markdownCodeCopyI18n;
-        copyButton.setAttribute("aria-label", i18n.t("ui.reuse.copy"));
         const copied = await copyTextToClipboard(
             copyButton.getAttribute("data-markdown-code-copy") ?? "",
         );
@@ -367,6 +378,9 @@ export function initializeMarkdownCodeCopy() {
                 copyButton.classList.remove("popup-action-btn--copied");
             }, 1500);
         }
+        if (!latestLoad) refreshLabels();
+        const i18n = resolver;
+        copyButton.setAttribute("aria-label", i18n.t("ui.reuse.copy"));
         showToast(
             i18n.t(
                 copied

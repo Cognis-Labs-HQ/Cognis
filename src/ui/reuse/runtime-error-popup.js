@@ -37,7 +37,7 @@ import { uiCtx } from "./ui-ctx.js";
 
 import { openPopup, primePopupStylesheet } from "./popup.js";
 import { shouldSuppressConnectionRecoveryPopup } from "./api-client.js";
-import emergencyMessages from "../languages/runtime-error.json" with { type: "json" };
+import { bundledStrings } from "./bundled-strings.js";
 import { createI18n } from "./i18n.js";
 import { escapeHtml } from "./escape-html.js";
 import { copyTextToClipboard } from "./clipboard.js";
@@ -265,10 +265,13 @@ export async function openRuntimeErrorPopup({
     try {
         const currentRoutePath = getCurrentRoutePath();
         const previousRoutePath = resolvePreviousRoutePath(previousRoute);
-        const i18n = await createI18n().catch(() => ({
-            t: (key) =>
-                emergencyMessages[key] ?? emergencyMessages["ui.reuse.unknown"],
-        }));
+        const i18n = await createI18n().catch((error) => {
+            log("error", "runtime_error_translation_failed", {
+                operation: "openRuntimeErrorPopup",
+                errorName: error?.name,
+            });
+            return bundledStrings();
+        });
         const normalizedErrorMessage =
             message || i18n.t("ui.reuse.unknown_error");
         const contextParts = [];

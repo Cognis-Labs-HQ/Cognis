@@ -32,6 +32,10 @@
   <string name="ui.reuse.private_messages">プライベートメッセージ</string>
   <string name="ui.reuse.message_requests">メッセージリクエスト</string>
   <string name="ui.reuse.calendar_events">カレンダーの予定</string>
+  <string name="ui.reuse.follow_presenter">発表者に追従</string>
+  <string name="ui.reuse.close_focused_content">フォーカス表示を閉じる</string>
+  <string name="ui.reuse.focus_started">フォーカス表示を開始しました。</string>
+  <string name="ui.reuse.field_requirements">この項目は入力条件を満たしていません。</string>
   <string name="ui.reuse.unknown">不明</string>
   <string name="ui.reuse.yes">はい</string>
   <string name="ui.reuse.no">いいえ</string>

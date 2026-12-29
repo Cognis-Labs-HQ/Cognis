@@ -136,6 +136,9 @@ test("single-word labels are checked in visible contexts only", () => {
         'item.dataset.searchCategory = "Chats";',
         'item.innerHTML = `<a data-search-category="Posts"></a>`;',
         'const title = i18n?.t("calendar.meeting") ?? "Meeting";',
+        'let dismissLabel = "Dismiss";',
+        'function render({toggleLabel = "Reveal"}) {}',
+        'const genericMessage = options.genericMessage ?? "Try again";',
         'item.dataset.status = "free";',
         'item.title = i18n.t("ui.title");',
     ].join("\n");
@@ -151,6 +154,9 @@ test("single-word labels are checked in visible contexts only", () => {
             "Chats",
             "Posts",
             "Meeting",
+            "Dismiss",
+            "Reveal",
+            "Try again",
         ],
     );
 });
