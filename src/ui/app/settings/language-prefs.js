@@ -49,7 +49,7 @@ function initializeLanguagePreferences(
 
         if (!isOffline() && isoCode !== "en") {
             row.tabIndex = 0;
-            row.setAttribute("aria-keyshortcuts", "Enter Space");
+            row.setAttribute("aria-keyshortcuts", ["Enter", "Space"].join(" "));
             row.addEventListener("keydown", (event) => {
                 if (
                     (event.key !== "Enter" && event.key !== " ") ||

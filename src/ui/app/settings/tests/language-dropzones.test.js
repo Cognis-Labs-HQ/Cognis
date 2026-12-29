@@ -426,8 +426,14 @@ test("rejected public preference persistence leaves the language draft retryable
     ]);
 });
 
-test("Enter and Space move a language and follow its replacement row", async (context) => {
-    const { dom, prefs, handle, dirty, abort } = await fixture(context);
+test("keyboard transfers preserve focus on the moved language", async (context) => {
+    const {
+        dom,
+        prefs: preferences,
+        handle,
+        dirty,
+        abort,
+    } = await fixture(context);
     const row = (code) => handle(code).closest("tr");
     const transfer = (key, repeat = false) => {
         const event = new dom.window.KeyboardEvent("keydown", {
@@ -444,12 +450,12 @@ test("Enter and Space move a language and follow its replacement row", async (co
     assert.equal(row("ja").tabIndex, 0);
     row("ja").focus();
     assert.equal(transfer("Enter"), true);
-    assert.deepEqual(prefs.getPriority(), ["de", "en", "ja"]);
-    assert.equal(prefs.getPendingMode(), "manual");
+    assert.deepEqual(preferences.getPriority(), ["de", "en", "ja"]);
+    assert.equal(preferences.getPendingMode(), "manual");
     assert.equal(dom.window.document.activeElement, row("ja"));
     transfer("Enter", true);
     assert.equal(transfer(" "), true);
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
     assert.equal(dom.window.document.activeElement, row("ja"));
     assert.deepEqual(dirty, [true, false]);
     abort.abort();
@@ -458,7 +464,13 @@ test("Enter and Space move a language and follow its replacement row", async (co
 });
 
 test("language gestures leave native section drags alone and reject offline additions", async (context) => {
-    const { root, native, dom, handle, prefs } = await fixture(context);
+    const {
+        root,
+        native,
+        dom,
+        handle,
+        prefs: preferences,
+    } = await fixture(context);
     const section = dom.window.document.createElement("section");
     section.draggable = true;
     root.append(section);
@@ -467,7 +479,7 @@ test("language gestures leave native section drags alone and reject offline addi
         value: false,
         configurable: true,
     });
-    prefs.renderTables();
+    preferences.renderTables();
     for (const code of ["ja", "de"]) {
         const row = handle(code).closest("tr");
         assert.equal(row.tabIndex, -1);
@@ -479,5 +491,5 @@ test("language gestures leave native section drags alone and reject offline addi
         );
     }
     assert.equal(native(handle("ja"), "dragstart").defaultPrevented, true);
-    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
 });
