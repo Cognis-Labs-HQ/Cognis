@@ -45,6 +45,12 @@ The required `onRevoke` callback removes delegated event handlers synchronously 
 
 Delegated callbacks are synchronous, and `contains` must return a boolean. A thrown error, invalid predicate value, asynchronous return, or recursive focus attempt revokes the delegation, records safe diagnostic metadata, and restores ordinary popup focus handling. Callback and logging failures cannot interrupt popup dismissal or leave its result pending.
 
+### Language list gestures
+
+Drag a language row, or its handle on a touch screen, into the preferred list at the desired position. Drops on a row insert before or after its midpoint; drops in the remaining table area append. English stays available as a preferred fallback. Changes remain a draft until Save; Discard restores the saved order. Offline mode permits reordering preferred languages but not changing membership.
+
+Settings and registration share the same transfer tables. `createTransferTables` in `src/ui/reuse/transfer-tables.js` renders each pair and handles Enter and Space transfers, focus restoration and insertion order. Callers provide the catalog, selection, eligibility rules and change callback. The tables use `bindListDropzones` in `src/ui/reuse/dropzones.js` for native dragging, touch and pen input, destination markers and pointer capture. `cancel()` clears a gesture before rerender; `dispose()` or the supplied signal removes its listeners. Cancellation, lost capture, Escape, leaving the page and invalid drops do not submit edits. Eligibility failures release the gesture before propagating; capture release cannot commit after cancellation, owner disposal or row replacement. The Settings language tutorial retains its available/preferred list targets and explains the same drag and Save workflow.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.

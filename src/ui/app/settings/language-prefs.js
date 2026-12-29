@@ -1,3 +1,7 @@
+import { bindCapability } from "../../reuse/capabilities.js";
+
+const writeDiagnostic = bindCapability("ui:log");
+
 import { createTransferTables } from "../../reuse/transfer-tables.js";
 import { isOffline } from "../../reuse/offline-state.js";
 import { loadUiLanguageCatalog } from "../../reuse/ui-language-catalog.js";
@@ -29,17 +33,26 @@ function initializeLanguagePreferences(
     const render = createTransferTables(root, {
         availableId: "available-languages",
         activeId: "preferred-languages",
+        rowAttribute: "data-lang-row",
         signal,
         locked: isOffline,
-        canRemove: (id) => id !== "en",
+        canRemove: (language) => language !== "en",
         onChange(next) {
-            languagePriority = sanitizeLanguagePriority(
+            const normalized = sanitizeLanguagePriority(
                 next,
                 getSupportedLanguageCodes(),
             );
+            if (JSON.stringify(normalized) === JSON.stringify(languagePriority))
+                return;
+            languagePriority = normalized;
+            pendingMode = "manual";
+            writeDiagnostic("info", "language_draft_changed", {
+                component: "ui.settings",
+                operation: "moveLanguage",
+                count: languagePriority.length,
+            });
             renderTables();
             notifyDirty();
-            pendingMode = "manual";
         },
     });
 
@@ -77,6 +90,7 @@ function initializeLanguagePreferences(
                 return { iso_code, name };
             });
         });
+        if (signal?.aborted) return;
         languagePriority = sanitizeLanguagePriority(
             languagePriority,
             getSupportedLanguageCodes(),
