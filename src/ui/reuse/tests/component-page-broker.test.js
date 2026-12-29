@@ -114,7 +114,10 @@ test("component windows stay disposable across activation and SPA navigation", a
         getElementById: (elementId) => componentStages.get(elementId) ?? null,
         querySelector: (selector) => (selector === "#app" ? appRoot : null),
     };
-    globalThis.fetch = async () => catalogResponse();
+    globalThis.fetch = async (path) =>
+        path === "/api/v1/ui/page-access"
+            ? Response.json({ data: { allowed: true } })
+            : catalogResponse();
 
     const { resolveComponentPage } = await import("../spa-route-registry.js");
     const {

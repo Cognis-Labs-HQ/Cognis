@@ -1,3 +1,4 @@
+import { createRequestAccess } from "./reuse/request-access.js";
 import { ModuleTasks } from "./routes/modules/tasks.js";
 import type { ApiDependencies } from "./server-dependencies.js";
 export type { ApiDependencies } from "./server-dependencies.js";
@@ -12,6 +13,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+    createCtx,
     HealthService,
     ModuleService,
     ModuleMarketplaceService,
@@ -645,6 +647,11 @@ export function buildServer(dependencies: ApiDependencies) {
         });
 
     const managementCtx = routeContext.getCapability<Ctx>("system:ctx");
+    const authorize = createRequestAccess(
+        managementCtx ?? createCtx(),
+        routeContext,
+        log,
+    );
     const componentManagementReady = managementCtx
         ? installComponentManagement({
               ctx: managementCtx,
@@ -703,6 +710,12 @@ export function buildServer(dependencies: ApiDependencies) {
         });
 
         try {
+            if (
+                await moduleExtensionRoutes.duringRegistrationScope(() =>
+                    authorize(req, res, url),
+                )
+            )
+                return;
             const owner = dependencies.routeRegistry?.findOwner(url.pathname);
             if (
                 owner &&

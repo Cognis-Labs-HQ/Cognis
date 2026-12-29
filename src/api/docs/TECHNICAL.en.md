@@ -4,6 +4,8 @@ The public interfaces and operational rules of Application Server.
 
 ## Interfaces
 
+Before HTTP dispatch, privileged modules can extend the authorize stage of `access:request`. The frozen input supplies kind (api, document or page), method, path without query and a verified account (accountId and role) or null. Each hook returns `{allowed: boolean, redirectTo?: string}`. Any denial blocks the request. Invalid results and failures return 503. Local redirects apply only to pages and GET documents. Online direct, embedded and SPA mounts run `page:authorize` via POST `/api/v1/ui/page-access`. Offline mounts require the existing offline policy. Route authorization still applies.
+
 ### Documentation Reader
 
 | Method | Path                                    | Result                                          |

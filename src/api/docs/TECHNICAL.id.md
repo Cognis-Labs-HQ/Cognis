@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Server Aplikasi.
 
 ## Antarmuka
 
+Sebelum perutean HTTP, modul berhak khusus dapat memperluas tahap authorize pada `access:request`. Masukan tetap memuat kind (api, document atau page), method, path tanpa kueri dan akun terverifikasi (accountId dan role) atau null. Setiap pemeriksaan mengembalikan `{allowed: boolean, redirectTo?: string}`. Satu penolakan memblokir permintaan. Kesalahan dan hasil tidak valid menghasilkan 503. Pengalihan lokal hanya untuk halaman dan dokumen GET. Halaman langsung, tersemat dan SPA menjalankan `page:authorize` melalui POST `/api/v1/ui/page-access` sebelum tampil saat daring. Mode luring mengikuti kebijakan yang ada. Pemeriksaan rute tetap berlaku.
+
 ### Pembaca Dokumentasi
 
 | Metode | Jalur                                   | Hasil                                        |

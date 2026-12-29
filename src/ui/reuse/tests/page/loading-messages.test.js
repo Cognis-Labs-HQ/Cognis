@@ -36,6 +36,7 @@ function fixture({ deferred = false, fallback = loadingFallback } = {}) {
         new URL("../../page-entry.js", import.meta.url),
         {
             "./capabilities.js": createDiagnosticFixture(),
+            "./page-access.js": {},
             "../languages/en/loading.json": fallback,
             "./i18n.js": {
                 readPreferredLanguages: () => languages,
