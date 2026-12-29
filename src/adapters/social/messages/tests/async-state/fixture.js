@@ -117,6 +117,15 @@ export function createRoomFixture() {
         handleError() {},
     };
     const utilities = {
+        ...loadTestModule(
+            new URL("../../ui/message-utils.js", import.meta.url),
+            {
+                "/static/reuse/message-style-options.js": {},
+                "/static/reuse/crypto-utils.js": {},
+                "./emoji-helpers.js": {},
+            },
+            { TextEncoder },
+        ),
         normalizeReactionEmoji: String,
         stableJson: JSON.stringify,
         decryptMessageOrReturnPlaintext: (...args) => state.decrypt(...args),

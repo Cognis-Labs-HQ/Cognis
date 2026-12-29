@@ -59,7 +59,7 @@ function fixture({ maxLength, cancel = false }) {
             "/static/reuse/page-styles.js": {
                 ensurePageStylesheet: async () => {},
             },
-            "./method-order.js":methodOrder,
+            "./method-order.js": methodOrder,
             "/static/gateways/tfa/security-api.js": {
                 loadTfaStatus: async () => ({
                     availableMethods: [{ id: "synthetic-provider" }],
