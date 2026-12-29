@@ -1,5 +1,4 @@
 import { NOTIFICATIONS_CATEGORY } from "./search-categories.js";
-import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 /**
  * Internal notification adapter navbar plugin.
  *
@@ -27,7 +26,10 @@ import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 import { showToast } from "/static/reuse/toast.js";
 import { openPopup } from "/static/reuse/popup.js";
 import { hexToBytes } from "/static/reuse/crypto-utils.js";
-import { renderNotificationItem as renderItem } from "./notification-item.js";
+import {
+    localizeNotification,
+    renderNotificationItem as renderItem,
+} from "./notification-item.js";
 import { sanitizeNotificationActionIcon } from "./action-icon.js";
 
 const log = bindCapability("ui:log");
@@ -203,51 +205,6 @@ async function fetchNotifications() {
     } catch {
         return [];
     }
-}
-
-function localizeNotification(notification) {
-    const localizedText = notification.metadata?.localizedText;
-    if (!localizedText || typeof localizedText !== "object") {
-        return notification;
-    }
-    const preferredLocales = [
-        document.documentElement.lang,
-        ...(navigator.languages ?? []),
-        navigator.language,
-        DEFAULT_LOCALE,
-    ];
-    for (const locale of preferredLocales) {
-        const normalizedLocale = String(locale ?? "")
-            .toLowerCase()
-            .split("-")[0];
-        const copy = localizedText[normalizedLocale];
-        if (
-            copy &&
-            typeof copy.subject === "string" &&
-            typeof copy.body === "string"
-        ) {
-            const { actions } = notification.metadata;
-            const metadata =
-                copy.actionLabels && Array.isArray(actions)
-                    ? {
-                          ...notification.metadata,
-                          actions: actions.map((action) => {
-                              const label = copy.actionLabels[action?.id];
-                              return typeof label === "string"
-                                  ? { ...action, label }
-                                  : action;
-                          }),
-                      }
-                    : notification.metadata;
-            return {
-                ...notification,
-                metadata,
-                subject: copy.subject,
-                body: copy.body,
-            };
-        }
-    }
-    return notification;
 }
 
 async function markAllRead() {
