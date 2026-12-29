@@ -779,4 +779,27 @@
   <string name="ui.app.admin.started">起動日時</string>
   <string name="ui.reuse.size_unit">サイズの単位</string>
   <string name="ui.reuse.invalid_size">正の整数バイトに換算できるサイズを入力してください。</string>
+  <string name="ui.layout.search.generic">検索…</string>
+  <string name="ui.layout.search.confirm">選択項目を追加</string>
+  <string name="ui.layout.search.searching">検索中…</string>
+  <string name="ui.layout.search.failed">検索に失敗しました。もう一度お試しください。</string>
+  <string name="ui.layout.search.close">検索を閉じる</string>
+  <string name="ui.layout.search.clear">検索内容を消去</string>
+  <string name="ui.layout.search.previous">前の一致</string>
+  <string name="ui.layout.search.next">次の一致</string>
+  <string name="ui.layout.search.whole_word">単語単位</string>
+  <string name="ui.layout.search.regex">正規表現</string>
+  <string name="ui.layout.search.case_sensitive">大文字と小文字を区別</string>
+  <string name="ui.layout.search.on_page">このページ内</string>
+  <string name="ui.layout.search.minimum">検索するには{{count}}文字以上入力してください。</string>
+  <string name="ui.layout.search.language_mode">言語の優先順位モード</string>
+  <string name="ui.layout.search.post">投稿</string>
+  <string name="ui.layout.search.posts">投稿</string>
+  <string name="ui.layout.search.chat">チャット</string>
+  <string name="ui.layout.search.chats">チャット</string>
+  <string name="ui.layout.search.visible">表示中のコンテンツ</string>
+  <string name="ui.layout.search.events">カレンダーの予定</string>
+  <string name="ui.layout.search.whiteboards">ホワイトボード</string>
+  <string name="ui.layout.presence">このページを閲覧中のユーザー</string>
+  <string name="ui.layout.footer.navigation">フッターリンク</string>
 </resources>

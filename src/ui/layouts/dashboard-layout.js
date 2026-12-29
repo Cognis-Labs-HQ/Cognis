@@ -710,9 +710,13 @@ function injectSearchBarStyles() {
 
 function initializeSearchBar(i18n) {
     const wrapperElement = document.getElementById("global-search-wrap");
-    if (!wrapperElement || wrapperElement.dataset.searchBarBound === "true")
+    if (
+        !wrapperElement ||
+        (wrapperElement.dataset.searchLocale &&
+            wrapperElement.dataset.searchLocale === i18n.locale)
+    )
         return;
-    wrapperElement.dataset.searchBarBound = "true";
+    wrapperElement.dataset.searchLocale = i18n.locale;
     injectSearchBarStyles();
 
     const navigationSearchGroup = {
@@ -812,6 +816,7 @@ function initializeSearchBar(i18n) {
     };
 
     const bar = createSearchBar({
+        i18n,
         endpoint: "/api/v1/search",
         ariaLabel: i18n.t("ui.layout.search.aria"),
         noResultsText: i18n.t("ui.layout.search.no_results"),
@@ -827,5 +832,5 @@ function initializeSearchBar(i18n) {
             requestAnimationFrame(() => highlightSearchTarget(result));
         },
     });
-    wrapperElement.appendChild(bar);
+    wrapperElement.replaceChildren(bar);
 }

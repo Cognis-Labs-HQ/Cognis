@@ -85,10 +85,31 @@ export function filterGroupsBySelectedCategories(groups, selectedCategories) {
     );
 }
 
+const categoryKeys = new Map([
+    ["Pages", "ui.reuse.pages"],
+    ["Settings", "ui.reuse.settings"],
+    ["Messages", "ui.reuse.messages"],
+    ["Notifications", "ui.reuse.notifications"],
+    ["Users", "ui.reuse.users"],
+    ["Posts", "ui.layout.search.posts"],
+    ["Chats", "ui.layout.search.chats"],
+    ["Visible Content", "ui.layout.search.visible"],
+    ["Calendar Events", "ui.layout.search.events"],
+    ["Docs", "ui.reuse.docs"],
+    ["Changelogs", "ui.layout.footer.changelogs"],
+    ["Search", "ui.layout.search.aria"],
+]);
+
+function categoryLabel(category, i18n) {
+    const key = categoryKeys.get(category);
+    return key ? i18n.t(key) : category;
+}
+
 export function renderResultCategorySummary(
     categoriesContainer,
     groups,
     onCategoryFilterChange,
+    i18n,
 ) {
     if (!categoriesContainer) return;
     categoriesContainer.innerHTML = "";
@@ -111,7 +132,7 @@ export function renderResultCategorySummary(
         categoryPill.className = `search-popup-result-category-pill${
             isSelected ? " search-popup-result-category-pill--active" : ""
         }`;
-        categoryPill.textContent = category;
+        categoryPill.textContent = categoryLabel(category, i18n);
         categoryPill.setAttribute("aria-pressed", String(isSelected));
         categoryPill.addEventListener("click", () => {
             if (selectedCategories.has(category)) {
@@ -131,6 +152,7 @@ export function renderGroupedResults(
     onSelect,
     closeOverlay,
     categoriesContainer = null,
+    i18n,
 ) {
     const renderFilteredGroups = () =>
         renderGroupedResults(
@@ -139,11 +161,13 @@ export function renderGroupedResults(
             onSelect,
             closeOverlay,
             categoriesContainer,
+            i18n,
         );
     renderResultCategorySummary(
         categoriesContainer,
         groups,
         renderFilteredGroups,
+        i18n,
     );
     const visibleGroups = filterGroupsBySelectedCategories(
         groups,
@@ -154,7 +178,7 @@ export function renderGroupedResults(
         if (!group.items?.length) continue;
         const heading = document.createElement("h3");
         heading.className = "search-popup-category";
-        heading.textContent = group.category;
+        heading.textContent = categoryLabel(group.category, i18n);
         resultsContainer.appendChild(heading);
 
         const list = document.createElement("ul");
@@ -294,12 +318,15 @@ export function movePageFindMatch(state, counter, direction) {
 
 export function renderSearchPendingMessage(
     resultsContainer,
-    categoriesContainer = null,
+    categoriesContainer,
+    i18n,
 ) {
     renderSearchStatus(
         resultsContainer,
         categoriesContainer,
-        `Type at least ${MIN_SEARCH_QUERY_LENGTH} characters to search.`,
+        i18n
+            .t("ui.layout.search.minimum")
+            .replace("{{count}}", String(MIN_SEARCH_QUERY_LENGTH)),
     );
 }
 

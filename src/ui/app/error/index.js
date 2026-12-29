@@ -75,7 +75,7 @@ function buildErrorContent(i18n, errorCode, errorMessage, isAuthenticated) {
 function buildErrorElement(i18n, errorCode, errorMessage, isAuthenticated) {
     return {
         id: "error-view",
-        label: errorCode || "error",
+        label: errorCode || i18n.t("ui.reuse.error"),
         pinned: true,
         gridSize: {
             default: [12, 1],

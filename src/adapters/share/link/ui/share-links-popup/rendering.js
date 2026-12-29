@@ -150,8 +150,8 @@ export function renderRows(labels, links) {
                   }
                 </div>
                 ${renderShareStatus(link, labels)}
-                ${createdAt ? `<p class="share-links-row-created">${escapeHtml(labels.createdAtLabel || "Created")}: ${escapeHtml(formatDateTime(createdAt))}</p>` : ""}
-                ${recipients.length ? `<div class="share-links-recipients">${recipients.map((recipient) => `<span class="share-links-recipient-chip">${buildRecipientAvatarMarkup({ avatarKey: recipient.avatarKey || null, label: recipient.label || recipient.handle || recipient.id, colorSeed: recipient.handle || recipient.id, profileHandle: recipient.handle || null, avatarClass: "share-links-user-avatar", imageClass: "share-links-user-avatar-image", fallbackClass: "share-links-user-avatar-fallback" })}<span>${escapeHtml(recipient.label || recipient.id)}</span>${labels.hidePermissionLabels ? "" : `<small>${escapeHtml(recipient.permissions?.includes("write") ? labels.writePermission || "Write" : labels.readPermission || "Read")}</small>`}</span>`).join("")}</div>` : ""}
+                ${createdAt ? `<p class="share-links-row-created">${escapeHtml(labels.createdAtLabel)}: ${escapeHtml(formatDateTime(createdAt))}</p>` : ""}
+                ${recipients.length ? `<div class="share-links-recipients">${recipients.map((recipient) => `<span class="share-links-recipient-chip">${buildRecipientAvatarMarkup({ avatarKey: recipient.avatarKey || null, label: recipient.label || recipient.handle || recipient.id, colorSeed: recipient.handle || recipient.id, profileHandle: recipient.handle || null, avatarClass: "share-links-user-avatar", imageClass: "share-links-user-avatar-image", fallbackClass: "share-links-user-avatar-fallback" })}<span>${escapeHtml(recipient.label || recipient.id)}</span>${labels.hidePermissionLabels ? "" : `<small>${escapeHtml(recipient.permissions?.includes("write") ? labels.writePermission : labels.readPermission)}</small>`}</span>`).join("")}</div>` : ""}
                 ${!isUserShare && variants.length ? `<div class="share-links-variants">${variants.map((variant) => `<button type="button" class="share-links-variant" data-share-copy="${escapeHtml(variant.url)}" title="${escapeHtml(variant.url)}">${escapeHtml(variant.label)}</button>`).join("")}</div>` : ""}
               </div>
               ${
@@ -223,7 +223,7 @@ export async function showSharePasswordPopup(password, labels) {
         actions: [
             {
                 id: "done",
-                label: labels.close || labels.done || "Close",
+                label: labels.close || labels.done,
                 variant: "neutral",
             },
         ],

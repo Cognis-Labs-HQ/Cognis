@@ -751,6 +751,7 @@ export async function mount(root, { signal } = {}) {
         const newButton = document.getElementById("messages-new-btn");
         newButton?.addEventListener("click", () => {
             openSearchPopup({
+                i18n,
                 endpoint: "/api/v1/social/messages/users/lookup",
                 category: "user",
                 typeFilter: "user",

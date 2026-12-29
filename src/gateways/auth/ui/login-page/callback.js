@@ -1,4 +1,4 @@
-import { createI18n } from "/static/reuse/i18n.js";
+import { applyDocumentTitle, createI18n } from "/static/reuse/i18n.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { renderInPageCallout } from "/static/reuse/in-page-callout.js";
 import { createPageComposer } from "/static/reuse/page-composer/index.js";
@@ -8,6 +8,7 @@ export async function mount(root) {
     const i18n = await createI18n({
         componentStringBaseUrls: ["/static/gateways/auth/languages"],
     });
+    applyDocumentTitle(i18n, "ui.page.title.login");
     const continuation = resolveCallbackContinuation(window.location);
     if (continuation) {
         window.location.replace(continuation);

@@ -339,7 +339,8 @@ export function createPresenceTracker({
         mountedParent = parent;
         container = document.createElement("section");
         container.className = "page-presence";
-        container.setAttribute("aria-label", "Page presence");
+        if (i18n)
+            container.setAttribute("aria-label", i18n.t("ui.layout.presence"));
         container.hidden = true;
         const contentGrid = parent.querySelector(".content-grid");
         const presenceSlot = parent.querySelector("#page-presence-section");

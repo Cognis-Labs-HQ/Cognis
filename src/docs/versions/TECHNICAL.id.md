@@ -48,7 +48,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
 | User Keyring          | `src/adapters/auth/keyring/`        | `2.1.17` |
-| LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
+| LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.43` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
 | SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.14` |
@@ -59,11 +59,11 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.31` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.69` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.32` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.70` |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.49` |
-| User Share            | `src/adapters/share/user/`          | `1.1.22` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.50` |
+| User Share            | `src/adapters/share/user/`          | `1.1.23` |
 | Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
 | Library (Study)       | `src/adapters/study/library/`       | `4.1.42` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
@@ -78,8 +78,8 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Komponen              | Jalur                         | Versi    |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.7`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.47` |
-| Share                 | `src/gateways/share/`         | `1.9.36` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.48` |
+| Share                 | `src/gateways/share/`         | `1.9.37` |
 | Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.30` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.28` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
@@ -87,7 +87,7 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Registration          | `src/gateways/registration/`  | `1.2.29` |
 | Logging               | `src/gateways/logging/`       | `1.5.35` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.31` |
+| Study                 | `src/gateways/study/`         | `2.6.32` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.42` |
 
 ### Peralatan

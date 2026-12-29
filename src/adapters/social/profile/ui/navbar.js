@@ -18,6 +18,28 @@ import {
 const log = bindCapability("ui:log");
 
 let availabilityMountPromise = null;
+let refreshPending = false;
+let unsubscribeAvailability;
+let menuTranslations;
+
+async function loadMenuTranslations() {
+    const translations = await createI18n({
+        componentStringBaseUrls: ["/static/adapters/social/profile/languages"],
+    });
+    bindProfilePreviews(translations);
+    return translations;
+}
+
+function translateOptions(container) {
+    for (const option of container.querySelectorAll(
+        "[data-availability-option]",
+    )) {
+        option.querySelector("[data-availability-label]").textContent =
+            menuTranslations.t(
+                `ui.app.profile.availability.${option.dataset.availabilityOption}`,
+            );
+    }
+}
 
 async function performAvailabilityControlMount() {
     const button = document.querySelector(".avatar-button");
@@ -28,6 +50,17 @@ async function performAvailabilityControlMount() {
     ];
     if (existingItems.length) {
         existingItems.slice(1).forEach((item) => item.remove());
+        const container = existingItems[0];
+        const indicator = button.querySelector(".availability-indicator");
+        menuTranslations = await loadMenuTranslations();
+        translateOptions(container);
+        if (indicator)
+            updateAvailabilitySelection(
+                container,
+                indicator,
+                indicator.dataset.availabilityStatus ?? "free",
+                menuTranslations,
+            );
         await refreshAvailabilityIndicators();
         return;
     }
@@ -47,17 +80,12 @@ async function performAvailabilityControlMount() {
             );
         }
         const indicator = button.querySelector(".availability-indicator");
-        const i18n = await createI18n({
-            componentStringBaseUrls: [
-                "/static/adapters/social/profile/languages",
-            ],
-        });
-        bindProfilePreviews(i18n);
+        menuTranslations = await loadMenuTranslations();
         const menuTemplateResponse = await fetch(
             "/static/adapters/social/profile/availability-menu.html",
         );
         statusItem.innerHTML = await menuTemplateResponse.text();
-        applyStaticTranslations(i18n, statusItem);
+        applyStaticTranslations(menuTranslations, statusItem);
 
         const statusToggle = statusItem.querySelector(
             ".availability-menu-toggle",
@@ -75,27 +103,29 @@ async function performAvailabilityControlMount() {
             option.querySelector(
                 ".availability-menu-dot",
             ).dataset.availabilityStatus = status;
-            option.querySelector("[data-availability-label]").textContent =
-                i18n.t(`ui.app.profile.availability.${status}`);
             statusOptions.append(fragment);
         }
         optionTemplate.remove();
+        translateOptions(statusItem);
         const availability = await fetchAvailability();
         updateAvailabilitySelection(
             statusItem,
             indicator,
             availability?.status ?? "free",
-            i18n,
+            menuTranslations,
         );
-        subscribeAvailabilityUpdates((updatedAvailability) => {
-            if (!updatedAvailability?.status) return;
-            updateAvailabilitySelection(
-                statusItem,
-                indicator,
-                updatedAvailability.status,
-                i18n,
-            );
-        });
+        unsubscribeAvailability?.();
+        unsubscribeAvailability = subscribeAvailabilityUpdates(
+            (updatedAvailability) => {
+                if (!updatedAvailability?.status) return;
+                updateAvailabilitySelection(
+                    statusItem,
+                    indicator,
+                    updatedAvailability.status,
+                    menuTranslations,
+                );
+            },
+        );
 
         statusToggle.addEventListener("click", () => {
             const shouldOpen = statusOptions.hidden;
@@ -122,8 +152,16 @@ async function performAvailabilityControlMount() {
 }
 
 function mountAvailabilityControl() {
-    if (availabilityMountPromise) return availabilityMountPromise;
-    availabilityMountPromise = performAvailabilityControlMount().finally(() => {
+    if (availabilityMountPromise) {
+        refreshPending = true;
+        return availabilityMountPromise;
+    }
+    availabilityMountPromise = (async () => {
+        do {
+            refreshPending = false;
+            await performAvailabilityControlMount();
+        } while (refreshPending);
+    })().finally(() => {
         availabilityMountPromise = null;
     });
     return availabilityMountPromise;

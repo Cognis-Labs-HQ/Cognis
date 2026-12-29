@@ -24,7 +24,7 @@
  *                           Do not pass raw HTML; the value is escaped.
  * @param {string} [ariaLabel] — Accessible label for the icon button.
  *                               Pass `i18n.t('ui.reuse.more_information')`.
- *                               Defaults to 'More information'.
+ *                               Defaults to the translated tooltip text.
  * @param {string} [id]   — Optional stable id prefix; generated when omitted.
  * @returns {string}
  */
@@ -229,7 +229,7 @@ function initializeInfoTooltipRuntime() {
     );
 }
 
-export function renderInfoTooltip(text, ariaLabel = "More information", id) {
+export function renderInfoTooltip(text, ariaLabel = text, id) {
     initializeInfoTooltipRuntime();
     const baseTooltipId = id ?? "info-tooltip";
     const tooltipId = `${baseTooltipId}-${++tooltipSequence}`;

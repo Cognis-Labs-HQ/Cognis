@@ -134,6 +134,7 @@ try {
     }
     function openFixtureSearch() {
         return openSearchPopup({
+            i18n,
             endpoint: "/api/v1/fixture-search",
             ariaLabel: i18n.t("ui.reuse.search"),
             localGroups: [],

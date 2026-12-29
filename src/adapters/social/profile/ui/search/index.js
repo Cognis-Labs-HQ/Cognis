@@ -5,13 +5,13 @@ import { formatDate } from "/static/reuse/timestamp.js";
 
 export const componentSearchId = "social-profile";
 
-function postAuthorLabel(post) {
+function postAuthorLabel(post, i18n) {
     return (
         post.author?.displayName ||
         post.author?.handle ||
         post.authorHandle ||
         post.accountId ||
-        "Post"
+        i18n.t("ui.layout.search.post")
     );
 }
 
@@ -23,7 +23,7 @@ function postUrl(post) {
     return `${profilePath}#post-${encodeURIComponent(post.id)}`;
 }
 
-export async function buildSearchResults({ query = "" } = {}) {
+export async function buildSearchResults({ query = "", i18n } = {}) {
     const response = await apiFetch(
         `/api/v1/social/posts?scope=visible&q=${encodeURIComponent(query)}`,
     );
@@ -31,7 +31,7 @@ export async function buildSearchResults({ query = "" } = {}) {
     const payload = await response.json().catch(() => null);
     const posts = Array.isArray(payload?.data) ? payload.data : [];
     const items = posts.map((post) => {
-        const author = postAuthorLabel(post);
+        const author = postAuthorLabel(post, i18n);
         const timeLabel = formatDate(post.createdAt, "");
         return createUserContentSearchItem({
             id: `post:${post.id}`,

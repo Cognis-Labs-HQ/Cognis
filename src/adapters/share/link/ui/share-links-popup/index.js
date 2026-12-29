@@ -105,7 +105,7 @@ import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { buildShareTokenCallbacks } from "/static/gateways/share/ui/reuse/share-api.js";
 import { openShareLinksPopup } from "./implementation.js";
 
-export { openShareLinksPopup };
+export { openLocalizedShareLinksPopup as openShareLinksPopup };
 
 export function openSharePopup({
     resourceType,
@@ -131,18 +131,19 @@ export function openSharePopup({
     });
 }
 
-let linkI18nPromise = null;
-
 async function openLocalizedShareLinksPopup(options) {
-    linkI18nPromise ??= import("/static/reuse/i18n.js").then(({ createI18n }) =>
+    const i18n = await import("/static/reuse/i18n.js").then(({ createI18n }) =>
         createI18n({
-            componentStringBaseUrls: ["/static/adapters/share/link/languages"],
+            componentStringBaseUrls: [
+                "/static/adapters/share/link/languages",
+                "/static/gateways/share/languages",
+            ],
         }),
     );
-    const i18n = await linkI18nPromise;
     return openShareLinksPopup({
         ...options,
         labels: {
+            cancel: i18n.t("ui.reuse.cancel"),
             empty: i18n.t("adapter.share.link.popup.empty"),
             statusActive: i18n.t("adapter.share.link.popup.active"),
             statusExpired: i18n.t("adapter.share.link.popup.expired"),
@@ -154,6 +155,21 @@ async function openLocalizedShareLinksPopup(options) {
             copyFailed: i18n.t("adapter.share.link.popup.copy_failed"),
             createFailed: i18n.t("adapter.share.link.popup.create_failed"),
             deleteFailed: i18n.t("adapter.share.link.popup.delete_failed"),
+            close: options.labels?.done || i18n.t("ui.reuse.close"),
+            linkMethod: i18n.t("adapter.share.link.name"),
+            userMethod: i18n.t("adapter.share.link.popup.user"),
+            methods: i18n.t("share.shares.popup_options"),
+            createdAtLabel: i18n.t("share.shares.popup_created"),
+            createLinkShare: i18n.t("adapter.share.link.popup.create"),
+            updateLinkShare: i18n.t("share.shares.popup_update"),
+            updateUserShare: i18n.t("share.shares.popup_update"),
+            shareWithPrefix: i18n.t("share.shares.popup_share_with"),
+            usersCountLabel: i18n.t("share.shares.popup_users_count"),
+            permission: i18n.t("share.shares.popup_permission"),
+            readPermission: i18n.t("share.shares.popup_read"),
+            writePermission: i18n.t("share.shares.popup_write"),
+            users: i18n.t("share.shares.popup_users"),
+            userSearchPlaceholder: i18n.t("share.shares.popup_user_search"),
             ...options.labels,
             send:
                 options.labels?.send || i18n.t("adapter.share.link.email.send"),

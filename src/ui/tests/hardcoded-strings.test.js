@@ -1,6 +1,7 @@
+import { markupIssues, visibleStrings } from "./visible-strings.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { globSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 function walk(dir) {
@@ -120,4 +121,56 @@ test("no hardcoded text nodes inside HTML template literals in ui js", () => {
         0,
         `Hardcoded HTML text nodes in template literals:\n${[...new Set(hits)].join("\n")}`,
     );
+});
+
+test("single-word labels are checked in visible contexts only", () => {
+    const source = [
+        'toggle.textContent = status || "Free";',
+        'button.setAttribute("aria-label", "Busy");',
+        'const menu = { label: "Shares" };',
+        'item.innerHTML = `<button class="${name}">Tentative</button>`;',
+        'escapeHtml(labels.close || "Dismiss");',
+        'item.dataset.status = "free";',
+        'item.title = i18n.t("ui.title");',
+    ].join("\n");
+    assert.deepEqual(
+        visibleStrings(source).map((issue) => issue.text),
+        ["Free", "Busy", "Shares", "Tentative", "Dismiss"],
+    );
+});
+
+test("core, gateway and adapter UI scripts translate visible literals", () => {
+    const issues = [];
+    for (const path of globSync([
+        "src/ui/{app,layouts,reuse}/**/*.js",
+        "src/gateways/*/ui/**/*.js",
+        "src/adapters/*/*/ui/**/*.js",
+        "src/adapters/share/*/page.js",
+    ])) {
+        if (/(?:^|\/)(?:tests|fixtures|vendor)\/|\.test\.js$/.test(path))
+            continue;
+        for (const { line, text } of visibleStrings(readFileSync(path, "utf8")))
+            issues.push(`${path}:${line} ${text}`);
+    }
+    assert.deepEqual(issues, []);
+});
+
+test("HTML pages and templates translate text and accessible names", () => {
+    assert.deepEqual(
+        markupIssues(
+            '<button title="Busy">Free</button><button data-i18n="ui.label">Label</button>',
+        ),
+        ["Busy", "Free"],
+    );
+    const issues = [];
+    for (const path of globSync([
+        "src/ui/public/**/*.html",
+        "src/gateways/*/ui/**/*.html",
+        "src/adapters/*/*/ui/**/*.html",
+    ])) {
+        if (/(?:^|\/)(?:tests|fixtures|vendor)\//.test(path)) continue;
+        for (const value of markupIssues(readFileSync(path, "utf8")))
+            issues.push(path + " " + value);
+    }
+    assert.deepEqual(issues, []);
 });

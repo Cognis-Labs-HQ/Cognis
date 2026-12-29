@@ -779,4 +779,27 @@
   <string name="ui.app.admin.started">Started</string>
   <string name="ui.reuse.size_unit">Size Unit</string>
   <string name="ui.reuse.invalid_size">Enter a positive size that represents a whole number of bytes.</string>
+  <string name="ui.layout.search.generic">Search…</string>
+  <string name="ui.layout.search.confirm">Add selected</string>
+  <string name="ui.layout.search.searching">Searching…</string>
+  <string name="ui.layout.search.failed">Search failed. Please try again.</string>
+  <string name="ui.layout.search.close">Close search</string>
+  <string name="ui.layout.search.clear">Clear search</string>
+  <string name="ui.layout.search.previous">Previous match</string>
+  <string name="ui.layout.search.next">Next match</string>
+  <string name="ui.layout.search.whole_word">Whole word</string>
+  <string name="ui.layout.search.regex">Regular expression</string>
+  <string name="ui.layout.search.case_sensitive">Case-sensitive</string>
+  <string name="ui.layout.search.on_page">On this page</string>
+  <string name="ui.layout.search.minimum">Type at least {{count}} characters to search.</string>
+  <string name="ui.layout.search.language_mode">Language priority mode</string>
+  <string name="ui.layout.search.post">Post</string>
+  <string name="ui.layout.search.posts">Posts</string>
+  <string name="ui.layout.search.chat">Chat</string>
+  <string name="ui.layout.search.chats">Chats</string>
+  <string name="ui.layout.search.visible">Visible content</string>
+  <string name="ui.layout.search.events">Calendar events</string>
+  <string name="ui.layout.search.whiteboards">Whiteboards</string>
+  <string name="ui.layout.presence">Page presence</string>
+  <string name="ui.layout.footer.navigation">Footer links</string>
 </resources>

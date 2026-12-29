@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../reuse/escape-html.js";
 import { renderInfoTooltip } from "../../reuse/info-tooltip.js";
 import { createCollapsibleSectionComposer } from "../../reuse/collapsible-section-composer.js";
 
@@ -384,7 +385,7 @@ function renderHealthStatusContent(healthStatus, i18n) {
       <div class="integrity-module">
         <h3>${i18n.t("ui.reuse.core")}</h3>
         <ul class="integrity-list">
-          <li class="integrity-${healthStatus.status ?? "unknown"}">system: ${healthStatus.status ?? "unknown"}</li>
+          <li class="integrity-${healthStatus.status ?? "unknown"}">${escapeHtml(i18n.t("ui.reuse.system"))}: ${escapeHtml(healthStatus.status ?? i18n.t("ui.reuse.unknown"))}</li>
           <li>${i18n.t("ui.app.admin.started")}: ${healthStatus.startedAt ?? "—"}</li>
         </ul>
       </div>

@@ -91,7 +91,9 @@ export async function openAdapterConfig({
                 name: "userAttribute",
                 labelKey: "adapter.auth.ldap.username_attribute",
                 required: true,
-                attributes: { placeholder: "uid (OpenLDAP or FreeIPA)" },
+                attributes: {
+                    placeholder: i18n.t("adapter.auth.ldap.uid_example"),
+                },
             },
         ].map((field) => ({
             ...field,

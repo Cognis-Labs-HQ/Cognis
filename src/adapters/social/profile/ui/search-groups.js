@@ -2,6 +2,7 @@ import { formatDate } from "/static/reuse/timestamp.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 
 export function collectProfilePostSearchGroups({
+    i18n,
     posts,
     profile,
     urlHandle,
@@ -13,7 +14,7 @@ export function collectProfilePostSearchGroups({
         const timeLabel = formatDate(post.createdAt, "");
         return {
             id: `post:${post.id}`,
-            label: post.title || author || "Post",
+            label: post.title || author || i18n.t("ui.layout.search.post"),
             description: [author, timeLabel].filter(Boolean).join(" — "),
             url: `${pathname}${search}#post-${encodeURIComponent(post.id)}`,
             resultClass: "text",
@@ -27,10 +28,11 @@ export function collectProfilePostSearchGroups({
 }
 
 export function registerProfilePostSearchIndex(readState) {
-    registerSearchIndex("profile-posts", () => {
+    registerSearchIndex("profile-posts", ({ i18n }) => {
         const state = readState();
         return collectProfilePostSearchGroups({
             ...state,
+            i18n,
             pathname: window.location.pathname,
             search: window.location.search,
         });

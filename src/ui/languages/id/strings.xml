@@ -779,4 +779,27 @@
   <string name="ui.app.admin.started">Dimulai</string>
   <string name="ui.reuse.size_unit">Satuan Ukuran</string>
   <string name="ui.reuse.invalid_size">Masukkan ukuran positif yang setara dengan jumlah byte bulat.</string>
+  <string name="ui.layout.search.generic">Cari…</string>
+  <string name="ui.layout.search.confirm">Tambahkan pilihan</string>
+  <string name="ui.layout.search.searching">Mencari…</string>
+  <string name="ui.layout.search.failed">Pencarian gagal. Coba lagi.</string>
+  <string name="ui.layout.search.close">Tutup pencarian</string>
+  <string name="ui.layout.search.clear">Hapus pencarian</string>
+  <string name="ui.layout.search.previous">Hasil sebelumnya</string>
+  <string name="ui.layout.search.next">Hasil berikutnya</string>
+  <string name="ui.layout.search.whole_word">Kata utuh</string>
+  <string name="ui.layout.search.regex">Ekspresi reguler</string>
+  <string name="ui.layout.search.case_sensitive">Bedakan huruf besar dan kecil</string>
+  <string name="ui.layout.search.on_page">Di halaman ini</string>
+  <string name="ui.layout.search.minimum">Ketik minimal {{count}} karakter untuk mencari.</string>
+  <string name="ui.layout.search.language_mode">Mode prioritas bahasa</string>
+  <string name="ui.layout.search.post">Kiriman</string>
+  <string name="ui.layout.search.posts">Kiriman</string>
+  <string name="ui.layout.search.chat">Obrolan</string>
+  <string name="ui.layout.search.chats">Obrolan</string>
+  <string name="ui.layout.search.visible">Konten yang terlihat</string>
+  <string name="ui.layout.search.events">Acara kalender</string>
+  <string name="ui.layout.search.whiteboards">Papan tulis</string>
+  <string name="ui.layout.presence">Pengguna di halaman ini</string>
+  <string name="ui.layout.footer.navigation">Tautan kaki halaman</string>
 </resources>

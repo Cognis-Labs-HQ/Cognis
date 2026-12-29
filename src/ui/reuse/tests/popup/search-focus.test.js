@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { popupFixture } from "./dom-fixture.js";
 
@@ -13,8 +14,25 @@ for (const modifier of ["ctrlKey", "metaKey"]) {
             const { createSearchBar } = await fixture.importModule(
                 "search-util/popup.js",
             );
+            const catalog = new window.DOMParser().parseFromString(
+                readFileSync(
+                    new URL(
+                        "../../../languages/ja/strings.xml",
+                        import.meta.url,
+                    ),
+                    "utf8",
+                ),
+                "application/xml",
+            );
             document.body.append(
-                createSearchBar({ endpoint: "/api/v1/search" }),
+                createSearchBar({
+                    i18n: {
+                        t: (key) =>
+                            catalog.querySelector(`string[name="${key}"]`)
+                                .textContent,
+                    },
+                    endpoint: "/api/v1/search",
+                }),
             );
             const popup = await fixture.open();
             const field = popup.overlay.querySelector("input");
@@ -35,6 +53,16 @@ for (const modifier of ["ctrlKey", "metaKey"]) {
             );
             const input = document.querySelector(".search-popup-input");
             assert.ok(input);
+            assert.equal(
+                document
+                    .querySelector(".search-popup-close")
+                    .getAttribute("aria-label"),
+                "検索を閉じる",
+            );
+            assert.match(
+                document.querySelector(".search-popup-overlay").textContent,
+                /正規表現/,
+            );
             assert.equal(document.activeElement, input);
             assert.equal(fixture.key("Tab", true).defaultPrevented, true);
             assert.ok(

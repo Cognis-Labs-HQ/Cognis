@@ -20,46 +20,18 @@ import {
 
 const log = bindCapability("ui:log");
 export { search } from "./capability.js";
-/**
- * Converts a singular category token into a basic plural form for placeholder
- * text in the search popup.
- *
- * @param {string} category
- * @returns {string}
- */
-function pluralizeCategory(category) {
-    if (!category) return "";
-    if (/(s|x|z|ch|sh)$/i.test(category)) return `${category}es`;
-    if (/[aeiou]y$/i.test(category)) return `${category}s`;
-    if (/y$/i.test(category)) return `${category.slice(0, -1)}ies`;
-    return `${category}s`;
+/** Use an explicit translated prompt when supplied by a search provider. */
+export function resolvePopupPlaceholder(rawPlaceholder, category, i18n) {
+    const prompt = rawPlaceholder?.trim();
+    if (prompt && (category || !prompt.includes("{{category}}")))
+        return prompt.replace("{{category}}", () => category);
+    return i18n.t(
+        category === "user"
+            ? "ui.layout.search.placeholder"
+            : "ui.layout.search.generic",
+    );
 }
-/**
- * Resolves the visible search-input placeholder, supporting the
- * `{{category}}` token and a generic fallback when no category is provided.
- *
- * @param {string} rawPlaceholder
- * @param {string} category
- * @returns {string}
- */
-export function resolvePopupPlaceholder(rawPlaceholder, category) {
-    const trimmedCategory = typeof category === "string" ? category.trim() : "";
-    const trimmedPlaceholder =
-        typeof rawPlaceholder === "string" ? rawPlaceholder.trim() : "";
-    if (trimmedPlaceholder) {
-        if (trimmedPlaceholder.includes("{{category}}")) {
-            return trimmedPlaceholder.replace(
-                "{{category}}",
-                trimmedCategory || "something",
-            );
-        }
-        return trimmedPlaceholder;
-    }
-    if (trimmedCategory) {
-        return `Search for ${pluralizeCategory(trimmedCategory)}...`;
-    }
-    return "Search for something...";
-}
+
 export function normalizeSearchOptions(options = {}) {
     return {
         wholeWord: Boolean(options.wholeWord),
@@ -323,15 +295,19 @@ function collectStructuredPreferenceItems(
 }
 
 const BROWSER_PREFERENCE_LABELS = new Map([
-    ["cognis_ui_preferences", "UI Preferences"],
-    ["cognis_theme", "Theme"],
-    ["cognis_language_priority", "Language Priority"],
-    ["cognis_language_priority_mode", "Language Priority Mode"],
+    ["cognis_ui_preferences", "ui.app.settings.preferences"],
+    ["cognis_theme", "ui.app.settings.theme"],
+    [
+        "cognis_language_priority",
+        "ui.tutorial.settings.language.language.priority.title",
+    ],
+    ["cognis_language_priority_mode", "ui.layout.search.language_mode"],
 ]);
 
-export function collectBrowserPreferenceSearchGroups() {
+export function collectBrowserPreferenceSearchGroups({ i18n }) {
     const items = [];
-    for (const [key, label] of BROWSER_PREFERENCE_LABELS) {
+    for (const [key, labelKey] of BROWSER_PREFERENCE_LABELS) {
+        const label = i18n.t(labelKey);
         const value = localStorage.getItem(key);
         if (!value) continue;
         items.push(
@@ -345,7 +321,8 @@ export function collectBrowserPreferenceSearchGroups() {
     return items.length ? [{ category: "Settings", items }] : [];
 }
 
-export async function collectGlobalSettingsSearchGroups({ signal } = {}) {
+export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
+    const settings = i18n.t("ui.reuse.settings");
     const token = localStorage.getItem("cognis_access_token");
     const response = await fetch("/api/v1/ui/settings-sections", {
         credentials: "same-origin",
@@ -357,11 +334,13 @@ export async function collectGlobalSettingsSearchGroups({ signal } = {}) {
     const items = [
         {
             id: "settings-page",
-            label: "Settings",
-            description: "Settings",
+            label: settings,
+            description: settings,
             url: "/settings",
             resultClass: "page",
-            searchText: "Settings User Settings Preferences",
+            searchText: [settings, i18n.t("ui.app.settings.preferences")].join(
+                " ",
+            ),
             visible: true,
         },
     ];
@@ -375,10 +354,10 @@ export async function collectGlobalSettingsSearchGroups({ signal } = {}) {
         items.push({
             id: `settings-section:${sectionId}`,
             label,
-            description: heading === label ? "Settings" : heading,
+            description: heading === label ? settings : heading,
             url: `/settings#${encodeURIComponent(sectionId)}`,
             resultClass: "heading",
-            searchText: ["Settings", label, heading, sectionId]
+            searchText: [settings, label, heading, sectionId]
                 .filter(Boolean)
                 .join(" "),
             visible: true,
@@ -426,7 +405,7 @@ export function collectVisibleNavigationSearchGroups() {
     return items.length ? [{ category: "Pages", items }] : [];
 }
 
-export function collectVisiblePostSearchGroups() {
+export function collectVisiblePostSearchGroups({ i18n }) {
     const items = [];
     const postCards = document.querySelectorAll("[data-post-id]");
     for (const postCard of postCards) {
@@ -438,7 +417,7 @@ export function collectVisiblePostSearchGroups() {
             postCard.getAttribute("data-search-label") ||
             String(
                 postCard.querySelector(".profile-post-title")?.textContent ??
-                    "Post",
+                    i18n.t("ui.layout.search.post"),
             ).trim();
         const description =
             postCard.getAttribute("data-search-description") ||
@@ -522,13 +501,14 @@ function currentSearchPageUrl() {
     return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
 
-function currentSearchPageLabel() {
-    if (window.location.pathname === "/whiteboard") return "Whiteboards";
+function currentSearchPageLabel(i18n) {
+    if (window.location.pathname === "/whiteboard")
+        return i18n.t("ui.layout.search.whiteboards");
     return document.title?.trim() || window.location.pathname;
 }
 
-export function collectVisiblePageSearchGroups() {
-    const title = currentSearchPageLabel();
+export function collectVisiblePageSearchGroups({ i18n }) {
+    const title = currentSearchPageLabel(i18n);
     const pageItem = normalizeSearchItem(
         {
             id: `page:${window.location.pathname}`,
@@ -579,7 +559,7 @@ async function resolveSearchProviderContribution(
             );
         }
     } catch (error) {
-        if (options.signal?.aborted) return;
+        if (providerContext.signal?.aborted) return;
         void log("warn", "[search-bar]:category-provider-failed", {
             categoryId,
             error,
@@ -592,6 +572,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
         try {
             const flowResult = await uiCtx.runFlow("search", {
                 query,
+                i18n: searchOptions.i18n,
                 searchOptions: normalizeSearchOptions(searchOptions),
             });
             const groups = [];
@@ -623,6 +604,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
             groups,
             {
                 query,
+                i18n: searchOptions.i18n,
                 searchOptions: normalizeSearchOptions(searchOptions),
             },
         );
@@ -706,6 +688,7 @@ export async function filterLocalGroupsIncrementally(
     const providerContext = {
         query,
         signal: options.signal,
+        i18n: options.i18n,
         searchOptions: normalizeSearchOptions(options),
     };
     const sortedAvenues = [...search.getAvenues()].sort(

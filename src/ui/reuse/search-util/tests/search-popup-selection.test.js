@@ -186,7 +186,7 @@ test("global search exposes registered categories and match controls", () => {
     assert.match(popupSource, /lockSearchPopupScroll/);
     assert.match(popupSource, /unlockSearchPopupScroll/);
     assert.match(popupSource, /search-popup-overlay--closing/);
-    assert.match(popupSource, /Close search/);
+    assert.ok(popupSource.includes("ui.layout.search.close"));
     assert.match(source, /collectVisibleNavigationSearchGroups/);
     assert.match(source, /collectGlobalDocumentsSearchGroups/);
     assert.match(source, /collectGlobalSettingsSearchGroups/);
@@ -205,10 +205,10 @@ test("global search exposes registered categories and match controls", () => {
     assert.match(source, /data-chat-id/);
     assert.match(source, /data-search-description/);
     assert.match(source, /data-search-result-class/);
-    assert.match(popupSource, /"Whole word"/);
-    assert.match(popupSource, /"Regex"/);
-    assert.match(popupSource, /"Case-sensitive"/);
-    assert.match(popupSource, /"On this page"/);
+    assert.ok(popupSource.includes("ui.layout.search.whole_word"));
+    assert.ok(popupSource.includes("ui.layout.search.regex"));
+    assert.ok(popupSource.includes("ui.layout.search.case_sensitive"));
+    assert.ok(popupSource.includes("ui.layout.search.on_page"));
     assert.match(popupSource, /searchOptions\.onThisPage/);
     assert.match(popupSource, /renderPageFindHighlights/);
     assert.match(popupSource, /search-popup-page-find-counter/);
@@ -547,6 +547,7 @@ test("createSearchBar stores shortcut button through search state", async () => 
         const { createSearchBar } =
             await import("../popup.js?create-search-bar-state-test");
         const searchBar = createSearchBar({
+            i18n: { t: (key) => key },
             endpoint: "/api/v1/search",
             onSelect() {},
         });
