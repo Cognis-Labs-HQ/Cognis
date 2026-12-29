@@ -2,9 +2,13 @@
 
 **Feature-Zweig:** fix-live-menu-translations
 
+## Übersetzte Bedienelemente
+
 Verfügbarkeit und Freigaben folgen dem Sprachwechsel sofort. Auch die Suche und Dialoge verwenden übersetzte Beschriftungen. Automatische Prüfungen erfassen einzelne Wörter und Texte für Bildschirmleseprogramme.
 
-Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. Suchfilter behalten ihre Kennungen bei einem Sprachwechsel. Seitentitel, Gastbezeichnungen und Fehlermeldungen folgen der Anzeigesprache.
+## Gemeinsame Spracheinstellungen
+
+Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. Suchfilter behalten ihre Kennungen bei einem Sprachwechsel. Seitentitel, Gastbezeichnungen und Fehlermeldungen folgen der Anzeigesprache. Core 0.6.15 stellt Adaptern die Standardsprache und die unterstützten Sprachen bereit.
 
 ## Commits
 
@@ -13,3 +17,4 @@ Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. S
 - [9bff233](https://github.com/Cognis-Labs-HQ/Cognis/commit/9bff233bff37a7ea328523f39e88849efdf27737)
 - [84c5e62](https://github.com/Cognis-Labs-HQ/Cognis/commit/84c5e6241c71950a56da3810be890511487fafa0)
 - [01af62d](https://github.com/Cognis-Labs-HQ/Cognis/commit/01af62de536e4f6d22a83530f1404085774499bb)
+- [aa49842](https://github.com/Cognis-Labs-HQ/Cognis/commit/aa4984210b0d5ca040e984ec2877956ec479316f)
