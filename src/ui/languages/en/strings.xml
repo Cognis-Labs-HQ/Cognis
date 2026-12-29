@@ -24,6 +24,14 @@
   <string name="ui.reuse.display_name">Display Name</string>
   <string name="ui.reuse.move">Move</string>
   <string name="ui.reuse.updated_at">Updated At</string>
+  <string name="ui.reuse.guest">Guest</string>
+  <string name="ui.reuse.unknown_error">Unknown error</string>
+  <string name="ui.reuse.system_notifications">System Notifications</string>
+  <string name="ui.reuse.share">Share</string>
+  <string name="ui.reuse.calls">Calls</string>
+  <string name="ui.reuse.private_messages">Private Messages</string>
+  <string name="ui.reuse.message_requests">Message Requests</string>
+  <string name="ui.reuse.calendar_events">Calendar Events</string>
   <string name="ui.reuse.unknown">Unknown</string>
   <string name="ui.reuse.yes">Yes</string>
   <string name="ui.reuse.no">No</string>

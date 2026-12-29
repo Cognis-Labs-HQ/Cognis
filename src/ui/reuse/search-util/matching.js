@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 /** Search data collection, normalization, filtering, and ranking helpers.
  *
  * Public exports include `filterSearchGroupsForType`, which limits grouped
@@ -25,11 +26,7 @@ export function resolvePopupPlaceholder(rawPlaceholder, category, i18n) {
     const prompt = rawPlaceholder?.trim();
     if (prompt && (category || !prompt.includes("{{category}}")))
         return prompt.replace("{{category}}", () => category);
-    return i18n.t(
-        category === "user"
-            ? "ui.layout.search.placeholder"
-            : "ui.layout.search.generic",
-    );
+    return i18n.t("ui.layout.search.generic");
 }
 
 export function normalizeSearchOptions(options = {}) {
@@ -130,7 +127,7 @@ function normalizeResultClass(value) {
 
 function normalizeResultType(value) {
     const normalizedType = normalizeResultClass(value);
-    return normalizedType === "user" ? "users" : normalizedType;
+    return normalizedType === "user" ? SEARCH_CATEGORY.users : normalizedType;
 }
 
 /**
@@ -202,9 +199,7 @@ function isVisibleSearchElement(element) {
 function resolveVisibleContentCategory(element) {
     const registeredCategory = element.getAttribute("data-search-category");
     if (registeredCategory) return registeredCategory;
-    if (element.matches("[data-message-id]")) return "Messages";
-    if (element.matches("[data-chat-id]")) return "Chats";
-    return "Visible Content";
+    return SEARCH_CATEGORY.visible;
 }
 
 function resolveVisibleContentLabel(element, text) {
@@ -325,7 +320,7 @@ export function collectBrowserPreferenceSearchGroups({ i18n }) {
     return items.length
         ? [
               {
-                  category: "Settings",
+                  category: SEARCH_CATEGORY.settings,
                   categoryLabel: i18n.t("ui.reuse.settings"),
                   items,
               },
@@ -357,9 +352,10 @@ export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
         },
     ];
     for (const section of sections) {
-        const label = String(
+        const rawLabel = String(
             section?.label ?? section?.heading ?? section?.id ?? "",
         ).trim();
+        const label = rawLabel.startsWith("ui.") ? i18n.t(rawLabel) : rawLabel;
         if (!label) continue;
         const heading = String(section?.heading ?? label).trim();
         const sectionId = String(section?.id ?? label).trim();
@@ -377,7 +373,7 @@ export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
     }
     return [
         {
-            category: "Settings",
+            category: SEARCH_CATEGORY.settings,
             categoryLabel: i18n.t("ui.reuse.settings"),
             items,
         },
@@ -393,7 +389,7 @@ export function collectVisibleNavigationSearchGroups({ i18n }) {
             ".topnav a[href]",
             ".page-subnav a[href]",
             ".study-subnav a[href]",
-            '[data-search-category="Pages"][href]',
+            `[data-search-category="${SEARCH_CATEGORY.pages}"][href]`,
         ].join(", "),
     );
     for (const link of navigationLinks) {
@@ -423,7 +419,7 @@ export function collectVisibleNavigationSearchGroups({ i18n }) {
     return items.length
         ? [
               {
-                  category: "Pages",
+                  category: SEARCH_CATEGORY.pages,
                   categoryLabel: i18n.t("ui.reuse.pages"),
                   items,
               },
@@ -433,7 +429,9 @@ export function collectVisibleNavigationSearchGroups({ i18n }) {
 
 export function collectVisiblePostSearchGroups({ i18n }) {
     const items = [];
-    const postCards = document.querySelectorAll("[data-post-id]");
+    const postCards = document.querySelectorAll(
+        "[data-post-id][data-search-category]",
+    );
     for (const postCard of postCards) {
         if (!isVisibleSearchElement(postCard)) continue;
         const postId = String(
@@ -466,7 +464,7 @@ export function collectVisiblePostSearchGroups({ i18n }) {
     return items.length
         ? [
               {
-                  category: "Posts",
+                  category: postCards[0].dataset.searchCategory,
                   categoryLabel: i18n.t("ui.layout.search.posts"),
                   items,
               },
@@ -474,7 +472,7 @@ export function collectVisiblePostSearchGroups({ i18n }) {
         : [];
 }
 
-export function collectVisibleContentSearchGroups() {
+export function collectVisibleContentSearchGroups({ i18n }) {
     const candidates = document.querySelectorAll(
         [
             "[data-search-category]",
@@ -524,10 +522,17 @@ export function collectVisibleContentSearchGroups() {
             category,
         );
         if (!item) continue;
-        if (!groups.has(category)) groups.set(category, []);
-        groups.get(category).push(item);
+        if (!groups.has(category))
+            groups.set(category, {
+                category,
+                categoryLabel:
+                    candidate.dataset.searchCategoryLabel ||
+                    i18n.t("ui.layout.search.visible"),
+                items: [],
+            });
+        groups.get(category).items.push(item);
     }
-    return Array.from(groups, ([category, items]) => ({ category, items }));
+    return Array.from(groups.values());
 }
 
 function currentSearchPageUrl() {
@@ -551,12 +556,12 @@ export function collectVisiblePageSearchGroups({ i18n }) {
             resultClass: "page",
             searchText: title,
         },
-        "Pages",
+        SEARCH_CATEGORY.pages,
     );
     return pageItem
         ? [
               {
-                  category: "Pages",
+                  category: SEARCH_CATEGORY.pages,
                   categoryLabel: i18n.t("ui.reuse.pages"),
                   items: [pageItem],
               },
@@ -627,7 +632,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
                     for (const contribution of contributions) {
                         appendRegisteredSearchContribution(
                             groups,
-                            contribution?.category ?? "Search",
+                            contribution?.category ?? SEARCH_CATEGORY.search,
                             contribution,
                         );
                     }
@@ -815,9 +820,9 @@ function normalizeSearchUrlKey(url) {
 }
 
 const SEARCH_CATEGORY_RANKS = new Map([
-    ["Pages", 0],
-    ["Docs", 90],
-    ["Changelogs", 100],
+    [SEARCH_CATEGORY.pages, 0],
+    [SEARCH_CATEGORY.documents, 90],
+    [SEARCH_CATEGORY.changelogs, 100],
 ]);
 
 function getSearchCategoryRank(category) {
@@ -850,7 +855,7 @@ export function mergeSearchGroups(groups) {
             const itemKey = [
                 category,
                 urlKey,
-                category === "Pages" ? "" : (item.id ?? labelKey),
+                category === SEARCH_CATEGORY.pages ? "" : (item.id ?? labelKey),
             ].join(":");
             if (seenItems.has(itemKey)) continue;
             seenItems.add(itemKey);

@@ -1,7 +1,7 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
 
-const DEFAULT_DOCUMENT_LANGUAGE = "en";
 const CHANGELOG_DOCUMENTS_DIRECTORY = resolve(
     process.cwd(),
     "src",
@@ -109,8 +109,7 @@ function normalizePreferredLanguages(preferredLanguages: string[]): string[] {
         seen.add(normalizedLanguage);
         normalized.push(normalizedLanguage);
     }
-    if (!seen.has(DEFAULT_DOCUMENT_LANGUAGE))
-        normalized.push(DEFAULT_DOCUMENT_LANGUAGE);
+    if (!seen.has(DEFAULT_LOCALE)) normalized.push(DEFAULT_LOCALE);
     return normalized;
 }
 

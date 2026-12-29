@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { readResultLimit } from "../../reuse/result-limit.js";
 import { withMarketplaceAssetUrls } from "./catalog-presentation.js";
 import { createModuleMarketplaceStateRoute } from "./marketplace-state.js";
@@ -323,9 +324,13 @@ export function createModuleRoutes(
             let asset = assetId
                 ? await marketplace.getAsset(assetId)
                 : undefined;
-            if (!asset && locale !== "en" && strings?.en) {
-                locale = "en";
-                asset = await marketplace.getAsset(strings.en);
+            if (
+                !asset &&
+                locale !== DEFAULT_LOCALE &&
+                strings?.[DEFAULT_LOCALE]
+            ) {
+                locale = DEFAULT_LOCALE;
+                asset = await marketplace.getAsset(strings[DEFAULT_LOCALE]);
             }
             if (!asset) {
                 res.writeHead(404, { "content-type": "application/json" });

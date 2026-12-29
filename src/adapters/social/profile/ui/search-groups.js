@@ -1,3 +1,4 @@
+import { POSTS_CATEGORY } from "./search-categories.js";
 import { formatDate } from "/static/reuse/timestamp.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 
@@ -27,7 +28,7 @@ export function collectProfilePostSearchGroups({
     return items.length
         ? [
               {
-                  category: "Posts",
+                  category: POSTS_CATEGORY,
                   categoryLabel: i18n.t("ui.layout.search.posts"),
                   items,
               },

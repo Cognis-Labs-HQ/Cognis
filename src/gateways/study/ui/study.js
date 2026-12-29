@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "/static/reuse/search-util/categories.js";
 import { mountOfflineStudyPage } from "./offline-page.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
@@ -507,7 +508,7 @@ async function mountSettings(
         return items.length
             ? [
                   {
-                      category: "Pages",
+                      category: SEARCH_CATEGORY.pages,
                       categoryLabel: i18n.t("ui.reuse.pages"),
                       items,
                   },

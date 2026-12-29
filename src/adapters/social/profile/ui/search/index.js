@@ -1,3 +1,4 @@
+import { POSTS_CATEGORY } from "../search-categories.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { createUserContentSearchItem } from "/static/reuse/search-util/indexing.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
@@ -40,14 +41,14 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
             timestamp: timeLabel,
             url: postUrl(post),
             resultClass: "text",
-            category: "Posts",
+            category: POSTS_CATEGORY,
             content: post.content,
         });
     });
     return items.length
         ? [
               {
-                  category: "Posts",
+                  category: POSTS_CATEGORY,
                   categoryLabel: i18n.t("ui.layout.search.posts"),
                   items,
               },

@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 import { bindCapability } from "../capabilities.js";
 
 import {
@@ -88,7 +89,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
     const groups = () =>
         [
             {
-                category: "Docs",
+                category: SEARCH_CATEGORY.documents,
                 categoryLabel: i18n.t("ui.reuse.docs"),
                 items: entries
                     .filter((entry) => !entry.changelog)
@@ -98,7 +99,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
                     })),
             },
             {
-                category: "Changelogs",
+                category: SEARCH_CATEGORY.changelogs,
                 categoryLabel: i18n.t("ui.layout.footer.changelogs"),
                 items: entries
                     .filter((entry) => entry.changelog)

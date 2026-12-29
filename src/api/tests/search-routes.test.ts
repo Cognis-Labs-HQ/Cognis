@@ -158,6 +158,6 @@ test("grouped profile results publish the category translation key", async () =>
         new URL("http://localhost/api/v1/search?q=alice"),
     );
     const [group] = JSON.parse(body).data;
-    assert.equal(group.category, "Users");
+    assert.equal(group.category, "users");
     assert.equal(group.categoryLabelKey, "ui.reuse.users");
 });

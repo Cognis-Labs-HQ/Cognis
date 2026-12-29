@@ -1,6 +1,6 @@
 {
     "name": "@cognis/adapter-social-call",
-    "version": "0.5.41",
+    "version": "0.5.42",
     "description": "Room-scoped call signaling and browser presentation.",
     "type": "module",
     "main": "index.ts",

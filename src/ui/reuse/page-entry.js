@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "./locale-policy.js";
 /**
  * Page-entry loading helpers for direct page mounts and SPA transitions.
  *
@@ -21,7 +22,7 @@
 
 import { documentPageLifecycle } from "./document-page-lifecycle.js";
 import { bindCapability } from "./capabilities.js";
-import loadingFallback from "../languages/en/loading.json" with { type: "json" };
+import loadingFallback from "../languages/loading.json" with { type: "json" };
 import { createI18n, readPreferredLanguages } from "./i18n.js";
 import {
     installRuntimeErrorHandlers,
@@ -133,7 +134,7 @@ function ensureLoadingOverlay() {
 }
 
 function loadLoadingMessagesI18n() {
-    let preferredLanguages = ["en"];
+    let preferredLanguages = [DEFAULT_LOCALE];
     try {
         preferredLanguages = readPreferredLanguages();
     } catch (error) {

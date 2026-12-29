@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 /**
  * Filters API-backed search results for selection and advanced match options.
  *
@@ -99,7 +100,10 @@ export function filterApiFlatMatches(items, query, searchOptions = {}) {
     return (items ?? [])
         .map((item) =>
             attachSearchMatch(
-                normalizeSearchItem(item, item?.category ?? "Search") ?? item,
+                normalizeSearchItem(
+                    item,
+                    item?.category ?? SEARCH_CATEGORY.search,
+                ) ?? item,
                 resolveMatch,
             ),
         )

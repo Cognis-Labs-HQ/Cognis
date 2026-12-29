@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 /**
  * Renders and binds Study dictionary search for inline and compact navigation.
  * Exports renderDictionarySearch for provider-owned fields and mountDictionarySearch
@@ -16,7 +17,7 @@ export function renderDictionarySearch(model, i18n) {
     if (!model.dictionaryProviders?.length) return "";
     const providerLabel = (provider) =>
         provider.metadata.labels?.[document.documentElement.lang] ||
-        provider.metadata.labels?.en ||
+        provider.metadata.labels?.[DEFAULT_LOCALE] ||
         provider.id;
     const searchLabel = (provider) =>
         i18n

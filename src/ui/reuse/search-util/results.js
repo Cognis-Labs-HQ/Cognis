@@ -63,8 +63,8 @@ export function resolveResultCategories(groups) {
     const categories = new Map();
     for (const group of groups ?? []) {
         const category = String(group.category ?? "").trim();
-        if (category && group.items?.length)
-            categories.set(category, group.categoryLabel || category);
+        if (category && group.categoryLabel && group.items?.length)
+            categories.set(category, group.categoryLabel);
     }
     return categories;
 }
@@ -151,10 +151,12 @@ export function renderGroupedResults(
     resultsContainer.innerHTML = "";
     for (const group of visibleGroups) {
         if (!group.items?.length) continue;
-        const heading = document.createElement("h3");
-        heading.className = "search-popup-category";
-        heading.textContent = group.categoryLabel || group.category;
-        resultsContainer.appendChild(heading);
+        if (group.categoryLabel) {
+            const heading = document.createElement("h3");
+            heading.className = "search-popup-category";
+            heading.textContent = group.categoryLabel;
+            resultsContainer.appendChild(heading);
+        }
 
         const list = document.createElement("ul");
         list.className = "search-popup-result-list";

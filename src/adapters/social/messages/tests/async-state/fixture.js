@@ -1,3 +1,4 @@
+import * as messageCategories from "../../ui/search-categories.js";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
@@ -144,6 +145,7 @@ export function createRoomFixture() {
             formatDate: () => "",
             formatTime: () => "",
         },
+        "./search-categories.js": messageCategories,
         "/static/reuse/search-util/popup.js": { registerSearchIndex() {} },
         "/static/reuse/popup.js": {
             openPopup: () => assert.fail("Unexpected popup"),

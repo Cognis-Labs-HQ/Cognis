@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE } from "../reuse/locale-policy.js";
+import { readCatalog } from "../reuse/read-catalog.js";
 import { markupIssues, visibleStrings } from "./visible-strings.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -130,12 +132,26 @@ test("single-word labels are checked in visible contexts only", () => {
         'const menu = { label: "Shares" };',
         'item.innerHTML = `<button class="${name}">Tentative</button>`;',
         'escapeHtml(labels.close || "Dismiss");',
+        'const group = {category: "Pages"};',
+        'item.dataset.searchCategory = "Chats";',
+        'item.innerHTML = `<a data-search-category="Posts"></a>`;',
+        'const title = i18n?.t("calendar.meeting") ?? "Meeting";',
         'item.dataset.status = "free";',
         'item.title = i18n.t("ui.title");',
     ].join("\n");
     assert.deepEqual(
         visibleStrings(source).map((issue) => issue.text),
-        ["Free", "Busy", "Shares", "Tentative", "Dismiss"],
+        [
+            "Free",
+            "Busy",
+            "Shares",
+            "Tentative",
+            "Dismiss",
+            "Pages",
+            "Chats",
+            "Posts",
+            "Meeting",
+        ],
     );
 });
 
@@ -171,6 +187,37 @@ test("HTML pages and templates translate text and accessible names", () => {
         if (/(?:^|\/)(?:tests|fixtures|vendor)\//.test(path)) continue;
         for (const value of markupIssues(readFileSync(path, "utf8")))
             issues.push(path + " " + value);
+    }
+    assert.deepEqual(issues, []);
+});
+
+test("provider registrations use translated categories and section labels", () => {
+    const issues = [];
+    const catalog = readCatalog(
+        readFileSync(`src/ui/languages/${DEFAULT_LOCALE}/strings.xml`, "utf8"),
+    );
+    for (const path of globSync([
+        "src/gateways/**/*.ts",
+        "src/adapters/**/*.ts",
+    ])) {
+        if (/(?:^|\/)(?:tests|fixtures|vendor)\/|\.test\.ts$/.test(path))
+            continue;
+        const source = readFileSync(path, "utf8");
+        if (path.includes("/routes/")) {
+            for (const [, label] of source.matchAll(
+                /\blabel:\s*"([A-Z][^"]*)"/g,
+            ))
+                issues.push(path + " " + label);
+        }
+        for (const [, label] of source.matchAll(
+            /(?:register(?:Notification)?Category\(|"notify:registerCategory",?\s*\)\?\.\()\s*"[^"]+"\s*,\s*"([^"]+)"/g,
+        )) {
+            if (!catalog.has(label)) issues.push(path + " " + label);
+        }
+        for (const [, label] of source.matchAll(
+            /register(?:AdminSection|SettingsSection|PageExtension)\(\{[^}]*?\blabel:\s*"([A-Z][^"]*)"/g,
+        ))
+            issues.push(path + " " + label);
     }
     assert.deepEqual(issues, []);
 });

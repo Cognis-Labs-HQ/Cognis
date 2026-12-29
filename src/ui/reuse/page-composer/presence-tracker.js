@@ -102,14 +102,6 @@ export function subscribePresenceActivity(listener) {
     return () => activitySubscribers.delete(listener);
 }
 
-function normalizePresenceName(value) {
-    return (
-        String(value || "Guest")
-            .replace(/^#+/, "")
-            .trim() || "Guest"
-    );
-}
-
 function resolveOption(value) {
     return typeof value === "function" ? value() : value;
 }
@@ -131,10 +123,13 @@ function createFallbackSessionId() {
     ).join("")}`;
 }
 
-function defaultRenderPresenceEntry(entry) {
-    const displayName = normalizePresenceName(
-        entry.displayName || entry.handle,
-    );
+function defaultRenderPresenceEntry(entry, i18n) {
+    const displayName =
+        String(entry.displayName || entry.handle || "")
+            .replace(/^#+/, "")
+            .trim() ||
+        i18n?.t("ui.reuse.guest") ||
+        "?";
     const handle = String(entry.handle || "").replace(/^[@#]+/, "");
     const active = Boolean(entry.active);
     const classes = ["page-presence__avatar", active ? "is-active" : ""]
@@ -174,7 +169,7 @@ export function createPresenceTracker({
     getPointerOffset = null,
     pointerOverlayRoot = null,
     onPresenceUpdate = null,
-    renderPresenceEntry = defaultRenderPresenceEntry,
+    renderPresenceEntry = (entry) => defaultRenderPresenceEntry(entry, i18n),
     hydratePresenceEntries = (root) =>
         uiCtx.capabilities.get("ui:profileAvatarRenderer")?.hydrate(root),
     i18n = null,

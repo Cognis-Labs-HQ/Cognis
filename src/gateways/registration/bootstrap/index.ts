@@ -216,7 +216,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     );
     ctx.uiRegistry?.registerAdminSection({
         id: "registration",
-        label: "Registration",
+        label: "ui.reuse.registration",
         isEnabled: isGatewayEnabled,
         scriptUrl: "/static/gateways/registration/admin-section.js",
         stringsBaseUrl: "/static/gateways/registration/languages",

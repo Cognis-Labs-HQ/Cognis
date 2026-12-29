@@ -504,7 +504,7 @@ export async function bootstrapSocialAdapter(
         (id: string, label: string) => void
     >("notify:registerCategory");
     if (registerNotificationCategory) {
-        registerNotificationCategory("social", "Social");
+        registerNotificationCategory("social", "ui.app.profile.section.social");
     }
     const onMessagesProfileChanged = ctx.capabilities.get<
         (input: {

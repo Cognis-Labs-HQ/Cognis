@@ -4,6 +4,9 @@ import { parsers } from "prettier/plugins/typescript";
 const visibleFields = new Set([
     "label",
     "categoryLabel",
+    "category",
+    "searchCategory",
+    "data-search-category",
     "title",
     "message",
     "description",
@@ -63,7 +66,7 @@ export function visibleStrings(source) {
                 for (const match of text.matchAll(/>([^<>]+)</g))
                     report(node, match[1]);
                 for (const match of text.matchAll(
-                    /\s(?:aria-label|aria-description|title|placeholder|alt)=["']([^"']+)["']/gi,
+                    /\s(?:aria-label|aria-description|title|placeholder|alt|data-search-category)=["']([^"']+)["']/gi,
                 ))
                     report(node, match[1]);
             }
@@ -75,7 +78,9 @@ export function visibleStrings(source) {
             if (
                 node.type === "LogicalExpression" &&
                 field === "right" &&
-                node.left.object?.name === "labels" &&
+                (node.left.object?.name === "labels" ||
+                    key(node.left.callee?.property) === "t" ||
+                    key(node.left.expression?.callee?.property) === "t") &&
                 node.operator !== "&&"
             )
                 display = true;
@@ -132,6 +137,7 @@ export function markupIssues(source) {
                 "placeholder",
                 "alt",
                 "aria-description",
+                "data-search-category",
             ]) {
                 if (
                     child.hasAttribute(attribute) &&

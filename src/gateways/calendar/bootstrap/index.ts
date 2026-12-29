@@ -919,5 +919,5 @@ export async function completeBootstrap(
 ): Promise<void> {
     ctx.capabilities.get<(id: string, label: string) => void>(
         "notify:registerCategory",
-    )?.("calendar", "Calendar Events");
+    )?.("calendar", "ui.reuse.calendar_events");
 }

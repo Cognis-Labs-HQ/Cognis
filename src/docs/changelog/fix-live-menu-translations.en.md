@@ -4,6 +4,8 @@
 
 Availability and Shares now follow language changes immediately. Search and dialog controls also use translated labels. Automated checks cover single-word labels and accessibility text across UI components.
 
+Browser pages, services and notifications use the same default locale. Search filters retain their identities when labels change. Page titles, guest labels and error messages follow the display language.
+
 ## Commits
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)

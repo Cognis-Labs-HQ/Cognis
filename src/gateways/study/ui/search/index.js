@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "/static/reuse/search-util/categories.js";
 import { createI18n } from "/static/reuse/i18n.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
@@ -100,7 +101,11 @@ export async function buildSearchResults({ i18n: base } = {}) {
         },
     ];
     return [
-        { category: "Pages", categoryLabel: i18n.t("ui.reuse.pages"), items },
+        {
+            category: SEARCH_CATEGORY.pages,
+            categoryLabel: i18n.t("ui.reuse.pages"),
+            items,
+        },
     ];
 }
 

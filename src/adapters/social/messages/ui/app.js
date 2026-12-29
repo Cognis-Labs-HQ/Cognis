@@ -753,7 +753,7 @@ export async function mount(root, { signal } = {}) {
             openSearchPopup({
                 i18n,
                 endpoint: "/api/v1/social/messages/users/lookup",
-                category: "user",
+                placeholder: i18n.t("ui.layout.search.placeholder"),
                 typeFilter: "user",
                 ariaLabel: i18n.t("module.social.messages.new"),
                 noResultsText: i18n.t("ui.layout.search.no_results"),

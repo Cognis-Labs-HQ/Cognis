@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "../../reuse/locale-policy.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
 const writeDiagnostic = bindCapability("ui:log");
@@ -36,7 +37,7 @@ function initializeLanguagePreferences(
         rowAttribute: "data-lang-row",
         signal,
         locked: isOffline,
-        canRemove: (language) => language !== "en",
+        canRemove: (language) => language !== DEFAULT_LOCALE,
         onChange(next) {
             const normalized = sanitizeLanguagePriority(
                 next,
@@ -81,14 +82,16 @@ function initializeLanguagePreferences(
     async function init() {
         catalog = await loadUiLanguageCatalog().catch(() => {
             const names = new Intl.DisplayNames(
-                [document.documentElement.lang || "en"],
+                [document.documentElement.lang || DEFAULT_LOCALE],
                 { type: "language", fallback: "none" },
             );
-            return [...new Set([...initialPriority, "en"])].map((iso_code) => {
-                const name = names.of(iso_code);
-                if (!name) throw new Error("language_label_unavailable");
-                return { iso_code, name };
-            });
+            return [...new Set([...initialPriority, DEFAULT_LOCALE])].map(
+                (iso_code) => {
+                    const name = names.of(iso_code);
+                    if (!name) throw new Error("language_label_unavailable");
+                    return { iso_code, name };
+                },
+            );
         });
         if (signal?.aborted) return;
         languagePriority = sanitizeLanguagePriority(

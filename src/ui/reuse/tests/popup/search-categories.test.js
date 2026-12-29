@@ -62,3 +62,21 @@ test("registered search categories keep independent filters when their translate
     assert.equal(results.querySelector("h3").textContent, "Archiv");
     assert.equal(filters.lastElementChild.getAttribute("aria-pressed"), "true");
 });
+
+test("unlabelled results never expose a category identifier", async (context) => {
+    const { document, importModule } = await popupFixture(context);
+    const { renderGroupedResults } = await importModule(
+        "search-util/results.js",
+    );
+    const results = document.createElement("section");
+    const filters = document.createElement("nav");
+    renderGroupedResults(
+        results,
+        [{ category: "private-index", items: [{ label: "Result" }] }],
+        () => {},
+        () => {},
+        filters,
+    );
+    assert.equal(results.textContent, "Result");
+    assert.equal(filters.textContent, "");
+});

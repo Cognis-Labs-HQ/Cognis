@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../../reuse/search-util/categories.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import {
     htmlToSearchEntries,
@@ -13,7 +14,8 @@ function accountOperationSearchAttributes(
     const label = i18n.t(labelKey);
     const description = i18n.t(descriptionKey);
     return renderSearchDataAttributes({
-        "data-search-category": i18n.t("ui.reuse.operations"),
+        "data-search-category": SEARCH_CATEGORY.operations,
+        "data-search-category-label": i18n.t("ui.reuse.operations"),
         "data-search-id": `settings-operation-${action}`,
         "data-search-label": label,
         "data-search-description": description,
@@ -201,7 +203,7 @@ export function collectSettingsSearchGroups(sections, loadedPreferences, i18n) {
 
     return [
         {
-            category: "Settings",
+            category: SEARCH_CATEGORY.settings,
             categoryLabel: i18n.t("ui.reuse.settings"),
             items: dedupeSettingsSearchItems(items),
         },

@@ -1,3 +1,4 @@
+import * as localePolicy from "../../reuse/locale-policy.js";
 import * as storeView from "../../app/modules/store-view.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides, settingsSignal } from "../../app/modules/guides.js";
@@ -88,6 +89,7 @@ async function fixture(
     const localized = loadTestModule(
         new URL("../../app/modules/presentation.js", import.meta.url),
         {
+            "../../reuse/locale-policy.js": localePolicy,
             "../../reuse/i18n.js": {
                 extendI18n: async (_base, url) => {
                     await waitForStrings();

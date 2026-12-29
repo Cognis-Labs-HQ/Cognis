@@ -1,3 +1,5 @@
+import { NOTIFICATIONS_CATEGORY } from "./search-categories.js";
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 /**
  * Internal notification adapter navbar plugin.
  *
@@ -209,9 +211,10 @@ function localizeNotification(notification) {
         return notification;
     }
     const preferredLocales = [
+        document.documentElement.lang,
         ...(navigator.languages ?? []),
         navigator.language,
-        "en",
+        DEFAULT_LOCALE,
     ];
     for (const locale of preferredLocales) {
         const normalizedLocale = String(locale ?? "")
@@ -223,7 +226,25 @@ function localizeNotification(notification) {
             typeof copy.subject === "string" &&
             typeof copy.body === "string"
         ) {
-            return { ...notification, subject: copy.subject, body: copy.body };
+            const { actions } = notification.metadata;
+            const metadata =
+                copy.actionLabels && Array.isArray(actions)
+                    ? {
+                          ...notification.metadata,
+                          actions: actions.map((action) => {
+                              const label = copy.actionLabels[action?.id];
+                              return typeof label === "string"
+                                  ? { ...action, label }
+                                  : action;
+                          }),
+                      }
+                    : notification.metadata;
+            return {
+                ...notification,
+                metadata,
+                subject: copy.subject,
+                body: copy.body,
+            };
         }
     }
     return notification;
@@ -316,7 +337,7 @@ function collectNotificationSearchGroups({ i18n }) {
     return items.length
         ? [
               {
-                  category: "Notifications",
+                  category: NOTIFICATIONS_CATEGORY,
                   categoryLabel: i18n.t("ui.reuse.notifications"),
                   items,
               },

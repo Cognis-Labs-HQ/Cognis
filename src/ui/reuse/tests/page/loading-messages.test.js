@@ -1,6 +1,7 @@
+import * as localePolicy from "../../locale-policy.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
-import loadingFallback from "../../../languages/en/loading.json" with { type: "json" };
+import loadingFallback from "../../../languages/loading.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
@@ -35,8 +36,9 @@ function fixture({ deferred = false, fallback = loadingFallback } = {}) {
     const module = loadTestModule(
         new URL("../../page-entry.js", import.meta.url),
         {
+            "./locale-policy.js": localePolicy,
             "./capabilities.js": createDiagnosticFixture(),
-            "../languages/en/loading.json": fallback,
+            "../languages/loading.json": fallback,
             "./i18n.js": {
                 readPreferredLanguages: () => languages,
                 createI18n(options) {

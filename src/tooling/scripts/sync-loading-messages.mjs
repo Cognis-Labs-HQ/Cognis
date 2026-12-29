@@ -1,11 +1,21 @@
-// Refresh the small eager bundle after editing loading_joke_* in English strings.xml.
+import { DEFAULT_LOCALE } from "../../ui/reuse/locale-policy.js";
+// Regenerate startup and emergency copy from the default locale catalog.
 import { readFile, writeFile } from "node:fs/promises";
-import { loadingMessagesFromXml } from "../reuse/loading-messages.mjs";
-const directory = new URL("../../ui/languages/en/", import.meta.url);
-const messages = loadingMessagesFromXml(
-    await readFile(new URL("strings.xml", directory), "utf8"),
+import {
+    loadingMessagesFromXml,
+    emergencyMessagesFromXml,
+} from "../reuse/loading-messages.mjs";
+const directory = new URL(
+    `../../ui/languages/${DEFAULT_LOCALE}/`,
+    import.meta.url,
 );
-await writeFile(
-    new URL("loading.json", directory),
-    JSON.stringify(messages, null, 4) + "\n",
-);
+const xml = await readFile(new URL("strings.xml", directory), "utf8");
+for (const [file, messages] of [
+    ["loading", loadingMessagesFromXml(xml)],
+    ["runtime-error", emergencyMessagesFromXml(xml)],
+]) {
+    await writeFile(
+        new URL(`../${file}.json`, directory),
+        JSON.stringify(messages, null, 4) + "\n",
+    );
+}

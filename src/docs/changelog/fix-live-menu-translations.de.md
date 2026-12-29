@@ -4,6 +4,8 @@
 
 Verfügbarkeit und Freigaben folgen dem Sprachwechsel sofort. Auch die Suche und Dialoge verwenden übersetzte Beschriftungen. Automatische Prüfungen erfassen einzelne Wörter und Texte für Bildschirmleseprogramme.
 
+Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. Suchfilter behalten ihre Kennungen bei einem Sprachwechsel. Seitentitel, Gastbezeichnungen und Fehlermeldungen folgen der Anzeigesprache.
+
 ## Commits
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)

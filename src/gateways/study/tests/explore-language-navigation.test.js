@@ -1,3 +1,5 @@
+import * as searchCategories from "../../../ui/reuse/search-util/categories.js";
+import * as localePolicy from "../../../ui/reuse/locale-policy.js";
 import { mountLanguageLabels } from "../ui/language-labels.js";
 import { loadDictionarySearch } from "./reuse/dictionary-search.js";
 import { replaceMountScope } from "../../../ui/reuse/mount-scope.js";
@@ -134,6 +136,8 @@ function navigationContext({
         loadTestModule(
             new URL("../ui/sub-navigation.js", import.meta.url),
             {
+                "/static/reuse/search-util/categories.js": searchCategories,
+                "/static/reuse/locale-policy.js": localePolicy,
                 "./navigation-client.js": context,
                 "./offline-content.js": offline,
                 "./sub-navigation-search.js": search,

@@ -1,3 +1,4 @@
+import { EVENTS_CATEGORY } from "../search-categories.js";
 import { mountCalendarEventPreviews } from "../calendar-event-preview.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import {
@@ -298,7 +299,7 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         return items.length
             ? [
                   {
-                      category: "Calendar Events",
+                      category: EVENTS_CATEGORY,
                       categoryLabel: i18n.t("ui.layout.search.events"),
                       items,
                   },

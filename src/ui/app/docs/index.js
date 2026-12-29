@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../../reuse/search-util/categories.js";
 import { renderDocumentViews } from "./views.js";
 import { reportClientError } from "../../reuse/error-reporting.js";
 import { showToast } from "../../reuse/toast.js";
@@ -108,14 +109,14 @@ function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
         return [
             documentsItems.length
                 ? {
-                      category: "Docs",
+                      category: SEARCH_CATEGORY.documents,
                       categoryLabel: i18n.t("ui.reuse.docs"),
                       items: documentsItems,
                   }
                 : null,
             changelogItems.length
                 ? {
-                      category: "Changelogs",
+                      category: SEARCH_CATEGORY.changelogs,
                       categoryLabel: i18n.t("ui.layout.footer.changelogs"),
                       items: changelogItems,
                   }

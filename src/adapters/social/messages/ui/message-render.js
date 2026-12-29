@@ -1,3 +1,4 @@
+import { MESSAGES_CATEGORY } from "./search-categories.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
@@ -162,7 +163,7 @@ async function collectMessageSearchGroups({ i18n }) {
     return items.length
         ? [
               {
-                  category: "Messages",
+                  category: MESSAGES_CATEGORY,
                   categoryLabel: i18n.t("ui.reuse.messages"),
                   items,
               },

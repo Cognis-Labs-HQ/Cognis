@@ -30,9 +30,12 @@ export function createAdminSection({
 }) {
     const sends = createButtonCooldowns();
     async function loadCategories() {
-        const response = await apiFetch("/api/v1/notify/categories", {
-            signal: pageSignal,
-        });
+        const response = await apiFetch(
+            `/api/v1/notify/categories?lang=${encodeURIComponent(i18n.locale)}`,
+            {
+                signal: pageSignal,
+            },
+        );
         if (!response.ok) return [];
         const payload = await response.json();
         return payload.data ?? [];

@@ -37,6 +37,7 @@ import { uiCtx } from "./ui-ctx.js";
 
 import { openPopup, primePopupStylesheet } from "./popup.js";
 import { shouldSuppressConnectionRecoveryPopup } from "./api-client.js";
+import emergencyMessages from "../languages/runtime-error.json" with { type: "json" };
 import { createI18n } from "./i18n.js";
 import { escapeHtml } from "./escape-html.js";
 import { copyTextToClipboard } from "./clipboard.js";
@@ -60,7 +61,6 @@ const IGNORED_RUNTIME_ERROR_PATTERNS = [
     /ResizeObserver loop limit exceeded/i,
 ];
 
-let i18nPromise = null;
 let handlersInstalled = false;
 let popupOpen = false;
 let recentPopupSignature = "";
@@ -68,23 +68,16 @@ let recentPopupTimestamp = 0;
 let hasCheckedMainPageBoilerplate = false;
 let hasMainPageBoilerplate = false;
 
-function getI18nPromise() {
-    if (!i18nPromise) {
-        i18nPromise = createI18n();
-    }
-    return i18nPromise;
-}
-
 function normalizeErrorMessage(value) {
     if (value instanceof Error) {
-        return value.message || value.name || "Unknown error";
+        return value.message || value.name || "";
     }
     if (typeof value === "string") {
         const normalizedValue = value.trim();
-        return normalizedValue || "Unknown error";
+        return normalizedValue || "";
     }
     if (value == null) {
-        return "Unknown error";
+        return "";
     }
     try {
         return JSON.stringify(value);
@@ -253,11 +246,11 @@ export async function openRuntimeErrorPopup({
     consoleEntries,
     previousRoute = "",
 } = {}) {
-    const normalizedErrorMessage = normalizeErrorMessage(error);
+    const message = normalizeErrorMessage(error);
     const normalizedErrorStack = normalizeErrorStack(error);
     const popupSignature = buildPopupSignature({
         context,
-        errorMessage: normalizedErrorMessage,
+        errorMessage: message,
         errorStack: normalizedErrorStack,
     });
     if (shouldSuppressConnectionRecoveryPopup(error)) {
@@ -272,38 +265,19 @@ export async function openRuntimeErrorPopup({
     try {
         const currentRoutePath = getCurrentRoutePath();
         const previousRoutePath = resolvePreviousRoutePath(previousRoute);
-        const i18n = await getI18nPromise().catch(() => ({
-            t(key) {
-                const fallbackLabels = {
-                    "ui.reuse.runtime_error_popup_title":
-                        "Runtime Error Detected",
-                    "ui.reuse.runtime_error_popup_summary": "Error Summary",
-                    "ui.reuse.runtime_error_popup_context": "Technical Context",
-                    "ui.reuse.runtime_error_popup_page_url": "Page URL",
-                    "ui.reuse.runtime_error_popup_stack": "Stack Trace",
-                    "ui.reuse.runtime_error_popup_console": "Console Trace",
-                    "ui.reuse.runtime_error_popup_console_empty":
-                        "No recent console entries were captured.",
-                    "ui.reuse.runtime_error_context_window_resource":
-                        "Window Resource Load Error",
-                    "ui.reuse.runtime_error_context_window_runtime":
-                        "Window Runtime Error",
-                    "ui.reuse.runtime_error_context_unhandled_rejection":
-                        "Unhandled Promise Rejection",
-                    "ui.reuse.runtime_error_context_route_mount":
-                        "Route Mount Failed",
-                    "ui.reuse.runtime_error_context_route_load":
-                        "Route Load Failed",
-                };
-                return fallbackLabels[key] ?? key;
-            },
+        const i18n = await createI18n().catch(() => ({
+            t: (key) =>
+                emergencyMessages[key] ?? emergencyMessages["ui.reuse.unknown"],
         }));
+        const normalizedErrorMessage =
+            message || i18n.t("ui.reuse.unknown_error");
         const contextParts = [];
         const localizedContext = contextKey ? i18n.t(contextKey) : "";
         if (localizedContext) contextParts.push(localizedContext);
         else if (context) contextParts.push(context);
         if (contextDetail) contextParts.push(contextDetail);
-        const resolvedContext = contextParts.join(": ") || "unknown";
+        const resolvedContext =
+            contextParts.join(": ") || i18n.t("ui.reuse.unknown");
         const resolvedPageUrl =
             typeof window === "undefined" ? "" : window.location.href;
         const resolvedStack = normalizedErrorStack || normalizedErrorMessage;

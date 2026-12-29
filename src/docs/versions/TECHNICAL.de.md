@@ -28,7 +28,7 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 
 | Komponente            | Pfad                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.18` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.19` |
 | Internal Notification | `src/adapters/notify/internal/`     | `0.5.44` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
@@ -47,15 +47,15 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
 | Profile (Social)      | `src/adapters/social/profile/`      | `3.0.32` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.7.70` |
-| Calls (Social)        | `src/adapters/social/call/`         | `0.5.41` |
+| Calls (Social)        | `src/adapters/social/call/`         | `0.5.42` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.50` |
 | User Share            | `src/adapters/share/user/`          | `1.1.23` |
-| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.17` |
-| Library (Study)       | `src/adapters/study/library/`       | `4.1.42` |
+| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.18` |
+| Library (Study)       | `src/adapters/study/library/`       | `4.1.43` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
-| Lernkartenadapter     | `src/adapters/study/flashcards/`    | `1.5.40` |
-| Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
-| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.15` |
+| Lernkartenadapter     | `src/adapters/study/flashcards/`    | `1.5.41` |
+| Progress (Study)      | `src/adapters/study/progress/`      | `1.3.8`  |
+| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.16` |
 | Console Logging       | `src/adapters/logging/console/`     | `1.1.4`  |
 | File Logging          | `src/adapters/logging/file/`        | `1.1.6`  |
 
@@ -66,12 +66,12 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Database (db)         | `src/gateways/db/`            | `1.4.7`  |
 | Authentication (auth) | `src/gateways/auth/`          | `2.2.48` |
 | Share                 | `src/gateways/share/`         | `1.9.37` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.30` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.28` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.29` |
 | Social                | `src/gateways/social/`        | `1.4.10` |
-| File Storage (files)  | `src/gateways/files/`         | `2.3.13` |
-| Registration          | `src/gateways/registration/`  | `1.2.29` |
-| Logging               | `src/gateways/logging/`       | `1.5.35` |
+| File Storage (files)  | `src/gateways/files/`         | `2.3.14` |
+| Registration          | `src/gateways/registration/`  | `1.2.30` |
+| Logging               | `src/gateways/logging/`       | `1.5.36` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.32` |
 | Calendar              | `src/gateways/calendar/`      | `1.7.43` |

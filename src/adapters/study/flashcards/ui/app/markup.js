@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 import { isCardDue } from "../reuse/review.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
@@ -27,7 +28,7 @@ export function renderDeckPreviews(templates, decks, i18n) {
     const labelText = (key) => escapeHtml(i18n.t(key));
     const now = Date.now();
     const languageNames = new Intl.DisplayNames(
-        [document.documentElement.lang || "en"],
+        [document.documentElement.lang || DEFAULT_LOCALE],
         { type: "language" },
     );
     const previews = decks

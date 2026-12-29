@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "./locale-policy.js";
 /**
  * Lightweight i18n layer backed by per-locale strings.xml files.
  *
@@ -31,7 +32,7 @@ import { bindCapability } from "./capabilities.js";
 
 const log = bindCapability("ui:log");
 
-export const DEFAULT_LOCALE = "en";
+export { DEFAULT_LOCALE };
 const STRINGS_BASE_PATH = "/static/languages";
 
 const cache = new Map();
@@ -281,7 +282,7 @@ function normalizeLocale(locale) {
  *
  * @param {string[] | undefined | null} preferredLanguages
  * @param {string[] | undefined | null} supportedLanguages
- * @param {string} [fallbackLanguage='en']
+ * @param {string} [fallbackLanguage=DEFAULT_LOCALE]
  * @returns {string}
  */
 export function selectSupportedLanguage(
@@ -597,7 +598,7 @@ export function applyStaticTranslations(i18n, root = document) {
  * Returns a new i18n resolver backed by `baseI18n` for core strings, with
  * component-specific strings loaded from `stringsBaseUrl` taking precedence.
  * Component strings are kept in a separate map; base strings are accessed via
- * `baseI18n.t()` at lookup time. Falls back to the English file when the
+ * `baseI18n.t()` at lookup time. Falls back to the default catalog when the
  * preferred-locale key is absent or empty. Missing English fallback keys throw
  * `missing_translation:<key>`; extending a resolver does not change language preferences.
  *

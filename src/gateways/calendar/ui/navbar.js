@@ -1,3 +1,4 @@
+import { EVENTS_CATEGORY } from "./search-categories.js";
 import { createI18n } from "/static/reuse/i18n.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 import { formatDateTime } from "/static/reuse/timestamp.js";
@@ -42,7 +43,7 @@ async function collectCalendarSearchGroups({ i18n }) {
     return items.length
         ? [
               {
-                  category: "Calendar Events",
+                  category: EVENTS_CATEGORY,
                   categoryLabel: i18n.t("ui.layout.search.events"),
                   items,
               },

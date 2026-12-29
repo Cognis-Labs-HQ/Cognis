@@ -13,15 +13,15 @@ test("singular user filter requests the users API result type", () => {
 test("user filter excludes unrelated registered result categories", () => {
     const groups = [
         {
-            category: "Users",
+            category: "users",
             items: [{ id: "alice", label: "Alice", resultClass: "text" }],
         },
         {
-            category: "Pages",
+            category: "pages",
             items: [{ id: "settings", label: "Settings", resultClass: "page" }],
         },
         {
-            category: "Results",
+            category: "results",
             items: [{ id: "bob", label: "Bob", resultClass: "user" }],
         },
     ];
@@ -35,7 +35,7 @@ test("user filter excludes unrelated registered result categories", () => {
 test("server category keys localize labels without changing type filters", () => {
     const group = normalizeApiGroup(
         {
-            category: "Users",
+            category: "users",
             categoryLabelKey: "ui.reuse.users",
             items: [{ id: "alice", label: "Alice" }],
         },
@@ -47,6 +47,6 @@ test("server category keys localize labels without changing type filters", () =>
         },
     );
     assert.equal(group.categoryLabel, "ユーザー");
-    assert.equal(group.category, "Users");
+    assert.equal(group.category, "users");
     assert.deepEqual(filterSearchGroupsForType([group], "user"), [group]);
 });

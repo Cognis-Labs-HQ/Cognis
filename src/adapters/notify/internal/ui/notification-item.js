@@ -1,3 +1,4 @@
+import { NOTIFICATIONS_CATEGORY } from "./search-categories.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { formatRelativeTime } from "/static/reuse/timestamp.js";
 
@@ -5,7 +6,7 @@ export function renderNotificationItem(notification, i18n, actions) {
     const item = document.createElement("li");
     item.className = `notification-item ${notification.read ? "notification-item--read" : "notification-item--unread"}${notification.actionUrl ? " notification-item--linked" : ""}`;
     item.dataset.id = notification.id;
-    item.dataset.searchCategory = "Notifications";
+    item.dataset.searchCategory = NOTIFICATIONS_CATEGORY;
     item.dataset.searchLabel = notification.subject;
     item.dataset.searchText = [
         notification.subject,

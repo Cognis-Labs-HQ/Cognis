@@ -29,13 +29,14 @@ function normalizeStyle(value) {
     return POINTER_STYLES.includes(value) ? value : "mouse";
 }
 
-function resolveLabel(i18n, key, fallback) {
-    const translated = i18n?.t?.(key);
-    return translated && translated !== key ? translated : fallback;
-}
-
-function getDisplayName(entry) {
-    return String(entry?.displayName || entry?.handle || entry?.id || "Guest")
+function getDisplayName(entry, i18n) {
+    return String(
+        entry?.displayName ||
+            entry?.handle ||
+            entry?.id ||
+            i18n?.t("ui.reuse.guest") ||
+            "?",
+    )
         .replace(/^#+/, "")
         .trim();
 }
@@ -124,16 +125,12 @@ export function createPointerTracker({
     button.className = "pointer-style-toggle";
 
     function updateButton() {
-        const label = resolveLabel(
-            i18n,
-            "ui.reuse.pointer_style",
-            "Pointer style",
-        );
-        const styleLabel = resolveLabel(
-            i18n,
-            `ui.reuse.pointer_${pointerStyle}`,
-            pointerStyle,
-        );
+        if (!i18n) {
+            button.hidden = true;
+            return;
+        }
+        const label = i18n.t("ui.reuse.pointer_style");
+        const styleLabel = i18n.t(`ui.reuse.pointer_${pointerStyle}`);
         button.title = `${label}: ${styleLabel}`;
         button.setAttribute("aria-label", button.title);
         button.dataset.pointerStyle = pointerStyle;
@@ -215,7 +212,7 @@ export function createPointerTracker({
             )
             .filter((entry) => entry?.active !== false)
             .flatMap((entry) => {
-                const displayName = getDisplayName(entry);
+                const displayName = getDisplayName(entry, i18n);
                 const color = getPointerColor(entry);
                 const rootWidth = Math.max(
                     renderRoot.scrollWidth,

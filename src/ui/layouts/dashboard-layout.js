@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../reuse/search-util/categories.js";
 import { bindCapability } from "../reuse/capabilities.js";
 
 import { bindCompactNavigation } from "./compact-navigation.js";
@@ -720,7 +721,7 @@ function initializeSearchBar(i18n) {
     injectSearchBarStyles();
 
     const navigationSearchGroup = {
-        category: "Pages",
+        category: SEARCH_CATEGORY.pages,
         categoryLabel: i18n.t("ui.reuse.pages"),
         items: [
             {
@@ -789,7 +790,7 @@ function initializeSearchBar(i18n) {
     };
 
     const settingsLocalSearchGroup = {
-        category: "administration-preferences",
+        category: SEARCH_CATEGORY.preferences,
         categoryLabel:
             i18n.t("ui.reuse.administration") +
             " / " +

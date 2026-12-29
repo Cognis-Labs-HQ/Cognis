@@ -1,3 +1,4 @@
+import { CHATS_CATEGORY, MESSAGES_CATEGORY } from "../search-categories.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { hexToBytes } from "/static/reuse/crypto-utils.js";
 import { apiFetch } from "/static/reuse/api-client.js";
@@ -77,7 +78,7 @@ function createChatSearchItem(room, i18n) {
         description: i18n.t("ui.layout.search.chat"),
         url: `/messages/${encodeURIComponent(roomId)}`,
         resultClass: "chat",
-        category: "Chats",
+        category: CHATS_CATEGORY,
         searchText: roomLabel,
         showMatchSnippet: false,
         visible: true,
@@ -156,7 +157,7 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
                                 .join(" — "),
                             url: `/messages/${encodeURIComponent(roomId)}#message-${encodeURIComponent(messageRecord.id)}`,
                             resultClass: "message",
-                            category: "Messages",
+                            category: MESSAGES_CATEGORY,
                             searchText: [sender, messageRecord.text]
                                 .filter(Boolean)
                                 .join(" "),
@@ -169,14 +170,14 @@ export async function buildSearchResults({ query = "", i18n } = {}) {
     return [
         chatItems.length
             ? {
-                  category: "Chats",
+                  category: CHATS_CATEGORY,
                   categoryLabel: i18n.t("ui.layout.search.chats"),
                   items: chatItems,
               }
             : null,
         messageItems.length
             ? {
-                  category: "Messages",
+                  category: MESSAGES_CATEGORY,
                   categoryLabel: i18n.t("ui.reuse.messages"),
                   items: messageItems,
               }

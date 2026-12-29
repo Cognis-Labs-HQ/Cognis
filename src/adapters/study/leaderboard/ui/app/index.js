@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 import { guides } from "./guides.js";
 import { formatDateTime } from "/static/reuse/timestamp.js";
 import { createI18n, applyDocumentTitle } from "/static/reuse/i18n.js";
@@ -36,7 +37,7 @@ export async function mount(root, { signal } = {}) {
     let table = selectedDefinition
         ? await fetchLeaderboardStandings(
               selectedDefinition.id,
-              document.documentElement.lang || "en",
+              document.documentElement.lang || DEFAULT_LOCALE,
           ).catch(() => {
               requestFailed = true;
               return null;
@@ -44,7 +45,7 @@ export async function mount(root, { signal } = {}) {
         : null;
     const definitionLabel = (definition) =>
         definition.metadata?.labels?.[document.documentElement.lang] ||
-        definition.metadata?.labels?.en ||
+        definition.metadata?.labels?.[DEFAULT_LOCALE] ||
         i18n.t("gateway.study.leaderboard_heading");
     const renderLeaderboard = () => {
         const selector =
@@ -132,7 +133,7 @@ export async function mount(root, { signal } = {}) {
             requestFailed = false;
             table = await fetchLeaderboardStandings(
                 selectedDefinition.id,
-                document.documentElement.lang || "en",
+                document.documentElement.lang || DEFAULT_LOCALE,
             ).catch(() => {
                 requestFailed = true;
                 showToast(i18n.t("gateway.study.leaderboard_error"), {

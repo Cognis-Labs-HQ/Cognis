@@ -20,7 +20,7 @@ test("search URL normalizes the singular user result filter", () => {
         source,
         /const resolvedTypeFilter = normalizeResultType\(rawTypeFilter\)/,
     );
-    assert.match(source, /normalizedType === "user" \? "users"/);
+    assert.match(source, /normalizedType === "user" \? SEARCH_CATEGORY\.users/);
 });
 
 test("search result types filter local and grouped API categories", () => {
@@ -173,10 +173,10 @@ test("global search exposes registered categories and match controls", () => {
     assert.match(resultsSource, /filterGroupsBySelectedCategories/);
     assert.match(source, /normalizeSearchUrlKey/);
     assert.match(source, /SEARCH_CATEGORY_RANKS/);
-    assert.match(source, /\["Pages", 0\]/);
-    assert.match(source, /\["Docs", 90\]/);
-    assert.match(source, /\["Changelogs", 100\]/);
-    assert.match(source, /category === "Pages" \? ""/);
+    assert.match(source, /\[SEARCH_CATEGORY\.pages, 0\]/);
+    assert.match(source, /\[SEARCH_CATEGORY\.documents, 90\]/);
+    assert.match(source, /\[SEARCH_CATEGORY\.changelogs, 100\]/);
+    assert.match(source, /category === SEARCH_CATEGORY\.pages \? ""/);
     assert.match(source, /currentSearchPageUrl/);
     assert.match(source, /currentSearchPageLabel/);
     assert.match(source, /window\.location\.pathname === "\/whiteboard"/);
@@ -287,7 +287,7 @@ test("settings search exposes archive action by name and description", () => {
         .join("\n");
     assert.match(
         source,
-        /"data-search-category": i18n\.t\("ui\.reuse\.operations"\)/,
+        /"data-search-category-label": i18n\.t\("ui\.reuse\.operations"\)/,
     );
     assert.match(source, /renderAccountOperationButton/);
     assert.match(source, /ui\.app\.settings\.danger_archive/);
@@ -382,7 +382,10 @@ test("visible search indexes calendar notifications and posts", () => {
         resolve(ROOT, "src/gateways/calendar/ui/navbar.js"),
         "utf8",
     );
-    assert.match(calendarSource, /data-search-category="Calendar Events"/);
+    assert.match(
+        calendarSource,
+        /data-search-category="\$\{EVENTS_CATEGORY\}"/,
+    );
     assert.match(calendarSource, /data-search-description/);
     assert.match(
         calendarNavbarSource,
@@ -406,14 +409,14 @@ test("visible search indexes calendar notifications and posts", () => {
     );
     assert.match(
         notificationSource,
-        /dataset\.searchCategory = "Notifications"/,
+        /dataset\.searchCategory = NOTIFICATIONS_CATEGORY/,
     );
     assert.match(notificationSource, /registerSearchIndex\("notifications"/);
     assert.match(
         notificationSource,
         /function collectNotificationSearchGroups/,
     );
-    assert.match(profileSource, /data-search-category="Posts"/);
+    assert.match(profileSource, /data-search-category="\$\{POSTS_CATEGORY\}"/);
     assert.match(profileNavbarSource, /registerSearchIndexing\(\)/);
     assert.match(profileSearchSource, /registerSearchIndex\("global-posts"/);
     assert.match(
@@ -627,7 +630,7 @@ test("profile messages notifications and study indexes are privacy scoped", () =
     );
     assert.match(notificationsSource, /resultClass: "notification"/);
     assert.match(searchSource, /\.study-subnav a\[href\]/);
-    assert.match(searchSource, /category: "Pages"/);
+    assert.match(searchSource, /category: SEARCH_CATEGORY\.pages/);
     assert.match(studySearchSource, /registeredLanguages/);
     assert.match(studySearchSource, /id: "study-page"/);
 });
@@ -646,13 +649,13 @@ test("docs changelogs and study subpages are indexed as pages", () => {
         "utf8",
     );
 
-    assert.match(documentsSource, /category: "Docs"/);
+    assert.match(documentsSource, /category: SEARCH_CATEGORY\.documents/);
     assert.match(
         documentsSource,
         /categoryLabel: i18n\.t\("ui\.reuse\.docs"\)/,
     );
     assert.match(documentsSource, /ui\.layout\.footer\.changelogs/);
-    assert.match(studySource, /category: "Pages"/);
+    assert.match(studySource, /category: SEARCH_CATEGORY\.pages/);
     assert.match(
         studySource,
         /languageName,[\s\S]*label,[\s\S]*\]\.join\(" \/ "\)/,
@@ -674,7 +677,7 @@ test("global pages and messages indexes register from shared surfaces", () => {
         "utf8",
     );
 
-    assert.match(layoutSource, /category: "Pages"/);
+    assert.match(layoutSource, /category: SEARCH_CATEGORY\.pages/);
     assert.match(layoutSource, /id: "page-profile"/);
     assert.doesNotMatch(
         layoutSource,
@@ -699,9 +702,9 @@ test("global pages and messages indexes register from shared surfaces", () => {
     assert.match(messagesIndexSource, /decryptSearchMessage/);
     assert.match(messagesIndexSource, /messageSearchContext/);
     assert.match(messagesIndexSource, /function createChatSearchItem/);
-    assert.match(messagesIndexSource, /category: "Chats"/);
+    assert.match(messagesIndexSource, /category: CHATS_CATEGORY/);
     assert.match(messagesIndexSource, /resultClass: "chat"/);
-    assert.match(messagesIndexSource, /category: "Messages"/);
+    assert.match(messagesIndexSource, /category: MESSAGES_CATEGORY/);
     assert.match(messagesIndexSource, /resultClass: "message"/);
     assert.match(messagesIndexSource, /isOpaqueRoomLabel/);
     assert.match(messagesIndexSource, /MESSAGE_SEARCH_PAGE_SIZE/);

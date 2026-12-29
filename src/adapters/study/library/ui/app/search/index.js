@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 import { navigateTo } from "/static/reuse/app-router.js";
 import { entryExploreUrl } from "/static/gateways/study/reuse/explore.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
@@ -191,7 +192,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                                 field.metadata?.labels?.[
                                     document.documentElement.lang
                                 ] ||
-                                    field.metadata?.labels?.en ||
+                                    field.metadata?.labels?.[DEFAULT_LOCALE] ||
                                     field.id,
                                 entry.fields[field.id],
                             ]),

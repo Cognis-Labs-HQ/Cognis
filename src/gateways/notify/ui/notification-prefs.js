@@ -47,7 +47,9 @@ function initializeNotificationPreferences(
     }
 
     async function loadCategories() {
-        const res = await apiFetch("/api/v1/notify/categories");
+        const res = await apiFetch(
+            `/api/v1/notify/categories?lang=${encodeURIComponent(i18n.locale)}`,
+        );
         if (!res.ok) return;
         const payload = await res.json();
         categories = payload.data ?? [];
