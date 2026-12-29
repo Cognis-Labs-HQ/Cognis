@@ -64,6 +64,7 @@ export async function popupFixture(
         },
     };
     const boundaries = new Map([
+        ["flow-registry.js", {}],
         [
             "i18n.js",
             {

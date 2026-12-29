@@ -5,6 +5,7 @@
  * @example const view = createTutorialView({ document, hostI18n, loadStyles, ctx });
  */
 import { createFloatingMenu } from "../floating-menu.js";
+import { activePopup } from "../popup/focus-ownership.js";
 import { usableTarget } from "./targets.js";
 import {
     calloutViewport,
@@ -284,15 +285,9 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             menu.dispose();
             root.remove();
         }
-        const activePopup = () =>
-            [
-                ...document.querySelectorAll(
-                    ".popup-overlay[data-popup-active]",
-                ),
-            ].at(-1);
         let openingPopup;
         function popupOwnsFocus() {
-            const active = activePopup();
+            const active = activePopup(document);
             if (!active || active === acceptedPopup) return false;
             // A warm popup can focus before the trigger's deferred click runs.
             // Leave focus with that exact popup until the next step delegates it.
@@ -330,7 +325,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
                     (target.contains(node) ||
                         event?.composedPath?.().includes(target))),
             );
-        const candidatePopup = step.popup ? activePopup() : null;
+        const candidatePopup = step.popup ? activePopup(document) : null;
         const acceptedPopup = candidatePopup?.matches(step.popup)
             ? candidatePopup
             : null;
