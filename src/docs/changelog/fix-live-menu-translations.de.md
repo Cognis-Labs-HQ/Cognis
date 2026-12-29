@@ -14,6 +14,10 @@ Browserseiten, Dienste und Benachrichtigungen nutzen dieselbe Standardsprache. S
 
 Ladetexte, Schaltflächen in Dialogen und Beschriftungen für Bildschirmleseprogramme erscheinen schon vor der Serverantwort in der ausgewählten Sprache. Markdown-Code lässt sich auch während des Ladens oder nach einem fehlgeschlagenen Abruf der Übersetzungen kopieren. Für jede Sprache wird strings.json aus strings.xml erzeugt.
 
+## Übersetzungs-API für Erweiterungen
+
+Erweiterungen sollten Beschriftungen mit `i18n.translate(key)` abrufen. Die Namensprüfung erkennt nun auch Methodennamen mit nur einem Buchstaben in Aufrufen und Deklarationen.
+
 ## Commits
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)
@@ -24,3 +28,4 @@ Ladetexte, Schaltflächen in Dialogen und Beschriftungen für Bildschirmleseprog
 - [aa49842](https://github.com/Cognis-Labs-HQ/Cognis/commit/aa4984210b0d5ca040e984ec2877956ec479316f)
 - [8bf5654](https://github.com/Cognis-Labs-HQ/Cognis/commit/8bf5654d5e6823b02a2f64842ea609d71b18240d)
 - [7db297d](https://github.com/Cognis-Labs-HQ/Cognis/commit/7db297d18ee550a88728d074ef31b657b07f8532)
+- [e228acf](https://github.com/Cognis-Labs-HQ/Cognis/commit/e228acfe3dc455af15ba3bc50e7b8c3663c81df5)

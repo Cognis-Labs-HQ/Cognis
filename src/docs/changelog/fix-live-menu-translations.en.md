@@ -14,6 +14,10 @@ Browser pages, services and notifications use the same default locale. Search fi
 
 Loading messages, popup controls, and accessibility labels use the selected language even before the network responds. Markdown code can still be copied while translations load or after a failed request. Each language now has a strings.json file generated from its strings.xml catalog.
 
+## Translation API for extensions
+
+Extension authors should use `i18n.translate(key)` for label lookups. The naming check now flags single-letter method names in calls and declarations.
+
 ## Commits
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)
@@ -24,3 +28,4 @@ Loading messages, popup controls, and accessibility labels use the selected lang
 - [aa49842](https://github.com/Cognis-Labs-HQ/Cognis/commit/aa4984210b0d5ca040e984ec2877956ec479316f)
 - [8bf5654](https://github.com/Cognis-Labs-HQ/Cognis/commit/8bf5654d5e6823b02a2f64842ea609d71b18240d)
 - [7db297d](https://github.com/Cognis-Labs-HQ/Cognis/commit/7db297d18ee550a88728d074ef31b657b07f8532)
+- [e228acf](https://github.com/Cognis-Labs-HQ/Cognis/commit/e228acfe3dc455af15ba3bc50e7b8c3663c81df5)

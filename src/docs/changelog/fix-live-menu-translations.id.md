@@ -14,6 +14,10 @@ Halaman, layanan, dan notifikasi menggunakan bahasa bawaan yang sama. Identitas 
 
 Pesan pemuatan, tombol dialog, dan label pembaca layar menggunakan bahasa yang dipilih sebelum server merespons. Kode Markdown tetap dapat disalin saat terjemahan dimuat atau gagal diambil. Setiap bahasa memiliki berkas strings.json yang dibuat dari strings.xml.
 
+## API terjemahan untuk ekstensi
+
+Pengembang ekstensi perlu menggunakan `i18n.translate(key)` untuk mengambil label. Pemeriksaan nama kini menandai nama metode satu huruf dalam pemanggilan dan deklarasi.
+
 ## Komit
 
 - [33d2564](https://github.com/Cognis-Labs-HQ/Cognis/commit/33d25641d3d64093e52d16dcecdbfbfe84d8730c)
@@ -24,3 +28,4 @@ Pesan pemuatan, tombol dialog, dan label pembaca layar menggunakan bahasa yang d
 - [aa49842](https://github.com/Cognis-Labs-HQ/Cognis/commit/aa4984210b0d5ca040e984ec2877956ec479316f)
 - [8bf5654](https://github.com/Cognis-Labs-HQ/Cognis/commit/8bf5654d5e6823b02a2f64842ea609d71b18240d)
 - [7db297d](https://github.com/Cognis-Labs-HQ/Cognis/commit/7db297d18ee550a88728d074ef31b657b07f8532)
+- [e228acf](https://github.com/Cognis-Labs-HQ/Cognis/commit/e228acfe3dc455af15ba3bc50e7b8c3663c81df5)
