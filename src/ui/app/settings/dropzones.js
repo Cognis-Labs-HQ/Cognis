@@ -223,12 +223,9 @@ export function bindListDropzones({
     }
 
     function onDragStart(event) {
-        if (active) {
-            event.preventDefault();
-            return;
-        }
         const row = ownedRow(event.target);
-        if (!row || !canDrag(row)) {
+        if (!row) return;
+        if (active || !canDrag(row)) {
             event.preventDefault();
             return;
         }

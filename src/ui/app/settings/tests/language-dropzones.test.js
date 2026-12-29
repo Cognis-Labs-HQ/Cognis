@@ -425,3 +425,59 @@ test("rejected public preference persistence leaves the language draft retryable
         ["id", "de", "en"],
     ]);
 });
+
+test("Enter and Space move a language and follow its replacement row", async (context) => {
+    const { dom, prefs, handle, dirty, abort } = await fixture(context);
+    const row = (code) => handle(code).closest("tr");
+    const transfer = (key, repeat = false) => {
+        const event = new dom.window.KeyboardEvent("keydown", {
+            key,
+            repeat,
+            bubbles: true,
+            cancelable: true,
+        });
+        dom.window.document.activeElement.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    assert.equal(row("en").tabIndex, -1);
+    assert.equal(row("de").tabIndex, 0);
+    assert.equal(row("ja").tabIndex, 0);
+    row("ja").focus();
+    assert.equal(transfer("Enter"), true);
+    assert.deepEqual(prefs.getPriority(), ["de", "en", "ja"]);
+    assert.equal(prefs.getPendingMode(), "manual");
+    assert.equal(dom.window.document.activeElement, row("ja"));
+    transfer("Enter", true);
+    assert.equal(transfer(" "), true);
+    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+    assert.equal(dom.window.document.activeElement, row("ja"));
+    assert.deepEqual(dirty, [true, false]);
+    abort.abort();
+    transfer("Enter");
+    assert.deepEqual(dirty, [true, false]);
+});
+
+test("language gestures leave native section drags alone and reject offline additions", async (context) => {
+    const { root, native, dom, handle, prefs } = await fixture(context);
+    const section = dom.window.document.createElement("section");
+    section.draggable = true;
+    root.append(section);
+    assert.equal(native(section, "dragstart").defaultPrevented, false);
+    Object.defineProperty(dom.window.navigator, "onLine", {
+        value: false,
+        configurable: true,
+    });
+    prefs.renderTables();
+    for (const code of ["ja", "de"]) {
+        const row = handle(code).closest("tr");
+        assert.equal(row.tabIndex, -1);
+        row.dispatchEvent(
+            new dom.window.KeyboardEvent("keydown", {
+                key: "Enter",
+                bubbles: true,
+            }),
+        );
+    }
+    assert.equal(native(handle("ja"), "dragstart").defaultPrevented, true);
+    assert.deepEqual(prefs.getPriority(), ["de", "en"]);
+});

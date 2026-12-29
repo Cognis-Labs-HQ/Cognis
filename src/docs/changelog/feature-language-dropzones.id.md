@@ -6,6 +6,8 @@
 
 Pemindahan dan pengurutan bahasa berbagi gestur bawaan, sentuh, dan pena yang mengenali tujuan. Gestur terputus atau di luar tabel tidak mengubah draf; perenderan ulang membersihkan gestur lama. Kode bahasa, cadangan Inggris, dan batasan luring tetap sama.
 
+Gunakan Tab untuk memilih bahasa yang dapat dipindahkan, lalu tekan Enter atau Spasi untuk memindahkannya ke daftar lain. Fokus mengikuti bahasa tersebut. Bagian Pengaturan lainnya tetap dapat diseret secara terpisah.
+
 ## Draf disimpan secara sadar
 
 Simpan dan Buang tetap mengendalikan penyimpanan. Pilihan bahasa antarmuka tetap terpisah dari pendaftaran bahasa belajar. Tutorial dan dokumentasi bahasa menjelaskan pegangan dan alur penyimpanan.

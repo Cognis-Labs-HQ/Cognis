@@ -6,6 +6,8 @@
 
 Language transfers and ordering share destination-aware native and touch/pen gestures. Interrupted or outside drops leave the draft unchanged, and rerendering clears stale gestures. Canonical language codes, English fallback and offline restrictions remain unchanged.
 
+Use Tab to focus an eligible language and press Enter or Space to move it between lists. Focus follows the language. Dragging other Settings sections works independently.
+
 ## Drafts stay explicit
 
 Save and Discard retain ownership of persistence. Language selection remains separate from study-language enrollment. The existing language tutorial and documentation explain the handle and save workflow.

@@ -6,6 +6,8 @@
 
 Sprachwechsel zwischen Listen und Sortierung verwenden gemeinsame, zielgebundene Maus-, Touch- und Stiftgesten. Unterbrochene oder außerhalb endende Ablagen ändern den Entwurf nicht; Neudarstellung beendet alte Gesten. Sprachcodes, englische Ausweichsprache und Offline-Grenzen bleiben unverändert.
 
+Wähle mit der Tabulatortaste eine verschiebbare Sprache aus und drücke die Eingabe- oder Leertaste, um sie in die andere Liste zu verschieben. Der Fokus folgt der Sprache. Andere Einstellungsbereiche lassen sich unabhängig davon ziehen.
+
 ## Entwürfe bewusst speichern
 
 Speichern und Verwerfen steuern weiterhin die dauerhafte Übernahme. Die Oberflächensprache bleibt von der Auswahl der Lernsprachen getrennt. Die vorhandene Einführung und Dokumentation erklären Griff und Speichervorgang.

@@ -47,6 +47,35 @@ function initializeLanguagePreferences(
 
         row.append(tdLabel, tdHandle);
 
+        if (!isOffline() && isoCode !== "en") {
+            row.tabIndex = 0;
+            row.setAttribute("aria-keyshortcuts", "Enter Space");
+            row.addEventListener("keydown", (event) => {
+                if (
+                    (event.key !== "Enter" && event.key !== " ") ||
+                    event.defaultPrevented ||
+                    signal?.aborted ||
+                    !root.contains(row) ||
+                    isOffline()
+                )
+                    return;
+                event.preventDefault();
+                if (event.repeat) return;
+                const destination = root.querySelector(
+                    languagePriority.includes(isoCode)
+                        ? "#available-languages"
+                        : "#preferred-languages",
+                );
+                applyDrop(isoCode, destination);
+                if (!signal?.aborted)
+                    Array.from(
+                        destination?.querySelectorAll("tr[data-lang-row]") ??
+                            [],
+                    )
+                        .find((entry) => entry.dataset.langRow === isoCode)
+                        ?.focus();
+            });
+        }
         return row;
     }
 
