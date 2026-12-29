@@ -30,3 +30,4 @@ Pengembang ekstensi perlu menggunakan `i18n.translate(key)` untuk mengambil labe
 - [7db297d](https://github.com/Cognis-Labs-HQ/Cognis/commit/7db297d18ee550a88728d074ef31b657b07f8532)
 - [e228acf](https://github.com/Cognis-Labs-HQ/Cognis/commit/e228acfe3dc455af15ba3bc50e7b8c3663c81df5)
 - [601dcf6](https://github.com/Cognis-Labs-HQ/Cognis/commit/601dcf6647bfb616f31a3171757f6b7047e8f803)
+- [341e93c](https://github.com/Cognis-Labs-HQ/Cognis/commit/341e93ce279064a9c3532d579f66bcc34c068cd9)
