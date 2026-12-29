@@ -112,7 +112,7 @@ test("messages omits availability lights from primary chat avatars", () => {
 
     assert.equal(
         roomRenderSource.match(/showAvailability:\s*false/g)?.length,
-        2,
+        3,
     );
     assert.equal(
         messageRenderSource.match(/showAvailability:\s*false/g)?.length,

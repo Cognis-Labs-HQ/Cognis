@@ -4,6 +4,8 @@ The public interfaces and operational rules of Sign In.
 
 ## Interfaces
 
+`auth:listRegistrationProviders` includes registered SSO modules for policy configuration with `includeRegistered`. Account creation still requires an enabled provider.
+
 The CTX query `auth:listAccessRoles` returns the supported account roles. `auth:listRegistrationProviders` lists enabled login adapters with their ID, name and SSO classification. Providers contributed through `auth:registerProvider` follow the adapter lifecycle.
 
 ### Architecture

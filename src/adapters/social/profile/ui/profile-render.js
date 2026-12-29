@@ -1,8 +1,5 @@
 import { createFormBuilder } from "/static/reuse/form-builder.js";
-import {
-    getProfileInitials,
-    getProfileInitialsColor,
-} from "./profile-avatar.js";
+import { buildProfileInitialImage } from "/static/reuse/profile-initials.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { renderMarkdown } from "/static/reuse/markdown-renderer.js";
 import { formatDate } from "/static/reuse/timestamp.js";
@@ -198,10 +195,13 @@ function renderAvatarContent({ avatarBlobUrl, profile, i18n }) {
     if (avatarBlobUrl) {
         return `<img src="${escapeHtml(avatarBlobUrl)}" class="profile-hero-avatar-img" alt="${i18n.t("ui.layout.avatar.alt")}" />`;
     }
-    const initialsLabel = profile?.displayName || profile?.handle || "";
-    const initials = getProfileInitials(initialsLabel);
-    const initialsColor = getProfileInitialsColor(initialsLabel);
-    return `<div class="profile-avatar-initials" style="--initials-bg: ${escapeHtml(initialsColor)};">${escapeHtml(initials)}</div>`;
+    if (profile?.canViewDetails === false)
+        return buildProfileInitialImage({ label: "?" });
+    return buildProfileInitialImage({
+        label: profile?.displayName || profile?.handle,
+        colorSeed: profile?.handle,
+        className: "profile-avatar-initials",
+    });
 }
 
 export function renderHero({
@@ -578,9 +578,9 @@ export function renderSuggestedContacts({ followers, following, i18n }) {
     const followingHandles = new Set(
         following.map((followedUser) => followedUser.handle),
     );
-    const suggestions = followers
-        .filter((follower) => !followingHandles.has(follower.handle))
-        .slice(0, 5);
+    const suggestions = followers.filter(
+        (follower) => !followingHandles.has(follower.handle),
+    );
 
     if (!suggestions.length) {
         return `

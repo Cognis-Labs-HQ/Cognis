@@ -56,6 +56,7 @@ export function createAdapter(): AuthProviderAdapter {
             return [
                 {
                     key: "maxVaultMiB",
+                    sizeUnit: "MiB",
                     label: "adapter.auth.keyring.config.maximum_vault_size",
                     type: "number",
                     required: true,

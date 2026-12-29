@@ -1,3 +1,4 @@
+import { registerAvatarReadFlow } from "./routes/visibility.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -248,12 +249,13 @@ export async function bootstrapSocialAdapter(
     ctx.capabilities.contribute("social:profile:identity", profileIdentity);
     const followers = createFollowersCapability(profileStore);
     ctx.capabilities.contribute("social:profile:followers", followers);
-    const systemCtx = ctx.capabilities.get<Ctx>(CTX_CAPABILITY);
-    systemCtx?.contributePublicCapability(
+    const systemCtx = ctx.capabilities.require<Ctx>(CTX_CAPABILITY);
+    registerAvatarReadFlow(systemCtx);
+    systemCtx.contributePublicCapability(
         "social:profile:identity",
         profileIdentity,
     );
-    systemCtx?.contributeCapability("social:profile:followers", followers);
+    systemCtx.contributeCapability("social:profile:followers", followers);
     ctx.capabilities.contribute("social:getAvailabilityStatuses", () => [
         ...AVAILABILITY_STATUSES,
     ]);
