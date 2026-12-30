@@ -1,3 +1,5 @@
+import * as categories from "../../reuse/search-util/categories.js";
+import * as localePolicy from "../../reuse/locale-policy.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import {
@@ -174,6 +176,7 @@ export async function fixture(
         new URL("../../reuse/i18n.js", import.meta.url),
         {
             "./capabilities.js": createDiagnosticFixture(),
+            "./locale-policy.js": localePolicy,
             "./ui-language-state.js": {
                 activeUiLanguage: () => locale,
                 enabledUiLanguages: () => ["en", "de"],
@@ -205,6 +208,7 @@ export async function fixture(
             "./api-client.js": { apiFetch: request },
             "./presentation.js": presentation,
             "./capabilities.js": createDiagnosticFixture(),
+            "./locale-policy.js": localePolicy,
             "./ui-language-state.js": {
                 activeUiLanguage: () => locale,
                 enabledUiLanguages: () => ["en", "de"],
@@ -216,6 +220,7 @@ export async function fixture(
         new URL("../../reuse/search-util/docs-index.js", import.meta.url),
         {
             "../capabilities.js": createDiagnosticFixture(),
+            "./categories.js": categories,
             "../ui-language-state.js": { activeUiLanguage: () => locale },
             "../i18n.js": i18n,
             "../docs-client.js": documentationClient,
@@ -281,6 +286,7 @@ export async function fixture(
                 navigateTo: async () =>
                     assert.fail("Unexpected outside navigation"),
             },
+            "../../reuse/search-util/categories.js": categories,
             "../../reuse/search-util/popup.js": {
                 registerSearchIndex(id, provider) {
                     assert.equal(id, "docs");

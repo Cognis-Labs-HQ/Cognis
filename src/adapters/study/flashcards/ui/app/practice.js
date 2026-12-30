@@ -69,7 +69,7 @@ export function mountPractice(
     let drawing;
     let revision = 0;
     const label = (key) =>
-        escapeHtml(i18n.t(`adapter.study.flashcards.practice_${key}`));
+        escapeHtml(i18n.translate(`adapter.study.flashcards.practice_${key}`));
     const navigateToEntry = async (entry) => {
         await onDeparture?.(grade ?? "again");
         await navigateTo(entryExploreUrl(entry, schemas), {
@@ -189,7 +189,7 @@ export function mountPractice(
         target.querySelector("[data-practice-answer]").hidden = false;
     }
     void render().catch(() =>
-        showToast(i18n.t("adapter.study.flashcards.deck_load_error"), {
+        showToast(i18n.translate("adapter.study.flashcards.deck_load_error"), {
             variant: "error",
         }),
     );
@@ -211,21 +211,21 @@ export function mountPractice(
                     "depart",
                     async () => {
                         const choice = await openPopup({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "adapter.study.flashcards.practice_leave",
                             ),
-                            body: i18n.t(
+                            body: i18n.translate(
                                 "adapter.study.flashcards.practice_leave_body",
                             ),
                             actions: [
                                 {
                                     id: "leave",
-                                    label: i18n.t("ui.reuse.continue"),
+                                    label: i18n.translate("ui.reuse.continue"),
                                     variant: "confirm",
                                 },
                                 {
                                     id: "cancel",
-                                    label: i18n.t("ui.reuse.cancel"),
+                                    label: i18n.translate("ui.reuse.cancel"),
                                     variant: "neutral",
                                 },
                             ],
@@ -275,7 +275,7 @@ export function mountPractice(
                         answer.setAttribute(
                             "aria-label",
                             i18n
-                                .t(
+                                .translate(
                                     "adapter.study.flashcards.practice_hint_answer",
                                 )
                                 .replace("{{ answer }}", choices[index].text),
@@ -319,7 +319,7 @@ export function mountPractice(
                         feedback.dataset.result = correct
                             ? "correct"
                             : "incorrect";
-                        feedback.textContent = i18n.t(
+                        feedback.textContent = i18n.translate(
                             `adapter.study.flashcards.practice_${correct ? "correct" : "incorrect"}`,
                         );
                         feedback.hidden = false;

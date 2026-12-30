@@ -306,7 +306,7 @@ test("Study navigation resolves labels, tooltips and search text in the current 
         const html = subnav.renderStudyNestedNavigation({
             model,
             currentPath: "/study/library",
-            i18n: { locale, t: (key) => key },
+            i18n: { locale, translate: (key) => key },
         });
         for (const name of [...names, "Custom &amp; Local"]) {
             for (const attribute of [

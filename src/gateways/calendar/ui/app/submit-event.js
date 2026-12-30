@@ -42,7 +42,7 @@ export function createSubmitEvent({
             } catch {
                 if (signal?.aborted) return false;
                 showToast(
-                    i18n.t("gateway.calendar.create_meeting_failed"),
+                    i18n.translate("gateway.calendar.create_meeting_failed"),
                     "error",
                 );
                 return false;
@@ -56,7 +56,7 @@ export function createSubmitEvent({
         });
         if (overlaps.length > 0 && !allowConflict) {
             showToast(
-                i18n.t("gateway.calendar.overlap_warning_confirm"),
+                i18n.translate("gateway.calendar.overlap_warning_confirm"),
                 "warning",
             );
             return "conflict";
@@ -74,7 +74,10 @@ export function createSubmitEvent({
             recurrence,
         });
         if (!response.ok) {
-            showToast(i18n.t("gateway.calendar.create_event_failed"), "error");
+            showToast(
+                i18n.translate("gateway.calendar.create_event_failed"),
+                "error",
+            );
             return false;
         }
         const payload = await response.json().catch(() => ({}));
@@ -89,7 +92,10 @@ export function createSubmitEvent({
         }
         setSelectedCalendarId(targetCalendarId);
         syncRouteSelection();
-        showToast(i18n.t("gateway.calendar.create_event_success"), "success");
+        showToast(
+            i18n.translate("gateway.calendar.create_event_success"),
+            "success",
+        );
         return createdEventId !== "" ? createdEventId : true;
     }
     return (input) => {

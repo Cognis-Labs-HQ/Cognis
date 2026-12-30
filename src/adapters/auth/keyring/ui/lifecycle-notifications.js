@@ -16,5 +16,5 @@ export async function showKeyringLifecycleToast(messageKey, variant, loadI18n) {
         import("/static/reuse/toast.js"),
         loadI18n(),
     ]);
-    showToast(i18n.t(messageKey), { variant });
+    showToast(i18n.translate(messageKey), { variant });
 }

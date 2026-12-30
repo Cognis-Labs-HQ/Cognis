@@ -4,7 +4,7 @@ const links = new Map();
 
 let currentI18n;
 function renderLinks(i18n) {
-    if (typeof i18n?.t === "function") currentI18n = i18n;
+    if (typeof i18n?.translate === "function") currentI18n = i18n;
     const navbar = document.querySelector(".topnav");
     if (!navbar) return;
     for (const [id, link] of links) {
@@ -28,7 +28,7 @@ function renderLinks(i18n) {
         else element.removeAttribute("title");
         element.textContent =
             link.labelKey && currentI18n
-                ? currentI18n.t(link.labelKey)
+                ? currentI18n.translate(link.labelKey)
                 : link.label;
         element.hidden = link.visible === false;
     }

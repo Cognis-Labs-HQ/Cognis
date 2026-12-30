@@ -40,7 +40,7 @@ test("one confirmation and one API call cover repeated batch-delete clicks", asy
         root: { querySelector: () => button },
         entries: [{ id: "a" }, { id: "b" }],
         schemas: [],
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         onDeleted: (entries) => {
             updated = entries;
         },

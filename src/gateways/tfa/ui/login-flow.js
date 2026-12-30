@@ -18,7 +18,7 @@ function setActiveTfaInputPresentation(i18n, method, tfaCodeInput) {
     }
     const placeholderKey =
         method?.loginUi?.placeholderKey ?? "ui.app.login.tfa.code_placeholder";
-    const placeholderText = i18n.t(placeholderKey);
+    const placeholderText = i18n.translate(placeholderKey);
     tfaCodeInput.placeholder = placeholderText;
     tfaCodeInput.setAttribute("aria-label", placeholderText);
     const maxLength = method?.challenge?.maxLength;
@@ -149,7 +149,7 @@ function resolveTranslatedMessage(i18n, key) {
     if (typeof key !== "string" || !key.trim()) {
         return null;
     }
-    const translated = i18n.t(key);
+    const translated = i18n.translate(key);
     if (translated && translated !== key) {
         return translated;
     }
@@ -179,7 +179,7 @@ function resolveTranslatedTfaErrorMessage(i18n, message) {
     }
     return (
         resolveTranslatedMessage(i18n, normalizedMessage) ||
-        i18n.t("ui.app.login.tfa.error_invalid")
+        i18n.translate("ui.app.login.tfa.error_invalid")
     );
 }
 
@@ -285,9 +285,12 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     return;
                 }
                 deliveryToastShownOnce = true;
-                showToast(i18n.t(`ui.app.login.tfa.resend_${deliveryStatus}`), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate(`ui.app.login.tfa.resend_${deliveryStatus}`),
+                    {
+                        variant: "success",
+                    },
+                );
             };
 
             const setResendStateForMethod = (
@@ -313,7 +316,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     syncDisabledResendState();
                     return;
                 }
-                resendLink.textContent = i18n.t(
+                resendLink.textContent = i18n.translate(
                     "ui.app.login.tfa.resend_action",
                 );
                 if (!resendAt || resendAt <= Date.now()) {
@@ -338,7 +341,9 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                         signal: promptSignal,
                         format: (seconds) =>
                             i18n
-                                .t("ui.app.login.tfa.resend_rate_limited")
+                                .translate(
+                                    "ui.app.login.tfa.resend_rate_limited",
+                                )
                                 .replace("{seconds}", String(seconds)),
                         setDisabled: (locked) => {
                             resendLocked = locked;
@@ -418,7 +423,9 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     }
                     if (response.status !== 429 && isSelectedMethod(methodId)) {
                         showToast(
-                            i18n.t("ui.app.login.tfa.challenge_unavailable"),
+                            i18n.translate(
+                                "ui.app.login.tfa.challenge_unavailable",
+                            ),
                             { variant: "error" },
                         );
                     }
@@ -457,7 +464,9 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                             skipDeliveryToast: true,
                         });
                         showToast(
-                            i18n.t("ui.app.login.tfa.challenge_unavailable"),
+                            i18n.translate(
+                                "ui.app.login.tfa.challenge_unavailable",
+                            ),
                             {
                                 variant: "error",
                             },
@@ -475,7 +484,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                 fields instanceof HTMLElement &&
                 fields.childElementCount === 0
             ) {
-                const placeholderText = i18n.t(
+                const placeholderText = i18n.translate(
                     "ui.app.login.tfa.code_placeholder",
                 );
                 fields.innerHTML = `

@@ -32,7 +32,7 @@ function createToolbarFixture({ mobile = true, scrollable = true } = {}) {
     const lifetime = new AbortController();
     const options = {
         root,
-        i18n: { t: (key) => `translated:${key}` },
+        i18n: { translate: (key) => `translated:${key}` },
         toolbarScrollable: scrollable,
         signal: lifetime.signal,
     };

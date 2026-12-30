@@ -67,7 +67,7 @@ test("host navbar contributions survive shell redraws and release only their own
     assert.equal(current.children[0].href, "/example");
     assert.equal(current.children[0].textContent, "Example");
     navbar.render({
-        t: (key) => {
+        translate: (key) => {
             assert.equal(key, "ui.reuse.example");
             return "Beispiel";
         },

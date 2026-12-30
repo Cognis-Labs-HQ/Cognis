@@ -1,5 +1,9 @@
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@cognis/core";
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
+
+const defaultSuffix = `.${DEFAULT_LOCALE}.md`;
+const localeSuffix = new RegExp(`[.](${SUPPORTED_LOCALES.join("|")})[.]md$`);
 
 export type DocumentView = "info" | "usage" | "technical";
 export interface DocumentSource {
@@ -93,13 +97,15 @@ function groupFor(slug: string): string {
 }
 
 async function localizedFiles(
-    englishPath: string,
+    defaultPath: string,
 ): Promise<Record<string, string>> {
-    if ((await optionalText(englishPath)) === undefined)
-        throw new Error(`docs_english_source_missing:${englishPath}`);
-    const result: Record<string, string> = { en: englishPath };
-    for (const language of ["de", "id", "ja"]) {
-        const path = englishPath.replace(/\.en\.md$/, `.${language}.md`);
+    if ((await optionalText(defaultPath)) === undefined)
+        throw new Error(`docs_english_source_missing:${defaultPath}`);
+    const result: Record<string, string> = { [DEFAULT_LOCALE]: defaultPath };
+    for (const language of SUPPORTED_LOCALES) {
+        if (language === DEFAULT_LOCALE) continue;
+        const path =
+            defaultPath.slice(0, -defaultSuffix.length) + `.${language}.md`;
         if ((await optionalText(path)) !== undefined) result[language] = path;
     }
     return result;
@@ -160,7 +166,7 @@ async function discoverDocumentSources(
                 usage: "USAGE",
                 technical: "TECHNICAL",
             }[key];
-            if (pointer !== `docs/${expected}.en.md`)
+            if (pointer !== `docs/${expected}${defaultSuffix}`)
                 throw new Error(`docs_manifest_pointer_invalid:${path}:${key}`);
             declared[view] = resolve(root, pointer);
         }
@@ -188,7 +194,7 @@ async function discoverDocumentSources(
     for (const path of paths.filter(
         (path) =>
             path.startsWith(coreRoot + sep) &&
-            path.endsWith(`${sep}INFO.en.md`) &&
+            path.endsWith(`${sep}INFO${defaultSuffix}`) &&
             !path.includes(`${sep}changelog${sep}`),
     )) {
         const directory = dirname(path);
@@ -201,8 +207,8 @@ async function discoverDocumentSources(
             version: await versionFor(directory, boundary),
             files: await bundleFiles({
                 info: path,
-                usage: join(directory, "USAGE.en.md"),
-                technical: join(directory, "TECHNICAL.en.md"),
+                usage: join(directory, `USAGE${defaultSuffix}`),
+                technical: join(directory, `TECHNICAL${defaultSuffix}`),
             }),
         });
     }
@@ -210,10 +216,10 @@ async function discoverDocumentSources(
     for (const path of paths.filter(
         (path) =>
             path.includes(`${sep}docs${sep}changelog${sep}`) &&
-            /\.(en|de|id|ja)\.md$/.test(path),
+            localeSuffix.test(path),
     )) {
-        const stem = path.replace(/\.(en|de|id|ja)\.md$/, "");
-        const language = path.match(/\.(en|de|id|ja)\.md$/)![1];
+        const stem = path.replace(localeSuffix, "");
+        const language = path.match(localeSuffix)![1];
         changelogs.set(stem, { ...changelogs.get(stem), [language]: path });
     }
     for (const [stem, files] of changelogs) {

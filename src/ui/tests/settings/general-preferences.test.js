@@ -14,7 +14,7 @@ const settingsSource = fs.readFileSync(
 test("adding a blank email displays a warning toast", () => {
     assert.match(
         generalPreferencesSource,
-        /if \(!address\) \{\s*showToast\(i18n\.t\("ui\.reuse\.email_required"\), \{\s*variant: "warning",\s*\}\);\s*return;/,
+        /if \(!address\) \{\s*showToast\(i18n\.translate\("ui\.reuse\.email_required"\), \{\s*variant: "warning",\s*\}\);\s*return;/,
     );
 });
 
@@ -33,7 +33,7 @@ test("General settings remain continuous with the danger zone last", () => {
 });
 
 test("General settings can render account operation controls", () => {
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const button = renderAccountOperationButton(
         i18n,
         "archive",

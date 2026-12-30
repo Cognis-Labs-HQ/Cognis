@@ -1,4 +1,5 @@
 <resources>
+  <string name="gateway.notify.admin.broadcast_redirect_placeholder">例：/dashboard</string>
   <string name="gateway.notify.admin.debug_target_user">対象ユーザー</string>
   <string name="gateway.notify.admin.debug_category">通知タイプ</string>
   <string name="gateway.notify.admin.debug_subject_placeholder">通知の件名</string>

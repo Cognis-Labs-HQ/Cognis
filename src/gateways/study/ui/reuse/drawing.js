@@ -143,7 +143,7 @@ async function createDrawingPad({
                 reveal: "gateway.study.drawing.reveal",
             }).map(([key, translation]) => [
                 key,
-                escapeHtml(i18n.t(translation)),
+                escapeHtml(i18n.translate(translation)),
             ]),
         ),
     );
@@ -476,13 +476,13 @@ async function createDrawingPad({
                             completion.classList.remove("is-failure");
                             completion.querySelector(
                                 "[data-result-message]",
-                            ).textContent = i18n.t(
+                            ).textContent = i18n.translate(
                                 "gateway.study.drawing.well_done",
                             );
                             completion.querySelector(
                                 "[data-mistakes]",
                             ).textContent = i18n
-                                .t("gateway.study.drawing.mistakes")
+                                .translate("gateway.study.drawing.mistakes")
                                 .replace("{{ count }}", String(mistakes));
                             completion.hidden = false;
                             drawingPad.classList.add("is-complete");
@@ -504,7 +504,7 @@ async function createDrawingPad({
                             completion.classList.add("is-failure");
                             completion.querySelector(
                                 "[data-result-message]",
-                            ).textContent = i18n.t(
+                            ).textContent = i18n.translate(
                                 "gateway.study.drawing.loser",
                             );
                             completion.querySelector(
@@ -786,7 +786,9 @@ async function createDrawingPad({
 }
 
 function reportFailure() {
-    showToast(i18n.t("gateway.study.drawing.error"), { variant: "error" });
+    showToast(i18n.translate("gateway.study.drawing.error"), {
+        variant: "error",
+    });
 }
 
 export async function openDrawingPad(payload) {

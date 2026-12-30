@@ -14,7 +14,7 @@ export async function runDemoPuppeteer({
     const scenarios = [
         async () => {
             state.activePageId = sandboxPage.id;
-            render(i18n.t("ui.app.demo.switched"));
+            render(i18n.translate("ui.app.demo.switched"));
             await sleep(900);
         },
         async () => {
@@ -25,18 +25,18 @@ export async function runDemoPuppeteer({
                     showStreak: false,
                 }),
             });
-            render(i18n.t("ui.app.demo.added"));
+            render(i18n.translate("ui.app.demo.added"));
             await sleep(900);
         },
         async () => {
             const first = sandboxPage.elements[0];
             first.config = { ...first.config, timeframe: "14d" };
-            render(i18n.t("ui.app.demo.tweaked"));
+            render(i18n.translate("ui.app.demo.tweaked"));
             await sleep(900);
         },
         async () => {
             sandboxPage.elements.pop();
-            render(i18n.t("ui.app.demo.removed"));
+            render(i18n.translate("ui.app.demo.removed"));
             await sleep(900);
         },
     ];
@@ -47,5 +47,5 @@ export async function runDemoPuppeteer({
     }
 
     isRunningReference.value = false;
-    render(i18n.t("ui.app.demo.complete"));
+    render(i18n.translate("ui.app.demo.complete"));
 }

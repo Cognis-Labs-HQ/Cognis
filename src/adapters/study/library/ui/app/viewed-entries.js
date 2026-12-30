@@ -28,7 +28,9 @@ export async function markEntryViewed(root, entry, entries, i18n) {
                             errorName: error?.name,
                         });
                         showToast(
-                            i18n.t("adapter.study.library.viewed_save_error"),
+                            i18n.translate(
+                                "adapter.study.library.viewed_save_error",
+                            ),
                             {
                                 variant: "error",
                             },

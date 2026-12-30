@@ -1,3 +1,4 @@
+import { MESSAGES_CATEGORY } from "./search-categories.js";
 import { renderConversationMarkup } from "./reuse/conversation-presentation.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
@@ -155,13 +156,21 @@ async function collectRoomMessageSearchItems(room) {
         });
 }
 
-async function collectMessageSearchGroups() {
+async function collectMessageSearchGroups({ i18n }) {
     const items = (
         await Promise.all(
             (searchableRooms ?? []).map(collectRoomMessageSearchItems),
         )
     ).flat();
-    return items.length ? [{ category: "Messages", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: MESSAGES_CATEGORY,
+                  categoryLabel: i18n.translate("ui.reuse.messages"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 registerSearchIndex("messages", collectMessageSearchGroups);
@@ -216,6 +225,7 @@ function renderMessageStatus(
                     reader.displayName || reader.handle || reader.accountId;
                 return buildProfileAvatarMarkup({
                     avatarKey: reader.avatarKey || null,
+                    username: reader.handle || reader.accountId,
                     label,
                     colorSeed: reader.handle || reader.accountId || label,
                     avatarClass: "messages-status-avatar",
@@ -231,12 +241,12 @@ function renderMessageStatus(
     }
     if (!isDelivered) {
         const titleAttribute = escapeHtml(
-            i18n.t("module.social.messages.receipt_sent"),
+            i18n.translate("module.social.messages.receipt_sent"),
         );
         return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--sent">${statusUnknownSvgMarkup()}</span></span>`;
     }
     const titleAttribute = escapeHtml(
-        i18n.t("module.social.messages.receipt_delivered"),
+        i18n.translate("module.social.messages.receipt_delivered"),
     );
     return `<span class="messages-message-status" title="${titleAttribute}" aria-label="${titleAttribute}"><span class="messages-status-badge messages-status-badge--delivered">${statusSentSvgMarkup()}</span></span>`;
 }
@@ -345,7 +355,7 @@ export function showReadReceiptHoverPopup(statusElement, readers, i18n) {
         return;
     }
     const heading = i18n
-        .t("module.social.messages.receipt_seen_by_count")
+        .translate("module.social.messages.receipt_seen_by_count")
         .replace("{count}", String(readers.length));
     const readerItems = readers
         .map((reader) => {
@@ -356,6 +366,7 @@ export function showReadReceiptHoverPopup(statusElement, readers, i18n) {
             const timeLabel = [readDay, readTime].filter(Boolean).join(" ");
             const avatarMarkup = buildProfileAvatarMarkup({
                 avatarKey: reader.avatarKey || null,
+                username: reader.handle || reader.accountId,
                 label: readerLabel,
                 colorSeed: reader.handle || reader.accountId || readerLabel,
                 avatarClass: "messages-receipt-popup-avatar",
@@ -392,30 +403,11 @@ export function destroyMessageHoverPopups() {
     readReceiptHoverPopup.destroy();
 }
 
-export function parseEncodedPayload(rawPayload) {
-    const normalizedRawPayload = String(rawPayload ?? "[]");
-    const parseCandidates = [normalizedRawPayload];
-    try {
-        parseCandidates.unshift(decodeURIComponent(normalizedRawPayload));
-    } catch {
-        // continue with raw payload candidate below
-    }
-    for (const candidate of parseCandidates) {
-        try {
-            const parsed = JSON.parse(candidate);
-            if (Array.isArray(parsed)) return parsed;
-        } catch {
-            // continue to next candidate
-        }
-    }
-    return [];
-}
-
 export async function openReactionDetailsPopup(reactionDetailsRows, i18n) {
     const rows = Array.isArray(reactionDetailsRows) ? reactionDetailsRows : [];
     if (rows.length === 0) return;
-    const heading = i18n.t("adapter.social.messages.reactions");
-    const closeLabel = i18n.t("ui.reuse.close");
+    const heading = i18n.translate("adapter.social.messages.reactions");
+    const closeLabel = i18n.translate("ui.reuse.close");
     const detailRows = rows.flatMap((row) => {
         const emoji = String(row?.emoji ?? "").trim();
         const emojiLabel = emojiDisplayName(emoji, i18n);
@@ -486,6 +478,9 @@ export function formatRoomListAvatar(room, displayedMember, titleSource) {
         avatarClass: "messages-room-avatar",
         imageClass: "messages-room-avatar-img",
         fallbackClass: "messages-room-avatar-fallback",
+        username: room?.avatarKey
+            ? null
+            : displayedMember?.handle || displayedMember?.accountId,
         profileHandle: displayedMember?.handle || null,
         linkClass: "messages-avatar-link",
         showAvailability: false,
@@ -506,6 +501,7 @@ function renderMemberSummaryItem(
           avatarClass,
           imageClass,
           fallbackClass,
+          username: member.handle || member.accountId,
           profileHandle: member.handle || null,
           linkClass: "messages-avatar-link",
       })}
@@ -726,7 +722,7 @@ async function renderThreadSnapshot(
     const { oldestCreatedAt, newestCreatedAt, hasMore } = page;
     const earlierButton =
         hasMore && oldestCreatedAt
-            ? `<button type="button" class="messages-load-earlier-btn" data-before-time="${escapeHtml(oldestCreatedAt)}">${escapeHtml(i18n.t("module.social.messages.load_earlier"))}</button>`
+            ? `<button type="button" class="messages-load-earlier-btn" data-before-time="${escapeHtml(oldestCreatedAt)}">${escapeHtml(i18n.translate("module.social.messages.load_earlier"))}</button>`
             : "";
     hideAllMessageHoverPopups();
     pendingRequest =
@@ -791,7 +787,7 @@ export async function loadRooms(
             ) {
                 return {
                     ...room,
-                    lastMessagePreview: i18n.t(
+                    lastMessagePreview: i18n.translate(
                         "module.social.messages.preview_event",
                     ),
                 };
@@ -806,7 +802,9 @@ export async function loadRooms(
                 ...room,
                 lastMessagePreview: previewText
                     ? previewText.slice(0, 90)
-                    : i18n.t("module.social.messages.preview_encrypted"),
+                    : i18n.translate(
+                          "module.social.messages.preview_encrypted",
+                      ),
             };
         }),
     );
