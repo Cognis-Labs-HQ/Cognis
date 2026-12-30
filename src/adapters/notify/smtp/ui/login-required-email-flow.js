@@ -20,17 +20,17 @@ async function loadUserEmails(accountId) {
 async function promptRequiredEmailAddress(i18n) {
     let inputElement = null;
     const action = await openPopup({
-        title: i18n.t("ui.app.settings.emails_add"),
+        title: i18n.translate("ui.app.settings.emails_add"),
         body: () => `
       <label class="stack">
-        <span>${i18n.t("ui.reuse.email")}</span>
-        <input id="required-email-input" type="email" placeholder="${i18n.t("ui.app.settings.emails_add_placeholder")}" />
+        <span>${i18n.translate("ui.reuse.email")}</span>
+        <input id="required-email-input" type="email" placeholder="${i18n.translate("ui.app.settings.emails_add_placeholder")}" />
       </label>
     `,
         actions: [
             {
                 id: "confirm",
-                label: i18n.t("ui.reuse.confirm"),
+                label: i18n.translate("ui.reuse.confirm"),
                 variant: "confirm",
             },
         ],
@@ -47,18 +47,18 @@ async function promptRequiredEmailAddress(i18n) {
 async function promptVerificationCode(i18n, emailAddress) {
     let inputElement = null;
     const action = await openPopup({
-        title: i18n.t("ui.app.settings.emails_verify_title"),
+        title: i18n.translate("ui.app.settings.emails_verify_title"),
         body: () => `
-      <p>${escapeHtml(formatTemplate(i18n.t("ui.app.settings.emails_verify_prompt"), { email: emailAddress }))}</p>
+      <p>${escapeHtml(formatTemplate(i18n.translate("ui.app.settings.emails_verify_prompt"), { email: emailAddress }))}</p>
       <label class="stack">
-        <span>${i18n.t("ui.app.settings.emails_verify_submit")}</span>
+        <span>${i18n.translate("ui.app.settings.emails_verify_submit")}</span>
         <input id="required-email-code-input" type="text" inputmode="numeric" />
       </label>
     `,
         actions: [
             {
                 id: "confirm",
-                label: i18n.t("ui.app.settings.emails_verify_submit"),
+                label: i18n.translate("ui.app.settings.emails_verify_submit"),
                 variant: "confirm",
             },
         ],
@@ -88,12 +88,12 @@ async function verifyRequiredEmailLoop({ accountId, emailAddress, i18n }) {
         );
         if (verifyResponse.ok) return;
         if (verifyResponse.status === 422) {
-            showToast(i18n.t("ui.app.settings.emails_verify_invalid"), {
+            showToast(i18n.translate("ui.app.settings.emails_verify_invalid"), {
                 variant: "error",
             });
             continue;
         }
-        showToast(i18n.t("ui.app.settings.emails_verify_failed"), {
+        showToast(i18n.translate("ui.app.settings.emails_verify_failed"), {
             variant: "error",
         });
     }
@@ -124,24 +124,27 @@ async function addRequiredEmail({ accountId, emailAddress }) {
 
 function showAddEmailFailure({ code, i18n }) {
     if (code === "email_taken") {
-        showToast(i18n.t("ui.app.settings.emails_email_taken"), {
+        showToast(i18n.translate("ui.app.settings.emails_email_taken"), {
             variant: "error",
         });
         return;
     }
     if (code === "rate_limited") {
-        showToast(i18n.t("ui.app.settings.emails_verify_rate_limited"), {
-            variant: "error",
-        });
+        showToast(
+            i18n.translate("ui.app.settings.emails_verify_rate_limited"),
+            {
+                variant: "error",
+            },
+        );
         return;
     }
     if (code === "email_delivery_unavailable") {
-        showToast(i18n.t("ui.app.settings.emails_verify_unavailable"), {
+        showToast(i18n.translate("ui.app.settings.emails_verify_unavailable"), {
             variant: "error",
         });
         return;
     }
-    showToast(i18n.t("ui.app.settings.emails_add_failed"), {
+    showToast(i18n.translate("ui.app.settings.emails_add_failed"), {
         variant: "error",
     });
 }
@@ -168,7 +171,7 @@ export function createRequiredEmailEnforcementClient() {
                     );
                     if (response.status === 429) {
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 "ui.app.settings.emails_verify_rate_limited",
                             ),
                             { variant: "warning" },

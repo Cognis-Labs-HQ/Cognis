@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "../reuse/locale-policy.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { dirname, resolve } from "node:path";
@@ -47,7 +48,6 @@ test("page builder stylesheet defines the shared loading shade and wheel", () =>
 });
 
 test("loading overlay joke strings exist in all supported core locales", () => {
-    const locales = ["en", "de", "id", "ja"];
     const keys = [
         "ui.reuse.loading_joke_1",
         "ui.reuse.loading_joke_2",
@@ -55,7 +55,7 @@ test("loading overlay joke strings exist in all supported core locales", () => {
         "ui.reuse.loading_joke_4",
     ];
 
-    for (const locale of locales) {
+    for (const locale of SUPPORTED_LOCALES) {
         const stringsSource = readFileSync(
             resolve(ROOT, `src/ui/languages/${locale}/strings.xml`),
             "utf8",

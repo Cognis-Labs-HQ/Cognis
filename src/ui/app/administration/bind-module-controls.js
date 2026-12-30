@@ -54,17 +54,19 @@ export function bindModuleToggles(root, controls) {
                             },
                         );
                         const result = await openPopup({
-                            title: i18n.t("ui.app.admin.enable_confirm_module"),
-                            body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((dependencyName) => `<li><strong>${escapeHtml(dependencyName)}</strong></li>`).join("")}</ul>`,
+                            title: i18n.translate(
+                                "ui.app.admin.enable_confirm_module",
+                            ),
+                            body: `<p>${i18n.translate("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((dependencyName) => `<li><strong>${escapeHtml(dependencyName)}</strong></li>`).join("")}</ul>`,
                             actions: [
                                 {
                                     id: "confirm",
-                                    label: i18n.t("ui.reuse.enable"),
+                                    label: i18n.translate("ui.reuse.enable"),
                                     variant: "confirm",
                                 },
                                 {
                                     id: "cancel",
-                                    label: i18n.t("ui.reuse.cancel"),
+                                    label: i18n.translate("ui.reuse.cancel"),
                                     variant: "cancel",
                                 },
                             ],
@@ -82,18 +84,18 @@ export function bindModuleToggles(root, controls) {
 
                 if (action === "disable") {
                     const result = await openPopup({
-                        title: i18n.t("ui.app.admin.disable_confirm"),
+                        title: i18n.translate("ui.app.admin.disable_confirm"),
                         body: `<strong>${moduleId}</strong>`,
                         variant: "danger",
                         actions: [
                             {
                                 id: "confirm",
-                                label: i18n.t("ui.reuse.disable"),
+                                label: i18n.translate("ui.reuse.disable"),
                                 variant: "confirm",
                             },
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "cancel",
                             },
                         ],
@@ -186,7 +188,7 @@ export function bindModuleConfigureButtons(
                         refreshAdministrationComposer(getComposer, getElements);
                     }
                 } catch (error) {
-                    showToast(i18n.t("ui.reuse.save_failed"), {
+                    showToast(i18n.translate("ui.reuse.save_failed"), {
                         variant: "error",
                     });
                     void log("error", error);
@@ -220,15 +222,15 @@ export function bindGithubModuleImportButton(
     button.addEventListener("click", async () => {
         const { i18n } = getState();
         const result = await openPopup({
-            title: i18n.t("ui.app.admin.import_module_from_github"),
+            title: i18n.translate("ui.app.admin.import_module_from_github"),
             body: `
               <div class="stack">
                 <label>
-                  <span>${escapeHtml(i18n.t("ui.app.admin.github_repository_url"))}</span>
+                  <span>${escapeHtml(i18n.translate("ui.app.admin.github_repository_url"))}</span>
                   <input id="import-module-github-url" type="url" placeholder="https://github.com/owner/repo" />
                 </label>
                 <label>
-                  <span>${escapeHtml(i18n.t("ui.app.admin.github_version_tag"))}</span>
+                  <span>${escapeHtml(i18n.translate("ui.app.admin.github_version_tag"))}</span>
                   <input id="import-module-github-tag" type="text" placeholder="v1.0.0" />
                 </label>
               </div>
@@ -236,12 +238,12 @@ export function bindGithubModuleImportButton(
             actions: [
                 {
                     id: "confirm",
-                    label: i18n.t("ui.reuse.confirm"),
+                    label: i18n.translate("ui.reuse.confirm"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -253,9 +255,12 @@ export function bindGithubModuleImportButton(
         const repositoryUrl = String(urlInput?.value ?? "").trim();
         const versionTag = String(tagInput?.value ?? "").trim();
         if (!repositoryUrl || !versionTag) {
-            showToast(i18n.t("ui.app.admin.github_import_missing_fields"), {
-                variant: "warning",
-            });
+            showToast(
+                i18n.translate("ui.app.admin.github_import_missing_fields"),
+                {
+                    variant: "warning",
+                },
+            );
             return;
         }
 
@@ -263,12 +268,12 @@ export function bindGithubModuleImportButton(
             await importGithubModule(repositoryUrl, versionTag);
             await reloadModules();
             refreshAdministrationComposer(getComposer, getElements);
-            showToast(i18n.t("ui.app.admin.github_import_success"), {
+            showToast(i18n.translate("ui.app.admin.github_import_success"), {
                 variant: "success",
             });
         } catch (error) {
             void log("error", error);
-            showToast(i18n.t("ui.reuse.save_failed"), {
+            showToast(i18n.translate("ui.reuse.save_failed"), {
                 variant: "error",
             });
         }

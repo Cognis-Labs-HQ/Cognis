@@ -216,7 +216,7 @@ export async function openTransformationTreePopup(
         actions: [
             {
                 id: "select",
-                label: i18n.t("gateway.study.library_select_transform"),
+                label: i18n.translate("gateway.study.library_select_transform"),
                 variant: "confirm",
                 disabled: true,
             },
@@ -273,24 +273,24 @@ export async function openTransformationPopup(
     const result = await openPopup({
         maxWidth: "min(56rem, 96vw)",
         title: i18n
-            .t("gateway.study.library_transform_title")
+            .translate("gateway.study.library_transform_title")
             .replace("{{ verb }}", entry.label),
         body: `<p class="library-transform-prompt">${escapeHtml(
             i18n
-                .t("gateway.study.library_transform_prompt")
+                .translate("gateway.study.library_transform_prompt")
                 .replace("{{ verb }}", entry.label),
         )}</p><div class="library-transform-options">${renderTransformationOptions(pathways, schema, baseDefinitions)}</div>`,
         actions: [
             {
                 id: "select",
-                label: i18n.t("gateway.study.library_select_transform"),
+                label: i18n.translate("gateway.study.library_select_transform"),
                 variant: "confirm",
                 disabled: true,
             },
             {
                 id: "base",
                 label: i18n
-                    .t("gateway.study.library_use_base_transform")
+                    .translate("gateway.study.library_use_base_transform")
                     .replace("{{ verb }}", entry.label),
                 variant: "neutral",
             },

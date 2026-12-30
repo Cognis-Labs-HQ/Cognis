@@ -57,7 +57,7 @@ test("private relocation confirms once and queues requests without changing shar
             assert.fail("Pending requests must retain the shared card"),
         requests,
         getLocations: () => ({}),
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         render: () => assert.fail("Pending relocation must not change cards"),
     });
     await actions.moveToUser();

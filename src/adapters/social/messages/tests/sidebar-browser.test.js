@@ -93,7 +93,7 @@ test(
                         closeBottom: innerWidth <= 900 ? document.querySelector('[data-composer-sidebar-trigger]').getBoundingClientRect().bottom : 0,
                         text: list.textContent,
                         newLabel: document.querySelector('#messages-new-btn').textContent.trim(),
-                        expectedNewLabel: window.fixture.i18n.t('module.social.messages.new'),
+                        expectedNewLabel: window.fixture.i18n.translate('module.social.messages.new'),
                     };
                 })()`);
                         assert.equal(

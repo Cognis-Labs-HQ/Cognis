@@ -73,7 +73,7 @@ test("auth security preferences disable password reset for external users", () =
 test("auth security preferences present login timeout as a subsection", () => {
     assert.match(
         SOURCE,
-        /<h3 class="components-section-heading">\$\{escapeHtml\(i18n\.t\("gateway\.auth\.security\.session_timeout_label"\)\)\}<\/h3>/,
+        /<h3 class="components-section-heading">\$\{escapeHtml\(i18n\.translate\("gateway\.auth\.security\.session_timeout_label"\)\)\}<\/h3>/,
     );
     assert.match(SOURCE, /settings-login-session-timeout-unit/);
     assert.doesNotMatch(SOURCE, /settings-login-session-timeout-reset/);

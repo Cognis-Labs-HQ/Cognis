@@ -1,3 +1,5 @@
+import { bundledStrings } from "./bundled-strings.js";
+
 /**
  * Criteria check module for form field validation.
  *
@@ -37,7 +39,8 @@ function createCriteriaCheckId() {
 
 export function attachCriteriaCheck(field, criteria, options = {}) {
     const genericMessage =
-        options.genericMessage ?? "This field does not meet the requirements.";
+        options.genericMessage ??
+        bundledStrings().translate("ui.reuse.field_requirements");
 
     const indicatorId = `criteria-check-${field.name || field.id || createCriteriaCheckId()}`;
     const indicator = document.createElement("p");

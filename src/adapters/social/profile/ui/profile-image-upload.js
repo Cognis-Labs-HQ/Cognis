@@ -108,7 +108,7 @@ export function createProfileImageUploadActions({
                 aspectRatio,
                 outputMode: preserveOriginalGif ? "sourceRect" : "blob",
                 openPopupDialog: openPopup,
-                translate: (key) => i18n.t(key),
+                translate: (key) => i18n.translate(key),
                 escapeHtmlText: escapeHtml,
             });
             if (!cropResult) return false;
@@ -127,7 +127,7 @@ export function createProfileImageUploadActions({
                 body: await uploadBlob.arrayBuffer(),
             });
             if (!response.ok) {
-                showToast(i18n.t("ui.app.profile.upload_failed"), {
+                showToast(i18n.translate("ui.app.profile.upload_failed"), {
                     variant: "error",
                 });
                 return false;

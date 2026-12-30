@@ -42,7 +42,7 @@ test("provider localization refreshes an earlier worker-cached gateway catalog, 
         persistLocale: false,
         componentStringBaseUrls: [baseUrl],
     });
-    assert.throws(() => earlier.t("example.guide.title"), {
+    assert.throws(() => earlier.translate("example.guide.title"), {
         code: "missing_translation",
     });
     published = true;
@@ -51,7 +51,7 @@ test("provider localization refreshes an earlier worker-cached gateway catalog, 
         persistLocale: false,
         componentStringBaseUrls: [baseUrl],
     });
-    assert.throws(() => cached.t("example.guide.title"), {
+    assert.throws(() => cached.translate("example.guide.title"), {
         code: "missing_translation",
     });
     const state = tutorialHost();

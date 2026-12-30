@@ -1,3 +1,4 @@
+import * as calendarCategories from "../../ui/search-categories.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides } from "../../ui/app/guides.js";
 import { readFile } from "node:fs/promises";
@@ -26,7 +27,7 @@ export async function loadCalendarMount({ hold, signal }) {
             createI18n: async () => {
                 reached.push("locale");
                 await hold("locale");
-                return { t: (key) => key };
+                return { translate: (key) => key };
             },
             applyDocumentTitle: () => reached.push("title"),
         },
@@ -54,6 +55,7 @@ export async function loadCalendarMount({ hold, signal }) {
             },
         },
         "../share-renderer.js": { mount: unexpected },
+        "../search-categories.js": calendarCategories,
         "../calendar-ui-helpers.js": {
             parseCalendarSelection: () => null,
             parseEventSelection: () => null,

@@ -1,3 +1,5 @@
+import * as searchCategories from "../categories.js";
+import * as localePolicy from "../../locale-policy.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -18,6 +20,7 @@ test("documentation titles arrive before content, content concurrency is bounded
         loadDocumentsIndex,
         readDocumentsLanguages,
     } = loadTestModule(new URL("../../docs-client.js", import.meta.url), {
+        "./locale-policy.js": localePolicy,
         "./ui-language-state.js": languageState,
         "./presentation.js": {
             localizeModulePresentation: async (value) => value,
@@ -31,6 +34,7 @@ test("documentation titles arrive before content, content concurrency is bounded
     const { collectGlobalDocumentsSearchGroups } = loadTestModule(
         new URL("../docs-index.js", import.meta.url),
         {
+            "./categories.js": searchCategories,
             "../capabilities.js": createDiagnosticFixture(),
             "../docs-client.js": {
                 loadDocumentsBundleMarkdown,
@@ -39,7 +43,9 @@ test("documentation titles arrive before content, content concurrency is bounded
                 resolveDocumentationGroupLabels: async () =>
                     new Map([["platform", "Platform"]]),
             },
-            "../i18n.js": { createI18n: async () => ({ t: (key) => key }) },
+            "../i18n.js": {
+                createI18n: async () => ({ translate: (key) => key }),
+            },
         },
         {
             localStorage: { getItem: () => null },

@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 /** Search data collection, normalization, filtering, and ranking helpers.
  *
  * Public exports include `filterSearchGroupsForType`, which limits grouped
@@ -20,46 +21,14 @@ import {
 
 const log = bindCapability("ui:log");
 export { search } from "./capability.js";
-/**
- * Converts a singular category token into a basic plural form for placeholder
- * text in the search popup.
- *
- * @param {string} category
- * @returns {string}
- */
-function pluralizeCategory(category) {
-    if (!category) return "";
-    if (/(s|x|z|ch|sh)$/i.test(category)) return `${category}es`;
-    if (/[aeiou]y$/i.test(category)) return `${category}s`;
-    if (/y$/i.test(category)) return `${category.slice(0, -1)}ies`;
-    return `${category}s`;
+/** Use an explicit translated prompt when supplied by a search provider. */
+export function resolvePopupPlaceholder(rawPlaceholder, category, i18n) {
+    const prompt = rawPlaceholder?.trim();
+    if (prompt && (category || !prompt.includes("{{category}}")))
+        return prompt.replace("{{category}}", () => category);
+    return i18n.translate("ui.layout.search.generic");
 }
-/**
- * Resolves the visible search-input placeholder, supporting the
- * `{{category}}` token and a generic fallback when no category is provided.
- *
- * @param {string} rawPlaceholder
- * @param {string} category
- * @returns {string}
- */
-export function resolvePopupPlaceholder(rawPlaceholder, category) {
-    const trimmedCategory = typeof category === "string" ? category.trim() : "";
-    const trimmedPlaceholder =
-        typeof rawPlaceholder === "string" ? rawPlaceholder.trim() : "";
-    if (trimmedPlaceholder) {
-        if (trimmedPlaceholder.includes("{{category}}")) {
-            return trimmedPlaceholder.replace(
-                "{{category}}",
-                trimmedCategory || "something",
-            );
-        }
-        return trimmedPlaceholder;
-    }
-    if (trimmedCategory) {
-        return `Search for ${pluralizeCategory(trimmedCategory)}...`;
-    }
-    return "Search for something...";
-}
+
 export function normalizeSearchOptions(options = {}) {
     return {
         wholeWord: Boolean(options.wholeWord),
@@ -158,7 +127,7 @@ function normalizeResultClass(value) {
 
 function normalizeResultType(value) {
     const normalizedType = normalizeResultClass(value);
-    return normalizedType === "user" ? "users" : normalizedType;
+    return normalizedType === "user" ? SEARCH_CATEGORY.users : normalizedType;
 }
 
 /**
@@ -215,7 +184,11 @@ export function normalizeSearchGroup(group) {
     const items = (group.items ?? [])
         .map((item) => normalizeSearchItem(item, category))
         .filter(Boolean);
-    return { category, items };
+    const categoryLabel =
+        typeof group.categoryLabel === "string"
+            ? group.categoryLabel.trim()
+            : "";
+    return { category, categoryLabel, items };
 }
 
 function isVisibleSearchElement(element) {
@@ -226,9 +199,7 @@ function isVisibleSearchElement(element) {
 function resolveVisibleContentCategory(element) {
     const registeredCategory = element.getAttribute("data-search-category");
     if (registeredCategory) return registeredCategory;
-    if (element.matches("[data-message-id]")) return "Messages";
-    if (element.matches("[data-chat-id]")) return "Chats";
-    return "Visible Content";
+    return SEARCH_CATEGORY.visible;
 }
 
 function resolveVisibleContentLabel(element, text) {
@@ -323,15 +294,19 @@ function collectStructuredPreferenceItems(
 }
 
 const BROWSER_PREFERENCE_LABELS = new Map([
-    ["cognis_ui_preferences", "UI Preferences"],
-    ["cognis_theme", "Theme"],
-    ["cognis_language_priority", "Language Priority"],
-    ["cognis_language_priority_mode", "Language Priority Mode"],
+    ["cognis_ui_preferences", "ui.app.settings.preferences"],
+    ["cognis_theme", "ui.app.settings.theme"],
+    [
+        "cognis_language_priority",
+        "ui.tutorial.settings.language.language.priority.title",
+    ],
+    ["cognis_language_priority_mode", "ui.layout.search.language_mode"],
 ]);
 
-export function collectBrowserPreferenceSearchGroups() {
+export function collectBrowserPreferenceSearchGroups({ i18n }) {
     const items = [];
-    for (const [key, label] of BROWSER_PREFERENCE_LABELS) {
+    for (const [key, labelKey] of BROWSER_PREFERENCE_LABELS) {
+        const label = i18n.translate(labelKey);
         const value = localStorage.getItem(key);
         if (!value) continue;
         items.push(
@@ -342,10 +317,19 @@ export function collectBrowserPreferenceSearchGroups() {
             ),
         );
     }
-    return items.length ? [{ category: "Settings", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: SEARCH_CATEGORY.settings,
+                  categoryLabel: i18n.translate("ui.reuse.settings"),
+                  items,
+              },
+          ]
+        : [];
 }
 
-export async function collectGlobalSettingsSearchGroups({ signal } = {}) {
+export async function collectGlobalSettingsSearchGroups({ signal, i18n } = {}) {
+    const settings = i18n.translate("ui.reuse.settings");
     const token = localStorage.getItem("cognis_access_token");
     const response = await fetch("/api/v1/ui/settings-sections", {
         credentials: "same-origin",
@@ -357,46 +341,58 @@ export async function collectGlobalSettingsSearchGroups({ signal } = {}) {
     const items = [
         {
             id: "settings-page",
-            label: "Settings",
-            description: "Settings",
+            label: settings,
+            description: settings,
             url: "/settings",
             resultClass: "page",
-            searchText: "Settings User Settings Preferences",
+            searchText: [
+                settings,
+                i18n.translate("ui.app.settings.preferences"),
+            ].join(" "),
             visible: true,
         },
     ];
     for (const section of sections) {
-        const label = String(
+        const rawLabel = String(
             section?.label ?? section?.heading ?? section?.id ?? "",
         ).trim();
+        const label = rawLabel.startsWith("ui.")
+            ? i18n.translate(rawLabel)
+            : rawLabel;
         if (!label) continue;
         const heading = String(section?.heading ?? label).trim();
         const sectionId = String(section?.id ?? label).trim();
         items.push({
             id: `settings-section:${sectionId}`,
             label,
-            description: heading === label ? "Settings" : heading,
+            description: heading === label ? settings : heading,
             url: `/settings#${encodeURIComponent(sectionId)}`,
             resultClass: "heading",
-            searchText: ["Settings", label, heading, sectionId]
+            searchText: [settings, label, heading, sectionId]
                 .filter(Boolean)
                 .join(" "),
             visible: true,
         });
     }
-    return [{ category: "Settings", items }];
+    return [
+        {
+            category: SEARCH_CATEGORY.settings,
+            categoryLabel: i18n.translate("ui.reuse.settings"),
+            items,
+        },
+    ];
 }
 
 export { collectGlobalDocumentsSearchGroups } from "./docs-index.js";
 
-export function collectVisibleNavigationSearchGroups() {
+export function collectVisibleNavigationSearchGroups({ i18n }) {
     const items = [];
     const navigationLinks = document.querySelectorAll(
         [
             ".topnav a[href]",
             ".page-subnav a[href]",
             ".study-subnav a[href]",
-            '[data-search-category="Pages"][href]',
+            `[data-search-category="${SEARCH_CATEGORY.pages}"][href]`,
         ].join(", "),
     );
     for (const link of navigationLinks) {
@@ -423,12 +419,22 @@ export function collectVisibleNavigationSearchGroups() {
             searchText: [parentLabel, label].filter(Boolean).join(" "),
         });
     }
-    return items.length ? [{ category: "Pages", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: SEARCH_CATEGORY.pages,
+                  categoryLabel: i18n.translate("ui.reuse.pages"),
+                  items,
+              },
+          ]
+        : [];
 }
 
-export function collectVisiblePostSearchGroups() {
+export function collectVisiblePostSearchGroups({ i18n }) {
     const items = [];
-    const postCards = document.querySelectorAll("[data-post-id]");
+    const postCards = document.querySelectorAll(
+        "[data-post-id][data-search-category]",
+    );
     for (const postCard of postCards) {
         if (!isVisibleSearchElement(postCard)) continue;
         const postId = String(
@@ -438,7 +444,7 @@ export function collectVisiblePostSearchGroups() {
             postCard.getAttribute("data-search-label") ||
             String(
                 postCard.querySelector(".profile-post-title")?.textContent ??
-                    "Post",
+                    i18n.translate("ui.layout.search.post"),
             ).trim();
         const description =
             postCard.getAttribute("data-search-description") ||
@@ -458,10 +464,18 @@ export function collectVisiblePostSearchGroups() {
             visible: true,
         });
     }
-    return items.length ? [{ category: "Posts", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: postCards[0].dataset.searchCategory,
+                  categoryLabel: i18n.translate("ui.layout.search.posts"),
+                  items,
+              },
+          ]
+        : [];
 }
 
-export function collectVisibleContentSearchGroups() {
+export function collectVisibleContentSearchGroups({ i18n }) {
     const candidates = document.querySelectorAll(
         [
             "[data-search-category]",
@@ -511,10 +525,17 @@ export function collectVisibleContentSearchGroups() {
             category,
         );
         if (!item) continue;
-        if (!groups.has(category)) groups.set(category, []);
-        groups.get(category).push(item);
+        if (!groups.has(category))
+            groups.set(category, {
+                category,
+                categoryLabel:
+                    candidate.dataset.searchCategoryLabel ||
+                    i18n.translate("ui.layout.search.visible"),
+                items: [],
+            });
+        groups.get(category).items.push(item);
     }
-    return Array.from(groups, ([category, items]) => ({ category, items }));
+    return Array.from(groups.values());
 }
 
 function currentSearchPageUrl() {
@@ -522,13 +543,14 @@ function currentSearchPageUrl() {
     return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
 
-function currentSearchPageLabel() {
-    if (window.location.pathname === "/whiteboard") return "Whiteboards";
+function currentSearchPageLabel(i18n) {
+    if (window.location.pathname === "/whiteboard")
+        return i18n.translate("ui.layout.search.whiteboards");
     return document.title?.trim() || window.location.pathname;
 }
 
-export function collectVisiblePageSearchGroups() {
-    const title = currentSearchPageLabel();
+export function collectVisiblePageSearchGroups({ i18n }) {
+    const title = currentSearchPageLabel(i18n);
     const pageItem = normalizeSearchItem(
         {
             id: `page:${window.location.pathname}`,
@@ -537,9 +559,17 @@ export function collectVisiblePageSearchGroups() {
             resultClass: "page",
             searchText: title,
         },
-        "Pages",
+        SEARCH_CATEGORY.pages,
     );
-    return pageItem ? [{ category: "Pages", items: [pageItem] }] : [];
+    return pageItem
+        ? [
+              {
+                  category: SEARCH_CATEGORY.pages,
+                  categoryLabel: i18n.translate("ui.reuse.pages"),
+                  items: [pageItem],
+              },
+          ]
+        : [];
 }
 
 export function appendRegisteredSearchContribution(
@@ -557,6 +587,7 @@ export function appendRegisteredSearchContribution(
     if (normalizedItem) {
         groups.push({
             category: normalizedItem.category ?? categoryId,
+            categoryLabel: normalizedItem.categoryLabel,
             items: [normalizedItem],
         });
     }
@@ -579,7 +610,7 @@ async function resolveSearchProviderContribution(
             );
         }
     } catch (error) {
-        if (options.signal?.aborted) return;
+        if (providerContext.signal?.aborted) return;
         void log("warn", "[search-bar]:category-provider-failed", {
             categoryId,
             error,
@@ -592,6 +623,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
         try {
             const flowResult = await uiCtx.runFlow("search", {
                 query,
+                i18n: searchOptions.i18n,
                 searchOptions: normalizeSearchOptions(searchOptions),
             });
             const groups = [];
@@ -603,7 +635,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
                     for (const contribution of contributions) {
                         appendRegisteredSearchContribution(
                             groups,
-                            contribution?.category ?? "Search",
+                            contribution?.category ?? SEARCH_CATEGORY.search,
                             contribution,
                         );
                     }
@@ -623,6 +655,7 @@ async function getRegisteredSearchGroups(query = "", searchOptions = {}) {
             groups,
             {
                 query,
+                i18n: searchOptions.i18n,
                 searchOptions: normalizeSearchOptions(searchOptions),
             },
         );
@@ -667,7 +700,7 @@ export function filterSearchGroupsForQuery(groups, query, options = {}) {
             .map(normalizeSearchGroup)
             .filter(Boolean)
             .map((group) => ({
-                category: group.category,
+                ...group,
                 items: group.items
                     .map((item) => attachSearchMatch(item, resolveMatch))
                     .filter(Boolean),
@@ -706,6 +739,7 @@ export async function filterLocalGroupsIncrementally(
     const providerContext = {
         query,
         signal: options.signal,
+        i18n: options.i18n,
         searchOptions: normalizeSearchOptions(options),
     };
     const sortedAvenues = [...search.getAvenues()].sort(
@@ -789,9 +823,9 @@ function normalizeSearchUrlKey(url) {
 }
 
 const SEARCH_CATEGORY_RANKS = new Map([
-    ["Pages", 0],
-    ["Docs", 90],
-    ["Changelogs", 100],
+    [SEARCH_CATEGORY.pages, 0],
+    [SEARCH_CATEGORY.documents, 90],
+    [SEARCH_CATEGORY.changelogs, 100],
 ]);
 
 function getSearchCategoryRank(category) {
@@ -806,9 +840,16 @@ export function mergeSearchGroups(groups) {
         const category = String(group?.category ?? "").trim();
         if (!category || !Array.isArray(group.items)) continue;
         if (!groupedItems.has(category)) {
-            groupedItems.set(category, []);
+            groupedItems.set(category, { category, items: [] });
             categoryOrder.set(category, categoryOrder.size);
         }
+        const merged = groupedItems.get(category);
+        if (
+            !merged.categoryLabel &&
+            typeof group.categoryLabel === "string" &&
+            group.categoryLabel.trim()
+        )
+            merged.categoryLabel = group.categoryLabel.trim();
         for (const item of group.items) {
             const urlKey = normalizeSearchUrlKey(item.url);
             const labelKey = String(item.label ?? "")
@@ -817,17 +858,14 @@ export function mergeSearchGroups(groups) {
             const itemKey = [
                 category,
                 urlKey,
-                category === "Pages" ? "" : (item.id ?? labelKey),
+                category === SEARCH_CATEGORY.pages ? "" : (item.id ?? labelKey),
             ].join(":");
             if (seenItems.has(itemKey)) continue;
             seenItems.add(itemKey);
-            groupedItems.get(category).push(item);
+            merged.items.push(item);
         }
     }
-    return Array.from(groupedItems, ([category, items]) => ({
-        category,
-        items,
-    })).sort((left, right) => {
+    return Array.from(groupedItems.values()).sort((left, right) => {
         const rankDifference =
             getSearchCategoryRank(left.category) -
             getSearchCategoryRank(right.category);

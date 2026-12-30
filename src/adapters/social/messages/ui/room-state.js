@@ -28,7 +28,10 @@ import {
     renderMemberSummaryBody,
     renderThread,
 } from "./message-render.js";
-import { normalizeReactionEmoji } from "./message-utils.js";
+import {
+    imageExtensionFromType,
+    normalizeReactionEmoji,
+} from "./message-utils.js";
 import {
     roomListRenderSignature,
     renderRoomList,
@@ -247,7 +250,7 @@ export function createMessagesRoomState({
     async function performOpenRoom(roomId) {
         if (!isActive()) return;
         if (isOffline() && !canOpenCachedRoom(roomId)) {
-            showToast(i18n.t("ui.reuse.offline_no_cached_content"), {
+            showToast(i18n.translate("ui.reuse.offline_no_cached_content"), {
                 variant: "info",
             });
             return;
@@ -291,9 +294,12 @@ export function createMessagesRoomState({
                 roomId,
                 errorName: error?.name,
             });
-            showToast(i18n.t("module.social.messages.open_actions_failed"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("module.social.messages.open_actions_failed"),
+                {
+                    variant: "error",
+                },
+            );
         }
         if (!isCurrent()) return;
         let key;
@@ -377,7 +383,7 @@ export function createMessagesRoomState({
                 : readyRoomId === roomId
                   ? "module.social.messages.open_thread_failed"
                   : "module.social.messages.open_room_failed";
-            showToast(i18n.t(failureKey), { variant: "error" });
+            showToast(i18n.translate(failureKey), { variant: "error" });
         });
         const trackedOpen = pendingOpen.finally(() => {
             if (roomOpenPromise === trackedOpen) {
@@ -435,9 +441,12 @@ export function createMessagesRoomState({
             return null;
         });
         if (!response) {
-            showToast(i18n.t("module.social.messages.request_action_failed"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("module.social.messages.request_action_failed"),
+                {
+                    variant: "error",
+                },
+            );
             return;
         }
         if (!response.ok) return;
@@ -501,16 +510,17 @@ export function createMessagesRoomState({
 
     async function openEmojiPickerPopup(messageId) {
         const allEmojis = await loadAllEmojis();
-        const pickerPlaceholder = i18n.t(
+        const pickerPlaceholder = i18n.translate(
             "module.social.messages.emoji_search_placeholder",
         );
-        const pickerTitle = i18n.t("module.social.messages.emoji_more");
+        const pickerTitle = i18n.translate("module.social.messages.emoji_more");
 
         function buildEmojiGridHtml(entries) {
             return entries
-                .slice(0, 80)
+
                 .map((entry) => {
-                    const resolvedName = i18n.t(entry.name) ?? entry.name;
+                    const resolvedName =
+                        i18n.translate(entry.name) ?? entry.name;
                     return `<button type="button" class="messages-emoji-picker-btn" data-emoji="${escapeHtml(entry.emoji)}" title="${escapeHtml(resolvedName)}">${escapeHtml(entry.emoji)}</button>`;
                 })
                 .join("");
@@ -523,7 +533,7 @@ export function createMessagesRoomState({
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -556,7 +566,7 @@ export function createMessagesRoomState({
                     const filtered = query
                         ? allEmojis.filter((entry) => {
                               const resolvedName = (
-                                  i18n.t(entry.name) ?? entry.name
+                                  i18n.translate(entry.name) ?? entry.name
                               )
                                   .normalize("NFC")
                                   .toLowerCase();
@@ -645,14 +655,6 @@ export function createMessagesRoomState({
         );
     }
 
-    function extensionFromType(type) {
-        const normalized = (type || "").split(";")[0].toLowerCase();
-        if (normalized === "image/png") return "png";
-        if (normalized === "image/webp") return "webp";
-        if (normalized === "image/gif") return "gif";
-        return "jpg";
-    }
-
     function bindRoomHeaderEvents() {
         document
             .getElementById("messages-thread-header-slot")
@@ -684,7 +686,7 @@ export function createMessagesRoomState({
         input?.addEventListener("change", async () => {
             const file = input.files?.[0];
             if (!file || !selectedRoomId) return;
-            const extension = extensionFromType(file.type);
+            const extension = imageExtensionFromType(file.type);
             const key = `chatrooms/${selectedRoomId}-${Date.now()}.${extension}`;
             const buffer = await file.arrayBuffer();
             const upload = await apiFetch(
@@ -728,10 +730,12 @@ export function createMessagesRoomState({
             const selectedRoom = getSelectedRoom();
             if (!selectedRoom) return;
             await openPopup({
-                title: i18n.t("module.social.messages.member_summary_title"),
+                title: i18n.translate(
+                    "module.social.messages.member_summary_title",
+                ),
                 body: renderMemberSummaryBody({
                     members: selectedRoom.members ?? [],
-                    emptyText: i18n.t(
+                    emptyText: i18n.translate(
                         "module.social.messages.member_summary_empty",
                     ),
                 }),
@@ -748,7 +752,7 @@ export function createMessagesRoomState({
                 actions: [
                     {
                         id: "close",
-                        label: i18n.t("ui.reuse.close"),
+                        label: i18n.translate("ui.reuse.close"),
                         variant: "confirm",
                     },
                 ],
@@ -803,18 +807,18 @@ export function createMessagesRoomState({
     async function leaveSelectedRoom(handle) {
         if (!selectedRoomId || !handle) return;
         const leaveResult = await openPopup({
-            title: i18n.t("module.social.messages.leave_confirm_title"),
-            body: `<p>${escapeHtml(i18n.t("module.social.messages.leave_confirm_body").replace("{name}", handle))}</p>`,
+            title: i18n.translate("module.social.messages.leave_confirm_title"),
+            body: `<p>${escapeHtml(i18n.translate("module.social.messages.leave_confirm_body").replace("{name}", handle))}</p>`,
             variant: "danger",
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "confirm",
                 },
                 {
                     id: "confirm",
-                    label: i18n.t("module.social.messages.leave_room"),
+                    label: i18n.translate("module.social.messages.leave_room"),
                     variant: "cancel",
                 },
             ],
@@ -826,7 +830,7 @@ export function createMessagesRoomState({
             { method: "DELETE" },
         );
         if (!response.ok) {
-            showToast(i18n.t("module.social.messages.leave_failed"), {
+            showToast(i18n.translate("module.social.messages.leave_failed"), {
                 variant: "error",
             });
             return;
@@ -868,15 +872,18 @@ export function createMessagesRoomState({
                     code === "forbidden"
                         ? "module.social.messages.start_failed_forbidden"
                         : "module.social.messages.start_failed";
-                showToast(i18n.t(toastKey), { variant: "error" });
+                showToast(i18n.translate(toastKey), { variant: "error" });
                 return;
             }
             const createPayload = await createResponse.json();
             const newRoomId = createPayload?.data?.id;
             if (createPayload?.data?.requiresApproval) {
-                showToast(i18n.t("module.social.messages.request_sent"), {
-                    variant: "info",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.request_sent"),
+                    {
+                        variant: "info",
+                    },
+                );
                 await reloadRoomsList();
                 return;
             }

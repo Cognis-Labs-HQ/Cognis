@@ -47,5 +47,5 @@ export async function completeBootstrap(
     );
     ctx.capabilities.get<(id: string, label: string) => void>(
         "notify:registerCategory",
-    )?.("security", "Security");
+    )?.("security", "ui.app.admin.security.title");
 }

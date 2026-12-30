@@ -20,7 +20,7 @@ export async function beginSsoLogin(method, i18n) {
             providerId: method.id,
             error: error instanceof Error ? error.message : String(error),
         });
-        showToast(i18n.t("ui.app.login.error.generic"), {
+        showToast(i18n.translate("ui.app.login.error.generic"), {
             variant: "error",
         });
     } finally {

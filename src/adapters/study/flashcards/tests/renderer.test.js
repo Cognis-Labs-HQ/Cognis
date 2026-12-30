@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { pronunciationClass } from "../../../../gateways/study/ui/reuse/pronunciation.js";
 import assert from "node:assert/strict";
@@ -11,7 +12,10 @@ Object.assign(
     context,
     loadTestModule(
         new URL("../ui/reuse/flashcard.js", import.meta.url),
-        { "/static/gateways/study/reuse/pronunciation.js": context },
+        {
+            "/static/reuse/locale-policy.js": localePolicy,
+            "/static/gateways/study/reuse/pronunciation.js": context,
+        },
         context,
     ),
 );

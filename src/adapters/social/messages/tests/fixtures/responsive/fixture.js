@@ -45,8 +45,8 @@ const composer = createPageComposer(root, {
     toolbarScrollable: true,
     preferenceKey: "messages-responsive",
     pageContext: {
-        title: i18n.t("ui.reuse.messages"),
-        subtitle: i18n.t("module.social.messages.page_subtitle"),
+        title: i18n.translate("ui.reuse.messages"),
+        subtitle: i18n.translate("module.social.messages.page_subtitle"),
     },
     toolbar: [
         {
@@ -77,8 +77,8 @@ const composer = createPageComposer(root, {
         <div></div>
         <form id="messages-composer" class="messages-composer">
           <div class="messages-composer-pane--compose">
-            <textarea id="messages-composer-input" class="messages-composer-input" aria-label="${escapeHtml(i18n.t("module.social.messages.placeholder"))}"></textarea>
-            <button class="messages-composer-send">${escapeHtml(i18n.t("module.social.messages.send"))}</button>
+            <textarea id="messages-composer-input" class="messages-composer-input" aria-label="${escapeHtml(i18n.translate("module.social.messages.placeholder"))}"></textarea>
+            <button class="messages-composer-send">${escapeHtml(i18n.translate("module.social.messages.send"))}</button>
           </div>
         </form>
       </section>`,
