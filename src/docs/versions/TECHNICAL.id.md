@@ -59,8 +59,8 @@ Dependensi komponen internal Cognis menggunakan rentang `<=<tested-version>`. In
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.34` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.8.0`  |
+| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.35` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.8.1`  |
 | Calls (Social)        | `src/adapters/social/call/`         | `0.5.43` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.50` |
 | User Share            | `src/adapters/share/user/`          | `1.1.23` |

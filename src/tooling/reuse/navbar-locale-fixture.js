@@ -15,7 +15,7 @@ export function mountNavbar(
     context.after(() => window.close());
     let locale = "en";
     const { document, HTMLUListElement } = window;
-    loadTestModule(
+    const provider = loadTestModule(
         moduleUrl,
         {
             "/static/reuse/ui-ctx.js": {
@@ -41,11 +41,24 @@ export function mountNavbar(
             },
             ...imports,
         },
-        { window, document, HTMLUListElement, ...globals },
+        {
+            window,
+            document,
+            HTMLUListElement,
+            AbortController: window.AbortController,
+            ...globals,
+        },
     );
+    const controller = new window.AbortController();
+    context.after(() => controller.abort());
+    const mounted = provider.mountProvider?.({
+        signal: controller.signal,
+        capabilities: { contribute() {}, get() {} },
+    });
     return {
         document,
         async refresh(language) {
+            await mounted;
             if (language) {
                 locale = language;
                 window.dispatchEvent(new window.Event("cognis:navbar-refresh"));

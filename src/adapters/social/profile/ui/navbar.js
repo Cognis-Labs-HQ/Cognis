@@ -1,7 +1,4 @@
-import { createNavbarAvatarProvider } from "./navbar-avatar.js";
-import { bindCapability } from "/static/reuse/capabilities.js";
-import { uiCtx } from "/static/reuse/ui-ctx.js";
-import "./provider.js";
+import { createNavbarAvatarProvider } from "./navbar-avatar-provider.js";
 import { applyStaticTranslations, createI18n } from "/static/reuse/i18n.js";
 import { ensureProfileAvatarStyles } from "./profile-avatar.js";
 import { bindProfilePreviews } from "./profile-preview.js";
@@ -15,33 +12,11 @@ import {
     STATUS_OPTIONS,
 } from "./availability.js";
 
-const log = bindCapability("ui:log");
+const availabilityMounts = new WeakMap();
+const availabilityMenus = new WeakMap();
 
-let availabilityMountPromise = null;
-let refreshPending = false;
-let unsubscribeAvailability;
-let menuTranslations;
-
-async function loadMenuTranslations() {
-    const translations = await createI18n({
-        componentStringBaseUrls: ["/static/adapters/social/profile/languages"],
-    });
-    bindProfilePreviews(translations);
-    return translations;
-}
-
-function translateOptions(container) {
-    for (const option of container.querySelectorAll(
-        "[data-availability-option]",
-    )) {
-        option.querySelector("[data-availability-label]").textContent =
-            menuTranslations.translate(
-                `ui.app.profile.availability.${option.dataset.availabilityOption}`,
-            );
-    }
-}
-
-async function performAvailabilityControlMount() {
+async function performAvailabilityControlMount(scope, i18n) {
+    scope.signal.throwIfAborted();
     const button = document.querySelector(".avatar-button");
     const dropdown = document.querySelector("#profile-dropdown");
     if (!button || !dropdown) return;
@@ -52,25 +27,53 @@ async function performAvailabilityControlMount() {
         existingItems.slice(1).forEach((item) => item.remove());
         const container = existingItems[0];
         const indicator = button.querySelector(".availability-indicator");
-        menuTranslations = await loadMenuTranslations();
-        translateOptions(container);
-        if (indicator)
+        if (indicator && container.querySelector(".availability-menu-value")) {
+            applyStaticTranslations(i18n, container);
+            for (const option of container.querySelectorAll(
+                "[data-availability-option]",
+            ))
+                option.querySelector("[data-availability-label]").textContent =
+                    i18n.translate(
+                        `ui.app.profile.availability.${option.dataset.availabilityOption}`,
+                    );
             updateAvailabilitySelection(
                 container,
                 indicator,
                 indicator.dataset.availabilityStatus ?? "free",
-                menuTranslations,
+                i18n,
             );
+        }
         await refreshAvailabilityIndicators();
         return;
     }
 
+    availabilityMenus.get(scope)?.();
     const statusItem = document.createElement("li");
     statusItem.className = "availability-menu-item";
     dropdown.prepend(statusItem);
+    let unsubscribe = () => {};
+    let ownedIndicator;
+    const menuController = new AbortController();
+    const dispose = () => {
+        menuController.abort();
+        scope.signal.removeEventListener("abort", dispose);
+        unsubscribe();
+        statusItem.remove();
+        ownedIndicator?.remove();
+        if (availabilityMenus.get(scope) === dispose)
+            availabilityMenus.delete(scope);
+    };
+    availabilityMenus.set(scope, dispose);
+    scope.signal.addEventListener("abort", dispose, { once: true });
+    const isCurrent = () =>
+        !menuController.signal.aborted &&
+        statusItem.isConnected &&
+        button.isConnected;
+    const options = { signal: menuController.signal };
 
     try {
         await ensureProfileAvatarStyles();
+        if (!isCurrent()) return;
         button.classList.add("availability-avatar");
 
         if (!button.querySelector(".availability-indicator")) {
@@ -78,14 +81,17 @@ async function performAvailabilityControlMount() {
                 "beforeend",
                 availabilityIndicatorMarkup(""),
             );
+            ownedIndicator = button.querySelector(".availability-indicator");
         }
         const indicator = button.querySelector(".availability-indicator");
-        menuTranslations = await loadMenuTranslations();
         const menuTemplateResponse = await fetch(
             "/static/adapters/social/profile/availability-menu.html",
+            options,
         );
-        statusItem.innerHTML = await menuTemplateResponse.text();
-        applyStaticTranslations(menuTranslations, statusItem);
+        const markup = await menuTemplateResponse.text();
+        if (!isCurrent()) return;
+        statusItem.innerHTML = markup;
+        applyStaticTranslations(i18n, statusItem);
 
         const statusToggle = statusItem.querySelector(
             ".availability-menu-toggle",
@@ -103,68 +109,99 @@ async function performAvailabilityControlMount() {
             option.querySelector(
                 ".availability-menu-dot",
             ).dataset.availabilityStatus = status;
+            option.querySelector("[data-availability-label]").textContent =
+                i18n.translate(`ui.app.profile.availability.${status}`);
             statusOptions.append(fragment);
         }
         optionTemplate.remove();
-        translateOptions(statusItem);
         const availability = await fetchAvailability();
+        if (!isCurrent()) return;
         updateAvailabilitySelection(
             statusItem,
             indicator,
             availability?.status ?? "free",
-            menuTranslations,
+            i18n,
         );
-        unsubscribeAvailability?.();
-        unsubscribeAvailability = subscribeAvailabilityUpdates(
-            (updatedAvailability) => {
-                if (!updatedAvailability?.status) return;
-                updateAvailabilitySelection(
-                    statusItem,
-                    indicator,
-                    updatedAvailability.status,
-                    menuTranslations,
-                );
-            },
-        );
-
-        statusToggle.addEventListener("click", () => {
-            const shouldOpen = statusOptions.hidden;
-            statusOptions.hidden = !shouldOpen;
-            statusToggle.setAttribute("aria-expanded", String(shouldOpen));
+        unsubscribe = subscribeAvailabilityUpdates((updatedAvailability) => {
+            if (!isCurrent() || !updatedAvailability?.status) return;
+            updateAvailabilitySelection(
+                statusItem,
+                indicator,
+                updatedAvailability.status,
+                i18n,
+            );
         });
+
+        statusToggle.addEventListener(
+            "click",
+            () => {
+                const shouldOpen = statusOptions.hidden;
+                statusOptions.hidden = !shouldOpen;
+                statusToggle.setAttribute("aria-expanded", String(shouldOpen));
+            },
+            options,
+        );
 
         statusItem
             .querySelectorAll("[data-availability-option]")
             .forEach((option) => {
-                option.addEventListener("click", async () => {
-                    const selectedStatus = option.dataset.availabilityOption;
-                    if (await setManualAvailability(selectedStatus)) {
-                        await refreshAvailabilityIndicators();
-                        statusOptions.hidden = true;
-                        statusToggle.setAttribute("aria-expanded", "false");
-                    }
-                });
+                option.addEventListener(
+                    "click",
+                    async () => {
+                        const selectedStatus =
+                            option.dataset.availabilityOption;
+                        if (await setManualAvailability(selectedStatus)) {
+                            if (!isCurrent()) return;
+                            const container = existingItems[0];
+                            const indicator = button.querySelector(
+                                ".availability-indicator",
+                            );
+                            if (
+                                indicator &&
+                                container.querySelector(
+                                    ".availability-menu-value",
+                                )
+                            ) {
+                                applyStaticTranslations(i18n, container);
+                                for (const option of container.querySelectorAll(
+                                    "[data-availability-option]",
+                                ))
+                                    option.querySelector(
+                                        "[data-availability-label]",
+                                    ).textContent = i18n.translate(
+                                        `ui.app.profile.availability.${option.dataset.availabilityOption}`,
+                                    );
+                                updateAvailabilitySelection(
+                                    container,
+                                    indicator,
+                                    indicator.dataset.availabilityStatus ??
+                                        "free",
+                                    i18n,
+                                );
+                            }
+                            await refreshAvailabilityIndicators();
+                            if (!isCurrent()) return;
+                            statusOptions.hidden = true;
+                            statusToggle.setAttribute("aria-expanded", "false");
+                        }
+                    },
+                    options,
+                );
             });
     } catch (error) {
-        statusItem.remove();
+        dispose();
         throw error;
     }
 }
 
-function mountAvailabilityControl() {
-    if (availabilityMountPromise) {
-        refreshPending = true;
-        return availabilityMountPromise;
-    }
-    availabilityMountPromise = (async () => {
-        do {
-            refreshPending = false;
-            await performAvailabilityControlMount();
-        } while (refreshPending);
-    })().finally(() => {
-        availabilityMountPromise = null;
+function mountAvailabilityControl(scope, i18n) {
+    if (availabilityMounts.has(scope)) return availabilityMounts.get(scope);
+    const pending = performAvailabilityControlMount(scope, i18n).finally(() => {
+        if (availabilityMounts.get(scope) === pending)
+            availabilityMounts.delete(scope);
     });
-    return availabilityMountPromise;
+    availabilityMounts.set(scope, pending);
+    return pending;
 }
 
 function updateAvailabilitySelection(container, indicator, status, i18n) {
@@ -191,21 +228,45 @@ function updateAvailabilitySelection(container, indicator, status, i18n) {
     indicator.setAttribute("aria-label", label);
 }
 
-uiCtx.capabilities.contribute(
-    "ui:navbarAvatarProvider",
-    createNavbarAvatarProvider(uiCtx),
-);
-
-registerSearchIndexing();
-mountAvailabilityControl().catch((error) => {
-    void log("error", "[social-profile]:availability-menu-mount-failed", {
-        error,
-    });
-});
-window.addEventListener("cognis:navbar-refresh", () => {
-    mountAvailabilityControl().catch((error) => {
-        void log("error", "[social-profile]:availability-menu-refresh-failed", {
-            error,
+export async function mountProvider(scope) {
+    scope.capabilities.contribute(
+        "ui:navbarAvatarProvider",
+        createNavbarAvatarProvider(scope),
+    );
+    const removeSearch = registerSearchIndexing();
+    scope.signal.addEventListener("abort", removeSearch, { once: true });
+    const loadTranslations = () =>
+        createI18n({
+            componentStringBaseUrls: [
+                "/static/adapters/social/profile/languages",
+            ],
         });
-    });
-});
+    scope.signal.throwIfAborted();
+    let translations = await loadTranslations();
+    scope.signal.throwIfAborted();
+    const i18n = { translate: (...args) => translations.translate(...args) };
+    bindProfilePreviews(translations);
+    await mountAvailabilityControl(scope, i18n);
+    scope.signal.throwIfAborted();
+    window.addEventListener(
+        "cognis:navbar-refresh",
+        () => {
+            loadTranslations()
+                .then((next) => {
+                    if (scope.signal.aborted) return;
+                    translations = next;
+                    return mountAvailabilityControl(scope, i18n);
+                })
+                .catch((error) => {
+                    if (scope.signal.aborted) return;
+                    const log = scope.capabilities.get("ui:log");
+                    log?.("error", "profile_availability_menu_refresh_failed", {
+                        component: "social-profile",
+                        operation: "refreshAvailabilityMenu",
+                        errorName: error?.name,
+                    });
+                });
+        },
+        { signal: scope.signal },
+    );
+}

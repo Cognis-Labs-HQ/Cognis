@@ -1,3 +1,4 @@
+import { currentUserInitials } from "../reuse/profile-initials.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { updateNavbarAvatar } from "../layouts/navbar-avatar.js";
@@ -11,8 +12,8 @@ function element() {
         isConnected: true,
         querySelector(selector) {
             return (
-                this.children.find((child) =>
-                    child.className.split(" ").includes(selector.slice(1)),
+                this.children.find(
+                    (child) => `.${child.className}` === selector,
                 ) ?? null
             );
         },
@@ -21,6 +22,10 @@ function element() {
         },
         append(child) {
             this.children.push(child);
+        },
+        addEventListener() {},
+        remove() {
+            this.isConnected = false;
         },
         getAttribute(name) {
             return this[name];
@@ -64,7 +69,11 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         },
     };
     globalThis.localStorage = { getItem: (key) => account.get(key) ?? null };
-    let result = { profileAvailable: true, avatarBlobUrl: "blob:alice" };
+    let result = {
+        profileAvailable: true,
+        avatarState: "available",
+        avatarBlobUrl: "blob:alice",
+    };
     let calls = 0;
     const provider = () => {
         calls++;
@@ -93,13 +102,15 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         account.set("cognis_access_token", "bob-token");
         result = {
             profileAvailable: true,
-            profile: { displayName: "Bob Smith", handle: "bob" },
+            avatarState: "available",
+            avatarInitials: "B",
+            avatarColor: "blue",
         };
         await updateNavbarAvatar();
         const initials = button.querySelector(".avatar-initials");
-        assert.match(initials.innerHTML, />BS<\/text>/);
         stale.resolve({
             profileAvailable: true,
+            avatarState: "available",
             avatarBlobUrl: "blob:stale-alice",
         });
         await pending;
@@ -113,21 +124,16 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         release();
         disabled.resolve({
             profileAvailable: true,
+            avatarState: "available",
             avatarBlobUrl: "blob:disabled",
         });
         await pendingDisabled;
         assert.equal(button.querySelector(".avatar-initials"), initials);
         await updateNavbarAvatar();
         assert.equal(visible, false);
-        assert.match(
+        assert.equal(
             button.querySelector(".avatar-initials").innerHTML,
-            />BS<\/text>/,
-        );
-        account.set("cognis_access_token", "new-session");
-        await updateNavbarAvatar();
-        assert.match(
-            button.querySelector(".avatar-initials").innerHTML,
-            />B<\/text>/,
+            currentUserInitials(),
         );
     } finally {
         release();

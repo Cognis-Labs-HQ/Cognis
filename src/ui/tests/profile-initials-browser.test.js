@@ -48,7 +48,7 @@ test(
         localStorage.setItem("cognis_account","admin");
         const {uiCtx} = await import("/static/reuse/ui-ctx.js");
         const {updateNavbarAvatar,refreshNavbarFallback} = await import("/static/layouts/navbar-avatar.js");
-        await import("/static/adapters/social/profile/profile-avatar.js");
+        const {mountProfileAvatarRenderer}=await import("/static/adapters/social/profile/profile-avatar.js");mountProfileAvatarRenderer({capabilities:uiCtx.capabilities,signal:new AbortController().signal});
         const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
         const host = document.querySelector("#app");
         host.className="app-shell";
@@ -78,7 +78,7 @@ test(
         });
         history.replaceState(null,"","/dashboard");
         localStorage.setItem("cognis_access_token","test-session");
-        const provider=async()=>({profileAvailable:true,profile:{displayName:"Ada Example",handle:"admin"}});
+        const provider=async()=>({avatarState:"missing",renderContent:()=>document.createElement("span"),profileAvailable:true,profile:{displayName:"Ada Example",handle:"admin"}});
         uiCtx.capabilities.contribute("ui:navbarAvatarProvider",provider);
         await updateNavbarAvatar();
         uiCtx.capabilities.remove("ui:navbarAvatarProvider",provider);

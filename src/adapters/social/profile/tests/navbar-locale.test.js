@@ -10,7 +10,9 @@ test("availability follows the shell language, including live status changes", a
         new URL("../ui/navbar.js", import.meta.url),
         new URL("../ui/languages/", import.meta.url),
         {
-            "./navbar-avatar.js": { createNavbarAvatarProvider: () => ({}) },
+            "./navbar-avatar-provider.js": {
+                createNavbarAvatarProvider: () => ({}),
+            },
             "/static/reuse/capabilities.js": {
                 bindCapability:
                     () =>
@@ -23,7 +25,11 @@ test("availability follows the shell language, including live status changes", a
                 ensureProfileAvatarStyles: async () => {},
             },
             "./profile-preview.js": { bindProfilePreviews() {} },
-            "./search/index.js": { registerSearchIndexing() {} },
+            "./search/index.js": {
+                registerSearchIndexing() {
+                    return () => {};
+                },
+            },
             "./availability.js": {
                 availabilityIndicatorMarkup: () =>
                     '<span class="availability-indicator"></span>',
@@ -31,6 +37,7 @@ test("availability follows the shell language, including live status changes", a
                 refreshAvailabilityIndicators: async () => {},
                 subscribeAvailabilityUpdates(callback) {
                     publish = callback;
+                    return () => {};
                     return () => {};
                 },
                 STATUS_OPTIONS: ["free", "busy", "tentative"],
