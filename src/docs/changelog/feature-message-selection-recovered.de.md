@@ -20,12 +20,16 @@ Zwischengespeicherte und bereits laufende geteilte Antworten erhalten keine neue
 
 Überholte Ansichtsergebnisse bleiben bei allen Aufrufern des Renderers von aktuellen Lesefehlern getrennt. Erfolgreiche oder fehlgeschlagene alte Abschlüsse nach einem Stil-, Schlüssel- oder Containerwechsel im selben Raum zeigen keine veralteten Aktionsfehler und starten keine Lesestatus- oder Tippstatusfolgeaktionen.
 
+Wenn zwischen zwei Aktualisierungen mehr als eine Seite neuer Nachrichten eintrifft, lädt Messages die fehlenden Nachrichten vor der Anzeige nach. Neue Profilbilder ändern die Textauswahl nicht. Bei Reaktionen unterhalb des sichtbaren Teils einer langen Nachricht bleibt die Leseposition erhalten.
+
 ## Verhalten im echten DOM prüfen
 
-Messages 2.7.43 ergänzt exakt festgelegte jsdom-Tests über den exportierten Renderer und die Offline-Client-Verträge. Der lokalisierte Verlaufsleitfaden erklärt Auswahl und frühere Nachrichten. Geometrieprüfungen betreffen Scroll-Regeln, nicht Browserpixel oder Zwischenablage.
+Messages 2.7.71 ergänzt exakt festgelegte jsdom-Tests über den exportierten Renderer und die Offline-Client-Verträge. Der lokalisierte Verlaufsleitfaden erklärt Auswahl und frühere Nachrichten. Geometrieprüfungen betreffen Scroll-Regeln, nicht Browserpixel oder Zwischenablage.
 
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
 - [6c1d286](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c1d2860cb1025cdc1e86044e25bfc2e2923ff94)
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
+- [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
+- [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
