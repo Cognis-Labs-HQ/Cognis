@@ -34,8 +34,8 @@ import {
 } from "./notification-content.js";
 import { createArrivalLifetime } from "./arrival-lifetime.js";
 import { createCorrelationResolver } from "./correlation.js";
-import { loadNotificationStyles } from "./stylesheet.js";
 import { createInbox } from "./inbox.js";
+import { loadNotificationStyles } from "./stylesheet.js";
 import {
     createPrimaryAction,
     claimPrimaryActivation,
@@ -47,8 +47,10 @@ const POLL_INTERVAL_HIDDEN_MS = 30_000;
 const TOAST_BODY_PREVIEW_LENGTH = 90;
 const TOAST_AUTO_DISMISS_MS = 6_000;
 const RELATIVE_TIME_TICK_MS = 1000;
+
 export async function mountProvider(ctx) {
-    if (!localStorage.getItem("cognis_access_token")) return;
+    if (ctx.signal.aborted || !localStorage.getItem("cognis_access_token"))
+        return;
     const lifetime = new AbortController();
     const signal = lifetime.signal;
     let identity = accountIdentity();
@@ -60,6 +62,7 @@ export async function mountProvider(ctx) {
     let i18n;
     let pageRevision = 0;
     let confirmationPending = false;
+    let dismissStyleError;
 
     function accountIdentity() {
         return JSON.stringify([
@@ -100,6 +103,7 @@ export async function mountProvider(ctx) {
         if (disposed) return;
         disposed = true;
         lifetime.abort();
+        dismissStyleError?.();
         closePanel();
         inbox?.dispose();
         correlations?.reset();
@@ -864,7 +868,10 @@ export async function mountProvider(ctx) {
     window.addEventListener("pagehide", dispose, { signal });
     window.addEventListener("storage", () => isActive(), { signal });
     try {
-        await loadNotificationStyles(signal, ctx.capabilities.get("ui:log"));
+        const styleStatus = await loadNotificationStyles(
+            signal,
+            ctx.capabilities.get("ui:log"),
+        );
         if (!isActive()) return dispose;
         i18n = await createI18n({
             componentStringBaseUrls: [
@@ -872,6 +879,12 @@ export async function mountProvider(ctx) {
             ],
         });
         if (!isActive()) return dispose;
+        if (styleStatus !== "loaded") {
+            dismissStyleError = showToast(
+                i18n.translate("adapter.notify.internal.error_styles"),
+                { variant: "error" },
+            );
+        }
         inbox = createInbox({
             ctx,
             localize: localizeNotification,
