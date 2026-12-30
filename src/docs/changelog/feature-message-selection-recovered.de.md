@@ -24,7 +24,7 @@ Wenn zwischen zwei Aktualisierungen mehr als eine Seite neuer Nachrichten eintri
 
 ## Verhalten im echten DOM prüfen
 
-Messages 2.7.71 ergänzt exakt festgelegte jsdom-Tests über den exportierten Renderer und die Offline-Client-Verträge. Der lokalisierte Verlaufsleitfaden erklärt Auswahl und frühere Nachrichten. Geometrieprüfungen betreffen Scroll-Regeln, nicht Browserpixel oder Zwischenablage.
+Messages 2.7.71 ergänzt exakt festgelegte jsdom-Tests über den exportierten Renderer und die Offline-Client-Verträge. Der lokalisierte Verlaufsleitfaden erklärt Auswahl und frühere Nachrichten. Chromium prüft mit und ohne automatische Scrollverankerung, dass eine teilweise sichtbare Nachricht unter der Kopfzeile an derselben Stelle bleibt, wenn eine frühere Nachricht höher wird.
 
 ## Commits
 
@@ -33,3 +33,4 @@ Messages 2.7.71 ergänzt exakt festgelegte jsdom-Tests über den exportierten Re
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
 - [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
 - [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
+- [e3e303c](https://github.com/Cognis-Labs-HQ/Cognis/commit/e3e303cd71a6f1d55c1f9313e5f5b7d20a717089)
