@@ -20,12 +20,16 @@ Respons cache dan transport bersama yang sedang berjalan tidak memperoleh otorit
 
 Hasil tampilan usang kini tetap dibedakan dari kegagalan pembacaan saat ini pada semua pemanggil perender. Penyelesaian lama yang berhasil atau gagal setelah pergantian gaya, kunci, atau kontainer dalam ruang yang sama tidak menampilkan kesalahan tindakan usang atau memulai pembaruan status baca dan mengetik lanjutan.
 
+Jika pesan baru melebihi satu halaman di antara dua pembaruan, Messages memuat pesan yang terlewat sebelum menampilkan pesan baru. Foto pengirim diperbarui tanpa mengubah pilihan teks. Reaksi di bawah bagian pesan panjang yang terlihat tidak menggeser posisi baca.
+
 ## Uji Perilaku DOM Nyata
 
-Messages 2.7.43 menambahkan pengujian jsdom berversi pasti khusus pengujian melalui perender yang diekspor dan kontrak klien luring. Panduan riwayat yang dilokalkan menjelaskan pilihan teks dan pemuatan pesan sebelumnya. Pemeriksaan geometri mencakup kebijakan gulir, bukan piksel browser atau papan klip.
+Messages 2.7.71 menambahkan pengujian jsdom berversi pasti khusus pengujian melalui perender yang diekspor dan kontrak klien luring. Panduan riwayat yang dilokalkan menjelaskan pilihan teks dan pemuatan pesan sebelumnya. Pemeriksaan geometri mencakup kebijakan gulir, bukan piksel browser atau papan klip.
 
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
 - [6c1d286](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c1d2860cb1025cdc1e86044e25bfc2e2923ff94)
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
+- [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
+- [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
