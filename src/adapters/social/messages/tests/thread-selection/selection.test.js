@@ -363,3 +363,30 @@ for (const change of ["room", "account"]) {
         assertSelection(snapshot);
     });
 }
+
+for (const [day, expectedDates] of [
+    ["2026-11-14", ["2026-11-14"]],
+    ["2026-11-15", ["2026-11-14", "2026-11-15"]],
+]) {
+    test(`date grouping preserves selection across ${day} content`, async (context) => {
+        const state = createRenderer();
+        context.after(state.dispose);
+        state.messages = [message("first")];
+        await state.render();
+        const snapshot = select(
+            state.document,
+            state.body("first").querySelector("strong").firstChild,
+        );
+        state.messages.push(
+            message("next", 1, { createdAt: `${day}T01:00:00.000Z` }),
+        );
+        await state.render();
+        assert.deepEqual(
+            [...state.container.querySelectorAll(".messages-date-divider")].map(
+                (divider) => divider.textContent,
+            ),
+            expectedDates,
+        );
+        assertSelection(snapshot);
+    });
+}
