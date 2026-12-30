@@ -1,3 +1,8 @@
+import {
+    renderFileSize,
+    readFileSize,
+    setFileSize,
+} from "../../reuse/file-size.js";
 import { requestDelivery } from "../../reuse/delivery-request.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
@@ -46,7 +51,14 @@ export function createAdapterConfigPopup({
             } = descriptor;
             const attributes = `id="${escapeHtml(name)}" name="${escapeHtml(name)}"${test ? " data-provider-test-field data-form-dirty-ignore" : ""}`;
             let input;
-            if (type === "select") {
+            if (descriptor.sizeUnit) {
+                input = renderFileSize(
+                    attributes,
+                    value,
+                    escapeHtml(i18n.translate("ui.reuse.size_unit")),
+                    descriptor.sizeUnit,
+                );
+            } else if (type === "select") {
                 input = `<select ${attributes} class="theme-select">${(
                     descriptor.schemaOptions ?? []
                 )
@@ -55,7 +67,7 @@ export function createAdapterConfigPopup({
                             typeof option === "object" ? option.value : option;
                         const text =
                             typeof option === "object"
-                                ? i18n.t(option.labelKey)
+                                ? i18n.translate(option.labelKey)
                                 : String(option);
                         return `<option value="${escapeHtml(String(optionValue))}"${String(value) === String(optionValue) ? " selected" : ""}>${escapeHtml(text)}</option>`;
                     })
@@ -75,19 +87,19 @@ export function createAdapterConfigPopup({
             }
             const info = descriptor.infoKey
                 ? renderInfoTooltip(
-                      i18n.t(descriptor.infoKey),
-                      i18n.t("ui.reuse.more_information"),
+                      i18n.translate(descriptor.infoKey),
+                      i18n.translate("ui.reuse.more_information"),
                   )
                 : "";
-            return `<div class="provider-popup-field" data-provider-field="${escapeHtml(name)}"><span class="provider-field-title"><label for="${escapeHtml(name)}">${escapeHtml(label)}</label>${info}<span class="provider-required-flag" data-provider-required="${escapeHtml(name)}" aria-hidden="true" hidden>*</span>${descriptor.envConflict ? `<span class="provider-field-env-warning" title="${escapeHtml(i18n.t("ui.app.admin.notif.field_env_conflict"))}">⚠</span>` : ""}</span>${input}</div>`;
+            return `<div class="provider-popup-field" data-provider-field="${escapeHtml(name)}"><span class="provider-field-title"><label for="${escapeHtml(name)}">${escapeHtml(label)}</label>${info}<span class="provider-required-flag" data-provider-required="${escapeHtml(name)}" aria-hidden="true" hidden>*</span>${descriptor.envConflict ? `<span class="provider-field-env-warning" title="${escapeHtml(i18n.translate("ui.app.admin.notif.field_env_conflict"))}">⚠</span>` : ""}</span>${input}</div>`;
         };
         return `<div class="provider-popup-form">
-            <div class="provider-popup-toggle-row"><span class="provider-popup-toggle-label">${i18n.t("ui.app.admin.state.active")}</span><label class="switch provider-popup-switch"><input id="enabled" type="checkbox" name="enabled" class="provider-enable-toggle" disabled /><span class="slider"></span></label></div>
+            <div class="provider-popup-toggle-row"><span class="provider-popup-toggle-label">${i18n.translate("ui.app.admin.state.active")}</span><label class="switch provider-popup-switch"><input id="enabled" type="checkbox" name="enabled" class="provider-enable-toggle" disabled /><span class="slider"></span></label></div>
             <div class="provider-fields">${Object.entries(descriptors)
                 .filter(([name]) => name !== "enabled")
                 .map(([name, descriptor]) => field(name, descriptor))
                 .join("")}</div>
-            ${testSchema === null ? "" : `<div class="provider-test-row">${testSchema.map((entry) => field(entry.key, { schemaType: entry.type, schemaLabel: i18n.t(entry.label), infoKey: entry.infoKey, effectiveValue: "" }, true)).join("")}<button class="btn-neutral btn-animated provider-test-btn" type="button">${i18n.t("ui.reuse.test")}</button></div>`}
+            ${testSchema === null ? "" : `<div class="provider-test-row">${testSchema.map((entry) => field(entry.key, { schemaType: entry.type, schemaLabel: i18n.translate(entry.label), infoKey: entry.infoKey, effectiveValue: "" }, true)).join("")}<button class="btn-neutral btn-animated provider-test-btn" type="button">${i18n.translate("ui.reuse.test")}</button></div>`}
         </div>`;
     }
 
@@ -114,10 +126,11 @@ export function createAdapterConfigPopup({
                     if (field.type === "number" && field.value.trim() === "") {
                         return;
                     }
-                    config[field.name] =
-                        field.type === "number"
-                            ? Number(field.value)
-                            : field.value;
+                    config[field.name] = field.dataset?.sizeStorage
+                        ? readFileSize(field)
+                        : field.type === "number"
+                          ? Number(field.value)
+                          : field.value;
                     return;
                 }
                 if (field instanceof HTMLSelectElement) {
@@ -133,7 +146,8 @@ export function createAdapterConfigPopup({
                 `[name="${CSS.escape(fieldName)}"]`,
             );
             if (field instanceof HTMLInputElement) {
-                if (field.type === "checkbox") {
+                if (field.dataset?.sizeStorage) setFileSize(field, value);
+                else if (field.type === "checkbox") {
                     field.checked = value === true || value === "true";
                 } else {
                     field.value = value == null ? "" : String(value);
@@ -189,7 +203,7 @@ export function createAdapterConfigPopup({
                 );
                 if (signal?.aborted) return false;
                 if (typeof extension?.openAdapterConfig !== "function") {
-                    showToast(i18n.t("ui.reuse.load_failed"), {
+                    showToast(i18n.translate("ui.reuse.load_failed"), {
                         variant: "error",
                     });
                     return false;
@@ -263,7 +277,8 @@ export function createAdapterConfigPopup({
                         databaseValue !== environmentValue,
                     required: requiredFields.includes(field),
                     schemaType: schemaEntry?.type ?? null,
-                    schemaLabel: i18n.t(schemaEntry.label),
+                    sizeUnit: schemaEntry?.sizeUnit,
+                    schemaLabel: i18n.translate(schemaEntry.label),
                     infoKey: schemaEntry.infoKey,
                     schemaOptions: schemaEntry?.options ?? null,
                     visibleWhen: schemaEntry?.visibleWhen,
@@ -326,7 +341,7 @@ export function createAdapterConfigPopup({
             }
 
             function updateRequiredHighlights() {
-                const requiredTooltip = i18n.t(
+                const requiredTooltip = i18n.translate(
                     "ui.app.admin.notif.required_field",
                 );
                 const currentRequiredSet = new Set(currentRequiredFields());
@@ -385,21 +400,23 @@ export function createAdapterConfigPopup({
                 actions: [
                     {
                         id: "save",
-                        label: i18n.t("ui.app.admin.notif.save_settings"),
+                        label: i18n.translate(
+                            "ui.app.admin.notif.save_settings",
+                        ),
                         variant: "confirm",
                     },
                     ...(supportsReset
                         ? [
                               {
                                   id: "reset",
-                                  label: i18n.t("ui.reuse.reset"),
+                                  label: i18n.translate("ui.reuse.reset"),
                                   variant: "danger",
                               },
                           ]
                         : []),
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                 ],
@@ -425,9 +442,21 @@ export function createAdapterConfigPopup({
                         markPopupFieldInvalid(
                             overlay,
                             missingRequiredField,
-                            i18n.t("ui.app.admin.notif.required_field"),
+                            i18n.translate("ui.app.admin.notif.required_field"),
                         );
                         return false;
+                    }
+                    for (const field of popupFormElement.querySelectorAll(
+                        "[data-size-storage]",
+                    )) {
+                        if (field.value && readFileSize(field) === null) {
+                            markPopupFieldInvalid(
+                                overlay,
+                                field.name,
+                                i18n.translate("ui.reuse.invalid_size"),
+                            );
+                            return false;
+                        }
                     }
                     const config = buildConfigPayload(popupFormElement, {
                         omitBlankPasswords: true,
@@ -454,8 +483,8 @@ export function createAdapterConfigPopup({
                     if (!saveResponse.ok) {
                         const messageKey = savePayload?.error?.messageKey;
                         const message = messageKey
-                            ? i18n.t(messageKey)
-                            : i18n.t("ui.reuse.save_failed");
+                            ? i18n.translate(messageKey)
+                            : i18n.translate("ui.reuse.save_failed");
                         if (saveResponse.status === 400) {
                             const fieldId = resolveFieldErrorId(savePayload);
                             if (
@@ -464,13 +493,13 @@ export function createAdapterConfigPopup({
                                 return false;
                             }
                         }
-                        showToast(i18n.t("ui.reuse.save_failed"), {
+                        showToast(i18n.translate("ui.reuse.save_failed"), {
                             variant: "error",
                         });
                         return false;
                     }
                     await onSaved?.();
-                    showToast(i18n.t("ui.app.admin.settings_saved"), {
+                    showToast(i18n.translate("ui.app.admin.settings_saved"), {
                         variant: "success",
                     });
                     return true;
@@ -626,10 +655,12 @@ export function createAdapterConfigPopup({
                                 return;
                             showToast(
                                 testResponse?.status === 429
-                                    ? i18n.t("ui.reuse.delivery_wait")
+                                    ? i18n.translate("ui.reuse.delivery_wait")
                                     : testResponse?.ok
-                                      ? i18n.t("ui.app.admin.notif.test_sent")
-                                      : i18n.t(
+                                      ? i18n.translate(
+                                            "ui.app.admin.notif.test_sent",
+                                        )
+                                      : i18n.translate(
                                             "ui.app.admin.notif.test_failed",
                                         ),
                                 {

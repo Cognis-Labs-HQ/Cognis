@@ -14,8 +14,8 @@
  *
  * Usage:
  *   const { formatDateValue, formatDateTimeValue } = createDateTimeFormatters({
- *     dateFallback: i18n.t('ui.app.dashboard.never'),
- *     dateTimeFallback: i18n.t('ui.app.dashboard.never'),
+ *     dateFallback: i18n.translate('ui.app.dashboard.never'),
+ *     dateTimeFallback: i18n.translate('ui.app.dashboard.never'),
  *   });
  *   mountLiveClock({
  *     displayId: 'dashboard-digital-clock-display',

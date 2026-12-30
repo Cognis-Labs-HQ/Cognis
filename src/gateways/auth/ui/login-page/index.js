@@ -1,3 +1,4 @@
+import { createCredentialFields } from "./credential-fields.js";
 import { observeProviderLayout } from "./provider-layout.js";
 import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { loginContinuationGuide } from "../guides.js";
@@ -69,7 +70,9 @@ async function mountLoginPage(root, { signal }) {
     const showToast = createRouteScopedToast(showGlobalToast, signal);
     applyDocumentTitle(i18n, "ui.page.title.login");
     await loadAuthFooterPlugins().catch(() => {
-        showToast(i18n.t("ui.app.login.error.generic"), { variant: "error" });
+        showToast(i18n.translate("ui.app.login.error.generic"), {
+            variant: "error",
+        });
     });
     let currentLoginAttemptId = null;
     let pendingKeyringPassword = "";
@@ -128,7 +131,7 @@ async function mountLoginPage(root, { signal }) {
                 operation: "cancelLogin",
                 errorName: error?.name,
             });
-            showToast(i18n.t("ui.app.login.error.cancel_unavailable"), {
+            showToast(i18n.translate("ui.app.login.error.cancel_unavailable"), {
                 variant: "error",
             });
         },
@@ -208,7 +211,9 @@ async function mountLoginPage(root, { signal }) {
                 link.href = "#";
                 link.id = "login-request-link";
                 link.className = "auth-text-action";
-                link.textContent = i18n.t("ui.app.login.login_link.action");
+                link.textContent = i18n.translate(
+                    "ui.app.login.login_link.action",
+                );
                 actions.appendChild(link);
             };
 
@@ -216,7 +221,7 @@ async function mountLoginPage(root, { signal }) {
                 toggleContainer.hidden = false;
                 toggleContainer.setAttribute(
                     "aria-label",
-                    i18n.t("ui.app.login.provider.toggle.aria"),
+                    i18n.translate("ui.app.login.provider.toggle.aria"),
                 );
                 const methodButtons = new Map();
                 const selectCredentialProvider = (method) => {
@@ -239,7 +244,8 @@ async function mountLoginPage(root, { signal }) {
                     button.dataset.loginProviderId = method.id;
                     if (method.id === "local" || method.id === "ldap") {
                         const methodLabelKey = `ui.app.login.provider.${method.id}`;
-                        const translatedMethodName = i18n.t(methodLabelKey);
+                        const translatedMethodName =
+                            i18n.translate(methodLabelKey);
                         button.textContent =
                             translatedMethodName &&
                             translatedMethodName !== methodLabelKey
@@ -269,12 +275,14 @@ async function mountLoginPage(root, { signal }) {
                     "auth-provider-btn auth-provider-overflow-btn";
                 overflowButton.setAttribute(
                     "aria-label",
-                    i18n.t("ui.app.login.provider.toggle.aria"),
+                    i18n.translate("ui.app.login.provider.toggle.aria"),
                 );
                 overflowButton.hidden = true;
                 overflowButton.addEventListener("click", async () => {
                     await openPopup({
-                        title: i18n.t("ui.app.login.provider.toggle.aria"),
+                        title: i18n.translate(
+                            "ui.app.login.provider.toggle.aria",
+                        ),
                         body: `<div class="auth-provider-overflow-list">${credentialProviders
                             .map(
                                 (method) =>
@@ -284,7 +292,7 @@ async function mountLoginPage(root, { signal }) {
                         actions: [
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "cancel",
                             },
                         ],
@@ -363,7 +371,7 @@ async function mountLoginPage(root, { signal }) {
                 operation: "load_login_methods",
                 error: error instanceof Error ? error.message : String(error),
             });
-            showToast(i18n.t("ui.app.login.error.generic"), {
+            showToast(i18n.translate("ui.app.login.error.generic"), {
                 variant: "error",
             });
         }
@@ -435,37 +443,11 @@ async function mountLoginPage(root, { signal }) {
         await finalizeAuthenticatedSession(data, password);
     }
 
-    function buildSupportMessage(contactEmail) {
-        if (contactEmail) {
-            return escapeHtml(
-                i18n.t("ui.app.login.login_link.contact_support_email"),
-            ).replace("{email}", escapeHtml(contactEmail));
-        }
-        return escapeHtml(i18n.t("ui.app.login.login_link.contact_support"));
-    }
-
-    function replaceCredentialFieldsContent(html) {
-        const credentialFields = document.querySelector(
-            "#login-credential-fields",
-        );
-        if (!credentialFields) return false;
-        credentialFields.innerHTML = html;
-        return true;
-    }
-
-    function renderCredentialFields() {
-        return `
-          <label>
-            <span>${escapeHtml(i18n.t("ui.app.login.form.username"))}</span>
-            <input id="login-username" autocomplete="username" placeholder="${escapeHtml(i18n.t("ui.app.login.form.username"))}" required />
-          </label>
-          <label>
-            <span>${escapeHtml(i18n.t("ui.app.login.form.password"))}</span>
-            <input id="login-password" type="password" autocomplete="current-password" placeholder="${escapeHtml(i18n.t("ui.app.login.form.password"))}" required />
-          </label>
-          <div id="login-provider-actions"></div>
-        `;
-    }
+    const {
+        buildSupportMessage,
+        replaceCredentialFieldsContent,
+        renderCredentialFields,
+    } = createCredentialFields(root, i18n, escapeHtml);
 
     function restoreLoginForm() {
         replaceCredentialFieldsContent(renderCredentialFields());
@@ -485,17 +467,17 @@ async function mountLoginPage(root, { signal }) {
         if (
             !replaceCredentialFieldsContent(`
             <label>
-                <span>${escapeHtml(i18n.t("ui.app.login.login_link.email"))}</span>
+                <span>${escapeHtml(i18n.translate("ui.app.login.login_link.email"))}</span>
                 <input id="login-link-email" type="email" autocomplete="email"
-                    placeholder="${escapeHtml(i18n.t("ui.app.login.login_link.email"))}"
+                    placeholder="${escapeHtml(i18n.translate("ui.app.login.login_link.email"))}"
                     required />
             </label>
             <div class="auth-reset-actions">
                 <button type="button" id="login-link-back" class="btn-animated auth-secondary-action">
-                    ${escapeHtml(i18n.t("ui.app.login.login_link.back"))}
+                    ${escapeHtml(i18n.translate("ui.app.login.login_link.back"))}
                 </button>
                 <button type="submit" id="login-link-submit" class="btn-animated">
-                    ${escapeHtml(i18n.t("ui.app.login.login_link.submit"))}
+                    ${escapeHtml(i18n.translate("ui.app.login.login_link.submit"))}
                 </button>
             </div>
         `)
@@ -514,7 +496,7 @@ async function mountLoginPage(root, { signal }) {
             requestPasswordResetLink().catch((error) => {
                 if (signal?.aborted || error?.name === "AbortError") return;
                 logResetFailure(error);
-                showToast(i18n.t("ui.app.login.error.generic"), {
+                showToast(i18n.translate("ui.app.login.error.generic"), {
                     variant: "error",
                 });
             });
@@ -528,7 +510,7 @@ async function mountLoginPage(root, { signal }) {
             !replaceCredentialFieldsContent(`
             <p class="auth-link-unavailable-message">${buildSupportMessage(contactEmail)}</p>
             <button type="button" id="login-link-back" class="btn-animated auth-secondary-action">
-                ${escapeHtml(i18n.t("ui.app.login.login_link.back"))}
+                ${escapeHtml(i18n.translate("ui.app.login.login_link.back"))}
             </button>
         `)
         ) {
@@ -552,7 +534,9 @@ async function mountLoginPage(root, { signal }) {
         hideLoginContinuationControls(root);
         const heading = document.querySelector(".auth-heading");
         if (heading)
-            heading.textContent = i18n.t("ui.app.login.login_link.title");
+            heading.textContent = i18n.translate(
+                "ui.app.login.login_link.title",
+            );
         const loginSubmit = document.querySelector("#login-form-submit");
         if (loginSubmit) loginSubmit.hidden = true;
         const signupCallout = document.querySelector("#login-signup-callout");
@@ -582,9 +566,12 @@ async function mountLoginPage(root, { signal }) {
             .trim()
             .toLowerCase();
         if (!email) {
-            showToast(i18n.t("ui.app.login.login_link.email_required"), {
-                variant: "warning",
-            });
+            showToast(
+                i18n.translate("ui.app.login.login_link.email_required"),
+                {
+                    variant: "warning",
+                },
+            );
             emailElement?.focus();
             return;
         }
@@ -613,12 +600,12 @@ async function mountLoginPage(root, { signal }) {
             !replaceCredentialFieldsContent(`
             ${renderInPageCallout({
                 variant: "danger",
-                title: i18n.t("ui.reuse.error"),
-                body: i18n.t("ui.app.login.login_link.invalid"),
+                title: i18n.translate("ui.reuse.error"),
+                body: i18n.translate("ui.app.login.login_link.invalid"),
             })}
             <div class="auth-reset-actions">
                 <button type="button" id="login-link-invalid-back" class="btn-animated auth-secondary-action">
-                    ${escapeHtml(i18n.t("ui.app.login.login_link.go_back"))}
+                    ${escapeHtml(i18n.translate("ui.app.login.login_link.go_back"))}
                 </button>
             </div>
         `)
@@ -638,27 +625,27 @@ async function mountLoginPage(root, { signal }) {
     function renderPasswordResetForm(token, showBackButton = true) {
         const backButtonHtml = showBackButton
             ? `<button type="button" id="login-link-back" class="btn-animated auth-secondary-action">
-                    ${escapeHtml(i18n.t("ui.app.login.login_link.back"))}
+                    ${escapeHtml(i18n.translate("ui.app.login.login_link.back"))}
                 </button>`
             : "";
         if (
             !replaceCredentialFieldsContent(`
             <label>
-                <span>${escapeHtml(i18n.t("ui.app.login.form.password"))}</span>
+                <span>${escapeHtml(i18n.translate("ui.app.login.form.password"))}</span>
                 <input id="login-link-password" type="password" autocomplete="new-password"
-                    placeholder="${escapeHtml(i18n.t("ui.app.login.form.password"))}"
+                    placeholder="${escapeHtml(i18n.translate("ui.app.login.form.password"))}"
                     required />
             </label>
             <label>
-                <span>${escapeHtml(i18n.t("ui.app.register.confirm_password"))}</span>
+                <span>${escapeHtml(i18n.translate("ui.app.register.confirm_password"))}</span>
                 <input id="login-link-confirm-password" type="password" autocomplete="new-password"
-                    placeholder="${escapeHtml(i18n.t("ui.app.register.confirm_password"))}"
+                    placeholder="${escapeHtml(i18n.translate("ui.app.register.confirm_password"))}"
                     required />
             </label>
             <div class="auth-reset-actions">
                 ${backButtonHtml}
                 <button type="submit" id="login-link-submit" class="btn-animated">
-                    ${escapeHtml(i18n.t("ui.app.login.login_link.submit"))}
+                    ${escapeHtml(i18n.translate("ui.app.login.login_link.submit"))}
                 </button>
             </div>
         `)
@@ -675,15 +662,21 @@ async function mountLoginPage(root, { signal }) {
                     "",
             ).trim();
             if (!nextPassword || !confirmPassword) {
-                showToast(i18n.t("ui.app.login.login_link.password_required"), {
-                    variant: "warning",
-                });
+                showToast(
+                    i18n.translate("ui.app.login.login_link.password_required"),
+                    {
+                        variant: "warning",
+                    },
+                );
                 return;
             }
             if (nextPassword !== confirmPassword) {
-                showToast(i18n.t("ui.app.register.error.password_mismatch"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.register.error.password_mismatch"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             const response = await fetch("/api/v1/auth/consume-login-link", {
@@ -694,17 +687,20 @@ async function mountLoginPage(root, { signal }) {
             const body = await response.json().catch(() => null);
             if (response.ok && body?.data?.updated === true) {
                 window.history.replaceState({}, "", "/login");
-                showToast(i18n.t("ui.app.login.login_link.reset_success"), {
-                    variant: "success",
-                    permanent: true,
-                });
+                showToast(
+                    i18n.translate("ui.app.login.login_link.reset_success"),
+                    {
+                        variant: "success",
+                        permanent: true,
+                    },
+                );
                 restoreLoginForm();
                 return;
             }
             showToast(
                 body?.error?.message
                     ? String(body.error.message)
-                    : i18n.t("ui.app.login.login_link.invalid"),
+                    : i18n.translate("ui.app.login.login_link.invalid"),
                 {
                     variant: "error",
                     permanent: true,
@@ -747,17 +743,17 @@ async function mountLoginPage(root, { signal }) {
 
     function renderLoginShell() {
         const brandlineHtml = renderAuthBrandline(
-            i18n.t("ui.shared.brand.name"),
-            i18n.t("ui.app.login.hero.tagline"),
+            i18n.translate("ui.shared.brand.name"),
+            i18n.translate("ui.app.login.hero.tagline"),
         );
         const mobileBrandlineHtml = renderAuthBrandline(
-            i18n.t("ui.shared.brand.name"),
-            i18n.t("ui.app.login.hero.tagline"),
+            i18n.translate("ui.shared.brand.name"),
+            i18n.translate("ui.app.login.hero.tagline"),
             "auth-brandline--panel-mobile",
         );
         const introPanelHtml = `
       ${brandlineHtml}
-      <p class="auth-intro">${escapeHtml(i18n.t("ui.app.login.hero.subtitle"))}</p>
+      <p class="auth-intro">${escapeHtml(i18n.translate("ui.app.login.hero.subtitle"))}</p>
       <div class="cognis-ad-frame" aria-live="polite">
         <span id="typing-text"></span><span class="typing-cursor" aria-hidden="true">_</span>
       </div>
@@ -765,9 +761,9 @@ async function mountLoginPage(root, { signal }) {
         const signupCalloutHtml = publicRegistrationEnabled
             ? `<div id="login-signup-callout">${renderInPageCallout({
                   variant: "info",
-                  title: i18n.t("ui.app.login.not_registered.title"),
-                  body: i18n.t("ui.app.login.not_registered.body"),
-                  footerHtml: `<a href="/register" class="in-page-callout__link">${escapeHtml(i18n.t("ui.app.login.not_registered.link"))}</a>`,
+                  title: i18n.translate("ui.app.login.not_registered.title"),
+                  body: i18n.translate("ui.app.login.not_registered.body"),
+                  footerHtml: `<a href="/register" class="in-page-callout__link">${escapeHtml(i18n.translate("ui.app.login.not_registered.link"))}</a>`,
               })}</div>`
             : "";
         const loginFormBuilder = createFormBuilder(
@@ -782,7 +778,7 @@ async function mountLoginPage(root, { signal }) {
         <div id="login-credential-fields">${renderCredentialFields()}</div>
         <div id="login-assurance-fields" hidden></div>
         ${signupCalloutHtml}
-        <button type="submit" id="login-form-submit">${escapeHtml(i18n.t("ui.app.login.form.submit"))}</button>
+        <button type="submit" id="login-form-submit">${escapeHtml(i18n.translate("ui.app.login.form.submit"))}</button>
       `,
             },
         );
@@ -796,9 +792,9 @@ async function mountLoginPage(root, { signal }) {
       ${renderAuthFooter()}
     `;
         return renderAuthLayout({
-            introPanelAriaLabel: i18n.t("ui.app.login.intro.aria"),
+            introPanelAriaLabel: i18n.translate("ui.app.login.intro.aria"),
             introPanelHtml,
-            formPanelAriaLabel: i18n.t("ui.app.login.title"),
+            formPanelAriaLabel: i18n.translate("ui.app.login.title"),
             formPanelHtml,
         });
     }
@@ -809,8 +805,8 @@ async function mountLoginPage(root, { signal }) {
         i18n,
         preferenceKey: "login-layout",
         pageContext: {
-            title: i18n.t("ui.app.login.title"),
-            subtitle: i18n.t("ui.app.login.page_subtitle"),
+            title: i18n.translate("ui.app.login.title"),
+            subtitle: i18n.translate("ui.app.login.page_subtitle"),
         },
         showTopbar: false,
         showNavbar: false,
@@ -823,7 +819,7 @@ async function mountLoginPage(root, { signal }) {
         elements: [
             {
                 id: "login-shell",
-                label: i18n.t("ui.app.login.title"),
+                label: i18n.translate("ui.app.login.title"),
                 pinned: true,
                 gridSize: {
                     default: [12, 6],
@@ -854,8 +850,12 @@ async function mountLoginPage(root, { signal }) {
                             );
                             if (isCurrent())
                                 showToast(
-                                    i18n.t("ui.app.login.error.generic"),
-                                    { variant: "error" },
+                                    i18n.translate(
+                                        "ui.app.login.error.generic",
+                                    ),
+                                    {
+                                        variant: "error",
+                                    },
                                 );
                         });
                     } else {
@@ -884,7 +884,9 @@ async function mountLoginPage(root, { signal }) {
                             event.preventDefault();
                             handleRequestLinkClick().catch(() => {
                                 showToast(
-                                    i18n.t("ui.app.login.error.generic"),
+                                    i18n.translate(
+                                        "ui.app.login.error.generic",
+                                    ),
                                     {
                                         variant: "error",
                                     },
@@ -904,7 +906,9 @@ async function mountLoginPage(root, { signal }) {
                         .catch(() => {
                             window.history.replaceState({}, "", "/login");
                             showToast(
-                                i18n.t("ui.app.login.login_link.invalid"),
+                                i18n.translate(
+                                    "ui.app.login.login_link.invalid",
+                                ),
                                 {
                                     variant: "error",
                                     permanent: true,

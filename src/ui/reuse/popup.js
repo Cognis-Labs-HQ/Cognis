@@ -118,7 +118,7 @@ import {
     popupEnterAction,
 } from "./popup/controls.js";
 import { confirmPopupDiscard } from "./popup/discard-confirmation.js";
-import { createI18n } from "./i18n.js";
+import { bundledStrings } from "./bundled-strings.js";
 import { lockPageScroll } from "./page-scroll-lock.js";
 import { createFormDirtyTracker } from "./unsaved-changes.js";
 
@@ -139,10 +139,11 @@ function getI18n() {
     // Store the Promise, not the resolved value, so concurrent calls
     // before resolution share the same deferred.
     if (!i18nReady)
-        i18nReady = createI18n().catch((error) => {
-            i18nReady = null;
-            throw error;
-        });
+        i18nReady = Promise.resolve()
+            .then(() => bundledStrings())
+            .finally(() => {
+                i18nReady = null;
+            });
     return i18nReady;
 }
 
@@ -166,7 +167,7 @@ async function preparePopup(signal, requiresLocale = true) {
     const i18n = await waitForPopupPreparation(getI18n(), signal);
     if (signal?.aborted) return null;
     if (failure) {
-        const message = i18n.t("ui.reuse.error");
+        const message = i18n.translate("ui.reuse.error");
         popupPreparation(uiCtx).reportFailure(failure, () => {
             showToast(message, { variant: "error" });
         });
@@ -522,7 +523,7 @@ export async function openPopup({
               : [
                     {
                         id: "close",
-                        label: i18n.t("ui.reuse.done"),
+                        label: i18n.translate("ui.reuse.done"),
                         variant: "neutral",
                     },
                 ];
@@ -558,7 +559,7 @@ export async function openPopup({
               })
               .join(
                   "",
-              )}${mandatory ? "" : `<button class="${closeButtonClass}" data-popup-action="close" type="button" aria-label="${escapeHtml(i18n.t("ui.reuse.close"))}">&#x2715;</button>`}</div>
+              )}${mandatory ? "" : `<button class="${closeButtonClass}" data-popup-action="close" type="button" aria-label="${escapeHtml(i18n.translate("ui.reuse.close"))}">&#x2715;</button>`}</div>
         </div>
         <div class="popup-body">${resolvedBody}</div>
         ${actionButtons ? `<div class="popup-footer">${actionButtons}</div>` : ""}

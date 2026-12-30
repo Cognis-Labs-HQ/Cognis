@@ -323,12 +323,12 @@ export function createComposerRenderer({
                     ? `<div class="composer-drag-handle" aria-hidden="true">
                <span class="composer-drag-icon">⠿</span>
                <span class="composer-drag-label">${element.label}</span>
-               ${!element.pinned ? `<button class="composer-remove-btn" data-composer-remove="${element.id}" type="button">${i18n.t("ui.reuse.remove")}</button>` : ""}
+               ${!element.pinned ? `<button class="composer-remove-btn" data-composer-remove="${element.id}" type="button">${i18n.translate("ui.reuse.remove")}</button>` : ""}
              </div>`
                     : "";
                 const editingClass = state.editing ? " composer-editing" : "";
                 const focusButton = element.focusControl
-                    ? `<button type="button" class="focus-control-trigger btn-neutral" data-focus-surface="${escapeHtml(element.focusControl.id)}" aria-label="${escapeHtml(i18n.t(element.focusControl.labelKey))}">
+                    ? `<button type="button" class="focus-control-trigger btn-neutral" data-focus-surface="${escapeHtml(element.focusControl.id)}" aria-label="${escapeHtml(i18n.translate(element.focusControl.labelKey))}">
                          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5m13 5h5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                        </button>`
                     : "";
@@ -356,17 +356,17 @@ export function createComposerRenderer({
             .map(
                 (elementDefinition) => `<li class="composer-library-item">
            <span>${elementDefinition.label}</span>
-           <button class="composer-add-btn" data-composer-add="${elementDefinition.id}" type="button">${i18n.t("ui.reuse.add")}</button>
+           <button class="composer-add-btn" data-composer-add="${elementDefinition.id}" type="button">${i18n.translate("ui.reuse.add")}</button>
          </li>`,
             )
             .join("");
         const emptyMessage = !hiddenElements.length
-            ? `<li class="composer-library-empty">${i18n.t("ui.reuse.all_elements_visible")}</li>`
+            ? `<li class="composer-library-empty">${i18n.translate("ui.reuse.all_elements_visible")}</li>`
             : "";
         return `
       <aside class="composer-library">
         <div class="composer-library-header">
-          <h3>${i18n.t("ui.reuse.elements")}</h3>
+          <h3>${i18n.translate("ui.reuse.elements")}</h3>
         </div>
         <ul class="composer-library-list">${listItems}${emptyMessage}</ul>
       </aside>

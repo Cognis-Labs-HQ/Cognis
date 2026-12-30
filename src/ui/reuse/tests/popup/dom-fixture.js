@@ -29,6 +29,7 @@ export async function popupFixture(
         });
     window.matchMedia = () => ({ matches: false });
     const sandbox = vm.createContext({
+        Response,
         window,
         document,
         console: options.console ?? console,
@@ -65,6 +66,9 @@ export async function popupFixture(
         "ui.reuse.error": "Error",
     };
     const ctx = {
+        flowExists: () => false,
+        registerFlow() {},
+        extendFlow() {},
         capabilities: {
             get: (key) => capabilities.get(key),
             contribute: (key, value) => capabilities.set(key, value),
@@ -74,10 +78,30 @@ export async function popupFixture(
         [
             "i18n.js",
             {
+                extendI18n: async (i18n) => i18n,
                 createI18n:
                     options.createI18n ??
-                    (async () => ({
-                        t: (key) => {
+                    (async () =>
+                        typeof options === "function"
+                            ? options()
+                            : {
+                                  translate(key) {
+                                      assert.ok(translations[key], key);
+                                      return translations[key];
+                                  },
+                              }),
+            },
+        ],
+        ["flow-registry.js", {}],
+        [
+            "bundled-strings.js",
+            {
+                bundledStrings:
+                    (typeof options === "function"
+                        ? options
+                        : (options.resolveStrings ?? options.createI18n)) ??
+                    (() => ({
+                        translate: (key) => {
                             assert.ok(translations[key], key);
                             return translations[key];
                         },

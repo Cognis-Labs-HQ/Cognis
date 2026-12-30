@@ -10,7 +10,7 @@ async function imageFixture(context, failLabel) {
     };
     const fixture = await popupFixture(context, undefined, new Map(), {
         createI18n: async () => ({
-            t: (key) => {
+            translate: (key) => {
                 if (failLabel && key === "ui.reuse.image_preview")
                     throw new Error(
                         "missing_translation:ui.reuse.image_preview",

@@ -15,6 +15,7 @@ const actualFiles = new Set([
     "src/ui/reuse/duration-input.js",
     "src/ui/reuse/trusted-domains.js",
     "src/ui/reuse/i18n.js",
+    "src/ui/reuse/locale-policy.js",
     "src/ui/reuse/ui-language-state.js",
 ]);
 

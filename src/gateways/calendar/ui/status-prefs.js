@@ -15,15 +15,21 @@ export function createSettingsSection({ i18n, root, markDirty }) {
                 {
                     type: "title",
                     id: "calendar-status-updates-title",
-                    text: i18n.t("gateway.calendar.status_updates_title"),
-                    hint: i18n.t("gateway.calendar.status_updates_hint"),
-                    hintAriaLabel: i18n.t("ui.reuse.more_information"),
+                    text: i18n.translate(
+                        "gateway.calendar.status_updates_title",
+                    ),
+                    hint: i18n.translate(
+                        "gateway.calendar.status_updates_hint",
+                    ),
+                    hintAriaLabel: i18n.translate("ui.reuse.more_information"),
                 },
                 {
                     type: "toggle",
                     id: preferenceId,
                     checked: true,
-                    label: i18n.t("gateway.calendar.status_updates_allow"),
+                    label: i18n.translate(
+                        "gateway.calendar.status_updates_allow",
+                    ),
                 },
             ],
         },
@@ -37,14 +43,16 @@ export function createSettingsSection({ i18n, root, markDirty }) {
     return {
         id: "calendar-status-preference",
         targetSectionId: "general",
-        label: i18n.t("gateway.calendar.status_updates_title"),
+        label: i18n.translate("gateway.calendar.status_updates_title"),
         content,
         async onRender() {
             try {
                 savedAllowed = !(await fetchStatusPreference());
             } catch (error) {
                 showToast(
-                    i18n.t("gateway.calendar.status_updates_load_failed"),
+                    i18n.translate(
+                        "gateway.calendar.status_updates_load_failed",
+                    ),
                     { variant: "error" },
                 );
                 throw error;
@@ -65,7 +73,9 @@ export function createSettingsSection({ i18n, root, markDirty }) {
                 await saveStatusPreference(!pendingAllowed);
             } catch (error) {
                 showToast(
-                    i18n.t("gateway.calendar.status_updates_save_failed"),
+                    i18n.translate(
+                        "gateway.calendar.status_updates_save_failed",
+                    ),
                     { variant: "error" },
                 );
                 throw error;

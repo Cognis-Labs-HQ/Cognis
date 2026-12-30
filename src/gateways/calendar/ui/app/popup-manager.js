@@ -76,25 +76,27 @@ export function createCalendarPopupManager({
     async function openDeleteEventPopup(eventData) {
         const isRecurring = eventData.event.recurrence !== "none";
         await openPopup({
-            title: i18n.t("gateway.calendar.delete_event"),
+            title: i18n.translate("gateway.calendar.delete_event"),
             className: "calendar-delete-event-popup",
             body: () =>
-                `<p>${escapeHtml(i18n.t(isRecurring ? "gateway.calendar.delete_event_prompt_recurring" : "gateway.calendar.delete_event_prompt"))}</p>`,
+                `<p>${escapeHtml(i18n.translate(isRecurring ? "gateway.calendar.delete_event_prompt_recurring" : "gateway.calendar.delete_event_prompt"))}</p>`,
             actions: isRecurring
                 ? [
                       {
                           id: "cancel",
-                          label: i18n.t("ui.reuse.cancel"),
+                          label: i18n.translate("ui.reuse.cancel"),
                           variant: "neutral",
                       },
                       {
                           id: "delete-selected",
-                          label: i18n.t("gateway.calendar.delete_this_event"),
+                          label: i18n.translate(
+                              "gateway.calendar.delete_this_event",
+                          ),
                           variant: "danger",
                       },
                       {
                           id: "delete-future",
-                          label: i18n.t(
+                          label: i18n.translate(
                               "gateway.calendar.delete_future_events",
                           ),
                           variant: "danger",
@@ -103,12 +105,14 @@ export function createCalendarPopupManager({
                 : [
                       {
                           id: "delete-selected",
-                          label: i18n.t("gateway.calendar.delete_event"),
+                          label: i18n.translate(
+                              "gateway.calendar.delete_event",
+                          ),
                           variant: "danger",
                       },
                       {
                           id: "cancel",
-                          label: i18n.t("ui.reuse.cancel"),
+                          label: i18n.translate("ui.reuse.cancel"),
                           variant: "cancel",
                       },
                   ],
@@ -128,7 +132,7 @@ export function createCalendarPopupManager({
                 );
                 if (!deleteResponse.ok) {
                     showToast(
-                        i18n.t("gateway.calendar.delete_event_failed"),
+                        i18n.translate("gateway.calendar.delete_event_failed"),
                         "error",
                     );
                     return false;
@@ -138,7 +142,7 @@ export function createCalendarPopupManager({
                 syncRouteSelection();
                 refreshComposer();
                 showToast(
-                    i18n.t("gateway.calendar.delete_event_success"),
+                    i18n.translate("gateway.calendar.delete_event_success"),
                     "success",
                 );
                 return true;
@@ -166,7 +170,7 @@ export function createCalendarPopupManager({
             let eventData = await calendarUi.fetchEvent(calendarId, eventId);
             if (!eventData?.event) {
                 showToast(
-                    i18n.t("gateway.calendar.load_event_failed"),
+                    i18n.translate("gateway.calendar.load_event_failed"),
                     "error",
                 );
                 return;
@@ -222,7 +226,7 @@ export function createCalendarPopupManager({
                         ? calendarUi.EVENT_RESPONSE_OPTIONS.map(
                               (responseOption) => ({
                                   id: `respond:${responseOption}`,
-                                  label: i18n.t(
+                                  label: i18n.translate(
                                       calendarUi.getResponseActionLabelKey(
                                           responseOption,
                                       ),
@@ -240,12 +244,14 @@ export function createCalendarPopupManager({
                         ? [
                               {
                                   id: "edit",
-                                  label: i18n.t("gateway.calendar.edit_event"),
+                                  label: i18n.translate(
+                                      "gateway.calendar.edit_event",
+                                  ),
                                   variant: "secondary",
                               },
                               {
                                   id: "delete",
-                                  label: i18n.t(
+                                  label: i18n.translate(
                                       "gateway.calendar.delete_event",
                                   ),
                                   variant: "danger",
@@ -256,7 +262,7 @@ export function createCalendarPopupManager({
                         ? [
                               {
                                   id: "join-meeting",
-                                  label: i18n.t(
+                                  label: i18n.translate(
                                       "gateway.calendar.go_to_meeting",
                                   ),
                                   variant: "confirm",
@@ -265,7 +271,7 @@ export function createCalendarPopupManager({
                         : []),
                     {
                         id: "close",
-                        label: i18n.t("ui.reuse.close"),
+                        label: i18n.translate("ui.reuse.close"),
                         variant: "cancel",
                     },
                 ],
@@ -348,7 +354,9 @@ export function createCalendarPopupManager({
                             );
                         } else {
                             showToast(
-                                i18n.t("gateway.calendar.load_event_failed"),
+                                i18n.translate(
+                                    "gateway.calendar.load_event_failed",
+                                ),
                                 "error",
                             );
                         }
@@ -362,7 +370,10 @@ export function createCalendarPopupManager({
                 },
             });
         } catch {
-            showToast(i18n.t("gateway.calendar.load_event_failed"), "error");
+            showToast(
+                i18n.translate("gateway.calendar.load_event_failed"),
+                "error",
+            );
         } finally {
             setSelectedEventId("");
             syncRouteSelection();
@@ -380,7 +391,7 @@ export function createCalendarPopupManager({
         );
         if (writableCalendars.length === 0) {
             showToast(
-                i18n.t("gateway.calendar.no_writable_calendars_found"),
+                i18n.translate("gateway.calendar.no_writable_calendars_found"),
                 "warning",
             );
             return;
@@ -488,7 +499,7 @@ export function createCalendarPopupManager({
                 participantOptions.push({
                     type: "email",
                     value: email,
-                    label: `${i18n.t("gateway.calendar.send_to_email_prefix")} ${email}`,
+                    label: `${i18n.translate("gateway.calendar.send_to_email_prefix")} ${email}`,
                 });
             }
             popupSearchAbortController?.abort();
@@ -573,7 +584,7 @@ export function createCalendarPopupManager({
         }
         const showMeetingToggle = getMeetingsAvailable() && !eventData;
         await openPopup({
-            title: i18n.t(
+            title: i18n.translate(
                 eventData
                     ? "gateway.calendar.edit_event"
                     : "gateway.calendar.event_composer",
@@ -594,7 +605,7 @@ export function createCalendarPopupManager({
             actions: [
                 {
                     id: "save",
-                    label: i18n.t(
+                    label: i18n.translate(
                         eventData
                             ? "gateway.calendar.save_event"
                             : "gateway.calendar.create_event",
@@ -603,7 +614,7 @@ export function createCalendarPopupManager({
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -742,7 +753,9 @@ export function createCalendarPopupManager({
                     participantSearch.value.trim()
                 ) {
                     showToast(
-                        i18n.t("gateway.calendar.participant_select_required"),
+                        i18n.translate(
+                            "gateway.calendar.participant_select_required",
+                        ),
                         "error",
                     );
                     return false;
@@ -783,7 +796,7 @@ export function createCalendarPopupManager({
                         } catch {
                             if (signal?.aborted) return false;
                             showToast(
-                                i18n.t(
+                                i18n.translate(
                                     "gateway.calendar.create_meeting_failed",
                                 ),
                                 "error",

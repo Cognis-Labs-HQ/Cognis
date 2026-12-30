@@ -143,7 +143,7 @@ test("abort during locale settles promptly without canceling shared locale initi
     assert.equal(canceled.settled, true);
     assert.equal(canceled.value, null);
     release({
-        t: (key) => {
+        translate: (key) => {
             assert.equal(key, "ui.reuse.close");
             return "Close";
         },
@@ -214,6 +214,10 @@ for (const failure of ["open", "match", "body", "unhealthy", "empty"]) {
                                     throw new Error("cache unavailable");
                                 return {
                                     ok: failure !== "unhealthy",
+                                    status: failure === "unhealthy" ? 500 : 200,
+                                    headers: new Headers({
+                                        "content-type": "text/css",
+                                    }),
                                     text: async () => {
                                         if (failure === "body")
                                             throw new Error(
@@ -244,7 +248,12 @@ test("healthy full cached sheet opens offline and never creates a link", async (
         clock: {
             caches: {
                 open: async () => ({
-                    match: async () => ({ ok: true, text: async () => css }),
+                    match: async () => ({
+                        ok: true,
+                        status: 200,
+                        headers: new Headers({ "content-type": "text/css" }),
+                        text: async () => css,
+                    }),
                 }),
             },
         },
@@ -267,6 +276,8 @@ for (const stage of ["open", "match", "body"]) {
         });
         const response = {
             ok: true,
+            status: 200,
+            headers: new Headers({ "content-type": "text/css" }),
             text: () =>
                 stage === "body" ? pending : Promise.resolve("stale CSS"),
         };
@@ -402,6 +413,8 @@ for (const stage of ["open", "fetch", "body", "put"]) {
         let puts = 0;
         const response = {
             ok: true,
+            status: 200,
+            headers: new Headers({ "content-type": "text/css" }),
             clone() {
                 return this;
             },
@@ -519,7 +532,7 @@ test("canceled locale child preserves its live parent focus and independent scro
     controller.abort();
     assert.equal(await canceled.result, null);
     release({
-        t: () => {
+        translate: () => {
             throw new Error("Canceled child must not render");
         },
     });

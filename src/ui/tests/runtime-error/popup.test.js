@@ -1,5 +1,5 @@
+import * as bundled from "../../reuse/bundled-strings.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
-import { subscribeDiagnostics } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import test from "node:test";
@@ -65,110 +65,6 @@ test("popup styles constrain dialog height and apply themed scrollbars", () => {
     assert.match(source, /\/static\/assets\/reuse\/clipboard\.svg/);
 });
 
-test("popup caches the complete stylesheet before a service interruption", () => {
-    const source = readFileSync(
-        resolve(ROOT, "src/ui/reuse/popup/preparation.js"),
-        "utf8",
-    );
-    const entry = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
-    assert.match(entry, /export function primePopupStylesheet/);
-    assert.match(source, /stylesheetCache\.put\(POPUP_STYLESHEET_URL/);
-    assert.match(source, /stylesheetCache\?\.match\(POPUP_STYLESHEET_URL\)/);
-    assert.match(source, /const text = await cachedResponse\.text\(\)/);
-    assert.match(source, /cachedStylesheet\.textContent = text/);
-    const runtimeErrorSource = readFileSync(
-        resolve(ROOT, "src/ui/reuse/runtime-error-popup.js"),
-        "utf8",
-    );
-    assert.match(runtimeErrorSource, /void primePopupStylesheet\(\);/);
-});
-
-test("popup stylesheet priming reports cache refresh failures", async () => {
-    const originalCaches = globalThis.caches;
-    const originalConsoleError = console.error;
-    const originalFetch = globalThis.fetch;
-    const loggedErrors = [];
-    const release = subscribeDiagnostics(async (entry) => {
-        loggedErrors.push(entry);
-        return true;
-    });
-    globalThis.caches = {
-        async open() {
-            return {
-                async put() {
-                    throw new Error("storage denied");
-                },
-            };
-        },
-    };
-    globalThis.fetch = async () => new Response(".popup { display: block; }");
-    console.error = () =>
-        assert.fail("Stylesheet failures must use gateway diagnostics");
-
-    try {
-        const { primePopupStylesheet } = await import(
-            `../../reuse/popup.js?cache-error-test=${Date.now()}`
-        );
-        await primePopupStylesheet();
-    } finally {
-        globalThis.caches = originalCaches;
-        globalThis.fetch = originalFetch;
-        console.error = originalConsoleError;
-        release();
-    }
-
-    assert.equal(loggedErrors.length, 1);
-    assert.equal(loggedErrors[0].message, "popup_stylesheet_failed");
-    assert.equal(loggedErrors[0].meta.operation, "refreshStylesheetCache");
-    assert.equal(loggedErrors[0].meta.href, "/static/styles/popup.css");
-    assert.equal(loggedErrors[0].level, "error");
-    assert.equal(loggedErrors[0].meta.errorName, "Error");
-});
-
-test("popup stylesheet priming stores the actual CSS response", async () => {
-    const stylesheet = readFileSync(
-        resolve(ROOT, "src/ui/styles/popup.css"),
-        "utf8",
-    );
-    const originalCaches = globalThis.caches;
-    const originalDocument = globalThis.document;
-    const originalFetch = globalThis.fetch;
-    const installedStylesheet = { textContent: "stale stylesheet" };
-    let storedStylesheet = "";
-    let storedUrl = "";
-    globalThis.caches = {
-        async open() {
-            return {
-                async put(url, response) {
-                    storedUrl = url;
-                    storedStylesheet = await response.text();
-                },
-            };
-        },
-    };
-    globalThis.document = {
-        querySelector() {
-            return installedStylesheet;
-        },
-    };
-    globalThis.fetch = async () => new Response(stylesheet);
-
-    try {
-        const { primePopupStylesheet } = await import(
-            `../../reuse/popup.js?cache-test=${Date.now()}`
-        );
-        await primePopupStylesheet();
-    } finally {
-        globalThis.caches = originalCaches;
-        globalThis.document = originalDocument;
-        globalThis.fetch = originalFetch;
-    }
-
-    assert.equal(storedUrl, "/static/styles/popup.css");
-    assert.equal(storedStylesheet, stylesheet);
-    assert.equal(installedStylesheet.textContent, stylesheet);
-});
-
 test("release changelog popup checkbox follows the active color scheme", () => {
     const source = readFileSync(
         resolve(ROOT, "src/ui/styles/popup.css"),
@@ -221,7 +117,7 @@ test("runtime error popup suppresses crash dialogs for connection-interruption f
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -259,6 +155,7 @@ test("runtime error popup suppresses crash dialogs for connection-interruption f
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -298,7 +195,7 @@ test("runtime error popup uses full navigation fallback after reload-origin fail
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -351,6 +248,7 @@ test("runtime error popup uses full navigation fallback after reload-origin fail
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -391,7 +289,7 @@ test("runtime error popup preserves SPA back navigation when main boilerplate is
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -445,6 +343,7 @@ test("runtime error popup preserves SPA back navigation when main boilerplate is
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -485,7 +384,7 @@ test("runtime error popup keeps users on loaded pages after post-load crashes", 
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -530,6 +429,7 @@ test("runtime error popup keeps users on loaded pages after post-load crashes", 
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -558,7 +458,7 @@ test("runtime error popup caches main boilerplate lookup across recovery actions
         applyTheme() {},
         getStoredTheme: () => "light",
         shouldSuppressConnectionRecoveryPopup: () => false,
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         escapeHtml: String,
         getCurrentRoutePath: () => "/broken",
         normalizeSameOriginRoutePath: (value) => value,
@@ -588,6 +488,7 @@ test("runtime error popup caches main boilerplate lookup across recovery actions
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -634,7 +535,7 @@ test("runtime error popup copy action writes full crash detail text", async () =
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -699,6 +600,7 @@ test("runtime error popup copy action writes full crash detail text", async () =
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -769,7 +671,7 @@ test("runtime error popup copy action adds and removes copied class on success",
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -823,6 +725,7 @@ test("runtime error popup copy action adds and removes copied class on success",
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -869,7 +772,7 @@ test("runtime error popup copy action skips class toggle when overlay is not an 
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -923,6 +826,7 @@ test("runtime error popup copy action skips class toggle when overlay is not an 
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,

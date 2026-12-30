@@ -97,7 +97,7 @@ function fixture(entry = { label: "dog", fields: {} }) {
     context.bindReferenceImageUploads(
         form,
         entry,
-        { t: (key) => key },
+        { translate: (key) => key },
         controller.signal,
     );
     return {
