@@ -1,3 +1,9 @@
+import {
+    currentUserInitials,
+    buildProfileInitialImage,
+    getInitialsColor,
+} from "/static/reuse/profile-initials.js";
+import { apiFetch } from "/static/reuse/api-client.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { ensurePersistentStylesheet } from "/static/reuse/page-styles.js";
 import { uiCtx } from "/static/reuse/ui-ctx.js";
@@ -88,6 +94,51 @@ const availabilityStylesReady = ensurePersistentStylesheet(
 );
 
 /** Waits until the profile avatar and availability styles are ready. */
+const pendingProfiles = new Map();
+async function visibleAvatar(username) {
+    if (typeof username !== "string") return null;
+    const handle = username.trim().replace(/^@/, "");
+    if (!handle || handle === "." || handle === ".." || /[\/\\]/.test(handle))
+        return null;
+    const session = getAvatarContext();
+    if (!session) return null;
+    const pending = pendingProfiles.get(handle);
+    if (pending && pending.session === session) return pending.request;
+    const request = (async () => {
+        try {
+            const response = await apiFetch(
+                `/api/v1/social/users/${encodeURIComponent(handle)}/avatar`,
+                { cache: "no-store", signal: activeScope.signal },
+            );
+            if (!response.ok) return null;
+            const { data } = await response.json();
+            return session === getAvatarContext() &&
+                data?.handle &&
+                data?.displayName
+                ? data
+                : null;
+        } catch {
+            return null;
+        }
+    })();
+    pendingProfiles.set(handle, { session, request });
+    try {
+        return await request;
+    } finally {
+        if (pendingProfiles.get(handle)?.request === request)
+            pendingProfiles.delete(handle);
+    }
+}
+
+export async function getInitials(username) {
+    if (username === undefined) return currentUserInitials();
+    const profile = await visibleAvatar(username);
+    return buildProfileInitialImage({
+        label: profile?.displayName || "?",
+        colorSeed: profile?.handle,
+    });
+}
+
 export async function ensureProfileAvatarStyles() {
     await availabilityStylesReady;
 }
@@ -317,25 +368,27 @@ export function buildProfileAvatarMarkup({
     avatarClass,
     imageClass,
     fallbackClass,
+    accessibleLabel = label,
     profileHandle = null,
+    username = null,
     linkClass = "",
     showAvailability = true,
 }) {
-    const safeColorSeed = colorSeed || label;
-    const rendererAvatarClass = `${avatarClass} profile-capability-avatar`;
-    const rendererImageClass = `${imageClass} profile-capability-avatar-image`;
-    const rendererFallbackClass = `${fallbackClass} profile-capability-avatar-initials`;
+    const safeColorSeed = colorSeed || profileHandle || label;
+    const rendererAvatarClass = `${avatarClass || ""} profile-capability-avatar`;
+    const rendererImageClass = `${imageClass || ""} profile-capability-avatar-image`;
+    const rendererFallbackClass = `${fallbackClass || ""} profile-capability-avatar-initials`;
     const canHydrate = !!avatarKey;
-    const avatarContent = canHydrate
-        ? buildInitialsHtml(label, safeColorSeed, rendererFallbackClass, {
-              avatarKey,
-              imageClass: rendererImageClass,
-          })
-        : buildInitialsHtml(label, safeColorSeed, rendererFallbackClass);
+    const avatarContent = username
+        ? `<span class="profile-avatar-pending" data-avatar-username="${escapeHtml(username)}" data-avatar-fallback-class="${escapeHtml(rendererFallbackClass)}" data-avatar-image-class="${escapeHtml(rendererImageClass)}">${buildProfileInitialImage({ label: "?" })}</span>`
+        : canHydrate
+          ? buildInitialsHtml(label, safeColorSeed, rendererFallbackClass, {
+                avatarKey,
+                imageClass: rendererImageClass,
+            })
+          : buildInitialsHtml(label, safeColorSeed, rendererFallbackClass);
     const profileLink = profileHandle
-        ? `/profile/${encodeURIComponent(
-              String(profileHandle).replace(/^@/, ""),
-          )}`
+        ? `/profile/${encodeURIComponent(String(profileHandle).replace(/^@/, ""))}`
         : "";
     if (profileLink) {
         const classes = [
@@ -348,7 +401,7 @@ export function buildProfileAvatarMarkup({
         return (
             `<a class="${escapeHtml(classes)}"` +
             ` href="${escapeHtml(profileLink)}"` +
-            ` aria-label="${escapeHtml(label)}">${avatarContent}` +
+            ` aria-label="${escapeHtml(accessibleLabel)}">${avatarContent}` +
             `${showAvailability ? availabilityIndicatorMarkup(profileHandle) : ""}</a>`
         );
     }
@@ -373,6 +426,35 @@ export async function hydrateProfileAvatars(container, { signal } = {}) {
     const context = getAvatarContext();
     await ensureProfileAvatarStyles();
     if (!context || context !== getAvatarContext() || signal?.aborted) return;
+    await Promise.all(
+        Array.from(
+            container.querySelectorAll("[data-avatar-username]"),
+            async (placeholder) => {
+                const {
+                    avatarUsername,
+                    avatarFallbackClass,
+                    avatarImageClass,
+                } = placeholder.dataset;
+                const profile = await visibleAvatar(avatarUsername);
+                if (
+                    !placeholder.isConnected ||
+                    context !== getAvatarContext() ||
+                    signal?.aborted
+                )
+                    return;
+                const template = document.createElement("template");
+                template.innerHTML = buildProfileInitialImage({
+                    label: profile?.displayName || "?",
+                    colorSeed: profile?.handle,
+                    className: avatarFallbackClass,
+                    avatarKey: profile?.avatarKey,
+                    imageClass: avatarImageClass,
+                });
+                placeholder.replaceWith(template.content.firstElementChild);
+            },
+        ),
+    );
+    if (context !== getAvatarContext() || signal?.aborted) return;
     const placeholders = Array.from(
         container.querySelectorAll(
             "[data-avatar-key][data-avatar-image-class], img[data-avatar-key]",
@@ -422,8 +504,8 @@ const avatarRenderer = {
     buildContent: buildProfileAvatarContent,
     getPresentation: getProfileAvatarPresentation,
     fetch: fetchProfileAvatarBlobUrl,
-    getInitials: getProfileInitials,
-    getInitialsColor: getProfileInitialsColor,
+    getInitials,
+    getInitialsColor,
     handleError: handleProfileAvatarError,
     hydrate: hydrateProfileAvatars,
     isUnavailable: isProfileAvatarUnavailable,

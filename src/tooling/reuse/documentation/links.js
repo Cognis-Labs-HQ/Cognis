@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "../../../ui/reuse/locale-policy.js";
 import { readFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { componentManifestFiles } from "../component-files.js";
@@ -7,7 +8,10 @@ export function documentationTargets(root) {
     const targets = new Set(["changelog"]);
     const core = resolve(root, "src/docs") + sep;
     for (const path of documentationBundleFiles(root)) {
-        if (path.startsWith(core) && path.endsWith(`${sep}INFO.en.md`)) {
+        if (
+            path.startsWith(core) &&
+            path.endsWith(`${sep}INFO.${DEFAULT_LOCALE}.md`)
+        ) {
             targets.add(
                 relative(resolve(root, "src/docs"), dirname(path))
                     .split(sep)

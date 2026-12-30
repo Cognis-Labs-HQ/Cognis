@@ -1,3 +1,7 @@
+export {
+    DEFAULT_LOCALE,
+    SUPPORTED_LOCALES,
+} from "../ui/reuse/locale-policy.js";
 export * from "./contracts/secrets/cipher.js";
 export * from "./contracts/engagement/ledger.js";
 export * from "./contracts/engagement/ledger-store.js";

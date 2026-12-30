@@ -90,7 +90,7 @@ export function renderLayerCards(
                         ),
                     )
                     .join("");
-                return `<article class="library-transform-card${pathways.length ? " library-transform-card--expandable" : ""}">${renderEntryCard(entry, layer, allEntries, schema, placements, i18n)}${pathways.length ? `<section class="library-transform-pathway" hidden><button class="library-transform-close btn-neutral" type="button" data-library-transform-close aria-label="${escapeHtml(i18n.t("ui.reuse.close"))}">&times;</button>${trees}</section>` : ""}</article>`;
+                return `<article class="library-transform-card${pathways.length ? " library-transform-card--expandable" : ""}">${renderEntryCard(entry, layer, allEntries, schema, placements, i18n)}${pathways.length ? `<section class="library-transform-pathway" hidden><button class="library-transform-close btn-neutral" type="button" data-library-transform-close aria-label="${escapeHtml(i18n.translate("ui.reuse.close"))}">&times;</button>${trees}</section>` : ""}</article>`;
             })
             .join("");
     }
@@ -154,7 +154,7 @@ export function renderLayerCards(
 // TODO(character, alt-character, words, and sentences pages): Move each learner-facing layout and its styles into a dedicated adapter, faithfully reuse the current presentation there, and replace each surface with a sleek data-first relationship editor for administrators. TODO(library administration): Reduce the remaining Library UI to a standard data-first editor for creating, modifying, and deleting cards and freely editing cross-layer relationships; persist administrator overrides so provider restarts and content updates cannot clobber them.
 export function renderBrowser(schemas, entries, i18n, requestedLayer = null) {
     if (!schemas.length)
-        return `<p>${escapeHtml(i18n.t("gateway.study.library_empty"))}</p>`;
+        return `<p>${escapeHtml(i18n.translate("gateway.study.library_empty"))}</p>`;
     const classifications = createClassificationResolver(schemas, entries);
     entries = entries.map((entry) => classifications.project(entry));
     return schemas
@@ -217,13 +217,13 @@ export function renderBrowser(schemas, entries, i18n, requestedLayer = null) {
                     );
                     const contents = cards
                         ? cards
-                        : `<p class="library-layer-empty">${escapeHtml(i18n.t("gateway.study.library_layer_empty"))}</p>`;
+                        : `<p class="library-layer-empty">${escapeHtml(i18n.translate("gateway.study.library_layer_empty"))}</p>`;
                     const rowSize = layer.grid?.rowSize;
-                    return `<section class="library-layer-panel" role="tabpanel" id="library-panel-${schemaIndex}-${layerIndex}" aria-labelledby="library-tab-${schemaIndex}-${layerIndex}" data-library-panel="${escapeHtml(layer.id)}"${layerIndex === 0 ? "" : " hidden"}>${renderLayerFilters(layer, layerEntries, i18n, schema.language)}<div class="library-entry-grid${layer.minimal ? " library-entry-grid--minimal" : ""}${view?.layout === "transformTree" ? " library-entry-grid--transform-tree" : ""}"${requestedLayer && !layer.grid ? " data-composer-viewport-body" : ""}${rowSize ? ` style="--library-grid-row-size: ${rowSize}"` : ""}>${contents}</div><p class="library-filter-empty" hidden>${escapeHtml(i18n.t("gateway.study.library_filter_empty"))}</p></section>`;
+                    return `<section class="library-layer-panel" role="tabpanel" id="library-panel-${schemaIndex}-${layerIndex}" aria-labelledby="library-tab-${schemaIndex}-${layerIndex}" data-library-panel="${escapeHtml(layer.id)}"${layerIndex === 0 ? "" : " hidden"}>${renderLayerFilters(layer, layerEntries, i18n, schema.language)}<div class="library-entry-grid${layer.minimal ? " library-entry-grid--minimal" : ""}${view?.layout === "transformTree" ? " library-entry-grid--transform-tree" : ""}"${requestedLayer && !layer.grid ? " data-composer-viewport-body" : ""}${rowSize ? ` style="--library-grid-row-size: ${rowSize}"` : ""}>${contents}</div><p class="library-filter-empty" hidden>${escapeHtml(i18n.translate("gateway.study.library_filter_empty"))}</p></section>`;
                 })
                 .join("");
             if (!visibleLayers.length) return "";
-            return `<section class="library-schema${requestedLayer ? " library-schema--layer-page" : ""}" data-library-schema-id="${escapeHtml(schema.id)}"><h2>${escapeHtml(requestedLayer ? localizedLabel(visibleLayers[0].metadata, schema.language) || visibleLayers[0].id : schemaLabel)}</h2>${requestedLayer ? "" : `<div class="library-layer-tabs" role="tablist" aria-label="${escapeHtml(i18n.t("gateway.study.library_layers"))}">${tabs}</div>`}${panels}</section>`;
+            return `<section class="library-schema${requestedLayer ? " library-schema--layer-page" : ""}" data-library-schema-id="${escapeHtml(schema.id)}"><h2>${escapeHtml(requestedLayer ? localizedLabel(visibleLayers[0].metadata, schema.language) || visibleLayers[0].id : schemaLabel)}</h2>${requestedLayer ? "" : `<div class="library-layer-tabs" role="tablist" aria-label="${escapeHtml(i18n.translate("gateway.study.library_layers"))}">${tabs}</div>`}${panels}</section>`;
         })
         .join("");
 }

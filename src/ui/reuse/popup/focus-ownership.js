@@ -1,8 +1,16 @@
 /**
  * Coordinates explicit, lifetime-bound focus delegation for shared popups.
- * Public export: popupFocusOwnership resolves the shared ui:popupFocus capability.
+ * Public exports: activePopup finds the current modal and popupFocusOwnership resolves ui:popupFocus.
  * @example const ownership = popupFocusOwnership(ctx); ownership.delegate(overlay, options);
  */
+
+/**
+ * @param {Document} document Current browser document.
+ * @returns {Element|undefined} The last modal still accepting keyboard input.
+ */
+export function activePopup(document) {
+    return [...document.querySelectorAll("[data-popup-active]")].at(-1);
+}
 
 /**
  * @param {object} ctx Shared browser capability context.

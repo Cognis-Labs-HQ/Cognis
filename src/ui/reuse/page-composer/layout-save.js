@@ -51,7 +51,7 @@ function registerSaveFlow(ctx) {
     ctx.extendFlow(FLOW, "notify", { id: FLOW }, ({ input, data }) => {
         if (input.signal?.aborted) return;
         input.notify(
-            input.i18n.t(
+            input.i18n.translate(
                 data.failed
                     ? "ui.reuse.layout_save_failed"
                     : "ui.reuse.layout_saved",
@@ -72,7 +72,7 @@ function registerSaveFlow(ctx) {
  * @param {object} options.ctx Host with flowExists/registerFlow/extendFlow/runFlow and capabilities.
  * @param {function(string, object, number, object, AbortSignal=): Promise<object>} options.save Raw persistence operation.
  * @param {function(string, object): void} options.notify Localized toast presenter.
- * @param {{t: function(string): string}} options.i18n Translation lookup, including save feedback keys.
+ * @param {{translate: function(string): string}} options.i18n Translation lookup, including save feedback keys.
  * @param {AbortSignal} [options.signal] Page lifetime; cancels requests and suppresses late feedback.
  * @returns {function(string, object, number, object): Promise<object|null>} Save(key, profiles, columns, layout); updated profiles on success, null on persistence failure/cancellation.
  */

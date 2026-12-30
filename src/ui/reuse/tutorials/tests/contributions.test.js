@@ -22,7 +22,7 @@ test("composed tutorials enforce role changes, visible page scopes and page life
         minRole: "admin",
         root,
         signal: lifetime.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "controls",
@@ -90,7 +90,7 @@ test("a failed component guide mount rolls back earlier definitions and targets"
             root,
             signal: state.ctx.signal,
             i18n: {
-                t: (key) => {
+                translate: (key) => {
                     if (key === "missing")
                         throw new Error("missing_translation");
                     return key;
@@ -151,7 +151,7 @@ test("a failed composed page rolls back all earlier tutorial owners and permits 
             lifetime,
             tutorials,
             i18n: {
-                t(key) {
+                translate(key) {
                     if (key === "second")
                         throw new Error("missing_translation");
                     return key;
@@ -167,7 +167,7 @@ test("a failed composed page rolls back all earlier tutorial owners and permits 
         root,
         lifetime: replacement,
         tutorials,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
     });
     assert.equal((await state.api.list()).length, 2);
     state.window.dispatchEvent(new Event("cognis:route-will-change"));
@@ -197,7 +197,7 @@ test("explicit first-match targets select the first usable control while unique 
         owner: "ui.precise",
         root,
         signal: owner.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "controls",
@@ -232,7 +232,7 @@ test("explicit first-match targets select the first usable control while unique 
             owner: "ui.invalid",
             root,
             signal: owner.signal,
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             definitions: [
                 {
                     id: "controls",
@@ -272,7 +272,7 @@ test("first-match selection cannot highlight another section's controls", async 
         owner: "ui.scoped",
         root,
         signal: new AbortController().signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "controls",
@@ -319,7 +319,7 @@ test("a visibility requirement permits sibling controls inside the component roo
         owner: "component.visibility",
         root,
         signal: state.ctx.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "controls",
@@ -364,7 +364,7 @@ test("invalid visibility selectors fail registration and release the owner", asy
                 owner: "component.invalid-visibility",
                 root,
                 signal: state.ctx.signal,
-                i18n: { t: (key) => key },
+                i18n: { translate: (key) => key },
                 definitions: [
                     {
                         id: "controls",
@@ -398,7 +398,7 @@ test("first-match targets retain their card when hover changes candidate orderin
         owner: "cards",
         root,
         signal: state.ctx.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "browse",
@@ -457,7 +457,7 @@ test("detail targets resolve only inside the explicitly owned portal while the p
         owner: "portal.owner",
         root,
         signal: state.ctx.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "details",
@@ -514,7 +514,7 @@ test("related steps retain one selected container after cards reorder", async (c
         owner: "related.cards",
         root,
         signal: state.ctx.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         definitions: [
             {
                 id: "browse",

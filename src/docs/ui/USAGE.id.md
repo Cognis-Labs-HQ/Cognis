@@ -28,11 +28,11 @@ Di Administrasi → Komponen, label status, indikator kesehatan, dan sakelar day
 
 2. Gunakan key `ui.reuse.*` untuk label yang muncul di lebih dari satu halaman, dan `ui.app.<page>.*` untuk teks khusus halaman.
 
-3. Ambil nilainya di JS dengan `i18n.t()`:
+3. Ambil nilainya di JS dengan `i18n.translate()`:
 
     ```js
     const i18n = await createI18n();
-    element.textContent = i18n.t("ui.app.mypage.my_label");
+    element.textContent = i18n.translate("ui.app.mypage.my_label");
     ```
 
 4. Untuk template HTML statis, tambahkan atribut `data-i18n` dan panggil `applyStaticTranslations(i18n)` sekali setelah render:
