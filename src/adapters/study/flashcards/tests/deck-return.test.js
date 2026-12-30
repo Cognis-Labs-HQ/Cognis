@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import { guides } from "../ui/app/guides.js";
 import * as offlineState from "../../../../ui/reuse/offline-state.js";
 import {
@@ -16,11 +17,11 @@ import {
     createPracticeSession,
     resumePracticeSession,
 } from "../ui/app/practice-session.js";
-import {
-    flashcardsRoute,
-    deckMatchesLanguage,
-    deckRouteKey,
-} from "../ui/app/language.js";
+
+const { flashcardsRoute, deckMatchesLanguage, deckRouteKey } = loadTestModule(
+    new URL("../ui/app/language.js", import.meta.url),
+    { "/static/reuse/locale-policy.js": localePolicy },
+);
 
 test("Back from Explore remounts the complete locked-mode deck at the saved card with working Previous and Next", async (context) => {
     const cards = ["one", "two", "three"].map((id) => ({
@@ -114,7 +115,7 @@ test("Back from Explore remounts the complete locked-mode deck at the saved card
         location,
         window: { addEventListener() {} },
         document: { documentElement: { lang: "en" } },
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         applyDocumentTitle() {},
         loadStudyNestedNavigationModel: async () => ({
             selectedLanguageCode: "ja",
@@ -201,6 +202,7 @@ test("Back from Explore remounts the complete locked-mode deck at the saved card
     environment.renderDeckCompletion = loadTestModule(
         new URL("../ui/app/markup.js", import.meta.url),
         {
+            "/static/reuse/locale-policy.js": localePolicy,
             "../reuse/review.js": environment,
             "/static/reuse/format-template.js": environment,
             "/static/reuse/escape-html.js": environment,

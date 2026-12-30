@@ -235,3 +235,14 @@ test("gateway dialect helper insertIgnore delegates a structured command", async
         },
     });
 });
+
+test("explicit select limits accept safe integers beyond 10000 and reject unsafe values", () => {
+    const select = (limit?: number) =>
+        buildStructuredDatabaseCommandStatement(
+            { option: "SELECT", table: "records", limit },
+            POSTGRESQL_STRUCTURED_DATABASE_DIALECT,
+        );
+    assert.doesNotMatch(select().sql, /LIMIT/);
+    assert.match(select(12001).sql, /LIMIT 12001$/);
+    assert.throws(() => select(Number.MAX_SAFE_INTEGER + 1), /safe integer/);
+});

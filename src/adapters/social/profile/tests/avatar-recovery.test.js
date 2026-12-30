@@ -45,7 +45,7 @@ test("reopening a preview preserves the same loaded avatar node", async (context
     const main = state.document.querySelector("main");
     main.innerHTML = '<a href="/profile/alice">Alice</a>';
     const link = main.firstElementChild;
-    state.preview.bindProfilePreviews({ t: () => "Loading" });
+    state.preview.bindProfilePreviews({ translate: () => "Loading" });
     link.dispatchEvent(
         new state.window.FocusEvent("focusin", { bubbles: true }),
     );

@@ -11,7 +11,7 @@ test("read receipt and reaction details retain shared timestamp formatting", asy
         readAt: "2026-01-15T14:30:00.000Z",
     };
     state.showReadReceiptHoverPopup(state.container, [reader], {
-        t: (key) => key,
+        translate: (key) => key,
     });
     assert.match(state.popups[0][1], /2026-01-15 14:30/);
     await state.openReactionDetailsPopup(
@@ -22,7 +22,7 @@ test("read receipt and reaction details retain shared timestamp formatting", asy
                 reactedBy: [{ ...reader, reactedAt: reader.readAt }],
             },
         ],
-        { t: (key) => key },
+        { translate: (key) => key },
     );
     assert.match(state.popups[1].body, /2026-01-15 14:30/);
 });

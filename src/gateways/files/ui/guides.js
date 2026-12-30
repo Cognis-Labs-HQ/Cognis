@@ -11,7 +11,7 @@ export const guides = [
                         highlightNext: true,
                         id: "default-quota",
                         selector:
-                            '[data-files-quota-admin]>label>input[name="global"]',
+                            '[data-files-quota-admin] .file-size-control input[name="global"]',
                         titleKey:
                             "gateway.files.tutorial.quotas.default.quota.title",
                         bodyKey:

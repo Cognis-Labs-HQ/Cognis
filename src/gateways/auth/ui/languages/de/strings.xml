@@ -88,7 +88,7 @@
   <string name="ui.app.login.not_registered.title">Noch nicht registriert?</string>
   <string name="ui.app.login.not_registered.body">Erstelle ein kostenloses Konto und leg noch heute los.</string>
   <string name="ui.app.login.not_registered.link">Jetzt anmelden!</string>
-  <string name="ui.page.title.login">Cognis - Login</string>
+  <string name="ui.page.title.login">Cognis - Anmelden</string>
   <string name="ui.app.login.reason.account_archived">Dein Konto ist archiviert. Kontaktiere einen Administrator, um den Zugriff wiederherzustellen.</string>
   <string name="ui.app.login.reason.account_deactivated">Dein Konto ist deaktiviert. Melde dich erneut an, um Interaktionen wiederherzustellen.</string>
   <string name="ui.app.login.sso_callback_failed">Single Sign-on konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.</string>

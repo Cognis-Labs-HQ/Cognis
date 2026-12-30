@@ -18,7 +18,7 @@
  *   });
  *   runTypingShowcase(samples);
  *
- * @param {{ t: (key: string) => string }} i18n
+ * @param {{ translate: (key: string) => string }} i18n
  * @param {{ fallbackKeys?: string[] }} [options]
  * @returns {Promise<string[]>}
  */
@@ -58,7 +58,7 @@ export async function loadAuthTypingSamples(
         // Public typing-message contributions are best-effort.
     }
     const translated = keys
-        .map((key) => ({ key, value: i18n.t(key) }))
+        .map((key) => ({ key, value: i18n.translate(key) }))
         .filter(
             ({ key, value }) =>
                 typeof value === "string" && value.length > 0 && value !== key,

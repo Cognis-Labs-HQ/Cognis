@@ -1,3 +1,5 @@
+import * as profileInitials from "../../../../ui/reuse/profile-initials.js";
+import * as searchCategories from "../ui/search-categories.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { readFileSync } from "node:fs";
 import { webcrypto } from "node:crypto";
@@ -102,6 +104,8 @@ export function avatarFixture(context, { menu = false } = {}) {
         return request(...args);
     };
     const shared = {
+        "/static/reuse/profile-initials.js": profileInitials,
+        "./search-categories.js": searchCategories,
         "/static/reuse/ui-ctx.js": { uiCtx },
         "/static/reuse/api-client.js": { apiFetch },
         "/static/reuse/escape-html.js": { escapeHtml },
@@ -184,7 +188,7 @@ export function avatarFixture(context, { menu = false } = {}) {
             ...shared,
             "./navbar-avatar-provider.js": avatarProvider,
             "/static/reuse/i18n.js": {
-                createI18n: async () => ({ t: () => "Profile" }),
+                createI18n: async () => ({ translate: () => "Profile" }),
                 applyStaticTranslations: () => {},
             },
             "./profile-avatar.js": avatar,
@@ -216,6 +220,10 @@ export function avatarFixture(context, { menu = false } = {}) {
     const navbar = loadTestModule(
         new URL("../../../../ui/layouts/navbar-avatar.js", import.meta.url),
         {
+            "../reuse/profile-initials.js": {
+                currentUserInitials: () => "?",
+                rememberNavbarProfile() {},
+            },
             "../reuse/capabilities.js": createDiagnosticFixture(),
             "../reuse/ui-ctx.js": { uiCtx },
         },

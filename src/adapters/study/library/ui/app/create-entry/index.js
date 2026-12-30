@@ -80,23 +80,23 @@ export async function chooseCreateLayer({
     let select;
     const tutorialLifetime = new AbortController();
     const action = await openPopup({
-        title: i18n.t("gateway.study.library_create"),
-        body: `<label><span>${escapeHtml(i18n.t("gateway.study.library_composer_layer"))}</span><select data-library-create-layer>${permitted.map((layer) => `<option value="${escapeHtml(layer.id)}"${layer.id === preferredLayerId ? " selected" : ""}>${escapeHtml(localizedLabel(layer.metadata, schema.language) || layer.id)}</option>`).join("")}</select></label>`,
+        title: i18n.translate("gateway.study.library_create"),
+        body: `<label><span>${escapeHtml(i18n.translate("gateway.study.library_composer_layer"))}</span><select data-library-create-layer>${permitted.map((layer) => `<option value="${escapeHtml(layer.id)}"${layer.id === preferredLayerId ? " selected" : ""}>${escapeHtml(localizedLabel(layer.metadata, schema.language) || layer.id)}</option>`).join("")}</select></label>`,
         actions: [
             {
                 id: "import",
-                label: i18n.t("ui.reuse.import"),
+                label: i18n.translate("ui.reuse.import"),
                 variant: "neutral",
             },
             {
                 id: "continue",
                 prompt: true,
-                label: i18n.t("ui.reuse.next"),
+                label: i18n.translate("ui.reuse.next"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -242,7 +242,7 @@ export async function openCreateEntryPopup({
         (provider) => !strokeLookupProviders.includes(provider),
     );
     const lookupButton = (provider, focused = false) =>
-        `<button class="btn-neutral" type="button" data-library-lookup-provider="${escapeHtml(provider.id)}" data-library-lookup-kind="${focused ? "strokePattern" : "dictionary"}"${focused ? ` aria-label="${escapeHtml(`${i18n.t("ui.reuse.lookup")}: ${localizedLabel(provider.metadata, document.documentElement.lang) || provider.id}`)}"` : ""}>${escapeHtml(focused ? i18n.t("ui.reuse.lookup") : i18n.t("gateway.study.library_lookup_with").replace("{{ service }}", localizedLabel(provider.metadata, document.documentElement.lang) || provider.id))}</button>`;
+        `<button class="btn-neutral" type="button" data-library-lookup-provider="${escapeHtml(provider.id)}" data-library-lookup-kind="${focused ? "strokePattern" : "dictionary"}"${focused ? ` aria-label="${escapeHtml(`${i18n.translate("ui.reuse.lookup")}: ${localizedLabel(provider.metadata, document.documentElement.lang) || provider.id}`)}"` : ""}>${escapeHtml(focused ? i18n.translate("ui.reuse.lookup") : i18n.translate("gateway.study.library_lookup_with").replace("{{ service }}", localizedLabel(provider.metadata, document.documentElement.lang) || provider.id))}</button>`;
     const lookupActions = `<div class="library-composer-lookups" hidden>${generalLookupProviders.map((provider) => lookupButton(provider)).join("")}</div>`;
     const strokeLookupActions = strokeLookupProviders
         .map((provider) => lookupButton(provider, true))
@@ -250,16 +250,16 @@ export async function openCreateEntryPopup({
     const compositionInput = supportsTextComposition
         ? ""
         : supportsRawInput
-          ? `<section class="library-composer-text"><label><span>${escapeHtml(i18n.t("gateway.study.library_composer_text"))}</span><input data-library-composer-text data-library-free-text autocomplete="off" value="${escapeHtml(initialLabel)}" required></label><div class="library-composer-assistance">${lookupActions}</div></section>`
+          ? `<section class="library-composer-text"><label><span>${escapeHtml(i18n.translate("gateway.study.library_composer_text"))}</span><input data-library-composer-text data-library-free-text autocomplete="off" value="${escapeHtml(initialLabel)}" required></label><div class="library-composer-assistance">${lookupActions}</div></section>`
           : "";
     const publishControls = `<input name="scope" type="hidden" value="${canPublishEveryone ? "global" : "user"}">${
         access.readable.some(({ scope }) => scope === "global") &&
         !canPublishEveryone
-            ? `<label class="library-admin-checkbox library-publish-choice"><input name="publishEveryone" type="checkbox" class="choice-checkbox"><span>${escapeHtml(i18n.t("gateway.study.library_publish_everyone"))}</span>${renderInfoTooltip(i18n.t("gateway.study.library_publish_everyone_info"), i18n.t("ui.reuse.more_information"))}</label>`
+            ? `<label class="library-admin-checkbox library-publish-choice"><input name="publishEveryone" type="checkbox" class="choice-checkbox"><span>${escapeHtml(i18n.translate("gateway.study.library_publish_everyone"))}</span>${renderInfoTooltip(i18n.translate("gateway.study.library_publish_everyone_info"), i18n.translate("ui.reuse.more_information"))}</label>`
             : ""
     }${
         writableClasses.length && !canPublishEveryone
-            ? `<label class="library-admin-checkbox"><input name="publishClass" type="checkbox" class="choice-checkbox" data-library-publish-class-toggle> <span>${escapeHtml(i18n.t("gateway.study.library_publish_class_option"))}</span></label><label data-library-class-choice hidden><span>${escapeHtml(i18n.t("gateway.study.library_class"))}</span><select name="classId">${writableClasses.map(({ scopeId }) => `<option value="${escapeHtml(scopeId)}">${escapeHtml(scopeId)}</option>`).join("")}</select></label>`
+            ? `<label class="library-admin-checkbox"><input name="publishClass" type="checkbox" class="choice-checkbox" data-library-publish-class-toggle> <span>${escapeHtml(i18n.translate("gateway.study.library_publish_class_option"))}</span></label><label data-library-class-choice hidden><span>${escapeHtml(i18n.translate("gateway.study.library_class"))}</span><select name="classId">${writableClasses.map(({ scopeId }) => `<option value="${escapeHtml(scopeId)}">${escapeHtml(scopeId)}</option>`).join("")}</select></label>`
             : '<input type="hidden" name="classId" value="">'
     }${compositionInput}${renderComposerExtras(constructor, editingLayer, entries, schema)}`;
     const { html, builder } = editorBody(
@@ -278,9 +278,9 @@ export async function openCreateEntryPopup({
         {
             labelText:
                 layer.semanticRole === "compoundWritingUnit"
-                    ? i18n.t("gateway.study.library_composer_text")
+                    ? i18n.translate("gateway.study.library_composer_text")
                     : localizedLabel(constructor.label, schema.language) ||
-                      i18n.t("gateway.study.library_admin_label"),
+                      i18n.translate("gateway.study.library_admin_label"),
             includeAlwaysShowDefinition:
                 constructor.allowAlwaysShowDefinition === true,
             includeHidden: false,
@@ -377,7 +377,9 @@ export async function openCreateEntryPopup({
             if (dependencies.length) {
                 showToast(
                     i18n
-                        .t("gateway.study.library_publish_dependencies_first")
+                        .translate(
+                            "gateway.study.library_publish_dependencies_first",
+                        )
                         .replace(
                             "{{ cards }}",
                             dependencies.map(({ label }) => label).join(" · "),
@@ -405,13 +407,15 @@ export async function openCreateEntryPopup({
                     });
                 } catch {
                     showToast(
-                        i18n.t("gateway.study.library_publish_saved_personal"),
+                        i18n.translate(
+                            "gateway.study.library_publish_saved_personal",
+                        ),
                         { variant: "error" },
                     );
                 }
             }
             nestedDefinitionIds.length = 0;
-            showToast(i18n.t("gateway.study.library_create_success"), {
+            showToast(i18n.translate("gateway.study.library_create_success"), {
                 variant: "success",
             });
             return created;
@@ -420,19 +424,21 @@ export async function openCreateEntryPopup({
                 const conflictId = error.details?.conflictEntryId;
                 if (conflictId) {
                     const decision = await openPopup({
-                        title: i18n.t("gateway.study.library_conflict_title"),
-                        body: `<p>${escapeHtml(i18n.t("gateway.study.library_conflict_body"))}</p>`,
+                        title: i18n.translate(
+                            "gateway.study.library_conflict_title",
+                        ),
+                        body: `<p>${escapeHtml(i18n.translate("gateway.study.library_conflict_body"))}</p>`,
                         actions: [
                             {
                                 id: "continue",
-                                label: i18n.t(
+                                label: i18n.translate(
                                     "gateway.study.library_request_merge",
                                 ),
                                 variant: "confirm",
                             },
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "cancel",
                             },
                         ],
@@ -445,7 +451,7 @@ export async function openCreateEntryPopup({
                         );
                         nestedDefinitionIds.length = 0;
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 result.request
                                     ? "gateway.study.library_merge_requested"
                                     : "gateway.study.library_merge_completed",
@@ -455,7 +461,7 @@ export async function openCreateEntryPopup({
                         return result.entry;
                     } catch (mergeError) {
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 mergeError.message ===
                                     "reference_visibility_too_low"
                                     ? "gateway.study.library_merge_scope_error"
@@ -470,8 +476,10 @@ export async function openCreateEntryPopup({
             const message = error.message.startsWith(
                 "field_reference_group_mismatch:",
             )
-                ? i18n.t("gateway.study.library_pronunciation_group_error")
-                : i18n.t("gateway.study.library_create_error");
+                ? i18n.translate(
+                      "gateway.study.library_pronunciation_group_error",
+                  )
+                : i18n.translate("gateway.study.library_create_error");
             showToast(message, {
                 variant: "error",
             });
@@ -481,7 +489,7 @@ export async function openCreateEntryPopup({
     const audioController = new AbortController();
     const action = await openPopup({
         title: i18n
-            .t("gateway.study.library_create_typed")
+            .translate("gateway.study.library_create_typed")
             .replace("{type}", cardType),
         body: html,
         maxWidth: "min(72rem, 96vw)",
@@ -489,12 +497,12 @@ export async function openCreateEntryPopup({
         actions: [
             {
                 id: "create",
-                label: i18n.t("gateway.study.library_create"),
+                label: i18n.translate("gateway.study.library_create"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -510,15 +518,18 @@ export async function openCreateEntryPopup({
                 activeForm,
                 editingLayer,
                 schema,
-                i18n.t("gateway.study.library_validation_error"),
+                i18n.translate("gateway.study.library_validation_error"),
             );
             const invalidForm =
                 activeForm?.querySelector('[data-uploading="true"]') ||
                 !activeForm?.checkValidity();
             if (invalidForm) {
-                showToast(i18n.t("gateway.study.library_validation_error"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_validation_error"),
+                    {
+                        variant: "error",
+                    },
+                );
                 activeForm?.revealFirstInvalidField?.();
                 return false;
             }
@@ -531,7 +542,7 @@ export async function openCreateEntryPopup({
                 const [messageKey, limitName] = limitViolation;
                 showToast(
                     i18n
-                        .t(messageKey)
+                        .translate(messageKey)
                         .replace(
                             "{{ count }}",
                             String(LIBRARY_COMPOSER_LIMITS[limitName]),
@@ -733,7 +744,7 @@ export async function openCreateEntryPopup({
                 ) {
                     showToast(
                         i18n
-                            .t("gateway.study.library_definition_limit")
+                            .translate("gateway.study.library_definition_limit")
                             .replace(
                                 "{{ count }}",
                                 String(LIBRARY_COMPOSER_LIMITS.definitions),
@@ -755,9 +766,12 @@ export async function openCreateEntryPopup({
                             : { scope: "user" },
                     });
                 } catch {
-                    showToast(i18n.t("gateway.study.library_create_error"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("gateway.study.library_create_error"),
+                        {
+                            variant: "error",
+                        },
+                    );
                     return;
                 }
                 if (!result) return;
@@ -766,7 +780,9 @@ export async function openCreateEntryPopup({
                 linkDefinition(form, schema, editingLayer, entries, definition);
                 if (!created)
                     showToast(
-                        i18n.t("gateway.study.library_definition_reused"),
+                        i18n.translate(
+                            "gateway.study.library_definition_reused",
+                        ),
                         { variant: "success" },
                     );
             });

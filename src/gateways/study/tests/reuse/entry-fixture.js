@@ -1,3 +1,5 @@
+import * as searchCategories from "../../../../ui/reuse/search-util/categories.js";
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import assert from "node:assert/strict";
 import {
     loadTestModule,
@@ -143,6 +145,7 @@ export async function createEntryFixture(context, { direct = false } = {}) {
     const language = loadTestModule(
         new URL("../../ui/language.js", import.meta.url),
         {
+            "/static/reuse/locale-policy.js": localePolicy,
             "/static/reuse/access-role.js": { isAdminScope: () => false },
         },
         globals,
@@ -150,6 +153,7 @@ export async function createEntryFixture(context, { direct = false } = {}) {
     const dictionarySearch = loadTestModule(
         new URL("../../ui/sub-navigation-search.js", import.meta.url),
         {
+            "/static/reuse/locale-policy.js": localePolicy,
             "/static/reuse/form-builder.js": { createFormBuilder: fail },
             "/static/reuse/escape-html.js": { escapeHtml },
             "/static/reuse/popup.js": { openPopup: fail },
@@ -162,6 +166,8 @@ export async function createEntryFixture(context, { direct = false } = {}) {
     const subnav = loadTestModule(
         new URL("../../ui/sub-navigation.js", import.meta.url),
         {
+            "/static/reuse/search-util/categories.js": searchCategories,
+            "/static/reuse/locale-policy.js": localePolicy,
             "./language-labels.js": loadTestModule(
                 new URL("../../ui/language-labels.js", import.meta.url),
                 {},
@@ -186,7 +192,7 @@ export async function createEntryFixture(context, { direct = false } = {}) {
         },
         globals,
     );
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     host.ctx.capabilities.contribute("ui:log", (...args) =>
         state.logs.push(args),
     );
@@ -286,6 +292,7 @@ export async function createEntryFixture(context, { direct = false } = {}) {
     const mount = await importTestModule(
         new URL("../../ui/study.js", import.meta.url),
         {
+            "/static/reuse/search-util/categories.js": searchCategories,
             ...host.imports,
             "./offline-page.js": {
                 mountOfflineStudyPage: async (_root, options) =>

@@ -94,7 +94,7 @@ export function mountShareButton({
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = "🔗";
     const label = document.createElement("span");
-    label.textContent = shareI18n.t("share.action");
+    label.textContent = shareI18n.translate("share.action");
     button.append(icon, label);
     if (title) {
         button.title = title;

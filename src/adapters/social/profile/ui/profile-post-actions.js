@@ -59,7 +59,7 @@ export function createProfilePostActions({
                 }
                 refreshPage();
             } else {
-                showToast(i18n.t("ui.app.profile.post_failed"), {
+                showToast(i18n.translate("ui.app.profile.post_failed"), {
                     variant: "error",
                 });
             }
@@ -78,7 +78,7 @@ export function createProfilePostActions({
             );
             if (delivered) return;
             showToast(
-                i18n.t(
+                i18n.translate(
                     error.message === "offline_outbox_full"
                         ? "ui.reuse.offline_buffer_full_body"
                         : "ui.app.profile.post_failed",
@@ -92,18 +92,18 @@ export function createProfilePostActions({
 
     async function doDeletePost(postId) {
         const result = await openPopup({
-            title: i18n.t("ui.app.profile.delete_post_confirm"),
+            title: i18n.translate("ui.app.profile.delete_post_confirm"),
             body: "",
             variant: "danger",
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.discard"),
+                    label: i18n.translate("ui.reuse.discard"),
                     variant: "cancel",
                 },
                 {
                     id: "confirm",
-                    label: i18n.t("ui.app.profile.delete_post"),
+                    label: i18n.translate("ui.app.profile.delete_post"),
                     variant: "confirm",
                 },
             ],
@@ -127,18 +127,18 @@ export function createProfilePostActions({
         const isFollowingTarget = Boolean(relationship?.following);
         if (isFollowingTarget) {
             const result = await openPopup({
-                title: i18n.t("ui.app.profile.unfollow_confirm_title"),
-                body: `<p>${escapeHtml(i18n.t("ui.app.profile.unfollow_confirm_body"))}</p><strong>${escapeHtml(handle)}</strong>`,
+                title: i18n.translate("ui.app.profile.unfollow_confirm_title"),
+                body: `<p>${escapeHtml(i18n.translate("ui.app.profile.unfollow_confirm_body"))}</p><strong>${escapeHtml(handle)}</strong>`,
                 variant: "danger",
                 actions: [
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                     {
                         id: "confirm",
-                        label: i18n.t("ui.app.profile.unfollow"),
+                        label: i18n.translate("ui.app.profile.unfollow"),
                         variant: "confirm",
                     },
                 ],
@@ -194,7 +194,7 @@ export function createProfilePostActions({
                 refreshProfileHero();
                 refreshProfileCards(["followers", "following", "suggested"]);
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         isFollowingTarget
                             ? "ui.app.profile.unfollowed_toast"
                             : "ui.app.profile.followed_toast",
@@ -219,14 +219,20 @@ export function createProfilePostActions({
                 return;
             }
             if (response.status === 403) {
-                showToast(i18n.t("ui.app.profile.follow_hidden_toast"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.follow_hidden_toast"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
-            showToast(i18n.t("ui.app.profile.follow_unavailable_toast"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("ui.app.profile.follow_unavailable_toast"),
+                {
+                    variant: "error",
+                },
+            );
         } finally {
             pendingFollowHandles.delete(handle);
             if (followButton instanceof HTMLButtonElement) {
@@ -239,18 +245,20 @@ export function createProfilePostActions({
     async function doBlockUser() {
         const { urlHandle, relationship, profile } = getState();
         const result = await openPopup({
-            title: i18n.t("ui.app.profile.block_user"),
-            body: escapeHtml(i18n.t("ui.app.profile.block_user_confirm")),
+            title: i18n.translate("ui.app.profile.block_user"),
+            body: escapeHtml(
+                i18n.translate("ui.app.profile.block_user_confirm"),
+            ),
             variant: "danger",
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.discard"),
+                    label: i18n.translate("ui.reuse.discard"),
                     variant: "cancel",
                 },
                 {
                     id: "confirm",
-                    label: i18n.t("ui.app.profile.block_user_action"),
+                    label: i18n.translate("ui.app.profile.block_user_action"),
                     variant: "confirm",
                 },
             ],
@@ -282,18 +290,20 @@ export function createProfilePostActions({
     async function doUnblockUser() {
         const { urlHandle, relationship } = getState();
         const result = await openPopup({
-            title: i18n.t("ui.app.profile.unblock_user"),
-            body: escapeHtml(i18n.t("ui.app.profile.unblock_user_confirm")),
+            title: i18n.translate("ui.app.profile.unblock_user"),
+            body: escapeHtml(
+                i18n.translate("ui.app.profile.unblock_user_confirm"),
+            ),
             variant: "danger",
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
                 {
                     id: "confirm",
-                    label: i18n.t("ui.app.profile.unblock_user_action"),
+                    label: i18n.translate("ui.app.profile.unblock_user_action"),
                     variant: "confirm",
                 },
             ],
@@ -322,23 +332,29 @@ export function createProfilePostActions({
                 body: JSON.stringify({ handles: [profile.handle] }),
             });
             if (!response.ok) {
-                showToast(i18n.t("ui.app.profile.message_start_failed"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.message_start_failed"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             const payload = await response.json();
             const roomId = payload?.data?.id;
             if (!roomId && payload?.data?.requiresApproval) {
-                showToast(i18n.t("ui.app.profile.message_request_sent"), {
-                    variant: "info",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.message_request_sent"),
+                    {
+                        variant: "info",
+                    },
+                );
                 return;
             }
             if (!roomId) return;
             await navigateTo(`/messages/${encodeURIComponent(roomId)}`);
         } catch {
-            showToast(i18n.t("ui.app.profile.message_start_failed"), {
+            showToast(i18n.translate("ui.app.profile.message_start_failed"), {
                 variant: "error",
             });
         }

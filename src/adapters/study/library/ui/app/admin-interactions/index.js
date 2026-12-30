@@ -76,7 +76,7 @@ function showComposerLimitViolation(form, layer, schema, i18n) {
     const [messageKey, limitName] = violation;
     showToast(
         i18n
-            .t(messageKey)
+            .translate(messageKey)
             .replace("{{ count }}", String(LIBRARY_COMPOSER_LIMITS[limitName])),
         { variant: "error" },
     );
@@ -94,7 +94,7 @@ function showLibraryMutationError(error, i18n) {
               code === "invalid_relationship_target"
             ? "gateway.study.library_relationship_error"
             : "gateway.study.library_update_error";
-    showToast(i18n.t(messageKey), { variant: "error" });
+    showToast(i18n.translate(messageKey), { variant: "error" });
 }
 
 async function completeLibraryMutation({
@@ -115,12 +115,15 @@ async function completeLibraryMutation({
             entryId: entry.id,
             error: error instanceof Error ? error.message : String(error),
         });
-        showToast(i18n.t("gateway.study.library_update_refresh_warning"), {
-            variant: "warning",
-        });
+        showToast(
+            i18n.translate("gateway.study.library_update_refresh_warning"),
+            {
+                variant: "warning",
+            },
+        );
         return;
     }
-    showToast(i18n.t(successKey), { variant: "success" });
+    showToast(i18n.translate(successKey), { variant: "success" });
 }
 
 export function bindLibraryEditorControls(
@@ -190,7 +193,7 @@ export function bindLibraryEditorControls(
             if (values().length >= maxTags) {
                 showToast(
                     i18n
-                        .t("gateway.study.library_tag_limit")
+                        .translate("gateway.study.library_tag_limit")
                         .replace("{{ count }}", String(maxTags)),
                     { variant: "error" },
                 );
@@ -325,16 +328,20 @@ export async function openLibraryEntryEditor({
     const audioController = new AbortController();
     return openPopup({
         title: i18n
-            .t("gateway.study.library_admin_edit_title")
+            .translate("gateway.study.library_admin_edit_title")
             .replace("{{ entry }}", entry.label),
         body: editor.html,
         maxWidth: "min(72rem, 96vw)",
         closeProtection: true,
         actions: [
-            { id: "save", label: i18n.t("ui.reuse.save"), variant: "confirm" },
+            {
+                id: "save",
+                label: i18n.translate("ui.reuse.save"),
+                variant: "confirm",
+            },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -497,7 +504,7 @@ export async function openLibraryEntryEditor({
                 form,
                 composer.layer,
                 schema,
-                i18n.t("gateway.study.library_validation_error"),
+                i18n.translate("gateway.study.library_validation_error"),
             );
             if (
                 form.querySelector('[data-uploading="true"]') ||
@@ -638,7 +645,7 @@ export function bindAdminLibraryInteractions(
             const audioController = new AbortController();
             await openPopup({
                 title: i18n
-                    .t(
+                    .translate(
                         readOnly
                             ? "gateway.study.library_admin_view_title"
                             : "gateway.study.library_admin_edit_title",
@@ -651,19 +658,19 @@ export function bindAdminLibraryInteractions(
                     ? [
                           {
                               id: "close",
-                              label: i18n.t("ui.reuse.close"),
+                              label: i18n.translate("ui.reuse.close"),
                               variant: "neutral",
                           },
                       ]
                     : [
                           {
                               id: "save",
-                              label: i18n.t("ui.reuse.save"),
+                              label: i18n.translate("ui.reuse.save"),
                               variant: "confirm",
                           },
                           {
                               id: "cancel",
-                              label: i18n.t("ui.reuse.cancel"),
+                              label: i18n.translate("ui.reuse.cancel"),
                               variant: "cancel",
                           },
                       ],
@@ -792,7 +799,9 @@ export function bindAdminLibraryInteractions(
                         form,
                         composer.layer,
                         schema,
-                        i18n.t("gateway.study.library_validation_error"),
+                        i18n.translate(
+                            "gateway.study.library_validation_error",
+                        ),
                     );
                     if (
                         form.querySelector('[data-uploading="true"]') ||
@@ -800,7 +809,9 @@ export function bindAdminLibraryInteractions(
                         !form.checkValidity()
                     ) {
                         showToast(
-                            i18n.t("gateway.study.library_validation_error"),
+                            i18n.translate(
+                                "gateway.study.library_validation_error",
+                            ),
                             { variant: "error" },
                         );
                         form.revealFirstInvalidField?.();

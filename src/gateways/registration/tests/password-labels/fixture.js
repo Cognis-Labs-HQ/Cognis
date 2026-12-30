@@ -1,3 +1,4 @@
+import { bundledStrings } from "../../../../ui/reuse/bundled-strings.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -20,6 +21,7 @@ const sharedModules = new Set([
     "secret-visibility-toggle.js",
     "escape-html.js",
     "i18n.js",
+    "locale-policy.js",
     "ui-language-state.js",
     "in-page-callout.js",
 ]);
@@ -83,6 +85,9 @@ export async function registrationFixture({ locale = "en", edits = [] } = {}) {
     };
     Object.assign(window, { fetch: fetchFixture });
     const fakeExports = {
+        "/static/reuse/bundled-strings.js": {
+            bundledStrings: () => bundledStrings([locale]),
+        },
         "/static/reuse/page-composer/index.js": {
             createPageComposer: (target, options) => ({
                 async init() {

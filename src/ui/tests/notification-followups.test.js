@@ -282,7 +282,7 @@ test("clear-all click does not open popup when empty inbox is rendered", async (
     );
     const testableSource =
         source
-            .replace(/^import .*;\n/gm, "")
+            .replace(/^import [^;]+;\n/gm, "")
             .replace(
                 /\n\(async function init\(\) \{[\s\S]*?\}\)\(\);\s*$/,
                 "\n",
@@ -319,7 +319,7 @@ test("clear-all click does not open popup when empty inbox is rendered", async (
             },
         },
         createI18n: async () => ({
-            t(key) {
+            translate(key) {
                 return key;
             },
         }),
@@ -359,6 +359,7 @@ test("clear-all click does not open popup when empty inbox is rendered", async (
         TextDecoder,
         URL,
         registerSearchIndex() {},
+        localizeNotification: (notification) => notification,
         renderItem() {
             return document.createElement("li");
         },
@@ -378,7 +379,7 @@ test("clear-all click does not open popup when empty inbox is rendered", async (
     });
 
     const i18n = {
-        t(key) {
+        translate(key) {
             return key;
         },
     };
