@@ -34,50 +34,19 @@ import {
 } from "./notification-content.js";
 import { createArrivalLifetime } from "./arrival-lifetime.js";
 import { createCorrelationResolver } from "./correlation.js";
+import { loadNotificationStyles } from "./stylesheet.js";
 import { createInbox } from "./inbox.js";
+import {
+    createPrimaryAction,
+    claimPrimaryActivation,
+    setControlsDisabled,
+} from "./reuse/primary-action.js";
 
 const POLL_INTERVAL_VISIBLE_MS = 10_000;
 const POLL_INTERVAL_HIDDEN_MS = 30_000;
 const TOAST_BODY_PREVIEW_LENGTH = 90;
 const TOAST_AUTO_DISMISS_MS = 6_000;
 const RELATIVE_TIME_TICK_MS = 1000;
-const CSS_HREF = "/static/gateways/notify-internal/notifications.css";
-
-function waitForNotificationStyles(link, signal, log) {
-    return new Promise((resolve) => {
-        const finish = () => {
-            link.removeEventListener("load", finish);
-            link.removeEventListener("error", failed);
-            signal.removeEventListener("abort", finish);
-            resolve();
-        };
-        const failed = () => {
-            void log?.(
-                "error",
-                "notify_internal_notification_styles_failed_to_load",
-                { component: "notify-internal", operation: "loadStyles" },
-            );
-            finish();
-        };
-        link.addEventListener("load", finish, { once: true });
-        link.addEventListener("error", failed, { once: true });
-        signal.addEventListener("abort", finish, { once: true });
-        if (signal.aborted) finish();
-    });
-}
-
-function loadNotificationStyles(signal, log) {
-    const existing = document.querySelector(`link[href="${CSS_HREF}"]`);
-    if (existing?.sheet) return Promise.resolve();
-    if (existing) return waitForNotificationStyles(existing, signal, log);
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = CSS_HREF;
-    const stylesReady = waitForNotificationStyles(link, signal, log);
-    document.head.appendChild(link);
-    return stylesReady;
-}
-
 export async function mountProvider(ctx) {
     if (!localStorage.getItem("cognis_access_token")) return;
     const lifetime = new AbortController();
@@ -279,16 +248,16 @@ export async function mountProvider(ctx) {
         if (panelElement)
             panelElement.dataset.inboxState =
                 inbox.rows === null ? "unavailable" : "confirmed";
-        if (listElement) {
+        if (listElement)
             listElement.setAttribute("aria-busy", String(inbox.pending));
-            for (const button of listElement.querySelectorAll("button"))
-                button.disabled = inbox.pending || inbox.failed;
-        }
         if (renderedRows !== inbox.rows) {
             renderedRows = inbox.rows;
             renderPanelContents(i18n);
-            for (const button of listElement?.querySelectorAll("button") ?? [])
-                button.disabled = inbox.pending || inbox.failed;
+        } else {
+            setControlsDisabled(
+                listElement,
+                !panelVisible || inbox.pending || inbox.failed,
+            );
         }
     }
 
@@ -351,6 +320,7 @@ export async function mountProvider(ctx) {
 
     function renderPanelContents(i18n) {
         if (!listElement) return;
+        setControlsDisabled(listElement, true);
         listElement.innerHTML = "";
         if (emptyElement) emptyElement.hidden = true;
 
@@ -374,6 +344,10 @@ export async function mountProvider(ctx) {
             listElement.appendChild(renderNotificationItem(notification, i18n));
         }
 
+        setControlsDisabled(
+            listElement,
+            !panelVisible || inbox.pending || inbox.failed,
+        );
         stopRelativeTimeTicker();
         startRelativeTimeTicker();
     }
@@ -382,6 +356,7 @@ export async function mountProvider(ctx) {
         panelController?.abort();
         confirmationPending = false;
         if (!panelElement) return;
+        setControlsDisabled(listElement, true);
         panelElement.hidden = true;
         if (mobileBackdropElement) mobileBackdropElement.hidden = true;
         panelVisible = false;
@@ -797,36 +772,50 @@ export async function mountProvider(ctx) {
 
         const isPersistent = notification.metadata?.continuous === true;
         toast.classList.toggle("arrival-toast--persistent", isPersistent);
-        toast.innerHTML =
-            '<span class="arrival-toast-icon" aria-hidden="true">\uD83D\uDD14</span>' +
-            '<div class="arrival-toast-text">' +
-            `<span class="arrival-toast-subject">${escapeHtml(toastSubject)}</span>` +
-            `<span class="arrival-toast-sender">${escapeHtml(sender)}</span>` +
-            `<span class="arrival-toast-preview">${escapeHtml(preview)}</span>` +
-            "</div>" +
-            (isPersistent
+        const primary = createPrimaryAction({
+            actionUrl: notification.actionUrl,
+            subject: toastSubject,
+            buttonLabel: i18n.translate("adapter.notify.internal.open_inbox"),
+            content:
+                '<span class="arrival-toast-icon" aria-hidden="true">\uD83D\uDD14</span>' +
+                '<span class="arrival-toast-text">' +
+                `<span class="arrival-toast-subject">${escapeHtml(toastSubject)}</span>` +
+                `<span class="arrival-toast-sender">${escapeHtml(sender)}</span>` +
+                `<span class="arrival-toast-preview">${escapeHtml(preview)}</span>` +
+                "</span>",
+        });
+        toast.appendChild(primary);
+        toast.insertAdjacentHTML(
+            "beforeend",
+            isPersistent
                 ? renderNotificationActions(notification)
-                : `<button class="arrival-toast-dismiss" type="button" aria-label="${i18n.translate("ui.reuse.dismiss")}">&#215;</button>`);
+                : `<button class="arrival-toast-dismiss" type="button" aria-label="${escapeHtml(i18n.translate("ui.reuse.dismiss"))}">&#215;</button>`,
+        );
 
         const dismiss = () => {
             arrival.release();
+            setControlsDisabled(toast, true);
             toast.classList.add("arrival-toast--out");
             toast.addEventListener("animationend", () => toast.remove(), {
                 once: true,
             });
         };
 
+        const isCurrent = () =>
+            arrival.isCurrent() &&
+            toast.isConnected &&
+            !toast.classList.contains("arrival-toast--out");
+        toast.addEventListener("auxclick", (event) => {
+            if (primary.contains(event.target))
+                claimPrimaryActivation(event, primary, isCurrent);
+        });
         toast.addEventListener("click", (event) => {
-            if (
-                !arrival.isCurrent() ||
-                !toast.isConnected ||
-                toast.classList.contains("arrival-toast--out")
-            )
-                return;
             const actionButton = event.target.closest(
                 "[data-notification-action]",
             );
             if (actionButton instanceof HTMLElement) {
+                event.stopPropagation();
+                if (!isCurrent()) return;
                 dismiss();
                 void markArrivalRead(notification);
                 dispatchNotificationAction(
@@ -835,13 +824,11 @@ export async function mountProvider(ctx) {
                 );
                 return;
             }
-            if (event.target.closest(".arrival-toast-dismiss")) {
-                dismiss();
-                return;
-            }
+            if (event.target.closest(".arrival-toast-dismiss")) return;
+            if (!claimPrimaryActivation(event, primary, isCurrent)) return;
             dismiss();
             markArrivalRead(notification);
-            if (notification.actionUrl) {
+            if (primary.tagName === "A") {
                 navigateNotification(notification.actionUrl);
             } else {
                 openPanel(i18n);
@@ -852,7 +839,7 @@ export async function mountProvider(ctx) {
             .querySelector(".arrival-toast-dismiss")
             ?.addEventListener("click", (event) => {
                 event.stopPropagation();
-                dismiss();
+                if (isCurrent()) dismiss();
             });
 
         container.appendChild(toast);
@@ -867,6 +854,7 @@ export async function mountProvider(ctx) {
         }, delay);
         toastTimers.add(timer);
         arrival.attach(toast, () => {
+            setControlsDisabled(toast, true);
             clearTimeout(timer);
             toastTimers.delete(timer);
         });
