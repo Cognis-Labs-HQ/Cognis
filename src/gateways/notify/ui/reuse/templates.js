@@ -72,3 +72,29 @@ export function removeAcknowledgementDetailRow(broadcastRow) {
         nextRow.remove();
     }
 }
+
+function resolveUserRole(userRecord) {
+    const declaredRole = String(userRecord?.role ?? "").trim();
+    if (declaredRole) return declaredRole;
+    return "user";
+}
+
+export function getTargetedUsersForBroadcast(broadcast, userRows) {
+    const targetRoles = Array.isArray(broadcast.targetRoles)
+        ? new Set(broadcast.targetRoles.map((role) => String(role)))
+        : new Set();
+    if (!targetRoles.size) return [];
+    return userRows
+        .filter((userRecord) => targetRoles.has(resolveUserRole(userRecord)))
+        .map((userRecord) => {
+            const username = String(userRecord?.username ?? "").trim();
+            return {
+                accountId: username,
+                username,
+            };
+        })
+        .filter((targetUser) => targetUser.accountId.length > 0)
+        .sort((leftUser, rightUser) =>
+            leftUser.username.localeCompare(rightUser.username),
+        );
+}
