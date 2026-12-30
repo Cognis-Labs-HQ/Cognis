@@ -1,6 +1,7 @@
 import * as cryptoUtils from "../../../../../ui/reuse/crypto-utils.js";
 import * as styleOptions from "../../../../../ui/reuse/message-style-options.js";
 import * as messageCategories from "../../ui/search-categories.js";
+import { loadPresentation } from "../fixtures/presentation.js";
 import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
 import * as reactionRecord from "../../ui/reuse/reaction-record.js";
 import * as threadDom from "../../ui/thread-dom.js";
@@ -57,6 +58,7 @@ export function createRenderer({
         requests: [],
         style: "default",
         hydrated: [],
+        avatarOptions: [],
         popups: [],
         errors: [],
         decrypt: async (_key, record) => record.ciphertext,
@@ -121,6 +123,7 @@ export function createRenderer({
     client.mountProvider(offline.ctx);
     const dependencies = {
         "./search-categories.js": messageCategories,
+        "./reuse/conversation-presentation.js": loadPresentation(),
         "./thread-dom.js": threadDom,
         "./reuse/reaction-record.js": reactionRecord,
         "./thread-data.js": threadData,
@@ -131,12 +134,10 @@ export function createRenderer({
                     [
                         "ui:profileAvatarRenderer",
                         {
-                            buildMarkup: ({
-                                label,
-                                profileHandle,
-                                avatarClass,
-                            }) =>
-                                `<a class="${avatarClass}" href="/profile/${escapeHtml(profileHandle ?? label)}">${escapeHtml(label)}</a>`,
+                            buildMarkup: (options) => {
+                                state.avatarOptions.push(options);
+                                return `<a class="${options.avatarClass}" href="/profile/${escapeHtml(options.profileHandle ?? options.label)}">${escapeHtml(options.label)}</a>`;
+                            },
                             hydrate(target) {
                                 state.hydrated.push(target);
                                 for (const avatar of target.querySelectorAll(
@@ -156,6 +157,7 @@ export function createRenderer({
                 member.displayName || member.handle || member.accountId,
         },
         "/static/reuse/popup.js": {
+            openPopup: async (options) => state.popups.push(options),
             createAnchoredPopup: () => ({
                 hide() {},
                 destroy() {},

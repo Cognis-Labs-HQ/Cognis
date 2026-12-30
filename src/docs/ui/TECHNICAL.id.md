@@ -55,6 +55,10 @@ Seret baris bahasa, atau pegangannya pada layar sentuh, ke posisi yang diinginka
 
 Pengaturan dan pendaftaran menggunakan tabel pemindahan yang sama. `createTransferTables` di `src/ui/reuse/transfer-tables.js` menampilkan setiap pasangan tabel serta menangani pemindahan dengan Enter dan Spasi, pemulihan fokus, dan urutan penyisipan. Pemanggil menyediakan katalog, pilihan, aturan kelayakan, dan fungsi perubahan. Tabel memakai `bindListDropzones` di `src/ui/reuse/dropzones.js` untuk seret bawaan, sentuhan, pena, penanda tujuan, dan penangkapan penunjuk. `cancel()` membersihkan gestur sebelum perenderan ulang; `dispose()` atau sinyal yang diberikan menghapus pendengar. Pembatalan, hilangnya penangkapan, Escape, perpindahan halaman, dan penempatan tidak valid tidak menerapkan perubahan. Kegagalan pemeriksaan kelayakan melepaskan gestur sebelum diteruskan; pelepasan penangkapan tidak menerapkan perubahan setelah pembatalan, penghentian pengendali, atau penggantian baris. Tutorial bahasa di Pengaturan mempertahankan sasaran daftar tersedia/pilihan dan menjelaskan alur seret lalu simpan yang sama.
 
+### Pratinjau Gaya Pesan
+
+Tampilan memperlihatkan percakapan fiktif berlabel di bawah Gaya Pesan. Contoh pesan masuk dan keluar memakai tampilan Messages dengan nama serta tanggal dan waktu setempat. Mengganti gaya menampilkan pilihan yang belum disimpan; Simpan menerapkannya dan Buang mengembalikan tata letak tersimpan. Panduan tampilan menyertakan pratinjau hanya saat tersedia. Contoh tidak memuat tautan, tindakan profil, tanda baca pesan, atau percakapan nyata. Jika Messages tidak tersedia, pemilih dan alur preferensi tetap dapat digunakan. Penggambaran ulang bagian mempertahankan pilihan tertunda, dan meninggalkan Pengaturan membatalkan penggambaran yang belum selesai.
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.

@@ -55,6 +55,10 @@ Drag a language row, or its handle on a touch screen, into the preferred list at
 
 Settings and registration share the same transfer tables. `createTransferTables` in `src/ui/reuse/transfer-tables.js` renders each pair and handles Enter and Space transfers, focus restoration and insertion order. Callers provide the catalog, selection, eligibility rules and change callback. The tables use `bindListDropzones` in `src/ui/reuse/dropzones.js` for native dragging, touch and pen input, destination markers and pointer capture. `cancel()` clears a gesture before rerender; `dispose()` or the supplied signal removes its listeners. Cancellation, lost capture, Escape, leaving the page and invalid drops do not submit edits. Eligibility failures release the gesture before propagating; capture release cannot commit after cancellation, owner disposal or row replacement. The Settings language tutorial retains its available/preferred list targets and explains the same drag and Save workflow.
 
+### Message Style Preview
+
+Appearance shows a labeled, fictional conversation below Message Style. Incoming and outgoing samples use the Messages presentation with participant labels and localized dates and times. Switching the style previews the unsaved choice; Save applies it and Discard restores the saved layout. The appearance tutorial includes the preview only while it is available. The sample has no links, profile actions, receipts or real conversation data. If Messages is unavailable, the selector and ordinary preference workflow remain usable. Repeated section renders retain pending choices, and leaving Settings cancels unfinished rendering.
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.

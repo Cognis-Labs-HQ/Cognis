@@ -55,6 +55,10 @@ Ziehen Sie eine Sprachzeile oder auf einem Touchscreen ihren Griff an die gewün
 
 Einstellungen und Registrierung verwenden dieselben Übertragungstabellen. `createTransferTables` in `src/ui/reuse/transfer-tables.js` stellt jedes Tabellenpaar dar und verwaltet das Verschieben mit Eingabe- und Leertaste, die Fokusrückgabe und die Einfügereihenfolge. Die aufrufende Komponente liefert Katalog, Auswahl, Berechtigungsregeln und Änderungsfunktion. Die Tabellen verwenden `bindListDropzones` in `src/ui/reuse/dropzones.js` für natives Ziehen, Touch- und Stifteingaben, Zielmarkierungen und Zeigerbindung. `cancel()` beendet die Geste vor einer Neudarstellung; `dispose()` oder das übergebene Signal entfernt die Listener. Abbruch, Verlust der Zeigerbindung, Escape, Seitenwechsel und ungültige Ablagen übernehmen keine Änderungen. Fehler bei der Zulässigkeitsprüfung lösen die Geste vor der Weitergabe auf; nach Abbruch, Freigabe der Steuerung oder Zeilenaustausch wird keine Ablage übernommen. Die Spracheinführung in den Einstellungen behält ihre Ziele für verfügbare und bevorzugte Sprachen und erläutert denselben Ablauf aus Ziehen und Speichern.
 
+### Vorschau des Nachrichtenstils
+
+Unter Darstellung erscheint eine gekennzeichnete, erfundene Unterhaltung unter Nachrichtenstil. Eingehende und ausgehende Beispiele verwenden die Nachrichtendarstellung mit Namen sowie lokalisierten Datums- und Zeitangaben. Ein Stilwechsel zeigt die ungespeicherte Auswahl; Speichern übernimmt sie und Verwerfen stellt das gespeicherte Layout wieder her. Die Anleitung zur Darstellung enthält die Vorschau nur, wenn sie verfügbar ist. Das Beispiel hat keine Links, Profilaktionen, Lesebestätigungen oder echten Gesprächsdaten. Ist Messages nicht verfügbar, bleiben Auswahl und Speichern nutzbar. Erneutes Anzeigen des Abschnitts erhält ausstehende Änderungen; beim Verlassen der Einstellungen wird unfertiges Rendern abgebrochen.
+
 ## Sicherheit
 
 Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.
