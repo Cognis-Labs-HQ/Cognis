@@ -425,3 +425,71 @@ test("rejected public preference persistence leaves the language draft retryable
         ["id", "de", "en"],
     ]);
 });
+
+test("keyboard transfers preserve focus on the moved language", async (context) => {
+    const {
+        dom,
+        prefs: preferences,
+        handle,
+        dirty,
+        abort,
+    } = await fixture(context);
+    const row = (code) => handle(code).closest("tr");
+    const transfer = (key, repeat = false) => {
+        const event = new dom.window.KeyboardEvent("keydown", {
+            key,
+            repeat,
+            bubbles: true,
+            cancelable: true,
+        });
+        dom.window.document.activeElement.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    assert.equal(row("en").tabIndex, -1);
+    assert.equal(row("de").tabIndex, 0);
+    assert.equal(row("ja").tabIndex, 0);
+    row("ja").focus();
+    assert.equal(transfer("Enter"), true);
+    assert.deepEqual(preferences.getPriority(), ["de", "en", "ja"]);
+    assert.equal(preferences.getPendingMode(), "manual");
+    assert.equal(dom.window.document.activeElement, row("ja"));
+    transfer("Enter", true);
+    assert.equal(transfer(" "), true);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
+    assert.equal(dom.window.document.activeElement, row("ja"));
+    assert.deepEqual(dirty, [true, false]);
+    abort.abort();
+    transfer("Enter");
+    assert.deepEqual(dirty, [true, false]);
+});
+
+test("language gestures leave native section drags alone and reject offline additions", async (context) => {
+    const {
+        root,
+        native,
+        dom,
+        handle,
+        prefs: preferences,
+    } = await fixture(context);
+    const section = dom.window.document.createElement("section");
+    section.draggable = true;
+    root.append(section);
+    assert.equal(native(section, "dragstart").defaultPrevented, false);
+    Object.defineProperty(dom.window.navigator, "onLine", {
+        value: false,
+        configurable: true,
+    });
+    preferences.renderTables();
+    for (const code of ["ja", "de"]) {
+        const row = handle(code).closest("tr");
+        assert.equal(row.tabIndex, -1);
+        row.dispatchEvent(
+            new dom.window.KeyboardEvent("keydown", {
+                key: "Enter",
+                bubbles: true,
+            }),
+        );
+    }
+    assert.equal(native(handle("ja"), "dragstart").defaultPrevented, true);
+    assert.deepEqual(preferences.getPriority(), ["de", "en"]);
+});

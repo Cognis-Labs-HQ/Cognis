@@ -23,7 +23,7 @@ for (const style of ["default", "speech_bubbles", "irc"])
             assert.equal(
                 popup.getAttribute("aria-label"),
                 state.i18n
-                    .t("module.social.messages.receipt_seen_by_count")
+                    .translate("module.social.messages.receipt_seen_by_count")
                     .replace("{count}", "1"),
             );
             assert.equal(popup.getAttribute("aria-modal"), null);
@@ -592,7 +592,7 @@ test("current flow failures dismiss the panel and report a safe localized error"
     );
     assert.ok(
         state.document.body.textContent.includes(
-            state.i18n.t("ui.reuse.error"),
+            state.i18n.translate("ui.reuse.error"),
         ),
     );
     assert.equal(

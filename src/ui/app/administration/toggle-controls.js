@@ -56,11 +56,11 @@ export function createComponentToggleBindings({
                                 },
                             );
                             const result = await operation.confirm({
-                                title: i18n.t(
+                                title: i18n.translate(
                                     "ui.app.admin.enable_confirm_gateway",
                                 ),
-                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
-                                label: i18n.t("ui.reuse.enable"),
+                                body: `<p>${i18n.translate("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
+                                label: i18n.translate("ui.reuse.enable"),
                                 destructive: false,
                                 cancelId: "cancel",
                             });
@@ -94,7 +94,7 @@ export function createComponentToggleBindings({
                             let popupOverlay = null;
                             const enableAdaptersResult =
                                 await operation.confirm({
-                                    title: i18n.t(
+                                    title: i18n.translate(
                                         "ui.app.admin.enable_confirm_gateway",
                                     ),
                                     body: await operation.call(
@@ -102,7 +102,7 @@ export function createComponentToggleBindings({
                                         enableableAdapters,
                                         i18n,
                                     ),
-                                    label: i18n.t("ui.reuse.enable"),
+                                    label: i18n.translate("ui.reuse.enable"),
                                     destructive: false,
                                     cancelId: "skip",
                                     onOpen: (overlay) => {
@@ -146,15 +146,15 @@ export function createComponentToggleBindings({
                                 : [];
                         const gatewayDisableWarning =
                             liveAdapters.length > 0
-                                ? `<p>${escapeHtml(i18n.t("ui.app.admin.disable_gateway_with_adapters_warning"))}</p>`
+                                ? `<p>${escapeHtml(i18n.translate("ui.app.admin.disable_gateway_with_adapters_warning"))}</p>`
                                 : "";
                         const result = await operation.confirm({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "ui.app.admin.disable_confirm_gateway",
                             ),
                             body: `${gatewayDisableWarning}<strong>${escapeHtml(gateway?.name ?? gatewayId)}</strong>`,
                             variant: "danger",
-                            label: i18n.t("ui.reuse.disable"),
+                            label: i18n.translate("ui.reuse.disable"),
                             destructive: true,
                             cancelId: "cancel",
                         });
@@ -257,9 +257,12 @@ export function createComponentToggleBindings({
                             ))
                         ) {
                             toggle.checked = previouslyChecked;
-                            showToast(i18n.t("ui.app.admin.setup_required"), {
-                                variant: "warning",
-                            });
+                            showToast(
+                                i18n.translate("ui.app.admin.setup_required"),
+                                {
+                                    variant: "warning",
+                                },
+                            );
                             return;
                         }
                         const requires = adapter?.requires ?? [];
@@ -313,11 +316,11 @@ export function createComponentToggleBindings({
 
                         if (disabledDependencyNames.length > 0) {
                             const result = await operation.confirm({
-                                title: i18n.t(
+                                title: i18n.translate(
                                     "ui.app.admin.enable_confirm_adapter",
                                 ),
-                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${disabledDependencyNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
-                                label: i18n.t("ui.reuse.enable"),
+                                body: `<p>${i18n.translate("ui.app.admin.enable_deps_will_enable")}</p><ul>${disabledDependencyNames.map((name) => `<li><strong>${escapeHtml(name)}</strong></li>`).join("")}</ul>`,
+                                label: i18n.translate("ui.reuse.enable"),
                                 destructive: false,
                                 cancelId: "cancel",
                             });
@@ -374,15 +377,15 @@ export function createComponentToggleBindings({
                             targetAdapter?.id ??
                             adapterId;
                         const disableWarning = isLastEnabled
-                            ? `<p>${escapeHtml(i18n.t("ui.app.admin.disable_last_adapter_warning"))}</p>`
+                            ? `<p>${escapeHtml(i18n.translate("ui.app.admin.disable_last_adapter_warning"))}</p>`
                             : "";
                         const result = await operation.confirm({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "ui.app.admin.disable_confirm_adapter",
                             ),
                             body: `${disableWarning}<strong>${escapeHtml(adapterName)}</strong>`,
                             variant: "danger",
-                            label: i18n.t("ui.reuse.disable"),
+                            label: i18n.translate("ui.reuse.disable"),
                             destructive: true,
                             cancelId: "cancel",
                         });

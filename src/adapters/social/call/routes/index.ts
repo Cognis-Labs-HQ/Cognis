@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { RouteContext } from "../../../../api/reuse/route-context.js";
 import type { CallRecord, CallStore } from "../store.js";
@@ -13,7 +14,12 @@ interface CallRoomContext {
 
 type NotificationTranslations = Record<
     string,
-    { incomingCall: string; incomingCallFrom: string }
+    {
+        answer: string;
+        decline: string;
+        incomingCall: string;
+        incomingCallFrom: string;
+    }
 >;
 
 interface NotificationActionIcons {
@@ -195,6 +201,10 @@ export function createCallRoutes(
                                 ([locale, copy]) => [
                                     locale,
                                     {
+                                        actionLabels: {
+                                            answer: copy.answer,
+                                            decline: copy.decline,
+                                        },
                                         subject: copy.incomingCall,
                                         body: copy.incomingCallFrom.replace(
                                             "{{user}}",
@@ -207,10 +217,13 @@ export function createCallRoutes(
                         return dispatch?.({
                             category: "calls",
                             recipientUsername: participant.accountId,
-                            subject: localizedText.en?.subject ?? "Call",
-                            body: localizedText.en?.body ?? callerName,
-                            senderName:
-                                caller?.displayName || caller?.handle || "Call",
+                            subject:
+                                localizedText[DEFAULT_LOCALE]?.subject ??
+                                callerName,
+                            body:
+                                localizedText[DEFAULT_LOCALE]?.body ??
+                                callerName,
+                            senderName: callerName,
                             actionUrl: `/messages/${encodeURIComponent(roomId)}?call=${encodeURIComponent(call.id)}&answer=1`,
                             metadata: {
                                 callId: call.id,
@@ -221,13 +234,15 @@ export function createCallRoutes(
                                 actions: [
                                     {
                                         id: "answer",
-                                        label: "Answer call",
+                                        label: localizedText[DEFAULT_LOCALE]
+                                            ?.actionLabels.answer,
                                         consequence: "creative",
                                         iconSvg: notificationActionIcons.answer,
                                     },
                                     {
                                         id: "decline",
-                                        label: "Decline call",
+                                        label: localizedText[DEFAULT_LOCALE]
+                                            ?.actionLabels.decline,
                                         consequence: "destructive",
                                         iconSvg:
                                             notificationActionIcons.decline,

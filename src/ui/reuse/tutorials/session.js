@@ -170,8 +170,8 @@ export function createSession({
                 return finish("completed", "complete");
             }
             const text = {
-                title: record.i18n.t(step.titleKey),
-                body: step.bodyKey ? record.i18n.t(step.bodyKey) : "",
+                title: record.i18n.translate(step.titleKey),
+                body: step.bodyKey ? record.i18n.translate(step.bodyKey) : "",
             };
             const actions = {
                 next: () => emit("next"),

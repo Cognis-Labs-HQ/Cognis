@@ -21,9 +21,11 @@ export function findChromium() {
 
 class DebuggingPortTimeout extends Error {}
 
-export async function launchChromium(executable) {
+export async function launchChromium(
+    executable,
+    { attemptTimeoutMs = 10_000 } = {},
+) {
     // Split the startup budget across two profiles. Never retry a test or a CDP command.
-    const attemptTimeoutMs = 10_000;
     try {
         return await startChromium(executable, attemptTimeoutMs);
     } catch (error) {

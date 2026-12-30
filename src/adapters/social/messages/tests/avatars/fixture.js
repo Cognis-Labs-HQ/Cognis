@@ -88,7 +88,7 @@ export async function fixture(context) {
             strings.set(entry.getAttribute("name"), entry.textContent);
     }
     const i18n = {
-        t(key) {
+        translate(key) {
             if (!strings.has(key))
                 throw new Error(`missing_translation:${key}`);
             return strings.get(key);

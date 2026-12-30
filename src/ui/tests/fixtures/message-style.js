@@ -37,7 +37,7 @@ export async function settingsFixture(
         setTimeout,
     };
     const controller = new dom.window.AbortController();
-    const i18n = translation ?? { t: (key) => key };
+    const i18n = translation ?? { translate: (key) => key };
     state.translation = i18n;
     state.install = () => {
         state.providerController = new dom.window.AbortController();
