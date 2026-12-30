@@ -27,6 +27,8 @@ Direktori topik inti memakai nama direktori relatif sebagai slug; topik akar mem
 
 ## Perilaku
 
+Perubahan modul hanya memuat ulang modul terkait dan modul yang memerlukannya jika ikut dinonaktifkan atau dipulihkan. Modul dengan dependensi opsional mempertahankan rute dan tautan navigasinya serta dapat memeriksa ketersediaan penyedia saat menerima permintaan.
+
 ### Perbedaan Dokumen
 
 `docs:versionStore.createStore({ namespace, database, documents })` membuat penyimpanan bernamespace dengan operasi `ensureSchema`, `getLatest`, `getVersion`, `deleteAll`, `publish`, dan `diff`. `diff(fromHash, toHash)` memerlukan dua versi dengan slug yang sama.

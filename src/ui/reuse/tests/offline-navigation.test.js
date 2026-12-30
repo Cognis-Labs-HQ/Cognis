@@ -24,7 +24,7 @@ const navigationImports = {
         },
     },
     "./i18n.js": {
-        createI18n: async () => ({ t: () => "Unavailable offline" }),
+        createI18n: async () => ({ translate: () => "Unavailable offline" }),
     },
     "./popup.js": { openPopup: async (popup) => popups.push(popup) },
     "./runtime-error-popup.js": {

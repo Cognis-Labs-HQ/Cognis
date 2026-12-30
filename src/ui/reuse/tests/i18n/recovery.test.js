@@ -21,14 +21,14 @@ for (const component of [false, true]) {
                 ? ["/static/gateways/example/languages"]
                 : [],
         };
-        assert.equal((await createI18n(options)).t("title"), title);
+        assert.equal((await createI18n(options)).translate("title"), title);
         const firstReadCount = host.requests.length;
         assert.ok(
             host.requests.every(({ options }) => options.cache === "default"),
         );
         title = "After restart";
         window.dispatchEvent(new Event("cognis:connection-restoring"));
-        assert.equal((await createI18n(options)).t("title"), title);
+        assert.equal((await createI18n(options)).translate("title"), title);
         assert.ok(
             host.requests
                 .slice(firstReadCount)
@@ -58,7 +58,7 @@ test("an HTML response during restart cannot poison a component translation cach
     );
     const base = {
         locale: "en",
-        t(key) {
+        translate(key) {
             throw Object.assign(new Error(key), {
                 code: "missing_translation",
             });
@@ -74,11 +74,11 @@ test("an HTML response during restart cannot poison a component translation cach
                 entry.meta.operation === "loadTranslationBundle",
         ),
     );
-    assert.throws(() => unavailable.t("title"), {
+    assert.throws(() => unavailable.translate("title"), {
         code: "missing_translation",
     });
     restarting = false;
-    assert.equal((await load()).t("title"), "Recovered");
+    assert.equal((await load()).translate("title"), "Recovered");
 });
 
 test(
@@ -101,10 +101,10 @@ test(
         await new Promise(setImmediate);
         recovering = true;
         window.dispatchEvent(new Event("cognis:connection-restoring"));
-        assert.equal((await load()).t("title"), "Current");
+        assert.equal((await load()).translate("title"), "Current");
         finish(xml("Stale"));
         await earlier;
-        assert.equal((await load()).t("title"), "Current");
+        assert.equal((await load()).translate("title"), "Current");
     },
 );
 
@@ -116,7 +116,7 @@ test("new bundles after recovery use ordinary reads and failed reloads remain re
     const { extendI18n } = await import(
         `../../i18n.js?reload=${crypto.randomUUID()}`
     );
-    const base = { locale: "en", t: (key) => key };
+    const base = { locale: "en", translate: (key) => key };
     await extendI18n(base, "/static/gateways/known/languages");
     window.dispatchEvent(new Event("cognis:connection-restoring"));
     await extendI18n(base, "/static/gateways/new/languages");
@@ -126,7 +126,9 @@ test("new bundles after recovery use ordinary reads and failed reloads remain re
     assert.equal(host.requests.at(-1).options.cache, "reload");
     fail = false;
     assert.equal(
-        (await extendI18n(base, "/static/gateways/known/languages")).t("title"),
+        (await extendI18n(base, "/static/gateways/known/languages")).translate(
+            "title",
+        ),
         "Ready",
     );
     assert.equal(host.requests.at(-1).options.cache, "reload");

@@ -36,7 +36,7 @@ export function renderReadOnlyEventPopupBody({
                   );
                   const responseClass =
                       responseClassByValue[response] ?? "btn-neutral";
-                  const responseHtml = `<button type="button" class="calendar-participant-response ${responseClass}" disabled>${escapeHtml(i18n.t(calendarUi.getResponseLabelKey(response)))}</button>`;
+                  const responseHtml = `<button type="button" class="calendar-participant-response ${responseClass}" disabled>${escapeHtml(i18n.translate(calendarUi.getResponseLabelKey(response)))}</button>`;
                   return buildParticipantCardHtml(
                       {
                           type: "user",
@@ -56,7 +56,7 @@ export function renderReadOnlyEventPopupBody({
                   );
               })
               .join("")}</div>`
-        : `<p class="calendar-empty">${escapeHtml(i18n.t("gateway.calendar.no_attendees"))}</p>`;
+        : `<p class="calendar-empty">${escapeHtml(i18n.translate("gateway.calendar.no_attendees"))}</p>`;
     const { startAt, endAt } = eventData.event;
     const allDayRange = resolveAllDayRange(startAt, endAt);
     if (allDayRange) allDayRange.end.setDate(allDayRange.end.getDate() - 1);
@@ -69,25 +69,25 @@ export function renderReadOnlyEventPopupBody({
     const endLabel = allDayRange
         ? formatDate(allDayRange.end, "", dateOptions)
         : formatDateTime(endAt);
-    const eventDateRows = `<dt>${escapeHtml(i18n.t("gateway.calendar.event_start"))}</dt>
+    const eventDateRows = `<dt>${escapeHtml(i18n.translate("gateway.calendar.event_start"))}</dt>
               <dd>${escapeHtml(startLabel)}</dd>
-              <dt>${escapeHtml(i18n.t("gateway.calendar.event_end"))}</dt>
+              <dt>${escapeHtml(i18n.translate("gateway.calendar.event_end"))}</dt>
               <dd>${escapeHtml(endLabel)}</dd>`;
     return `
           <div class="calendar-event-details">
             <dl class="calendar-event-detail-list">
-              <dt>${escapeHtml(i18n.t("gateway.calendar.event_calendar"))}</dt>
+              <dt>${escapeHtml(i18n.translate("gateway.calendar.event_calendar"))}</dt>
               <dd>${escapeHtml(eventData.calendar.name)}</dd>
               ${eventDateRows}
-              <dt>${escapeHtml(i18n.t("gateway.calendar.event_status"))}</dt>
-              <dd>${escapeHtml(i18n.t(calendarUi.getStatusLabelKey(eventData.event.status)))}</dd>
-              <dt>${escapeHtml(i18n.t("gateway.calendar.event_recurrence"))}</dt>
-              <dd>${escapeHtml(i18n.t(calendarUi.getRecurrenceLabelKey(eventData.event.recurrence)))}</dd>
+              <dt>${escapeHtml(i18n.translate("gateway.calendar.event_status"))}</dt>
+              <dd>${escapeHtml(i18n.translate(calendarUi.getStatusLabelKey(eventData.event.status)))}</dd>
+              <dt>${escapeHtml(i18n.translate("gateway.calendar.event_recurrence"))}</dt>
+              <dd>${escapeHtml(i18n.translate(calendarUi.getRecurrenceLabelKey(eventData.event.recurrence)))}</dd>
             </dl>
             <div class="calendar-event-detail-badges">${calendarUi.renderEventBadges(eventData.event, i18n)}</div>
-            ${eventData.event.description ? `<p class="calendar-event-detail-description">${escapeHtml(eventData.event.description)}</p>` : `<p class="calendar-empty">${escapeHtml(i18n.t("gateway.calendar.no_description"))}</p>`}
+            ${eventData.event.description ? `<p class="calendar-event-detail-description">${escapeHtml(eventData.event.description)}</p>` : `<p class="calendar-empty">${escapeHtml(i18n.translate("gateway.calendar.no_description"))}</p>`}
             <section class="calendar-event-detail-section">
-              <h4>${escapeHtml(i18n.t("gateway.calendar.attendees_label"))}</h4>
+              <h4>${escapeHtml(i18n.translate("gateway.calendar.attendees_label"))}</h4>
               ${attendeeMarkup}
             </section>
           </div>

@@ -299,7 +299,9 @@ test("queued activation rejects a dependency removed after preflight", async () 
             page.toasts.some(
                 (toast) =>
                     toast.message ===
-                    page.i18n.t("ui.app.modules.hard_dependency_blocked"),
+                    page.i18n.translate(
+                        "ui.app.modules.hard_dependency_blocked",
+                    ),
             ),
         );
     } finally {

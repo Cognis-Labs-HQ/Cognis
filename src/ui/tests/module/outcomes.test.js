@@ -82,7 +82,7 @@ for (const initialStatus of ["enabled", "disabled"]) {
             assert.equal(mutations(page).length, 1);
             assert.equal(
                 page.toasts[0].message,
-                page.i18n.t("ui.app.modules.state_reconciled"),
+                page.i18n.translate("ui.app.modules.state_reconciled"),
             );
             assert.equal(
                 page.errors.some(
@@ -125,7 +125,7 @@ for (const option of [{}, { readFailure: true }, { removed: true }]) {
             assert.equal(mutations(page).length, 1);
             assert.equal(
                 page.toasts[0].message,
-                page.i18n.t("ui.app.modules.outcome_unknown"),
+                page.i18n.translate("ui.app.modules.outcome_unknown"),
             );
             page.readFailure = false;
             page.removed = false;
@@ -160,10 +160,12 @@ for (const locale of ["en", "de", "id", "ja"]) {
             ]);
             assert.equal(
                 page.toasts[0].message,
-                page.i18n.t("ui.app.modules.lifecycle_failed"),
+                page.i18n.translate("ui.app.modules.lifecycle_failed"),
             );
             assert.throws(() =>
-                page.i18n.t("ui.app.modules.missing_fixture_translation"),
+                page.i18n.translate(
+                    "ui.app.modules.missing_fixture_translation",
+                ),
             );
         } finally {
             page.close();
@@ -433,7 +435,7 @@ test("optional guidance failure preserves acknowledged enable", async () => {
             page.toasts.some(
                 (toast) =>
                     toast.message ===
-                    page.i18n.t("ui.app.modules.guidance_unavailable"),
+                    page.i18n.translate("ui.app.modules.guidance_unavailable"),
             ),
         );
     } finally {
@@ -516,7 +518,7 @@ test("observed enabled state cannot release or repeat dependency activation", as
             page.toasts.some(
                 (toast) =>
                     toast.message ===
-                    page.i18n.t("ui.app.modules.setup_unconfirmed"),
+                    page.i18n.translate("ui.app.modules.setup_unconfirmed"),
             ),
         );
         popup.complete("enable");

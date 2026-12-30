@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
@@ -72,7 +73,10 @@ const LIGHT_PALETTE: ThemePalette = {
 let copyPromise: Promise<Map<string, string>> | undefined;
 async function emailCopy(key: string): Promise<string> {
     copyPromise ??= readFile(
-        new URL("./ui/languages/en/strings.xml", import.meta.url),
+        new URL(
+            `./ui/languages/${DEFAULT_LOCALE}/strings.xml`,
+            import.meta.url,
+        ),
         "utf8",
     )
         .then(
@@ -201,6 +205,7 @@ export async function renderEmailLayout(
     const escape = encodeBasicHtmlEntities;
     const values: Record<string, string> = {
         ...palette,
+        locale: DEFAULT_LOCALE,
         subject: escape(subject),
         body: rendered.map((block) => block.html).join(""),
         brandName: escape(brand),
