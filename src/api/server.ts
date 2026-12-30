@@ -1,3 +1,4 @@
+import { ModuleTasks } from "./routes/modules/tasks.js";
 import type { ApiDependencies } from "./server-dependencies.js";
 export type { ApiDependencies } from "./server-dependencies.js";
 import { recoverComponentRequest } from "./components/http-failure.js";
@@ -34,15 +35,23 @@ import { createGatewayRoutes } from "./routes/gateways/index.js";
 import { installComponentManagement } from "./components/bootstrap.js";
 
 export async function discoverModuleSourcesOnStartup(
-    marketplace: Pick<ModuleMarketplaceService, "discover" | "listSources">,
+    marketplace: Pick<
+        ModuleMarketplaceService,
+        "discoverWithReport" | "listSources"
+    >,
     log: BootstrapLog,
+    tasks = new ModuleTasks(),
 ): Promise<void> {
     try {
         const sourceUuids = (await marketplace.listSources()).map(
             (source) => source.uuid,
         );
         const modules = sourceUuids.length
-            ? await marketplace.discover(sourceUuids, true)
+            ? (
+                  await tasks.trackRefresh(true, () =>
+                      marketplace.discoverWithReport(sourceUuids, true),
+                  )
+              ).modules
             : [];
         log("info", "Initial module marketplace discovery completed.", {
             component: "api-modules",
@@ -261,8 +270,13 @@ export function buildServer(dependencies: ApiDependencies) {
             (level, message, meta) => log(level, message, meta),
             routeContext.getCapability<Ctx>("system:ctx"),
         );
+    const moduleTasks = new ModuleTasks();
     if (dependencies.discoverModulesOnStartup) {
-        void discoverModuleSourcesOnStartup(moduleMarketplaceService, log);
+        void discoverModuleSourcesOnStartup(
+            moduleMarketplaceService,
+            log,
+            moduleTasks,
+        );
     }
     const moduleTestService = new ModuleTestService([externalModulesRoot]);
     const healthService = dependencies.healthService ?? new HealthService();
@@ -371,6 +385,7 @@ export function buildServer(dependencies: ApiDependencies) {
             },
             beforeEnable: validateModuleForEnable,
             onEnabled: async (moduleId) => {
+                const moduleIds = [moduleId];
                 enabledModules.add(moduleId);
                 try {
                     await dependencies.onModuleStateChanged?.(moduleId, true);
@@ -385,6 +400,7 @@ export function buildServer(dependencies: ApiDependencies) {
                         await moduleService.enable(dependentModuleId, {
                             acknowledgeExternalDisclaimer: true,
                         });
+                        moduleIds.push(dependentModuleId);
                         enabledModules.add(dependentModuleId);
                         await dependencies.onModuleStateChanged?.(
                             dependentModuleId,
@@ -397,13 +413,14 @@ export function buildServer(dependencies: ApiDependencies) {
                     }
                     temporarilyDisabledDependents.delete(moduleId);
                     await moduleExtensionRoutes.refresh({
+                        moduleIds,
                         throwOnFailure: true,
                     });
                 } catch (error) {
                     enabledModules.delete(moduleId);
                     await dependencies.onModuleStateChanged?.(moduleId, false);
                     await dependencies.persistModuleState?.(moduleId, false);
-                    await moduleExtensionRoutes.refresh();
+                    await moduleExtensionRoutes.refresh({ moduleIds });
                     throw error;
                 }
             },
@@ -451,15 +468,17 @@ export function buildServer(dependencies: ApiDependencies) {
                 dependencies.uiRegistry?.unregisterModuleContributions(
                     moduleId,
                 );
-                await moduleExtensionRoutes.refresh();
+                await moduleExtensionRoutes.refresh({
+                    moduleIds: [moduleId, ...dependentModuleIds],
+                });
                 await dependencies.onModuleStateChanged?.(moduleId, false);
                 if (!preserveEnabledState) {
                     await dependencies.persistModuleState?.(moduleId, false);
                 }
             },
-            onImported: async () => {
+            onImported: async (moduleId) => {
                 await dependencies.moduleRuntimeGateway.refresh?.();
-                await moduleExtensionRoutes.refresh();
+                await moduleExtensionRoutes.refresh({ moduleIds: [moduleId] });
             },
             beforeUninstall: (moduleId, options) =>
                 moduleExtensionRoutes.uninstall(moduleId, options),
@@ -467,7 +486,7 @@ export function buildServer(dependencies: ApiDependencies) {
                 enabledModules.delete(moduleId);
                 await dependencies.persistModuleState?.(moduleId, false);
                 await dependencies.moduleRuntimeGateway.refresh?.();
-                await moduleExtensionRoutes.refresh();
+                await moduleExtensionRoutes.refresh({ moduleIds: [moduleId] });
             },
             getStatus: (moduleId) =>
                 enabledModules.has(moduleId) ? "enabled" : "disabled",
@@ -476,6 +495,7 @@ export function buildServer(dependencies: ApiDependencies) {
         },
         routeContext,
         moduleMarketplaceService,
+        moduleTasks,
     );
     const systemRoutes = createSystemRoutes(
         healthService,
@@ -868,7 +888,14 @@ export function buildServer(dependencies: ApiDependencies) {
     server.headersTimeout = 15_000;
     server.keepAliveTimeout = 30_000;
     server.maxRequestsPerSocket = 500;
+    const moduleSchedule = setInterval(
+        () => void moduleRoutes.tick?.(),
+        60_000,
+    );
+    moduleSchedule.unref();
     server.once("close", () => {
+        clearInterval(moduleSchedule);
+        moduleRoutes.tick?.dispose();
         void Promise.resolve(componentManagementReady)
             .then((management) => management?.dispose())
             .catch((error) =>

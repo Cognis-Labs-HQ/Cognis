@@ -5,8 +5,8 @@
   <string name="gateway.registration.token_tab">Token</string>
   <string name="gateway.registration.create_invite">Buat undangan</string>
   <string name="gateway.registration.token_copied">Tautan pendaftaran disalin.</string>
-  <string name="gateway.registration.allow_founder_invites">Izinkan pengguna pendiri mengundang</string>
-  <string name="gateway.registration.allow_admin_invites">Izinkan administrator mengundang</string>
+  <string name="gateway.registration.allow_founder_invites">Pengguna pendiri</string>
+  <string name="gateway.registration.allow_admin_invites">Administrator</string>
   <string name="gateway.registration.reset_founder_limit">Reset kuota undangan pendiri</string>
   <string name="gateway.registration.founder_limit_reset">Kuota undangan pendiri telah direset.</string>
   <string name="gateway.registration.token_description">Buat tautan pendaftaran untuk dibagikan kepada seseorang yang akan mendaftar secara manual atau dengan SSO.</string>
@@ -30,7 +30,7 @@
   <string name="gateway.registration.invite.revoke_success">Undangan berhasil dibatalkan.</string>
   <string name="gateway.registration.invite.revoke_failed">Gagal membatalkan undangan.</string>
   <string name="gateway.registration.invite.method">Metode</string>
-  <string name="gateway.registration.public_registration_enabled">Izinkan Pendaftaran Publik</string>
+  <string name="gateway.registration.public_registration_enabled">Pendaftaran Lokal</string>
   <string name="ui.page.title.register">Cognis - Undangan Registrasi</string>
   <string name="ui.app.register.form_title">Buat akun Anda</string>
   <string name="ui.app.register.page_subtitle">Buat akun baru untuk mengakses Cognis.</string>
@@ -78,13 +78,15 @@
   <string name="gateway.registration.tutorial.invitations.invitation.history.body">Periksa status dan kedaluwarsa; salin token hanya untuk penerima yang dituju dan cabut undangan tak terpakai jika perlu.</string>
   <string name="gateway.registration.tutorial.policy.title">Kebijakan Pendaftaran</string>
   <string name="gateway.registration.tutorial.policy.registration.access.title">Pilih metode pendaftaran</string>
-  <string name="gateway.registration.tutorial.policy.registration.access.body">Seret pendaftaran publik atau penyedia SSO dari Tersedia ke Aktif untuk mengizinkan akun baru. Anda juga dapat memfokuskan baris lalu menekan Enter atau Spasi. Pindahkan kembali untuk menghentikan pendaftaran baru melalui metode tersebut. Simpan perubahan untuk menerapkannya.</string>
+  <string name="gateway.registration.tutorial.policy.registration.access.body">Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Penyedia masuk SSO juga harus diaktifkan.</string>
   <string name="gateway.registration.tutorial.policy.invitation.permissions.title">Izin mengundang</string>
-  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Tentukan secara terpisah apakah pengguna pendiri dan administrator boleh mengirim undangan.</string>
+  <string name="gateway.registration.tutorial.policy.invitation.permissions.body">Aktifkan Pendaftaran Lokal di bagian Metode untuk mengedit bagian Dapat Mengundang. Seret pengguna pendiri atau administrator antara Tersedia dan Aktif atau tekan Enter atau Spasi.</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.title">Kelola undangan</string>
   <string name="gateway.registration.tutorial.policy.apply.registration.rules.body">Buka Undang untuk meninjau token pendaftaran dan melihat opsi undangan yang dapat Anda gunakan.</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.title">Kelola Undangan Terkirim</string>
   <string name="gateway.registration.tutorial.invitations.manage.issued.invitations.body">Periksa penerima dan status undangan sebelum menyalin atau membagikannya. Cabut undangan yang tidak boleh digunakan lagi.</string>
   <string name="gateway.registration.available">Tersedia</string>
   <string name="gateway.registration.active">Aktif</string>
+  <string name="gateway.registration.methods">Metode</string>
+  <string name="gateway.registration.can_invite">Dapat Mengundang</string>
 </resources>

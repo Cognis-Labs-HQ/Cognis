@@ -9,7 +9,7 @@
  *
  *   const html = renderInPageCallout({
  *     variant: 'danger',
- *     title: i18n.t('ui.reuse.error'),
+ *     title: i18n.translate('ui.reuse.error'),
  *   });
  *
  * @param {{

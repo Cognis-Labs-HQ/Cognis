@@ -84,7 +84,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         : undefined;
     ctx.capabilities.get<(id: string, label: string) => void>(
         "notify:registerCategory",
-    )?.("share", "Share");
+    )?.("share", "ui.reuse.share");
     const dispatchNotification =
         ctx.capabilities.get<
             (notification: Record<string, unknown>) => Promise<unknown>

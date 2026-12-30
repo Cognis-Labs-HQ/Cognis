@@ -67,7 +67,7 @@ test("the floating practice preference restores the saved mode, confirms session
     );
     const controller = new AbortController();
     const preference = await context.createPracticeModePreference({
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         templates: {},
         signal: controller.signal,
         isActive: () => true,
@@ -98,7 +98,7 @@ test("the floating practice preference restores the saved mode, confirms session
     assert.deepEqual(resets, ["reading"]);
     assert.equal(popups[0].variant, "warning");
     const ephemeral = await context.createPracticeModePreference({
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         templates: {},
         signal: controller.signal,
         persist: false,

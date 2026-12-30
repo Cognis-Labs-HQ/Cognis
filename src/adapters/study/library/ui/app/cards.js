@@ -31,7 +31,7 @@ export function isDirectlyVisible(entry, entries, placements) {
 
 function renderSelection(entry, i18n) {
     const label = i18n
-        .t("gateway.study.library_select_entry")
+        .translate("gateway.study.library_select_entry")
         .replace("{{ entry }}", entry.label);
     return `<input class="library-entry-selection" type="checkbox" data-library-select-entry="${escapeHtml(entry.id)}" aria-label="${escapeHtml(label)}">`;
 }
@@ -109,13 +109,13 @@ export function renderEntryCard(
             : [];
     });
     const variantHint = variants.length
-        ? `<span class="library-entry-variant-hint" role="tooltip">${escapeHtml(i18n.t("gateway.study.library_variant_hint"))}</span>`
+        ? `<span class="library-entry-variant-hint" role="tooltip">${escapeHtml(i18n.translate("gateway.study.library_variant_hint"))}</span>`
         : "";
     const filterAttribute = variant
         ? ""
         : ` data-library-filter-values="${escapeHtml(JSON.stringify(filterValues))}"`;
     const newPill = entry.isNew
-        ? `<span class="library-new-pill">${escapeHtml(i18n.t("gateway.study.library_new"))}</span>`
+        ? `<span class="library-new-pill">${escapeHtml(i18n.translate("gateway.study.library_new"))}</span>`
         : "";
     const roleClass = layer.semanticRole
         ? ` library-entry-card--${escapeHtml(layer.semanticRole)}`

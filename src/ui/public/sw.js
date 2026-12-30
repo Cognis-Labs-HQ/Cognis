@@ -1,5 +1,5 @@
 /* Public assets only. API requests and authenticated documents stay network-only. */
-const CACHE_VERSION = "v15";
+const CACHE_VERSION = "v16";
 const pendingLogs = [];
 async function log(level, message, meta = {}) {
     if (level) pendingLogs.push({ level, message, meta: meta });
@@ -13,6 +13,7 @@ async function log(level, message, meta = {}) {
 
 const CACHE_PREFIX = "cognis-offline-";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
+const RUNTIME_CACHE_NAME = `${CACHE_NAME}-runtime`;
 const CONTROL_CACHE_NAME = `${CACHE_NAME}-control`;
 const SHELL_URL = "/static/pages/offline.html";
 const CATALOG_URL = "/__cognis_offline_catalog__";
@@ -97,10 +98,121 @@ function routeAssets(route) {
 
 const QUOTA_RETRY_MS = 60_000;
 const blockedControls = new Map();
-let quotaLoggedUntil = 0;
+let pressureReported = false;
+let estimateUnavailable = false;
 let assetWritesPausedUntil = 0;
 
-async function pruneModules(routes, generation) {
+// Keep optional public files separate from the boot manifest, module revisions
+// and policy records. Cache.keys() returns insertion order across worker restarts.
+const MAX_RUNTIME_FILES = 128;
+const MAX_RUNTIME_BYTES = 1024 * 1024;
+const CONTROL_RESERVE = 4 * MAX_RUNTIME_BYTES;
+let runtimeWrite = Promise.resolve();
+
+async function hasHeadroom() {
+    const storage = self.navigator?.storage;
+    if (estimateUnavailable || !storage?.estimate) return true;
+    try {
+        const { quota, usage } = await storage.estimate();
+        return (
+            !Number.isFinite(quota - usage) ||
+            quota - usage > CONTROL_RESERVE + MAX_RUNTIME_BYTES
+        );
+    } catch (error) {
+        estimateUnavailable = true;
+        await log("info", "offline_storage_estimate_unavailable", {
+            component: "core",
+            operation: "estimateStorage",
+            errorName: error?.name,
+        });
+        // Enforce the entry and body limits in storeRuntime without an estimate.
+        return true;
+    }
+}
+
+async function trimRuntime(keep, except, routes) {
+    const cache = await caches.open(RUNTIME_CACHE_NAME);
+    const entries = await cache.keys();
+    if (entries.length <= keep) return false;
+    const protectedKeys = new Set(routes.flatMap(routeAssets).map(assetKey));
+    let count = entries.length;
+    for (const request of entries) {
+        if (count <= keep) break;
+        if (
+            request.url !== except &&
+            !protectedKeys.has(request.url) &&
+            (await cache.delete(request))
+        )
+            count--;
+    }
+    return count < entries.length;
+}
+
+async function fitsRuntime(response) {
+    if (Number(response.headers.get("content-length")) > MAX_RUNTIME_BYTES)
+        return false;
+    const reader = response.clone().body?.getReader();
+    if (!reader) return true;
+    let size = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) return true;
+        size += value.byteLength;
+        if (size > MAX_RUNTIME_BYTES) {
+            void reader.cancel();
+            return false;
+        }
+    }
+}
+
+function storeRuntime(cache, key, response) {
+    const write = async () => {
+        if (
+            Date.now() < assetWritesPausedUntil ||
+            !(await fitsRuntime(response))
+        ) {
+            void response.body?.cancel();
+            return;
+        }
+        const routes = await catalog();
+        if (!(await hasHeadroom())) {
+            assetWritesPausedUntil = Date.now() + QUOTA_RETRY_MS;
+            await trimRuntime(0, key, routes);
+            return;
+        }
+        // Earlier queued writes may have evicted or replaced the original hit.
+        const previous = await cache.match(key);
+        if (!previous) {
+            const entries = await cache.keys();
+            if (
+                entries.length >= MAX_RUNTIME_FILES &&
+                !(await trimRuntime(MAX_RUNTIME_FILES - 1, key, routes))
+            )
+                return;
+        }
+        await replacePublicAsset(cache, key, response, previous);
+    };
+    runtimeWrite = runtimeWrite.then(write, write);
+    return runtimeWrite;
+}
+
+async function reclaimSpace(routes, generation, except) {
+    assetWritesPausedUntil = Date.now() + QUOTA_RETRY_MS;
+    if (generation !== catalogGeneration) return false;
+    if (await trimRuntime(0, except, routes)) return true;
+    return pruneModules(routes, generation);
+}
+
+// Only activation can leave older generations containing protected assets.
+// Never touch a newer worker's staging caches or another worker's controls.
+async function retainedCaches() {
+    return (await caches.keys()).reverse().filter((name) => {
+        const version = /^cognis-offline-v(\d+)(?:-runtime)?$/.exec(name);
+        return version && Number(version[1]) < Number(CACHE_VERSION.slice(1));
+    });
+}
+
+async function pruneModules(routes, generation, includeRetained = false) {
     const cache = await caches.open(CACHE_NAME);
     const allowed = new Set(routes.flatMap(routeAssets).map(assetKey));
     let removed = false;
@@ -111,6 +223,17 @@ async function pruneModules(routes, generation) {
             !allowed.has(request.url)
         )
             removed = (await cache.delete(request)) || removed;
+    }
+    if (includeRetained) {
+        for (const name of await retainedCaches()) {
+            const prior = await caches.open(name);
+            for (const request of await prior.keys()) {
+                if (generation !== catalogGeneration) return removed;
+                if (!allowed.has(assetKey(request)))
+                    await prior.delete(request);
+            }
+            if (!(await prior.keys()).length) await caches.delete(name);
+        }
     }
     return removed;
 }
@@ -135,12 +258,14 @@ async function writeControl(
             await put();
         } catch (error) {
             if (error?.name !== "QuotaExceededError") throw error;
-            if (!(await pruneModules(routes ?? (await catalog()), generation)))
+            if (!(await reclaimSpace(routes ?? (await catalog()), generation)))
                 throw error;
             if (routes && generation !== catalogGeneration) return;
             await put();
         }
         blockedControls.delete(key);
+        if (!blockedControls.size && Date.now() >= assetWritesPausedUntil)
+            pressureReported = false;
     } catch (error) {
         if (
             error?.name === "QuotaExceededError" &&
@@ -181,7 +306,7 @@ async function refreshCatalog(waitUntil) {
     await writeControl(control, CATALOG_URL, routes, routes, generation);
     if (generation !== catalogGeneration) return [];
     catalogPromise = Promise.resolve(routes);
-    const cleanup = pruneModules(routes, generation);
+    const cleanup = pruneModules(routes, generation, Boolean(waitUntil));
     if (waitUntil) waitUntil(cleanup);
     else await cleanup;
     return routes;
@@ -222,9 +347,10 @@ self.addEventListener("install", (event) => {
             if (!response.ok)
                 throw new Error("offline_boot_manifest_unavailable");
             const assets = await response.json();
+            const existing = await caches.keys();
             const cache = await caches.open(CACHE_NAME);
             const previousCaches = await Promise.all(
-                (await caches.keys())
+                existing
                     .filter(
                         (name) =>
                             name.startsWith(CACHE_PREFIX) &&
@@ -244,59 +370,82 @@ self.addEventListener("install", (event) => {
                 ]),
             ];
             let nextAsset = 0;
-            await Promise.all(
-                Array.from(
-                    { length: Math.min(4, bootAssets.length) },
-                    async () => {
-                        while (nextAsset < bootAssets.length) {
-                            const asset = bootAssets[nextAsset++];
-                            let retained;
-                            if (
-                                IMMUTABLE_ASSET.test(
-                                    new URL(asset, self.location.origin)
-                                        .pathname,
-                                )
-                            ) {
-                                for (const previous of previousCaches) {
-                                    const response = await previous.match(
-                                        assetKey(asset),
-                                    );
-                                    if (cacheable(response)) {
-                                        retained = response;
-                                        break;
+            let stopped = false;
+            try {
+                const results = await Promise.allSettled(
+                    Array.from(
+                        { length: Math.min(4, bootAssets.length) },
+                        async () => {
+                            while (!stopped && nextAsset < bootAssets.length) {
+                                const asset = bootAssets[nextAsset++];
+                                let retained;
+                                if (
+                                    IMMUTABLE_ASSET.test(
+                                        new URL(asset, self.location.origin)
+                                            .pathname,
+                                    )
+                                ) {
+                                    for (const previous of previousCaches) {
+                                        const response = await previous.match(
+                                            assetKey(asset),
+                                        );
+                                        if (cacheable(response)) {
+                                            retained = response;
+                                            break;
+                                        }
                                     }
                                 }
-                            }
-                            const resource =
-                                retained ??
-                                (await fetchAvailable(asset, {
-                                    credentials: "omit",
-                                    cache: "reload",
-                                }));
-                            // Built-in component templates can have alternate
-                            // URLs or belong to a component that is unavailable.
-                            if (
-                                resource.status === 404 &&
-                                /^\/static\/(?:adapters|gateways)\/.+\.html$/.test(
-                                    new URL(asset, self.location.origin)
-                                        .pathname,
+                                const resource =
+                                    retained ??
+                                    (await fetchAvailable(asset, {
+                                        credentials: "omit",
+                                        cache: "reload",
+                                    }));
+                                // Built-in component templates can have alternate
+                                // URLs or belong to a component that is unavailable.
+                                if (
+                                    resource.status === 404 &&
+                                    /^\/static\/(?:adapters|gateways)\/.+\.html$/.test(
+                                        new URL(asset, self.location.origin)
+                                            .pathname,
+                                    )
                                 )
-                            )
-                                continue;
-                            if (!cacheable(resource))
-                                throw new Error(
-                                    `offline_boot_asset_unavailable: ${asset} (HTTP ${resource.status})`,
-                                );
-                            await cache.put(asset, resource);
-                        }
-                    },
-                ),
-            );
-            // A positive receipt lets opt-out work by deletion even at quota.
-            const control = await caches.open(CONTROL_CACHE_NAME);
-            if (!(await control.match(CATALOG_URL)))
-                await writeControl(control, PREFERENCE_URL, { enabled: true });
-            await refreshCatalog();
+                                    continue;
+                                if (!cacheable(resource))
+                                    throw new Error(
+                                        `offline_boot_asset_unavailable: ${asset} (HTTP ${resource.status})`,
+                                    );
+                                try {
+                                    await cache.put(asset, resource);
+                                } catch (error) {
+                                    stopped = true;
+                                    throw error;
+                                }
+                            }
+                        },
+                    ),
+                );
+                const failed = results.find(
+                    (result) => result.status === "rejected",
+                );
+                if (failed) throw failed.reason;
+                // A positive receipt lets opt-out work by deletion even at quota.
+                const control = await caches.open(CONTROL_CACHE_NAME);
+                if (!(await control.match(CATALOG_URL)))
+                    await writeControl(control, PREFERENCE_URL, {
+                        enabled: true,
+                    });
+                await refreshCatalog();
+            } catch (error) {
+                // A partial build must not fill storage or displace the active worker.
+                for (const name of [
+                    CACHE_NAME,
+                    CONTROL_CACHE_NAME,
+                    RUNTIME_CACHE_NAME,
+                ])
+                    if (!existing.includes(name)) await caches.delete(name);
+                throw error;
+            }
         })(),
     );
 });
@@ -305,39 +454,69 @@ self.addEventListener("install", (event) => {
 // storage. Controls and module access receipts always come from the new worker.
 async function preservePublicAssets() {
     const destination = await caches.open(CACHE_NAME);
-    const allowedModules = new Set(
-        (await catalog()).flatMap(routeAssets).map(assetKey),
-    );
+    const routes = await catalog();
+    const allowedModules = new Set(routes.flatMap(routeAssets).map(assetKey));
+    const preserved = new Set();
     for (const name of (await caches.keys()).reverse()) {
         if (
             !name.startsWith(CACHE_PREFIX) ||
             name === CACHE_NAME ||
+            name === RUNTIME_CACHE_NAME ||
             name === CONTROL_CACHE_NAME
         )
             continue;
         if (!name.endsWith("-control")) {
             const source = await caches.open(name);
-            for (const request of await source.keys()) {
+            const entries = await source.keys();
+            const retained = new Set();
+            for (const request of entries) {
                 const url = new URL(request.url);
+                const key = assetKey(request);
+                const protectedAsset = allowedModules.has(key);
                 if (
+                    preserved.has(key) ||
                     url.origin !== self.location.origin ||
                     (!/^\/(?:static|assets)\//.test(url.pathname) &&
                         url.pathname !== "/manifest.webmanifest") ||
                     (url.pathname.startsWith("/static/modules/") &&
-                        !allowedModules.has(assetKey(request)))
+                        !protectedAsset)
                 )
                     continue;
                 // Installation already populated every hashed output in this
                 // build. Copying retired bundles accumulates every past release.
-                if (
-                    IMMUTABLE_ASSET.test(url.pathname) &&
-                    !allowedModules.has(assetKey(request))
-                )
+                if (IMMUTABLE_ASSET.test(url.pathname) && !protectedAsset)
                     continue;
-                if (await destination.match(request)) continue;
+                if (await destination.match(key)) continue;
                 const response = await source.match(request);
-                if (cacheable(response))
-                    await destination.put(request, response);
+                if (!cacheable(response)) continue;
+                try {
+                    if (protectedAsset) {
+                        try {
+                            await destination.put(key, response.clone());
+                        } catch (error) {
+                            if (error?.name !== "QuotaExceededError")
+                                throw error;
+                            await reclaimSpace(routes, catalogGeneration);
+                            await destination.put(key, response);
+                        }
+                    } else {
+                        const runtime = await caches.open(RUNTIME_CACHE_NAME);
+                        if (!(await runtime.match(request)))
+                            await storeRuntime(runtime, request.url, response);
+                    }
+                } catch (error) {
+                    if (error?.name !== "QuotaExceededError") throw error;
+                    assetWritesPausedUntil = Date.now() + QUOTA_RETRY_MS;
+                    if (protectedAsset) {
+                        retained.add(request);
+                        preserved.add(key);
+                    }
+                }
+            }
+            if (retained.size) {
+                for (const entry of entries)
+                    if (!retained.has(entry)) await source.delete(entry);
+                continue;
             }
         }
         await caches.delete(name);
@@ -399,7 +578,7 @@ self.addEventListener("message", (event) => {
                     offlineAvailable: (
                         await Promise.all(
                             routeAssets(route).map((asset) =>
-                                cache.match(assetKey(asset)),
+                                matchPublicAsset(cache, assetKey(asset)),
                             ),
                         )
                     ).every(Boolean),
@@ -417,20 +596,7 @@ self.addEventListener("message", (event) => {
                 .catch(() => {})
                 .then(() => control.delete(ACCESS_URL));
             await policyWrite;
-            event.waitUntil(
-                (async () => {
-                    const cache = await caches.open(CACHE_NAME);
-                    for (const request of await cache.keys()) {
-                        if (generation !== catalogGeneration) return;
-                        if (
-                            new URL(request.url).pathname.startsWith(
-                                "/static/modules/",
-                            )
-                        )
-                            await cache.delete(request);
-                    }
-                })(),
-            );
+            event.waitUntil(pruneModules([], generation, true));
             return [];
         }
         if (event.data?.type === "COGNIS_REFRESH_OFFLINE_ROUTES") {
@@ -443,16 +609,24 @@ self.addEventListener("message", (event) => {
         task
             .then((result) => reply?.postMessage({ result }))
             .catch(async (error) => {
-                reply?.postMessage({ error: "offline_catalog_unavailable" });
-                if (error?.name === "QuotaExceededError") {
-                    if (Date.now() < quotaLoggedUntil) return;
-                    quotaLoggedUntil = Date.now() + QUOTA_RETRY_MS;
-                }
-                await log("error", "offline_catalog_operation_failed", {
-                    component: "core",
-                    operation: "offlineCatalog",
-                    errorName: error?.name,
+                const storagePressure = error?.name === "QuotaExceededError";
+                reply?.postMessage({
+                    error: "offline_catalog_unavailable",
+                    storagePressure,
                 });
+                if (storagePressure) {
+                    if (pressureReported) return;
+                    pressureReported = true;
+                }
+                await log(
+                    storagePressure ? "warn" : "error",
+                    "offline_catalog_operation_failed",
+                    {
+                        component: "core",
+                        operation: "offlineCatalog",
+                        errorName: error?.name,
+                    },
+                );
             }),
     );
 });
@@ -481,7 +655,39 @@ async function replacePublicAsset(cache, key, response, previous) {
         )
             return;
     }
-    await cache.put(key, response);
+    try {
+        await cache.put(key, response.clone());
+    } catch (error) {
+        if (error?.name !== "QuotaExceededError") throw error;
+        const generation = catalogGeneration;
+        if (
+            !(await reclaimSpace(await catalog(), generation, key)) ||
+            generation !== catalogGeneration
+        )
+            throw error;
+        await cache.put(key, response);
+    }
+    if (!blockedControls.size && Date.now() >= assetWritesPausedUntil)
+        pressureReported = false;
+}
+
+async function lookupAsset(cache, key) {
+    const cached = await cache.match(key);
+    if (!cached) {
+        for (const name of await retainedCaches()) {
+            const prior = await caches.open(name);
+            const response = await prior.match(key);
+            if (response) return { cache: prior, cached: response };
+        }
+    }
+    return { cache, cached };
+}
+
+async function matchPublicAsset(cache, key) {
+    return (
+        (await lookupAsset(cache, key)).cached ??
+        (await caches.open(RUNTIME_CACHE_NAME)).match(key)
+    );
 }
 
 // Revalidate ordinary mutable assets on demand, at most once per minute.
@@ -516,9 +722,16 @@ async function assetResponse(request, moduleAsset, event) {
     const parameters = new URL(request.url).searchParams;
     if ([...parameters.keys()].some((key) => !["v", "revision"].includes(key)))
         return fetch(request);
-    const cache = await caches.open(CACHE_NAME);
     const cacheKey = assetKey(request);
-    const cached = await cache.match(cacheKey);
+    let { cache, cached } = await lookupAsset(
+        await caches.open(CACHE_NAME),
+        cacheKey,
+    );
+    const optional = !cached && !moduleAsset;
+    if (optional) {
+        cache = await caches.open(RUNTIME_CACHE_NAME);
+        cached = await cache.match(cacheKey);
+    }
     // Only content-hashed production files are immutable, never arbitrary ?v= URLs.
     const immutable = IMMUTABLE_ASSET.test(new URL(request.url).pathname);
     if (cached && immutable) return cached;
@@ -526,7 +739,7 @@ async function assetResponse(request, moduleAsset, event) {
         !moduleAsset &&
         /\/languages\/[^/]+\/strings\.xml$/.test(new URL(request.url).pathname);
     if (mutableCatalog) request.signal?.throwIfAborted();
-    const previousSnapshot = cached?.clone();
+    const previousSnapshot = optional ? undefined : cached?.clone();
     let cacheWrite;
     const refresh = async () => {
         try {
@@ -558,15 +771,22 @@ async function assetResponse(request, moduleAsset, event) {
                         response.headers.get("x-cognis-module-revision") ===
                             parameters.get("revision")))
             ) {
-                cacheWrite = replacePublicAsset(
+                const store = optional ? storeRuntime : replacePublicAsset;
+                cacheWrite = store(
                     cache,
                     cacheKey,
                     response.clone(),
                     previousSnapshot,
                 ).catch((error) => {
                     if (error?.name === "QuotaExceededError") {
-                        if (Date.now() < assetWritesPausedUntil) return;
                         assetWritesPausedUntil = Date.now() + QUOTA_RETRY_MS;
+                        if (pressureReported) return;
+                        pressureReported = true;
+                        return log("warn", "public_asset_cache_paused", {
+                            component: "core",
+                            operation: "cachePublicAsset",
+                            errorName: error.name,
+                        });
                     }
                     return log("error", "public_asset_cache_write_failed", {
                         component: "core",

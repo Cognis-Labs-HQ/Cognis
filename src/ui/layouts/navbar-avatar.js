@@ -1,3 +1,7 @@
+import {
+    currentUserInitials,
+    rememberNavbarProfile,
+} from "../reuse/profile-initials.js";
 import { bindCapability } from "../reuse/capabilities.js";
 
 import { uiCtx } from "../reuse/ui-ctx.js";
@@ -9,6 +13,7 @@ const log = bindCapability("ui:log");
  * Keeps unchanged avatar nodes mounted and ignores superseded provider results.
  */
 let avatarRefreshSequence = 0;
+const mountedAvatars = new WeakMap();
 
 export async function updateNavbarAvatar() {
     const refreshSequence = ++avatarRefreshSequence;
@@ -24,8 +29,7 @@ export async function updateNavbarAvatar() {
 
     let profileAvailable = false;
     let avatarBlobUrl = null;
-    let avatarInitials = "?";
-    let avatarColor = null;
+    let profile;
     const avatarProvider = uiCtx.capabilities.get("ui:navbarAvatarProvider");
 
     if (avatarProvider) {
@@ -33,8 +37,7 @@ export async function updateNavbarAvatar() {
             const result = await avatarProvider();
             profileAvailable = result?.profileAvailable ?? false;
             avatarBlobUrl = result?.avatarBlobUrl ?? null;
-            avatarInitials = result?.avatarInitials ?? avatarInitials;
-            avatarColor = result?.avatarColor ?? avatarColor;
+            profile = result?.profile;
         } catch (error) {
             void log("error", "[dashboard-layout]:avatar-provider-failed", {
                 error,
@@ -52,6 +55,24 @@ export async function updateNavbarAvatar() {
     )
         return;
 
+    const previous = mountedAvatars.get(avatarButton);
+    const sameViewer =
+        handle &&
+        accessToken &&
+        previous?.handle === handle &&
+        previous.accessToken === accessToken;
+    // Provider registration can briefly disappear while switching module pages.
+    if (!profile && !avatarBlobUrl && sameViewer) {
+        profile = previous.profile;
+        avatarBlobUrl = previous.avatarBlobUrl;
+    }
+    mountedAvatars.set(avatarButton, {
+        handle,
+        accessToken,
+        profile,
+        avatarBlobUrl,
+    });
+    rememberNavbarProfile(profile);
     if (profileLink) {
         profileLink.closest("li")?.toggleAttribute("hidden", !profileAvailable);
     }
@@ -71,15 +92,26 @@ export async function updateNavbarAvatar() {
         return;
     }
 
+    renderNavbarFallback(avatarButton, availabilityIndicator);
+}
+
+/** Refresh a mounted fallback without replacing a loaded profile photo. */
+export function refreshNavbarFallback() {
+    const button = document.querySelector(".avatar-button");
+    if (button?.querySelector(".avatar-initials"))
+        renderNavbarFallback(
+            button,
+            button.querySelector(".availability-indicator"),
+        );
+}
+
+function renderNavbarFallback(avatarButton, availabilityIndicator) {
+    const markup = currentUserInitials();
     const existingInitials = avatarButton.querySelector(".avatar-initials");
-    if (existingInitials?.textContent === avatarInitials) {
-        existingInitials.style.background = avatarColor ?? "";
-        return;
-    }
+    if (existingInitials?.innerHTML === markup) return;
     const initialsElement = document.createElement("span");
     initialsElement.className = "avatar-initials";
-    initialsElement.textContent = avatarInitials;
-    if (avatarColor) initialsElement.style.background = avatarColor;
+    initialsElement.innerHTML = markup;
     avatarButton.replaceChildren(initialsElement);
     if (availabilityIndicator) avatarButton.append(availabilityIndicator);
 }

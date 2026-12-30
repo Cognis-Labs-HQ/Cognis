@@ -71,7 +71,7 @@ test("grid overlay initializes placements with the shared grid step", () => {
     const handlers = createGridOverlayHandlers({
         state,
         UNIT: 72,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         escapeHtml: String,
         getGridSize: (element) => ({
             ...element.gridSize,

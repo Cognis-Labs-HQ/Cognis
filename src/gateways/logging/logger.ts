@@ -1,3 +1,4 @@
+import { indexArchive } from "./archive-calendar.js";
 import {
     mkdir,
     appendFile,
@@ -6,6 +7,7 @@ import {
     readFile,
     writeFile,
     unlink,
+    rm,
     readdir,
 } from "node:fs/promises";
 import path from "node:path";
@@ -22,7 +24,7 @@ export interface LogEntry {
     meta?: Record<string, unknown>;
 }
 
-const ROTATED_LOG_SUFFIX_PATTERN =
+export const ROTATED_LOG_SUFFIX_PATTERN =
     /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-z0-9]+(?:\.gz)?$/;
 
 type FileAppend = (filePath: string, content: string) => Promise<void>;
@@ -175,22 +177,44 @@ export class Logger {
         };
     }
 
+    private routeEntry(
+        level: LogLevel,
+        message: string,
+        meta?: Record<string, unknown>,
+    ): string {
+        if (LEVEL_PRIORITY[level] >= LEVEL_PRIORITY[this.consoleLevel]) {
+            writeConsoleLog(level, message, meta, this.consoleFormat);
+        }
+        if (LEVEL_PRIORITY[level] < LEVEL_PRIORITY[this.fileLevel]) return "";
+        return serializeLogEntry(createLogEntry(level, message, meta)) + "\n";
+    }
+
     async log(
         level: LogLevel,
         message: string,
         meta?: Record<string, unknown>,
     ): Promise<void> {
-        const entry = createLogEntry(level, message, meta);
-        const line = `${serializeLogEntry(entry)}\n`;
-        if (LEVEL_PRIORITY[level] >= LEVEL_PRIORITY[this.consoleLevel]) {
-            writeConsoleLog(level, message, meta, this.consoleFormat);
-        }
-        if (LEVEL_PRIORITY[level] < LEVEL_PRIORITY[this.fileLevel]) {
-            return;
-        }
+        const line = this.routeEntry(level, message, meta);
+        if (!line) return;
         const appendLogEntry = async () => {
-            await this.rotateIfNeeded(Buffer.byteLength(line, "utf8"));
-            await this.fileAppend(this.filePath, line);
+            // Append diagnostics in this write. Re-entering log() would wait
+            // on this same queue and could trigger another rotation.
+            let content = line;
+            await this.rotateIfNeeded(
+                Buffer.byteLength(line, "utf8"),
+                (error) => {
+                    content += this.routeEntry(
+                        "warn",
+                        "logging_archive_index_failed",
+                        {
+                            component: "logging-gateway",
+                            operation: "rotation",
+                            code: error.code,
+                        },
+                    );
+                },
+            );
+            await this.fileAppend(this.filePath, content);
         };
         await this.enqueueWrite(appendLogEntry);
     }
@@ -211,7 +235,10 @@ export class Logger {
         await pendingWrite;
     }
 
-    private async rotateIfNeeded(incomingBytes: number): Promise<void> {
+    private async rotateIfNeeded(
+        incomingBytes: number,
+        indexFailure: (error: NodeJS.ErrnoException) => void,
+    ): Promise<void> {
         if (this.rotationOptions.maxBytes <= 0) {
             return;
         }
@@ -238,17 +265,23 @@ export class Logger {
         const rotatedPath = `${this.filePath}.${timestamp}-${hrtimeIdentifier}`;
         await mkdir(path.dirname(this.filePath), { recursive: true });
         await rename(this.filePath, rotatedPath);
+        // A missing calendar can be rebuilt on demand and must never block a log write.
         if (this.rotationOptions.compressRotated) {
             const rotatedContent = await readFile(rotatedPath);
             const compressed = gzipSync(rotatedContent);
             const compressedPath = `${rotatedPath}.gz`;
+            await indexArchive(compressedPath, rotatedContent).catch(
+                indexFailure,
+            );
             await writeFile(compressedPath, compressed);
             await unlink(rotatedPath);
-        }
-        await this.cleanupRotatedFiles();
+        } else await indexArchive(rotatedPath).catch(indexFailure);
+        await this.cleanupRotatedFiles(indexFailure);
     }
 
-    private async cleanupRotatedFiles(): Promise<void> {
+    private async cleanupRotatedFiles(
+        indexFailure: (error: NodeJS.ErrnoException) => void,
+    ): Promise<void> {
         if (this.rotationOptions.maxFiles < 0) {
             return;
         }
@@ -274,7 +307,12 @@ export class Logger {
             (leftEntry, rightEntry) => rightEntry.mtimeMs - leftEntry.mtimeMs,
         );
         const removable = resolved.slice(this.rotationOptions.maxFiles);
-        await Promise.all(removable.map(({ file }) => unlink(file)));
+        await Promise.all(
+            removable.map(async ({ file }) => {
+                await unlink(file);
+                await rm(file + ".dates", { force: true }).catch(indexFailure);
+            }),
+        );
     }
 
     debug(message: string, meta?: Record<string, unknown>): Promise<void> {
