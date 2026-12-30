@@ -1,3 +1,4 @@
+import { createAvatarRenderer } from "../fixtures/avatar-renderer.js";
 import * as reactionRecord from "../../ui/reuse/reaction-record.js";
 import * as messageCategories from "../../ui/search-categories.js";
 import assert from "node:assert/strict";
@@ -126,6 +127,7 @@ export function createRoomFixture() {
         return Response.json({ data: match ? room : rooms });
     };
     const avatars = {
+        ...createAvatarRenderer(),
         hydrate: async () => {},
         buildMarkup: () => "",
         handleError() {},

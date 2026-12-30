@@ -1,6 +1,7 @@
 import * as cryptoUtils from "../../../../../ui/reuse/crypto-utils.js";
 import * as styleOptions from "../../../../../ui/reuse/message-style-options.js";
 import * as messageCategories from "../../ui/search-categories.js";
+import { createAvatarRenderer } from "../fixtures/avatar-renderer.js";
 import { loadPresentation } from "../fixtures/presentation.js";
 import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
 import * as reactionRecord from "../../ui/reuse/reaction-record.js";
@@ -134,6 +135,9 @@ export function createRenderer({
                     [
                         "ui:profileAvatarRenderer",
                         {
+                            ...createAvatarRenderer({
+                                contentRequests: state.avatarOptions,
+                            }),
                             buildMarkup: (options) => {
                                 state.avatarOptions.push(options);
                                 return `<a class="${options.avatarClass}" href="/profile/${escapeHtml(options.profileHandle ?? options.label)}">${escapeHtml(options.label)}</a>`;
