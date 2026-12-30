@@ -1,15 +1,52 @@
-function remotePage(records, before, order) {
+export const THREAD_PAGE_SIZE = 50;
+
+// A live poll may have advanced by more than one page. Do not publish a
+// discontinuous window or give a cached prefix authority over a live read.
+export async function backfillThreadGap(records, newestCreatedAt, readEarlier) {
+    const combined = [...records];
+    const cursors = new Map();
+    let remote = records.filter((record) => !record.queued);
+    while (remote.length === THREAD_PAGE_SIZE) {
+        const oldest = remote.reduce(
+            (time, record) =>
+                record.createdAt < time ? record.createdAt : time,
+            remote[0].createdAt,
+        );
+        if (!oldest) return null;
+        if (oldest <= newestCreatedAt) break;
+        const before = oldest;
+        const earlier = await readEarlier(before);
+        if (!earlier) return null;
+        remote = earlier.filter((record) => !record.queued);
+        if (
+            remote.some(
+                (record) => !record.createdAt || record.createdAt >= before,
+            )
+        )
+            return null;
+        for (const record of remote) cursors.set(record.id, before);
+        combined.push(...remote);
+    }
+    return {
+        records: combined,
+        cursors,
+        full: remote.length === THREAD_PAGE_SIZE,
+    };
+}
+
+function remotePage(records, before, order, oldestPageFull) {
     const remote = records
         .filter((message) => !message.queued)
         .sort((left, right) =>
             String(left.createdAt).localeCompare(String(right.createdAt)),
         );
+    const full = oldestPageFull ?? remote.length === THREAD_PAGE_SIZE;
     return {
         remote,
-        lower: remote.length === 50 ? remote[0]?.createdAt : null,
+        lower: full ? remote[0]?.createdAt : null,
         upper: before || null,
         order,
-        full: remote.length === 50,
+        full,
     };
 }
 
@@ -76,9 +113,15 @@ export function confirmThreadRead(view, records, order, live = true) {
 export function mergeThreadPage(
     previous,
     decoded,
-    { before, refreshOnly = false, requestOrder, live = true } = {},
+    {
+        before,
+        refreshOnly = false,
+        requestOrder,
+        live = true,
+        oldestPageFull,
+    } = {},
 ) {
-    const page = remotePage(decoded, before, requestOrder);
+    const page = remotePage(decoded, before, requestOrder, oldestPageFull);
     const newer = (previous?.remoteCoverage ?? []).filter(
         (range) => range.order > requestOrder,
     );
@@ -187,7 +230,7 @@ export function mergeThreadPage(
         latestIds:
             before || (!live && previous)
                 ? (previous?.latestIds ?? [])
-                : page.remote.map(({ id }) => id),
+                : page.remote.slice(-THREAD_PAGE_SIZE).map(({ id }) => id),
     };
 }
 
