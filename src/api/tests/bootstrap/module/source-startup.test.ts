@@ -22,9 +22,12 @@ test("startup refreshes module sources once and reports discovered modules", asy
                     scanPrivateRepos: true,
                 }),
             ],
-            discover: async (...args: unknown[]) => {
+            discoverWithReport: async (...args: unknown[]) => {
                 calls.push(args);
-                return [marketplaceModule({ uuid: "module-uuid" })];
+                return {
+                    modules: [marketplaceModule({ uuid: "module-uuid" })],
+                    sourceFailures: [],
+                };
             },
         },
         (level, message, meta) => logs.push({ level, message, ...meta }),
@@ -48,7 +51,7 @@ test("startup reports module source refresh failures", async () => {
     await discoverModuleSourcesOnStartup(
         {
             listSources: async () => [moduleSource({ uuid: "public-source" })],
-            discover: async () => {
+            discoverWithReport: async () => {
                 throw new Error("source unavailable");
             },
         },
@@ -77,9 +80,9 @@ test("startup scans credentialed sources with server-owned credentials", async (
                     scanPrivateRepos: true,
                 }),
             ],
-            discover: async () => {
+            discoverWithReport: async () => {
                 discoveryCalled = true;
-                return [];
+                return { modules: [], sourceFailures: [] };
             },
         },
         () => undefined,

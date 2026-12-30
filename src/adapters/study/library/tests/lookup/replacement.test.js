@@ -84,7 +84,7 @@ test("warning uses the reusable popup and requires explicit replacement", async 
             ),
         );
         assert.equal(
-            await context.confirmLookupReplacement({ t: (key) => key }),
+            await context.confirmLookupReplacement({ translate: (key) => key }),
             action === "replace",
         );
     }

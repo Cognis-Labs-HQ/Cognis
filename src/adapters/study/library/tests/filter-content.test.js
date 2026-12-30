@@ -23,7 +23,7 @@ test("metadata filters preserve sole-value selection and required defaults", () 
     const html = context.renderLayerFilters(
         { fields: [field] },
         [{ fields: { level: "N5" } }, { label: "ノート", fields: {} }],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
     );
     assert.match(html, /data-library-filter-value="N5" aria-pressed="true"/);
@@ -34,7 +34,7 @@ test("metadata filters preserve sole-value selection and required defaults", () 
             { fields: { level: "N4" } },
             { fields: {} },
         ],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
     );
     assert.doesNotMatch(multiple, /aria-pressed="true"/);
@@ -42,7 +42,7 @@ test("metadata filters preserve sole-value selection and required defaults", () 
     const required = context.renderLayerFilters(
         { fields: [field] },
         [{ fields: { level: "N5" } }],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
     );
     assert.match(
@@ -118,7 +118,7 @@ test("curated tag filters reflect visible selected-layer content", () => {
     const html = context.renderLayerFilters(
         layer,
         [{ tags: ["verb"] }, { tags: ["adjective"], hidden: true }],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
     );
     assert.match(html, /data-library-filter-value="verb"/);
@@ -127,7 +127,7 @@ test("curated tag filters reflect visible selected-layer content", () => {
     const empty = context.renderLayerFilters(
         layer,
         [],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
     );
     assert.doesNotMatch(empty, /data-library-filter-value=/);

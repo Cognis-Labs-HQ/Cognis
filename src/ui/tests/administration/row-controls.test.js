@@ -55,7 +55,7 @@ for (const locale of ["de", "en", "id", "ja"]) {
             );
             assert.equal(
                 html.split(
-                    `aria-label="${i18n.t(health === "ok" ? "ui.reuse.healthy" : `ui.reuse.${health}`)}"`,
+                    `aria-label="${i18n.translate(health === "ok" ? "ui.reuse.healthy" : `ui.reuse.${health}`)}"`,
                 ).length - 1,
                 2,
             );
@@ -65,7 +65,7 @@ for (const locale of ["de", "en", "id", "ja"]) {
                 assert.equal(row.input.disabled, false);
                 assert.ok(
                     row.input.attributes["aria-label"].startsWith(
-                        i18n.t(
+                        i18n.translate(
                             row.dataset.adapterId
                                 ? "ui.app.admin.toggle_adapter"
                                 : "ui.app.admin.toggle_gateway",
@@ -195,7 +195,7 @@ test("pending power confirmation leaves disclosure available and cancellation re
         contains: (element) => element === row.input,
     };
     bindModuleToggles(root, {
-        getState: () => ({ i18n: { t: (key) => key } }),
+        getState: () => ({ i18n: { translate: (key) => key } }),
         escapeHtml,
         showToast: () =>
             assert.fail("Safe cancellation must not report a failure"),
@@ -421,7 +421,7 @@ for (const locale of ["de", "en", "id", "ja"]) {
         assert.ok(rows.every((row) => !row.input.checked));
         assert.equal(
             html.split(
-                `state-pill pill-disabled">${i18n.t("ui.app.admin.state.disabled")}</span>`,
+                `state-pill pill-disabled">${i18n.translate("ui.app.admin.state.disabled")}</span>`,
             ).length - 1,
             2,
         );
@@ -438,8 +438,10 @@ test("long unbroken status translations preserve text and leave a name track on 
     const html = renderComponentsContent([], [gateway], [adapter], {
         escapeHtml,
         i18n: {
-            t: (key) =>
-                key === "ui.app.admin.state.active" ? label : i18n.t(key),
+            translate: (key) =>
+                key === "ui.app.admin.state.active"
+                    ? label
+                    : i18n.translate(key),
         },
     });
     assert.equal(html.split(`${label}</span>`).length - 1, 2);

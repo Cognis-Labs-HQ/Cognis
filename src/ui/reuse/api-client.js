@@ -6,10 +6,11 @@
  *
  * Usage:
  *   const res = await apiFetch('/api/v1/users');
+ *   const latest = await apiFetch('/api/v1/events', { limit: 1 });
  *   const res = await apiFetch('/api/v1/items', { method: 'POST', ... });
  *
  * @param {string} path
- * @param {RequestInit & { accessToken?: string, suppressAccessDeniedEvent?: boolean, suppressConnectionRecoveryToast?: boolean }} [options]
+ * @param {RequestInit & { limit?: number, accessToken?: string, suppressAccessDeniedEvent?: boolean, suppressConnectionRecoveryToast?: boolean }} [options]
  * @returns {Promise<Response>}
  */
 
@@ -232,11 +233,28 @@ export function shouldSuppressConnectionRecoveryPopup(error) {
 export async function apiFetch(path, options = {}) {
     const {
         accessToken,
+        limit,
         suppressAccessDeniedEvent = false,
         suppressConnectionRecoveryToast = false,
         timeoutMs: timeoutMs = API_REQUEST_TIMEOUT_MS,
         ...requestOptions
     } = options ?? {};
+    if (limit !== undefined) {
+        const url = new URL(path, window.location.origin);
+        if (
+            !Number.isSafeInteger(limit) ||
+            limit < 1 ||
+            url.searchParams.has("limit")
+        ) {
+            throw new RangeError("invalid_result_limit");
+        }
+        url.searchParams.set("limit", String(limit));
+        path =
+            url.origin === window.location.origin &&
+            !url.pathname.startsWith("//")
+                ? url.pathname + url.search + url.hash
+                : url.href;
+    }
     const token = String(
         accessToken ?? localStorage.getItem("cognis_access_token") ?? "",
     ).trim();

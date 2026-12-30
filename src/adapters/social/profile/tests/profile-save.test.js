@@ -36,7 +36,7 @@ function fixture(receipt, { refreshError } = {}) {
                 refreshed.push(...cards);
             },
             bindProfileHeroEvents: () => {},
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
         });
     return { save, notices, refreshed, profile: () => profile };
 }

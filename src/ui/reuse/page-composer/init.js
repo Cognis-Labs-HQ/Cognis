@@ -114,8 +114,8 @@ export function createPageComposer(
         const publicPageContext = globalThis.__cognisPublicSpaRoutePageContext;
         if (!pageContext && publicPageContext) {
             pageContext = {
-                title: i18n.t(publicPageContext.labelKey),
-                subtitle: i18n.t(publicPageContext.descriptionKey),
+                title: i18n.translate(publicPageContext.labelKey),
+                subtitle: i18n.translate(publicPageContext.descriptionKey),
             };
         }
         showTopbar = true;
@@ -478,7 +478,7 @@ export function createPageComposer(
         if (!state.editing) {
             editButton.innerHTML =
                 '<span class="composer-edit-icon" aria-hidden="true"></span>';
-            editButton.title = i18n.t("ui.reuse.edit_layout");
+            editButton.title = i18n.translate("ui.reuse.edit_layout");
             editButton.addEventListener(
                 "click",
                 () => {
@@ -494,7 +494,7 @@ export function createPageComposer(
             );
         } else {
             editButton.textContent = "✓";
-            editButton.title = i18n.t("ui.reuse.done");
+            editButton.title = i18n.translate("ui.reuse.done");
             editButton.addEventListener(
                 "click",
                 async () => {
@@ -528,7 +528,7 @@ export function createPageComposer(
         if (!editing) {
             editButton.innerHTML =
                 '<span class="composer-edit-icon" aria-hidden="true"></span>';
-            editButton.title = i18n.t("ui.reuse.edit_layout");
+            editButton.title = i18n.translate("ui.reuse.edit_layout");
             editButton.addEventListener(
                 "click",
                 () => {
@@ -542,7 +542,7 @@ export function createPageComposer(
             );
         } else {
             editButton.textContent = "✓";
-            editButton.title = i18n.t("ui.reuse.done");
+            editButton.title = i18n.translate("ui.reuse.done");
             editButton.addEventListener(
                 "click",
                 async () => {
@@ -621,10 +621,10 @@ export function createPageComposer(
 
     async function init() {
         if (composerDestroyed) return;
-        configureToastDismissLabel(i18n.t("ui.reuse.dismiss"));
+        configureToastDismissLabel(i18n.translate("ui.reuse.dismiss"));
         configureConnectionRecoveryPrompt(
-            i18n.t("ui.reuse.connection_lost_refresh_prompt"),
-            i18n.t("ui.reuse.connection_restored_refresh_prompt"),
+            i18n.translate("ui.reuse.connection_lost_refresh_prompt"),
+            i18n.translate("ui.reuse.connection_restored_refresh_prompt"),
         );
 
         const pageContextHtml = pageContext

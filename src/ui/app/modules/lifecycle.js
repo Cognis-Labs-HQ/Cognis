@@ -1,4 +1,4 @@
-import { resolveModuleDependencyErrorMessage } from "./dependencies.js";
+import { resolveModuleLifecycleErrorMessage } from "./dependencies.js";
 import { showToast } from "../../reuse/toast.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
 import { performModuleAction } from "./operations.js";
@@ -192,7 +192,7 @@ export function reportModuleStateReadFailure(error, owner) {
         status: error?.status,
         name: error?.name,
     });
-    showToast(owner.i18n.t("ui.app.modules.state_refresh_failed"), {
+    showToast(owner.i18n.translate("ui.app.modules.state_refresh_failed"), {
         variant: "warning",
     });
 }
@@ -219,8 +219,8 @@ export function reportModuleActionFailure(error, module, action, owner) {
         module_validation_failed: "validation_failed",
     };
     showToast(
-        resolveModuleDependencyErrorMessage(error, owner.i18n) ??
-            owner.i18n.t(
+        resolveModuleLifecycleErrorMessage(error, owner.i18n) ??
+            owner.i18n.translate(
                 `ui.app.modules.${messages[error.code] ?? "lifecycle_failed"}`,
             ),
         { variant: "error" },
@@ -263,6 +263,7 @@ export function dispatchModuleLifecycleRefresh(
     module,
     action,
     source = "acknowledged-response",
+    refreshNavigation = true,
 ) {
     window.dispatchEvent(
         new CustomEvent("cognis:module-lifecycle-changed", {
@@ -275,6 +276,7 @@ export function dispatchModuleLifecycleRefresh(
             },
         }),
     );
+    if (!refreshNavigation) return;
     window.dispatchEvent(new Event("cognis:navbar-plugins-refresh"));
     window.dispatchEvent(new Event("cognis:navbar-refresh"));
 }
@@ -291,7 +293,7 @@ export function moduleActivationReady(module, owner) {
     if (!readiness?.current()) return true;
     if (owner.visible())
         showToast(
-            owner.i18n.t(
+            owner.i18n.translate(
                 readiness.pending || readiness.unresolved
                     ? "ui.app.modules.outcome_unknown"
                     : "ui.app.modules.setup_unconfirmed",
