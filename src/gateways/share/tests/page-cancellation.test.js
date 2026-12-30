@@ -16,7 +16,7 @@ for (const [reason, key, prompt] of [
                 "/static/reuse/capabilities.js": createDiagnosticFixture(),
                 "../session-flow-hooks.js": {},
                 "/static/reuse/i18n.js": {
-                    createI18n: async () => ({ t: (key) => key }),
+                    createI18n: async () => ({ translate: (key) => key }),
                     extendI18n: () => assert.fail(),
                     applyDocumentTitle() {},
                 },
@@ -89,7 +89,7 @@ for (const [blocked, liveAccount] of [
         const release = Promise.withResolvers();
         const calls = [];
         const controller = new AbortController();
-        const i18n = { t: (key) => key };
+        const i18n = { translate: (key) => key };
         let options;
         const step = async (name, result) => {
             calls.push(name);

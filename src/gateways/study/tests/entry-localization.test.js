@@ -22,13 +22,13 @@ for (const locale of ["de", "en", "id", "ja"]) {
             `../../../ui/reuse/i18n.js?fixture=${crypto.randomUUID()}`
         );
         const i18n = await extendI18n(
-            { locale, t: () => "" },
+            { locale, translate: () => "" },
             "/static/gateways/study/languages",
         );
         const expected = resources(locale).match(
             /name="gateway.study.entry_failed">([^<]+)/,
         )[1];
-        assert.equal(i18n.t(key), expected);
+        assert.equal(i18n.translate(key), expected);
     });
 }
 
@@ -46,17 +46,17 @@ test("Study entry errors use English for an empty preferred key and fail when En
             `../../../ui/reuse/i18n.js?fixture=${crypto.randomUUID()}`
         );
         const i18n = await extendI18n(
-            { locale: "de", t: () => "" },
+            { locale: "de", translate: () => "" },
             "/static/gateways/study/languages",
         );
         if (missingEnglish)
-            assert.throws(() => i18n.t(key), {
+            assert.throws(() => i18n.translate(key), {
                 code: "missing_translation",
                 key,
             });
         else
             assert.equal(
-                i18n.t(key),
+                i18n.translate(key),
                 resources("en").match(
                     /name="gateway.study.entry_failed">([^<]+)/,
                 )[1],

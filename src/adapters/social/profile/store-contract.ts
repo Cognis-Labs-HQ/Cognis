@@ -206,7 +206,7 @@ export class VolatileProfileStore implements ProfileStore {
 
     async searchProfiles(
         query: string,
-        limit: number = 10,
+        limit?: number,
         options: ProfileSearchOptions = {},
     ): Promise<AccountProfile[]> {
         const normalizedQuery = String(query ?? "")
@@ -281,8 +281,8 @@ export class VolatileProfileStore implements ProfileStore {
                     continue;
                 }
             }
+            if (limit !== undefined && results.length >= limit) break;
             results.push(profile);
-            if (results.length >= limit) break;
         }
         return results;
     }

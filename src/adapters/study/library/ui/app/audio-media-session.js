@@ -10,8 +10,10 @@ export async function activateLibraryMediaSession(audio, signal) {
     if (signal?.aborted || !audio.isConnected) return;
     activeAudio = audio;
     session.metadata = new MediaMetadata({
-        title: audio.dataset.libraryAudioTitle || i18n.t("ui.reuse.brand_name"),
-        artist: i18n.t("ui.reuse.brand_name"),
+        title:
+            audio.dataset.libraryAudioTitle ||
+            i18n.translate("ui.reuse.brand_name"),
+        artist: i18n.translate("ui.reuse.brand_name"),
         album: audio.dataset.libraryAudioAlbum || "",
         artwork: [192, 512].map((size) => ({
             src: new URL(

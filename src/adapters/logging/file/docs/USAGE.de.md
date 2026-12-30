@@ -8,6 +8,8 @@ Der Protokollpfad muss beschreibbar und passend zur Aufbewahrung dauerhaft sein.
 
 ## Beispiele
 
+Wählen Sie eine Einheit für die Rotationsgröße. Cognis speichert den Schwellenwert in Bytes.
+
 Lege Stufe, Rotationsgröße, Archivanzahl und Kompression fest und prüfe neue und rotierte Dateien.
 
 ## Erwartete Ergebnisse

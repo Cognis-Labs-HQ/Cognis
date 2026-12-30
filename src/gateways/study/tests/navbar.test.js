@@ -36,7 +36,7 @@ async function fixture(
             return { ok: responseOk, json: async () => ({ data: languages }) };
         },
         createI18n: async () => ({
-            t: (key) =>
+            translate: (key) =>
                 ({
                     "ui.reuse.study": "Lernen",
                     "gateway.study.no_languages": "Keine Sprachen",

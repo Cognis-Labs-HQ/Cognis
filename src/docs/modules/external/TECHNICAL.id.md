@@ -4,6 +4,8 @@ Repositori eksternal terintegrasi melalui manifes terverifikasi, registrasi ctx 
 
 ## Antarmuka
 
+Server menjalankan `modules:schedule` dengan urutan `plan`, `check`, `apply`, `after`. Pemeriksaan terjadwal menjalankan `modules:schedule:check` dengan tahap `sources`, `discover`, `after`. Pembaruan terjadwal menjalankan `modules:schedule:apply` dengan tahap `select`, `enqueue`, `after`. Tahap `enqueue` mengantrekan tugas pemasangan. Lihat aktivitas modul untuk hasil akhirnya.
+
 ### Kontrak repositori
 
 Satu repositori Git mengirimkan satu modul. Akarnya berisi `manifest.json`, `package.json`, `routes.json`, dan titik masuk wajib `bootstrap.js` serta titik masuk opsional `api/index.js`, `ui/index.js`, dan `cli/index.js`. `bootstrap.js` adalah satu-satunya entri integrasi sistem dan menerima `ctx`; berkas ini hanya boleh mengimpor berkas dalam repositorinya; perilaku host dan komponen lain diperoleh melalui kapabilitas ctx dan alur. Kapabilitas dan tahap alur yang diekspor wajib menggunakan `ctx` agar pembersihan siklus hidup dapat melacaknya. Pendaftaran sensitif terhadap keamanan tetap dibatasi dan memerlukan `privileged: true`; impor biasa, URL API, dan kelas gaya bersama tidak membuat modul berprivilege.
@@ -54,7 +56,9 @@ Sebelum memindahkan modul yang dibundel ke dalam repositorinya sendiri, salin di
 
 ### Simpan aset dan tag
 
-Sebuah modul dapat mendeklarasikan `tags` bersama dengan `categories` yang lebih luas; keduanya berpartisipasi dalam penyaringan pasar. Simpan karya seni di akar repositori di bawah `assets/`: sediakan `assets/icon.svg` atau `assets/icon.png` untuk ikon katalog, dan `assets/banner.svg`, `assets/banner.png`, atau `assets/banner.jpg` untuk pahlawan halaman detail. Deklarasikan jalur yang dipilih sebagai `assets.icon` dan `assets.banner` di `manifest.json`. Gambar galeri opsional tercantum di `assets.screenshots`. Jaga karya seni bebas dari rahasia dan data pribadi.
+Cantumkan satu atau dua kategori berbeda yang tidak kosong dalam `categories`. Pilih topik umum yang juga sesuai untuk modul lain. Gunakan tag untuk fitur khusus atau nama produk. Modul dapat menyediakan label melalui kunci terjemahannya sendiri. Gunakan akhiran tetap yang sama pada `module.<namespace>.category.<id>` untuk mengelompokkan modul terkait dalam berbagai bahasa.
+
+Simpan karya seni di akar repositori di bawah `assets/`: sediakan `assets/icon.svg` atau `assets/icon.png` untuk ikon katalog, dan `assets/banner.svg`, `assets/banner.png`, atau `assets/banner.jpg` untuk pahlawan halaman detail. Deklarasikan jalur yang dipilih sebagai `assets.icon` dan `assets.banner` di `manifest.json`. Gambar galeri opsional tercantum di `assets.screenshots`. Jaga karya seni bebas dari rahasia dan data pribadi.
 
 Detail modul terpasang memilih README akar berdasarkan locale tepat, bahasa dasar, Inggris, `README.md` akar, konten README katalog, lalu deskripsi lokal atau katalog. Tampilan marketplace ini terpisah dari bundel pembaca Docs yang dideklarasikan melalui `docs/README.en.md`, `docs/USAGE.en.md`, dan `docs/TECHNICAL.en.md`.
 
@@ -67,6 +71,8 @@ Kode bootstrap dan rute server menulis log aplikasi terstruktur melalui `ctx.log
 ### Penyegaran kanal rilis dan klien browser
 
 Penyegaran katalog membaca daftar cabang dan rilis secara lengkap, menentukan satu commit untuk kanal yang terpasang, lalu mengambil manifes, gambar, terjemahan, dan README dari commit yang sama. Jika kanal telah dihapus, cabang bawaan repositori saat ini menyediakan katalog dan menggantikan pilihan tersimpan yang telah dihapus. Pilihan eksplisit yang masih tersedia tetap dipertahankan. Daftar yang gagal, tidak valid, atau tidak lengkap, manifes yang tidak tersedia, dan berkas bahasa Inggris wajib yang hilang mempertahankan katalog lengkap sebelumnya agar dapat dicoba lagi. Cabang, commit, dan hash manifes yang terpasang tetap sama sampai pembaruan atau pemasangan ulang berhasil divalidasi. ID dan UUID modul tetap stabil di semua kanal. Kegagalan akses repositori privat tetap terlihat ketika pembacaan cabang, rilis, atau manifes ditolak; konten tersimpan dan kanal yang dipilih tetap dipertahankan. Daftar kanal harus menyediakan ID commit heksadesimal lengkap sepanjang 40 atau 64 karakter; ID singkat ditolak sebelum konten katalog dibaca.
+
+Untuk daftar GitHub dengan beberapa halaman, pemindai meminta halaman berikutnya dari titik akhir semula dengan filter dan cakupan kredensial yang sama. Label versi hanya digunakan kembali untuk commit yang sama. Pemeriksaan README dan lisensi publik memakai layanan konten mentah GitHub tanpa kredensial. Pembacaan cache dan pemindaian gagal tanpa data modul baru tidak menimpa katalog tersimpan.
 
 Modul memakai data browser milik gateway melalui klien `uiCtx.capabilities` yang dideklarasikan; klien host saat ini mencakup `social:profileUiClient`, `social:messagesUiClient`, `files:uiClient`, dan `share:uiClient`. Deklarasikan setiap kapabilitas UI yang dibutuhkan agar Cognis memuat penyedia aktifnya sebelum memasang rute modul.
 

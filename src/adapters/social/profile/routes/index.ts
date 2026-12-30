@@ -1,10 +1,10 @@
 import {
-    profileResponse,
-    minimalProfileResponse,
-    hasAdminProfileBypass,
-    canDiscoverProfile,
     canViewFullProfile,
-} from "./presentation.js";
+    canDiscoverProfile,
+    hasAdminProfileBypass,
+    serveProfileAvatar,
+} from "./visibility.js";
+import { profileResponse, minimalProfileResponse } from "./presentation.js";
 import { badgeShowcase, validatePins } from "./badges.js";
 import { getFirstStageResult } from "../../../../api/reuse/flow-helpers.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -787,6 +787,9 @@ export function createProfileRoutes(
             res.end(JSON.stringify({ data: { removed: true } }));
             return true;
         }
+
+        if (await serveProfileAvatar(req, res, url, profileStore, ctx))
+            return true;
 
         const publicProfileMatch = url.pathname.match(
             /^\/api\/v1\/social\/users\/([^/]+)\/profile$/,

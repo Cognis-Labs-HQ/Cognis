@@ -31,14 +31,16 @@ export function showOfflineContentNotice(i18n, signal) {
                 if (signal?.aborted || !isOffline()) return;
                 try {
                     await openPopup({
-                        title: i18n.t("ui.reuse.study"),
+                        title: i18n.translate("ui.reuse.study"),
                         body: escapeHtml(
-                            i18n.t("ui.reuse.offline_no_cached_content"),
+                            i18n.translate(
+                                "ui.reuse.offline_no_cached_content",
+                            ),
                         ),
                         actions: [
                             {
                                 id: "close",
-                                label: i18n.t("ui.reuse.close"),
+                                label: i18n.translate("ui.reuse.close"),
                                 variant: "neutral",
                             },
                         ],

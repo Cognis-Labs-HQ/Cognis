@@ -25,7 +25,10 @@ export function createProfileEditFields(profile, i18n) {
               labelKey: "ui.app.profile.badge." + slot,
               value: profile.badges?.[index]?.definitionId ?? "",
               options: [
-                  { value: "", label: i18n.t("ui.app.profile.badge.none") },
+                  {
+                      value: "",
+                      label: i18n.translate("ui.app.profile.badge.none"),
+                  },
                   ...profile.earnedBadges.map((badge) => ({
                       value: badge.definitionId,
                       label: badge.title[i18n.locale] || badge.title.en,
@@ -90,7 +93,7 @@ export function createProfileEditFields(profile, i18n) {
                             visibilityOption === "private");
                     return {
                         value: visibilityOption,
-                        label: i18n.t(
+                        label: i18n.translate(
                             `ui.app.profile.visibility.${visibilityOption}`,
                         ),
                         disabled: isRestrictedForProfileRole,

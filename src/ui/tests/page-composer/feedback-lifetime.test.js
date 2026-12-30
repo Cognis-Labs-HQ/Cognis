@@ -24,7 +24,7 @@ async function rejectSave(fixture) {
     assert.ok(toast);
     assert.ok(
         toast.textContent.includes(
-            fixture.i18n.t("ui.reuse.layout_save_rejected"),
+            fixture.i18n.translate("ui.reuse.layout_save_rejected"),
         ),
     );
     return toast;
@@ -122,7 +122,7 @@ test("inactive failure defers actual feedback until return and retires it when d
     const toast = fixture.document.querySelector(".toast");
     assert.ok(
         toast.textContent.includes(
-            fixture.i18n.t("ui.reuse.layout_save_rejected"),
+            fixture.i18n.translate("ui.reuse.layout_save_rejected"),
         ),
     );
     showFeedback(fixture);

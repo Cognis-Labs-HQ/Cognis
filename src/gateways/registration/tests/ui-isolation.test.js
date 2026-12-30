@@ -7,13 +7,10 @@ const readRegistrationUi = (relativePath) =>
 
 test("registration administration owns policy and invite navigation", async () => {
     const source = await readRegistrationUi("admin-section.js");
-    assert.match(source, /createFormBuilder/);
-    assert.match(source, /createFormDirtyTracker/);
+    assert.match(source, /createTransferTables/);
+    assert.match(source, /isDirty/);
     assert.match(source, /publicRegistrationEnabled/);
-    assert.match(
-        source,
-        /publicRegistrationEnabled:\s*nextPolicy.publicRegistrationEnabled/,
-    );
+    assert.match(source, /JSON\.stringify\(nextPolicy\)/);
     assert.match(source, /class="btn-neutral btn-animated" href="\/invite"/);
 });
 

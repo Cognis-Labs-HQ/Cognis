@@ -1,11 +1,11 @@
 {
     "name": "@cognis/api",
-    "version": "0.13.51",
+    "version": "0.13.52",
     "private": true,
     "type": "module",
     "main": "server.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.18",
+        "@cognis/core": "<=0.6.19",
         "mysql2": "^3.23.2",
         "pg": "^8.22.0"
     },

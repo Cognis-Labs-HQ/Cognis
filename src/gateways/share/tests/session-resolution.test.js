@@ -195,7 +195,7 @@ function fixture(
             "./requirements.js": requirements,
             "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "/static/reuse/i18n.js": {
-                createI18n: async () => ({ t: (key) => key }),
+                createI18n: async () => ({ translate: (key) => key }),
             },
             "/static/reuse/api-client.js": { apiFetch: request },
             "/static/reuse/popup.js": {

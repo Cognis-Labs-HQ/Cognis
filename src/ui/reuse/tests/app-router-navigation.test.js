@@ -123,7 +123,7 @@ function createRouter({
         installComponentPageBroker() {},
         isOffline: () => (typeof offline === "function" ? offline() : offline),
         offlineWorkerRequest: async () => [],
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         observePerformance() {},
         recordRouteMount() {},
     };

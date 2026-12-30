@@ -1,11 +1,11 @@
 {
     "name": "@cognis/adapter-notify-smtp",
-    "version": "0.5.17",
+    "version": "0.5.19",
     "private": true,
     "type": "module",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.18",
+        "@cognis/core": "<=0.6.19",
         "@cognis/gateways": "<=0.4.8"
     },
     "entrypoints": {

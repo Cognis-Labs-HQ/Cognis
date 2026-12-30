@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 /**
  * Search indexing helpers for converting UI-owned content into searchable text
  * and safe `data-search-*` attributes.
@@ -176,7 +177,7 @@ export function createUserContentSearchItem(options = {}) {
         description,
         url,
         resultClass: String(options.resultClass ?? "text"),
-        category: String(options.category ?? "Content"),
+        category: String(options.category ?? SEARCH_CATEGORY.content),
         searchText: [
             label,
             description,

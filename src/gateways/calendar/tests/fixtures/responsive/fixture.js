@@ -70,8 +70,8 @@ if (new URLSearchParams(location.search).has("shared")) {
         toolbarScrollable: true,
         preferenceKey: "calendar-responsive",
         pageContext: {
-            title: i18n.t("gateway.calendar.page_title"),
-            subtitle: i18n.t("gateway.calendar.page_subtitle"),
+            title: i18n.translate("gateway.calendar.page_title"),
+            subtitle: i18n.translate("gateway.calendar.page_subtitle"),
         },
         toolbar: [
             {
@@ -89,7 +89,7 @@ if (new URLSearchParams(location.search).has("shared")) {
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
                 responsive: true,
                 render: (presentation) => `
-      <section class="calendar-section calendar-pane" tabindex="0" aria-label="${escapeHtml(i18n.t("gateway.calendar.calendar_view"))}">
+      <section class="calendar-section calendar-pane" tabindex="0" aria-label="${escapeHtml(i18n.translate("gateway.calendar.calendar_view"))}">
         <header class="calendar-view-header" data-composer-header>
           ${renderCalendarNavigation(view, activeDate, i18n)}
           ${renderCalendarViewSwitcher(CALENDAR_VIEWS, view, i18n, activeDate)}

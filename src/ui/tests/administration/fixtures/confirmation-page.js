@@ -42,7 +42,7 @@ export async function confirmationPage(
     const english = await catalog("en");
     const preferred = await catalog(locale);
     const i18n = {
-        t(key) {
+        translate(key) {
             const value = preferred.get(key) || english.get(key);
             assert.ok(value, `Missing translation ${key}`);
             return value;

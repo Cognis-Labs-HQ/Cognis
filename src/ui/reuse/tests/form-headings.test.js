@@ -38,7 +38,7 @@ const fields = [
 
 function createBuilder(config = fields) {
     return createFormBuilder(
-        { i18n: { t: (key) => key }, escapeHtml },
+        { i18n: { translate: (key) => key }, escapeHtml },
         {
             formId: "headings",
             includeSubmitButton: false,

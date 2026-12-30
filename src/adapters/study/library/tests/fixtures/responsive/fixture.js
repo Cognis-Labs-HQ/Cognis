@@ -54,8 +54,8 @@ window.fixture = {
             stackTitleDetailOnOverflow: true,
             body: detail.body,
             actions: [
-                { id: "previous", label: i18n.t("ui.reuse.previous") },
-                { id: "next", label: i18n.t("ui.reuse.next") },
+                { id: "previous", label: i18n.translate("ui.reuse.previous") },
+                { id: "next", label: i18n.translate("ui.reuse.next") },
             ],
             signal: lifetime.signal,
             onOpen: (overlay) => {

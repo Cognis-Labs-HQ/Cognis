@@ -1,3 +1,4 @@
+import * as methodOrder from "../ui/method-order.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import * as countdown from "../../../ui/reuse/button-countdown.js";
@@ -36,7 +37,7 @@ function fixture(error, operation) {
     const row = new Row();
     const target = new EventTarget();
     const i18n = {
-        t(key) {
+        translate(key) {
             requestedKeys.push(key);
             if (!translations.has(key))
                 throw new Error(`missing_translation:${key}`);
@@ -69,6 +70,7 @@ function fixture(error, operation) {
     const { createSettingsSection } = loadTestModule(
         new URL("../ui/settings-section.js", import.meta.url),
         {
+            "./method-order.js": methodOrder,
             "/static/reuse/button-countdown.js": countdown,
             "/static/reuse/capabilities.js": createDiagnosticFixture(),
             "./setup-dismissal.js": {

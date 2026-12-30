@@ -1,14 +1,16 @@
+import * as localePolicy from "../../../../../ui/reuse/locale-policy.js";
+import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
     createPracticeSession,
     resumePracticeSession,
 } from "../../ui/app/practice-session.js";
-import {
-    flashcardsRoute,
-    deckRouteKey,
-    deckMatchesLanguage,
-} from "../../ui/app/language.js";
+
+const { flashcardsRoute, deckRouteKey, deckMatchesLanguage } = loadTestModule(
+    new URL("../../ui/app/language.js", import.meta.url),
+    { "/static/reuse/locale-policy.js": localePolicy },
+);
 
 test("Previous revisits answered cards, including after the last card, without losing grades", () => {
     const session = createPracticeSession([{ id: "first" }, { id: "second" }]);
@@ -25,10 +27,13 @@ test("Previous revisits answered cards, including after the last card, without l
 });
 
 test("language routes and deck metadata separate galleries without depending on the interface language", () => {
-    assert.deepEqual(flashcardsRoute("/study/ja/flashcards/deck"), {
-        language: "ja",
-        deckId: "deck",
-    });
+    assert.deepEqual(
+        { ...flashcardsRoute("/study/ja/flashcards/deck") },
+        {
+            language: "ja",
+            deckId: "deck",
+        },
+    );
     assert.equal(deckMatchesLanguage({ language: "en" }, "ja"), false);
     assert.equal(
         deckMatchesLanguage({ schemas: [{ language: "ja" }] }, "ja"),

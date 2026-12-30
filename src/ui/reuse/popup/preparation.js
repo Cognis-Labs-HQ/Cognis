@@ -43,6 +43,40 @@ function boundedAttempt(work, milliseconds) {
  * @returns {{ensureStylesheet: Function, primeStylesheet: Function, reportFailure: Function}} Resource owner.
  */
 export function popupPreparation(ctx) {
+    let latestStylesheet = "";
+    function reportStylesheetFailure(operation, error) {
+        if (error?.name === "AbortError") return;
+        const unavailable = [
+            "SecurityError",
+            "QuotaExceededError",
+            "TimeoutError",
+            "TypeError",
+        ].includes(error?.name);
+        ctx.capabilities.get("ui:log")?.(
+            unavailable ? "warn" : "error",
+            "popup_stylesheet_cache_failed",
+            {
+                component: "ui.popup",
+                operation,
+                href: POPUP_STYLESHEET_URL,
+                errorName: error?.name,
+            },
+        );
+    }
+
+    async function readPopupStylesheet(response) {
+        if (
+            response?.status !== 200 ||
+            response.headers.has("content-range") ||
+            !/^text\/css(?:;|$)/i.test(
+                response.headers.get("content-type") ?? "",
+            )
+        )
+            return "";
+        const text = await response.text();
+        return text.trim() ? text : "";
+    }
+
     function log(operation, error) {
         ctx.capabilities.get("ui:log")?.("error", "popup_stylesheet_failed", {
             component: "ui.popup",
@@ -74,11 +108,13 @@ export function popupPreparation(ctx) {
             return true;
         await stylesheetRefresh;
         if (!lifetime.active) return false;
-        const stylesheetCache = await getCache();
-        const cachedResponse =
-            await stylesheetCache?.match(POPUP_STYLESHEET_URL);
-        if (!cachedResponse?.ok) return false;
-        const text = await cachedResponse.text();
+        let text = latestStylesheet;
+        if (!text) {
+            const stylesheetCache = await getCache();
+            text = await readPopupStylesheet(
+                await stylesheetCache?.match(POPUP_STYLESHEET_URL),
+            );
+        }
         if (!lifetime.active || !text.trim()) return false;
         const cachedStylesheet =
             document.querySelector(`#${CACHED_STYLESHEET_ID}`) ??
@@ -162,6 +198,7 @@ export function popupPreparation(ctx) {
 
     function primeStylesheet() {
         if (stylesheetRefresh) return stylesheetRefresh;
+        let operation = "openStylesheetCache";
         stylesheetRefresh = boundedAttempt(async (lifetime) => {
             const stylesheetCache = await getCache();
             if (
@@ -170,17 +207,25 @@ export function popupPreparation(ctx) {
                 !lifetime.active
             )
                 return;
+            operation = "fetchStylesheet";
             const response = await globalThis.fetch(POPUP_STYLESHEET_URL, {
                 cache: "no-cache",
                 credentials: "same-origin",
             });
-            if (!response.ok)
-                throw new Error("popup_stylesheet_response_failed");
-            const text = await response.clone().text();
-            if (!text.trim())
-                throw new Error("popup_stylesheet_response_empty");
-            if (!lifetime.active) return;
-            await stylesheetCache.put(POPUP_STYLESHEET_URL, response.clone());
+            const text = await readPopupStylesheet(response);
+            if (!text || !lifetime.active) return;
+            operation = "writeStylesheetCache";
+            try {
+                await stylesheetCache.put(
+                    POPUP_STYLESHEET_URL,
+                    new Response(text, {
+                        headers: { "content-type": "text/css; charset=utf-8" },
+                    }),
+                );
+            } catch (error) {
+                if (lifetime.active) reportStylesheetFailure(operation, error);
+            }
+            if (lifetime.active) latestStylesheet = text;
             if (!lifetime.active) return;
             const installedStylesheet = globalThis.document?.querySelector(
                 `#${CACHED_STYLESHEET_ID}`,
@@ -188,7 +233,7 @@ export function popupPreparation(ctx) {
             if (installedStylesheet) installedStylesheet.textContent = text;
         }, ATTEMPT_MS)
             .catch((error) => {
-                log("refreshStylesheetCache", error);
+                reportStylesheetFailure(operation, error);
             })
             .finally(() => {
                 stylesheetRefresh = null;

@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "@cognis/core";
 import type { AchievementCapability } from "@cognis/core";
 import { localizedLabels } from "../../../gateways/study/reuse/localized-labels.js";
 
@@ -5,7 +6,7 @@ export async function registerPracticeAchievements(
     achievements: AchievementCapability,
 ): Promise<void> {
     const labels = await Promise.all(
-        ["en", "de", "id", "ja"].map(
+        SUPPORTED_LOCALES.map(
             async (locale) =>
                 [
                     locale,

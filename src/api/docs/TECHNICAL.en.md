@@ -27,6 +27,8 @@ A core topic directory supplies its relative directory name as the slug; the roo
 
 ## Behavior
 
+Module changes refresh only the affected owners and any hard dependents disabled or restored with them. Optional consumers keep their routes and navigation links and can check provider availability at request time.
+
 ### Document Diffs
 
 `docs:versionStore.createStore({ namespace, database, documents })` creates a namespaced store with `ensureSchema`, `getLatest`, `getVersion`, `deleteAll`, `publish` and `diff` operations. `diff(fromHash, toHash)` requires both versions to belong to the same slug.

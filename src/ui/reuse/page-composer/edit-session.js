@@ -40,11 +40,11 @@ export function createLayoutEditSession({
             state.savePending && mounted
                 ? freezeLayoutControls({
                       ...getControls(),
-                      label: i18n.t("ui.reuse.saving"),
+                      label: i18n.translate("ui.reuse.saving"),
                   })
                 : null;
         if (feedbackKey && mounted) {
-            const message = i18n.t(feedbackKey);
+            const message = i18n.translate(feedbackKey);
             feedbackKey = null;
             dismissFeedback();
             dismissFeedbackToast = showToast(message, { variant: "error" });
