@@ -74,13 +74,44 @@ export function patchThreadContent(container, markup) {
     updateChildren(container, template.content);
     // A targeted patch must invalidate generated snapshots of its ancestors.
     // Otherwise a later full render could skip a row whose children changed.
+    invalidateMarkup(container);
+}
+
+function invalidateMarkup(container) {
     for (let node = container; node; node = node.parentNode) {
         const previous = renderedNodes.get(node);
         if (previous) previous.markup = null;
     }
 }
 
-function publishThread(container, markup, { prepend = false } = {}) {
+// Username placeholders can have identical markup before and after a photo
+// change. Invalidate only the avatar slots so the selected body stays mounted.
+function invalidateChangedAvatars(container, previous, messages) {
+    if (!previous) return;
+    const keys = new Map(
+        previous.map((message) => [message.id, message.senderAvatarKey]),
+    );
+    const changed = new Set();
+    for (const message of messages) {
+        if (
+            keys.has(message.id) &&
+            keys.get(message.id) !== message.senderAvatarKey
+        )
+            changed.add(message.id);
+    }
+    if (!changed.size) return;
+    for (const row of container.children) {
+        if (!changed.has(row.dataset.messageId)) continue;
+        for (const avatar of row.querySelectorAll(
+            ".messages-message-avatar, .messages-message-bubble-avatar",
+        )) {
+            invalidateMarkup(avatar.parentNode);
+            avatar.remove();
+        }
+    }
+}
+
+function publishThread(container, markup, { prepend, previous, messages }) {
     const previousTop = container.scrollTop;
     const previousHeight = container.scrollHeight;
     const wasNearBottom =
@@ -88,9 +119,11 @@ function publishThread(container, markup, { prepend = false } = {}) {
     const anchor = Array.from(container.children).find(
         (node) =>
             node.hasAttribute("data-message-id") &&
-            node.offsetTop >= previousTop,
+            (node.offsetTop >= previousTop ||
+                node.offsetTop + node.offsetHeight > previousTop),
     );
     const anchorTop = anchor?.offsetTop;
+    invalidateChangedAvatars(container, previous, messages);
     patchThreadContent(container, markup);
     if (prepend)
         container.scrollTop =
@@ -165,7 +198,11 @@ export function createThreadView(container, owner) {
         publish(markup, { prepend, ...state }) {
             if (!isCurrent()) return;
             if (!entry.state) container.replaceChildren();
-            publishThread(container, markup, { prepend });
+            publishThread(container, markup, {
+                prepend,
+                previous: entry.state?.messages,
+                messages: state.messages,
+            });
             entry.firstChild = container.firstChild;
             entry.state = {
                 ...owner,
