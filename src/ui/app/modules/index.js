@@ -1,3 +1,4 @@
+import { bindCapability } from "../../reuse/capabilities.js";
 import { beginButtonLoading } from "../../reuse/button-loading.js";
 import { loadTemplate } from "../../reuse/template-loader.js";
 import { mountConfigurationLinks } from "./activation.js";
@@ -15,7 +16,6 @@ import {
     reportMarketplaceLoadFailure,
     showLifecycleOutcome,
 } from "./lifecycle.js";
-import { bindCapability } from "../../reuse/capabilities.js";
 
 import { guides, settingsSignal } from "./guides.js";
 import {
