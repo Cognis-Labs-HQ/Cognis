@@ -52,6 +52,8 @@
 
   <string name="ui.reuse.enable">Aktivieren</string>
   <string name="ui.reuse.disable">Deaktivieren</string>
+  <string name="ui.reuse.enabled">Aktiviert</string>
+  <string name="ui.reuse.disabled">Deaktiviert</string>
   <string name="ui.reuse.true">Wahr</string>
   <string name="ui.reuse.false">Falsch</string>
   <string name="ui.reuse.actions">Aktionen</string>
@@ -786,8 +788,6 @@
   <string name="ui.tutorial.docs.read.document.views.body">Info bietet eine Einführung, Anwendung erklärt Abläufe und Technik beschreibt Schnittstellen und Konfiguration. Alle drei folgen der gewählten Version.</string>
   <string name="ui.reuse.components">Komponenten</string>
   <string name="ui.reuse.email">E-Mail</string>
-  <string name="ui.reuse.enabled">Aktiviert</string>
-  <string name="ui.reuse.disabled">Deaktiviert</string>
   <string name="ui.app.admin.started">Gestartet</string>
   <string name="ui.reuse.size_unit">Größeneinheit</string>
   <string name="ui.reuse.invalid_size">Geben Sie eine positive Größe in ganzen Bytes ein.</string>
