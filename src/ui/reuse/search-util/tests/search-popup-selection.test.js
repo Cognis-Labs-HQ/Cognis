@@ -413,7 +413,7 @@ test("visible search indexes calendar notifications and posts", () => {
         notificationSource,
         /dataset\.searchCategory = NOTIFICATIONS_CATEGORY/,
     );
-    assert.match(notificationSource, /registerSearchIndex\("notifications"/);
+    assert.match(notificationSource, /registerSearchIndex\(\s*"notifications"/);
     assert.match(
         notificationSource,
         /function collectNotificationSearchGroups/,

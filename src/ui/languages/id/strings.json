@@ -748,7 +748,7 @@
     "ui.tutorial.workspace.widgets.body": "Ruang kerja menampilkan detail akun, jam digital, dan acara mendatang. Tambahkan jam analog opsional melalui Atur Widget Halaman. Tautan acara membuka entri kalender terkait.",
     "ui.tutorial.workspace.replay.title": "Ulangi Panduan Halaman",
     "ui.tutorial.workspace.replay.body": "Gunakan tanda tanya di samping judul halaman untuk mengulang panduan. Jika tersedia beberapa panduan, pilih tugas yang ingin dipelajari.",
-    "ui.tutorial.workspace.notification.pane.body": "Tinjau pembaruan di panel ini. Buka item melalui tautannya, tandai semua sudah dibaca untuk menghapus hitungan belum dibaca, atau gunakan Bersihkan untuk menghapus notifikasi.",
+    "ui.tutorial.workspace.notification.pane.body": "Buka item melalui tautannya, tandai semua sudah dibaca, atau gunakan Bersihkan untuk menghapus notifikasi. Kegagalan memuat tidak berarti kotak masuk kosong. Gunakan Coba lagi untuk memeriksa kotak masuk terbaru. Perubahan yang belum dikonfirmasi mungkin sudah tersimpan, jadi perbarui sebelum mengulanginya.",
     "ui.tutorial.workspace.account.options.title": "Tautan Menu Akun",
     "ui.tutorial.workspace.account.options.body": "Pengaturan mengelola akun, bahasa, dan tampilan. Dokumentasi membuka pustaka bantuan. Gunakan tautan profil jika ditampilkan untuk membuka halaman profil.",
     "ui.tutorial.workspace.account.administration.body": "Administrasi mengelola pengaturan dan kebijakan sistem. Modul mengelola pengaya serta konfigurasinya; Pengguna mengelola akun dan akses.",

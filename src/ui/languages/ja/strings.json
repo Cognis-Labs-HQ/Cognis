@@ -748,7 +748,7 @@
     "ui.tutorial.workspace.widgets.body": "ワークスペースにはアカウント情報、デジタル時計、今後の予定が表示されます。アナログ時計はウィジェットの配置操作から任意で追加できます。予定のリンクから対応するカレンダー項目を開けます。",
     "ui.tutorial.workspace.replay.title": "ページのガイドを再生する",
     "ui.tutorial.workspace.replay.body": "ページ見出しの疑問符からガイドを再生できます。複数ある場合は、学びたい作業を選びます。",
-    "ui.tutorial.workspace.notification.pane.body": "このパネルで更新を確認します。項目からリンクを開く、すべて既読にして未読数を消す、クリアで通知を削除する操作ができます。",
+    "ui.tutorial.workspace.notification.pane.body": "項目のリンクを開く、すべて既読にする、クリアで通知を削除する操作ができます。読み込み失敗は受信トレイが空という意味ではありません。「再試行」で最新の受信トレイを確認してください。確認できない変更は既に保存されている可能性があるため、やり直す前に更新してください。",
     "ui.tutorial.workspace.account.options.title": "アカウントメニューのリンク",
     "ui.tutorial.workspace.account.options.body": "設定からアカウント、言語、表示を調整し、ドキュメントからヘルプを開けます。プロフィールのリンクが表示されていれば、自分のページを開けます。",
     "ui.tutorial.workspace.account.administration.body": "管理画面ではシステム設定とポリシー、モジュールでは拡張機能と構成、ユーザーではアカウントとアクセスを管理します。",
