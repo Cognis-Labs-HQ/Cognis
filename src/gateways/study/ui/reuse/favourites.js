@@ -16,12 +16,12 @@ const log = bindCapability("ui:log");
 /** @param {string} kind Resource kind. @param {string} id Resource identity. @param {object} i18n Labels. @returns {string} Toggle markup. */
 export function renderFavourite(kind, id, i18n) {
     const selected = favouriteClient().has(kind, id);
-    return `<button type="button" class="btn-neutral study-favourite${selected ? " is-favourite" : ""}" data-study-favourite="${escapeHtml(id)}" data-study-favourite-kind="${kind}" aria-pressed="${selected}" aria-label="${escapeHtml(i18n.t("ui.reuse.favourite"))}">${selected ? "★" : "☆"}</button>`;
+    return `<button type="button" class="btn-neutral study-favourite${selected ? " is-favourite" : ""}" data-study-favourite="${escapeHtml(id)}" data-study-favourite-kind="${kind}" aria-pressed="${selected}" aria-label="${escapeHtml(i18n.translate("ui.reuse.favourite"))}">${selected ? "★" : "☆"}</button>`;
 }
 /** @param {object} i18n Labels. @returns {string} Sort and favourite-filter controls. */
 
 export function renderBrowseControls(i18n, { query = "" } = {}) {
-    return `<span class="study-browse-controls"><input type="search" class="study-browse-search" data-study-query value="${escapeHtml(query)}" aria-label="${escapeHtml(i18n.t("ui.reuse.search"))}" placeholder="${escapeHtml(i18n.t("ui.reuse.search"))}"><label class="study-sort-control" title="${escapeHtml(i18n.t("ui.reuse.sort"))}"><span aria-hidden="true">⇅</span><select class="theme-select" data-study-sort aria-label="${escapeHtml(i18n.t("ui.reuse.sort"))}">${["default", "az", "za", "newest", "oldest"].map((order) => `<option value="${order}">${escapeHtml(i18n.t("ui.reuse.sort_" + order))}</option>`).join("")}</select></label><button class="btn-neutral study-favourite" type="button" data-study-favourites-only aria-pressed="false" aria-label="${escapeHtml(i18n.t("ui.reuse.favourites_only"))}">☆</button></span>`;
+    return `<span class="study-browse-controls"><input type="search" class="study-browse-search" data-study-query value="${escapeHtml(query)}" aria-label="${escapeHtml(i18n.translate("ui.reuse.search"))}" placeholder="${escapeHtml(i18n.translate("ui.reuse.search"))}"><label class="study-sort-control" title="${escapeHtml(i18n.translate("ui.reuse.sort"))}"><span aria-hidden="true">⇅</span><select class="theme-select" data-study-sort aria-label="${escapeHtml(i18n.translate("ui.reuse.sort"))}">${["default", "az", "za", "newest", "oldest"].map((order) => `<option value="${order}">${escapeHtml(i18n.translate("ui.reuse.sort_" + order))}</option>`).join("")}</select></label><button class="btn-neutral study-favourite" type="button" data-study-favourites-only aria-pressed="false" aria-label="${escapeHtml(i18n.translate("ui.reuse.favourites_only"))}">☆</button></span>`;
 }
 /** @returns {Promise<object>} Controller with has, bind and refresh methods. */
 
@@ -66,7 +66,7 @@ export async function loadFavourites({ signal } = {}) {
                         saved = true;
                         refresh(root);
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 selected
                                     ? "gateway.study.favourite_added"
                                     : "gateway.study.favourite_removed",
@@ -88,9 +88,12 @@ export async function loadFavourites({ signal } = {}) {
                             );
                             return;
                         }
-                        showToast(i18n.t("gateway.study.favourite_failed"), {
-                            variant: "error",
-                        });
+                        showToast(
+                            i18n.translate("gateway.study.favourite_failed"),
+                            {
+                                variant: "error",
+                            },
+                        );
                     } finally {
                         button.disabled = false;
                     }

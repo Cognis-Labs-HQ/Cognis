@@ -44,7 +44,7 @@ Notification categories use the existing `notify:registerCategory` capability. S
 
 Gateway disable and module unmount dispose owned actions and pending deliveries. Re-enable restores fresh queues without replaying cancelled mail. Shared categories stay active while another registered owner remains active. Disabling the SMTP sender also closes its sessions and cancels pending delivery; re-enabling restores only registrations that still exist.
 
-Each queue retains up to 200 completed records in memory. The receipt from `notify:sendEmail` distinguishes queued messages from delivered messages. Independent queues run concurrently. The default cooldown applies per normalized recipient within a queue.
+Each queue keeps completed delivery receipts in memory for its lifetime. The receipt from `notify:sendEmail` distinguishes queued messages from delivered messages. Independent queues run concurrently. The default cooldown applies per normalized recipient within a queue.
 
 Each purpose can deliver up to four messages concurrently. Ordinary mail stays in order for each recipient. Set `interactive: true` on `notify:sendEmail` to wait for SMTP delivery and reject a duplicate before enqueueing. A stable `cooldownScope` separates independent resources such as different shares. A successful delivery starts the 15-second interval. A failed attempt releases its slot immediately. HTTP controls read `RateLimit-Reset` on success and `Retry-After` on 429 responses, both in seconds. An in-flight duplicate can check again after one second.
 
@@ -114,7 +114,7 @@ SMTP queue entries retain their required subject through delivery and retries. T
 
 ### Bounded challenge delivery
 
-`notify:deliverEmail` version 1 accepts a registered purpose, recipient, variables, required `signal: AbortSignal` and an absolute millisecond `expiresAt`. It reuses the existing validate/render/enqueue flow and purpose queue. Admission returns `{ receipt, completion }`; `completion` resolves a terminal `sent` or `failed` receipt. Queued, rate-limited and sending receipts are not proof of delivery. Abort, expiry or purpose disposal cancels queued work and the active transport; a late transport result cannot overwrite failure. Ordinary `notify:sendEmail` keeps its existing deferred behavior. The default greylist policy permits two five-minute waits, but bounded deliveries stop at their earlier owner deadline. Mail already accepted by the remote SMTP server cannot be recalled.
+`notify:deliverEmail` version 1 accepts a registered purpose, recipient, variables, required `signal: AbortSignal` and an absolute millisecond `expiresAt`. It reuses the existing validate/render/enqueue flow and purpose queue. Admission returns `{ receipt, completion }`; `completion` resolves a terminal `sent` or `failed` receipt. Queued, rate-limited and sending receipts are not proof of delivery. Abort, expiry or purpose disposal cancels queued work and the active transport; a late transport result cannot overwrite failure. Ordinary `notify:sendEmail` keeps its existing deferred behavior. The default greylist policy permits two five-minute waits, but bounded deliveries stop at their earlier owner deadline. Mail already accepted by the remote SMTP server cannot be recalled. The queue checks the absolute deadline immediately before dispatch and again before recording success. A late result leaves the receipt failed and starts no cooldown, even if the expiry timer has yet to run.
 
 ### Account Email and Verification
 

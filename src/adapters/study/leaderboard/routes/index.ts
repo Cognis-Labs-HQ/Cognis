@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import type { RouteContext } from "../../../../api/reuse/route-context.js";
 import type { LeaderboardCapability } from "../types.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -68,7 +69,7 @@ export function createLeaderboardRoutes(
             }
             const locale =
                 url.searchParams.get("locale")?.match(/^[A-Za-z]{2,3}/)?.[0] ??
-                "en";
+                DEFAULT_LOCALE;
             const data = await leaderboard.requestTableModel(
                 {
                     definitionId,

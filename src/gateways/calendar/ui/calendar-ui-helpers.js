@@ -1,3 +1,4 @@
+import { EVENTS_CATEGORY } from "./search-categories.js";
 import {
     compareEventsForDisplay,
     resolveAllDayRange,
@@ -307,24 +308,24 @@ function collectPendingEvents(
 function visibilityIcon(visibility, sharedPermission = null, i18n) {
     if (visibility === "shared" && sharedPermission === "read") {
         const readOnlyLabel = escapeHtml(
-            i18n.t("gateway.calendar.read_only_tooltip"),
+            i18n.translate("gateway.calendar.read_only_tooltip"),
         );
         return `<span class="calendar-visibility-icon calendar-visibility-icon--read-only" role="img" aria-label="${readOnlyLabel}" title="${readOnlyLabel}"></span>`;
     }
     if (visibility === "private") {
         const privateLabel = escapeHtml(
-            i18n.t("gateway.calendar.visibility_private"),
+            i18n.translate("gateway.calendar.visibility_private"),
         );
         return `<span class="calendar-visibility-icon calendar-visibility-icon--private" role="img" aria-label="${privateLabel}" title="${privateLabel}"></span>`;
     }
     if (visibility === "shared") {
         const sharedLabel = escapeHtml(
-            i18n.t("gateway.calendar.visibility_shared"),
+            i18n.translate("gateway.calendar.visibility_shared"),
         );
         return `<span class="calendar-visibility-icon calendar-visibility-icon--shared" role="img" aria-label="${sharedLabel}" title="${sharedLabel}"></span>`;
     }
     const publicLabel = escapeHtml(
-        i18n.t("gateway.calendar.visibility_public"),
+        i18n.translate("gateway.calendar.visibility_public"),
     );
     return `<span class="calendar-visibility-icon calendar-visibility-icon--public" role="img" aria-label="${publicLabel}" title="${publicLabel}"></span>`;
 }
@@ -359,12 +360,12 @@ function formatEventTimeLabel(event) {
 
 function renderCalendarToolbarList(calendars, selectedCalendarId, i18n) {
     if (!calendars.length) {
-        return `<p class="calendar-empty">${i18n.t("gateway.calendar.no_calendars")}</p>`;
+        return `<p class="calendar-empty">${i18n.translate("gateway.calendar.no_calendars")}</p>`;
     }
     return `<ul class="calendar-calendars-list side-menu">${calendars
         .map(
             (calendar) => `<li>
-        <button type="button" class="calendar-item-btn side-menu-link btn-neutral${calendar.secretsUnavailable ? " calendar-item-btn--locked" : ""}" data-calendar-edit="${escapeHtml(calendar.id)}" ${selectedCalendarId === calendar.id ? 'data-current="true"' : ""} title="${escapeHtml(i18n.t(calendar.secretsUnavailable ? "gateway.calendar.share_secrets_not_provided" : "gateway.calendar.edit_calendar"))}"${calendar.secretsUnavailable ? ' aria-disabled="true" data-calendar-secrets-unavailable="true"' : ""}>
+        <button type="button" class="calendar-item-btn side-menu-link btn-neutral${calendar.secretsUnavailable ? " calendar-item-btn--locked" : ""}" data-calendar-edit="${escapeHtml(calendar.id)}" ${selectedCalendarId === calendar.id ? 'data-current="true"' : ""} title="${escapeHtml(i18n.translate(calendar.secretsUnavailable ? "gateway.calendar.share_secrets_not_provided" : "gateway.calendar.edit_calendar"))}"${calendar.secretsUnavailable ? ' aria-disabled="true" data-calendar-secrets-unavailable="true"' : ""}>
           <span class="calendar-select-dot" aria-hidden="true" style="background:${escapeHtml(normalizeHexColor(calendar.color))}; border-color:${escapeHtml(normalizeHexColor(calendar.color))}"></span>
           <span class="calendar-item-label">${escapeHtml(calendar.name)}</span>
           ${visibilityIcon(calendar.visibility, calendar.sharedPermission, i18n)}
@@ -376,11 +377,11 @@ function renderCalendarToolbarList(calendars, selectedCalendarId, i18n) {
 
 function renderEventBadges(event, i18n) {
     const badges = [
-        `<span class="calendar-event-badge calendar-event-badge--status">${escapeHtml(i18n.t(getStatusLabelKey(event.status)))}</span>`,
+        `<span class="calendar-event-badge calendar-event-badge--status">${escapeHtml(i18n.translate(getStatusLabelKey(event.status)))}</span>`,
     ];
     if (event.recurrence && event.recurrence !== "none") {
         badges.push(
-            `<span class="calendar-event-badge calendar-event-badge--recurrence">${escapeHtml(i18n.t(getRecurrenceLabelKey(event.recurrence)))}</span>`,
+            `<span class="calendar-event-badge calendar-event-badge--recurrence">${escapeHtml(i18n.translate(getRecurrenceLabelKey(event.recurrence)))}</span>`,
         );
     }
     return badges.join("");
@@ -399,7 +400,7 @@ function renderResponseSummary(event, i18n, participantDirectory = null) {
         .map(
             ([accountId, response]) => `<li>
         <span>${escapeHtml(resolveParticipantLabel(accountId))}</span>
-        <strong>${escapeHtml(i18n.t(getResponseLabelKey(response)))}</strong>
+        <strong>${escapeHtml(i18n.translate(getResponseLabelKey(response)))}</strong>
       </li>`,
         )
         .join("")}</ul>`;
@@ -415,7 +416,7 @@ function renderEventButton(
         currentAccountId = null,
     } = {},
 ) {
-    const allDayLabel = i18n?.t("gateway.calendar.all_day") ?? "";
+    const allDayLabel = i18n?.translate("gateway.calendar.all_day") ?? "";
     const allDay = isAllDayEvent(event);
     const timeLabel = allDay
         ? showAllDayLabel
@@ -427,11 +428,14 @@ function renderEventButton(
     const searchTimeLabel = allDay
         ? allDayLabel
         : timeLabel || formatDateTime(event.startAt);
-    const meetingIcon = event.meetingUrl
-        ? `<span class="calendar-slot-event-video-icon" title="${escapeHtml(i18n?.t("gateway.calendar.event_meeting_link") ?? "Meeting")}" aria-hidden="true">🎥</span>`
+    const meetingLabel =
+        event.meetingUrl &&
+        i18n?.translate("gateway.calendar.event_meeting_link");
+    const meetingIcon = meetingLabel
+        ? `<span class="calendar-slot-event-video-icon" title="${escapeHtml(meetingLabel)}" aria-hidden="true">🎥</span>`
         : "";
-    const eventAriaLabel = event.meetingUrl
-        ? `${event.title} — ${i18n?.t("gateway.calendar.event_meeting_link") ?? "Meeting"}`
+    const eventAriaLabel = meetingLabel
+        ? `${event.title} — ${meetingLabel}`
         : event.title;
     const accessibleLabel = allDay
         ? [eventAriaLabel, allDayLabel].filter(Boolean).join(" — ")
@@ -440,7 +444,7 @@ function renderEventButton(
         currentAccountId &&
         event.createdBy !== currentAccountId &&
         String(event.responses?.[currentAccountId] ?? "pending") === "pending";
-    return `<button type="button" class="calendar-slot-event ${calendarEventStatusClasses(event.status)}${isPending ? " calendar-slot-event--pending" : ""}${compact ? " calendar-slot-event--compact" : ""}${allDay ? " calendar-slot-event--all-day" : ""}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="Calendar Events" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([searchTimeLabel, event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, searchTimeLabel, event.calendarName, event.location, event.description].filter(Boolean).join(" "))}" style="--calendar-event-stripe:${escapeHtml(event.calendarColor ?? "#1f8ceb")}" aria-label="${escapeHtml(accessibleLabel)}">
+    return `<button type="button" class="calendar-slot-event ${calendarEventStatusClasses(event.status)}${isPending ? " calendar-slot-event--pending" : ""}${compact ? " calendar-slot-event--compact" : ""}${allDay ? " calendar-slot-event--all-day" : ""}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="${EVENTS_CATEGORY}" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([searchTimeLabel, event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, searchTimeLabel, event.calendarName, event.location, event.description].filter(Boolean).join(" "))}" style="--calendar-event-stripe:${escapeHtml(event.calendarColor ?? "#1f8ceb")}" aria-label="${escapeHtml(accessibleLabel)}">
       ${timeLabel ? `<span class="calendar-slot-event-time">${escapeHtml(timeLabel)}</span>` : ""}
       <strong class="calendar-slot-event-title">${meetingIcon}${escapeHtml(event.title)}</strong>
     </button>`;
@@ -456,7 +460,7 @@ const renderPendingEvents = createRenderPendingEvents({
 function renderToolbarSummary(summary, pendingEvents, i18n) {
     const pendingMarkup = renderPendingEvents(pendingEvents, i18n);
     if (!summary.length && !pendingEvents.length) {
-        return `<p class="calendar-empty">${i18n.t("gateway.calendar.no_events")}</p>`;
+        return `<p class="calendar-empty">${i18n.translate("gateway.calendar.no_events")}</p>`;
     }
     const upcomingMarkup = summary.length
         ? `<div class="calendar-toolbar-upcoming-scroll"><ul class="calendar-events-list calendar-events-list--compact">${summary
@@ -464,28 +468,28 @@ function renderToolbarSummary(summary, pendingEvents, i18n) {
                   (
                       event,
                   ) => `<li class="calendar-upcoming-item" style="--calendar-event-stripe:${escapeHtml(normalizeHexColor(event.calendarColor))}">
-          <button type="button" class="calendar-upcoming-button ${calendarEventStatusClasses(event.status)}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="Calendar Events" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([formatDateTime(event.startAt), event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, formatDateTime(event.startAt), event.calendarName, event.location, event.description].filter(Boolean).join(" "))}">
+          <button type="button" class="calendar-upcoming-button ${calendarEventStatusClasses(event.status)}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="${EVENTS_CATEGORY}" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([formatDateTime(event.startAt), event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, formatDateTime(event.startAt), event.calendarName, event.location, event.description].filter(Boolean).join(" "))}">
             <strong>${escapeHtml(event.title)}</strong>
             <div>${formatDateTime(event.startAt)}</div>
           </button>
         </li>`,
               )
               .join("")}</ul></div>`
-        : `<p class="calendar-empty">${i18n.t("gateway.calendar.no_events")}</p>`;
+        : `<p class="calendar-empty">${i18n.translate("gateway.calendar.no_events")}</p>`;
     return `${pendingMarkup}${upcomingMarkup}`;
 }
 
 function renderUpcomingEvents(events, i18n) {
     if (!events.length) {
-        return `<p class="calendar-empty">${i18n.t("gateway.calendar.no_events")}</p>`;
+        return `<p class="calendar-empty">${i18n.translate("gateway.calendar.no_events")}</p>`;
     }
     return `<ul class="calendar-events-list">${events
         .map(
             (
                 event,
             ) => `<li class="calendar-upcoming-item" style="--calendar-event-stripe:${escapeHtml(normalizeHexColor(event.calendarColor))}">
-        <button type="button" class="calendar-upcoming-button ${calendarEventStatusClasses(event.status)}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="Calendar Events" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([formatDateTime(event.startAt), event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, formatDateTime(event.startAt), event.calendarName, event.location, event.description].filter(Boolean).join(" "))}" aria-label="${escapeHtml(event.meetingUrl ? `${event.title} — ${i18n.t("gateway.calendar.event_meeting_link")}` : event.title)}">
-          <strong>${event.meetingUrl ? `<span class="calendar-slot-event-video-icon" title="${escapeHtml(i18n.t("gateway.calendar.event_meeting_link"))}" aria-hidden="true">🎥</span>` : ""}${escapeHtml(event.title)}</strong>
+        <button type="button" class="calendar-upcoming-button ${calendarEventStatusClasses(event.status)}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" data-search-category="${EVENTS_CATEGORY}" data-search-label="${escapeHtml(event.title)}" data-search-description="${escapeHtml([formatDateTime(event.startAt), event.calendarName].filter(Boolean).join(" · "))}" data-search-text="${escapeHtml([event.title, formatDateTime(event.startAt), event.calendarName, event.location, event.description].filter(Boolean).join(" "))}" aria-label="${escapeHtml(event.meetingUrl ? `${event.title} — ${i18n.translate("gateway.calendar.event_meeting_link")}` : event.title)}">
+          <strong>${event.meetingUrl ? `<span class="calendar-slot-event-video-icon" title="${escapeHtml(i18n.translate("gateway.calendar.event_meeting_link"))}" aria-hidden="true">🎥</span>` : ""}${escapeHtml(event.title)}</strong>
           <div>${formatDateTime(event.startAt)} - ${formatDateTime(event.endAt)}</div>
           <div>${renderEventBadges(event, i18n)}</div>
           ${event.calendarName ? `<div>${escapeHtml(event.calendarName)}</div>` : ""}
@@ -521,7 +525,7 @@ function renderSlotEvents(
     const hiddenEvents = orderedEvents.slice(previewLimit);
     const overflow = hiddenEvents.length
         ? `<details class="calendar-slot-event-overflow" data-calendar-event-overflow>
-            <summary class="calendar-slot-event-overflow-badge" aria-label="${escapeHtml(`+${hiddenEvents.length} ${i18n.t("gateway.calendar.events_count_suffix")}`)}">+${hiddenEvents.length}</summary>
+            <summary class="calendar-slot-event-overflow-badge" aria-label="${escapeHtml(`+${hiddenEvents.length} ${i18n.translate("gateway.calendar.events_count_suffix")}`)}">+${hiddenEvents.length}</summary>
             <div class="calendar-slot-event-stack">${hiddenEvents.map(render).join("")}</div>
           </details>`
         : "";
@@ -560,7 +564,7 @@ function renderDayView(events, day, i18n, currentAccountId = null) {
     const allDayEvents = dayEvents.filter(isAllDayEvent);
     const timedEvents = dayEvents.filter((event) => !isAllDayEvent(event));
     const allDayRow = `<div class="calendar-day-all-day-row">
-  <div class="calendar-timeslot-label calendar-day-all-day-label">${escapeHtml(i18n.t("gateway.calendar.all_day"))}</div>
+  <div class="calendar-timeslot-label calendar-day-all-day-label">${escapeHtml(i18n.translate("gateway.calendar.all_day"))}</div>
   <div class="calendar-timeslot-events calendar-timeslot-events--click-add calendar-day-all-day-slot" data-timeslot-events data-slot-start="${dayStart.toISOString()}" data-slot-end="${dayEnd.toISOString()}">${allDayEvents.length ? renderSlotEvents(allDayEvents, { previewLimit: MONTH_EVENT_PREVIEW_LIMIT, compact: true, showAllDayLabel: false, i18n, currentAccountId }) : ""}</div>
 </div>`;
     const timedRows = renderTimeAxisRows(dayStart, {
@@ -632,7 +636,7 @@ function renderWeekView(events, weekStart, i18n, currentAccountId = null) {
     ${dayHeaders}
   </div>
   <div class="calendar-week-all-day-grid">
-    <div class="calendar-week-axis-label">${escapeHtml(i18n.t("gateway.calendar.all_day"))}</div>
+    <div class="calendar-week-axis-label">${escapeHtml(i18n.translate("gateway.calendar.all_day"))}</div>
     ${allDayCells}
   </div>
   <div class="calendar-week-timed-grid">
@@ -696,7 +700,7 @@ function renderMonthGrid(events, currentDate, i18n, currentAccountId = null) {
         const weekEnd = addDays(weekStart, 7);
         const weekNumber = getISOWeekNumber(weekStart);
         rows.push(`<tr class="calendar-month-row">
-      <th scope="row"><div class="calendar-week-number"><button type="button" class="calendar-week-jump" data-week-row-date="${weekStart.toISOString()}" title="${escapeHtml(i18n.t("gateway.calendar.open_week_view"))}">${i18n.t("gateway.calendar.week_number_prefix")}${weekNumber}</button></div></th>
+      <th scope="row"><div class="calendar-week-number"><button type="button" class="calendar-week-jump" data-week-row-date="${weekStart.toISOString()}" title="${escapeHtml(i18n.translate("gateway.calendar.open_week_view"))}">${i18n.translate("gateway.calendar.week_number_prefix")}${weekNumber}</button></div></th>
       ${Array.from({ length: 7 }, (_, dayIndex) => {
           const day = addDays(weekStart, dayIndex);
           const dayStart = startOfDay(day);
@@ -733,7 +737,7 @@ function renderMonthGrid(events, currentDate, i18n, currentAccountId = null) {
     return `<table class="calendar-month-table" role="presentation">
   <thead>
     <tr>
-      <th scope="col">${escapeHtml(i18n.t("gateway.calendar.week_short"))}</th>
+      <th scope="col">${escapeHtml(i18n.translate("gateway.calendar.week_short"))}</th>
       ${weekdayHeaders}
     </tr>
   </thead>
@@ -755,7 +759,7 @@ function renderYearMonthMiniGrid(monthDate, events, i18n) {
         const weekEnd = addDays(weekStart, 7);
         const weekNumber = getISOWeekNumber(weekStart);
         rows.push(`<div class="calendar-year-month-mini-row">
-      <button type="button" class="calendar-year-mini-week-jump" data-week-row-date="${weekStart.toISOString()}" title="${escapeHtml(i18n.t("gateway.calendar.open_week_view"))}">${weekNumber}</button>
+      <button type="button" class="calendar-year-mini-week-jump" data-week-row-date="${weekStart.toISOString()}" title="${escapeHtml(i18n.translate("gateway.calendar.open_week_view"))}">${weekNumber}</button>
       ${Array.from({ length: 7 }, (_, dayIndex) => {
           const day = addDays(weekStart, dayIndex);
           const isOutsideMonth = day.getMonth() !== monthStart.getMonth();
@@ -767,7 +771,7 @@ function renderYearMonthMiniGrid(monthDate, events, i18n) {
           const dayEvents = listEventsInWindow(events, dayStart, dayEnd);
           const hasAllDayEvents = dayEvents.some(isAllDayEvent);
           const dayDescription = hasAllDayEvents
-              ? `${dayLabel} — ${i18n.t("gateway.calendar.all_day")}`
+              ? `${dayLabel} — ${i18n.translate("gateway.calendar.all_day")}`
               : dayLabel;
           const dayPalette = collectDayPaletteColors(dayEvents);
           const styleProperties = [
@@ -793,12 +797,12 @@ function renderYearMonthMiniGrid(monthDate, events, i18n) {
     const monthLabel = monthStart.toLocaleDateString(undefined, {
         month: "long",
     });
-    const openMonthLabel = `${i18n.t("gateway.calendar.open_month_view")} ${monthLabel}`;
+    const openMonthLabel = `${i18n.translate("gateway.calendar.open_month_view")} ${monthLabel}`;
     return `<article class="calendar-year-month">
     <button type="button" class="calendar-year-month-title" data-year-month-index="${monthStart.getMonth()}" aria-label="${escapeHtml(openMonthLabel)}">${escapeHtml(monthLabel)}</button>
     <div class="calendar-year-mini-grid">
       <div class="calendar-year-mini-header">
-        <span class="calendar-year-mini-week-header">${escapeHtml(i18n.t("gateway.calendar.week_short"))}</span>
+        <span class="calendar-year-mini-week-header">${escapeHtml(i18n.translate("gateway.calendar.week_short"))}</span>
         ${weekdayInitials.map((label) => `<span class="calendar-year-mini-day-initial">${escapeHtml(label)}</span>`).join("")}
       </div>
       ${rows.join("")}

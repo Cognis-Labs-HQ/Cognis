@@ -59,6 +59,6 @@ test("deck save closes the protected editor before navigating to the refreshed b
         },
         context,
     );
-    await editDeck(null, [], [], { t: (key) => key });
+    await editDeck(null, [], [], { translate: (key) => key });
     assert.equal(navigations, 1);
 });

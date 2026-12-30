@@ -192,7 +192,19 @@ export async function fixture(context, options = {}) {
     async function load(identifier) {
         if (modules.has(identifier)) return modules.get(identifier);
         const pending = (async () => {
-            const boundary = boundaries.get(identifier);
+            const boundary =
+                /^(?:src\/)?ui\/languages\/(en|de|id|ja)\/strings\.json$/.test(
+                    identifier,
+                )
+                    ? {
+                          default: JSON.parse(
+                              await readFile(
+                                  new URL(identifier, sourceRoot),
+                                  "utf8",
+                              ),
+                          ),
+                      }
+                    : boundaries.get(identifier);
             return boundary
                 ? new vm.SyntheticModule(
                       Object.keys(boundary),

@@ -64,7 +64,7 @@ export async function loadLibrary(
             showOfflineContentNotice(i18n, signal);
             return { schemas, entries: [] };
         }
-        showToast(i18n.t("gateway.study.library_load_error"), {
+        showToast(i18n.translate("gateway.study.library_load_error"), {
             variant: "error",
         });
     }

@@ -26,7 +26,7 @@ test("favourite success toasts follow persisted add/remove state", async (testCo
             handler = callback;
         },
     };
-    controller.bind(root, { i18n: { t: (key) => key } });
+    controller.bind(root, { i18n: { translate: (key) => key } });
     const event = { target: { closest: () => button }, stopPropagation() {} };
     await handler(event);
     assert.equal(controller.has("deck", "one"), true);

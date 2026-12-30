@@ -210,3 +210,71 @@ test("accepted tutorial without an interactive target keeps its boolean focus po
     guide.view.dispose();
     await popup.dismiss();
 });
+
+test("a trigger lets its declared popup take initial focus before click advancement", async (context) => {
+    const fixture = await tutorialFixture(context);
+    const guide = await fixture.guide(null, { advance: { event: "click" } });
+    let opening;
+    fixture.invoker.onclick = () => {
+        opening = fixture.open({
+            onOpen(overlay) {
+                overlay.dataset.tutorialFixture = "";
+            },
+        });
+    };
+    fixture.invoker.click();
+    const popup = await opening;
+    assert.ok(popup.overlay.contains(fixture.document.activeElement));
+    await new Promise((resolve) => fixture.window.setTimeout(resolve, 0));
+    assert.deepEqual(guide.actions, ["interacted"]);
+    guide.controller.abort();
+    const next = await fixture.guide(popup);
+    focusAction(fixture, next, "next");
+    next.controller.abort();
+    await popup.dismiss();
+});
+
+test("unrelated popup focus still interrupts a pending trigger", async (context) => {
+    const fixture = await tutorialFixture(context);
+    const guide = await fixture.guide(null, { advance: { event: "click" } });
+    let opening;
+    fixture.invoker.onclick = () => {
+        opening = fixture.open();
+    };
+    fixture.invoker.click();
+    const popup = await opening;
+    assert.ok(guide.actions.includes("modal"));
+    assert.ok(popup.overlay.contains(fixture.document.activeElement));
+    guide.controller.abort();
+    await popup.dismiss();
+});
+
+for (const cancel of [false, true]) {
+    test(
+        cancel
+            ? "step cancellation supersedes a closing click"
+            : "popup dismissal releases focus immediately and advances a closing click once",
+        async (context) => {
+            const fixture = await tutorialFixture(context);
+            const popup = await fixture.open({
+                body: '<button id="continue">Continue</button>',
+            });
+            const target = popup.overlay.querySelector("#continue");
+            const guide = await fixture.guide(popup, {
+                target,
+                advance: { event: "click" },
+            });
+            target.onclick = () => void popup.dismiss();
+            target.click();
+            assert.equal(guide.panel.isConnected, false);
+            assert.equal(fixture.document.activeElement, fixture.invoker);
+            if (cancel) guide.controller.abort();
+            await new Promise((resolve) =>
+                fixture.window.setTimeout(resolve, 0),
+            );
+            assert.deepEqual(guide.actions, cancel ? [] : ["interacted"]);
+            guide.controller.abort();
+            await popup.result;
+        },
+    );
+}

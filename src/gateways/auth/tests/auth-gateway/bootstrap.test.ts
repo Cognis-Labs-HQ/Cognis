@@ -237,7 +237,19 @@ test("auth gateway exposes provider registration to modules", async () => {
             }),
         /auth_login_button_provider_unavailable/,
     );
+    const systemCtx = capabilities.require<Ctx>(CTX_CAPABILITY);
+    type Provider = { id: string; sso: boolean };
+    const listProviders = systemCtx.requireCapability<
+        (options?: { includeRegistered: boolean }) => Provider[]
+    >("auth:listRegistrationProviders");
+    const listed = (includeRegistered: boolean) =>
+        listProviders({ includeRegistered }).some(
+            (provider) => provider.id === "disabled-provider" && provider.sso,
+        );
+    assert.ok(listed(true));
+    assert.equal(listed(false), false);
     unregisterDisabledProvider();
+    assert.equal(listed(true), false);
     assert.throws(
         () =>
             registerLoginButton({
@@ -263,10 +275,6 @@ test("auth gateway exposes provider registration to modules", async () => {
     assert.ok(
         getLoginMethods().some((method) => method.id === "module-provider"),
     );
-    const systemCtx = capabilities.require<Ctx>(CTX_CAPABILITY);
-    const listProviders = systemCtx.requireCapability<
-        () => Array<{ id: string; sso: boolean }>
-    >("auth:listRegistrationProviders");
     assert.ok(
         listProviders().some(
             (provider) => provider.id === "module-provider" && provider.sso,

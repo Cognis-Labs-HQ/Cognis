@@ -49,14 +49,13 @@ export function renderResultContent(listItem, item) {
 }
 
 export function resolveResultCategories(groups) {
-    return Array.from(
-        new Set(
-            (groups ?? [])
-                .filter((group) => group.items?.length > 0)
-                .map((group) => String(group.category ?? "").trim())
-                .filter(Boolean),
-        ),
-    );
+    const categories = new Map();
+    for (const group of groups ?? []) {
+        const category = String(group.category ?? "").trim();
+        if (category && group.categoryLabel && group.items?.length)
+            categories.set(category, group.categoryLabel);
+    }
+    return categories;
 }
 
 export function getCategoryFilterState(categoriesContainer) {
@@ -85,23 +84,23 @@ export function renderResultCategorySummary(
     const categories = resolveResultCategories(groups);
     const selectedCategories = getCategoryFilterState(categoriesContainer);
     for (const selectedCategory of Array.from(selectedCategories)) {
-        if (!categories.includes(selectedCategory)) {
+        if (!categories.has(selectedCategory)) {
             selectedCategories.delete(selectedCategory);
         }
     }
-    if (categories.length < 2) {
+    if (categories.size < 2) {
         categoriesContainer.hidden = true;
         return;
     }
     categoriesContainer.hidden = false;
-    for (const category of categories) {
+    for (const [category, categoryLabel] of categories) {
         const categoryPill = document.createElement("button");
         const isSelected = selectedCategories.has(category);
         categoryPill.type = "button";
         categoryPill.className = `search-popup-result-category-pill${
             isSelected ? " search-popup-result-category-pill--active" : ""
         }`;
-        categoryPill.textContent = category;
+        categoryPill.textContent = categoryLabel;
         categoryPill.setAttribute("aria-pressed", String(isSelected));
         categoryPill.addEventListener("click", () => {
             if (selectionState?.pending || selectionState?.signal?.aborted)
@@ -149,10 +148,12 @@ export function renderGroupedResults(
     resultsContainer.innerHTML = "";
     for (const group of visibleGroups) {
         if (!group.items?.length) continue;
-        const heading = document.createElement("h3");
-        heading.className = "search-popup-category";
-        heading.textContent = group.category;
-        resultsContainer.appendChild(heading);
+        if (group.categoryLabel) {
+            const heading = document.createElement("h3");
+            heading.className = "search-popup-category";
+            heading.textContent = group.categoryLabel;
+            resultsContainer.appendChild(heading);
+        }
 
         const list = createResultList(
             group.items,
@@ -276,12 +277,15 @@ export function movePageFindMatch(state, counter, direction) {
 
 export function renderSearchPendingMessage(
     resultsContainer,
-    categoriesContainer = null,
+    categoriesContainer,
+    i18n,
 ) {
     renderSearchStatus(
         resultsContainer,
         categoriesContainer,
-        `Type at least ${MIN_SEARCH_QUERY_LENGTH} characters to search.`,
+        i18n
+            .translate("ui.layout.search.minimum")
+            .replace("{{count}}", String(MIN_SEARCH_QUERY_LENGTH)),
     );
 }
 

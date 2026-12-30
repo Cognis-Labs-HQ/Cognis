@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createOfflineClientFixture } from "../../../../tooling/reuse/offline-client-fixture.js";
@@ -41,6 +42,7 @@ function fixture() {
                     import.meta.url,
                 ),
                 {
+                    "./locale-policy.js": localePolicy,
                     "./capabilities.js":
                         host.imports["/static/reuse/capabilities.js"],
                 },

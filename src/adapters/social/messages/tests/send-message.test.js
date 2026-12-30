@@ -60,7 +60,7 @@ function fixture(send, { refreshError, key, encrypt } = {}) {
         requireRoomKey: key ?? (async () => ({})),
         drafts: draft.drafts,
         renderComposerPreview() {},
-        i18n: { t: String },
+        i18n: { translate: String },
     });
     draft.edit(" Draft message ");
     return {

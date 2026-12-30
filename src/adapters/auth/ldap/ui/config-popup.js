@@ -40,7 +40,7 @@ export async function openAdapterConfig({
                 labelKey: "adapter.auth.ldap.server_identifier",
                 required: true,
                 attributes: {
-                    placeholder: i18n.t(
+                    placeholder: i18n.translate(
                         "adapter.auth.ldap.identifier_placeholder",
                     ),
                 },
@@ -59,14 +59,18 @@ export async function openAdapterConfig({
                 name: "userDn",
                 labelKey: "adapter.auth.ldap.user_dn",
                 attributes: {
-                    placeholder: i18n.t("adapter.auth.ldap.optional_base_dn"),
+                    placeholder: i18n.translate(
+                        "adapter.auth.ldap.optional_base_dn",
+                    ),
                 },
             },
             {
                 name: "groupDn",
                 labelKey: "adapter.auth.ldap.group_dn",
                 attributes: {
-                    placeholder: i18n.t("adapter.auth.ldap.optional_base_dn"),
+                    placeholder: i18n.translate(
+                        "adapter.auth.ldap.optional_base_dn",
+                    ),
                 },
             },
             {
@@ -81,7 +85,7 @@ export async function openAdapterConfig({
                 required: !bindPasswordConfigured,
                 attributes: bindPasswordConfigured
                     ? {
-                          placeholder: i18n.t(
+                          placeholder: i18n.translate(
                               "adapter.auth.ldap.keep_password",
                           ),
                       }
@@ -91,7 +95,11 @@ export async function openAdapterConfig({
                 name: "userAttribute",
                 labelKey: "adapter.auth.ldap.username_attribute",
                 required: true,
-                attributes: { placeholder: "uid (OpenLDAP or FreeIPA)" },
+                attributes: {
+                    placeholder: i18n.translate(
+                        "adapter.auth.ldap.uid_example",
+                    ),
+                },
             },
         ].map((field) => ({
             ...field,
@@ -129,7 +137,7 @@ export async function openAdapterConfig({
         );
         connectionFormController = null;
         return `<div class="ldap-connection-step">
-          <p class="module-settings-popup-note">${escapeHtml(i18n.t("adapter.auth.ldap.connection_note"))}</p>
+          <p class="module-settings-popup-note">${escapeHtml(i18n.translate("adapter.auth.ldap.connection_note"))}</p>
           ${formBuilder.render()}
         </div>`;
     }
@@ -145,23 +153,23 @@ export async function openAdapterConfig({
                 ) => `<li class="ldap-server-row" draggable="true" data-server-index="${index}">
                   <span class="ldap-server-drag" aria-hidden="true">&#x2630;</span>
                   <span><strong>${escapeHtml(server.identifier)}</strong><small>${escapeHtml(server.serverUrl)}</small></span>
-                  <button type="button" data-edit-server="${index}" class="btn-animated">${escapeHtml(i18n.t("ui.reuse.edit"))}</button>
-                  <button type="button" data-delete-server="${index}" class="btn-cancel btn-animated">${escapeHtml(i18n.t("adapter.auth.ldap.delete"))}</button>
+                  <button type="button" data-edit-server="${index}" class="btn-animated">${escapeHtml(i18n.translate("ui.reuse.edit"))}</button>
+                  <button type="button" data-delete-server="${index}" class="btn-cancel btn-animated">${escapeHtml(i18n.translate("adapter.auth.ldap.delete"))}</button>
                 </li>`,
             )
             .join("");
         return `<div class="ldap-setup-popup ldap-server-home">
           <div class="provider-option-row">
-            <span class="provider-option-label" data-adapter-state>${i18n.t(enabled ? "ui.app.admin.state.active" : "ui.app.admin.state.disabled")}</span>
-            <label class="switch" title="${escapeHtml(i18n.t("ui.app.admin.toggle_adapter"))}">
+            <span class="provider-option-label" data-adapter-state>${i18n.translate(enabled ? "ui.app.admin.state.active" : "ui.app.admin.state.disabled")}</span>
+            <label class="switch" title="${escapeHtml(i18n.translate("ui.app.admin.toggle_adapter"))}">
               <input name="adapterEnabled" type="checkbox"${enabled ? " checked" : ""}${!enabled && servers.length === 0 ? " disabled" : ""} />
               <span class="slider"></span>
             </label>
           </div>
-          <div class="provider-option-row"><span class="provider-option-label">${escapeHtml(i18n.t("adapter.auth.ldap.unify"))}</span><label class="switch"><input name="unify" type="checkbox"${unify ? " checked" : ""} /><span class="slider"></span></label></div>
-          <p class="module-settings-popup-note">${escapeHtml(i18n.t("adapter.auth.ldap.unify_note"))}</p>
-          <ol class="ldap-server-list">${rows || `<li class="module-settings-popup-note">${escapeHtml(i18n.t("adapter.auth.ldap.no_servers"))}</li>`}</ol>
-          <button type="button" class="btn-confirm btn-animated ldap-add-server" aria-label="${escapeHtml(i18n.t("adapter.auth.ldap.add_server"))}">+</button>
+          <div class="provider-option-row"><span class="provider-option-label">${escapeHtml(i18n.translate("adapter.auth.ldap.unify"))}</span><label class="switch"><input name="unify" type="checkbox"${unify ? " checked" : ""} /><span class="slider"></span></label></div>
+          <p class="module-settings-popup-note">${escapeHtml(i18n.translate("adapter.auth.ldap.unify_note"))}</p>
+          <ol class="ldap-server-list">${rows || `<li class="module-settings-popup-note">${escapeHtml(i18n.translate("adapter.auth.ldap.no_servers"))}</li>`}</ol>
+          <button type="button" class="btn-confirm btn-animated ldap-add-server" aria-label="${escapeHtml(i18n.translate("adapter.auth.ldap.add_server"))}">+</button>
         </div>`;
     }
 
@@ -191,7 +199,7 @@ export async function openAdapterConfig({
               )
             : [];
         const optionForGroups = (selected) =>
-            `<option value="">${escapeHtml(i18n.t("adapter.auth.ldap.no_group"))}</option>${groups
+            `<option value="">${escapeHtml(i18n.translate("adapter.auth.ldap.no_group"))}</option>${groups
                 .map(
                     (group) =>
                         `<option value="${escapeHtml(group.name)}"${group.name === selected ? " selected" : ""}>${escapeHtml(group.name)}</option>`,
@@ -205,24 +213,24 @@ export async function openAdapterConfig({
             )
             .join("");
         const discoveryNote = i18n
-            .t("adapter.auth.ldap.discovery_note")
+            .translate("adapter.auth.ldap.discovery_note")
             .replace("{flavor}", sample?.directoryFlavor ?? "LDAP")
             .replace("{users}", String(users.length))
             .replace("{groups}", String(groups.length));
         return `<div class="provider-popup-form ldap-setup-popup">
           <p class="module-settings-popup-note">${escapeHtml(discoveryNote)}</p>
-          <fieldset><legend>${escapeHtml(i18n.t("adapter.auth.ldap.directory_queries"))}</legend>
-            <label class="provider-popup-field">${escapeHtml(i18n.t("adapter.auth.ldap.user_filter"))}<input name="userFilter" value="${escapeHtml(config.userFilter ?? "(&(objectClass=inetOrgPerson)(uid={username}))")}" /></label>
-            <label class="provider-popup-field">${escapeHtml(i18n.t("adapter.auth.ldap.group_filter"))}<input name="groupFilter" value="${escapeHtml(config.groupFilter ?? "(|(objectClass=groupOfNames)(objectClass=posixGroup))")}" /></label>
-            <label class="provider-popup-field">${escapeHtml(i18n.t("adapter.auth.ldap.membership_attribute"))}<input name="memberOfAttribute" value="${escapeHtml(config.memberOfAttribute ?? "memberOf")}" placeholder="memberOf" /></label>
-            <div class="provider-option-row"><span class="provider-option-label">${escapeHtml(i18n.t("adapter.auth.ldap.nested_membership"))}</span><label class="switch"><input name="nestedMemberOf" type="checkbox"${config.nestedMemberOf !== false ? " checked" : ""} /><span class="slider"></span></label></div>
+          <fieldset><legend>${escapeHtml(i18n.translate("adapter.auth.ldap.directory_queries"))}</legend>
+            <label class="provider-popup-field">${escapeHtml(i18n.translate("adapter.auth.ldap.user_filter"))}<input name="userFilter" value="${escapeHtml(config.userFilter ?? "(&(objectClass=inetOrgPerson)(uid={username}))")}" /></label>
+            <label class="provider-popup-field">${escapeHtml(i18n.translate("adapter.auth.ldap.group_filter"))}<input name="groupFilter" value="${escapeHtml(config.groupFilter ?? "(|(objectClass=groupOfNames)(objectClass=posixGroup))")}" /></label>
+            <label class="provider-popup-field">${escapeHtml(i18n.translate("adapter.auth.ldap.membership_attribute"))}<input name="memberOfAttribute" value="${escapeHtml(config.memberOfAttribute ?? "memberOf")}" placeholder="memberOf" /></label>
+            <div class="provider-option-row"><span class="provider-option-label">${escapeHtml(i18n.translate("adapter.auth.ldap.nested_membership"))}</span><label class="switch"><input name="nestedMemberOf" type="checkbox"${config.nestedMemberOf !== false ? " checked" : ""} /><span class="slider"></span></label></div>
           </fieldset>
-          <fieldset><legend>${escapeHtml(i18n.t("adapter.auth.ldap.role_mapping"))}</legend>
-            <p class="module-settings-popup-note">${escapeHtml(i18n.t("adapter.auth.ldap.role_mapping_note"))}</p>
-            <div class="ldap-role-table-wrap"><table class="ldap-role-table"><thead><tr><th>${escapeHtml(i18n.t("adapter.auth.ldap.cognis_role"))}</th><th>${escapeHtml(i18n.t("adapter.auth.ldap.ldap_group"))}</th></tr></thead><tbody>${roleRows}</tbody></table></div>
+          <fieldset><legend>${escapeHtml(i18n.translate("adapter.auth.ldap.role_mapping"))}</legend>
+            <p class="module-settings-popup-note">${escapeHtml(i18n.translate("adapter.auth.ldap.role_mapping_note"))}</p>
+            <div class="ldap-role-table-wrap"><table class="ldap-role-table"><thead><tr><th>${escapeHtml(i18n.translate("adapter.auth.ldap.cognis_role"))}</th><th>${escapeHtml(i18n.translate("adapter.auth.ldap.ldap_group"))}</th></tr></thead><tbody>${roleRows}</tbody></table></div>
           </fieldset>
-          <div class="provider-option-row ldap-writeback-toggle"><span class="provider-option-label">${escapeHtml(i18n.t("adapter.auth.ldap.password_writeback"))}</span><label class="switch"><input name="writebackEnabled" type="checkbox"${config.writebackEnabled === true || config.writebackEnabled === "true" ? " checked" : ""} /><span class="slider"></span></label></div>
-          <div class="ldap-writeback-options"><label class="provider-popup-field">${escapeHtml(i18n.t("adapter.auth.ldap.writeback_base_dn"))}<input name="writebackBaseDn" value="${escapeHtml(config.writebackBaseDn ?? config.baseDn ?? "")}" /></label></div>
+          <div class="provider-option-row ldap-writeback-toggle"><span class="provider-option-label">${escapeHtml(i18n.translate("adapter.auth.ldap.password_writeback"))}</span><label class="switch"><input name="writebackEnabled" type="checkbox"${config.writebackEnabled === true || config.writebackEnabled === "true" ? " checked" : ""} /><span class="slider"></span></label></div>
+          <div class="ldap-writeback-options"><label class="provider-popup-field">${escapeHtml(i18n.translate("adapter.auth.ldap.writeback_base_dn"))}<input name="writebackBaseDn" value="${escapeHtml(config.writebackBaseDn ?? config.baseDn ?? "")}" /></label></div>
         </div>`;
     }
 
@@ -239,16 +247,16 @@ export async function openAdapterConfig({
         credentialFormController = null;
         const details = result
             ? `<dl class="ldap-credential-result">
-                <div><dt>${escapeHtml(i18n.t("adapter.auth.ldap.user"))}</dt><dd>${escapeHtml(result.displayName ?? result.accountId)}</dd></div>
-                <div><dt>${escapeHtml(i18n.t("adapter.auth.ldap.account_id"))}</dt><dd>${escapeHtml(result.accountId)}</dd></div>
-                ${result.email ? `<div><dt>${escapeHtml(i18n.t("adapter.auth.ldap.email"))}</dt><dd>${escapeHtml(result.email)}</dd></div>` : ""}
+                <div><dt>${escapeHtml(i18n.translate("adapter.auth.ldap.user"))}</dt><dd>${escapeHtml(result.displayName ?? result.accountId)}</dd></div>
+                <div><dt>${escapeHtml(i18n.translate("adapter.auth.ldap.account_id"))}</dt><dd>${escapeHtml(result.accountId)}</dd></div>
+                ${result.email ? `<div><dt>${escapeHtml(i18n.translate("adapter.auth.ldap.email"))}</dt><dd>${escapeHtml(result.email)}</dd></div>` : ""}
                 ${result.dn ? `<div><dt>DN</dt><dd>${escapeHtml(result.dn)}</dd></div>` : ""}
-                <div><dt>${escapeHtml(i18n.t("adapter.auth.ldap.groups"))}</dt><dd>${escapeHtml(result.groups.join(", ") || i18n.t("adapter.auth.ldap.none"))}</dd></div>
-                <div><dt>${escapeHtml(i18n.t("adapter.auth.ldap.cognis_role"))}</dt><dd><strong>${escapeHtml(result.role)}</strong></dd></div>
+                <div><dt>${escapeHtml(i18n.translate("adapter.auth.ldap.groups"))}</dt><dd>${escapeHtml(result.groups.join(", ") || i18n.translate("adapter.auth.ldap.none"))}</dd></div>
+                <div><dt>${escapeHtml(i18n.translate("adapter.auth.ldap.cognis_role"))}</dt><dd><strong>${escapeHtml(result.role)}</strong></dd></div>
               </dl>`
             : "";
         return `<div class="ldap-credential-test-step">
-          <p class="module-settings-popup-note">${escapeHtml(i18n.t("adapter.auth.ldap.verify_note"))}</p>
+          <p class="module-settings-popup-note">${escapeHtml(i18n.translate("adapter.auth.ldap.verify_note"))}</p>
           ${formBuilder.render()}
           ${details}
         </div>`;
@@ -292,7 +300,7 @@ export async function openAdapterConfig({
             body: JSON.stringify({ unify, servers }),
         });
         if (!saveResponse.ok) {
-            showToast(i18n.t("ui.reuse.save_failed"), {
+            showToast(i18n.translate("ui.reuse.save_failed"), {
                 variant: "error",
             });
             return false;
@@ -319,16 +327,19 @@ export async function openAdapterConfig({
                 testPayload?.error?.fieldErrors ?? {};
             showToast(
                 testPayload?.error?.message ??
-                    i18n.t("adapter.auth.ldap.authentication_failed"),
+                    i18n.translate("adapter.auth.ldap.authentication_failed"),
                 { variant: "error" },
             );
             return false;
         }
         credentialTestResult = testPayload.data.credentialTest;
         pendingConnectionFieldErrors = {};
-        showToast(i18n.t("adapter.auth.ldap.authentication_succeeded"), {
-            variant: "success",
-        });
+        showToast(
+            i18n.translate("adapter.auth.ldap.authentication_succeeded"),
+            {
+                variant: "success",
+            },
+        );
         return true;
     }
 
@@ -351,93 +362,101 @@ export async function openAdapterConfig({
     }
 
     await openPopup({
-        title: i18n.t("adapter.auth.ldap.setup_title"),
+        title: i18n.translate("adapter.auth.ldap.setup_title"),
         maxWidth: "760px",
         pages: [
             {
                 id: "servers",
-                title: i18n.t("adapter.auth.ldap.servers_title"),
+                title: i18n.translate("adapter.auth.ldap.servers_title"),
                 body: () => renderServerList(servers, unify),
                 actions: [
                     {
                         id: "save-home",
-                        label: i18n.t("ui.app.admin.notif.save_settings"),
+                        label: i18n.translate(
+                            "ui.app.admin.notif.save_settings",
+                        ),
                         variant: "confirm",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                 ],
             },
             {
                 id: "connect",
-                title: i18n.t("adapter.auth.ldap.connection_title"),
+                title: i18n.translate("adapter.auth.ldap.connection_title"),
                 body: () => renderLdapConnectionForm(connectionValues),
                 actions: [
                     {
                         id: "back",
-                        label: i18n.t("ui.reuse.back"),
+                        label: i18n.translate("ui.reuse.back"),
                         variant: "neutral",
                     },
                     {
                         id: "test",
-                        label: i18n.t("adapter.auth.ldap.test_discover"),
+                        label: i18n.translate(
+                            "adapter.auth.ldap.test_discover",
+                        ),
                         variant: "confirm",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                 ],
             },
             {
                 id: "filters",
-                title: i18n.t("adapter.auth.ldap.filters_title"),
+                title: i18n.translate("adapter.auth.ldap.filters_title"),
                 body: () => renderLdapFilterForm(connectionValues, sample),
                 actions: [
                     {
                         id: "back",
-                        label: i18n.t("ui.reuse.back"),
+                        label: i18n.translate("ui.reuse.back"),
                         variant: "neutral",
                     },
                     {
                         id: "save",
-                        label: i18n.t("adapter.auth.ldap.continue"),
+                        label: i18n.translate("adapter.auth.ldap.continue"),
                         variant: "confirm",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                 ],
             },
             {
                 id: "credentials",
-                title: i18n.t("adapter.auth.ldap.verify_title"),
+                title: i18n.translate("adapter.auth.ldap.verify_title"),
                 body: () => renderCredentialTestForm(credentialTestResult),
                 actions: [
                     {
                         id: "back",
-                        label: i18n.t("ui.reuse.back"),
+                        label: i18n.translate("ui.reuse.back"),
                         variant: "neutral",
                     },
                     {
                         id: "verify-user",
-                        label: i18n.t("adapter.auth.ldap.test_authentication"),
+                        label: i18n.translate(
+                            "adapter.auth.ldap.test_authentication",
+                        ),
                         variant: "neutral",
                     },
                     {
                         id: "complete",
-                        label: i18n.t("ui.app.admin.notif.save_settings"),
+                        label: i18n.translate(
+                            "ui.app.admin.notif.save_settings",
+                        ),
                         variant: "confirm",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                 ],
@@ -472,7 +491,7 @@ export async function openAdapterConfig({
                     enabledInput.disabled = false;
                     if (!response.ok) {
                         enabledInput.checked = enabled;
-                        showToast(i18n.t("ui.reuse.save_failed"), {
+                        showToast(i18n.translate("ui.reuse.save_failed"), {
                             variant: "error",
                         });
                         return;
@@ -482,7 +501,7 @@ export async function openAdapterConfig({
                         "[data-adapter-state]",
                     );
                     if (stateLabel instanceof HTMLElement) {
-                        stateLabel.textContent = i18n.t(
+                        stateLabel.textContent = i18n.translate(
                             enabled
                                 ? "ui.app.admin.state.active"
                                 : "ui.app.admin.state.disabled",
@@ -524,22 +543,24 @@ export async function openAdapterConfig({
                         button.addEventListener("click", async () => {
                             if (servers.length === 1) {
                                 const confirmed = await openPopup({
-                                    title: i18n.t(
+                                    title: i18n.translate(
                                         "adapter.auth.ldap.delete_last.title",
                                     ),
-                                    body: `<p>${escapeHtml(i18n.t("adapter.auth.ldap.delete_last.body"))}</p>`,
+                                    body: `<p>${escapeHtml(i18n.translate("adapter.auth.ldap.delete_last.body"))}</p>`,
                                     variant: "warning",
                                     actions: [
                                         {
                                             id: "delete",
-                                            label: i18n.t(
+                                            label: i18n.translate(
                                                 "adapter.auth.ldap.delete_last.action",
                                             ),
                                             variant: "cancel",
                                         },
                                         {
                                             id: "keep",
-                                            label: i18n.t("ui.reuse.cancel"),
+                                            label: i18n.translate(
+                                                "ui.reuse.cancel",
+                                            ),
                                             variant: "neutral",
                                         },
                                     ],
@@ -552,7 +573,9 @@ export async function openAdapterConfig({
                                     );
                                     if (!disableResponse.ok) {
                                         showToast(
-                                            i18n.t("ui.reuse.save_failed"),
+                                            i18n.translate(
+                                                "ui.reuse.save_failed",
+                                            ),
                                             { variant: "error" },
                                         );
                                         return;
@@ -657,7 +680,7 @@ export async function openAdapterConfig({
             if (action === "save-home") {
                 if (!(await persistServers())) return false;
                 await onSaved?.();
-                showToast(i18n.t("ui.app.admin.settings_saved"), {
+                showToast(i18n.translate("ui.app.admin.settings_saved"), {
                     variant: "success",
                 });
                 return true;
@@ -671,7 +694,7 @@ export async function openAdapterConfig({
             if (requiresUserAuthentication) {
                 if (!credentialFormController?.validateAll(true)) {
                     showToast(
-                        i18n.t(
+                        i18n.translate(
                             "adapter.auth.ldap.authentication_fields_required",
                         ),
                         { variant: "error" },
@@ -730,7 +753,7 @@ export async function openAdapterConfig({
                         testPayload?.error?.fieldErrors ?? {};
                     showToast(
                         testPayload?.error?.message ??
-                            i18n.t("adapter.auth.ldap.test_failed"),
+                            i18n.translate("adapter.auth.ldap.test_failed"),
                         { variant: "error" },
                     );
                     const filterFields = new Set(["userFilter", "groupFilter"]);
@@ -744,9 +767,12 @@ export async function openAdapterConfig({
                 }
                 pendingConnectionFieldErrors = {};
                 sample = testPayload.data;
-                showToast(i18n.t("adapter.auth.ldap.discovery_succeeded"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("adapter.auth.ldap.discovery_succeeded"),
+                    {
+                        variant: "success",
+                    },
+                );
                 api.markDirty();
                 api.setPage("filters");
                 return false;
@@ -772,16 +798,19 @@ export async function openAdapterConfig({
                             .toLowerCase(),
             );
             if (duplicateIdentifier) {
-                showToast(i18n.t("adapter.auth.ldap.identifier_unique"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("adapter.auth.ldap.identifier_unique"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return false;
             }
             const serverCreated = selectedServerIndex === null;
             if (serverCreated) servers.push(connectionValues);
             else servers[selectedServerIndex] = connectionValues;
             showToast(
-                i18n.t(
+                i18n.translate(
                     serverCreated
                         ? "adapter.auth.ldap.server_created"
                         : "adapter.auth.ldap.server_updated",

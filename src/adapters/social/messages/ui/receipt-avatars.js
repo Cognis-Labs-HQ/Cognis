@@ -3,7 +3,7 @@ import { formatDate, formatTime } from "/static/reuse/timestamp.js";
 
 export function receiptHeading(readers, i18n) {
     return i18n
-        .t("module.social.messages.receipt_seen_by_count")
+        .translate("module.social.messages.receipt_seen_by_count")
         .replace("{count}", String(readers.length));
 }
 
@@ -77,7 +77,7 @@ export function renderReaders(readers, renderer, i18n) {
         .join("");
     return `<div class="messages-receipt-popup-header">
         <h3 class="messages-receipt-popup-title">${escapeHtml(receiptHeading(readers, i18n))}</h3>
-        <button type="button" class="btn btn-neutral messages-receipt-close">${escapeHtml(i18n.t("ui.reuse.close"))}</button>
+        <button type="button" class="btn btn-neutral messages-receipt-close">${escapeHtml(i18n.translate("ui.reuse.close"))}</button>
     </div>
     <ul class="messages-receipt-popup-list">${items}</ul>`;
 }

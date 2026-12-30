@@ -228,7 +228,7 @@ function bindStatusRerun() {
         /** @type {HTMLButtonElement} */
         const button = rerunButton;
         button.disabled = true;
-        button.textContent = i18n.t("ui.app.admin.checking");
+        button.textContent = i18n.translate("ui.app.admin.checking");
         const [nextHealthStatus, nextIntegrityRows] = await Promise.all([
             loadHealth(),
             loadIntegrity(),
@@ -321,7 +321,7 @@ export async function mount(rootElement, { signal } = {}) {
             operation: "loadComponents",
             errorName: error?.name,
         });
-        showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
+        showToast(i18n.translate("ui.reuse.load_failed"), { variant: "error" });
     }
     if (!lifetime.isCurrent()) return;
 
@@ -401,7 +401,9 @@ export async function mount(rootElement, { signal } = {}) {
                     operation: "refreshNavbar",
                     errorName: error?.name,
                 });
-                showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
+                showToast(i18n.translate("ui.reuse.load_failed"), {
+                    variant: "error",
+                });
             });
         },
     });
@@ -419,15 +421,15 @@ export async function mount(rootElement, { signal } = {}) {
     const baseElements = [
         {
             id: "components",
-            label: i18n.t("ui.app.admin.components"),
+            label: i18n.translate("ui.app.admin.components"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "administration-components-layout",
-                heading: i18n.t("ui.app.admin.components"),
+                heading: i18n.translate("ui.app.admin.components"),
                 elements: [
                     {
                         id: "components-content",
-                        label: i18n.t("ui.app.admin.components"),
+                        label: i18n.translate("ui.app.admin.components"),
                         pinned: true,
                         render: () =>
                             renderComponentsContent(
@@ -477,19 +479,19 @@ export async function mount(rootElement, { signal } = {}) {
         },
         {
             id: "status",
-            label: i18n.t("ui.reuse.status"),
+            label: i18n.translate("ui.reuse.status"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "administration-status-layout",
-                heading: i18n.t("ui.reuse.status"),
+                heading: i18n.translate("ui.reuse.status"),
                 elements: [
                     {
                         id: "status-content",
-                        label: i18n.t("ui.reuse.status"),
+                        label: i18n.translate("ui.reuse.status"),
                         pinned: true,
                         render: () => `
             <div class="integrity-header">
-              <button id="rerun-status" class="btn-confirm btn-animated" type="button">${i18n.t("ui.reuse.refresh")}</button>
+              <button id="rerun-status" class="btn-confirm btn-animated" type="button">${i18n.translate("ui.reuse.refresh")}</button>
             </div>
             ${renderStatusContent(healthStatus, integrityRows, i18n)}
           `,
@@ -502,15 +504,15 @@ export async function mount(rootElement, { signal } = {}) {
         },
         {
             id: "security",
-            label: i18n.t("ui.app.admin.security.title"),
+            label: i18n.translate("ui.app.admin.security.title"),
             subComposerOptions: {
                 allowCustomization: false,
                 preferenceKey: "administration-security-layout",
-                heading: i18n.t("ui.app.admin.security.title"),
+                heading: i18n.translate("ui.app.admin.security.title"),
                 elements: [
                     {
                         id: "security-content",
-                        label: i18n.t("ui.app.admin.security.title"),
+                        label: i18n.translate("ui.app.admin.security.title"),
                         pinned: true,
                         render: () => securitySection.renderContent(),
                     },
@@ -524,7 +526,7 @@ export async function mount(rootElement, { signal } = {}) {
                             component: "administration",
                             operation: "loadSecurity",
                         });
-                        showToast(i18n.t("ui.reuse.load_failed"), {
+                        showToast(i18n.translate("ui.reuse.load_failed"), {
                             variant: "error",
                         });
                     });
@@ -551,9 +553,9 @@ export async function mount(rootElement, { signal } = {}) {
     ];
 
     const navigationItems = [
-        `<li><button data-composer-scroll="components">${i18n.t("ui.app.admin.components")}</button></li>`,
-        `<li><button data-composer-scroll="status">${i18n.t("ui.reuse.status")}</button></li>`,
-        `<li><button data-composer-scroll="security">${i18n.t("ui.app.admin.security.title")}</button></li>`,
+        `<li><button data-composer-scroll="components">${i18n.translate("ui.app.admin.components")}</button></li>`,
+        `<li><button data-composer-scroll="status">${i18n.translate("ui.reuse.status")}</button></li>`,
+        `<li><button data-composer-scroll="security">${i18n.translate("ui.app.admin.security.title")}</button></li>`,
         ...topLevelGatewaySections.map(
             (section) =>
                 `<li><button data-composer-scroll="${escapeHtml(section.id)}">${escapeHtml(section.label)}</button></li>`,
@@ -570,15 +572,15 @@ export async function mount(rootElement, { signal } = {}) {
         i18n,
         onBeforeSubPageSwitch: guardSectionSwitch,
         pageContext: {
-            title: i18n.t("ui.reuse.administration"),
-            subtitle: i18n.t("ui.app.admin.page_subtitle"),
+            title: i18n.translate("ui.reuse.administration"),
+            subtitle: i18n.translate("ui.app.admin.page_subtitle"),
         },
         toolbar: [
             {
                 id: "admin-nav",
-                label: i18n.t("ui.reuse.administration"),
+                label: i18n.translate("ui.reuse.administration"),
                 render: () => `
-        <h2>${i18n.t("ui.reuse.administration")}</h2>
+        <h2>${i18n.translate("ui.reuse.administration")}</h2>
         <ul>
           ${navigationItems.join("\n")}
         </ul>
@@ -588,11 +590,11 @@ export async function mount(rootElement, { signal } = {}) {
         floatingMenu: [
             {
                 id: "admin-changes-bar",
-                label: i18n.t("ui.reuse.unsaved_changes"),
+                label: i18n.translate("ui.reuse.unsaved_changes"),
                 render: () => `
-        <span>${i18n.t("ui.reuse.unsaved_changes")}</span>
-        <button class="btn-cancel btn-animated" type="button" data-action="discard">${i18n.t("ui.reuse.discard")}</button>
-        <button class="btn-confirm btn-animated" type="button" data-action="save">${i18n.t("ui.reuse.save")}</button>
+        <span>${i18n.translate("ui.reuse.unsaved_changes")}</span>
+        <button class="btn-cancel btn-animated" type="button" data-action="discard">${i18n.translate("ui.reuse.discard")}</button>
+        <button class="btn-confirm btn-animated" type="button" data-action="save">${i18n.translate("ui.reuse.save")}</button>
       `,
             },
         ],
