@@ -28,11 +28,11 @@ In Administration → Components, each status label, health light and power swit
 
 2. Use `ui.reuse.*` keys for labels that appear on more than one page, and `ui.app.<page>.*` for page-specific copy.
 
-3. Look up the value in JS with `i18n.t()`:
+3. Look up the value in JS with `i18n.translate()`:
 
     ```js
     const i18n = await createI18n();
-    element.textContent = i18n.t("ui.app.mypage.my_label");
+    element.textContent = i18n.translate("ui.app.mypage.my_label");
     ```
 
 4. For static HTML templates, add a `data-i18n` attribute and call `applyStaticTranslations(i18n)` once after rendering:

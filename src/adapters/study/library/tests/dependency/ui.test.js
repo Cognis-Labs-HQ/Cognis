@@ -91,7 +91,7 @@ test("deletion confirmation includes restricted and grouped dependants but leave
     const root = {
         querySelectorAll: () => [{ dataset: { librarySelectEntry: "root" } }],
     };
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const request = await context.confirmEntryDeletion(
         root,
         [records[0]],
@@ -131,7 +131,7 @@ test("shared creation offers a personal save without mutating references or losi
         draft,
         destination,
         [component],
-        { t: (key) => key },
+        { translate: (key) => key },
     );
     assert.equal(resolved.scope, "user");
     assert.equal(draft.label, "composite");
@@ -207,7 +207,7 @@ test("publication assistance submits only valid leaf dependencies, including hid
         getEntries: () => [root, component, definition],
         requests,
         getLocations: () => ({}),
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         getLocations: () => ({ readable: [] }),
     });
     await actions.publish("global");

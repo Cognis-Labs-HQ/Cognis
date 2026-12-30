@@ -9,7 +9,7 @@ export function renderPopupBody({
     const emptyLabel = activeModule?.getEmptyLabel?.(labels) ?? labels.empty;
     const methodTabs = editOnly
         ? ""
-        : `<nav class="share-method-tabs" aria-label="${escapeHtml(labels.methods || "Share methods")}">
+        : `<nav class="share-method-tabs" aria-label="${escapeHtml(labels.methods)}">
         ${state.methods.map((method) => `<button type="button" class="share-method-tab${method.id === state.activeMethodId ? " is-active" : ""}" data-share-method="${escapeHtml(method.id)}" aria-pressed="${method.id === state.activeMethodId ? "true" : "false"}">${escapeHtml(method.name)}</button>`).join("")}
       </nav>`;
     const history = editOnly

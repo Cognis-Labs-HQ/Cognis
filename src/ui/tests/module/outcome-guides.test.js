@@ -63,7 +63,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
             assert.equal(session.state().stepId, "check-state");
             assert.equal(
                 rendered.at(-1).text.body,
-                page.i18n.t("ui.tutorial.marketplace.check.state.body"),
+                page.i18n.translate("ui.tutorial.marketplace.check.state.body"),
             );
             await session.back();
             assert.equal(session.state().stepId, "module-details");

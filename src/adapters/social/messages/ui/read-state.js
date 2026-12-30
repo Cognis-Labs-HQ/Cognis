@@ -66,9 +66,12 @@ export function createReadAcknowledgements({
                 });
                 if (!failureReported) {
                     failureReported = true;
-                    showToast(i18n.t("module.social.messages.read_failed"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("module.social.messages.read_failed"),
+                        {
+                            variant: "error",
+                        },
+                    );
                 }
                 return false;
             }

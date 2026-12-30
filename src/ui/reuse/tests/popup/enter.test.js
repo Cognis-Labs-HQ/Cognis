@@ -300,7 +300,7 @@ test("real footer-owned form-builder fields preserve constructive actions and ow
     const { createFormBuilder } = await fixture.importModule("form-builder.js");
     const { escapeHtml } = await fixture.importModule("escape-html.js");
     const builder = createFormBuilder(
-        { escapeHtml, i18n: { t: () => "Required" } },
+        { escapeHtml, i18n: { translate: () => "Required" } },
         {
             formId: "footer-owned",
             includeSubmitButton: false,

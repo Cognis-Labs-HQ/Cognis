@@ -72,10 +72,14 @@ test("call creation validates membership and dispatches localized actions", asyn
         async (event) => roomEvents.push(event),
         {
             en: {
+                answer: "Answer call",
+                decline: "Decline call",
                 incomingCall: "Incoming Call...",
                 incomingCallFrom: "{{user}} is calling",
             },
             de: {
+                answer: "Annehmen",
+                decline: "Ablehnen",
                 incomingCall: "Eingehender Anruf…",
                 incomingCallFrom: "{{user}} ruft an",
             },
@@ -96,8 +100,16 @@ test("call creation validates membership and dispatches localized actions", asyn
     assert.equal(notifications[0].recipientUsername, "sso-callee-id");
     assert.match(notifications[0].actionUrl ?? "", /answer=1/);
     assert.deepEqual(notifications[0].metadata?.localizedText, {
-        en: { subject: "Incoming Call...", body: "Caller is calling" },
-        de: { subject: "Eingehender Anruf…", body: "Caller ruft an" },
+        en: {
+            actionLabels: { answer: "Answer call", decline: "Decline call" },
+            subject: "Incoming Call...",
+            body: "Caller is calling",
+        },
+        de: {
+            actionLabels: { answer: "Annehmen", decline: "Ablehnen" },
+            subject: "Eingehender Anruf…",
+            body: "Caller ruft an",
+        },
     });
     assert.deepEqual(
         roomEvents.map((event) => event.eventType),

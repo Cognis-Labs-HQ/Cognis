@@ -97,7 +97,7 @@ async function openEventEditor({
     if (allDayRange) allDayRange.end.setDate(allDayRange.end.getDate() - 1);
     const action = await openPopup({
         signal,
-        title: i18n.t(
+        title: i18n.translate(
             isEditing
                 ? "gateway.calendar.edit_event"
                 : "gateway.calendar.create_event",
@@ -107,7 +107,7 @@ async function openEventEditor({
             ? [
                   {
                       id: "save",
-                      label: i18n.t(
+                      label: i18n.translate(
                           isEditing
                               ? "gateway.calendar.save_event"
                               : "gateway.calendar.create_event",
@@ -118,21 +118,23 @@ async function openEventEditor({
                       ? [
                             {
                                 id: "delete",
-                                label: i18n.t("gateway.calendar.delete_event"),
+                                label: i18n.translate(
+                                    "gateway.calendar.delete_event",
+                                ),
                                 variant: "danger",
                             },
                         ]
                       : []),
                   {
                       id: "cancel",
-                      label: i18n.t("ui.reuse.cancel"),
+                      label: i18n.translate("ui.reuse.cancel"),
                       variant: "cancel",
                   },
               ]
             : [
                   {
                       id: "close",
-                      label: i18n.t("ui.reuse.close"),
+                      label: i18n.translate("ui.reuse.close"),
                       variant: "neutral",
                   },
               ],
@@ -192,7 +194,7 @@ async function openEventEditor({
             : isEditing
               ? "gateway.calendar.update_event_failed"
               : "gateway.calendar.create_event_failed";
-    showToast(i18n.t(response?.ok ? successKey : failureKey), {
+    showToast(i18n.translate(response?.ok ? successKey : failureKey), {
         variant: response?.ok ? "success" : "error",
     });
     if (response?.ok) await onChanged();
@@ -239,7 +241,7 @@ export async function mount(
             });
             if (signal.aborted) return;
             if (!response.ok) {
-                showToast(i18n.t("gateway.calendar.load_failed"), {
+                showToast(i18n.translate("gateway.calendar.load_failed"), {
                     variant: "error",
                 });
                 return;
@@ -251,7 +253,7 @@ export async function mount(
         } catch (error) {
             if (signal.aborted) return;
             reportFailure("reloadEvents", error);
-            showToast(i18n.t("gateway.calendar.load_failed"), {
+            showToast(i18n.translate("gateway.calendar.load_failed"), {
                 variant: "error",
             });
         }
@@ -327,7 +329,8 @@ export async function mount(
     function buildCalendarElement() {
         return {
             id: "shared-calendar",
-            label: calendar.name || i18n.t("gateway.calendar.page_title"),
+            label:
+                calendar.name || i18n.translate("gateway.calendar.page_title"),
             pinned: true,
             gridSize: {
                 default: [12, 10],
@@ -338,7 +341,7 @@ export async function mount(
             render: (context) => {
                 presentation = context;
                 return `<section class="calendar-section calendar-pane shared-calendar" tabindex="0" aria-labelledby="shared-calendar-title" data-shared-calendar-id="${escapeHtml(calendarId)}">
-                <h2 id="shared-calendar-title" class="shared-calendar-title">${escapeHtml(calendar.name || i18n.t("gateway.calendar.page_title"))}</h2>
+                <h2 id="shared-calendar-title" class="shared-calendar-title">${escapeHtml(calendar.name || i18n.translate("gateway.calendar.page_title"))}</h2>
                 <header class="calendar-view-header" data-composer-header>
                     ${renderCalendarNavigation(selectedView, activeDate, i18n)}
                     ${renderCalendarViewSwitcher(CALENDAR_VIEWS, selectedView, i18n, activeDate)}
@@ -394,8 +397,8 @@ export async function mount(
         preferenceKey: "shared-calendar-layout",
         i18n,
         pageContext: {
-            title: i18n.t("gateway.calendar.page_title"),
-            subtitle: i18n.t("gateway.calendar.page_subtitle"),
+            title: i18n.translate("gateway.calendar.page_title"),
+            subtitle: i18n.translate("gateway.calendar.page_subtitle"),
         },
         showTopbar: true,
         showNavbar: false,

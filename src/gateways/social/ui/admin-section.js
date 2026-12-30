@@ -30,7 +30,7 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml }) {
 
     function renderContent() {
         if (!adapters.length) {
-            return `<p>${escapeHtml(i18n.t("ui.app.admin.no_adapters"))}</p>`;
+            return `<p>${escapeHtml(i18n.translate("ui.app.admin.no_adapters"))}</p>`;
         }
 
         const rows = adapters
@@ -39,8 +39,8 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml }) {
                 const adapterName = adapter.name ?? adapterId;
                 const isActive = !!(adapter.active ?? adapter.enabled);
                 const statePill = isActive
-                    ? `<span class="pill-active">${escapeHtml(i18n.t("ui.app.admin.state.active"))}</span>`
-                    : `<span class="pill-available">${escapeHtml(i18n.t("ui.app.admin.state.available"))}</span>`;
+                    ? `<span class="pill-active">${escapeHtml(i18n.translate("ui.app.admin.state.active"))}</span>`
+                    : `<span class="pill-available">${escapeHtml(i18n.translate("ui.app.admin.state.available"))}</span>`;
                 return `
         <tr>
           <td><strong>${escapeHtml(adapterName)}</strong></td>
@@ -55,9 +55,9 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml }) {
         <table class="users-table">
           <thead>
             <tr>
-              <th>${escapeHtml(i18n.t("ui.app.admin.adapters"))}</th>
-              <th>${escapeHtml(i18n.t("ui.reuse.id"))}</th>
-              <th>${escapeHtml(i18n.t("ui.app.admin.state.active"))}</th>
+              <th>${escapeHtml(i18n.translate("ui.app.admin.adapters"))}</th>
+              <th>${escapeHtml(i18n.translate("ui.reuse.id"))}</th>
+              <th>${escapeHtml(i18n.translate("ui.app.admin.state.active"))}</th>
             </tr>
           </thead>
           <tbody>
@@ -69,16 +69,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml }) {
 
     return {
         id: "social",
-        label: i18n.t("ui.app.profile.section.social"),
+        label: i18n.translate("ui.app.profile.section.social"),
         dataReady,
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-social-layout",
-            heading: i18n.t("ui.app.profile.section.social"),
+            heading: i18n.translate("ui.app.profile.section.social"),
             elements: [
                 {
                     id: "social-adapters",
-                    label: i18n.t("ui.app.admin.adapters"),
+                    label: i18n.translate("ui.app.admin.adapters"),
                     pinned: true,
                     render: () => renderContent(),
                 },

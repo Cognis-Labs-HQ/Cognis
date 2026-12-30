@@ -26,7 +26,7 @@ const field = {
     },
 };
 const i18n = {
-    t: (key) => {
+    translate: (key) => {
         assert.equal(key, "ui.reuse.unspecified");
         return "Not specified";
     },

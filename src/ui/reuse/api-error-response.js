@@ -9,7 +9,7 @@
  *
  * Usage:
  *   const payload = await tryParseJsonResponse(response);
- *   const message = resolveApiErrorMessage(payload, i18n.t('ui.reuse.save_failed'));
+ *   const message = resolveApiErrorMessage(payload, i18n.translate('ui.reuse.save_failed'));
  *
  * @param {{ json?: () => Promise<any> }} response - Fetch response-like object with a json() method.
  * @returns {Promise<object>} Parsed JSON object or an empty object when parsing fails or the response is invalid/consumed.

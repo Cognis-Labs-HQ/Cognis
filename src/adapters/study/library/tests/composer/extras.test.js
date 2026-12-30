@@ -20,7 +20,11 @@ function extras() {
                 "../../../../../ui/reuse/horizontal-carousel.js",
                 import.meta.url,
             ),
-            { "./escape-html.js": context, "./popup.js": context },
+            {
+                "./escape-html.js": context,
+                "./popup.js": context,
+                "./bundled-strings.js": context,
+            },
             context,
         ),
     );

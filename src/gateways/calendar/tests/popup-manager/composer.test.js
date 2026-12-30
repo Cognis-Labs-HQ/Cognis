@@ -125,7 +125,7 @@ for (const mode of ["create", "edit"]) {
         let action = "cancel";
         const manager = createManager({
             signal: controller.signal,
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: String,
             calendarUi: {
                 createEventComposerBuilder: () => ({

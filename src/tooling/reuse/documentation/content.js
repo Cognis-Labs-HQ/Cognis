@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "../../../ui/reuse/locale-policy.js";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { sourceFiles } from "../component-files.js";
@@ -28,12 +29,13 @@ const emptyGuidance = [
 ];
 
 export function documentationBundleFiles(root) {
+    const bundleName = new RegExp(
+        `/(?:README|INFO|USAGE|TECHNICAL)(?:[.](?:${SUPPORTED_LOCALES.join("|")}))?[.]md$`,
+    );
     return sourceFiles(resolve(root, "src")).filter(
         (path) =>
             /\/docs\//.test(path) &&
-            /\/(?:README|INFO|USAGE|TECHNICAL)(?:\.(?:en|de|id|ja))?\.md$/.test(
-                path,
-            ) &&
+            bundleName.test(path) &&
             !path.includes("/changelog/"),
     );
 }
