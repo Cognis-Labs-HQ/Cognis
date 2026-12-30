@@ -1,4 +1,5 @@
 import { createCredentialFields } from "./credential-fields.js";
+import { observeProviderLayout } from "./provider-layout.js";
 import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { loginContinuationGuide } from "../guides.js";
 import {
@@ -65,6 +66,7 @@ async function mountLoginPage(root, { signal }) {
     const i18n = await createI18n({
         componentStringBaseUrls: ["/static/gateways/auth/languages"],
     });
+    if (signal.aborted) return;
     const showToast = createRouteScopedToast(showGlobalToast, signal);
     applyDocumentTitle(i18n, "ui.page.title.login");
     await loadAuthFooterPlugins().catch(() => {
@@ -82,13 +84,16 @@ async function mountLoginPage(root, { signal }) {
         loadConfig: loadLoginUiConfig,
         loadClient: loadLoginIntegrationClient,
     } = createLoginIntegrationLoader();
-    const { loadAssuranceClient } = createLoginClientLoaders({
-        loadClient: loadLoginIntegrationClient,
-        i18n,
-        root,
-        getAttemptId: () => currentLoginAttemptId,
-        isAttemptCurrent: (id) => continuation.isAttemptCurrent(id),
-    });
+    const { loadAssuranceClient, disposeAssuranceClient } =
+        createLoginClientLoaders({
+            signal,
+            log,
+            loadClient: loadLoginIntegrationClient,
+            i18n,
+            root,
+            getAttemptId: () => currentLoginAttemptId,
+            isAttemptCurrent: (id) => continuation.isAttemptCurrent(id),
+        });
 
     const reportContinuationFailure = (error) =>
         reportLoginContinuationFailure(
@@ -114,7 +119,26 @@ async function mountLoginPage(root, { signal }) {
         },
         onError: reportContinuationFailure,
         onExpired: restoreLoginForm,
-        onCancelled: () => window.location.replace("/login"),
+        onCancelFailed: async () => {
+            const client = await loadAssuranceClient(
+                lastAssurancePayload?.loginIntegrationId,
+            );
+            return client?.refreshPrompt?.() ?? true;
+        },
+        onCancelError(error) {
+            void log("error", "auth_login_cancellation_failed", {
+                component: "auth",
+                operation: "cancelLogin",
+                errorName: error?.name,
+            });
+            showToast(i18n.translate("ui.app.login.error.cancel_unavailable"), {
+                variant: "error",
+            });
+        },
+        onCancelled: () => {
+            disposeAssuranceClient();
+            window.location.replace("/login");
+        },
     });
 
     const typingSamples = await loadAuthTypingSamples(i18n);
@@ -293,43 +317,13 @@ async function mountLoginPage(root, { signal }) {
                 });
                 toggleContainer.appendChild(overflowButton);
 
-                const fitCredentialProviderButtons = () => {
-                    const minimumButtonWidth = 96;
-                    const gap = 10;
-                    const availableSlots = Math.max(
-                        1,
-                        Math.floor(
-                            (toggleContainer.clientWidth + gap) /
-                                (minimumButtonWidth + gap),
-                        ),
-                    );
-                    const needsOverflow =
-                        credentialProviders.length > availableSlots;
-                    const visibleIds = new Set(
-                        credentialProviders
-                            .slice(
-                                0,
-                                needsOverflow
-                                    ? Math.max(1, availableSlots - 1)
-                                    : credentialProviders.length,
-                            )
-                            .map((method) => method.id),
-                    );
-                    const selectedId = providerInput?.value;
-                    if (selectedId && !visibleIds.has(selectedId)) {
-                        const lastVisibleId = [...visibleIds].at(-1);
-                        if (lastVisibleId !== "local")
-                            visibleIds.delete(lastVisibleId);
-                        visibleIds.add(selectedId);
-                    }
-                    methodButtons.forEach((button, methodId) => {
-                        button.hidden = !visibleIds.has(methodId);
-                    });
-                    overflowButton.hidden = !needsOverflow;
-                };
-                fitCredentialProviderButtons();
-                new ResizeObserver(fitCredentialProviderButtons).observe(
+                observeProviderLayout(
                     toggleContainer,
+                    credentialProviders,
+                    providerInput,
+                    methodButtons,
+                    overflowButton,
+                    signal,
                 );
             }
             const preferredProviderId = localStorage.getItem(
@@ -834,6 +828,8 @@ async function mountLoginPage(root, { signal }) {
                 },
                 render: () => renderLoginShell(),
                 onRender: () => {
+                    disposeAssuranceClient();
+                    if (signal.aborted) return;
                     mountAuthFooter(root, { i18n, signal });
                     resetPasswordResetMode();
                     const isCurrent = continuation.begin();
@@ -857,7 +853,9 @@ async function mountLoginPage(root, { signal }) {
                                     i18n.translate(
                                         "ui.app.login.error.generic",
                                     ),
-                                    { variant: "error" },
+                                    {
+                                        variant: "error",
+                                    },
                                 );
                         });
                     } else {
@@ -944,7 +942,8 @@ async function mountLoginPage(root, { signal }) {
             },
         ],
     });
-    await composer.init();
+
+    if (!signal.aborted) await composer.init();
 }
 export const mount = scopeLoginMount(mountLoginPage);
 await mountWhenDirect(mount);
