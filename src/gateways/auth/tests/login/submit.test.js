@@ -42,7 +42,7 @@ test("login submission shows loading during a delayed request, prevents duplicat
             handled++;
         },
         showToast: () => assert.fail("unexpected toast"),
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
     });
     const event = {
         preventDefault() {},
@@ -99,7 +99,7 @@ for (const [code, key] of [
         const handler = createLoginSubmitHandler({
             getState: () => ({}),
             showToast: (message) => messages.push(message),
-            i18n: { t: (value) => `translated:${value}` },
+            i18n: { translate: (value) => `translated:${value}` },
         });
         await handler({
             preventDefault() {},
@@ -171,7 +171,7 @@ for (const outcome of ["cancel", "retry"]) {
             finalizeAuthenticatedSession: async (...args) =>
                 finished.push(args),
             showToast: (message) => messages.push(message),
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
         });
         const event = {
             preventDefault() {},

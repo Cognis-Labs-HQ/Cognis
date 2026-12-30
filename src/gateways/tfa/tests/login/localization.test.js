@@ -82,7 +82,7 @@ test("resend keys fall back to English and fail explicitly when English is missi
             "application/xml",
         );
         assert.equal(
-            fallback.t(key),
+            fallback.translate(key),
             english.querySelector(`string[name="${key}"]`).textContent,
         );
         host.state.catalogEdits = { de: { [key]: null }, en: { [key]: null } };
@@ -91,7 +91,7 @@ test("resend keys fall back to English and fail explicitly when English is missi
             "/static/gateways/tfa/languages",
             { revision: `unavailable-${suffix}` },
         );
-        assert.throws(() => unavailable.t(key), /missing_translation:/);
+        assert.throws(() => unavailable.translate(key), /missing_translation:/);
     }
 });
 

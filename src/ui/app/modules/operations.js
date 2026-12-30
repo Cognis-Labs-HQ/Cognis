@@ -123,18 +123,20 @@ async function installSelectedModule(module, action, owner, selection) {
     if (module.installed && changeDirection === "downgrade") {
         if (!isVisible()) return null;
         const result = await openPopup({
-            title: i18n.t("ui.app.modules.downgrade_title"),
-            body: escapeHtml(i18n.t("ui.app.modules.downgrade_warning")),
+            title: i18n.translate("ui.app.modules.downgrade_title"),
+            body: escapeHtml(
+                i18n.translate("ui.app.modules.downgrade_warning"),
+            ),
             variant: "warning",
             actions: [
                 {
                     id: "confirm",
-                    label: i18n.t("ui.app.modules.downgrade"),
+                    label: i18n.translate("ui.app.modules.downgrade"),
                     variant: "cancel",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "neutral",
                 },
             ],
@@ -150,7 +152,13 @@ async function installSelectedModule(module, action, owner, selection) {
             module,
             branch,
             restoreEnabledState,
-            { isCurrent },
+            {
+                isCurrent,
+                action:
+                    action === "update" && changeDirection !== "none"
+                        ? changeDirection
+                        : action,
+            },
         );
         check();
         module.version = manifest.version;

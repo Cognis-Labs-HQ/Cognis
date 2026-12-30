@@ -34,11 +34,13 @@ export async function deleteLibrarySelection({
             entries.filter((entry) => !deletion.entryIds.includes(entry.id)),
         );
         setSelectionMode(root, false);
-        showToast(i18n.t("gateway.study.library_delete_success"), {
+        showToast(i18n.translate("gateway.study.library_delete_success"), {
             variant: "success",
         });
     } catch (error) {
-        showToast(i18n.t(deletionErrorKey(error)), { variant: "error" });
+        showToast(i18n.translate(deletionErrorKey(error)), {
+            variant: "error",
+        });
     } finally {
         deletionOperations.delete(root);
         if (button?.isConnected) button.disabled = false;

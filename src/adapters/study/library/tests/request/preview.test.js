@@ -61,7 +61,7 @@ test("request previews use the normal card renderer with staged fields and persi
         ),
     );
     const schemas = [{ id: "schema" }];
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     context.renderRequestPreview(request, schemas, [], i18n, true);
     context.renderRequestPreview(request, schemas, [], i18n, false);
     assert.deepEqual(

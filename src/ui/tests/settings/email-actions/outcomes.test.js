@@ -29,7 +29,7 @@ for (const action of ["remove", "primary"]) {
         state[action]().click();
         await settle();
         assert.deepEqual(state.messages(), [
-            state.i18n.t(`ui.app.settings.emails_${action}_completed`),
+            state.i18n.translate(`ui.app.settings.emails_${action}_completed`),
         ]);
         assert.equal(state.mutations().length, 1);
         assert.equal(state.refresh(), null);
@@ -43,7 +43,7 @@ for (const action of ["remove", "primary"]) {
         state[action]().click();
         await settle();
         assert.deepEqual(state.messages(), [
-            state.i18n.t(`ui.app.settings.emails_${action}_failed`),
+            state.i18n.translate(`ui.app.settings.emails_${action}_failed`),
         ]);
         assert.equal(state[action]().disabled, false);
         assert.equal(state.calls.length, 2);
@@ -61,7 +61,7 @@ for (const action of ["remove", "primary"]) {
             action === "remove" ? "DELETE" : "PUT",
         );
         assert.deepEqual(state.messages(), [
-            state.i18n.t("ui.app.settings.emails_queued"),
+            state.i18n.translate("ui.app.settings.emails_queued"),
         ]);
         assert.equal(state.refresh(), null);
         if (action === "remove")
@@ -91,7 +91,7 @@ test("primary-removal protection uses its existing localized warning", async (co
     state.remove().click();
     await settle();
     assert.deepEqual(state.messages(), [
-        state.i18n.t("ui.app.settings.emails_remove_primary_body"),
+        state.i18n.translate("ui.app.settings.emails_remove_primary_body"),
     ]);
     assert.equal(state.remove().disabled, false);
     assert.equal(
@@ -111,7 +111,7 @@ test("last-email protection reports removal failure without offering an automati
     state.remove().click();
     await settle();
     assert.deepEqual(state.messages(), [
-        state.i18n.t("ui.app.settings.emails_remove_failed"),
+        state.i18n.translate("ui.app.settings.emails_remove_failed"),
     ]);
     assert.equal(state.mutations().length, 1);
 });
@@ -154,7 +154,7 @@ for (const [label, reply] of [
         assert.equal(state.remove().disabled, true);
         assert.ok(state.refresh());
         assert.deepEqual(state.messages(), [
-            state.i18n.t("ui.app.settings.emails_outcome_unknown"),
+            state.i18n.translate("ui.app.settings.emails_outcome_unknown"),
         ]);
         assert.equal(state.mutations().length, 1);
         assert.equal(
@@ -175,7 +175,7 @@ test("a no-content acknowledgement remains saved when the list read throws", asy
     state.remove().click();
     await settle();
     assert.deepEqual(state.messages(), [
-        state.i18n.t("ui.app.settings.emails_saved_refresh_failed"),
+        state.i18n.translate("ui.app.settings.emails_saved_refresh_failed"),
     ]);
     assert.equal(state.mutations().length, 1);
 });
@@ -194,7 +194,7 @@ test("a transport AbortError with current ownership stays unconfirmed", async (c
     assert.equal(state.remove().disabled, true);
     assert.ok(state.refresh());
     assert.deepEqual(state.messages(), [
-        state.i18n.t("ui.app.settings.emails_outcome_unknown"),
+        state.i18n.translate("ui.app.settings.emails_outcome_unknown"),
     ]);
     assert.equal(state.mutations().length, 1);
 });

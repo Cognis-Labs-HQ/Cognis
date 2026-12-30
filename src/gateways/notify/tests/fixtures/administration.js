@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
@@ -72,7 +73,10 @@ export async function environment(kind = "notifications", options = {}) {
                 { username: "synthetic-user", role: "user" },
                 { username: "second-user", role: "teacher" },
             ]);
-        if (url === "/api/v1/notify/categories")
+        if (
+            url ===
+            "/api/v1/notify/categories?lang=" + (options.locale ?? "en")
+        )
             return response([
                 { id: "system", label: "System" },
                 { id: "study", label: "Study" },
@@ -157,6 +161,7 @@ export async function environment(kind = "notifications", options = {}) {
                         (...args) =>
                             logs.push(args),
                 },
+                "./locale-policy.js": localePolicy,
                 ...imports,
             },
             globals,
