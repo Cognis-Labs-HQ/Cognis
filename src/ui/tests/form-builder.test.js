@@ -27,7 +27,7 @@ test("form builder reuse utility exports createFormBuilder", () => {
 test("form builder applies theme styling to every select control", () => {
     const builder = createFormBuilder(
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => String(value),
         },
         {
@@ -50,7 +50,7 @@ test("form builder applies theme styling to every select control", () => {
 test("form builder accepts standard reusable input classes", () => {
     const builder = createFormBuilder(
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => String(value),
         },
         {
@@ -76,7 +76,7 @@ test("form builder accepts standard reusable input classes", () => {
 test("form builder renders accessible radio option groups", () => {
     const builder = createFormBuilder(
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => String(value),
         },
         {
@@ -119,7 +119,7 @@ test("form builder validates radio groups from the selected group value", () => 
 test("form builder owns complex form wrappers and attributes", () => {
     const builder = createFormBuilder(
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => String(value),
         },
         {
@@ -140,7 +140,7 @@ test("form builder owns complex form wrappers and attributes", () => {
 test("form builder renders trusted integration label markup", () => {
     const builder = createFormBuilder(
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => String(value),
         },
         {
@@ -165,7 +165,7 @@ test("form builder renders trusted integration label markup", () => {
 test("form builder keeps tooltip buttons outside field labels", () => {
     const builder = createFormBuilder(
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => String(value),
             renderInfoTooltip: () =>
                 '<button type="button" class="info-tooltip__btn">i</button>',
@@ -406,7 +406,7 @@ test("form builder updates textarea counters and captures edited values after at
     try {
         const formBuilder = createFormBuilder(
             {
-                i18n: { t: (value) => value },
+                i18n: { translate: (value) => value },
                 escapeHtml: (value) => String(value),
             },
             {
@@ -481,7 +481,7 @@ test("form builder updates textarea counters and captures edited values after at
 
 test("form builder prevents implicit document submissions while preserving component submit handlers and lifetime cleanup", () => {
     const builder = createFormBuilder(
-        { i18n: { t: String }, escapeHtml: String },
+        { i18n: { translate: String }, escapeHtml: String },
         { formId: "review", fields: [] },
     );
     const form = Object.assign(new EventTarget(), {

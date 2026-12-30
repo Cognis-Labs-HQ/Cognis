@@ -7,6 +7,8 @@ import { runBootstrapScope } from "@cognis/core";
 import { versionModuleUiAssets } from "./module-ui-assets.js";
 import {
     disposeModuleResources,
+    removeOwnedContributions,
+    type ModuleContributions,
     removeModuleRoutes,
 } from "./module-resource-disposal.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -54,12 +56,6 @@ interface RouteHandler {
     ) => Promise<void> | void;
 }
 
-interface ModuleContributions {
-    hooks: Array<{ flowId: string; stageId: string; hookId: string }>;
-    capabilities: string[];
-    flows: string[];
-}
-
 export interface ModuleExtensionOptions {
     uiRegistry?: UIRegistry;
     authorizeModuleNamespace?: ModuleNamespacePolicy;
@@ -69,13 +65,19 @@ export interface ModuleExtensionOptions {
     getProtectedRoutePrefixes?: () => readonly string[];
 }
 
+interface RefreshOptions {
+    /** Startup refreshes the entire catalog. Lifecycle jobs supply the affected owners. */
+    moduleIds?: readonly string[];
+    throwOnFailure?: boolean;
+}
+
 export interface ModuleExtensionRoutes {
     handle(
         req: IncomingMessage,
         res: ServerResponse,
         url: URL,
     ): Promise<boolean>;
-    refresh(options?: { throwOnFailure?: boolean }): Promise<void>;
+    refresh(options?: RefreshOptions): Promise<void>;
     uninstall(
         moduleId: string,
         options: { deleteContent: boolean },
@@ -101,14 +103,10 @@ export function createModuleExtensionRoutes(
     const { requireRoleAccess } = options.routeContext;
     const loadedModules = new Map<
         string,
-        {
+        ModuleContributions & {
             ctx: ModuleBootstrapCtx;
             plugin: ModuleBootstrapPlugin;
             dispose?: () => void | Promise<void>;
-            hooks: Array<{ flowId: string; stageId: string; hookId: string }>;
-            capabilities: string[];
-            flows: string[];
-            disposers: Array<() => void | Promise<void>>;
         }
     >();
     const externalModulesRoot =
@@ -154,12 +152,8 @@ export function createModuleExtensionRoutes(
         },
         moduleRoot: string,
         nextHandlers: RouteHandler[],
-        scope: {
+        scope: ModuleContributions & {
             active: boolean;
-            hooks: Array<{ flowId: string; stageId: string; hookId: string }>;
-            capabilities: string[];
-            flows: string[];
-            disposers: Array<() => void | Promise<void>>;
         },
         moduleEnabled: boolean,
         privilege: ModulePrivilege,
@@ -643,27 +637,13 @@ export function createModuleExtensionRoutes(
         }
     }
 
-    function removeOwnedContributions(
-        moduleId: string,
-        scope: ModuleContributions,
-    ) {
-        const systemCtx =
-            options!.routeContext.getCapability<Ctx>("system:ctx");
-        for (const hook of scope.hooks)
-            systemCtx?.removeFlowStageHook(
-                hook.flowId,
-                hook.stageId,
-                hook.hookId,
-            );
-        for (const capability of scope.capabilities)
-            systemCtx?.removeCapability(capability);
-        for (const flowId of scope.flows) systemCtx?.unregisterFlow(flowId);
-        options?.uiRegistry?.unregisterModuleContributions(moduleId);
-    }
-
-    async function refresh(refreshOptions?: { throwOnFailure?: boolean }) {
+    async function refresh(refreshOptions?: RefreshOptions) {
         await Promise.allSettled([...activeRequests]);
+        const affected =
+            refreshOptions?.moduleIds && new Set(refreshOptions.moduleIds);
+        const manifests = await runtime.listManifests();
         for (const [moduleId, loaded] of loadedModules) {
+            if (affected && !affected.has(moduleId)) continue;
             await disposeModuleResources(
                 [
                     loaded.plugin.teardownModule
@@ -675,15 +655,19 @@ export function createModuleExtensionRoutes(
                 moduleId,
                 log,
             );
-            removeOwnedContributions(moduleId, loaded);
+            removeOwnedContributions(options, moduleId, loaded);
+            loadedModules.delete(moduleId);
         }
-        loadedModules.clear();
-        assuranceByModuleId.clear();
-        const nextHandlers: RouteHandler[] = [];
+        if (affected) {
+            for (const id of affected) assuranceByModuleId.delete(id);
+        } else assuranceByModuleId.clear();
+        const nextHandlers = affected
+            ? handlers.filter((entry) => !affected.has(entry.moduleId))
+            : [];
         let refreshFailure: unknown;
-        const manifests = await runtime.listManifests();
 
         for (const manifest of manifests) {
+            if (affected && !affected.has(manifest.id)) continue;
             if (manifest.class === "core") continue;
             const moduleEnabled = isModuleEnabled(manifest.id);
             if (!manifest.uuid) {
@@ -771,7 +755,7 @@ export function createModuleExtensionRoutes(
                         manifest.id,
                         log,
                     );
-                    removeOwnedContributions(manifest.id, scope);
+                    removeOwnedContributions(options, manifest.id, scope);
                     removeModuleRoutes(nextHandlers, manifest.id);
                     log?.("error", "Disabled module API registration failed.", {
                         component: "module-extension-routes",
@@ -815,7 +799,7 @@ export function createModuleExtensionRoutes(
             } catch (error) {
                 scope.active = false;
                 await disposeModuleResources(scope.disposers, manifest.id, log);
-                removeOwnedContributions(manifest.id, scope);
+                removeOwnedContributions(options, manifest.id, scope);
                 removeModuleRoutes(nextHandlers, manifest.id);
                 log?.("error", "Failed to load module API route plugin.", {
                     component: "module-extension-routes",
@@ -864,16 +848,20 @@ export function createModuleExtensionRoutes(
         return true;
     }
 
+    function findHandler(req: IncomingMessage, url: URL) {
+        const method = (req.method || "GET").toUpperCase();
+        return handlers.find(
+            (entry) =>
+                entry.method === method && entry.routePath === url.pathname,
+        );
+    }
+
     async function handle(
         req: IncomingMessage,
         res: ServerResponse,
         url: URL,
     ): Promise<boolean> {
-        const method = (req.method || "GET").toUpperCase();
-        const match = handlers.find(
-            (entry) =>
-                entry.method === method && entry.routePath === url.pathname,
-        );
+        const match = findHandler(req, url);
         if (!match) return false;
         if (!isModuleEnabled(match.moduleId) && !match.allowWhenDisabled) {
             res.writeHead(503, { "content-type": "application/json" });
@@ -918,6 +906,9 @@ export function createModuleExtensionRoutes(
     return {
         uninstall,
         handle(req, res, url) {
+            // Only published extension routes need to wait for teardown. Look up
+            // the handler again after refresh so a disposed handler never runs.
+            if (!findHandler(req, url)) return Promise.resolve(false);
             return refreshQueue.then(() => {
                 const pending = handle(req, res, url);
                 activeRequests.add(pending);

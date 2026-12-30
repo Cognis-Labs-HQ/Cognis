@@ -161,7 +161,7 @@ test("changing accounts while a password prompt is pending cancels the old unloc
     });
     const pending = keyring.requestKeyringUnlock({
         request,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         passwordPrompt: ({ signal }) => {
             opened(signal);
             return new Promise((resolve) => {

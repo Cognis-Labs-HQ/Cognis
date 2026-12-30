@@ -111,7 +111,7 @@ export async function mountFixture() {
         getRoomKey: (...args) => state.key(...args),
         requireRoomKey: (...args) => state.key(...args),
         resolveThreadRoomKey: (_room, id) => state.key(id),
-        createMessagesI18n: async () => ({ t: String }),
+        createMessagesI18n: async () => ({ translate: String }),
         handleProfileAvatarError() {},
         hydrateProfileAvatars: async () => {},
     };

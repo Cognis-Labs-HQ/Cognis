@@ -146,7 +146,7 @@ function editor(value = "ab", hiddenSecond = false, options = {}) {
         layer,
         {
             pronunciationCarouselLayers: new Set(["characters"]),
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             ...options,
         },
     );

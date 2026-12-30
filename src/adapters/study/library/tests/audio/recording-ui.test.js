@@ -95,7 +95,7 @@ function fixture({ getUserMedia, recorderAvailable = true } = {}) {
                     : [field, playback];
             },
         },
-        { t: (key) => key },
+        { translate: (key) => key },
         controller.signal,
     );
     const click = async () => {

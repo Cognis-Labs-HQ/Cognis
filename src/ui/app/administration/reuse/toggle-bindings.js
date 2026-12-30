@@ -85,7 +85,9 @@ export function createToggleBindings({
                         if (!controller.signal.aborted && isCurrent())
                             dismiss = showToast(
                                 getI18n()
-                                    .t("ui.app.admin.component_changing")
+                                    .translate(
+                                        "ui.app.admin.component_changing",
+                                    )
                                     .replace("{{component}}", () => name),
                                 { variant: "info", permanent: true },
                             );
@@ -159,7 +161,7 @@ export function createToggleBindings({
                                         actions: [
                                             {
                                                 id: cancelId,
-                                                label: getI18n().t(
+                                                label: getI18n().translate(
                                                     "ui.reuse.cancel",
                                                 ),
                                                 variant: "neutral",
@@ -192,7 +194,7 @@ export function createToggleBindings({
                             uncertain: operation.uncertain,
                         });
                         showToast(
-                            getI18n().t(
+                            getI18n().translate(
                                 operation.uncertain
                                     ? "ui.app.admin.toggle_uncertain"
                                     : operation.accepted

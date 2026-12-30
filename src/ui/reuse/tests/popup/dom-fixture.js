@@ -61,19 +61,26 @@ export async function popupFixture(
         "ui.reuse.done": "Done",
     };
     const ctx = {
+        flowExists: () => false,
+        registerFlow() {},
+        extendFlow() {},
         capabilities: {
             get: (key) => capabilities.get(key),
             contribute: (key, value) => capabilities.set(key, value),
         },
     };
     const boundaries = new Map([
+        ["i18n.js", { extendI18n: async (i18n) => i18n }],
+        ["flow-registry.js", {}],
         [
-            "i18n.js",
+            "bundled-strings.js",
             {
-                createI18n:
-                    options.createI18n ??
-                    (async () => ({
-                        t: (key) => {
+                bundledStrings:
+                    (typeof options === "function"
+                        ? options
+                        : options.resolveStrings) ??
+                    (() => ({
+                        translate: (key) => {
                             assert.ok(translations[key], key);
                             return translations[key];
                         },

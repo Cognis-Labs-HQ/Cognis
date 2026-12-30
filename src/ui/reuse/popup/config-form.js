@@ -91,7 +91,9 @@ export async function openConfigFormPopup({
 }) {
     const loadResponse = await apiFetch(loadUrl);
     if (!loadResponse.ok) {
-        showToast(i18n.t(loadFailedKey ?? failedKey), { variant: "error" });
+        showToast(i18n.translate(loadFailedKey ?? failedKey), {
+            variant: "error",
+        });
         return false;
     }
     const loadPayload = await loadResponse.json().catch(() => ({ data: {} }));
@@ -103,19 +105,19 @@ export async function openConfigFormPopup({
         .map((field) => {
             const fieldId = String(field.id ?? "").trim();
             if (!fieldId) return "";
-            const label = i18n.t(field.labelKey);
+            const label = i18n.translate(field.labelKey);
             const rawValue = config?.[field.configKey];
             const value = rawValue == null ? "" : String(rawValue);
             const placeholder = field.placeholderKey
-                ? i18n.t(field.placeholderKey)
+                ? i18n.translate(field.placeholderKey)
                 : "";
             const description = field.descriptionKey
-                ? i18n.t(field.descriptionKey)
+                ? i18n.translate(field.descriptionKey)
                 : "";
             const descriptorTooltip = description
                 ? renderInfoTooltip(
                       description,
-                      i18n.t("ui.reuse.more_information"),
+                      i18n.translate("ui.reuse.more_information"),
                       `${fieldId}-descriptor`,
                   )
                 : "";
@@ -131,12 +133,12 @@ export async function openConfigFormPopup({
         })
         .join("");
     const noteBlock = noteKey
-        ? `<p class="module-settings-popup-note">${escapeHtml(i18n.t(noteKey))}</p>`
+        ? `<p class="module-settings-popup-note">${escapeHtml(i18n.translate(noteKey))}</p>`
         : "";
     const powerStateEnabled = powerState?.enabled === true;
     const powerToggleBlock = powerState
         ? `<div class="provider-popup-toggle-row module-settings-popup-power-row">
-        <span class="provider-popup-toggle-label">${escapeHtml(i18n.t(powerState.labelKey ?? "ui.reuse.enable"))}</span>
+        <span class="provider-popup-toggle-label">${escapeHtml(i18n.translate(powerState.labelKey ?? "ui.reuse.enable"))}</span>
         <label class="switch provider-popup-switch">
           <input type="checkbox" class="module-settings-popup-power-toggle"${powerStateEnabled ? " checked" : ""} />
           <span class="slider"></span>
@@ -145,7 +147,7 @@ export async function openConfigFormPopup({
         : "";
 
     await openPopup({
-        title: i18n.t(titleKey),
+        title: i18n.translate(titleKey),
         body: () => `
       <div class="module-settings-popup-fields">
         ${powerToggleBlock}
@@ -154,10 +156,14 @@ export async function openConfigFormPopup({
       ${noteBlock}
     `,
         actions: [
-            { id: "save", label: i18n.t("ui.reuse.save"), variant: "confirm" },
+            {
+                id: "save",
+                label: i18n.translate("ui.reuse.save"),
+                variant: "confirm",
+            },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -198,14 +204,14 @@ export async function openConfigFormPopup({
 
             if (!saveResponse.ok) {
                 const message =
-                    savePayload?.error?.message ?? i18n.t(failedKey);
+                    savePayload?.error?.message ?? i18n.translate(failedKey);
                 if (saveResponse.status === 400) {
                     const fieldId = resolveFieldErrorId(savePayload);
                     if (markPopupFieldInvalid(popupOverlay, fieldId, message)) {
                         return false;
                     }
                 }
-                showToast(i18n.t(failedKey), { variant: "error" });
+                showToast(i18n.translate(failedKey), { variant: "error" });
                 return false;
             }
 
@@ -231,7 +237,9 @@ export async function openConfigFormPopup({
                             .catch(() => ({}));
                         showToast(
                             testPayload?.error?.message ??
-                                i18n.t(enableTest.failedKey ?? failedKey),
+                                i18n.translate(
+                                    enableTest.failedKey ?? failedKey,
+                                ),
                             { variant: "error" },
                         );
                         return false;
@@ -245,7 +253,7 @@ export async function openConfigFormPopup({
             }
 
             didSave = true;
-            showToast(i18n.t(successKey), { variant: "success" });
+            showToast(i18n.translate(successKey), { variant: "success" });
             return true;
         },
     });

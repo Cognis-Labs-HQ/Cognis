@@ -56,8 +56,8 @@ const composer = createPageComposer(root, {
     enableAccountEnhancements: false,
     subNavigation: [createStudyNestedNavigationSlot(model, i18n)],
     pageContext: {
-        title: i18n.t("ui.reuse.study"),
-        subtitle: i18n.t("gateway.study.page_subtitle"),
+        title: i18n.translate("ui.reuse.study"),
+        subtitle: i18n.translate("gateway.study.page_subtitle"),
     },
     elements: [
         {

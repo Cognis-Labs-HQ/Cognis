@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import type { FlowApi } from "@cognis/core";
 import type { LibraryActor } from "./contracts.js";
 import type { LibraryEntry } from "./types.js";
@@ -44,7 +45,7 @@ export function createContentNotifiers({
                                     await dispatch({
                                         category: "study",
                                         recipientUsername,
-                                        ...localizedText.en,
+                                        ...localizedText[DEFAULT_LOCALE],
                                         actionUrl: language
                                             ? `/study/library?language=${encodeURIComponent(language)}`
                                             : "/study/library",

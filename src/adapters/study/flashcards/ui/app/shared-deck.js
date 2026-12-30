@@ -52,7 +52,7 @@ export async function mount(root, { shareContext, i18n, signal } = {}) {
         i18n,
         pageContext: {
             title: deck.name,
-            subtitle: i18n.t("adapter.study.flashcards.page_subtitle"),
+            subtitle: i18n.translate("adapter.study.flashcards.page_subtitle"),
         },
         floatingMenu: [modePreference],
         elements: [
