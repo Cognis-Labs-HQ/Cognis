@@ -1,4 +1,7 @@
-import { currentUserInitials } from "../reuse/profile-initials.js";
+import {
+    currentUserInitials,
+    rememberNavbarProfile,
+} from "../reuse/profile-initials.js";
 import { bindCapability } from "../reuse/capabilities.js";
 
 import { uiCtx } from "../reuse/ui-ctx.js";
@@ -32,6 +35,7 @@ export async function updateNavbarAvatar() {
     );
 
     let profileAvailable = false;
+    let profile;
     let avatarBlobUrl = null;
     let avatarInitials = "?";
     let avatarColor = null;
@@ -85,6 +89,7 @@ export async function updateNavbarAvatar() {
             avatarKey = result?.avatarKey;
             onAvatarError = result?.onAvatarError;
             profileAvailable = result?.profileAvailable ?? false;
+            profile = result?.profile;
             avatarBlobUrl =
                 avatarState === "available" &&
                 typeof result?.avatarBlobUrl === "string"
@@ -119,6 +124,7 @@ export async function updateNavbarAvatar() {
     )
         return;
 
+    if (profileAvailable && profile) rememberNavbarProfile(profile);
     if (profileLink) {
         profileLink.closest("li")?.toggleAttribute("hidden", !profileAvailable);
     }
@@ -130,6 +136,8 @@ export async function updateNavbarAvatar() {
         key: avatarKey,
         stopWatching,
     });
+    if (!avatarProvider)
+        return renderNavbarFallback(avatarButton, availabilityIndicator);
     if (avatarBlobUrl) {
         if (
             avatarButton.querySelector(".avatar-image")?.getAttribute("src") ===
