@@ -24,7 +24,7 @@ When a busy room receives more than one page of messages between updates, Messag
 
 ## Cover Real DOM Behavior
 
-Messages 2.7.71 adds locked, test-only jsdom coverage through the exported renderer and offline-client contracts. The localized history guide explains selection and loading earlier messages. Geometry assertions cover scroll policy, not browser pixels or clipboard behavior.
+Messages 2.7.71 adds locked, test-only jsdom coverage through the exported renderer and offline-client contracts. The localized history guide explains selection and loading earlier messages. Chromium verifies that a partially visible message stays in place beneath the thread header when an earlier message grows, with browser scroll anchoring enabled and disabled.
 
 ## Commits
 
@@ -33,3 +33,4 @@ Messages 2.7.71 adds locked, test-only jsdom coverage through the exported rende
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
 - [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
 - [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
+- [e3e303c](https://github.com/Cognis-Labs-HQ/Cognis/commit/e3e303cd71a6f1d55c1f9313e5f5b7d20a717089)
