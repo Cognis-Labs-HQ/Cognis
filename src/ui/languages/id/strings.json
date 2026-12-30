@@ -612,6 +612,7 @@
     "ui.app.admin.security.login_session_timeout_hint": "Sesi login terlama yang dapat dipilih pengguna.",
     "ui.app.admin.security.login_session_timeout_never": "Tidak pernah",
     "ui.app.admin.security.login_session_timeout_never_warning": "Menonaktifkan batas waktu sesi tidak disarankan di lingkungan produksi.",
+    "ui.reuse.unit": "Satuan",
     "ui.reuse.duration.minutes": "Menit",
     "ui.reuse.duration.hours": "Jam",
     "ui.reuse.duration.days": "Hari",

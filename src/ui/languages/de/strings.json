@@ -612,6 +612,7 @@
     "ui.app.admin.security.login_session_timeout_hint": "Die längste Anmeldesitzung, die Benutzer auswählen dürfen.",
     "ui.app.admin.security.login_session_timeout_never": "Nie",
     "ui.app.admin.security.login_session_timeout_never_warning": "Das Deaktivieren von Sitzungszeitlimits wird für Produktionsumgebungen nicht empfohlen.",
+    "ui.reuse.unit": "Einheit",
     "ui.reuse.duration.minutes": "Minuten",
     "ui.reuse.duration.hours": "Stunden",
     "ui.reuse.duration.days": "Tage",

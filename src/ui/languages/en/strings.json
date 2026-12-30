@@ -612,6 +612,7 @@
     "ui.app.admin.security.login_session_timeout_hint": "The longest login session users may choose.",
     "ui.app.admin.security.login_session_timeout_never": "Never",
     "ui.app.admin.security.login_session_timeout_never_warning": "Disabling session timeouts is not recommended in production.",
+    "ui.reuse.unit": "Unit",
     "ui.reuse.duration.minutes": "Minutes",
     "ui.reuse.duration.hours": "Hours",
     "ui.reuse.duration.days": "Days",

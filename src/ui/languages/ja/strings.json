@@ -612,6 +612,7 @@
     "ui.app.admin.security.login_session_timeout_hint": "ユーザーが選択できる最長のログインセッションです。",
     "ui.app.admin.security.login_session_timeout_never": "なし",
     "ui.app.admin.security.login_session_timeout_never_warning": "本番環境でセッション期限を無効にすることは推奨されません。",
+    "ui.reuse.unit": "単位",
     "ui.reuse.duration.minutes": "分",
     "ui.reuse.duration.hours": "時間",
     "ui.reuse.duration.days": "日",
