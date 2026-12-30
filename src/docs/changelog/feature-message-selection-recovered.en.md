@@ -20,12 +20,16 @@ Cached and shared in-flight responses do not gain new server authority. They ret
 
 Obsolete view outcomes now remain distinct from current read failures at every renderer caller. Successful or failed old completions after a same-room style, key or container replacement cannot show stale action errors or start read-status and typing follow-ups.
 
+When a busy room receives more than one page of messages between updates, Messages fills the gap before showing the new messages. Sender photos refresh without disturbing selected text. Reactions below the visible part of a long message leave the reading position unchanged.
+
 ## Cover Real DOM Behavior
 
-Messages 2.7.43 adds locked, test-only jsdom coverage through the exported renderer and offline-client contracts. The localized history guide explains selection and loading earlier messages. Geometry assertions cover scroll policy, not browser pixels or clipboard behavior.
+Messages 2.7.71 adds locked, test-only jsdom coverage through the exported renderer and offline-client contracts. The localized history guide explains selection and loading earlier messages. Geometry assertions cover scroll policy, not browser pixels or clipboard behavior.
 
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
 - [6c1d286](https://github.com/Cognis-Labs-HQ/Cognis/commit/6c1d2860cb1025cdc1e86044e25bfc2e2923ff94)
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
+- [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
+- [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)

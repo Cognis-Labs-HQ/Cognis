@@ -20,6 +20,8 @@ import { formatRoomEvent } from "./flows.js";
 import { renderReactionRows } from "./thread-reactions.js";
 import { createThreadView } from "./thread-dom.js";
 import {
+    THREAD_PAGE_SIZE,
+    backfillThreadGap,
     mergeThreadPage,
     messageRefreshCursor,
     confirmThreadRead,
@@ -647,17 +649,21 @@ async function renderThreadSnapshot(
     if (!isCurrent()) return { obsolete: true };
     const refreshBefore = messageRefreshCursor(view.read(), refreshMessageId);
     const pageBefore = before || refreshBefore;
-    const params = new URLSearchParams({ limit: "50" });
-    if (pageBefore) params.set("before", pageBefore);
+    const readPage = (cursor) => {
+        const params = new URLSearchParams({ limit: String(THREAD_PAGE_SIZE) });
+        if (cursor) params.set("before", cursor);
+        return apiFetch(
+            `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}/messages?${params}`,
+            { signal },
+        );
+    };
+    let oldestPageFull;
     let pendingRequest;
     let renderSignature;
     let decoded;
     let live;
     try {
-        const response = await apiFetch(
-            `/api/v1/social/messages/rooms/${encodeURIComponent(roomId)}/messages?${params}`,
-            { signal },
-        );
+        const response = await readPage(pageBefore);
         if (!isCurrent()) return { obsolete: true };
         if (!response.ok) {
             const current = view.read();
@@ -682,7 +688,36 @@ async function renderThreadSnapshot(
             confirmThreadRead(view.read(), messageList, requestOrder, live);
             return unchangedThreadResult(view.read());
         }
-        const ordered = messageList
+        let threadWindow;
+        const current = view.read();
+        if (
+            live &&
+            !pageBefore &&
+            current?.newestCreatedAt &&
+            messageList.length >= THREAD_PAGE_SIZE
+        ) {
+            threadWindow = await backfillThreadGap(
+                messageList,
+                current.newestCreatedAt,
+                async (cursor) => {
+                    if (
+                        !isCurrent() ||
+                        view.read()?.latestRequestOrder > requestOrder
+                    )
+                        return null;
+                    const earlier = await readPage(cursor);
+                    const source =
+                        earlier.headers?.get("x-cognis-read-source") || "live";
+                    if (!earlier.ok || source !== "live" || !isCurrent())
+                        return null;
+                    return (await earlier.json())?.data;
+                },
+            );
+            if (!isCurrent()) return { obsolete: true };
+            if (!threadWindow) return unchangedThreadResult(view.read());
+            oldestPageFull = threadWindow.full;
+        }
+        const ordered = (threadWindow?.records ?? messageList)
             .slice()
             .sort((left, right) =>
                 String(left.createdAt).localeCompare(String(right.createdAt)),
@@ -695,7 +730,9 @@ async function renderThreadSnapshot(
                 const resolved = {
                     ...messageRecord,
                     text,
-                    pageBefore,
+                    pageBefore:
+                        threadWindow?.cursors.get(messageRecord.id) ??
+                        pageBefore,
                     renderOrder: live ? requestOrder : 0,
                     readOrder: live ? requestOrder : 0,
                 };
@@ -714,13 +751,13 @@ async function renderThreadSnapshot(
     }
     if (!isCurrent()) return { obsolete: true };
     const previous = view.read();
-    // Latest refreshes replace a snapshot; only explicit history requests merge
-    // pages. A newer latest publication makes this entire latest result stale.
+    // Discard the entire window if a newer poll published during backfill or decoding.
     if (!pageBefore && previous?.latestRequestOrder > requestOrder) {
         return unchangedThreadResult(previous);
     }
     const page = mergeThreadPage(previous, decoded, {
         before: pageBefore,
+        oldestPageFull,
         refreshOnly: Boolean(refreshBefore),
         requestOrder,
         live,
