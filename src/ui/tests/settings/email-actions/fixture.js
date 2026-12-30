@@ -208,7 +208,7 @@ export async function fixture(
         preferredLanguages: [locale],
         persistLocale: false,
     });
-    configureToastDismissLabel(i18n.t("ui.reuse.close"));
+    configureToastDismissLabel(i18n.translate("ui.reuse.close"));
     let renders = 0;
     const preferences = initializeGeneralPreferences(root, {
         i18n,

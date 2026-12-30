@@ -19,6 +19,10 @@ function fixture(context) {
     const host = loadTestModule(
         new URL("../layouts/navbar-avatar.js", import.meta.url),
         {
+            "../reuse/profile-initials.js": {
+                currentUserInitials: () => "?",
+                rememberNavbarProfile() {},
+            },
             "../reuse/ui-ctx.js": { uiCtx },
             "../reuse/capabilities.js": createDiagnosticFixture(errors),
         },

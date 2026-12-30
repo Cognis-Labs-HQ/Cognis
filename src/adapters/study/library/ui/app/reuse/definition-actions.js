@@ -1,7 +1,7 @@
 import { escapeHtml } from "/static/reuse/escape-html.js";
 
 export function renderDefinitionActions(id, i18n, editHtml = "") {
-    return `<span class="library-definition-actions">${editHtml}<button class="btn-cancel" type="button" data-library-drop-definition="${escapeHtml(id)}" aria-label="${escapeHtml(i18n.t("ui.reuse.remove"))}"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/reuse/trash-dark.svg"><img src="/assets/reuse/trash-light.svg" alt=""></picture></button></span>`;
+    return `<span class="library-definition-actions">${editHtml}<button class="btn-cancel" type="button" data-library-drop-definition="${escapeHtml(id)}" aria-label="${escapeHtml(i18n.translate("ui.reuse.remove"))}"><picture><source media="(prefers-color-scheme: dark)" srcset="/assets/reuse/trash-dark.svg"><img src="/assets/reuse/trash-light.svg" alt=""></picture></button></span>`;
 }
 
 export function bindDefinitionRemoval(form, layer, schema) {

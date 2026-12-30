@@ -9,16 +9,18 @@ import { showToast } from "/static/reuse/toast.js";
 
 /**
  * Collect a validated recipient without issuing an invitation.
- * @param {{ t: (key: string) => string }} i18n Localized invitation catalog.
+ * @param {{ translate: (key: string) => string }} i18n Localized invitation catalog.
  * @param {{ signal?: AbortSignal }} options Owning page lifetime.
  * @returns {Promise<string|null>} Trimmed recipient, or null on dismissal.
  */
 export async function requestInvitationEmail(i18n, { signal, cooldowns } = {}) {
     if (signal?.aborted) return null;
-    const requiredMessage = i18n.t(
+    const requiredMessage = i18n.translate(
         "gateway.registration.invite.email_required",
     );
-    const invalidMessage = i18n.t("gateway.registration.invite.email_invalid");
+    const invalidMessage = i18n.translate(
+        "gateway.registration.invite.email_invalid",
+    );
     const fieldName = `invite-email-${window.crypto.randomUUID()}`;
     const formId = `${fieldName}-form`;
     const formBuilder = createFormBuilder(
@@ -35,7 +37,9 @@ export async function requestInvitationEmail(i18n, { signal, cooldowns } = {}) {
                     required: true,
                     attributes: {
                         autocomplete: "email",
-                        placeholder: i18n.t("ui.reuse.email_placeholder"),
+                        placeholder: i18n.translate(
+                            "ui.reuse.email_placeholder",
+                        ),
                     },
                 },
             ],
@@ -48,13 +52,13 @@ export async function requestInvitationEmail(i18n, { signal, cooldowns } = {}) {
     let dismissFeedback;
     try {
         const action = await openPopup({
-            title: i18n.t("gateway.registration.send_invite_email"),
+            title: i18n.translate("gateway.registration.send_invite_email"),
             body: formBuilder.render(),
             signal,
             actions: [
                 {
                     id: "create",
-                    label: i18n.t("gateway.registration.create_invite"),
+                    label: i18n.translate("gateway.registration.create_invite"),
                     variant: "confirm",
                 },
             ],

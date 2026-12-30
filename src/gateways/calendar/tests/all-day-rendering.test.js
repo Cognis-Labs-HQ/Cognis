@@ -341,7 +341,7 @@ test(
             assert.equal(await count(".calendar-agenda details"), 0, view);
             assert.equal(
                 await browser.evaluate(
-                    `document.querySelector(${JSON.stringify(singleButton)}).innerText.includes(window.fixture.i18n.t("gateway.calendar.all_day"))`,
+                    `document.querySelector(${JSON.stringify(singleButton)}).innerText.includes(window.fixture.i18n.translate("gateway.calendar.all_day"))`,
                 ),
                 true,
                 view,

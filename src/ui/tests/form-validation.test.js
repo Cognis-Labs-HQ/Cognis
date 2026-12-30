@@ -23,7 +23,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
         assert.deepEqual(descriptions(control), []);
         assert.equal(
             criterion.textContent,
-            host.i18n.t("ui.app.register.error.username_not_lowercase"),
+            host.i18n.translate("ui.app.register.error.username_not_lowercase"),
         );
         host.input(form, "username", "BAD USER!");
         assert.equal(controller.validateAll(true), false);

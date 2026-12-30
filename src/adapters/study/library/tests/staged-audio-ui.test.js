@@ -68,7 +68,7 @@ test("uploaded and recorded drafts replace saved playback, survive late reads an
     context.bindAudioEditor(
         form,
         { id: "card" },
-        { t: String },
+        { translate: String },
         controller.signal,
     );
     const pending = click();
@@ -108,7 +108,7 @@ test("new cards without saved audio have a disabled speaker ready for staged pla
         { language: "en", fields: {} },
         { fields: [field] },
         field,
-        { t: String },
+        { translate: String },
     );
     assert.match(html, /<audio /);
     assert.match(html, /data-library-audio-sequence-toggle disabled/);
@@ -145,7 +145,7 @@ test("a regeneration started before a newer upload cannot replace that draft", a
     context.bindAudioEditor(
         form,
         { id: "card" },
-        { t: String },
+        { translate: String },
         new AbortController().signal,
     );
     const pending = refresh();

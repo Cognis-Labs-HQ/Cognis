@@ -12,7 +12,7 @@ export async function loadDashboard({
 } = {}) {
     const composers = [];
     const clocks = [];
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     let directMount;
     const { mount } = await importTestModule(
         new URL("../../../app/dashboard/index.js", import.meta.url),

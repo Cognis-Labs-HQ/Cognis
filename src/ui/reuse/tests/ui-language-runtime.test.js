@@ -1,3 +1,4 @@
+import * as localePolicy from "../locale-policy.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -23,7 +24,10 @@ function languageState() {
         values,
         state: loadTestModule(
             new URL("../ui-language-state.js", import.meta.url),
-            { "./capabilities.js": createDiagnosticFixture() },
+            {
+                "./locale-policy.js": localePolicy,
+                "./capabilities.js": createDiagnosticFixture(),
+            },
             globals,
         ),
     };
@@ -139,17 +143,20 @@ test("enabled component strings are warmed and active-language redraw resolves l
         persistLocale: false,
         preferredLanguages: ["en"],
     });
-    assert.equal(before.t("title"), "English");
+    assert.equal(before.translate("title"), "English");
     const requests = host.requests.length;
     disconnected = true;
     state.selectUiLanguage("de");
+    assert.deepEqual(i18n.readDisplayLanguages(["en", "de"]), ["de", "en"]);
+    const background = await i18n.createI18n({ persistLocale: false });
+    assert.equal(background.locale, "de");
     const after = await i18n.createI18n({
         componentStringBaseUrls: ["/static/component/languages"],
     });
     assert.equal(after.locale, "de");
-    assert.equal(after.t("title"), "Deutsch");
-    assert.equal(after.t("fallback"), "English fallback");
-    assert.throws(() => after.t("missing"), {
+    assert.equal(after.translate("title"), "Deutsch");
+    assert.equal(after.translate("fallback"), "English fallback");
+    assert.throws(() => after.translate("missing"), {
         code: "missing_translation",
         key: "missing",
     });
@@ -211,7 +218,7 @@ test("language shortcut commits after two seconds, coalesces clicks and releases
         globals,
     );
     const options = {
-        i18n: { locale: "en", t: (key) => key },
+        i18n: { locale: "en", translate: (key) => key },
         preferences: { languagePriority: ["en", "de", "ja"] },
         showToast: () => assert.fail("no error toast"),
         navigateTo: () => {},

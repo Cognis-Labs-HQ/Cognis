@@ -75,7 +75,7 @@ test(
 
         const i18n = await translation;
         assert.equal(i18n.locale, "de");
-        assert.equal(i18n.t("title"), "Cached");
+        assert.equal(i18n.translate("title"), "Cached");
         assert.deepEqual(
             host.requests.map(({ path, options }) => [path, options.cache]),
             locales.map((locale) => [catalogPath(locale), "default"]),

@@ -85,7 +85,7 @@ function fixture({
     });
     const bind = () =>
         context.bindLibraryInteractions(root, {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             entries: [{ id: "card", schemaId: "schema", layer: "words" }],
             schemas: [{ id: "schema", layers: [{ id: "words" }] }],
             signal: page.signal,

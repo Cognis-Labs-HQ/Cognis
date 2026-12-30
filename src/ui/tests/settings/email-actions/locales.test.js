@@ -57,10 +57,10 @@ for (const locale of ["en", "de", "id", "ja"]) {
                 ),
             );
             assert.ok(expected, key);
-            assert.equal(i18n.t(key), expected[1]);
+            assert.equal(i18n.translate(key), expected[1]);
             if (locale !== "en")
                 assert.notEqual(
-                    i18n.t(key),
+                    i18n.translate(key),
                     catalogs.en.match(
                         new RegExp(
                             `<string name="${key.replaceAll(".", "\\.")}">([^<]+)</string>`,
@@ -83,7 +83,7 @@ test("a missing preferred outcome string falls back to English and missing Engli
         persistLocale: false,
     });
     assert.equal(
-        fallback.t(key),
+        fallback.translate(key),
         catalogs.en.match(
             /<string name="ui.app.settings.emails_outcome_unknown">([^<]*)<\/string>/,
         )[1],
@@ -94,5 +94,5 @@ test("a missing preferred outcome string falls back to English and missing Engli
         preferredLanguages: ["de"],
         persistLocale: false,
     });
-    assert.throws(() => missing.t(key), /missing_translation/);
+    assert.throws(() => missing.translate(key), /missing_translation/);
 });

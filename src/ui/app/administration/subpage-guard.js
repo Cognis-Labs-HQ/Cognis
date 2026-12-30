@@ -13,20 +13,22 @@ export function createSectionGuard({ getState, lifetime, openPopup, actions }) {
                 },
                 confirm: () =>
                     openPopup({
-                        title: i18n.t("ui.reuse.unsaved_changes"),
-                        body: `<p>${i18n.t("ui.reuse.leave_page_warning")}</p>`,
+                        title: i18n.translate("ui.reuse.unsaved_changes"),
+                        body: `<p>${i18n.translate("ui.reuse.leave_page_warning")}</p>`,
                         signal: lifetime.signal,
                         variant: "warning",
                         closeButtonVariant: "neutral",
                         actions: [
                             {
                                 id: "stay",
-                                label: i18n.t("ui.reuse.stay"),
+                                label: i18n.translate("ui.reuse.stay"),
                                 variant: "neutral",
                             },
                             {
                                 id: "discard",
-                                label: i18n.t("ui.reuse.discard_and_leave"),
+                                label: i18n.translate(
+                                    "ui.reuse.discard_and_leave",
+                                ),
                                 variant: "cancel",
                             },
                         ],
