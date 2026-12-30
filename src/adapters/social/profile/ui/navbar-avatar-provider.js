@@ -34,7 +34,6 @@ export function createNavbarAvatarProvider(scope) {
             ...fallback,
             avatarState,
             profileAvailable,
-            profile: currentProfile,
             ...extra,
         });
         if (!context || scope.signal.aborted) return result("stale", false);
@@ -73,7 +72,7 @@ export function createNavbarAvatarProvider(scope) {
             )
                 return result("invalid", false);
             const profileLabel = profile.displayName || profile.handle || label;
-            fallback = fallbackFor(profileLabel);
+            fallback = { ...fallbackFor(profileLabel), profile };
             const avatarKey = profile.avatarKey;
             if (lastKey && lastKey !== avatarKey)
                 invalidateProfileAvatar(lastKey);

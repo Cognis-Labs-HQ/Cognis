@@ -12,6 +12,8 @@ import {
     runModuleLifecycleAction,
     reportModuleStateReadFailure,
     reportModuleActionFailure,
+    reportMarketplaceLoadFailure,
+    showLifecycleOutcome,
 } from "./lifecycle.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
@@ -429,47 +431,13 @@ async function runLifecycleAction(
         selectedModule =
             selectedModule?.uuid === module.uuid ? module : selectedModule;
         refreshMarketplace();
-        showToast(
-            owner.i18n.translate(
-                outcome === "reconciled"
-                    ? "ui.app.modules.state_reconciled"
-                    : action === "configure"
-                      ? "ui.app.modules.preferences_saved"
-                      : `ui.app.modules.${action}_complete`,
-            ),
-            { variant: outcome === "reconciled" ? "info" : "success" },
+        await showLifecycleOutcome(
+            module,
+            action,
+            outcome,
+            owner,
+            configurationTarget,
         );
-        if (module.restartRequired) {
-            showToast(owner.i18n.translate("ui.app.modules.restart_required"), {
-                variant: "warning",
-            });
-        }
-        if (outcome === "confirmed" && configurationTarget && owner.visible()) {
-            try {
-                await uiCtx.capabilities.get("ui:navigate")?.(
-                    configurationTarget,
-                );
-            } catch (error) {
-                if (owner.visible()) {
-                    uiCtx.capabilities.get("ui:log")?.(
-                        "warn",
-                        "module_activation_guidance_unavailable",
-                        {
-                            moduleId: module.id,
-                            name: error?.name,
-                        },
-                    );
-                    showToast(
-                        owner.i18n.translate(
-                            "ui.app.modules.guidance_unavailable",
-                        ),
-                        {
-                            variant: "warning",
-                        },
-                    );
-                }
-            }
-        }
         if (owner.visible()) void refreshAfterLifecycle(owner);
     }
     // An observed state does not acknowledge activation or required setup.
@@ -595,25 +563,6 @@ async function loadKnownModules(
         : null;
     refreshMarketplace();
     return { sourceRevision };
-}
-
-function reportMarketplaceLoadFailure(error, signal) {
-    if (
-        signal?.aborted &&
-        (error === signal.reason || error?.name === "AbortError")
-    )
-        return;
-    void uiCtx.capabilities.get("ui:log")?.(
-        "error",
-        "module_marketplace_load_failed",
-        {
-            component: "module-marketplace",
-            operation: "loadMarketplace",
-            error,
-        },
-    );
-    if (!signal?.aborted)
-        showToast(i18n.translate("ui.reuse.load_failed"), { variant: "error" });
 }
 
 async function discoverConfiguredSources(
@@ -755,7 +704,7 @@ function bindInteractions(root, signal) {
                             },
                         );
                 } catch (error) {
-                    reportMarketplaceLoadFailure(error, signal);
+                    reportMarketplaceLoadFailure(error, signal, i18n);
                 } finally {
                     marketplaceRefreshPending = false;
                     refreshMarketplace();

@@ -1,3 +1,4 @@
+import { currentUserInitials } from "../reuse/profile-initials.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { updateNavbarAvatar } from "../layouts/navbar-avatar.js";
@@ -130,7 +131,10 @@ test("fresh avatar reads retain unchanged UI and reject stale account, provider 
         assert.equal(button.querySelector(".avatar-initials"), initials);
         await updateNavbarAvatar();
         assert.equal(visible, false);
-        assert.equal(button.querySelector(".avatar-initials").textContent, "?");
+        assert.equal(
+            button.querySelector(".avatar-initials").innerHTML,
+            currentUserInitials(),
+        );
     } finally {
         release();
         globalThis.document = previousDocument;

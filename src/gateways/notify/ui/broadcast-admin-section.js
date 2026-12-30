@@ -4,6 +4,7 @@ import {
     removeAcknowledgementDetailRow,
     labelBroadcastCells,
     bindRoles,
+    getTargetedUsersForBroadcast,
     loadAdminTemplates,
 } from "./reuse/templates.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
@@ -90,12 +91,6 @@ export function createAdminSection({
         return { isInvalid: false, value: parsedDate };
     }
 
-    function resolveUserRole(userRecord) {
-        const declaredRole = String(userRecord?.role ?? "").trim();
-        if (declaredRole) return declaredRole;
-        return "user";
-    }
-
     function renderScheduleText(broadcast) {
         const startText = broadcast.startAt
             ? formatDateTime(broadcast.startAt)
@@ -105,28 +100,6 @@ export function createAdminSection({
             return `${startText} → ${endText}`;
         }
         return startText || endText || "—";
-    }
-
-    function getTargetedUsersForBroadcast(broadcast, userRows) {
-        const targetRoles = Array.isArray(broadcast.targetRoles)
-            ? new Set(broadcast.targetRoles.map((role) => String(role)))
-            : new Set();
-        if (!targetRoles.size) return [];
-        return userRows
-            .filter((userRecord) =>
-                targetRoles.has(resolveUserRole(userRecord)),
-            )
-            .map((userRecord) => {
-                const username = String(userRecord?.username ?? "").trim();
-                return {
-                    accountId: username,
-                    username,
-                };
-            })
-            .filter((targetUser) => targetUser.accountId.length > 0)
-            .sort((leftUser, rightUser) =>
-                leftUser.username.localeCompare(rightUser.username),
-            );
     }
 
     function renderBroadcastRows(broadcastRows) {
