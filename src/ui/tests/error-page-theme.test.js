@@ -40,6 +40,6 @@ test("error page renders an escaped custom message from its route", () => {
 
     assert.match(source, /function resolveErrorMessage\(search\)/);
     assert.match(source, /get\("message"\)/);
-    assert.match(source, /errorMessage \|\| i18n\.t\(descriptionKey\)/);
+    assert.match(source, /errorMessage \|\| i18n\.translate\(descriptionKey\)/);
     assert.match(source, /escapeHtml\(description\)/);
 });

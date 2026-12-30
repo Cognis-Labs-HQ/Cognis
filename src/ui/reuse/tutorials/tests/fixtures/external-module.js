@@ -3,7 +3,7 @@ export async function mountProvider(ctx) {
     const api = ctx.capabilities.get("ui:tutorials");
     const owner = api.owner("module.fixture", {
         signal: ctx.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
     });
     try {
         const target = await owner.target("content", {

@@ -272,7 +272,7 @@ export function initializeSecuritySection(
             validationSelect.innerHTML = choices
                 .map(
                     (mode) =>
-                        `<option value="${escapeHtml(mode.id)}"${mode.available ? "" : " disabled"}>${escapeHtml(i18n.t(mode.labelKey))}</option>`,
+                        `<option value="${escapeHtml(mode.id)}"${mode.available ? "" : " disabled"}>${escapeHtml(i18n.translate(mode.labelKey))}</option>`,
                 )
                 .join("");
             validationSelect.value = currentUserValidationMode;
@@ -427,44 +427,44 @@ export function initializeSecuritySection(
         },
 
         renderContent() {
-            const tooltipAria = i18n.t("ui.reuse.more_information");
+            const tooltipAria = i18n.translate("ui.reuse.more_information");
             return `
         <div class="security-settings-form">
           <div class="components-section">
             <h3 class="components-section-heading">
-              ${escapeHtml(i18n.t("ui.app.admin.security.login_session_timeout_label"))}
-              ${renderInfoTooltip(i18n.t("ui.app.admin.security.login_session_timeout_hint"), tooltipAria)}
+              ${escapeHtml(i18n.translate("ui.app.admin.security.login_session_timeout_label"))}
+              ${renderInfoTooltip(i18n.translate("ui.app.admin.security.login_session_timeout_hint"), tooltipAria)}
             </h3>
             <div class="security-field-row">
               <input ${initialized ? "" : "disabled"} id="security-login-session-timeout" class="security-policy-number-input" type="number" min="1" step="1" />
               <select ${initialized ? "" : "disabled"} id="security-login-session-timeout-unit" class="theme-select">
-                <option value="minutes">${escapeHtml(i18n.t("ui.reuse.duration.minutes"))}</option>
-                <option value="hours">${escapeHtml(i18n.t("ui.reuse.duration.hours"))}</option>
-                <option value="days">${escapeHtml(i18n.t("ui.reuse.duration.days"))}</option>
-                <option value="weeks">${escapeHtml(i18n.t("ui.reuse.duration.weeks"))}</option>
-                <option value="never">${escapeHtml(i18n.t("ui.app.admin.security.login_session_timeout_never"))}</option>
+                <option value="minutes">${escapeHtml(i18n.translate("ui.reuse.duration.minutes"))}</option>
+                <option value="hours">${escapeHtml(i18n.translate("ui.reuse.duration.hours"))}</option>
+                <option value="days">${escapeHtml(i18n.translate("ui.reuse.duration.days"))}</option>
+                <option value="weeks">${escapeHtml(i18n.translate("ui.reuse.duration.weeks"))}</option>
+                <option value="never">${escapeHtml(i18n.translate("ui.app.admin.security.login_session_timeout_never"))}</option>
               </select>
-              <p id="security-login-session-timeout-warning" class="structured-content__text" hidden>${escapeHtml(i18n.t("ui.app.admin.security.login_session_timeout_never_warning"))}</p>
+              <p id="security-login-session-timeout-warning" class="structured-content__text" hidden>${escapeHtml(i18n.translate("ui.app.admin.security.login_session_timeout_never_warning"))}</p>
             </div>
           </div>
           <div class="components-section">
             <h3 class="components-section-heading">
-              ${escapeHtml(i18n.t("ui.app.admin.security.trusted_domains_label"))}
-              ${renderInfoTooltip(i18n.t("ui.app.admin.security.trusted_domains_hint"), tooltipAria)}
+              ${escapeHtml(i18n.translate("ui.app.admin.security.trusted_domains_label"))}
+              ${renderInfoTooltip(i18n.translate("ui.app.admin.security.trusted_domains_hint"), tooltipAria)}
             </h3>
             <div class="security-field-row">
               <input ${initialized ? "" : "disabled"}
                 id="security-trusted-domains"
                 type="text"
                 class="security-domains-input"
-                placeholder="${escapeHtml(i18n.t("ui.app.admin.security.trusted_domains_placeholder"))}"
+                placeholder="${escapeHtml(i18n.translate("ui.app.admin.security.trusted_domains_placeholder"))}"
               />
             </div>
           </div>
           <div class="components-section">
             <h3 class="components-section-heading">
-              ${escapeHtml(i18n.t("ui.app.admin.security.user_validation_mode_label"))}
-              ${renderInfoTooltip(i18n.t("ui.app.admin.security.user_validation_mode_hint"), tooltipAria)}
+              ${escapeHtml(i18n.translate("ui.app.admin.security.user_validation_mode_label"))}
+              ${renderInfoTooltip(i18n.translate("ui.app.admin.security.user_validation_mode_hint"), tooltipAria)}
             </h3>
             <div class="security-field-row">
               <select ${initialized ? "" : "disabled"} id="security-user-validation-mode" class="theme-select">
@@ -474,8 +474,8 @@ export function initializeSecuritySection(
           </div>
           <div class="components-section">
             <h3 class="components-section-heading">
-              ${escapeHtml(i18n.t("ui.app.admin.security.require_teacher_approval_label"))}
-              ${renderInfoTooltip(i18n.t("ui.app.admin.security.require_teacher_approval_hint"), tooltipAria)}
+              ${escapeHtml(i18n.translate("ui.app.admin.security.require_teacher_approval_label"))}
+              ${renderInfoTooltip(i18n.translate("ui.app.admin.security.require_teacher_approval_hint"), tooltipAria)}
             </h3>
             <div class="security-field-row">
               <label class="switch">
@@ -486,8 +486,8 @@ export function initializeSecuritySection(
           </div>
           <div class="components-section">
             <h3 class="components-section-heading">
-              ${escapeHtml(i18n.t("ui.app.admin.security.tfa_enforce_all_users_label"))}
-              ${renderInfoTooltip(i18n.t("ui.app.admin.security.tfa_enforce_all_users_hint"), tooltipAria)}
+              ${escapeHtml(i18n.translate("ui.app.admin.security.tfa_enforce_all_users_label"))}
+              ${renderInfoTooltip(i18n.translate("ui.app.admin.security.tfa_enforce_all_users_hint"), tooltipAria)}
             </h3>
             <div class="security-field-row">
               <label class="switch">
@@ -498,12 +498,12 @@ export function initializeSecuritySection(
           </div>
           <div class="components-section">
             <h3 class="components-section-heading">
-              ${escapeHtml(i18n.t("ui.app.admin.security.password_policy_heading"))}
+              ${escapeHtml(i18n.translate("ui.app.admin.security.password_policy_heading"))}
             </h3>
             ${POLICY_FIELDS.map(
                 ({ id, min, i18nSuffix }) => `
             <div class="security-field-row">
-              <label for="${id}">${escapeHtml(i18n.t(`ui.app.admin.security.${i18nSuffix}`))}</label>
+              <label for="${id}">${escapeHtml(i18n.translate(`ui.app.admin.security.${i18nSuffix}`))}</label>
               <input ${initialized ? "" : "disabled"} id="${id}" class="security-policy-number-input" type="number" min="${min}" max="128" />
             </div>`,
             ).join("")}

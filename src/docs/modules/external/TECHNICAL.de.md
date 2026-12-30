@@ -4,6 +4,8 @@ Externe Repositorys werden über geprüfte Manifeste, begrenzte ctx-Registrierun
 
 ## Schnittstellen
 
+Der Server führt `modules:schedule` in der Reihenfolge `plan`, `check`, `apply`, `after` aus. Fällige Prüfungen verwenden `modules:schedule:check` mit den Phasen `sources`, `discover`, `after`. Fällige Updates verwenden `modules:schedule:apply` mit den Phasen `select`, `enqueue`, `after`. Die Phase `enqueue` reiht Installationen ein. Die Ergebnisse erscheinen in der Modulaktivität.
+
 ### Repository-Vertrag
 
 Ein Git-Repository liefert ein Modul. Sein Stamm enthält `manifest.json`, `package.json`, `routes.json` und den erforderlichen Einstieg `bootstrap.js` sowie optionale Einstiegspunkte `api/index.js`, `ui/index.js` und `cli/index.js`. `bootstrap.js` ist der einzige Systemintegrationseintrag und erhält `ctx`; es darf nur Dateien seines Repositorys importieren; Verhalten des Hosts und fremder Komponenten wird über ctx-Fähigkeiten und Flows bezogen. Exportierte Fähigkeiten und Flow-Stufen müssen `ctx` verwenden, damit die Lebenszyklusbereinigung sie verfolgen kann. Sicherheitsrelevante Registrierungen bleiben eingeschränkt und erfordern `privileged: true`; gewöhnliche Importe, API-URLs und gemeinsame Stilklassen machen ein Modul nicht privilegiert.
@@ -58,7 +60,9 @@ Bevor Sie ein gebündeltes Modul in sein eigenes Repository verschieben, kopiere
 
 ### Speichern Sie Assets und Tags
 
-Ein Modul kann `tags` neben seinem umfassenderen `categories` deklarieren. beide beteiligen sich an der Marktplatzfilterung. Speichern Sie Bildmaterial im Stammverzeichnis des Repositorys unter `assets/`: Geben Sie `assets/icon.svg` oder `assets/icon.png` für das Katalogsymbol und `assets/banner.svg`, `assets/banner.png` oder `assets/banner.jpg` für den Detailseiten-Helden an. Deklarieren Sie die gewählten Pfade als `assets.icon` und `assets.banner` in `manifest.json`. Optionale Galeriebilder sind in `assets.screenshots` aufgeführt. Halten Sie Kunstwerke frei von Geheimnissen und persönlichen Daten. Das Deaktivieren oder Neustarten eines Moduls muss diese gespeicherte Konfiguration erhalten; nur der Deinstallationsablauf darf sie löschen.
+Geben Sie unter `categories` eine oder zwei unterschiedliche, nicht leere Kategorien an. Wählen Sie allgemeine Themen, die auch für andere Module passen. Verwenden Sie Tags für einzelne Funktionen oder Produktnamen. Module können Bezeichnungen über eigene Übersetzungsschlüssel lokalisieren. Verwenden Sie in `module.<namespace>.category.<id>` dieselbe stabile Endung, um verwandte Module sprachübergreifend zu gruppieren.
+
+Speichern Sie Bildmaterial im Stammverzeichnis des Repositorys unter `assets/`: Geben Sie `assets/icon.svg` oder `assets/icon.png` für das Katalogsymbol und `assets/banner.svg`, `assets/banner.png` oder `assets/banner.jpg` für den Detailseiten-Helden an. Deklarieren Sie die gewählten Pfade als `assets.icon` und `assets.banner` in `manifest.json`. Optionale Galeriebilder sind in `assets.screenshots` aufgeführt. Halten Sie Kunstwerke frei von Geheimnissen und persönlichen Daten. Das Deaktivieren oder Neustarten eines Moduls muss diese gespeicherte Konfiguration erhalten; nur der Deinstallationsablauf darf sie löschen.
 
 Details installierter Module wählen die Stamm-README nach exakter Sprache, Basissprache, Englisch, `README.md` im Stamm, Katalog-README und schließlich lokalisierter oder Katalogbeschreibung. Diese Marktplatzdarstellung ist vom Docs-Paket mit den deklarierten Dateien `docs/README.en.md`, `docs/USAGE.en.md` und `docs/TECHNICAL.en.md` getrennt.
 
@@ -71,6 +75,8 @@ Serverseitiger Start- und Routencode schreibt strukturierte Anwendungsprotokolle
 ### Veröffentlichungskanal-Aktualisierung und Browserclients
 
 Die Katalogaktualisierung liest vollständige Branch- und Release-Listen, löst den installierten Kanal zu einem Commit auf und lädt Manifest, Bilder, Übersetzungen und README aus demselben Commit. Wurde der Kanal gelöscht, liefert der aktuelle Standardbranch des Repositorys den Katalog und ersetzt eine gelöschte gespeicherte Auswahl. Eine weiterhin verfügbare ausdrückliche Auswahl bleibt erhalten. Fehlgeschlagene, fehlerhafte oder unvollständige Listen, nicht verfügbare Manifeste und fehlende erforderliche englische Sprachdateien erhalten den bisherigen vollständigen Katalog für einen erneuten Versuch. Installierter Branch, Commit und Manifest-Hash ändern sich erst nach erfolgreicher Validierung eines Updates oder einer Neuinstallation. Modul-IDs und UUIDs bleiben kanalübergreifend stabil. Zugriffsfehler privater Repositories bleiben sichtbar, wenn Branch-, Release- oder Manifest-Abfragen abgewiesen werden; zwischengespeicherte Inhalte und der gespeicherte Kanal bleiben erhalten. Kanallisten müssen vollständige hexadezimale Commit-IDs mit 40 oder 64 Zeichen liefern; gekürzte IDs werden vor dem Lesen der Kataloginhalte abgewiesen.
+
+Bei mehrseitigen GitHub-Listen ruft der Scanner die nächste Seite am ursprünglichen Endpunkt mit denselben Filtern und Zugriffsrechten ab. Versionsangaben gelten nur für denselben Commit. Öffentliche README- und Lizenzdateien werden ohne Zugangsdaten vom GitHub-Server für Rohdaten abgerufen. Cache-Treffer und fehlgeschlagene Abfragen ohne neue Moduldaten überschreiben den gespeicherten Katalog nicht.
 
 Module beziehen Gateway-eigene Browserdaten über deklarierte `uiCtx.capabilities`-Clients; aktuelle Hostclients sind `social:profileUiClient`, `social:messagesUiClient`, `files:uiClient` und `share:uiClient`. Jede benötigte UI-Capability muss deklariert werden, damit Cognis ihren aktiven Anbieter vor dem Einhängen der Modulroute lädt.
 

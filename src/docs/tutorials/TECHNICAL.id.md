@@ -12,6 +12,8 @@ Panduan mendeklarasikan ID pemilik/panduan/langkah stabil, terjemahan, halaman, 
 
 ## Perilaku
 
+Popover yang terbuka menghentikan pemotongan oleh elemen induk di luarnya. Batas area pandang dan area gulir di dalam popover tetap berlaku.
+
 Penemuan halaman menunggu status akun dan melewati panduan selesai. Pemutaran ulang tidak menghapus penyelesaian. Kembali dan Mulai Ulang mempertahankan contoh; pembatalan dan unmount membersihkan target. Penyelesaian diakui setelah tersimpan.
 
 ## Keamanan

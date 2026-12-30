@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDefaultRouteContext } from "../../../api/reuse/route-context.js";
-import { bootstrap } from "../bootstrap.js";
 import type { Logger } from "../logger.js";
 import {
+    bootstrap,
     makeContext,
     RequestRecorder,
     ResponseRecorder,
@@ -23,7 +23,7 @@ test("gateway controls browser console output using current role and console thr
             return null;
         },
     });
-    await bootstrap(ctx as any);
+    await bootstrap(ctx);
     const logger = ctx.capabilities.require<Logger>("logging:logger");
     const handler = ctx.routeRegistry.getHandlers()[0];
     for (const [role, level, threshold, expected] of [

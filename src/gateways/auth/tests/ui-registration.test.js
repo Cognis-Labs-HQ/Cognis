@@ -23,7 +23,7 @@ test("loadAuthTypingSamples resolves translated keys without runtime errors", as
         });
 
         const samples = await loadAuthTypingSamples({
-            t(key) {
+            translate(key) {
                 const map = {
                     "ui.app.login.typing.sample.1": "Self-study courses",
                     "ui.app.login.typing.sample.7":

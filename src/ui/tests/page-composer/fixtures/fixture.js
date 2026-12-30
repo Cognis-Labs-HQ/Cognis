@@ -34,7 +34,7 @@ try {
         const paragraph = content.querySelector("[data-fixture-paragraph]");
         if (paragraph)
             paragraph.textContent = Array(120)
-                .fill(i18n.t("ui.reuse.more_information"))
+                .fill(i18n.translate("ui.reuse.more_information"))
                 .join(" ");
         const container = document.createElement("div");
         container.append(content);
@@ -42,7 +42,7 @@ try {
     }
     const elements = scenario.map((element) => ({
         ...element,
-        label: i18n.t("ui.reuse.settings"),
+        label: i18n.translate("ui.reuse.settings"),
         render: () => renderTemplate(element.template),
     }));
     const nested = options.get("mode") === "nested";
@@ -54,10 +54,10 @@ try {
                 id: "fixture",
                 collapsible: false,
                 items: [
-                    { id: "first", label: i18n.t("ui.reuse.settings") },
+                    { id: "first", label: i18n.translate("ui.reuse.settings") },
                     {
                         id: "second",
-                        label: i18n.t("ui.reuse.more_information"),
+                        label: i18n.translate("ui.reuse.more_information"),
                     },
                 ],
             },
@@ -76,8 +76,8 @@ try {
         contentScrolling: !options.has("document-scroll"),
         signal: lifetime.signal,
         pageContext: {
-            title: i18n.t("ui.reuse.settings"),
-            subtitle: i18n.t("ui.reuse.more_information"),
+            title: i18n.translate("ui.reuse.settings"),
+            subtitle: i18n.translate("ui.reuse.more_information"),
         },
         toolbar: [
             {
@@ -109,7 +109,7 @@ try {
             ? [
                   {
                       id: "nested",
-                      label: i18n.t("ui.reuse.elements"),
+                      label: i18n.translate("ui.reuse.elements"),
                       render: () => "",
                       subComposerOptions: {
                           elements,
@@ -122,11 +122,11 @@ try {
     });
     function openFixturePopup() {
         return openPopup({
-            title: i18n.t("ui.reuse.settings"),
+            title: i18n.translate("ui.reuse.settings"),
             body:
                 renderTemplate("form-content") + renderTemplate("long-content"),
             actions: ["save", "cancel", "reset", "copy", "add", "remove"].map(
-                (id) => ({ id, label: i18n.t(`ui.reuse.${id}`) }),
+                (id) => ({ id, label: i18n.translate(`ui.reuse.${id}`) }),
             ),
         }).then((result) => {
             window.fixture.popupResult = result;
@@ -134,8 +134,9 @@ try {
     }
     function openFixtureSearch() {
         return openSearchPopup({
+            i18n,
             endpoint: "/api/v1/fixture-search",
-            ariaLabel: i18n.t("ui.reuse.search"),
+            ariaLabel: i18n.translate("ui.reuse.search"),
             localGroups: [],
             onSelect: (result) => {
                 window.fixture.searchResult = result;
@@ -163,12 +164,12 @@ try {
         const link = document.createElement("a");
         link.href = `/${key}`;
         link.textContent = Array(3)
-            .fill(i18n.t(`ui.reuse.${key}`))
+            .fill(i18n.translate(`ui.reuse.${key}`))
             .join(" ");
         topnav.append(link);
     }
     root.querySelector("#profile-name").textContent = Array(12)
-        .fill(i18n.t("ui.reuse.display_name"))
+        .fill(i18n.translate("ui.reuse.display_name"))
         .join(" ");
     bindCompactNavigation(root, { signal: lifetime.signal });
     const owner = uiCtx.capabilities

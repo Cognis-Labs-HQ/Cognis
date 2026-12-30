@@ -216,7 +216,7 @@ test("detail rendering merges canonical upward links with stored relationships",
         detail,
         schemas,
         [...entries, adverb],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
     );
     assert.deepEqual(
@@ -387,7 +387,7 @@ test("transformed previews keep the selected heading and identify the base card 
             schemas,
             [verb, ...entries],
             {
-                t: (key) =>
+                translate: (key) =>
                     key === "gateway.study.library_return_to_root"
                         ? "Return to {{ verb }}"
                         : key,

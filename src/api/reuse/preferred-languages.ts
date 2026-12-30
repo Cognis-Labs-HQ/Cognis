@@ -1,13 +1,13 @@
-const DEFAULT_LANGUAGE = "en";
+import { DEFAULT_LOCALE } from "@cognis/core";
 const SAFE_LANGUAGE_PATTERN = /^[a-z]{2}(?:-[a-z]{2})?$/;
 
 /**
  * Parses the `langs` (or legacy `lang`) query parameter into an ordered list of
- * language codes to try when resolving a localised doc file. English is appended
+ * language codes to try when resolving a localised doc file. The default locale is appended
  * as the final fallback if it is not already present in the list.
  *
  * @param url - The request URL to read query params from.
- * @returns An ordered array of validated language codes ending with "en".
+ * @returns An ordered array of validated language codes including the default locale.
  */
 function resolveLanguages(url: URL): string[] {
     const raw = (
@@ -24,7 +24,7 @@ function resolveLanguages(url: URL): string[] {
             result.push(language);
         }
     }
-    if (!seen.has(DEFAULT_LANGUAGE)) result.push(DEFAULT_LANGUAGE);
+    if (!seen.has(DEFAULT_LOCALE)) result.push(DEFAULT_LOCALE);
     return result;
 }
 export { resolveLanguages };

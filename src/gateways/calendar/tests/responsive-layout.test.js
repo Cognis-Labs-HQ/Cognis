@@ -20,7 +20,7 @@ const calendar = {
     name: "Personal",
     defaultReminderOffsetsMinutes: [5, 30],
 };
-const i18n = { t: (key) => key };
+const i18n = { translate: (key) => key };
 const escapeHtml = (value) =>
     String(value)
         .replaceAll("&", "&amp;")

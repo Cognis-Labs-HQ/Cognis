@@ -81,7 +81,7 @@ test(
                 month +
                     " · " +
                     (await browser.evaluate(
-                        "window.fixture.i18n.t('gateway.calendar.week_number_prefix')",
+                        "window.fixture.i18n.translate('gateway.calendar.week_number_prefix')",
                     )) +
                     "19",
             ],
@@ -243,7 +243,7 @@ test(
                         select.value = view;
                         select.dispatchEvent(new Event('change', { bubbles: true }));
                         const button = document.querySelector('[data-calendar-nav="today"]');
-                        const label = window.fixture.i18n.t('gateway.calendar.' + (view === 'day' ? 'today' : 'this_' + view));
+                        const label = window.fixture.i18n.translate('gateway.calendar.' + (view === 'day' ? 'today' : 'this_' + view));
                         return {text:button.textContent, title:button.title, aria:button.getAttribute('aria-label'), label};
                     }`,
                         [view],

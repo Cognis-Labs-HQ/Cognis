@@ -42,7 +42,7 @@ test("login retains the password until TFA authentication unlocks the keyring", 
 
 function createI18nStub() {
     return {
-        t(key) {
+        translate(key) {
             return key;
         },
     };

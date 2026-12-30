@@ -28,11 +28,11 @@ UI の実践的な操作手順です。
 
 2. 複数ページで使うラベルには `ui.reuse.*` キーを、ページ固有の文言には `ui.app.<page>.*` を使用します。
 
-3. JS では `i18n.t()` で値を取得します。
+3. JS では `i18n.translate()` で値を取得します。
 
     ```js
     const i18n = await createI18n();
-    element.textContent = i18n.t("ui.app.mypage.my_label");
+    element.textContent = i18n.translate("ui.app.mypage.my_label");
     ```
 
 4. 静的 HTML テンプレートでは `data-i18n` 属性を追加し、描画後に `applyStaticTranslations(i18n)` を一度呼び出します。
