@@ -100,6 +100,8 @@ function setSidebarState({ roomCount = 1, templates = [] } = {}) {
     });
     persistSavedMessageTemplates(templates, "fixture");
     createMessageTemplatesUi({
+        signal: lifetime.signal,
+        isActive: () => !lifetime.signal.aborted,
         i18n,
         currentAccountId: "fixture",
     }).renderSidebarTemplateList();
