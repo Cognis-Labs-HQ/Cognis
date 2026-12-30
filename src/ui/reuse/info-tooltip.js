@@ -16,15 +16,15 @@
  *   const heading = `
  *     <h3>
  *       ${escapeHtml(label)}
- *       ${renderInfoTooltip(i18n.t('my.hint.key'))}
+ *       ${renderInfoTooltip(i18n.translate('my.hint.key'))}
  *     </h3>
  *   `;
  *
  * @param {string} text   — Plain text to show inside the tooltip.
  *                           Do not pass raw HTML; the value is escaped.
  * @param {string} [ariaLabel] — Accessible label for the icon button.
- *                               Pass `i18n.t('ui.reuse.more_information')`.
- *                               Defaults to 'More information'.
+ *                               Pass `i18n.translate('ui.reuse.more_information')`.
+ *                               Defaults to the translated tooltip text.
  * @param {string} [id]   — Optional stable id prefix; generated when omitted.
  * @returns {string}
  */
@@ -229,7 +229,7 @@ function initializeInfoTooltipRuntime() {
     );
 }
 
-export function renderInfoTooltip(text, ariaLabel = "More information", id) {
+export function renderInfoTooltip(text, ariaLabel = text, id) {
     initializeInfoTooltipRuntime();
     const baseTooltipId = id ?? "info-tooltip";
     const tooltipId = `${baseTooltipId}-${++tooltipSequence}`;

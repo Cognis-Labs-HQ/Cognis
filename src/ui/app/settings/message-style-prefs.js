@@ -13,15 +13,19 @@ const bindings = new WeakMap();
 function sampleRecords(i18n) {
     const incoming = {
         senderId: "sample-incoming",
-        senderDisplayName: i18n.t(
+        senderDisplayName: i18n.translate(
             "ui.app.settings.message_preview_participant",
         ),
-        senderHandle: i18n.t("ui.app.settings.message_preview_handle"),
+        senderHandle: i18n.translate("ui.app.settings.message_preview_handle"),
     };
     const outgoing = {
         senderId: "sample-outgoing",
-        senderDisplayName: i18n.t("ui.app.settings.message_preview_self"),
-        senderHandle: i18n.t("ui.app.settings.message_preview_self_handle"),
+        senderDisplayName: i18n.translate(
+            "ui.app.settings.message_preview_self",
+        ),
+        senderHandle: i18n.translate(
+            "ui.app.settings.message_preview_self_handle",
+        ),
     };
     return [incoming, outgoing, incoming].map((participant, index) => ({
         ...participant,
@@ -29,7 +33,9 @@ function sampleRecords(i18n) {
         createdAt: new Date(
             Date.UTC(2026, 0, 15, 14, 30 + index),
         ).toISOString(),
-        text: i18n.t(`ui.app.settings.message_preview_text_${index + 1}`),
+        text: i18n.translate(
+            `ui.app.settings.message_preview_text_${index + 1}`,
+        ),
     }));
 }
 
@@ -136,9 +142,12 @@ export function initializeMessageStylePreferences(
                 operation: "previewMessageStyle",
                 errorName: error.name,
             });
-            showToast(i18n.t("ui.app.settings.message_preview_failed"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("ui.app.settings.message_preview_failed"),
+                {
+                    variant: "error",
+                },
+            );
             if (error?.code === "missing_translation") throw error;
         }
     }

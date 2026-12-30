@@ -205,9 +205,12 @@ function startFollowerCountPoller(signal) {
             bindSocialCardEvents();
         },
         reportError: () => {
-            showToast(i18n.t("ui.app.profile.follow_counts_refresh_failed"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("ui.app.profile.follow_counts_refresh_failed"),
+                {
+                    variant: "error",
+                },
+            );
         },
     });
     signal?.addEventListener("abort", stopFollowerCountPoller, { once: true });
@@ -236,7 +239,7 @@ const {
             errorName: error.name,
         });
         showToast(
-            i18n.t(
+            i18n.translate(
                 error.message === "offline_outbox_full"
                     ? "ui.reuse.offline_buffer_full_body"
                     : "ui.app.profile.upload_failed",
@@ -445,7 +448,7 @@ function bindPageEvents() {
                 : "";
             const bodyMarkup = `<div class="profile-post-body profile-markdown">${renderComposerMarkdownPreview(
                 contentValue,
-                i18n.t("ui.app.profile.post_preview_placeholder"),
+                i18n.translate("ui.app.profile.post_preview_placeholder"),
             )}</div>`;
             postPreviewElement.innerHTML = `${titleMarkup}${bodyMarkup}`;
         };
@@ -654,7 +657,7 @@ export async function mount(rootElement, { signal } = {}) {
     elements = [
         {
             id: "hero",
-            label: i18n.t("ui.app.profile.section.profile"),
+            label: i18n.translate("ui.app.profile.section.profile"),
             gridSize: {
                 default: [4, heroRowCount],
                 min: [2, 4],
@@ -683,7 +686,7 @@ export async function mount(rootElement, { signal } = {}) {
         },
         {
             id: "followers",
-            label: i18n.t("ui.app.profile.section.followers"),
+            label: i18n.translate("ui.app.profile.section.followers"),
             gridSize: {
                 default: [2, socialSectionRowCount],
                 min: [2, 3],
@@ -693,7 +696,7 @@ export async function mount(rootElement, { signal } = {}) {
         },
         {
             id: "following",
-            label: i18n.t("ui.app.profile.section.following"),
+            label: i18n.translate("ui.app.profile.section.following"),
             gridSize: {
                 default: [2, socialSectionRowCount],
                 min: [2, 3],
@@ -705,7 +708,7 @@ export async function mount(rootElement, { signal } = {}) {
             ? [
                   {
                       id: "posts-new",
-                      label: i18n.t("ui.app.profile.section.posts_new"),
+                      label: i18n.translate("ui.app.profile.section.posts_new"),
                       gridSize: {
                           default: [4, 4],
                           min: [2, 3],
@@ -717,7 +720,7 @@ export async function mount(rootElement, { signal } = {}) {
             : []),
         {
             id: "posts",
-            label: i18n.t("ui.app.profile.section.posts"),
+            label: i18n.translate("ui.app.profile.section.posts"),
             gridSize: {
                 default: [4, postsSectionRowCount],
                 min: [2, 4],
@@ -727,14 +730,14 @@ export async function mount(rootElement, { signal } = {}) {
         },
         {
             id: "social-links",
-            label: i18n.t("ui.app.profile.section.social_links"),
+            label: i18n.translate("ui.app.profile.section.social_links"),
             defaultHidden: true,
             gridSize: { default: [2, 2], min: [1, 1], max: "full" },
             render: () => renderSocialLinks({ profile, i18n }),
         },
         {
             id: "suggested",
-            label: i18n.t("ui.app.profile.section.suggested"),
+            label: i18n.translate("ui.app.profile.section.suggested"),
             defaultHidden: true,
             gridSize: { default: [2, 3], min: [1, 2], max: "full" },
             render: () =>
@@ -746,7 +749,7 @@ export async function mount(rootElement, { signal } = {}) {
         },
         {
             id: "follow-requests",
-            label: i18n.t("ui.app.profile.section.follow_requests"),
+            label: i18n.translate("ui.app.profile.section.follow_requests"),
             defaultHidden: true,
             gridSize: { default: [2, 3], min: [2, 2], max: "full" },
             render: () => renderFollowRequests({ i18n }),
@@ -771,8 +774,8 @@ export async function mount(rootElement, { signal } = {}) {
         readingOrder: ["hero", "posts-new", "posts", "followers", "following"],
         i18n,
         pageContext: {
-            title: i18n.t("ui.reuse.profile"),
-            subtitle: i18n.t("ui.app.profile.page_subtitle"),
+            title: i18n.translate("ui.reuse.profile"),
+            subtitle: i18n.translate("ui.app.profile.page_subtitle"),
         },
         onRender: bindPageEvents,
     });

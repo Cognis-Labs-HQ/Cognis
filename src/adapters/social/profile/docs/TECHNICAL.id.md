@@ -60,6 +60,10 @@ Menu profil menampilkan ketersediaan saat ini dan memungkinkan pengguna yang mas
 
 Plugin navbar profil menyediakan `ui:profileAvatarRenderer`. Modul yang merender avatar profil harus menyatakan ID ini dalam `requiresCapabilities`; Cognis kemudian memuat penyedia sebelum memasang rute SPA modul.
 
+Adaptor profil mendaftarkan `social:profile:readAvatar` untuk `GET /api/v1/social/users/{handle}/avatar`. Alur ini mengautentikasi pengguna, mencari profil, memeriksa visibilitas, dan hanya mengembalikan bidang avatar yang diizinkan.
+
+`await ctx.capabilities.get("ui:profileAvatarRenderer").getInitials(username)` menghasilkan SVG dengan kelas inti `.profile-initials`. Hilangkan nama pengguna untuk sesi saat ini. Untuk pengguna lain, `GET /api/v1/social/users/{handle}/avatar` memeriksa visibilitas dan pemblokiran. Tamu berbagi terverifikasi hanya menerima nama dan nama pengguna profil Komunitas yang aktif. Profil yang tidak tersedia atau tidak dapat diakses menampilkan `?`. Panggil `hydrate(container)` setelah memasukkan hasil `buildMarkup` untuk avatar bertautan.
+
 ### Kapabilitas klien browser
 
 `social:profileUiClient` dikontribusikan oleh penyedia Profil mandiri sebelum halaman yang bergantung dipasang dan menyediakan `getCurrentProfile()` agar modul browser memperoleh data profil melalui klien adaptor pemilik.

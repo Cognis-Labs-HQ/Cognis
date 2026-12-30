@@ -132,7 +132,7 @@ export function mountEditableRelationshipCarousels(
                 })),
                 removeLabel: (label) =>
                     i18n
-                        .t("gateway.study.library_remove_selected_card")
+                        .translate("gateway.study.library_remove_selected_card")
                         .replace("{{ card }}", label),
                 itemAttributes: ({ value }, index) => ({
                     "data-library-selected-reference": value,
@@ -217,7 +217,7 @@ export function mountEditableRelationshipCarousels(
                                     `<span class="library-pronunciation-component" data-library-pronunciation-entry="${escapeHtml(id)}">${escapeHtml(label)}</span>`,
                             )
                             .join("") || escapeHtml(value)
-                    }</button><button class="btn-cancel library-composer-remove-value" type="button" data-library-delete-saved-value aria-label="${escapeHtml(i18n.t("gateway.study.library_delete_saved_value").replace("{{ field }}", "Pronunciation"))}">×</button></span>`,
+                    }</button><button class="btn-cancel library-composer-remove-value" type="button" data-library-delete-saved-value aria-label="${escapeHtml(i18n.translate("gateway.study.library_delete_saved_value").replace("{{ field }}", "Pronunciation"))}">×</button></span>`,
             )
             .join("");
     };
@@ -495,17 +495,19 @@ export function mountEditableRelationshipCarousels(
                     return;
                 }
                 const confirmed = await openPopup({
-                    title: i18n.t("gateway.study.library_remove_selection"),
-                    body: `<p>${escapeHtml(i18n.t("gateway.study.library_remove_selection_confirm"))}</p>`,
+                    title: i18n.translate(
+                        "gateway.study.library_remove_selection",
+                    ),
+                    body: `<p>${escapeHtml(i18n.translate("gateway.study.library_remove_selection_confirm"))}</p>`,
                     actions: [
                         {
                             id: "remove",
-                            label: i18n.t("ui.reuse.delete"),
+                            label: i18n.translate("ui.reuse.delete"),
                             variant: "cancel",
                         },
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "neutral",
                         },
                     ],
@@ -585,19 +587,19 @@ export function mountEditableRelationshipCarousels(
             const index = Number(savedValue.dataset.librarySavedIndex);
             if (event.target.closest("[data-library-delete-saved-value]")) {
                 const confirmed = await openPopup({
-                    title: i18n.t(
+                    title: i18n.translate(
                         "gateway.study.library_delete_saved_value_title",
                     ),
-                    body: `<p>${escapeHtml(i18n.t("gateway.study.library_delete_saved_value_confirm"))}</p>`,
+                    body: `<p>${escapeHtml(i18n.translate("gateway.study.library_delete_saved_value_confirm"))}</p>`,
                     actions: [
                         {
                             id: "delete",
-                            label: i18n.t("ui.reuse.delete"),
+                            label: i18n.translate("ui.reuse.delete"),
                             variant: "cancel",
                         },
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "neutral",
                         },
                     ],
@@ -725,7 +727,9 @@ export function mountEditableRelationshipCarousels(
                 return;
             const text = input.value.trim().normalize("NFKC");
             input.setCustomValidity(
-                text ? i18n.t("gateway.study.library_select_suggestion") : "",
+                text
+                    ? i18n.translate("gateway.study.library_select_suggestion")
+                    : "",
             );
             compositionField.querySelector(
                 "[data-composition-suggestions]",
@@ -772,7 +776,9 @@ export function mountEditableRelationshipCarousels(
                 .join("");
             if (!value) {
                 showToast(
-                    i18n.t("gateway.study.library_pronunciation_stage_empty"),
+                    i18n.translate(
+                        "gateway.study.library_pronunciation_stage_empty",
+                    ),
                     { variant: "error" },
                 );
                 return;
@@ -786,7 +792,7 @@ export function mountEditableRelationshipCarousels(
             ) {
                 showToast(
                     i18n
-                        .t("gateway.study.library_pronunciation_limit")
+                        .translate("gateway.study.library_pronunciation_limit")
                         .replace("{{ count }}", String(maxPronunciations)),
                     { variant: "error" },
                 );
@@ -848,9 +854,12 @@ export function mountEditableRelationshipCarousels(
             renderSelectedReferences();
             renderSavedValues(compositionField);
             form.dispatchEvent(new CustomEvent("library-composition-change"));
-            showToast(i18n.t("gateway.study.library_pronunciation_saved"), {
-                variant: "success",
-            });
+            showToast(
+                i18n.translate("gateway.study.library_pronunciation_saved"),
+                {
+                    variant: "success",
+                },
+            );
         },
         { signal: controller.signal },
     );

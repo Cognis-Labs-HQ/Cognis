@@ -8,13 +8,13 @@ This index records shipped component versions and explains tested dependency cei
 
 | Component    | Path        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.15` |
+| Core Package | `src/core/` | `0.6.16` |
 
 ### API
 
 | Component  | Path       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.48` |
+| API Server | `src/api/` | `0.13.49` |
 
 ## Configuration
 
@@ -34,13 +34,13 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 
 | Component             | Path                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.17` |
-| Internal Notification | `src/adapters/notify/internal/`     | `0.5.43` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.19` |
+| Internal Notification | `src/adapters/notify/internal/`     | `0.5.45` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
-| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.13` |
-| LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.42` |
+| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.19` |
+| LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.43` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
 | SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.14` |
@@ -49,38 +49,38 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
 | SQLite Database       | `src/adapters/db/sqlite/`           | `0.3.32` |
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
-| Registration Token    | `src/adapters/registration/token/`  | `0.1.46` |
+| Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.29` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.34` |
 | Messages (Social)     | `src/adapters/social/messages/`     | `2.8.0`  |
-| Calls (Social)        | `src/adapters/social/call/`         | `0.5.42` |
-| Link Share            | `src/adapters/share/link/`          | `1.1.49` |
-| User Share            | `src/adapters/share/user/`          | `1.1.22` |
-| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.18` |
-| Library (Study)       | `src/adapters/study/library/`       | `4.1.42` |
+| Calls (Social)        | `src/adapters/social/call/`         | `0.5.43` |
+| Link Share            | `src/adapters/share/link/`          | `1.1.50` |
+| User Share            | `src/adapters/share/user/`          | `1.1.23` |
+| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.19` |
+| Library (Study)       | `src/adapters/study/library/`       | `4.1.43` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
-| Flashcards Adapter    | `src/adapters/study/flashcards/`    | `1.5.40` |
-| Progress (Study)      | `src/adapters/study/progress/`      | `1.3.7`  |
-| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.15` |
+| Flashcards Adapter    | `src/adapters/study/flashcards/`    | `1.5.41` |
+| Progress (Study)      | `src/adapters/study/progress/`      | `1.3.8`  |
+| Leaderboard (Study)   | `src/adapters/study/leaderboard/`   | `1.2.16` |
 | Console Logging       | `src/adapters/logging/console/`     | `1.1.4`  |
-| File Logging          | `src/adapters/logging/file/`        | `1.1.5`  |
+| File Logging          | `src/adapters/logging/file/`        | `1.1.6`  |
 
 ### Gateways
 
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
-| Database (db)         | `src/gateways/db/`            | `1.4.6`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.48` |
-| Share                 | `src/gateways/share/`         | `1.9.35` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.29` |
-| Social                | `src/gateways/social/`        | `1.4.10` |
-| File Storage (files)  | `src/gateways/files/`         | `2.3.11` |
-| Registration          | `src/gateways/registration/`  | `1.2.28` |
-| Logging               | `src/gateways/logging/`       | `1.5.27` |
+| Database (db)         | `src/gateways/db/`            | `1.4.7`  |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.50` |
+| Share                 | `src/gateways/share/`         | `1.9.37` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.30` |
+| Social                | `src/gateways/social/`        | `1.4.11` |
+| File Storage (files)  | `src/gateways/files/`         | `2.3.14` |
+| Registration          | `src/gateways/registration/`  | `1.2.32` |
+| Logging               | `src/gateways/logging/`       | `1.5.36` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
-| Study                 | `src/gateways/study/`         | `2.6.30` |
-| Calendar              | `src/gateways/calendar/`      | `1.7.41` |
+| Study                 | `src/gateways/study/`         | `2.6.32` |
+| Calendar              | `src/gateways/calendar/`      | `1.7.44` |
 
 ### Tooling
 

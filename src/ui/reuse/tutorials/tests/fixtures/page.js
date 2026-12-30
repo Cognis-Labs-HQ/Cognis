@@ -95,7 +95,7 @@ export function pageHost(context, values = new Map(), role = "user") {
             complete: async (accountId, id) =>
                 values.set(`${accountId}:${id}`, "completed"),
         },
-        localize: async () => ({ t: (key) => key }),
+        localize: async () => ({ translate: (key) => key }),
         prepareStyles: async () => {},
         report: (error) => errors.push(error),
     });

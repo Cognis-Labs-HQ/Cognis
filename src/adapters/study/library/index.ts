@@ -112,7 +112,7 @@ export async function bootstrapStudyAdapter(
     }
     ctx.capabilities.get<(id: string, label: string) => void>(
         "notify:registerCategory",
-    )?.("study", "Study");
+    )?.("study", "ui.reuse.study");
     const { dispatch: dispatchNotification, accounts: accountStore } =
         createNotificationDelivery(ctx);
     const classAccess = () =>

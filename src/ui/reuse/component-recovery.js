@@ -44,10 +44,10 @@ export function createComponentRecovery(ctx) {
             persistLocale: false,
             componentStringBaseUrls: stringsBaseUrl ? [stringsBaseUrl] : [],
         });
-        const displayName = stringsBaseUrl ? i18n.t(name) : name;
+        const displayName = stringsBaseUrl ? i18n.translate(name) : name;
         ctx.capabilities.get("ui:showToast")(
             i18n
-                .t(
+                .translate(
                     data.recovery?.disabled
                         ? "ui.components.disabled_after_failures"
                         : "ui.components.provider_failed",

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@cognis/core";
 import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
 import { runOperation } from "../../reuse/operation.js";
 import assert from "node:assert/strict";
@@ -73,12 +74,10 @@ test("new requests notify all enabled administrators; decisions exclude the acto
         const metadata = input.metadata as {
             localizedText: Record<string, { body: string }>;
         };
-        assert.deepEqual(Object.keys(metadata.localizedText), [
-            "en",
-            "de",
-            "ja",
-            "id",
-        ]);
+        assert.deepEqual(
+            Object.keys(metadata.localizedText),
+            SUPPORTED_LOCALES,
+        );
         assert.match(metadata.localizedText.en.body, /actor/);
         assert.match(metadata.localizedText.en.body, /request/);
     }
@@ -121,6 +120,7 @@ test("notification catalogs coalesce reads and retry a failed resource load", as
     >(
         new URL("../../reuse/notification-messages.ts", import.meta.url),
         {
+            "@cognis/core": { DEFAULT_LOCALE, SUPPORTED_LOCALES },
             "node:fs/promises": {
                 readFile: async (url: URL) => {
                     reads.push(url.pathname);
@@ -137,6 +137,7 @@ test("notification catalogs coalesce reads and retry a failed resource load", as
     const { createRequestNotifier: createNotifier } = loadTestModule<
         typeof import("../../request-notifications.js")
     >(new URL("../../request-notifications.ts", import.meta.url), {
+        "@cognis/core": { DEFAULT_LOCALE },
         "./reuse/notification-messages.js": { createNotificationMessages },
         "./reuse/operation.js": { runOperation },
     });

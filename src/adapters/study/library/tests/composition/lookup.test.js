@@ -75,7 +75,7 @@ test("vocabulary composition supplies the full lookup label without generating p
             relationships: [{ id: "spelling", targetLayer: "kanji" }],
         },
         {},
-        { t: (key) => key },
+        { translate: (key) => key },
         new Set(["spelling"]),
     );
     listeners.get("library-composition-change")();

@@ -37,7 +37,9 @@ export function createAdministrationSave({
                 operation: "save",
                 section: owner,
             });
-            showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
+            showToast(i18n.translate("ui.reuse.save_failed"), {
+                variant: "error",
+            });
             throw error;
         } finally {
             saving = false;
@@ -49,7 +51,7 @@ export function createAdministrationSave({
         ) {
             throw new Error("unsaved_changes_remain");
         }
-        showToast(i18n.t("ui.app.admin.settings_saved"), {
+        showToast(i18n.translate("ui.app.admin.settings_saved"), {
             variant: "success",
         });
     };
@@ -64,18 +66,18 @@ export async function confirmAdministrationSectionSwitch({
 }) {
     if (changesBar?.isAnyDirty()) {
         const result = await openPopup({
-            title: i18n.t("ui.reuse.unsaved_changes"),
-            body: `<p>${i18n.t("ui.reuse.leave_page_warning")}</p>`,
+            title: i18n.translate("ui.reuse.unsaved_changes"),
+            body: `<p>${i18n.translate("ui.reuse.leave_page_warning")}</p>`,
             variant: "warning",
             actions: [
                 {
                     id: "discard",
-                    label: i18n.t("ui.reuse.discard_and_leave"),
+                    label: i18n.translate("ui.reuse.discard_and_leave"),
                     variant: "confirm",
                 },
                 {
                     id: "stay",
-                    label: i18n.t("ui.reuse.stay"),
+                    label: i18n.translate("ui.reuse.stay"),
                     variant: "cancel",
                 },
             ],

@@ -19,7 +19,7 @@ test("login route toasts dismiss when navigation aborts the page", () => {
 
     const dismiss = showLoginReasonToast({
         reason: "session_expired",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         showToast,
     });
 
@@ -34,7 +34,7 @@ test("login reason notifier only shows a permanent reason once", () => {
     let count = 0;
     const notify = createLoginReasonNotifier({
         reason: "session_expired",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         showToast: () => {
             count += 1;
             return () => undefined;
@@ -49,7 +49,7 @@ test("login reason notifier only shows a permanent reason once", () => {
 test("login reason helper skips unknown reasons", () => {
     const result = showLoginReasonToast({
         reason: "unknown",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         showToast: () => assert.fail("unexpected toast"),
     });
 
@@ -60,7 +60,7 @@ test("login reason helper reports SSO callback failures", () => {
     let message = "";
     showLoginReasonToast({
         reason: "sso_callback_failed",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         showToast: (value) => {
             message = value;
             return () => undefined;
@@ -75,7 +75,7 @@ for (const reason of ["session_unavailable", "tfa_unavailable"]) {
         let message;
         showLoginReasonToast({
             reason,
-            i18n: { t: (key) => `translated:${key}` },
+            i18n: { translate: (key) => `translated:${key}` },
             showToast: (value) => {
                 message = value;
             },
@@ -88,7 +88,7 @@ test("a changed timeout explains the invalidated session at login", () => {
     let toast;
     showLoginReasonToast({
         reason: "session_timeout_changed",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         showToast: (message, options) => {
             toast = { message, ...options };
         },

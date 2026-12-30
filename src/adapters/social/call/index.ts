@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "@cognis/core";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
@@ -13,11 +14,10 @@ import { CallStore } from "./store.js";
 import { createCallRoutes } from "./routes/index.js";
 
 let adapterReady = false;
-const CALL_NOTIFICATION_LOCALES = ["de", "en", "id", "ja"];
 
 async function loadNotificationTranslations(uiDirectory: string) {
     const entries = await Promise.all(
-        CALL_NOTIFICATION_LOCALES.map(async (locale) => {
+        SUPPORTED_LOCALES.map(async (locale) => {
             const xml = await readFile(
                 path.join(uiDirectory, "languages", locale, "strings.xml"),
                 "utf8",
@@ -29,6 +29,8 @@ async function loadNotificationTranslations(uiDirectory: string) {
             return [
                 locale,
                 {
+                    answer: readString("adapter.social.call.answer"),
+                    decline: readString("adapter.social.call.decline"),
                     incomingCall: readString(
                         "adapter.social.call.incoming_call",
                     ),
@@ -115,7 +117,7 @@ export async function bootstrapSocialAdapter(
         await loadNotificationActionIcons(uiDirectory);
     ctx.capabilities.get<(id: string, label: string) => void>(
         "notify:registerCategory",
-    )?.("calls", "Calls");
+    )?.("calls", "ui.reuse.calls");
     const store = new CallStore();
     ctx.registerRoute(
         createCallRoutes(

@@ -7,7 +7,7 @@ function fixture(persist = async () => {}) {
         errors = [],
         removed = [];
     const toasts = [];
-    const i18n = { t: String };
+    const i18n = { translate: String };
     const root = {
         querySelectorAll(selector) {
             assert.match(selector, /data-library-entry-status="canonical"/);

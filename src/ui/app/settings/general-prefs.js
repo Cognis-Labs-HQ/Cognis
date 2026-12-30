@@ -178,7 +178,7 @@ function initializeGeneralPreferences(
         const listElement = root.querySelector("#email-list");
         if (!listElement) return;
         if (!emails.length) {
-            listElement.innerHTML = `<li class="email-list-item"><span class="email-address">${i18n.t("ui.app.settings.emails_none")}</span></li>`;
+            listElement.innerHTML = `<li class="email-list-item"><span class="email-address">${i18n.translate("ui.app.settings.emails_none")}</span></li>`;
             onRender();
             return;
         }
@@ -186,14 +186,14 @@ function initializeGeneralPreferences(
             .map((entry) => {
                 const escaped = escapeHtml(entry.email);
                 const verifiedBadge = entry.verified
-                    ? `<span class="email-badge-verified">${i18n.t("ui.app.settings.emails_verified")}</span>`
-                    : `<button class="email-badge-unverified" type="button" data-resend-verification="${escaped}">${i18n.t("ui.app.settings.emails_unverified")}</button>`;
+                    ? `<span class="email-badge-verified">${i18n.translate("ui.app.settings.emails_verified")}</span>`
+                    : `<button class="email-badge-unverified" type="button" data-resend-verification="${escaped}">${i18n.translate("ui.app.settings.emails_unverified")}</button>`;
                 const primaryBadge = entry.primary
-                    ? `<span class="email-badge-primary">${i18n.t("ui.app.settings.emails_primary")}</span>`
-                    : `<button class="btn-animated" type="button" data-set-primary="${escaped}">${i18n.t("ui.app.settings.emails_set_primary")}</button>`;
+                    ? `<span class="email-badge-primary">${i18n.translate("ui.app.settings.emails_primary")}</span>`
+                    : `<button class="btn-animated" type="button" data-set-primary="${escaped}">${i18n.translate("ui.app.settings.emails_set_primary")}</button>`;
                 const removeButton = entry.primary
                     ? ""
-                    : `<button class="btn-animated" type="button" data-remove-email="${escaped}">${i18n.t("ui.reuse.remove")}</button>`;
+                    : `<button class="btn-animated" type="button" data-remove-email="${escaped}">${i18n.translate("ui.reuse.remove")}</button>`;
                 return `<li class="email-list-item"><span class="email-address">${escaped}</span>${verifiedBadge}${primaryBadge}${removeButton}</li>`;
             })
             .join("");
@@ -215,14 +215,14 @@ function initializeGeneralPreferences(
 
         const action = await openPopup({
             signal,
-            title: i18n.t("ui.app.settings.emails_verify_title"),
+            title: i18n.translate("ui.app.settings.emails_verify_title"),
             body: `
-        <p class="email-verify-prompt">${i18n.t("ui.app.settings.emails_verify_prompt").replace("{email}", escapedAddress)}</p>
+        <p class="email-verify-prompt">${i18n.translate("ui.app.settings.emails_verify_prompt").replace("{email}", escapedAddress)}</p>
         <div class="email-verify-row">
           <input id="popup-verify-input" type="text" inputmode="numeric"
-            placeholder="${escapeHtml(i18n.t("ui.app.settings.emails_verify_placeholder"))}" />
+            placeholder="${escapeHtml(i18n.translate("ui.app.settings.emails_verify_placeholder"))}" />
           <button id="popup-verify-btn" class="btn-confirm btn-animated" type="button">
-            ${escapeHtml(i18n.t("ui.app.settings.emails_verify_submit"))}
+            ${escapeHtml(i18n.translate("ui.app.settings.emails_verify_submit"))}
           </button>
         </div>
         <button data-popup-action="verified" type="button" style="display:none"></button>
@@ -231,7 +231,7 @@ function initializeGeneralPreferences(
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -256,10 +256,10 @@ function initializeGeneralPreferences(
                                     : "verify_failed";
                             showToast(
                                 errorCode === "invalid_code"
-                                    ? i18n.t(
+                                    ? i18n.translate(
                                           "ui.app.settings.emails_verify_invalid",
                                       )
-                                    : i18n.t(
+                                    : i18n.translate(
                                           "ui.app.settings.emails_verify_failed",
                                       ),
                                 { variant: "error" },
@@ -328,13 +328,16 @@ function initializeGeneralPreferences(
                 operation: "loadEmailDomainPolicy",
                 errorName: error.name,
             });
-            showStatus(i18n.t("ui.app.settings.emails_add_failed"));
+            showStatus(i18n.translate("ui.app.settings.emails_add_failed"));
             return false;
         }
         if (!allowed) {
-            showToast(i18n.t("ui.app.settings.emails_domain_blocked_body"), {
-                variant: "warning",
-            });
+            showToast(
+                i18n.translate("ui.app.settings.emails_domain_blocked_body"),
+                {
+                    variant: "warning",
+                },
+            );
             return false;
         }
         return true;
@@ -370,19 +373,19 @@ function initializeGeneralPreferences(
     async function openDangerActionPopup(action) {
         if (!["archive", "deactivate", "delete"].includes(action)) return;
         const actionLabels = {
-            archive: i18n.t("ui.app.settings.danger_archive"),
-            deactivate: i18n.t("ui.app.settings.danger_deactivate"),
-            delete: i18n.t("ui.app.settings.danger_delete"),
+            archive: i18n.translate("ui.app.settings.danger_archive"),
+            deactivate: i18n.translate("ui.app.settings.danger_deactivate"),
+            delete: i18n.translate("ui.app.settings.danger_delete"),
         };
         const escapedActionLabel = escapeHtml(actionLabels[action] ?? action);
         await openPopup({
             title: i18n
-                .t("ui.app.settings.danger_popup_title")
+                .translate("ui.app.settings.danger_popup_title")
                 .replace("{action}", escapedActionLabel),
             body: `
-        <p class="settings-danger-warning">${escapeHtml(i18n.t(`ui.app.settings.danger_${action}_warning`))}</p>
+        <p class="settings-danger-warning">${escapeHtml(i18n.translate(`ui.app.settings.danger_${action}_warning`))}</p>
         <label class="settings-danger-password-label">
-          ${escapeHtml(i18n.t("ui.app.settings.danger_password_label"))}
+          ${escapeHtml(i18n.translate("ui.app.settings.danger_password_label"))}
           <input id="account-danger-password" type="password" autocomplete="current-password" />
         </label>
       `,
@@ -390,12 +393,12 @@ function initializeGeneralPreferences(
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "neutral",
                 },
                 {
                     id: "confirm",
-                    label: i18n.t("ui.reuse.confirm"),
+                    label: i18n.translate("ui.reuse.confirm"),
                     variant: "cancel",
                 },
             ],
@@ -410,24 +413,31 @@ function initializeGeneralPreferences(
                         : "";
                 if (!password) {
                     showToast(
-                        i18n.t("ui.app.settings.danger_password_required"),
+                        i18n.translate(
+                            "ui.app.settings.danger_password_required",
+                        ),
                         { variant: "warning" },
                     );
                     return false;
                 }
                 try {
                     await submitAccountLifecycleAction(action, password);
-                    showToast(i18n.t("ui.app.settings.danger_completed"), {
-                        variant: "success",
-                    });
+                    showToast(
+                        i18n.translate("ui.app.settings.danger_completed"),
+                        {
+                            variant: "success",
+                        },
+                    );
                     window.location.replace("/login");
                 } catch (error) {
                     const code =
                         error instanceof Error ? error.message : "failed";
                     showToast(
                         code === "invalid_credentials"
-                            ? i18n.t("ui.app.settings.danger_invalid_password")
-                            : i18n.t("ui.app.settings.danger_failed"),
+                            ? i18n.translate(
+                                  "ui.app.settings.danger_invalid_password",
+                              )
+                            : i18n.translate("ui.app.settings.danger_failed"),
                         { variant: "error" },
                     );
                     return false;
@@ -456,7 +466,7 @@ function initializeGeneralPreferences(
                                 : "remove_failed";
                         if (code === "cannot_remove_primary_email") {
                             showToast(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.settings.emails_remove_primary_body",
                                 ),
                                 {
@@ -465,7 +475,9 @@ function initializeGeneralPreferences(
                             );
                         } else {
                             showStatus(
-                                i18n.t("ui.app.settings.emails_remove_failed"),
+                                i18n.translate(
+                                    "ui.app.settings.emails_remove_failed",
+                                ),
                             );
                         }
                     }
@@ -479,7 +491,9 @@ function initializeGeneralPreferences(
                         await loadEmails();
                         renderEmailList();
                     } catch (error) {
-                        showStatus(i18n.t("ui.app.settings.emails_add_failed"));
+                        showStatus(
+                            i18n.translate("ui.app.settings.emails_add_failed"),
+                        );
                     }
                     return;
                 }
@@ -519,7 +533,7 @@ function initializeGeneralPreferences(
                                 : "resend_failed";
                         if (code === "rate_limited") {
                             showStatus(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.settings.emails_verify_rate_limited",
                                 ),
                                 "warning",
@@ -529,13 +543,15 @@ function initializeGeneralPreferences(
                             renderEmailList();
                         } else if (code === "email_delivery_unavailable") {
                             showStatus(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.settings.emails_verify_unavailable",
                                 ),
                             );
                         } else {
                             showStatus(
-                                i18n.t("ui.app.settings.emails_add_failed"),
+                                i18n.translate(
+                                    "ui.app.settings.emails_add_failed",
+                                ),
                             );
                         }
                     }
@@ -553,7 +569,7 @@ function initializeGeneralPreferences(
                     if (!(input instanceof HTMLInputElement)) return;
                     const address = input.value.trim().toLowerCase();
                     if (!address) {
-                        showToast(i18n.t("ui.reuse.email_required"), {
+                        showToast(i18n.translate("ui.reuse.email_required"), {
                             variant: "warning",
                         });
                         return;
@@ -565,7 +581,9 @@ function initializeGeneralPreferences(
                         if (!result || signal?.aborted) return;
                         if (result.verificationEmailFailed) {
                             showStatus(
-                                i18n.t("ui.app.settings.emails_verify_failed"),
+                                i18n.translate(
+                                    "ui.app.settings.emails_verify_failed",
+                                ),
                             );
                             await loadEmails();
                             renderEmailList();
@@ -614,29 +632,33 @@ function initializeGeneralPreferences(
                                 : "add_failed";
                         if (code === "already_verified") {
                             showStatus(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.settings.emails_already_verified",
                                 ),
                             );
                         } else if (code === "email_taken") {
                             showStatus(
-                                i18n.t("ui.app.settings.emails_email_taken"),
+                                i18n.translate(
+                                    "ui.app.settings.emails_email_taken",
+                                ),
                             );
                         } else if (code === "rate_limited") {
                             showStatus(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.settings.emails_verify_rate_limited",
                                 ),
                             );
                         } else if (code === "email_delivery_unavailable") {
                             showStatus(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.settings.emails_verify_unavailable",
                                 ),
                             );
                         } else {
                             showStatus(
-                                i18n.t("ui.app.settings.emails_add_failed"),
+                                i18n.translate(
+                                    "ui.app.settings.emails_add_failed",
+                                ),
                             );
                         }
                     }

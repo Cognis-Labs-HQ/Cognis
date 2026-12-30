@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
+
 export function flashcardsRoute(path) {
     const match = /^\/study\/([^/]+)\/flashcards(?:\/([^/]+))?$/.exec(path);
     return match
@@ -25,7 +27,7 @@ export function deckMatchesLanguage(deck, language) {
 
 function deckNameSlug(deck) {
     return (
-        (deck.names?.en ?? deck.name)
+        (deck.names?.[DEFAULT_LOCALE] ?? deck.name)
             .normalize("NFKC")
             .toLocaleLowerCase("en")
             .replace(/[^\p{L}\p{N}]+/gu, "-")

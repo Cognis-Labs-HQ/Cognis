@@ -30,7 +30,7 @@ async function reloadSources(i18n) {
             operation: "reloadSources",
             errorName: error?.name,
         });
-        showToast(i18n.t("ui.app.modules.source_refresh_failed"), {
+        showToast(i18n.translate("ui.app.modules.source_refresh_failed"), {
             variant: "warning",
         });
     }
@@ -40,12 +40,12 @@ function renderSourceManager(i18n) {
     const rows = sources
         .map((source) => {
             const controls = source.trusted
-                ? `<span class="module-source-actions"><span class="state-pill pill-active">${escapeHtml(i18n.t("ui.app.modules.default_source"))}</span><button class="btn-neutral" type="button" data-edit-source="${escapeHtml(source.uuid)}">${escapeHtml(i18n.t("ui.reuse.edit"))}</button></span>`
-                : `<span class="module-source-actions"><button class="btn-neutral" type="button" data-edit-source="${escapeHtml(source.uuid)}">${escapeHtml(i18n.t("ui.reuse.edit"))}</button><button class="btn-cancel" type="button" data-remove-source="${escapeHtml(source.uuid)}">${escapeHtml(i18n.t("ui.reuse.remove"))}</button></span>`;
+                ? `<span class="module-source-actions"><span class="state-pill pill-active">${escapeHtml(i18n.translate("ui.app.modules.default_source"))}</span><button class="btn-neutral" type="button" data-edit-source="${escapeHtml(source.uuid)}">${escapeHtml(i18n.translate("ui.reuse.edit"))}</button></span>`
+                : `<span class="module-source-actions"><button class="btn-neutral" type="button" data-edit-source="${escapeHtml(source.uuid)}">${escapeHtml(i18n.translate("ui.reuse.edit"))}</button><button class="btn-cancel" type="button" data-remove-source="${escapeHtml(source.uuid)}">${escapeHtml(i18n.translate("ui.reuse.remove"))}</button></span>`;
             return `<li><span class="module-source-summary"><strong>${escapeHtml(source.name)}</strong><small>${escapeHtml(source.homepage ?? `${source.baseUrl}/${source.namespace}`)}</small></span>${controls}</li>`;
         })
         .join("");
-    return `<div class="module-source-manager"><p>${escapeHtml(i18n.t("ui.app.modules.sources_description"))}</p><ul class="module-source-list">${rows}</ul><button type="button" class="btn-confirm module-source-add" data-add-source>${escapeHtml(i18n.t("ui.app.modules.add_source"))}</button></div>`;
+    return `<div class="module-source-manager"><p>${escapeHtml(i18n.translate("ui.app.modules.sources_description"))}</p><ul class="module-source-list">${rows}</ul><button type="button" class="btn-confirm module-source-add" data-add-source>${escapeHtml(i18n.translate("ui.app.modules.add_source"))}</button></div>`;
 }
 
 function renderSourceForm(i18n, source) {
@@ -75,11 +75,11 @@ function renderSourceForm(i18n, source) {
                     options: [
                         {
                             value: "github",
-                            label: i18n.t("ui.app.modules.github"),
+                            label: i18n.translate("ui.app.modules.github"),
                         },
                         {
                             value: "gitlab",
-                            label: i18n.t("ui.app.modules.gitlab"),
+                            label: i18n.translate("ui.app.modules.gitlab"),
                         },
                     ],
                 },
@@ -105,8 +105,10 @@ function renderSourceForm(i18n, source) {
                     value: String(scanPrivateRepositories),
                     slider: true,
                     infoTooltip: {
-                        text: i18n.t("ui.app.modules.scan_private_repos_hint"),
-                        ariaLabel: i18n.t("ui.reuse.more_information"),
+                        text: i18n.translate(
+                            "ui.app.modules.scan_private_repos_hint",
+                        ),
+                        ariaLabel: i18n.translate("ui.reuse.more_information"),
                     },
                 },
                 {
@@ -115,14 +117,14 @@ function renderSourceForm(i18n, source) {
                     type: "password",
                     value: "",
                     placeholder: configured
-                        ? i18n.t("ui.app.modules.credential_stored")
+                        ? i18n.translate("ui.app.modules.credential_stored")
                         : "",
                     required: scanPrivateRepositories && !configured,
                     secret: true,
                     attributes: { autocomplete: "new-password" },
                     infoTooltip: {
-                        text: `${i18n.t("ui.app.modules.pat_permissions_hint")} ${i18n.t("ui.app.modules.credential_shared_hint")}`,
-                        ariaLabel: i18n.t("ui.reuse.more_information"),
+                        text: `${i18n.translate("ui.app.modules.pat_permissions_hint")} ${i18n.translate("ui.app.modules.credential_shared_hint")}`,
+                        ariaLabel: i18n.translate("ui.reuse.more_information"),
                     },
                 },
                 ...(configured
@@ -142,9 +144,15 @@ function renderSourceForm(i18n, source) {
     return sourceFormBuilder.render();
 }
 
-function renderMarketplaceSettingsForm(i18n, settings) {
+function renderMarketplaceSettingsForm(i18n, settings, installed) {
+    const options = [0, 1, 6, 12, 24].map((hours) => ({
+        value: String(hours),
+        label: hours
+            ? i18n.translate("ui.app.modules.every_" + hours)
+            : i18n.translate("ui.reuse.disabled"),
+    }));
     settingsFormBuilder = createFormBuilder(
-        { i18n, escapeHtml },
+        { i18n, escapeHtml, renderInfoTooltip },
         {
             formId: "module-marketplace-settings-form",
             formClassName: "module-source-form",
@@ -157,6 +165,35 @@ function renderMarketplaceSettingsForm(i18n, settings) {
                     value: settings.recommendedModulesUrl,
                     required: true,
                 },
+                ...["checkHours", "applyHours"].map((name) => ({
+                    type: "select",
+                    name,
+                    options,
+                    labelKey:
+                        name === "checkHours"
+                            ? "ui.app.modules.check_updates"
+                            : "ui.app.modules.apply_updates",
+                    value: String(settings[name] ?? 0),
+                    infoTooltip: {
+                        text: i18n.translate("ui.app.modules.schedule_hint"),
+                        ariaLabel: i18n.translate("ui.reuse.more_information"),
+                    },
+                })),
+                ...installed.map((module) => ({
+                    name: "exclude-" + module.uuid,
+                    type: "checkbox",
+                    slider: true,
+                    label: i18n
+                        .translate("ui.app.modules.exclude")
+                        .replace(
+                            "{{module}}",
+                            module.localizedPresentation?.name ?? module.id,
+                        ),
+                    value: String(
+                        settings.excludedModuleUuids?.includes(module.uuid) ??
+                            false,
+                    ),
+                })),
             ],
         },
     );
@@ -166,8 +203,9 @@ function renderMarketplaceSettingsForm(i18n, settings) {
 export async function openMarketplaceSettings(
     i18n,
     initialPage = "settings",
-    { signal } = {},
+    { signal, modules = [] } = {},
 ) {
+    const installed = modules.filter((module) => module.installed);
     signal?.throwIfAborted();
     sources = await loadModuleSources();
     let settings = await loadModuleMarketplaceSettings();
@@ -175,35 +213,35 @@ export async function openMarketplaceSettings(
     if (signal?.aborted) return sources;
     await openPopup({
         signal,
-        title: i18n.t("ui.reuse.settings"),
+        title: i18n.translate("ui.reuse.settings"),
         maxWidth: "760px",
         pages: [
             {
                 id: "settings",
-                title: i18n.t("ui.reuse.settings"),
+                title: i18n.translate("ui.reuse.settings"),
                 body: () =>
-                    `${renderMarketplaceSettingsForm(i18n, settings)}<section class="module-settings-sources"><h3>${escapeHtml(i18n.t("ui.app.modules.sources"))}</h3>${renderSourceManager(i18n)}</section>`,
+                    `${renderMarketplaceSettingsForm(i18n, settings, installed)}<section class="module-settings-sources"><h3>${escapeHtml(i18n.translate("ui.app.modules.sources"))}</h3>${renderSourceManager(i18n)}</section>`,
                 actions: [
                     {
                         id: "save-settings",
-                        label: i18n.t("ui.reuse.save"),
+                        label: i18n.translate("ui.reuse.save"),
                         variant: "confirm",
                     },
                 ],
             },
             {
                 id: "editor",
-                title: i18n.t("ui.app.modules.source_details"),
+                title: i18n.translate("ui.app.modules.source_details"),
                 body: () => renderSourceForm(i18n, selectedSource),
                 actions: [
                     {
                         id: "back",
-                        label: i18n.t("ui.reuse.back"),
+                        label: i18n.translate("ui.reuse.back"),
                         variant: "neutral",
                     },
                     {
                         id: "save",
-                        label: i18n.t("ui.reuse.save"),
+                        label: i18n.translate("ui.reuse.save"),
                         variant: "confirm",
                     },
                 ],
@@ -211,6 +249,10 @@ export async function openMarketplaceSettings(
         ],
         initialPageId: initialPage,
         onOpen: (overlay, _close, api) => {
+            overlay.toggleAttribute?.(
+                "data-marketplace-settings",
+                api.pageId === "settings",
+            );
             if (api.pageId === "editor") {
                 sourceFormController?.detach();
                 sourceFormController = sourceFormBuilder?.attach(
@@ -254,17 +296,17 @@ export async function openMarketplaceSettings(
                 button.addEventListener("click", async () => {
                     const result = await openPopup({
                         signal,
-                        title: i18n.t("ui.app.modules.remove_source"),
-                        body: `<p>${escapeHtml(i18n.t("ui.app.modules.remove_source_confirm"))}</p>`,
+                        title: i18n.translate("ui.app.modules.remove_source"),
+                        body: `<p>${escapeHtml(i18n.translate("ui.app.modules.remove_source_confirm"))}</p>`,
                         actions: [
                             {
                                 id: "remove",
-                                label: i18n.t("ui.reuse.remove"),
+                                label: i18n.translate("ui.reuse.remove"),
                                 variant: "cancel",
                             },
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "neutral",
                             },
                         ],
@@ -286,10 +328,23 @@ export async function openMarketplaceSettings(
                     "#module-marketplace-settings-form",
                 );
                 if (!settingsFormController?.validateAll(true)) return false;
-                settings = await saveModuleMarketplaceSettings(
-                    Object.fromEntries(new FormData(form)),
-                );
-                showToast(i18n.t("ui.app.modules.settings_saved"), {
+                const values = Object.fromEntries(new FormData(form));
+                const exclusions = new Set(settings.excludedModuleUuids);
+                for (const module of installed) {
+                    if (
+                        form.elements.namedItem("exclude-" + module.uuid)
+                            .checked
+                    )
+                        exclusions.add(module.uuid);
+                    else exclusions.delete(module.uuid);
+                }
+                settings = await saveModuleMarketplaceSettings({
+                    recommendedModulesUrl: values.recommendedModulesUrl,
+                    checkHours: Number(values.checkHours),
+                    applyHours: Number(values.applyHours),
+                    excludedModuleUuids: [...exclusions],
+                });
+                showToast(i18n.translate("ui.app.modules.settings_saved"), {
                     variant: "success",
                 });
                 return true;
@@ -342,13 +397,13 @@ export async function openMarketplaceSettings(
                                 "module_source_credential_scope_changed"
                               ? "credential_scope_changed"
                               : "source_save_failed";
-                showToast(i18n.t(`ui.app.modules.${key}`), {
+                showToast(i18n.translate(`ui.app.modules.${key}`), {
                     variant: "error",
                 });
                 return false;
             }
             if (signal?.aborted) return false;
-            showToast(i18n.t("ui.app.modules.source_saved"), {
+            showToast(i18n.translate("ui.app.modules.source_saved"), {
                 variant: "success",
             });
             await reloadSources(i18n);

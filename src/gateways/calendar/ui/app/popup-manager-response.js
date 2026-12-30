@@ -32,30 +32,34 @@ export function createCalendarResponseHandler({
         );
         if (signal?.aborted) return null;
         const scopeAction = await openPopup({
-            title: i18n.t("gateway.calendar.response_scope_title"),
+            title: i18n.translate("gateway.calendar.response_scope_title"),
             body,
             signal,
             onOpen(overlay) {
                 overlay.querySelector(
                     "[data-calendar-response-prompt]",
-                ).textContent = i18n.t(
+                ).textContent = i18n.translate(
                     "gateway.calendar.response_scope_prompt",
                 );
             },
             actions: [
                 {
                     id: "single",
-                    label: i18n.t("gateway.calendar.respond_this_event"),
+                    label: i18n.translate(
+                        "gateway.calendar.respond_this_event",
+                    ),
                     variant: "neutral",
                 },
                 {
                     id: "series",
-                    label: i18n.t("gateway.calendar.respond_all_events"),
+                    label: i18n.translate(
+                        "gateway.calendar.respond_all_events",
+                    ),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -113,13 +117,13 @@ export function createCalendarResponseHandler({
         );
         if (signal?.aborted) return null;
         const action = await openPopup({
-            title: i18n.t("gateway.calendar.accept_calendar_title"),
+            title: i18n.translate("gateway.calendar.accept_calendar_title"),
             body,
             signal,
             onOpen(overlay) {
                 overlay.querySelector(
                     "[data-calendar-response-prompt]",
-                ).textContent = i18n.t(
+                ).textContent = i18n.translate(
                     "gateway.calendar.accept_calendar_prompt",
                 );
                 const select = overlay.querySelector(
@@ -127,7 +131,7 @@ export function createCalendarResponseHandler({
                 );
                 select.setAttribute(
                     "aria-label",
-                    i18n.t("gateway.calendar.event_calendar"),
+                    i18n.translate("gateway.calendar.event_calendar"),
                 );
                 for (const calendar of availableCalendars) {
                     const option = select.ownerDocument.createElement("option");
@@ -140,12 +144,12 @@ export function createCalendarResponseHandler({
             actions: [
                 {
                     id: "save",
-                    label: i18n.t("ui.reuse.save"),
+                    label: i18n.translate("ui.reuse.save"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -198,7 +202,7 @@ export function createCalendarResponseHandler({
         );
         if (!response.ok) {
             showToast(
-                i18n.t("gateway.calendar.response_update_failed"),
+                i18n.translate("gateway.calendar.response_update_failed"),
                 "error",
             );
             return false;
@@ -222,7 +226,7 @@ export function createCalendarResponseHandler({
         await reloadState();
         refreshComposer();
         showToast(
-            i18n.t("gateway.calendar.response_update_success"),
+            i18n.translate("gateway.calendar.response_update_success"),
             "success",
         );
         if (movedTo?.calendarId && movedTo?.eventId && openEventPopup) {
@@ -240,7 +244,7 @@ export function createCalendarResponseHandler({
             const eventData = await calendarUi.fetchEvent(calendarId, eventId);
             if (!eventData?.event) {
                 showToast(
-                    i18n.t("gateway.calendar.load_event_failed"),
+                    i18n.translate("gateway.calendar.load_event_failed"),
                     "error",
                 );
                 return false;
@@ -252,7 +256,10 @@ export function createCalendarResponseHandler({
                 "Failed to load event for response handler:",
                 error,
             );
-            showToast(i18n.t("gateway.calendar.load_event_failed"), "error");
+            showToast(
+                i18n.translate("gateway.calendar.load_event_failed"),
+                "error",
+            );
             return false;
         }
     }

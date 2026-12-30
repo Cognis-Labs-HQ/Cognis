@@ -1,6 +1,14 @@
+import { createDefaultRouteContext } from "../../../../api/reuse/route-context.js";
 import path from "node:path";
 import { EventEmitter } from "node:events";
-import { GatewayRegistry, CapabilityStore } from "@cognis/core";
+import { bootstrap as bootstrapLogging } from "../../bootstrap.js";
+import {
+    GatewayRegistry,
+    CapabilityStore,
+    createCtx,
+    runBootstrapScope,
+    CTX_CAPABILITY,
+} from "@cognis/core";
 import { RouteRegistry } from "../../../../api/reuse/route-registry.js";
 import { UIRegistry } from "../../../../api/reuse/ui-registry.js";
 import type { DatabaseExecutor } from "../../../db/reuse/db-executor.js";
@@ -88,13 +96,46 @@ export async function makeContext(
     databaseExecutor: DatabaseExecutor = new PreferenceDatabase(),
 ) {
     const capabilities = new CapabilityStore();
+    const runtime = createCtx();
+    capabilities.contribute(CTX_CAPABILITY, runtime);
     capabilities.contribute("db:executor", databaseExecutor);
     capabilities.contribute("file:append", async () => undefined);
     return {
+        runtime,
         gatewayRegistry: new GatewayRegistry(),
         routeRegistry: new RouteRegistry(),
         capabilities,
         uiRegistry: new UIRegistry(),
         adaptersRoot: path.resolve(process.cwd(), "src", "adapters"),
     };
+}
+
+export function bootstrap(ctx: Awaited<ReturnType<typeof makeContext>>) {
+    if (!ctx.capabilities.get("auth:routeContext")) {
+        const auth = createDefaultRouteContext({ flow: ctx.runtime.flow });
+        auth.getAuthClaims = (req) => {
+            if (req.headers.authorization === "Bearer admin-fixture")
+                return { sub: "admin-test", role: "admin" };
+            if (req.headers.authorization === "Bearer user-fixture")
+                return { sub: "module-user", role: "user" };
+            return null;
+        };
+        auth.requireAuth = (req, res, minimum) => {
+            const claims = auth.getAuthClaims(req);
+            if (
+                claims &&
+                (!minimum || claims.role === minimum || claims.role === "admin")
+            )
+                return claims;
+            res.writeHead(claims ? 403 : 401);
+            res.end();
+            return null;
+        };
+        ctx.capabilities.contribute("auth:routeContext", auth);
+    }
+    return runBootstrapScope(ctx.runtime, "gateway:logging", () =>
+        bootstrapLogging(
+            ctx as unknown as Parameters<typeof bootstrapLogging>[0],
+        ),
+    );
 }
