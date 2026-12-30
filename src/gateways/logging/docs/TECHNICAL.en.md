@@ -4,6 +4,12 @@ The public interfaces and operational rules of Application Logs.
 
 ## Interfaces
 
+Use `page` and `limit` on `/api/v1/logging/stream` for live page snapshots with totals and available dates. Inclusive `from` and `to` dates use the requested `timezone`. The server indexes occupied minutes in a `.dates` file at rotation or once for older archives. After indexing, only an explicit date selection reads matching archives. Retention removes each index with its archive.
+
+Each poll runs the logging gateway’s `logging:readHistory` flow to discover files, index calendar dates, filter matches and publish the requested page. If creating or removing an archive index fails, the warning follows the configured console format and the separate console and file thresholds. Active logs remain available.
+
+The initial log stream includes all matching entries from the active file. A positive integer `limit` selects the latest matching entries for the initial snapshot. New matching entries continue to arrive live.
+
 `logging:recentEntries` returns a copy of up to 30 sanitized diagnostic records with `timestamp`, `level` and `message`. Crash reports consume this public capability instead of wrapping console methods in core. This local history includes anonymous diagnostics; server ingestion and browser output retain their separate gateway policy.
 
 ### Capabilities contributed

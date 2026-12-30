@@ -13,30 +13,30 @@ export function librarySelectionFloatingMenu(entries, i18n) {
     return [
         {
             id: "library-selection-actions",
-            label: i18n.t("ui.reuse.actions"),
+            label: i18n.translate("ui.reuse.actions"),
             render: () => `
                 <button class="btn-neutral library-selection-action" type="button" data-library-select-all data-selection-action="select"
-                    data-select-label="${escapeHtml(i18n.t("gateway.study.library_select_all"))}"
-                    data-deselect-label="${escapeHtml(i18n.t("gateway.study.library_deselect_all"))}">
-                    ${escapeHtml(i18n.t("gateway.study.library_select_all"))}
+                    data-select-label="${escapeHtml(i18n.translate("gateway.study.library_select_all"))}"
+                    data-deselect-label="${escapeHtml(i18n.translate("gateway.study.library_deselect_all"))}">
+                    ${escapeHtml(i18n.translate("gateway.study.library_select_all"))}
                 </button>
-                <span class="library-relocate-actions" data-library-relocate-actions role="group" aria-label="${escapeHtml(i18n.t("gateway.study.library_relocate_to"))}" hidden>
+                <span class="library-relocate-actions" data-library-relocate-actions role="group" aria-label="${escapeHtml(i18n.translate("gateway.study.library_relocate_to"))}" hidden>
                     ${["global", "class", "user"]
                         .map((scope) => {
-                            const label = `${i18n.t("gateway.study.library_relocate_to")} ${i18n.t(`gateway.study.library_destination_${scope}`)}`;
+                            const label = `${i18n.translate("gateway.study.library_relocate_to")} ${i18n.translate(`gateway.study.library_destination_${scope}`)}`;
                             const action =
                                 scope === "user"
                                     ? "data-library-move-selection"
                                     : `data-library-publish="${scope}"`;
                             return `<button class="btn-confirm" type="button" ${action} title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" hidden>
-                            ${escapeHtml(i18n.t("gateway.study.library_relocate_to"))}
+                            ${escapeHtml(i18n.translate("gateway.study.library_relocate_to"))}
                             ${renderScope({ scope }, i18n, label)}
                         </button>`;
                         })
                         .join("")}
                 </span>
-                <button class="btn-cancel library-selection-action" type="button" data-library-withdraw-selection hidden>${escapeHtml(i18n.t("gateway.study.library_withdraw"))}</button>
-                <button class="btn-cancel library-selection-action" type="button" data-library-delete-selection hidden>${escapeHtml(i18n.t("gateway.study.library_delete_selected"))}</button>`,
+                <button class="btn-cancel library-selection-action" type="button" data-library-withdraw-selection hidden>${escapeHtml(i18n.translate("gateway.study.library_withdraw"))}</button>
+                <button class="btn-cancel library-selection-action" type="button" data-library-delete-selection hidden>${escapeHtml(i18n.translate("gateway.study.library_delete_selected"))}</button>`,
         },
     ];
 }
@@ -215,7 +215,9 @@ export async function confirmEntryDeletion(
     try {
         plan = await planLibraryEntryDeletion(entryIds);
     } catch (error) {
-        showToast(i18n.t(deletionErrorKey(error)), { variant: "error" });
+        showToast(i18n.translate(deletionErrorKey(error)), {
+            variant: "error",
+        });
         return null;
     }
     const plannedIds = plan.entryIds;
@@ -224,22 +226,22 @@ export async function confirmEntryDeletion(
         (entry) => !selectedIds.has(entry.id),
     );
     const cascadeWarning = cascadeEntries.length
-        ? `<p>${escapeHtml(i18n.t("gateway.study.library_delete_warning"))}</p><ul class="library-delete-cascade-list">${cascadeEntries.map((entry) => `<li>${escapeHtml(entry.label)}</li>`).join("")}</ul>`
+        ? `<p>${escapeHtml(i18n.translate("gateway.study.library_delete_warning"))}</p><ul class="library-delete-cascade-list">${cascadeEntries.map((entry) => `<li>${escapeHtml(entry.label)}</li>`).join("")}</ul>`
         : "";
     let blacklistContentHashes = false;
     const action = await openPopup({
-        title: i18n.t("gateway.study.library_delete_title"),
-        body: `${cascadeWarning}<label class="library-delete-permanent"><input class="choice-checkbox" type="checkbox" data-library-blacklist-content> ${escapeHtml(i18n.t("gateway.study.library_delete_permanent"))}</label>`,
+        title: i18n.translate("gateway.study.library_delete_title"),
+        body: `${cascadeWarning}<label class="library-delete-permanent"><input class="choice-checkbox" type="checkbox" data-library-blacklist-content> ${escapeHtml(i18n.translate("gateway.study.library_delete_permanent"))}</label>`,
         variant: "warning",
         actions: [
             {
                 id: "delete",
-                label: i18n.t("ui.reuse.delete"),
+                label: i18n.translate("ui.reuse.delete"),
                 variant: "cancel",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "neutral",
             },
         ],

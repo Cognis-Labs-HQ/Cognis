@@ -107,7 +107,7 @@ export async function mount(root, { signal } = {}) {
         elements: [
             {
                 id: "study-library",
-                label: i18n.t("gateway.study.library_label"),
+                label: i18n.translate("gateway.study.library_label"),
                 pinned: true,
                 width: "fill",
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
@@ -118,15 +118,15 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "study-library-layout",
         i18n,
         pageContext: {
-            title: i18n.t("gateway.study.library_label"),
-            subtitle: i18n.t("gateway.study.library_subtitle"),
+            title: i18n.translate("gateway.study.library_label"),
+            subtitle: i18n.translate("gateway.study.library_subtitle"),
         },
         toolbar: [
             {
                 id: "library-layers",
-                label: i18n.t("gateway.study.library_layers"),
+                label: i18n.translate("gateway.study.library_layers"),
                 render: () =>
-                    `<label class="library-quick-search"><span>${escapeHtml(i18n.t("ui.reuse.search"))}</span><span class="library-quick-search-control"><input type="text" inputmode="search" data-library-quick-search placeholder="${escapeHtml(i18n.t("gateway.study.library_search_placeholder"))}"><button class="btn-neutral" type="button" data-library-clear-search aria-label="${escapeHtml(i18n.t("gateway.study.library_search_clear"))}" hidden><img src="/static/adapters/study/library/assets/clear-search.svg" alt=""></button></span></label>${layerMenu.render()}`,
+                    `<label class="library-quick-search"><span>${escapeHtml(i18n.translate("ui.reuse.search"))}</span><span class="library-quick-search-control"><input type="text" inputmode="search" data-library-quick-search placeholder="${escapeHtml(i18n.translate("gateway.study.library_search_placeholder"))}"><button class="btn-neutral" type="button" data-library-clear-search aria-label="${escapeHtml(i18n.translate("gateway.study.library_search_clear"))}" hidden><img src="/static/adapters/study/library/assets/clear-search.svg" alt=""></button></span></label>${layerMenu.render()}`,
             },
         ],
         toolbarScrollable: true,

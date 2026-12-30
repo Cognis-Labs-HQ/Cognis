@@ -1,10 +1,11 @@
+import { DEFAULT_LOCALE } from "../../reuse/locale-policy.js";
 export function resolveLocalizedReadme(module, locale) {
-    const normalizedLocale = String(locale ?? "en").toLowerCase();
+    const normalizedLocale = String(locale ?? DEFAULT_LOCALE).toLowerCase();
     const baseLocale = normalizedLocale.split("-")[0];
     return (
         module.readmes?.[normalizedLocale] ??
         module.readmes?.[baseLocale] ??
-        module.readmes?.en ??
+        module.readmes?.[DEFAULT_LOCALE] ??
         module.readmes?.default ??
         module.readme ??
         module.localizedPresentation?.description ??

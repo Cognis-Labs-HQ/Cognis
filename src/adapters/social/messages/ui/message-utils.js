@@ -38,7 +38,7 @@ export function emojiDisplayName(emoji, i18n) {
         }
     }
     if (!entry) return emoji;
-    return i18n?.t(entry.name) ?? emoji;
+    return i18n?.translate(entry.name) ?? emoji;
 }
 
 export async function encryptMessage(key, plaintext) {
@@ -77,4 +77,31 @@ export async function decryptMessageOrReturnPlaintext(key, message) {
 
 export function stableJson(value) {
     return JSON.stringify(value);
+}
+
+export function imageExtensionFromType(type) {
+    const normalized = (type || "").split(";")[0].toLowerCase();
+    if (normalized === "image/png") return "png";
+    if (normalized === "image/webp") return "webp";
+    if (normalized === "image/gif") return "gif";
+    return "jpg";
+}
+
+export function parseEncodedPayload(rawPayload) {
+    const normalizedRawPayload = String(rawPayload ?? "[]");
+    const parseCandidates = [normalizedRawPayload];
+    try {
+        parseCandidates.unshift(decodeURIComponent(normalizedRawPayload));
+    } catch {
+        // continue with raw payload candidate below
+    }
+    for (const candidate of parseCandidates) {
+        try {
+            const parsed = JSON.parse(candidate);
+            if (Array.isArray(parsed)) return parsed;
+        } catch {
+            // continue to next candidate
+        }
+    }
+    return [];
 }

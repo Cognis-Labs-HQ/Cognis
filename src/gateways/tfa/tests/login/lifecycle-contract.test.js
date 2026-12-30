@@ -87,7 +87,9 @@ for (const locale of ["en", "de", "id", "ja"]) {
         });
         assert.equal(
             host.state.notices.at(-1).text,
-            translator.t("ui.app.login.error.verification_prompt_unavailable"),
+            translator.translate(
+                "ui.app.login.error.verification_prompt_unavailable",
+            ),
         );
         assert.equal(host.state.notices.at(-1).options.variant, "error");
         assert.ok(

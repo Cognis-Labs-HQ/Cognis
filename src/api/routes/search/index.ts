@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../../../ui/reuse/search-util/categories.js";
 /**
  * Global search route.
  *
@@ -11,6 +12,7 @@
  * @module api/routes/search
  */
 
+import { readResultLimit } from "../../reuse/result-limit.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
     resolveRouteContext,
@@ -26,12 +28,13 @@ interface SearchResultItem {
 
 interface SearchResultGroup {
     category: string;
+    categoryLabelKey: string;
     items: SearchResultItem[];
 }
 
 type ProfileSearchCallback = (
     query: string,
-    limit: number,
+    limit?: number,
     options?: { includeHidden?: boolean; requesterAccountId?: string },
 ) => Promise<
     Array<{
@@ -59,6 +62,8 @@ export function createSearchRoutes(
         const claims = ctx.requireAuth(req, res, "user");
         if (!claims) return true;
 
+        const limit = readResultLimit(url, res);
+        if (limit === null) return true;
         const query = (url.searchParams.get("q") ?? "").trim();
         const typeFilter = url.searchParams.get("type") ?? "";
         const includeHiddenProfiles = ctx.hasMinRole(claims.role, "admin");
@@ -73,7 +78,7 @@ export function createSearchRoutes(
             let userItems: SearchResultItem[] = [];
             if (searchProfiles) {
                 try {
-                    const profiles = await searchProfiles(query, 10, {
+                    const profiles = await searchProfiles(query, limit, {
                         includeHidden: includeHiddenProfiles,
                         requesterAccountId: claims.sub,
                     });
@@ -117,13 +122,14 @@ export function createSearchRoutes(
 
         if (searchProfiles) {
             try {
-                const profiles = await searchProfiles(query, 5, {
+                const profiles = await searchProfiles(query, limit, {
                     includeHidden: includeHiddenProfiles,
                     requesterAccountId: claims.sub,
                 });
                 if (profiles.length > 0) {
                     groups.push({
-                        category: "Users",
+                        category: SEARCH_CATEGORY.users,
+                        categoryLabelKey: "ui.reuse.users",
                         items: profiles.map((profile) => ({
                             id: profile.handle ?? profile.accountId ?? "",
                             label:

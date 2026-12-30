@@ -279,7 +279,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
         await settle();
         assert.equal(
             fixture.toasts.at(-1).message,
-            fixture.i18n.t("ui.reuse.layout_save_rejected"),
+            fixture.i18n.translate("ui.reuse.layout_save_rejected"),
         );
     });
 }

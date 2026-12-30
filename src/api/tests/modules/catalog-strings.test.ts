@@ -3,7 +3,10 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import test from "node:test";
 import type { ModuleMarketplaceService, ModuleService } from "@cognis/core";
 import { createModuleRoutes } from "../../routes/modules/index.js";
-import type { RouteContext } from "../../reuse/route-context.js";
+import {
+    createDefaultRouteContext,
+    type RouteContext,
+} from "../../reuse/route-context.js";
 
 const moduleUuid = "2b71bcdf-e29c-408b-8d12-ead6e377c82e";
 const english =
@@ -27,7 +30,8 @@ function catalogRoute(
                       contentType: "application/xml",
                   },
     } as unknown as ModuleMarketplaceService;
-    const context = {
+    const context: RouteContext = {
+        ...createDefaultRouteContext(),
         requireAuth(req, res, minRole) {
             assert.equal(minRole, "admin");
             if (req.headers.authorization !== "Bearer administrator") {
@@ -37,7 +41,7 @@ function catalogRoute(
             }
             return { sub: "administrator", role: "admin" };
         },
-    } as RouteContext;
+    };
     return createModuleRoutes(
         {} as ModuleService,
         undefined,

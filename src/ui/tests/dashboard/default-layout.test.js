@@ -172,7 +172,7 @@ test("the available-elements Add control reveals the analogue clock and saves it
         '[data-composer-panel-item="analogue-clock"] .composer-add-btn',
     );
     assert.ok(add);
-    assert.equal(add.textContent, fixture.i18n.t("ui.reuse.add"));
+    assert.equal(add.textContent, fixture.i18n.translate("ui.reuse.add"));
     assert.equal(add.disabled, false);
     const previousRenders = renders;
     add.click();

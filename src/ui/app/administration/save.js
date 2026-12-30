@@ -37,7 +37,9 @@ export function createAdministrationSave({
                 operation: "save",
                 section: owner,
             });
-            showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
+            showToast(i18n.translate("ui.reuse.save_failed"), {
+                variant: "error",
+            });
             throw error;
         } finally {
             saving = false;
@@ -49,7 +51,7 @@ export function createAdministrationSave({
         ) {
             throw new Error("unsaved_changes_remain");
         }
-        showToast(i18n.t("ui.app.admin.settings_saved"), {
+        showToast(i18n.translate("ui.app.admin.settings_saved"), {
             variant: "success",
         });
     };

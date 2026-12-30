@@ -69,7 +69,7 @@ for (const usageFails of [false, true]) {
             },
         );
         const controller = createMessageReactionsController({
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             onReactionUpdated: (value) => updated.push(value),
         });
         await controller.openEmojiPickerPopup("room", "message");

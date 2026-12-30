@@ -1,3 +1,4 @@
+import { CHATS_CATEGORY, MESSAGES_CATEGORY } from "../search-categories.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { hexToBytes } from "/static/reuse/crypto-utils.js";
 import { apiFetch } from "/static/reuse/api-client.js";
@@ -64,7 +65,7 @@ function messageSearchContext(roomLabel, sender) {
     return isOpaqueRoomLabel(normalizedRoomLabel) ? "" : normalizedRoomLabel;
 }
 
-function createChatSearchItem(room) {
+function createChatSearchItem(room, i18n) {
     const roomId = String(room?.id ?? "").trim();
     if (!roomId) return null;
     const roomLabel = searchRoomLabel(room);
@@ -74,10 +75,10 @@ function createChatSearchItem(room) {
     return {
         id: `chat:${roomId}`,
         label: roomLabel,
-        description: "Chat",
+        description: i18n.translate("ui.layout.search.chat"),
         url: `/messages/${encodeURIComponent(roomId)}`,
         resultClass: "chat",
-        category: "Chats",
+        category: CHATS_CATEGORY,
         searchText: roomLabel,
         showMatchSnippet: false,
         visible: true,
@@ -119,12 +120,14 @@ async function collectSearchRoomMessages(room) {
     return decodedRecords;
 }
 
-export async function buildSearchResults({ query = "" } = {}) {
+export async function buildSearchResults({ query = "", i18n } = {}) {
     const response = await apiFetch("/api/v1/social/messages/rooms");
     if (!response.ok) return [];
     const payload = await response.json().catch(() => null);
     const rooms = Array.isArray(payload?.data) ? payload.data : [];
-    const chatItems = rooms.map(createChatSearchItem).filter(Boolean);
+    const chatItems = rooms
+        .map((room) => createChatSearchItem(room, i18n))
+        .filter(Boolean);
     const messageItems = (
         await Promise.all(
             rooms.map(async (room) => {
@@ -154,7 +157,7 @@ export async function buildSearchResults({ query = "" } = {}) {
                                 .join(" — "),
                             url: `/messages/${encodeURIComponent(roomId)}#message-${encodeURIComponent(messageRecord.id)}`,
                             resultClass: "message",
-                            category: "Messages",
+                            category: MESSAGES_CATEGORY,
                             searchText: [sender, messageRecord.text]
                                 .filter(Boolean)
                                 .join(" "),
@@ -165,9 +168,19 @@ export async function buildSearchResults({ query = "" } = {}) {
         )
     ).flat();
     return [
-        chatItems.length ? { category: "Chats", items: chatItems } : null,
+        chatItems.length
+            ? {
+                  category: CHATS_CATEGORY,
+                  categoryLabel: i18n.translate("ui.layout.search.chats"),
+                  items: chatItems,
+              }
+            : null,
         messageItems.length
-            ? { category: "Messages", items: messageItems }
+            ? {
+                  category: MESSAGES_CATEGORY,
+                  categoryLabel: i18n.translate("ui.reuse.messages"),
+                  items: messageItems,
+              }
             : null,
     ].filter(Boolean);
 }

@@ -33,17 +33,17 @@ export async function requestKeyringPassword({
     );
     let formController = null;
     const result = await openPopup({
-        title: i18n.t("adapter.auth.keyring.unlock_title"),
+        title: i18n.translate("adapter.auth.keyring.unlock_title"),
         body: `<div class="stack"><p>${escapeHtml(message)}</p>${formBuilder.render()}</div>`,
         actions: [
             {
                 id: "unlock",
-                label: i18n.t("adapter.auth.keyring.unlock_action"),
+                label: i18n.translate("adapter.auth.keyring.unlock_action"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("adapter.auth.keyring.cancel_action"),
+                label: i18n.translate("adapter.auth.keyring.cancel_action"),
                 variant: "cancel",
             },
         ],
@@ -117,7 +117,7 @@ export async function requestKeyringSetup(
                     options: KEYRING_RELOCK_OPTIONS.map(
                         ([minutes, labelKey]) => ({
                             value: String(minutes),
-                            label: i18n.t(labelKey),
+                            label: i18n.translate(labelKey),
                         }),
                     ),
                 },
@@ -126,14 +126,14 @@ export async function requestKeyringSetup(
     );
     let formController = null;
     const result = await openPopup({
-        title: i18n.t("adapter.auth.keyring.setup_title"),
-        body: `<div class="stack"><p>${escapeHtml(i18n.t("adapter.auth.keyring.setup_message"))}</p>${formBuilder.render()}</div>`,
+        title: i18n.translate("adapter.auth.keyring.setup_title"),
+        body: `<div class="stack"><p>${escapeHtml(i18n.translate("adapter.auth.keyring.setup_message"))}</p>${formBuilder.render()}</div>`,
         actions: [
             ...(accountPassword
                 ? [
                       {
                           id: "use-account-password",
-                          label: i18n.t(
+                          label: i18n.translate(
                               "adapter.auth.keyring.setup_use_account_password",
                           ),
                           variant: "neutral",
@@ -142,7 +142,7 @@ export async function requestKeyringSetup(
                 : []),
             {
                 id: "setup",
-                label: i18n.t("adapter.auth.keyring.setup_action"),
+                label: i18n.translate("adapter.auth.keyring.setup_action"),
                 variant: "confirm",
             },
         ],

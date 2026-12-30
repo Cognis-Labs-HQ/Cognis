@@ -220,7 +220,7 @@ test("Calendar current-period labels follow the view without viewport-dependent 
     ]) {
         assert.equal(
             getCalendarPeriodLabels(view, new Date(2032, 4, 6), {
-                t: (key) => key,
+                translate: (key) => key,
             }).current,
             `gateway.calendar.${key}`,
         );
