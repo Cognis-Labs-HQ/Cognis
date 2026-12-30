@@ -4,7 +4,7 @@ export async function changeComponentStatus(
     request,
 ) {
     const message = (key) =>
-        i18n.t(key).replace("{{component}}", () => name || id);
+        i18n.translate(key).replace("{{component}}", () => name || id);
     let dismiss;
     const timer = setTimeout(() => {
         dismiss = showToast(message("ui.app.admin.component_changing"), {
@@ -46,7 +46,7 @@ export function reportComponentChange(
     { kind, id, name, action },
 ) {
     const message = (key) =>
-        i18n.t(key).replace("{{component}}", () => name || id);
+        i18n.translate(key).replace("{{component}}", () => name || id);
     showToast(
         message(
             action === "enable"
@@ -128,7 +128,9 @@ export function bindComponentToggle(toggle, controls, run) {
                     component: "administration",
                     operation: "changeStatus",
                 });
-                showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
+                showToast(i18n.translate("ui.reuse.load_failed"), {
+                    variant: "error",
+                });
             }
             if (attempted) {
                 try {
@@ -139,7 +141,7 @@ export function bindComponentToggle(toggle, controls, run) {
                         operation: "refreshStatus",
                     });
                     if (reported)
-                        showToast(i18n.t("ui.reuse.load_failed"), {
+                        showToast(i18n.translate("ui.reuse.load_failed"), {
                             variant: "error",
                         });
                 }

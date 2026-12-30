@@ -70,7 +70,7 @@ function setup(context, { fail = false } = {}) {
     );
     const schedule = createLanguageRedraw({
         signal: host.controller.signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
     });
     return {
         host,

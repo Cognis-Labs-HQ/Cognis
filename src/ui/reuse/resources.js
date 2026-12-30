@@ -69,8 +69,23 @@ function normalizeResourcePath(path, extension) {
     return normalized;
 }
 
+// Keep tutorial providers and their translator on the same build as the host.
+// The offline worker can serve an earlier /static/ module while revalidating it.
+function importReuseModule(url) {
+    switch (url) {
+        case "/static/reuse/i18n.js":
+            return import("./i18n.js");
+        case "/static/reuse/tutorials/pages.js":
+            return import("./tutorials/pages.js");
+        case "/static/reuse/tutorials/targets.js":
+            return import("./tutorials/targets.js");
+        default:
+            return import(url);
+    }
+}
+
 export function createReuseResources({
-    importModule = (url) => import(url),
+    importModule = importReuseModule,
     loadStylesheet = ensurePageStylesheet,
 } = {}) {
     const moduleUrl = (path) =>

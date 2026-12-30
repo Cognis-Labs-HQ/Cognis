@@ -89,7 +89,7 @@ export function createProfileEditor(options) {
 
         const popupPromise = openPopup({
             signal: entry.controller.signal,
-            title: i18n.t("ui.app.profile.edit_profile"),
+            title: i18n.translate("ui.app.profile.edit_profile"),
             body: () => profileEditFormBuilder.render(),
             variant: "info",
             maxWidth: "40%",
@@ -161,7 +161,9 @@ export function createProfileEditor(options) {
                             : "";
                     bioPreviewElement.innerHTML = renderComposerMarkdownPreview(
                         bioValue,
-                        i18n.t("ui.app.profile.bio_preview_placeholder"),
+                        i18n.translate(
+                            "ui.app.profile.bio_preview_placeholder",
+                        ),
                     );
                 };
                 renderBioPreview();
@@ -172,12 +174,12 @@ export function createProfileEditor(options) {
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.discard"),
+                    label: i18n.translate("ui.reuse.discard"),
                     variant: "cancel",
                 },
                 {
                     id: "save",
-                    label: i18n.t("ui.reuse.save"),
+                    label: i18n.translate("ui.reuse.save"),
                     variant: "confirm",
                 },
             ],
@@ -233,9 +235,12 @@ export function createProfileEditor(options) {
         entry.promise = popupPromise
             .then((result) => {
                 if (result !== "save" && entry.saving && ownsPage()) {
-                    showToast(i18n.t("ui.app.profile.save_pending_closed"), {
-                        variant: "info",
-                    });
+                    showToast(
+                        i18n.translate("ui.app.profile.save_pending_closed"),
+                        {
+                            variant: "info",
+                        },
+                    );
                 }
                 return result;
             })

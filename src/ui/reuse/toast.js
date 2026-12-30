@@ -39,6 +39,7 @@ const writeDiagnostic = bindCapability("ui:log");
  * @returns {() => void} dismiss — call to immediately dismiss the toast.
  */
 
+import { bundledStrings } from "./bundled-strings.js";
 import { hasMinAccessRole } from "./access-role.js";
 import { isOfflineTransition } from "./offline-state.js";
 import { escapeHtml } from "./escape-html.js";
@@ -60,7 +61,7 @@ const VARIANT_ICONS = {
 let stylesheetReady = null;
 const failedStylesheets = new WeakSet();
 const stylesheetHref = "/static/styles/reuse/toast.css";
-let dismissLabel = "Dismiss";
+let dismissLabel;
 
 /**
  * Set the localised aria-label for the toast dismiss button.
@@ -71,6 +72,9 @@ let dismissLabel = "Dismiss";
  */
 export function configureToastDismissLabel(label) {
     dismissLabel = label;
+    document
+        .querySelectorAll?.(".toast-dismiss")
+        .forEach((button) => button.setAttribute("aria-label", label));
 }
 
 function loadStylesheet() {
@@ -212,7 +216,7 @@ export function showToast(
             : ""
     }<span class="toast-icon" aria-hidden="true">${icon}</span><span class="toast-message">${messageHtml}</span>${
         permanent
-            ? `<button class="toast-dismiss" type="button" aria-label="${escapeHtml(dismissLabel)}">&#x2715;</button>`
+            ? `<button class="toast-dismiss" type="button" aria-label="${escapeHtml(dismissLabel ?? bundledStrings().translate("ui.reuse.dismiss"))}">&#x2715;</button>`
             : ""
     }`;
 

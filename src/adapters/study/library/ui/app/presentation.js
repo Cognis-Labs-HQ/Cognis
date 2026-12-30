@@ -158,10 +158,10 @@ export function scopeLabel(entry, i18n) {
     if (entry.scope === "class") {
         const className = entry.fields?.className ?? entry.scopeId;
         return i18n
-            .t("gateway.study.library_scope_class")
+            .translate("gateway.study.library_scope_class")
             .replace("{{ class name }}", String(className));
     }
-    return i18n.t(`gateway.study.library_scope_${entry.scope}`);
+    return i18n.translate(`gateway.study.library_scope_${entry.scope}`);
 }
 
 export function renderScope(entry, i18n, label = scopeLabel(entry, i18n)) {

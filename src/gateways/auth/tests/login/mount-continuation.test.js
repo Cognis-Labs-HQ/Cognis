@@ -1,3 +1,4 @@
+import * as credentialFields from "../../ui/login-page/credential-fields.js";
 import "./static-contracts.js";
 import * as countdown from "../../../../ui/reuse/button-countdown.js";
 import assert from "node:assert/strict";
@@ -55,7 +56,7 @@ async function exerciseMountedLogin({
         querySelector: (name) =>
             name === "#login-form" ? form : (controls.get(name) ?? null),
     };
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const ignoreFixtureCallback = () => {};
     const imports = {
         "/static/reuse/button-countdown.js": countdown,
@@ -157,6 +158,7 @@ async function exerciseMountedLogin({
             persistLoginSession: ignoreFixtureCallback,
         },
         "./session.js": { clearLoginSession: ignoreFixtureCallback },
+        "./credential-fields.js": credentialFields,
         "./client-loaders.js": {
             createLoginClientLoaders,
             createLoginReasonNotifier: () => ignoreFixtureCallback,

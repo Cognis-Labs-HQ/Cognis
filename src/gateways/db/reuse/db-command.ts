@@ -134,7 +134,6 @@ const STRUCTURED_DATABASE_ORDER_DIRECTIONS = new Set<
 
 const MAX_STRUCTURED_DATABASE_IDENTIFIER_LENGTH = 128;
 const MAX_STRUCTURED_DATABASE_IDENTIFIER_SEGMENT_LENGTH = 64;
-const MAX_STRUCTURED_DATABASE_SELECT_LIMIT = 10000;
 
 function assertIdentifier(identifier: string, label: string): string {
     const segments = identifier.split(".");
@@ -284,13 +283,9 @@ function buildSelectStatement(
 
     let limitClause = "";
     if (command.limit !== undefined) {
-        if (
-            !Number.isInteger(command.limit) ||
-            command.limit < 0 ||
-            command.limit > MAX_STRUCTURED_DATABASE_SELECT_LIMIT
-        ) {
+        if (!Number.isSafeInteger(command.limit) || command.limit < 0) {
             throw new Error(
-                `Structured DB SELECT limit must be a non-negative integer no greater than ${MAX_STRUCTURED_DATABASE_SELECT_LIMIT}.`,
+                "Structured DB SELECT limit must be a non-negative safe integer.",
             );
         }
         limitClause = ` LIMIT ${command.limit}`;

@@ -43,7 +43,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     const notifyAdaptersRoot = path.join(ctx.adaptersRoot, "notify");
     await gateway.discoverSenders(notifyAdaptersRoot);
     await gateway.loadPersistedConfigs();
-    gateway.registerCategory("system", "System Notifications");
+    gateway.registerCategory("system", "ui.reuse.system_notifications");
     ctx.log?.("info", "Notification senders discovered and configured.", {
         component: "notify-gateway",
         adaptersRoot: notifyAdaptersRoot,
@@ -151,13 +151,13 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
 
     ctx.uiRegistry?.registerAdminSection({
         id: "notifications",
-        label: "Notifications",
+        label: "ui.reuse.notifications",
         scriptUrl: "/static/gateways/notify/admin-section.js",
         stringsBaseUrl: "/static/gateways/notify/languages",
     });
     ctx.uiRegistry?.registerAdminSection({
         id: "broadcasts",
-        label: "Broadcasts",
+        label: "gateway.notify.admin.broadcast_label",
         scriptUrl: "/static/gateways/notify/broadcast-admin-section.js",
         stringsBaseUrl: "/static/gateways/notify/languages",
     });
@@ -167,7 +167,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     ctx.uiRegistry?.registerStaticDirectory("notify", uiDirectory);
     ctx.uiRegistry?.registerSettingsSection({
         id: "notifications",
-        label: "Notifications",
+        label: "ui.reuse.notifications",
         scriptUrl: "/static/gateways/notify/notification-prefs.js",
     });
     if (ctx.flow.exists("construct-settings-ui")) {

@@ -42,7 +42,7 @@ function fixture(context, { visible } = {}) {
             if (name === "tutorials/pages.js") return { mountTutorialProvider };
             if (name === "i18n.js")
                 return {
-                    createI18n: async () => ({ t: (key) => key }),
+                    createI18n: async () => ({ translate: (key) => key }),
                     extendI18n: async (base, urls) => {
                         catalogs.push(urls);
                         return base;

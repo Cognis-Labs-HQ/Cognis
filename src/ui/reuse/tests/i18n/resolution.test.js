@@ -35,15 +35,15 @@ test("core keys fall back to English per key even when only German was requested
     });
     const i18n = await host.createI18n({ preferredLanguages: ["de"] });
     assert.equal(i18n.locale, "de");
-    assert.equal(i18n.t("greeting"), "Hallo");
-    assert.equal(i18n.t("empty"), "English");
-    assert.equal(i18n.t("englishOnly"), "Available");
+    assert.equal(i18n.translate("greeting"), "Hallo");
+    assert.equal(i18n.translate("empty"), "English");
+    assert.equal(i18n.translate("englishOnly"), "Available");
     assert.equal(document.documentElement.lang, "de");
     assert.deepEqual(JSON.parse(host.storage.get("cognis_language_priority")), [
         "de",
         "en",
     ]);
-    assert.throws(() => i18n.t("absent"), {
+    assert.throws(() => i18n.translate("absent"), {
         code: "missing_translation",
         key: "absent",
     });
@@ -70,11 +70,13 @@ test("module and component bundles merge nonempty preferred values over English 
         moduleIds: ["example"],
         componentStringBaseUrls: ["/component"],
     });
-    assert.equal(i18n.t("title"), "Titel");
-    assert.equal(i18n.t("fallback"), "Fallback");
-    assert.equal(i18n.t("module.example.name"), "Beispiel");
-    assert.equal(i18n.t("module.example.help"), "Help");
-    assert.throws(() => i18n.t("foreign"), { code: "missing_translation" });
+    assert.equal(i18n.translate("title"), "Titel");
+    assert.equal(i18n.translate("fallback"), "Fallback");
+    assert.equal(i18n.translate("module.example.name"), "Beispiel");
+    assert.equal(i18n.translate("module.example.help"), "Help");
+    assert.throws(() => i18n.translate("foreign"), {
+        code: "missing_translation",
+    });
 });
 
 test("extending a resolver handles missing and empty keys without mutating preferences", async () => {
@@ -86,14 +88,17 @@ test("extending a resolver handles missing and empty keys without mutating prefe
     });
     host.storage.set("cognis_language_priority", '["de"]');
     const i18n = await host.extendI18n(
-        { locale: "de", t: (key) => (key === "base" ? "Basis" : "") },
+        { locale: "de", translate: (key) => (key === "base" ? "Basis" : "") },
         "/component",
     );
-    assert.equal(i18n.t("title"), "Titel");
-    assert.equal(i18n.t("fallback"), "Fallback");
-    assert.equal(i18n.t("base"), "Basis");
+    assert.equal(i18n.translate("title"), "Titel");
+    assert.equal(i18n.translate("fallback"), "Fallback");
+    assert.equal(i18n.translate("base"), "Basis");
     for (const key of ["absent", "empty"])
-        assert.throws(() => i18n.t(key), { code: "missing_translation", key });
+        assert.throws(() => i18n.translate(key), {
+            code: "missing_translation",
+            key,
+        });
     assert.equal(host.storage.get("cognis_language_priority"), '["de"]');
     assert.equal(document.documentElement.lang, "de");
 });
@@ -115,7 +120,10 @@ test("missing English keys in core, module and component resolvers reject empty 
         "module.example.empty",
         "componentEmpty",
     ])
-        assert.throws(() => i18n.t(key), { code: "missing_translation", key });
+        assert.throws(() => i18n.translate(key), {
+            code: "missing_translation",
+            key,
+        });
 });
 
 test("unavailable locale bundles log diagnostics and English fallback still resolves", async (context) => {
@@ -137,10 +145,10 @@ test("unavailable locale bundles log diagnostics and English fallback still reso
         `../../i18n.js?fixture=${crypto.randomUUID()}`
     );
     const i18n = await extendI18n(
-        { locale: "de", t: () => "" },
+        { locale: "de", translate: () => "" },
         "/missing-locale",
     );
-    assert.equal(i18n.t("title"), "English title");
+    assert.equal(i18n.translate("title"), "English title");
     const failure = failures.find(
         (entry) => entry.meta.path === "/missing-locale/de/strings.xml",
     );
@@ -177,7 +185,7 @@ test("background translation completion cannot overwrite a newer locale selectio
     pendingEnglish.resolve(xml({ title: "English" }));
     const i18n = await loadingCopy;
     assert.equal(i18n.locale, "en");
-    assert.equal(i18n.t("title"), "English");
+    assert.equal(i18n.translate("title"), "English");
     assert.deepEqual([...storage], currentPreferences);
     assert.equal(document.cookie, currentCookie);
     assert.equal(document.documentElement.lang, "de");
@@ -199,7 +207,7 @@ test("read-only translation fallback does not prune saved locale preferences", a
         persistLocale: false,
     });
     assert.equal(i18n.locale, "en");
-    assert.equal(i18n.t("title"), "English fallback");
+    assert.equal(i18n.translate("title"), "English fallback");
     assert.deepEqual([...storage], currentPreferences);
     assert.equal(document.cookie, currentCookie);
     assert.equal(document.documentElement.lang, "de");
@@ -209,12 +217,12 @@ test("warmed public component translations remain usable without network", async
     const host = await resolver({
         component: { en: { title: "Cached title" } },
     });
-    const base = { locale: "en", t: (key) => key };
+    const base = { locale: "en", translate: (key) => key };
     const first = await host.extendI18n(
         base,
         "/static/modules/example/languages",
     );
-    assert.equal(first.t("title"), "Cached title");
+    assert.equal(first.translate("title"), "Cached title");
     const requests = host.requests.length;
     globalThis.fetch = async () => {
         throw new TypeError("network unavailable");
@@ -223,7 +231,7 @@ test("warmed public component translations remain usable without network", async
         base,
         "/static/modules/example/languages",
     );
-    assert.equal(offline.t("title"), "Cached title");
+    assert.equal(offline.translate("title"), "Cached title");
     assert.equal(host.requests.length, requests);
 });
 
@@ -245,12 +253,15 @@ test("hyphenated module IDs load period-delimited translation namespaces without
         moduleIds: ["study-language-en"],
         persistLocale: false,
     });
-    assert.equal(i18n.t("module.study.language.en.name"), "English Study");
     assert.equal(
-        i18n.t("module.study.language.en.tutorial.title"),
+        i18n.translate("module.study.language.en.name"),
+        "English Study",
+    );
+    assert.equal(
+        i18n.translate("module.study.language.en.tutorial.title"),
         "Learn English",
     );
-    assert.throws(() => i18n.t("module.another.name"), {
+    assert.throws(() => i18n.translate("module.another.name"), {
         code: "missing_translation",
     });
     assert.ok(
@@ -269,14 +280,14 @@ test("required bundles distinguish unavailable catalogs from missing keys", asyn
     const { extendI18n } = await import(
         `../../i18n.js?fixture=${crypto.randomUUID()}`
     );
-    const base = { locale: "de", t: () => "" };
+    const base = { locale: "de", translate: () => "" };
     const options = { requireAvailableBundle: true };
     await assert.rejects(extendI18n(base, "/unavailable", options), {
         code: "translation_bundle_unavailable",
     });
     const i18n = await extendI18n(base, "/available", options);
-    assert.equal(i18n.t("title"), "English title");
-    assert.throws(() => i18n.t("absent"), {
+    assert.equal(i18n.translate("title"), "English title");
+    assert.throws(() => i18n.translate("absent"), {
         code: "missing_translation",
         key: "absent",
     });

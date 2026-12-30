@@ -75,7 +75,7 @@ test("clicking a Library row opens the editor with Save for permitted cards and 
                         layers: [{ id: "words", semanticRole: "lexicalUnit" }],
                     },
                 ],
-                i18n: { t: (key) => key },
+                i18n: { translate: (key) => key },
                 signal: new AbortController().signal,
             },
         );

@@ -52,12 +52,12 @@ export async function chooseLookupSuggestion(
         })
         .join("");
     const action = await openPopup({
-        title: i18n.t("gateway.study.library_lookup_multiple_title"),
+        title: i18n.translate("gateway.study.library_lookup_multiple_title"),
         body: `<div class="library-lookup-choices">${previews}</div>`,
         actions: [
             {
                 id: "continue",
-                label: i18n.t("ui.reuse.continue"),
+                label: i18n.translate("ui.reuse.continue"),
                 variant: "confirm",
                 disabled: !exact,
             },

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 import { pronunciationClass } from "/static/gateways/study/reuse/pronunciation.js";
 
 /** Resolve localized Library card values and render linked practice answers. */
@@ -9,7 +10,7 @@ function localizedMeaning(entry, layer, language) {
     return (
         translations?.[language] ||
         translations?.[language.split("-")[0]] ||
-        translations?.en ||
+        translations?.[DEFAULT_LOCALE] ||
         String(entry.fields?.definition ?? "")
     );
 }
@@ -20,7 +21,11 @@ function localizedMeaning(entry, layer, language) {
  * @param {string} language Viewer language.
  * @returns {{front: string, back: string, pronunciation: string}} Quiz text.
  */
-export function flashcardValues(detail, schemas = [], language = "en") {
+export function flashcardValues(
+    detail,
+    schemas = [],
+    language = DEFAULT_LOCALE,
+) {
     const entry = detail.entry;
     const schema = schemas.find((schema) => schema.id === entry.schemaId);
     const layer = schema?.layers.find((layer) => layer.id === entry.layer);

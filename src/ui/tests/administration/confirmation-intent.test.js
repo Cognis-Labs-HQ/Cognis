@@ -41,11 +41,11 @@ for (const locale of ["en", "de", "id", "ja"]) {
             assert.ok(confirm.classList.contains("btn-cancel"));
             assert.equal(
                 cancel.textContent.trim(),
-                fixture.i18n.t("ui.reuse.cancel"),
+                fixture.i18n.translate("ui.reuse.cancel"),
             );
             assert.equal(
                 confirm.textContent.trim(),
-                fixture.i18n.t("ui.reuse.disable"),
+                fixture.i18n.translate("ui.reuse.disable"),
             );
             assert.ok(
                 overlay
@@ -503,7 +503,8 @@ test("retained module rejection preserves the existing setup warning", async (co
     assert.ok(
         fixture.events.some(
             (event) =>
-                event[0] === fixture.i18n.t("ui.app.admin.setup_required") &&
+                event[0] ===
+                    fixture.i18n.translate("ui.app.admin.setup_required") &&
                 event[1]?.variant === "warning",
         ),
     );
@@ -587,7 +588,7 @@ for (const gateway of [
             fixture.events.some(
                 (event) =>
                     event[0] ===
-                    fixture.i18n.t("ui.app.admin.toggle_incomplete"),
+                    fixture.i18n.translate("ui.app.admin.toggle_incomplete"),
             ),
         );
         fixture.change("gateway", false);
@@ -613,7 +614,8 @@ test("optional navbar failure does not lock a successfully refreshed gateway", a
     );
     assert.ok(
         fixture.events.some(
-            (event) => event[0] === fixture.i18n.t("ui.reuse.load_failed"),
+            (event) =>
+                event[0] === fixture.i18n.translate("ui.reuse.load_failed"),
         ),
     );
 });
@@ -728,7 +730,8 @@ for (const target of ["gateway", "adapter"]) {
         assert.equal(fixture.writes().length, 1);
         assert.ok(
             fixture.events.some(
-                (event) => event[0] === fixture.i18n.t("ui.reuse.load_failed"),
+                (event) =>
+                    event[0] === fixture.i18n.translate("ui.reuse.load_failed"),
             ),
         );
     });

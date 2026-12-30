@@ -12,16 +12,16 @@
  *     'gateway.auth.security.reset_failed',
  *   );
  *
- * @param {{ t: (key: string) => string }} i18n
+ * @param {{ translate: (key: string) => string }} i18n
  * @param {unknown} message
  * @param {string} fallbackKey
  * @returns {string}
  */
 export function resolveLocalizedMessage(i18n, message, fallbackKey) {
     if (typeof message !== "string" || !message.trim()) {
-        return i18n.t(fallbackKey);
+        return i18n.translate(fallbackKey);
     }
-    const translated = i18n.t(message);
+    const translated = i18n.translate(message);
     if (typeof translated === "string" && translated.trim()) {
         return translated;
     }

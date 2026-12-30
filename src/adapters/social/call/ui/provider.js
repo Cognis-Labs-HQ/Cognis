@@ -156,13 +156,13 @@ async function createStage(call) {
     stage.dataset.callId = call.id;
     stage.dataset.roomId = call.roomId;
     stage.innerHTML = `<div class="social-call-stage__toolbar"><button type="button" class="social-call-stage__back btn-neutral" hidden><span class="social-call-stage__back-icon" aria-hidden="true"></span></button></div><div class="social-call-stage__ringing"><p></p><button type="button" class="social-call-stage__hangup btn-cancel"><img src="/static/adapters/social/call/hangup.svg" alt="" /></button></div>`;
-    const moveToPipLabel = i18n.t("adapter.social.call.move_to_pip");
-    const hangupLabel = i18n.t("adapter.social.call.hangup");
+    const moveToPipLabel = i18n.translate("adapter.social.call.move_to_pip");
+    const hangupLabel = i18n.translate("adapter.social.call.hangup");
     const initialBackButton = stage.querySelector(".social-call-stage__back");
     initialBackButton.title = moveToPipLabel;
     initialBackButton.setAttribute("aria-label", moveToPipLabel);
     stage.querySelector(".social-call-stage__ringing p").textContent = i18n
-        .t("adapter.social.call.ringing")
+        .translate("adapter.social.call.ringing")
         .replace("{{user}}", otherParticipantLabel(call));
     const initialHangupButton = stage.querySelector(
         ".social-call-stage__hangup",
@@ -195,7 +195,7 @@ async function createStage(call) {
                         error,
                     });
                     showToast(
-                        (await getCallI18n()).t(
+                        (await getCallI18n()).translate(
                             "adapter.social.call.leave_failed",
                         ),
                         { variant: "error" },
@@ -226,12 +226,12 @@ async function createStage(call) {
                 await updateCall(call.id, "hangup");
                 await cleanup({ leave: false });
                 announceRoomCall(call.roomId, false);
-                showToast(i18n.t("adapter.social.call.cancelled"), {
+                showToast(i18n.translate("adapter.social.call.cancelled"), {
                     variant: "info",
                 });
             } catch (error) {
                 void log("error", "[calls] Failed to cancel call", error);
-                showToast(i18n.t("adapter.social.call.cancel_failed"), {
+                showToast(i18n.translate("adapter.social.call.cancel_failed"), {
                     variant: "error",
                 });
             }
@@ -290,24 +290,24 @@ async function returnCallStageToMessages(callStage) {
 async function requestFloatingCallClose(call, callStage) {
     if (isCurrentMessagesRoom(callStage)) return "dock";
     const result = await openPopup({
-        title: callStage.i18n.t("adapter.social.call.close_pip_title"),
-        body: callStage.i18n.t("adapter.social.call.close_pip_body"),
+        title: callStage.i18n.translate("adapter.social.call.close_pip_title"),
+        body: callStage.i18n.translate("adapter.social.call.close_pip_body"),
         actions: [
             {
                 id: "return",
-                label: callStage.i18n.t(
+                label: callStage.i18n.translate(
                     "adapter.social.call.return_to_messages",
                 ),
                 variant: "confirm",
             },
             {
                 id: "hangup",
-                label: callStage.i18n.t("adapter.social.call.hangup"),
+                label: callStage.i18n.translate("adapter.social.call.hangup"),
                 variant: "cancel",
             },
             {
                 id: "cancel",
-                label: callStage.i18n.t("adapter.social.call.cancel"),
+                label: callStage.i18n.translate("adapter.social.call.cancel"),
                 variant: "neutral",
             },
         ],
@@ -395,7 +395,7 @@ async function mountProviderAction(
                 "social-call-stage__pip-close floating-window-close btn-close btn-cancel";
             pipCloseButton.setAttribute(
                 "aria-label",
-                callStage.i18n.t("adapter.social.call.return_from_pip"),
+                callStage.i18n.translate("adapter.social.call.return_from_pip"),
             );
             componentHost.append(pipCloseButton);
             const releaseFloatingWindow = makeFloatingWindow(componentHost, {
@@ -422,7 +422,7 @@ async function mountProviderAction(
                             await callStage.cleanup({ leave: false });
                             announceRoomCall(call.roomId, false);
                             showToast(
-                                callStage.i18n.t(
+                                callStage.i18n.translate(
                                     "adapter.social.call.cancelled",
                                 ),
                                 { variant: "info" },
@@ -465,7 +465,7 @@ async function mountProviderAction(
                             error,
                         );
                         showToast(
-                            callStage.i18n.t(
+                            callStage.i18n.translate(
                                 "adapter.social.call.close_pip_failed",
                             ),
                             { variant: "error" },
@@ -525,7 +525,7 @@ async function waitForAnswer(call, callStage, signal, activationPermit) {
                     : current.endedBy === currentAccountId()
                       ? "adapter.social.call.cancelled"
                       : "adapter.social.call.declined";
-            showToast(i18n.t(key), { variant: "warning" });
+            showToast(i18n.translate(key), { variant: "warning" });
             return true;
         }
         await new Promise((resolve) =>
@@ -627,7 +627,9 @@ async function answerRequestedCall({ signal } = {}) {
     if (!mounted) {
         await callStage.cleanup();
         showToast(
-            (await getCallI18n()).t("adapter.social.call.provider_declined"),
+            (await getCallI18n()).translate(
+                "adapter.social.call.provider_declined",
+            ),
             { variant: "warning" },
         );
     }
@@ -641,12 +643,12 @@ async function declineCall(callId, roomId) {
         await updateCall(callId, "hangup");
         resolveCallPrompts(callId, roomId);
         announceRoomCall(roomId, false);
-        showToast(i18n.t("adapter.social.call.declined_self"), {
+        showToast(i18n.translate("adapter.social.call.declined_self"), {
             variant: "info",
         });
     } catch (error) {
         void log("error", "[calls] Failed to decline call", error);
-        showToast(i18n.t("adapter.social.call.decline_failed"), {
+        showToast(i18n.translate("adapter.social.call.decline_failed"), {
             variant: "error",
         });
     }
@@ -724,7 +726,9 @@ function installMessagesFlowHooks() {
             const key = eventKeys[input.event?.eventType];
             if (!key) return;
             const i18n = await getCallI18n();
-            data.text = i18n.t(key).replace("{name}", input.subjectLabel);
+            data.text = i18n
+                .translate(key)
+                .replace("{name}", input.subjectLabel);
         },
     );
     uiCtx.extendFlow(
@@ -746,7 +750,7 @@ function installMessagesFlowHooks() {
                 id: "social-call:start",
                 elementId: "messages-room-call-btn",
                 className: "messages-room-call-btn btn-confirm",
-                label: i18n.t("adapter.social.call.start_video_call"),
+                label: i18n.translate("adapter.social.call.start_video_call"),
                 active: action.state === "active",
                 iconSvg: videoIcon,
             });
@@ -757,13 +761,13 @@ function installMessagesFlowHooks() {
                 stageContext.data.actions.push({
                     id: "social-call:incoming-prompt",
                     placement: "after-header",
-                    label: i18n.t("adapter.social.call.incoming_call"),
+                    label: i18n.translate("adapter.social.call.incoming_call"),
                     actions: [
                         {
                             id: "call:answer",
                             callId: action.call.id,
                             roomId: action.roomId,
-                            label: i18n.t("adapter.social.call.answer"),
+                            label: i18n.translate("adapter.social.call.answer"),
                             className: "btn-confirm",
                             iconSvg: answerIcon,
                         },
@@ -771,7 +775,9 @@ function installMessagesFlowHooks() {
                             id: "call:decline",
                             callId: action.call.id,
                             roomId: action.roomId,
-                            label: i18n.t("adapter.social.call.decline"),
+                            label: i18n.translate(
+                                "adapter.social.call.decline",
+                            ),
                             className: "btn-cancel",
                             iconSvg: declineIcon,
                         },

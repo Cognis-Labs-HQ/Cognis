@@ -73,18 +73,22 @@ export function createRoomLeaveAction({
                 const result = await openPopup({
                     signal: action.signal,
                     onOpen: () => action.current(),
-                    title: i18n.t("module.social.messages.leave_confirm_title"),
-                    body: `<p>${escapeHtml(i18n.t("module.social.messages.leave_confirm_body").replace("{name}", handle))}</p>`,
+                    title: i18n.translate(
+                        "module.social.messages.leave_confirm_title",
+                    ),
+                    body: `<p>${escapeHtml(i18n.translate("module.social.messages.leave_confirm_body").replace("{name}", handle))}</p>`,
                     variant: "danger",
                     actions: [
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "neutral",
                         },
                         {
                             id: "confirm",
-                            label: i18n.t("module.social.messages.leave_room"),
+                            label: i18n.translate(
+                                "module.social.messages.leave_room",
+                            ),
                             variant: "cancel",
                         },
                     ],
@@ -109,7 +113,9 @@ export function createRoomLeaveAction({
                 if (!response.ok) {
                     if (action.current())
                         showToast(
-                            i18n.t("module.social.messages.leave_failed"),
+                            i18n.translate(
+                                "module.social.messages.leave_failed",
+                            ),
                             { variant: "error" },
                         );
                     return;
@@ -117,9 +123,12 @@ export function createRoomLeaveAction({
                 acknowledged = true;
                 unavailable.add(roomId);
                 if (!action.current()) return;
-                showToast(i18n.t("module.social.messages.leave_succeeded"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.leave_succeeded"),
+                    {
+                        variant: "success",
+                    },
+                );
                 await reloadRoomsList({
                     requireLive: true,
                     isCurrent: action.current,
@@ -141,7 +150,7 @@ export function createRoomLeaveAction({
                 });
                 if (action.current())
                     showToast(
-                        i18n.t(
+                        i18n.translate(
                             acknowledged
                                 ? "module.social.messages.leave_refresh_failed"
                                 : dispatched

@@ -29,8 +29,8 @@ function renderFallbackBody(i18n, messageKey) {
     return `
         <section class="share-window-body">
             <div class="share-empty-state">
-                <h2>${escapeHtml(i18n.t("share.page_title"))}</h2>
-                <p>${escapeHtml(i18n.t(messageKey))}</p>
+                <h2>${escapeHtml(i18n.translate("share.page_title"))}</h2>
+                <p>${escapeHtml(i18n.translate(messageKey))}</p>
             </div>
         </section>
     `;
@@ -40,14 +40,14 @@ function updatePageDescriptor(root, i18n, subtitleKey) {
     const context = root.querySelector(".page-context");
     const subtitle = context?.querySelector("p");
     if (subtitle instanceof HTMLElement) {
-        subtitle.textContent = i18n.t(subtitleKey);
+        subtitle.textContent = i18n.translate(subtitleKey);
     }
 }
 
 async function navigateToShareError(i18n, reason, showFallback) {
     const notFound = reason === "share_not_found";
     const code = notFound ? "404" : "410";
-    const message = i18n.t(
+    const message = i18n.translate(
         notFound ? "share.error.not_found" : "share.error.expired",
     );
     const destination = `/error?code=${code}&message=${encodeURIComponent(message)}`;
@@ -69,7 +69,7 @@ async function navigateToShareError(i18n, reason, showFallback) {
 function buildShareElement(state) {
     return {
         id: state.loading ? "share-page" : "share-status",
-        label: state.i18n.t("share.page_title"),
+        label: state.i18n.translate("share.page_title"),
         pinned: true,
         gridSize: {
             default: [12, 10],
@@ -83,7 +83,7 @@ function buildShareElement(state) {
                         <section class="share-window-body">
                             <div class="share-loading-state">
                                 <span class="share-spinner" aria-hidden="true"></span>
-                                <p>${escapeHtml(state.i18n.t("share.loading"))}</p>
+                                <p>${escapeHtml(state.i18n.translate("share.loading"))}</p>
                             </div>
                         </section>
                     </div>
@@ -119,8 +119,8 @@ export async function mount(
         i18n: state.i18n,
         preferenceKey: "share-page-layout",
         pageContext: {
-            title: state.i18n.t("share.page_title"),
-            subtitle: state.i18n.t("share.subtitle"),
+            title: state.i18n.translate("share.page_title"),
+            subtitle: state.i18n.translate("share.subtitle"),
         },
         showTopbar: true,
         showNavbar: false,
@@ -183,8 +183,8 @@ export async function mount(
             "share.session.closed.title",
         );
         void openGuestBlockedPopup({
-            title: state.i18n.t("share.session.closed.title"),
-            message: state.i18n.t("share.session.closed.message"),
+            title: state.i18n.translate("share.session.closed.title"),
+            message: state.i18n.translate("share.session.closed.message"),
             allowBackNavigation: false,
             mandatory: true,
             signal,

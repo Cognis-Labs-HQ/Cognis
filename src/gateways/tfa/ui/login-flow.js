@@ -21,7 +21,7 @@ function setActiveTfaInputPresentation(i18n, method, tfaCodeInput) {
     }
     const placeholderKey =
         method?.loginUi?.placeholderKey ?? "ui.app.login.tfa.code_placeholder";
-    const placeholderText = i18n.t(placeholderKey);
+    const placeholderText = i18n.translate(placeholderKey);
     tfaCodeInput.placeholder = placeholderText;
     tfaCodeInput.setAttribute("aria-label", placeholderText);
     const maxLength = method?.challenge?.maxLength;
@@ -152,7 +152,7 @@ function resolveTranslatedMessage(i18n, key) {
     if (typeof key !== "string" || !key.trim()) {
         return null;
     }
-    const translated = i18n.t(key);
+    const translated = i18n.translate(key);
     if (translated && translated !== key) {
         return translated;
     }
@@ -182,7 +182,7 @@ function resolveTranslatedTfaErrorMessage(i18n, message) {
     }
     return (
         resolveTranslatedMessage(i18n, normalizedMessage) ||
-        i18n.t("ui.app.login.tfa.error_invalid")
+        i18n.translate("ui.app.login.tfa.error_invalid")
     );
 }
 
@@ -374,9 +374,12 @@ export async function createTfaLoginClient({
                     return;
                 }
                 deliveryToastShownOnce = true;
-                showToast(i18n.t(`ui.app.login.tfa.resend_${deliveryStatus}`), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate(`ui.app.login.tfa.resend_${deliveryStatus}`),
+                    {
+                        variant: "success",
+                    },
+                );
             };
 
             const setResendStateForMethod = (
@@ -405,12 +408,12 @@ export async function createTfaLoginClient({
                 if (pendingMethodIds.has(method.id)) {
                     resendLocked = true;
                     syncDisabledResendState();
-                    resendLink.textContent = i18n.t(
+                    resendLink.textContent = i18n.translate(
                         "ui.app.login.tfa.resend_pending",
                     );
                     return;
                 }
-                resendLink.textContent = i18n.t(
+                resendLink.textContent = i18n.translate(
                     "ui.app.login.tfa.resend_action",
                 );
                 if (!resendAt || resendAt <= Date.now()) {
@@ -435,7 +438,9 @@ export async function createTfaLoginClient({
                         signal: promptSignal,
                         format: (seconds) =>
                             i18n
-                                .t("ui.app.login.tfa.resend_rate_limited")
+                                .translate(
+                                    "ui.app.login.tfa.resend_rate_limited",
+                                )
                                 .replace("{seconds}", String(seconds)),
                         setDisabled: (locked) => {
                             resendLocked = locked;
@@ -468,7 +473,7 @@ export async function createTfaLoginClient({
                     errorName,
                 });
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         expired
                             ? "ui.app.login.tfa.resend_expired"
                             : "ui.app.login.tfa.resend_unconfirmed",
@@ -494,9 +499,12 @@ export async function createTfaLoginClient({
                     deliveryToastShownOnce = false;
                     showDeliveryToastOnce(outcome);
                 } else {
-                    showToast(i18n.t("ui.app.login.tfa.resend_received"), {
-                        variant: "info",
-                    });
+                    showToast(
+                        i18n.translate("ui.app.login.tfa.resend_received"),
+                        {
+                            variant: "info",
+                        },
+                    );
                 }
                 return true;
             };
@@ -519,7 +527,7 @@ export async function createTfaLoginClient({
                     });
                     return;
                 }
-                i18n.t("ui.app.login.tfa.resend_pending");
+                i18n.translate("ui.app.login.tfa.resend_pending");
                 resendLocked = true;
                 pendingMethodIds.add(methodId);
                 setResendStateForMethod(resolveMethod(methodId), {
@@ -620,7 +628,7 @@ export async function createTfaLoginClient({
                 fields instanceof HTMLElement &&
                 fields.childElementCount === 0
             ) {
-                const placeholderText = i18n.t(
+                const placeholderText = i18n.translate(
                     "ui.app.login.tfa.code_placeholder",
                 );
                 fields.innerHTML = `
