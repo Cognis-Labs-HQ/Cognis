@@ -113,7 +113,7 @@ export async function mount(root, { signal } = {}) {
         const container = root.querySelector("#license-sections");
         if (!container) return;
         if (loadError) {
-            container.innerHTML = `<p class="license-load-error">${i18n.t("ui.app.license.load_error")}</p>`;
+            container.innerHTML = `<p class="license-load-error">${i18n.translate("ui.app.license.load_error")}</p>`;
             return;
         }
         if (sections.length === 0) {
@@ -132,7 +132,7 @@ export async function mount(root, { signal } = {}) {
     const elements = [
         {
             id: "license-reader",
-            label: i18n.t("ui.app.license.page_title"),
+            label: i18n.translate("ui.app.license.page_title"),
             gridSize: { default: [4, 8], min: [2, 4], max: "full" },
             render: () =>
                 `<div id="license-sections" class="license-sections"></div>`,
@@ -148,15 +148,15 @@ export async function mount(root, { signal } = {}) {
         i18n,
         onRender: renderSections,
         pageContext: {
-            title: i18n.t("ui.app.license.page_title"),
-            subtitle: i18n.t("ui.app.license.page_subtitle"),
+            title: i18n.translate("ui.app.license.page_title"),
+            subtitle: i18n.translate("ui.app.license.page_subtitle"),
         },
         toolbar: [
             {
                 id: "license-nav",
-                label: i18n.t("ui.reuse.navigation"),
+                label: i18n.translate("ui.reuse.navigation"),
                 render: () =>
-                    `<h3>${i18n.t("ui.reuse.navigation")}</h3><nav class="license-nav"></nav>`,
+                    `<h3>${i18n.translate("ui.reuse.navigation")}</h3><nav class="license-nav"></nav>`,
             },
         ],
         toolbarScrollable: true,

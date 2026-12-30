@@ -48,7 +48,7 @@ test("users role dropdown renders owner as a disabled display select", () => {
     );
     assert.doesNotMatch(
         source,
-        /\? escapeHtml\(i18n\.t\("ui\.reuse\.role_owner"\)\)/,
+        /\? escapeHtml\(i18n\.translate\("ui\.reuse\.role_owner"\)\)/,
     );
 });
 
@@ -168,6 +168,6 @@ test("users storage quotas open from the hamburger menu with unit selectors", ()
     assert.match(source, /id: "storage-quotas"/);
     assert.doesNotMatch(
         source,
-        /<th>\$\{escapeHtml\(i18n\.t\("ui\.app\.users\.storage_quotas"\)\)\}<\/th>/,
+        /<th>\$\{escapeHtml\(i18n\.translate\("ui\.app\.users\.storage_quotas"\)\)\}<\/th>/,
     );
 });

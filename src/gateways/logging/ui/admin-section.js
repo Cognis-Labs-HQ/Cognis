@@ -62,11 +62,14 @@ function renderLogRow(entry, i18n, escapeHtml) {
     const level = String(entry.level ?? "info").toLowerCase();
     const timestamp = formatDateTime(
         entry.ts,
-        i18n.t("ui.app.admin.logs.time_unknown"),
+        i18n.translate("ui.app.admin.logs.time_unknown"),
         { includeSeconds: true },
     );
     const message = escapeHtml(
-        String(entry.message ?? i18n.t("ui.app.admin.logs.message_missing")),
+        String(
+            entry.message ??
+                i18n.translate("ui.app.admin.logs.message_missing"),
+        ),
     );
     return `
       <article class="logs-stream-row logs-stream-row--${escapeHtml(level)}">
@@ -134,16 +137,16 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             ? page.items
                   .map((entry) => renderLogRow(entry, i18n, escapeHtml))
                   .join("")
-            : `<p class="logs-stream-empty">${escapeHtml(i18n.t("ui.app.admin.logs.empty"))}</p>`;
+            : `<p class="logs-stream-empty">${escapeHtml(i18n.translate("ui.app.admin.logs.empty"))}</p>`;
         const markup = page.totalCount
             ? renderPaginationControls({
                   page,
-                  ariaLabel: i18n.t("ui.app.admin.logs"),
+                  ariaLabel: i18n.translate("ui.app.admin.logs"),
                   escapeHtml,
                   labels: {
-                      previous: i18n.t("ui.reuse.previous"),
-                      next: i18n.t("ui.reuse.next"),
-                      status: i18n.t("ui.reuse.pagination_page"),
+                      previous: i18n.translate("ui.reuse.previous"),
+                      next: i18n.translate("ui.reuse.next"),
+                      status: i18n.translate("ui.reuse.pagination_page"),
                   },
               })
             : "";
@@ -224,7 +227,9 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
                     continue;
                 }
                 if (parsed.eventName === "snapshot_error") {
-                    setStatus(i18n.t("ui.app.admin.logs.snapshot_failed"));
+                    setStatus(
+                        i18n.translate("ui.app.admin.logs.snapshot_failed"),
+                    );
                     marker = buffer.indexOf("\n\n");
                     continue;
                 }
@@ -293,9 +298,9 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
             }
             void log("warn", "logging_stream_failed", streamError);
             reconnectAttempts += 1;
-            setStatus(i18n.t("ui.app.admin.logs.stream_failed"));
+            setStatus(i18n.translate("ui.app.admin.logs.stream_failed"));
             if (reconnectAttempts > MAX_SILENT_RECONNECT_ATTEMPTS) {
-                showToast(i18n.t("ui.app.admin.logs.stream_failed"), {
+                showToast(i18n.translate("ui.app.admin.logs.stream_failed"), {
                     variant: "warning",
                 });
                 reconnectAttempts = 0;
@@ -390,49 +395,67 @@ export function createAdminSection({ i18n, apiFetch, escapeHtml, showToast }) {
 
     return {
         id: "logs",
-        label: i18n.t("ui.app.admin.logs"),
+        label: i18n.translate("ui.app.admin.logs"),
         dataReady: Promise.all([stylesheetReady, ready]),
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-logs-layout",
-            heading: i18n.t("ui.app.admin.logs"),
+            heading: i18n.translate("ui.app.admin.logs"),
             elements: [
                 {
                     id: "logs-stream",
-                    label: i18n.t("ui.app.admin.logs.stream"),
+                    label: i18n.translate("ui.app.admin.logs.stream"),
                     pinned: true,
                     render: () =>
                         formatTemplate(template, {
                             filter_severity: escapeHtml(
-                                i18n.t("ui.app.admin.logs.filter_severity"),
+                                i18n.translate(
+                                    "ui.app.admin.logs.filter_severity",
+                                ),
                             ),
                             all: escapeHtml(
-                                i18n.t("ui.app.admin.logs.severity.all"),
+                                i18n.translate(
+                                    "ui.app.admin.logs.severity.all",
+                                ),
                             ),
-                            debug: escapeHtml(i18n.t("ui.reuse.debug")),
+                            debug: escapeHtml(i18n.translate("ui.reuse.debug")),
                             info: escapeHtml(
-                                i18n.t("ui.app.admin.logs.severity.info"),
+                                i18n.translate(
+                                    "ui.app.admin.logs.severity.info",
+                                ),
                             ),
                             warn: escapeHtml(
-                                i18n.t("ui.app.admin.logs.severity.warn"),
+                                i18n.translate(
+                                    "ui.app.admin.logs.severity.warn",
+                                ),
                             ),
                             error: escapeHtml(
-                                i18n.t("ui.app.admin.logs.severity.error"),
+                                i18n.translate(
+                                    "ui.app.admin.logs.severity.error",
+                                ),
                             ),
                             filter_keyword: escapeHtml(
-                                i18n.t("ui.app.admin.logs.filter_keyword"),
+                                i18n.translate(
+                                    "ui.app.admin.logs.filter_keyword",
+                                ),
                             ),
                             filter_keyword_placeholder: escapeHtml(
-                                i18n.t(
+                                i18n.translate(
                                     "ui.app.admin.logs.filter_keyword_placeholder",
                                 ),
                             ),
                             calendar: escapeHtml(
-                                i18n.t("gateway.logging.calendar"),
+                                i18n.translate("gateway.logging.calendar"),
                             ),
-                            month: escapeHtml(i18n.t("gateway.logging.month")),
-                            clear: escapeHtml(i18n.t("gateway.logging.clear")),
-                            refresh: escapeHtml(i18n.t("ui.reuse.refresh")),
+                            month: escapeHtml(
+                                i18n.translate("gateway.logging.month"),
+                            ),
+                            clear: escapeHtml(
+                                i18n.translate("gateway.logging.clear"),
+                            ),
+                            refresh: escapeHtml(
+                                i18n.translate("ui.reuse.refresh"),
+                            ),
                         }),
                 },
             ],

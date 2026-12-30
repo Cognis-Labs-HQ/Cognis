@@ -17,7 +17,7 @@ test("hyphenated module IDs select the same category in every locale with one bu
         { locale: "de" },
         async ({ locale }) => {
             locales.push(locale);
-            return { t: () => "Kommunikation" };
+            return { translate: () => "Kommunikation" };
         },
     );
     assert.deepEqual(locales, ["de"]);
@@ -38,7 +38,7 @@ test("generic translation keys never infer a category from the label", async () 
         { locale: "de" },
         async ({ locale }) => {
             locales.push(locale);
-            return { t: () => "Audio" };
+            return { translate: () => "Audio" };
         },
     );
     assert.deepEqual(locales, ["de"]);

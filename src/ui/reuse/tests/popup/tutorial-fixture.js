@@ -59,7 +59,7 @@ export async function tutorialFixture(context) {
         ctx,
         loadStyles: async () => {},
         hostI18n: {
-            t: (key) => {
+            translate: (key) => {
                 assert.ok(translations[key], key);
                 return translations[key];
             },

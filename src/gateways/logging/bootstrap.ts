@@ -834,7 +834,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     );
     ctx.uiRegistry?.registerAdminSection({
         id: "logs",
-        label: "Logs",
+        label: "ui.app.admin.logs",
         scriptUrl: "/static/gateways/logging/admin-section.js",
         stringsBaseUrl: "/static/gateways/logging/languages",
     });

@@ -1,3 +1,7 @@
+import {
+    DEFAULT_LOCALE,
+    SUPPORTED_LOCALES,
+} from "../../../../ui/reuse/locale-policy.js";
 import { fetchMarketplaceResource } from "./request.js";
 import { readFile } from "node:fs/promises";
 import { writeMarketplaceSnapshot } from "./persistence.js";
@@ -8,8 +12,6 @@ import type {
     ModuleDiscoveryResult,
 } from "./index.js";
 import { MarketplaceRepository } from "./repository.js";
-
-const MARKETPLACE_STRING_LOCALES = ["de", "en", "id", "ja"];
 
 function discoveryFailureReason(error: unknown): string {
     if (
@@ -331,7 +333,7 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       ? Object.fromEntries(
                                             (
                                                 await Promise.all(
-                                                    MARKETPLACE_STRING_LOCALES.map(
+                                                    SUPPORTED_LOCALES.map(
                                                         async (locale) => {
                                                             const id =
                                                                 await this.cacheRepositoryAsset(
@@ -360,7 +362,10 @@ export class MarketplaceServiceBase extends MarketplaceRepository {
                                       : undefined,
                               }
                             : undefined;
-                    if (manifest.ui?.stringsBaseUrl && !assetIds?.strings?.en) {
+                    if (
+                        manifest.ui?.stringsBaseUrl &&
+                        !assetIds?.strings?.[DEFAULT_LOCALE]
+                    ) {
                         throw new Error(
                             "module_catalog_english_strings_unavailable",
                         );

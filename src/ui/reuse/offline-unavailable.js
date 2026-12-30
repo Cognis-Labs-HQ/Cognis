@@ -19,8 +19,8 @@ export async function showOfflineUnavailable(root, isCurrent = () => true) {
         ? ""
         : renderInPageCallout({
               variant: "info",
-              title: i18n.t("ui.reuse.offline_mode_active"),
-              body: i18n.t("ui.reuse.offline_page_unavailable"),
+              title: i18n.translate("ui.reuse.offline_mode_active"),
+              body: i18n.translate("ui.reuse.offline_page_unavailable"),
           });
     content.innerHTML = `<div data-offline-unavailable>${fallback}</div>`;
 }

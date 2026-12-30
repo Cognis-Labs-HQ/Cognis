@@ -11,29 +11,31 @@ import { presentActivationGuidance } from "./activation-guidance.js";
 export function modulePreferenceLabels(i18n) {
     return {
         i18n,
-        title: i18n.t("ui.app.modules.preferences_title"),
-        save: i18n.t("ui.reuse.save"),
-        cancel: i18n.t("ui.reuse.cancel"),
-        information: i18n.t("ui.reuse.more_information"),
+        title: i18n.translate("ui.app.modules.preferences_title"),
+        save: i18n.translate("ui.reuse.save"),
+        cancel: i18n.translate("ui.reuse.cancel"),
+        information: i18n.translate("ui.reuse.more_information"),
     };
 }
 
 export function enableModuleWithIntegrityCheck(moduleId, i18n) {
     return enableModuleWithIntegrityAcknowledgement(moduleId, {
-        title: i18n.t("ui.app.modules.integrity_title"),
-        warning: i18n.t("ui.app.modules.integrity_warning"),
-        missingShasum: i18n.t("ui.app.modules.integrity_missing_shasum"),
-        missingFile: i18n.t("ui.app.modules.integrity_missing_file"),
-        mismatch: i18n.t("ui.app.modules.integrity_mismatch"),
-        expected: i18n.t("ui.app.modules.integrity_expected"),
-        actual: i18n.t("ui.app.modules.integrity_actual"),
-        acknowledge: i18n.t("ui.app.modules.integrity_acknowledge"),
-        cancel: i18n.t("ui.reuse.cancel"),
+        title: i18n.translate("ui.app.modules.integrity_title"),
+        warning: i18n.translate("ui.app.modules.integrity_warning"),
+        missingShasum: i18n.translate(
+            "ui.app.modules.integrity_missing_shasum",
+        ),
+        missingFile: i18n.translate("ui.app.modules.integrity_missing_file"),
+        mismatch: i18n.translate("ui.app.modules.integrity_mismatch"),
+        expected: i18n.translate("ui.app.modules.integrity_expected"),
+        actual: i18n.translate("ui.app.modules.integrity_actual"),
+        acknowledge: i18n.translate("ui.app.modules.integrity_acknowledge"),
+        cancel: i18n.translate("ui.reuse.cancel"),
     });
 }
 
 export async function activateModule(module, i18n, signal) {
-    const requiredMessage = i18n.t("ui.app.modules.config_required");
+    const requiredMessage = i18n.translate("ui.app.modules.config_required");
     const configRouteAvailable = await prepareRequiredModulePreferences(
         module,
         i18n,

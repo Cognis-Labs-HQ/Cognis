@@ -43,7 +43,7 @@ test("module dependencies are satisfied only when every dependency is enabled", 
 });
 
 test("dependency enablement failures resolve to a localized toast message", () => {
-    const i18n = { t: (key) => `translated:${key}` };
+    const i18n = { translate: (key) => `translated:${key}` };
     assert.equal(
         resolveModuleLifecycleErrorMessage(
             { code: "module_dependency_disabled" },
@@ -74,7 +74,7 @@ test("task failures use localized recovery instructions", () => {
         assert.equal(
             resolveModuleLifecycleErrorMessage(
                 { code, message: "Server message" },
-                { t: (key) => key },
+                { translate: (key) => key },
             ),
             "ui.app.modules.task." + key,
         );
@@ -128,7 +128,7 @@ test("module dependency popup renders navigable cards and action-specific labels
         source,
         /resolveModuleLifecycleErrorMessage\(\s*error,\s*i18n,?\s*\)/,
     );
-    assert.match(source, /label: i18n\.t\(`ui\.reuse\.\$\{action\}`\)/);
+    assert.match(source, /label: i18n\.translate\(`ui\.reuse\.\$\{action\}`\)/);
 
     const styles = await import("node:fs/promises").then(({ readFile }) =>
         readFile(new URL("../../styles/modules.css", import.meta.url), "utf8"),
@@ -197,7 +197,7 @@ test("installation and enablement both run dependency preflight", async () => {
 });
 
 test("dependency guidance distinguishes optional, required, mixed and ready states", () => {
-    const translate = { t: (key) => key };
+    const translate = { translate: (key) => key };
     const ready = (module) => ({
         ...module,
         installed: true,

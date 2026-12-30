@@ -1,3 +1,4 @@
+import * as bundled from "../../reuse/bundled-strings.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
@@ -116,7 +117,7 @@ test("runtime error popup suppresses crash dialogs for connection-interruption f
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -154,6 +155,7 @@ test("runtime error popup suppresses crash dialogs for connection-interruption f
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -193,7 +195,7 @@ test("runtime error popup uses full navigation fallback after reload-origin fail
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -246,6 +248,7 @@ test("runtime error popup uses full navigation fallback after reload-origin fail
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -286,7 +289,7 @@ test("runtime error popup preserves SPA back navigation when main boilerplate is
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -340,6 +343,7 @@ test("runtime error popup preserves SPA back navigation when main boilerplate is
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -380,7 +384,7 @@ test("runtime error popup keeps users on loaded pages after post-load crashes", 
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -425,6 +429,7 @@ test("runtime error popup keeps users on loaded pages after post-load crashes", 
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -453,7 +458,7 @@ test("runtime error popup caches main boilerplate lookup across recovery actions
         applyTheme() {},
         getStoredTheme: () => "light",
         shouldSuppressConnectionRecoveryPopup: () => false,
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         escapeHtml: String,
         getCurrentRoutePath: () => "/broken",
         normalizeSameOriginRoutePath: (value) => value,
@@ -483,6 +488,7 @@ test("runtime error popup caches main boilerplate lookup across recovery actions
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -529,7 +535,7 @@ test("runtime error popup copy action writes full crash detail text", async () =
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -594,6 +600,7 @@ test("runtime error popup copy action writes full crash detail text", async () =
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -664,7 +671,7 @@ test("runtime error popup copy action adds and removes copied class on success",
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -718,6 +725,7 @@ test("runtime error popup copy action adds and removes copied class on success",
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,
@@ -764,7 +772,7 @@ test("runtime error popup copy action skips class toggle when overlay is not an 
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -818,6 +826,7 @@ test("runtime error popup copy action skips class toggle when overlay is not an 
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,

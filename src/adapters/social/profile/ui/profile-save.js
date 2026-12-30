@@ -19,7 +19,9 @@ export async function saveProfileFields(
         if (!response.ok) throw new Error("profile_save_failed");
         const receipt = await response.json();
         delivered = true;
-        showToast(i18n.t("ui.app.profile.saved"), { variant: "success" });
+        showToast(i18n.translate("ui.app.profile.saved"), {
+            variant: "success",
+        });
         localStorage.setItem("cognis_display_name", fields.displayName);
         setState({
             profile: receipt.queued
@@ -44,7 +46,7 @@ export async function saveProfileFields(
             return;
         }
         showToast(
-            i18n.t(
+            i18n.translate(
                 error.message === "offline_outbox_full"
                     ? "ui.reuse.offline_buffer_full_body"
                     : "ui.app.profile.save_failed",

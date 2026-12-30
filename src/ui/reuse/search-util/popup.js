@@ -10,7 +10,7 @@
  *   search — ctx-backed search capability with component avenues.
  *
  * @example
- * openSearchPopup({ endpoint: "/api/v1/search", onSelect() {} });
+ * openSearchPopup({ i18n, endpoint: "/api/v1/search", onSelect() {} });
  *
  * @module reuse/search-util/popup
  */
@@ -41,12 +41,12 @@ import {
     filterVisibleSearchGroups,
     isSearchResultVisibleToUser,
     mergeSearchGroups,
-    normalizeSearchGroup,
     normalizeSearchOptions,
     resolvePopupPlaceholder,
 } from "./matching.js";
 import {
     filterApiFlatMatches,
+    normalizeApiGroup,
     filterApiGroupMatches,
     filterNavigableGroups,
     hasSelectableTarget,
@@ -60,7 +60,6 @@ import {
     renderFlatResults,
     renderGroupedResults,
     renderPageFindHighlights,
-    renderResultCategorySummary,
     renderSearchPendingMessage,
     renderSearchStatus,
     setCurrentPageFindMatch,
@@ -73,6 +72,7 @@ let latestSearchRunId = 0;
 let activeSearchController = null;
 
 async function runSearch({
+    i18n,
     endpoint,
     query,
     resultsContainer,
@@ -88,7 +88,7 @@ async function runSearch({
     errorText,
 }) {
     if (query.length < MIN_SEARCH_QUERY_LENGTH) {
-        renderSearchPendingMessage(resultsContainer, categoriesContainer);
+        renderSearchPendingMessage(resultsContainer, categoriesContainer, i18n);
         return;
     }
 
@@ -158,7 +158,7 @@ async function runSearch({
     filterLocalGroupsIncrementally(
         localGroups,
         query,
-        { ...searchOptions, signal: requestController.signal },
+        { ...searchOptions, signal: requestController.signal, i18n },
         (matchedLocalGroups) => {
             const typedLocalGroups = filterSearchGroupsForType(
                 matchedLocalGroups,
@@ -205,7 +205,9 @@ async function runSearch({
                 typeof responseData[0] === "object" &&
                 "category" in responseData[0];
             const apiGroups = isGrouped
-                ? responseData.map(normalizeSearchGroup).filter(Boolean)
+                ? responseData
+                      .map((group) => normalizeApiGroup(group, i18n))
+                      .filter(Boolean)
                 : [];
             const matchedApiGroups = filterSearchGroupsForType(
                 filterVisibleSearchGroups(
@@ -273,6 +275,8 @@ export function registerSearchCategory(categoryId, provider, options = {}) {
 
 /**
  * Registers a component-owned content index with the global search popup.
+ * Providers receive the active i18n resolver. Return groups with a stable
+ * category for matching and a localized categoryLabel for headings and filters.
  *
  * @param {string} categoryId
  * @param {() => object|object[]} provider
@@ -330,15 +334,16 @@ export function openSearchPopup({
     onClose,
     placeholder = "",
     category = "",
-    ariaLabel = "Search",
-    noResultsText = "No results found.",
-    confirmLabel = "Add selected",
+    i18n,
+    ariaLabel = i18n.translate("ui.layout.search.aria"),
+    noResultsText = i18n.translate("ui.layout.search.no_results"),
+    confirmLabel = i18n.translate("ui.layout.search.confirm"),
     typeFilter = "",
     localGroups = [],
     multiSelect = false,
     showOptions = true,
-    searchingText = "Searching…",
-    errorText = "Search failed. Please try again.",
+    searchingText = i18n.translate("ui.layout.search.searching"),
+    errorText = i18n.translate("ui.layout.search.failed"),
 }) {
     const existingOverlay = document.querySelector(
         ".search-popup-overlay[data-popup-active]",
@@ -364,7 +369,10 @@ export function openSearchPopup({
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.className = "search-popup-close btn-cancel";
-    closeButton.setAttribute("aria-label", "Close search");
+    closeButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.close"),
+    );
     const closeIcon = document.createElement("span");
     closeIcon.className = "search-popup-close-icon";
     closeIcon.setAttribute("aria-hidden", "true");
@@ -373,14 +381,17 @@ export function openSearchPopup({
     const input = document.createElement("input");
     input.type = "search";
     input.className = "search-popup-input";
-    input.placeholder = resolvePopupPlaceholder(placeholder, category);
+    input.placeholder = resolvePopupPlaceholder(placeholder, category, i18n);
     input.setAttribute("aria-label", ariaLabel);
     input.setAttribute("autocomplete", "off");
 
     const clearButton = document.createElement("button");
     clearButton.type = "button";
     clearButton.className = "search-popup-clear btn-neutral";
-    clearButton.setAttribute("aria-label", "Clear search");
+    clearButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.clear"),
+    );
     const clearIcon = document.createElement("span");
     clearIcon.className = "search-popup-clear-icon";
     clearIcon.setAttribute("aria-hidden", "true");
@@ -407,12 +418,18 @@ export function openSearchPopup({
     const previousFindButton = document.createElement("button");
     previousFindButton.type = "button";
     previousFindButton.className = "search-popup-page-find-nav";
-    previousFindButton.setAttribute("aria-label", "Previous match");
+    previousFindButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.previous"),
+    );
     previousFindButton.textContent = "↑";
     const nextFindButton = document.createElement("button");
     nextFindButton.type = "button";
     nextFindButton.className = "search-popup-page-find-nav";
-    nextFindButton.setAttribute("aria-label", "Next match");
+    nextFindButton.setAttribute(
+        "aria-label",
+        i18n.translate("ui.layout.search.next"),
+    );
     nextFindButton.textContent = "↓";
     pageFindControls.append(
         pageFindCounter,
@@ -427,10 +444,13 @@ export function openSearchPopup({
         const optionsBar = document.createElement("div");
         optionsBar.className = "search-popup-options";
         const optionConfigs = [
-            ["wholeWord", "Whole word"],
-            ["regex", "Regex"],
-            ["caseSensitive", "Case-sensitive"],
-            ["onThisPage", "On this page"],
+            ["wholeWord", i18n.translate("ui.layout.search.whole_word")],
+            ["regex", i18n.translate("ui.layout.search.regex")],
+            [
+                "caseSensitive",
+                i18n.translate("ui.layout.search.case_sensitive"),
+            ],
+            ["onThisPage", i18n.translate("ui.layout.search.on_page")],
         ];
         for (const [optionName, label] of optionConfigs) {
             const button = document.createElement("button");
@@ -534,7 +554,7 @@ export function openSearchPopup({
     document.body.appendChild(overlay);
     const focusLifecycle = bindPopupFocus(overlay, invoker);
     lockSearchPopupScroll();
-    renderSearchPendingMessage(resultsContainer, categoriesContainer);
+    renderSearchPendingMessage(resultsContainer, categoriesContainer, i18n);
 
     let closeStarted = false;
     const closeOverlay = () => {
@@ -589,12 +609,17 @@ export function openSearchPopup({
         }
         if (currentQuery.length < MIN_SEARCH_QUERY_LENGTH) {
             latestSearchRunId += 1;
-            renderSearchPendingMessage(resultsContainer, categoriesContainer);
+            renderSearchPendingMessage(
+                resultsContainer,
+                categoriesContainer,
+                i18n,
+            );
             return;
         }
         debounceTimer = setTimeout(
             () =>
                 runSearch({
+                    i18n,
                     endpoint,
                     query: currentQuery,
                     resultsContainer,
@@ -669,8 +694,9 @@ export function createSearchBar({
     onSelect,
     placeholder = "",
     category = "",
-    ariaLabel = "Search",
-    noResultsText = "No results found.",
+    i18n,
+    ariaLabel = i18n.translate("ui.layout.search.aria"),
+    noResultsText = i18n.translate("ui.layout.search.no_results"),
     typeFilter = "",
     localGroups = [],
 }) {
@@ -703,6 +729,7 @@ export function createSearchBar({
             return;
         }
         const close = openSearchPopup({
+            i18n,
             endpoint,
             onSelect: (result) => {
                 closePopup = null;

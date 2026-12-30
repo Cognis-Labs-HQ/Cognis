@@ -38,7 +38,7 @@ class Element {
 class Input extends Element {}
 class Select extends Element {}
 
-function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
+function fixture(payload, i18n = { translate: (key) => `translated:${key}` }) {
     const fields = new Map();
     const tooltips = [];
     const requests = [];
@@ -324,7 +324,7 @@ for (const englishHelp of [true, false]) {
             assert.equal(host.tooltips[0].text, "Controls the provider limit.");
             assert.equal(
                 host.tooltips[0].ariaLabel,
-                i18n.t("ui.reuse.more_information"),
+                i18n.translate("ui.reuse.more_information"),
             );
         } else {
             await assert.rejects(host.open(), {

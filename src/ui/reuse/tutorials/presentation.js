@@ -145,7 +145,10 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         panel.className = "tutorial-callout";
         panel.tabIndex = -1;
         panel.setAttribute("role", "region");
-        panel.setAttribute("aria-label", hostI18n.t("ui.reuse.tutorials"));
+        panel.setAttribute(
+            "aria-label",
+            hostI18n.translate("ui.reuse.tutorials"),
+        );
         const id = `tutorial-${crypto.randomUUID()}`;
         const title = document.createElement("h2");
         title.id = id + "-title";
@@ -156,14 +159,14 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         progress.setAttribute("aria-live", "polite");
         progress.setAttribute("aria-atomic", "true");
         progress.textContent = hostI18n
-            .t("ui.tutorial.progress")
+            .translate("ui.tutorial.progress")
             .replace("{{current}}", String(index + 1))
             .replace("{{total}}", String(total));
         const body = document.createElement("p");
         body.textContent = waiting
             ? text.body +
               " " +
-              hostI18n.t(
+              hostI18n.translate(
                   missing ? "ui.tutorial.missing" : "ui.tutorial.waiting",
               )
             : text.body;
@@ -189,7 +192,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         ) =>
             items.push({
                 id,
-                label: hostI18n.t(key),
+                label: hostI18n.translate(key),
                 execute(event) {
                     // Progression can dispose this menu before the click bubbles.
                     event.stopPropagation();
@@ -223,7 +226,7 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
             button("skip", "ui.reuse.skip", actions.skip, false, "cancel");
         const menu = createFloatingMenu({
             document,
-            label: hostI18n.t("ui.reuse.tutorials"),
+            label: hostI18n.translate("ui.reuse.tutorials"),
             signal: scoped,
             items,
             lease: menuLease,

@@ -88,7 +88,7 @@
   <string name="ui.app.login.not_registered.title">Belum Terdaftar?</string>
   <string name="ui.app.login.not_registered.body">Buat akun gratis dan mulai hari ini.</string>
   <string name="ui.app.login.not_registered.link">Daftar Sekarang!</string>
-  <string name="ui.page.title.login">Cognis - Login</string>
+  <string name="ui.page.title.login">Cognis - Masuk</string>
   <string name="ui.app.login.reason.account_archived">Akun Anda diarsipkan. Hubungi administrator untuk memulihkan akses.</string>
   <string name="ui.app.login.reason.account_deactivated">Akun Anda dinonaktifkan. Masuk lagi untuk memulihkan interaksi.</string>
   <string name="ui.app.login.sso_callback_failed">Single sign-on tidak dapat diselesaikan. Silakan coba lagi.</string>

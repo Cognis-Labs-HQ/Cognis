@@ -38,7 +38,7 @@ test(
         const root = document.querySelector("main");
         const definition = createAdminSection({
             escapeHtml: String,
-            i18n: {t: key => key === "ui.reuse.pagination_page" ? "Page {{current}} of {{total}}" : key},
+            i18n: {translate: key => key === "ui.reuse.pagination_page" ? "Page {{current}} of {{total}}" : key},
             apiFetch: async (path,{limit}) => new Response(new ReadableStream({
                 start(controller) {
                     const params=new URL(path,location.href).searchParams;

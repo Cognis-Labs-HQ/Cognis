@@ -109,7 +109,7 @@ export function selectedRoomTitle(room, currentAccountId) {
 }
 
 function renderMemberCountControl(room, members, i18n) {
-    const label = `${String(members.length)} ${i18n.t("module.social.messages.members")}`;
+    const label = `${String(members.length)} ${i18n.translate("module.social.messages.members")}`;
     if (room?.kind !== "group") {
         return `<span class="messages-thread-subtitle">${escapeHtml(label)}</span>`;
     }
@@ -186,7 +186,7 @@ function renderRoomAvatar(room, currentAccountId) {
 
 /** @param {object} i18n Localized labels. @returns {string} Conversation selection prompt. */
 export function renderConversationPrompt(i18n) {
-    return `<p class="messages-empty">${escapeHtml(i18n.t("module.social.messages.choose_conversation"))}</p>`;
+    return `<p class="messages-empty">${escapeHtml(i18n.translate("module.social.messages.choose_conversation"))}</p>`;
 }
 
 export function renderThreadHeader(
@@ -223,10 +223,10 @@ export function renderThreadHeader(
       </div>
       <div class="messages-thread-actions">
         ${headerActions.map(renderActionButton).join("")}
-        ${canSetAvatar ? `<label class="messages-room-avatar-btn">${escapeHtml(i18n.t("module.social.messages.set_avatar"))}<input id="messages-room-avatar-input" type="file" accept="image/*" hidden /></label>` : ""}
+        ${canSetAvatar ? `<label class="messages-room-avatar-btn">${escapeHtml(i18n.translate("module.social.messages.set_avatar"))}<input id="messages-room-avatar-input" type="file" accept="image/*" hidden /></label>` : ""}
         ${
             leaveHandle
-                ? `<button id="messages-room-leave-btn" class="messages-room-leave-btn btn-cancel" type="button" data-leave-handle="${escapeHtml(leaveHandle)}">${escapeHtml(i18n.t("module.social.messages.leave_room"))}</button>`
+                ? `<button id="messages-room-leave-btn" class="messages-room-leave-btn btn-cancel" type="button" data-leave-handle="${escapeHtml(leaveHandle)}">${escapeHtml(i18n.translate("module.social.messages.leave_room"))}</button>`
                 : ""
         }
       </div>
@@ -248,7 +248,7 @@ export function renderRoomList({
     formatRoomListAvatar,
 }) {
     if (!rooms.length) {
-        return `<li class="messages-empty">${escapeHtml(i18n.t("module.social.messages.empty"))}</li>`;
+        return `<li class="messages-empty">${escapeHtml(i18n.translate("module.social.messages.empty"))}</li>`;
     }
     const renderRoomItems = (roomItems) =>
         roomItems
@@ -269,7 +269,7 @@ export function renderRoomList({
                     room.lastMessagePreview ||
                     room.lastMessage?.senderDisplayName ||
                     room.lastMessage?.senderHandle ||
-                    i18n.t("module.social.messages.preview_encrypted");
+                    i18n.translate("module.social.messages.preview_encrypted");
                 const preview = String(previewSource)
                     .replace(/\s+/g, " ")
                     .trim();
@@ -283,7 +283,7 @@ export function renderRoomList({
                     ? " messages-room--archived"
                     : "";
                 const archivedHint = room.isArchived
-                    ? `<span class="messages-room-archived-hint">${escapeHtml(i18n.t("module.social.messages.archived_locked"))}</span>`
+                    ? `<span class="messages-room-archived-hint">${escapeHtml(i18n.translate("module.social.messages.archived_locked"))}</span>`
                     : "";
                 return `
           <li class="messages-room ${isActive ? "messages-room--active" : ""}${archivedClass}${unreadClass}" data-chat-id="${escapeHtml(room.id)}" data-room-id="${escapeHtml(room.id)}" data-search-label="${escapeHtml(titleSource)}" data-search-text="${escapeHtml(`${titleSource} ${preview}`)}">
@@ -307,10 +307,10 @@ export function renderRoomList({
     const archivedRooms = rooms.filter((room) => room.isArchived);
     const activeHtml = renderRoomItems(activeRooms);
     const requestsHtml = requestRooms.length
-        ? `<li class="messages-room-section-label">${escapeHtml(i18n.t("module.social.messages.requests_section"))}</li>${renderRoomItems(requestRooms)}`
+        ? `<li class="messages-room-section-label">${escapeHtml(i18n.translate("module.social.messages.requests_section"))}</li>${renderRoomItems(requestRooms)}`
         : "";
     const archivedHtml = archivedRooms.length
-        ? `<li class="messages-room-section-label">${escapeHtml(i18n.t("module.social.messages.archived_section"))}</li>${renderRoomItems(archivedRooms)}`
+        ? `<li class="messages-room-section-label">${escapeHtml(i18n.translate("module.social.messages.archived_section"))}</li>${renderRoomItems(archivedRooms)}`
         : "";
     return `${requestsHtml}${activeHtml}${archivedHtml}`;
 }
@@ -324,10 +324,10 @@ export function renderPendingRequestBanner(pendingRequest, i18n) {
         "";
     if (pendingRequest.direction === "incoming" && pendingRequest.canRespond) {
         return `<div class="messages-request-banner" data-request-id="${escapeHtml(pendingRequest.id)}">
-        <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_incoming").replace("{name}", requesterLabel))}</span>
+        <span class="messages-request-banner-text">${escapeHtml(i18n.translate("module.social.messages.request_banner_incoming").replace("{name}", requesterLabel))}</span>
         <div class="messages-request-banner-actions">
-          <button type="button" class="messages-request-banner-approve" aria-label="${escapeHtml(i18n.t("module.social.messages.approve_request"))}">✅</button>
-          <button type="button" class="messages-request-banner-reject" aria-label="${escapeHtml(i18n.t("module.social.messages.reject_request"))}">❌</button>
+          <button type="button" class="messages-request-banner-approve" aria-label="${escapeHtml(i18n.translate("module.social.messages.approve_request"))}">✅</button>
+          <button type="button" class="messages-request-banner-reject" aria-label="${escapeHtml(i18n.translate("module.social.messages.reject_request"))}">❌</button>
         </div>
       </div>`;
     }
@@ -338,7 +338,7 @@ export function renderPendingRequestBanner(pendingRequest, i18n) {
             pendingRequest.recipient?.accountId ||
             "";
         return `<div class="messages-request-banner">
-        <span class="messages-request-banner-text">${escapeHtml(i18n.t("module.social.messages.request_banner_outgoing").replace("{name}", recipientLabel))}</span>
+        <span class="messages-request-banner-text">${escapeHtml(i18n.translate("module.social.messages.request_banner_outgoing").replace("{name}", recipientLabel))}</span>
       </div>`;
     }
     return "";
@@ -367,9 +367,9 @@ export function syncComposerAvailability(room, i18n) {
     if (input) {
         input.disabled = !canSend;
         input.placeholder = canSend
-            ? i18n.t("module.social.messages.placeholder")
+            ? i18n.translate("module.social.messages.placeholder")
             : room?.isArchived
-              ? i18n.t("module.social.messages.archived_cannot_send")
+              ? i18n.translate("module.social.messages.archived_cannot_send")
               : "";
     }
     if (sendButton) {

@@ -56,4 +56,5 @@
   <string name="adapter.auth.ldap.server_url">LDAP サーバー URL</string>
   <string name="adapter.auth.ldap.user_dn">ユーザー DN</string>
   <string name="adapter.auth.ldap.discovery_succeeded">LDAP 接続に成功し、ディレクトリデータを検出しました。</string>
+  <string name="adapter.auth.ldap.uid_example">uid（OpenLDAP または FreeIPA）</string>
 </resources>

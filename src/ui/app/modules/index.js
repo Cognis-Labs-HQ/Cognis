@@ -145,7 +145,7 @@ const startMarketplacePolling = createModulesPagePolling({
     loadKnownModules: (signal) => loadKnownModules(false, signal),
     discoverSources: (signal) => discoverConfiguredSources(false, signal),
     log: (...args) => uiCtx.capabilities.get("ui:log")?.(...args),
-    translate: (key) => i18n.t(key),
+    translate: (key) => i18n.translate(key),
 });
 
 function renderAvailableVersion(module) {
@@ -175,7 +175,7 @@ function renderPresentationError(module) {
         module.presentationError === "missing_translation"
             ? "ui.app.modules.presentation_translation_missing"
             : "ui.app.modules.presentation_unavailable";
-    return `<p>${escapeHtml(i18n.t(key))}</p>`;
+    return `<p>${escapeHtml(i18n.translate(key))}</p>`;
 }
 
 function renderCard(module) {
@@ -187,7 +187,7 @@ function renderCard(module) {
     return `<article class="module-store-card" data-tutorial-module="${escapeHtml(module.id)}" data-module-uuid="${module.uuid}" tabindex="0">
       ${avatar}
       <div class="module-store-card-copy">
-        <div class="module-store-card-heading"><h3>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}${renderRestartWarning(module)}</h3>${module.recommended ? `<span class="state-pill pill-active">${escapeHtml(i18n.t("ui.app.modules.recommended"))}</span>` : ""}</div>
+        <div class="module-store-card-heading"><h3>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}${renderRestartWarning(module)}</h3>${module.recommended ? `<span class="state-pill pill-active">${escapeHtml(i18n.translate("ui.app.modules.recommended"))}</span>` : ""}</div>
         ${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? presentation.description ?? "")}</p>`}
         <span class="module-store-publisher">${escapeHtml(module.publisher ?? "")} · ${escapeHtml(formatVersion(module.installed ? (module.installedVersion ?? module.version) : module.version))}</span>
         ${renderAvailableVersion(module)}
@@ -233,7 +233,7 @@ function renderModuleDetails(module) {
         )
         .join("");
     const screenshotCarousel = screenshots
-        ? `<div class="module-detail-screenshots" data-screenshot-carousel="${escapeHtml(module.uuid)}"><button type="button" class="btn-neutral module-screenshot-control is-previous" data-screenshot-step="-1" aria-label="${escapeHtml(i18n.t("ui.reuse.previous"))}"><span class="module-icon module-icon-back" aria-hidden="true"></span></button><div class="module-screenshot-stage">${screenshots}</div><button type="button" class="btn-neutral module-screenshot-control is-next" data-screenshot-step="1" aria-label="${escapeHtml(i18n.t("ui.reuse.next"))}"><span class="module-icon module-icon-back module-icon-next" aria-hidden="true"></span></button></div>`
+        ? `<div class="module-detail-screenshots" data-screenshot-carousel="${escapeHtml(module.uuid)}"><button type="button" class="btn-neutral module-screenshot-control is-previous" data-screenshot-step="-1" aria-label="${escapeHtml(i18n.translate("ui.reuse.previous"))}"><span class="module-icon module-icon-back" aria-hidden="true"></span></button><div class="module-screenshot-stage">${screenshots}</div><button type="button" class="btn-neutral module-screenshot-control is-next" data-screenshot-step="1" aria-label="${escapeHtml(i18n.translate("ui.reuse.next"))}"><span class="module-icon module-icon-back module-icon-next" aria-hidden="true"></span></button></div>`
         : "";
     const media = (module.assets?.media ?? [])
         .map((entry) => {
@@ -252,10 +252,10 @@ function renderModuleDetails(module) {
         .join("");
     const branchSelector =
         !module.installed && module.branches?.length
-            ? `<label class="module-detail-branch"><span>${escapeHtml(i18n.t("ui.app.modules.release_channel"))}</span><select data-module-branch="${escapeHtml(module.uuid)}"${pendingFor(module.uuid) ? " disabled" : ""}><optgroup label="${escapeHtml(i18n.t("ui.app.modules.branches"))}">${module.branches.map((branch) => `<option value="${escapeHtml(branch.name)}"${branch.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(branch.name)}${branch.name === module.defaultBranch ? ` (${escapeHtml(i18n.t("ui.app.modules.default_branch"))})` : ""}</option>`).join("")}</optgroup>${module.releases?.length ? `<optgroup label="${escapeHtml(i18n.t("ui.app.modules.releases"))}">${module.releases.map((release) => `<option value="${escapeHtml(release.name)}"${release.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(release.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`
+            ? `<label class="module-detail-branch"><span>${escapeHtml(i18n.translate("ui.app.modules.release_channel"))}</span><select data-module-branch="${escapeHtml(module.uuid)}"${pendingFor(module.uuid) ? " disabled" : ""}><optgroup label="${escapeHtml(i18n.translate("ui.app.modules.branches"))}">${module.branches.map((branch) => `<option value="${escapeHtml(branch.name)}"${branch.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(branch.name)}${branch.name === module.defaultBranch ? ` (${escapeHtml(i18n.translate("ui.app.modules.default_branch"))})` : ""}</option>`).join("")}</optgroup>${module.releases?.length ? `<optgroup label="${escapeHtml(i18n.translate("ui.app.modules.releases"))}">${module.releases.map((release) => `<option value="${escapeHtml(release.name)}"${release.name === selectedBranch(module) ? " selected" : ""}>${escapeHtml(release.name)}</option>`).join("")}</optgroup>` : ""}</select></label>`
             : "";
     const license = module.license
-        ? `<p class="module-detail-license"><strong>${escapeHtml(i18n.t("ui.reuse.license"))}:</strong> ${escapeHtml(module.license)}</p>`
+        ? `<p class="module-detail-license"><strong>${escapeHtml(i18n.translate("ui.reuse.license"))}:</strong> ${escapeHtml(module.license)}</p>`
         : "";
     const displayedChannel = selectedBranch(module);
     const displayedVersion = module.installed
@@ -263,24 +263,24 @@ function renderModuleDetails(module) {
         : (releaseChannels(module).find(
               (channel) => channel.name === displayedChannel,
           )?.version ?? module.version);
-    const release = `<div class="module-detail-release"><p><strong>${escapeHtml(i18n.t("ui.app.modules.release_channel"))}:</strong> ${escapeHtml(displayedChannel ?? "")}${displayedVersion ? `, ${escapeHtml(formatVersion(displayedVersion))}` : ""}${renderRestartWarning(module)}</p>${renderAvailableVersion(module)}</div>`;
+    const release = `<div class="module-detail-release"><p><strong>${escapeHtml(i18n.translate("ui.app.modules.release_channel"))}:</strong> ${escapeHtml(displayedChannel ?? "")}${displayedVersion ? `, ${escapeHtml(formatVersion(displayedVersion))}` : ""}${renderRestartWarning(module)}</p>${renderAvailableVersion(module)}</div>`;
     const advanced =
         module.installed && !module.restartRequired
-            ? `<button type="button" class="btn-neutral module-icon-button module-detail-advanced" data-module-menu="${escapeHtml(module.uuid)}" aria-label="${escapeHtml(i18n.t("ui.app.modules.advanced_options"))}"${pendingFor(module.uuid) ? " disabled" : ""}>☰</button>`
+            ? `<button type="button" class="btn-neutral module-icon-button module-detail-advanced" data-module-menu="${escapeHtml(module.uuid)}" aria-label="${escapeHtml(i18n.translate("ui.app.modules.advanced_options"))}"${pendingFor(module.uuid) ? " disabled" : ""}>☰</button>`
             : "";
     const settings =
         module.installed && module.ui?.preferences?.length
-            ? `<button type="button" class="btn-neutral module-icon-button module-detail-settings" data-module-preferences="${escapeHtml(module.uuid)}"${pendingFor(module.uuid) || module.restartRequired ? " disabled" : ""} title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button>`
+            ? `<button type="button" class="btn-neutral module-icon-button module-detail-settings" data-module-preferences="${escapeHtml(module.uuid)}"${pendingFor(module.uuid) || module.restartRequired ? " disabled" : ""} title="${escapeHtml(i18n.translate("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.translate("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button>`
             : "";
     const headerActions =
         advanced || settings
             ? `<div class="module-detail-header-actions">${advanced}${settings}</div>`
             : "";
-    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.t("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div><div class="module-configuration-links"></div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.t("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
+    return `<article class="module-detail" data-tutorial-module="${escapeHtml(module.id)}">${bannerUrl ? `<img class="module-detail-banner module-picture" src="${escapeHtml(bannerUrl)}" data-resource-id="${escapeHtml(module.uuid)}" data-resource-fallback-text="${escapeHtml(i18n.translate("ui.reuse.image_unavailable"))}" data-resource-fallback-class="module-detail-banner module-image-unavailable" alt="">` : `<div class="module-detail-banner module-image-unavailable">${escapeHtml(i18n.translate("ui.reuse.image_unavailable"))}</div>`}<header class="module-detail-header"><div><h2>${escapeHtml(module.presentationError ? (module.id ?? module.uuid) : presentation.name)}</h2>${renderRepositoryLink(module)}${module.presentationError ? renderPresentationError(module) : `<p>${escapeHtml(presentation.summary ?? "")}</p>`}<p class="module-detail-provider"><strong>${escapeHtml(module.publisher ?? "")}</strong></p>${release}${license}<div class="module-detail-metadata">${metadata}</div><div class="module-configuration-links"></div>${branchSelector}</div>${headerActions}</header>${media ? `<div class="module-detail-media" aria-label="${escapeHtml(i18n.translate("ui.app.modules.media"))}">${media}</div>` : ""}${screenshotCarousel}<div class="module-detail-readme">${renderMarkdown(resolveLocalizedReadme(module, i18n.locale))}</div></article>`;
 }
 
 function renderDetailActions(module) {
-    return `<button type="button" class="btn-neutral module-icon-button module-detail-back" data-module-back title="${escapeHtml(i18n.t("ui.reuse.back"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.back"))}"><span class="module-icon module-icon-back" aria-hidden="true"></span></button>${renderLifecycleActions(module)}`;
+    return `<button type="button" class="btn-neutral module-icon-button module-detail-back" data-module-back title="${escapeHtml(i18n.translate("ui.reuse.back"))}" aria-label="${escapeHtml(i18n.translate("ui.reuse.back"))}"><span class="module-icon module-icon-back" aria-hidden="true"></span></button>${renderLifecycleActions(module)}`;
 }
 
 function renderSidebar(categories) {
@@ -305,7 +305,7 @@ function renderStore() {
         modules,
     );
     return `<section class="module-store-results">
-        ${selectedModule ? renderModuleDetails(selectedModule) : `<div class="module-store-toolbar"><h2>${escapeHtml(i18n.t("ui.reuse.modules"))}</h2><div class="module-store-toolbar-actions"><button id="module-source-refresh" class="${refreshButtonClass}" type="button" title="${escapeHtml(i18n.t("ui.reuse.refresh"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.refresh"))}"${refreshBusyAttributes}>${refreshIcon}</button><button id="module-marketplace-settings" class="btn-neutral module-icon-button" type="button" title="${escapeHtml(i18n.t("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.t("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button></div></div><div class="module-store-grid">${filterModules(modules, filters).map(renderCard).join("") || `<p>${escapeHtml(i18n.t("ui.app.modules.empty"))}</p>`}</div>`}
+        ${selectedModule ? renderModuleDetails(selectedModule) : `<div class="module-store-toolbar"><h2>${escapeHtml(i18n.translate("ui.reuse.modules"))}</h2><div class="module-store-toolbar-actions"><button id="module-source-refresh" class="${refreshButtonClass}" type="button" title="${escapeHtml(i18n.translate("ui.reuse.refresh"))}" aria-label="${escapeHtml(i18n.translate("ui.reuse.refresh"))}"${refreshBusyAttributes}>${refreshIcon}</button><button id="module-marketplace-settings" class="btn-neutral module-icon-button" type="button" title="${escapeHtml(i18n.translate("ui.reuse.settings"))}" aria-label="${escapeHtml(i18n.translate("ui.reuse.settings"))}"><span class="module-icon module-icon-settings" aria-hidden="true"></span></button></div></div><div class="module-store-grid">${filterModules(modules, filters).map(renderCard).join("") || `<p>${escapeHtml(i18n.translate("ui.app.modules.empty"))}</p>`}</div>`}
       ${history}</section>`;
 }
 
@@ -391,18 +391,20 @@ async function submitLifecycleAction(module, action, signal) {
         const changeDirection = moduleChangeDirection(module, branch);
         if (module.installed && changeDirection === "downgrade") {
             const result = await openPopup({
-                title: i18n.t("ui.app.modules.downgrade_title"),
-                body: escapeHtml(i18n.t("ui.app.modules.downgrade_warning")),
+                title: i18n.translate("ui.app.modules.downgrade_title"),
+                body: escapeHtml(
+                    i18n.translate("ui.app.modules.downgrade_warning"),
+                ),
                 variant: "warning",
                 actions: [
                     {
                         id: "confirm",
-                        label: i18n.t("ui.app.modules.downgrade"),
+                        label: i18n.translate("ui.app.modules.downgrade"),
                         variant: "cancel",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "neutral",
                     },
                 ],
@@ -460,11 +462,11 @@ async function submitLifecycleAction(module, action, signal) {
         refreshMarketplace();
     }
     dispatchLifecycleRefresh(module, action);
-    showToast(i18n.t(`ui.app.modules.${action}_complete`), {
+    showToast(i18n.translate(`ui.app.modules.${action}_complete`), {
         variant: "success",
     });
     if (module.restartRequired) {
-        showToast(i18n.t("ui.app.modules.restart_required"), {
+        showToast(i18n.translate("ui.app.modules.restart_required"), {
             variant: "warning",
         });
     }
@@ -568,7 +570,7 @@ function reportMarketplaceLoadFailure(error, signal) {
         error,
     });
     if (!signal?.aborted)
-        showToast(i18n.t("ui.reuse.load_failed"), { variant: "error" });
+        showToast(i18n.translate("ui.reuse.load_failed"), { variant: "error" });
 }
 
 async function discoverConfiguredSources(
@@ -688,9 +690,12 @@ function bindInteractions(root, signal) {
                 try {
                     const refreshed = await refreshMarketplaceData(signal);
                     if (refreshed && !signal.aborted)
-                        showToast(i18n.t("ui.app.modules.refresh_complete"), {
-                            variant: "success",
-                        });
+                        showToast(
+                            i18n.translate("ui.app.modules.refresh_complete"),
+                            {
+                                variant: "success",
+                            },
+                        );
                 } catch (error) {
                     reportMarketplaceLoadFailure(error, signal);
                 } finally {
@@ -739,9 +744,12 @@ function bindInteractions(root, signal) {
                         if (wasDisabled)
                             dispatchLifecycleRefresh(module, "enable");
                         refreshMarketplace();
-                        showToast(i18n.t("ui.app.modules.preferences_saved"), {
-                            variant: "success",
-                        });
+                        showToast(
+                            i18n.translate("ui.app.modules.preferences_saved"),
+                            {
+                                variant: "success",
+                            },
+                        );
                     }
                 }
                 return;
@@ -765,14 +773,14 @@ function bindInteractions(root, signal) {
                 const items = [
                     {
                         id: "force-update",
-                        label: i18n.t("ui.app.modules.force_update"),
+                        label: i18n.translate("ui.app.modules.force_update"),
                         variant: "danger",
                     },
                     ...(releaseChannels(module).length
                         ? [
                               {
                                   id: "change-channel",
-                                  label: i18n.t(
+                                  label: i18n.translate(
                                       "ui.app.modules.change_release_channel",
                                   ),
                               },
@@ -791,9 +799,12 @@ function bindInteractions(root, signal) {
                         signal,
                     );
                     if (completed === false && action === "install") {
-                        showToast(i18n.t("ui.app.modules.install_cancelled"), {
-                            variant: "info",
-                        });
+                        showToast(
+                            i18n.translate("ui.app.modules.install_cancelled"),
+                            {
+                                variant: "info",
+                            },
+                        );
                     }
                 } catch (error) {
                     void log("error", "module_lifecycle_action_failed", {
@@ -828,7 +839,7 @@ function elements() {
     return [
         {
             id: "module-store",
-            label: i18n.t("ui.reuse.modules"),
+            label: i18n.translate("ui.reuse.modules"),
             pinned: true,
             gridSize: {
                 default: [12, 8],
@@ -869,21 +880,21 @@ export async function mount(root, { signal } = {}) {
             preferenceKey: "administration-modules-layout",
             i18n,
             pageContext: {
-                title: i18n.t("ui.reuse.modules"),
-                subtitle: i18n.t("ui.app.modules.subtitle"),
+                title: i18n.translate("ui.reuse.modules"),
+                subtitle: i18n.translate("ui.app.modules.subtitle"),
             },
             elements: elements(),
             toolbar: [
                 {
                     id: "module-navigation",
-                    label: i18n.t("ui.reuse.navigation"),
+                    label: i18n.translate("ui.reuse.navigation"),
                     render: () => renderSidebar([]),
                 },
             ],
             floatingMenu: [
                 {
                     id: "module-actions",
-                    label: i18n.t("ui.reuse.actions"),
+                    label: i18n.translate("ui.reuse.actions"),
                     render: () => "",
                 },
             ],

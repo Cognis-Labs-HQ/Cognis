@@ -176,7 +176,7 @@ test("a delayed refresh and earlier-history renderer cannot overwrite a newer se
         "A",
         {},
         state.elements["messages-thread-list"],
-        { t: String },
+        { translate: String },
         "reader",
         "earlier",
         { isCurrent: state.roomState.captureRoom() },

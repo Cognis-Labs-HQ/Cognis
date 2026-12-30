@@ -116,7 +116,7 @@ export function buildParticipantCardHtml(
 ) {
     const key = escapeHtml(participantKey(entry));
     const removeLabel = escapeHtml(
-        i18n.t("gateway.calendar.remove_participant"),
+        i18n.translate("gateway.calendar.remove_participant"),
     );
     const removeButton = removable
         ? `<a href="#" role="button" class="calendar-participant-card-remove btn-cancel" data-participant-remove="${key}" aria-label="${removeLabel}">×</a>`

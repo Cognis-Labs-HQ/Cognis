@@ -31,7 +31,7 @@ export function createAdminSection({
         if (invitationPolicy?.publicRegistrationLabel)
             options.unshift({
                 id: publicId,
-                label: i18n.t(invitationPolicy.publicRegistrationLabel),
+                label: i18n.translate(invitationPolicy.publicRegistrationLabel),
             });
         return options;
     }
@@ -49,11 +49,11 @@ export function createAdminSection({
     const invites = [
         {
             id: "founderInvitesEnabled",
-            label: i18n.t("gateway.registration.allow_founder_invites"),
+            label: i18n.translate("gateway.registration.allow_founder_invites"),
         },
         {
             id: "adminInvitesEnabled",
-            label: i18n.t("gateway.registration.allow_admin_invites"),
+            label: i18n.translate("gateway.registration.allow_admin_invites"),
         },
     ];
     let selectedInvites = [];
@@ -105,19 +105,21 @@ export function createAdminSection({
         return formatTemplate(template, {
             prefix,
             label: escapeHtml(label),
-            available: escapeHtml(i18n.t("gateway.registration.available")),
-            active: escapeHtml(i18n.t("gateway.registration.active")),
+            available: escapeHtml(
+                i18n.translate("gateway.registration.available"),
+            ),
+            active: escapeHtml(i18n.translate("gateway.registration.active")),
         });
     }
     function renderContent() {
         const edit = isOwner && invitationPolicy;
         return `
-        ${edit && catalog().length ? `<div data-registration-options>${tables("registration", i18n.t("gateway.registration.methods"))}</div>` : ""}
-        ${edit ? `<section id="registration-policy-form">${tables("invites", i18n.t("gateway.registration.can_invite"))}</section>` : ""}
+        ${edit && catalog().length ? `<div data-registration-options>${tables("registration", i18n.translate("gateway.registration.methods"))}</div>` : ""}
+        ${edit ? `<section id="registration-policy-form">${tables("invites", i18n.translate("gateway.registration.can_invite"))}</section>` : ""}
       <div class="stack">
-        <p>${escapeHtml(i18n.t("gateway.registration.invite.page_subtitle"))}</p>
+        <p>${escapeHtml(i18n.translate("gateway.registration.invite.page_subtitle"))}</p>
         <div class="controls">
-          <a class="btn-neutral btn-animated" href="/invite">${escapeHtml(i18n.t("ui.reuse.invite"))}</a>
+          <a class="btn-neutral btn-animated" href="/invite">${escapeHtml(i18n.translate("ui.reuse.invite"))}</a>
         </div>
       </div>
     `;
@@ -125,7 +127,7 @@ export function createAdminSection({
 
     return {
         id: "registration",
-        label: i18n.t("ui.reuse.registration"),
+        label: i18n.translate("ui.reuse.registration"),
         dataReady: Promise.all([stylesheetReady, ready, dataReady]),
         isDirty,
         async save() {
@@ -163,11 +165,11 @@ export function createAdminSection({
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-registration-layout",
-            heading: i18n.t("ui.reuse.registration"),
+            heading: i18n.translate("ui.reuse.registration"),
             elements: [
                 {
                     id: "registration-settings",
-                    label: i18n.t("ui.reuse.registration"),
+                    label: i18n.translate("ui.reuse.registration"),
                     pinned: true,
                     render: () => renderContent(),
                 },

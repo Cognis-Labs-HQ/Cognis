@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../../../ui/reuse/search-util/categories.js";
 /**
  * Global search route.
  *
@@ -27,6 +28,7 @@ interface SearchResultItem {
 
 interface SearchResultGroup {
     category: string;
+    categoryLabelKey: string;
     items: SearchResultItem[];
 }
 
@@ -126,7 +128,8 @@ export function createSearchRoutes(
                 });
                 if (profiles.length > 0) {
                     groups.push({
-                        category: "Users",
+                        category: SEARCH_CATEGORY.users,
+                        categoryLabelKey: "ui.reuse.users",
                         items: profiles.map((profile) => ({
                             id: profile.handle ?? profile.accountId ?? "",
                             label:

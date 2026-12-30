@@ -81,7 +81,7 @@ export function createSettingsSection({ i18n, root, signal }) {
     }
 
     const keyring = createKeyringScope(
-        i18n.t("adapter.auth.keyring.component_name"),
+        i18n.translate("adapter.auth.keyring.component_name"),
     );
     let unbindSecretVisibility = null;
     actions.signal.addEventListener("abort", () => unbindSecretVisibility?.(), {
@@ -111,13 +111,13 @@ export function createSettingsSection({ i18n, root, signal }) {
             const obscured = `<span class="settings-keyring-obscured" aria-hidden="true">••••••••</span>`;
             return `<div class="pagination-table-wrap settings-keyring-entries"><table class="pagination-table settings-keyring-table">
               <thead><tr>
-                <th>${escapeHtml(i18n.t("gateway.auth.keyring.label"))}</th>
-                <th>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</th>
-                <th>${escapeHtml(i18n.t("gateway.auth.keyring.source"))}</th>
-                <th>${escapeHtml(i18n.t("gateway.auth.keyring.updated"))}</th>
-                <th>${escapeHtml(i18n.t("gateway.auth.keyring.actions"))}</th>
+                <th>${escapeHtml(i18n.translate("gateway.auth.keyring.label"))}</th>
+                <th>${escapeHtml(i18n.translate("gateway.auth.keyring.identifier"))}</th>
+                <th>${escapeHtml(i18n.translate("gateway.auth.keyring.source"))}</th>
+                <th>${escapeHtml(i18n.translate("gateway.auth.keyring.updated"))}</th>
+                <th>${escapeHtml(i18n.translate("gateway.auth.keyring.actions"))}</th>
               </tr></thead>
-              <tbody class="is-locked" aria-label="${escapeHtml(i18n.t("gateway.auth.keyring.locked"))}">
+              <tbody class="is-locked" aria-label="${escapeHtml(i18n.translate("gateway.auth.keyring.locked"))}">
                 <tr>${Array.from({ length: 5 }, () => `<td>${obscured}</td>`).join("")}</tr>
               </tbody>
             </table></div>`;
@@ -138,23 +138,23 @@ export function createSettingsSection({ i18n, root, signal }) {
               <td>${escapeHtml(entry.source)}</td>
               <td>${escapeHtml(formatDateTime(entry.updatedAt))}</td>
               <td class="settings-keyring-actions">
-                <button type="button" data-keyring-edit${unlocked ? "" : " disabled"}>${escapeHtml(i18n.t("gateway.auth.keyring.edit_title"))}</button>
-                <button type="button" class="btn-cancel" data-keyring-delete${unlocked ? "" : " disabled"}>${escapeHtml(i18n.t("ui.reuse.remove"))}</button>
+                <button type="button" data-keyring-edit${unlocked ? "" : " disabled"}>${escapeHtml(i18n.translate("gateway.auth.keyring.edit_title"))}</button>
+                <button type="button" class="btn-cancel" data-keyring-delete${unlocked ? "" : " disabled"}>${escapeHtml(i18n.translate("ui.reuse.remove"))}</button>
               </td>
             </tr>
             <tr class="settings-keyring-detail" data-keyring-detail hidden><td colspan="5">
-              ${unlocked ? renderSecretVisibilityField({ id: `keyring-secret-${index}`, value: entry.value, label: i18n.t("gateway.auth.keyring.value"), toggleLabel: i18n.t("gateway.auth.keyring.toggle_visibility"), escapeHtml }) : ""}
+              ${unlocked ? renderSecretVisibilityField({ id: `keyring-secret-${index}`, value: entry.value, label: i18n.translate("gateway.auth.keyring.value"), toggleLabel: i18n.translate("gateway.auth.keyring.toggle_visibility"), escapeHtml }) : ""}
             </td></tr>`,
                   )
                   .join("")
-            : `<tr><td colspan="5" class="profile-empty">${escapeHtml(i18n.t("gateway.auth.keyring.empty"))}</td></tr>`;
+            : `<tr><td colspan="5" class="profile-empty">${escapeHtml(i18n.translate("gateway.auth.keyring.empty"))}</td></tr>`;
         return `<div class="pagination-table-wrap settings-keyring-entries"><table class="pagination-table settings-keyring-table">
           <thead><tr>
-            <th>${escapeHtml(i18n.t("gateway.auth.keyring.label"))}</th>
-            <th>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</th>
-            <th>${escapeHtml(i18n.t("gateway.auth.keyring.source"))}</th>
-            <th>${escapeHtml(i18n.t("gateway.auth.keyring.updated"))}</th>
-            <th>${escapeHtml(i18n.t("gateway.auth.keyring.actions"))}</th>
+            <th>${escapeHtml(i18n.translate("gateway.auth.keyring.label"))}</th>
+            <th>${escapeHtml(i18n.translate("gateway.auth.keyring.identifier"))}</th>
+            <th>${escapeHtml(i18n.translate("gateway.auth.keyring.source"))}</th>
+            <th>${escapeHtml(i18n.translate("gateway.auth.keyring.updated"))}</th>
+            <th>${escapeHtml(i18n.translate("gateway.auth.keyring.actions"))}</th>
           </tr></thead><tbody class="${unlocked ? "" : "is-locked"}">${rows}</tbody>
         </table></div>${renderPager(page, "gateway.auth.keyring.keys")}`;
     }
@@ -164,56 +164,56 @@ export function createSettingsSection({ i18n, root, signal }) {
         return renderPaginationControls({
             page,
             labels: {
-                previous: i18n.t("ui.reuse.previous"),
-                next: i18n.t("ui.reuse.next"),
-                status: i18n.t("ui.reuse.pagination_page"),
+                previous: i18n.translate("ui.reuse.previous"),
+                next: i18n.translate("ui.reuse.next"),
+                status: i18n.translate("ui.reuse.pagination_page"),
             },
-            ariaLabel: i18n.t(labelKey),
+            ariaLabel: i18n.translate(labelKey),
             escapeHtml,
         });
     }
 
     function renderManager() {
         if (loadState === "loading")
-            return `<p role="status">${escapeHtml(i18n.t("ui.reuse.loading"))}</p>`;
+            return `<p role="status">${escapeHtml(i18n.translate("ui.reuse.loading"))}</p>`;
         if (loadState === "unavailable")
-            return `<p role="status">${escapeHtml(i18n.t("gateway.auth.keyring.unavailable"))}</p><button type="button" id="settings-keyring-retry" class="btn-neutral">${escapeHtml(i18n.t("ui.reuse.retry"))}</button>`;
+            return `<p role="status">${escapeHtml(i18n.translate("gateway.auth.keyring.unavailable"))}</p><button type="button" id="settings-keyring-retry" class="btn-neutral">${escapeHtml(i18n.translate("ui.reuse.retry"))}</button>`;
         if (!keyringPresent) {
             return `<section class="settings-keyring-missing" role="status">
-              <h3>${escapeHtml(i18n.t("gateway.auth.keyring.not_found"))}</h3>
-              <p>${escapeHtml(i18n.t("gateway.auth.keyring.not_found_message"))}</p>
-              <button id="settings-keyring-create" type="button" class="btn-confirm">${escapeHtml(i18n.t("gateway.auth.keyring.create"))}</button>
+              <h3>${escapeHtml(i18n.translate("gateway.auth.keyring.not_found"))}</h3>
+              <p>${escapeHtml(i18n.translate("gateway.auth.keyring.not_found_message"))}</p>
+              <button id="settings-keyring-create" type="button" class="btn-confirm">${escapeHtml(i18n.translate("gateway.auth.keyring.create"))}</button>
             </section>`;
         }
         const unlocked = isKeyringUnlocked();
         const timeout = getKeyringRelockMinutes();
         return `<div class="components-section-body settings-keyring-toolbar">
-          ${renderInfoTooltip(i18n.t("gateway.auth.keyring.description"), i18n.t("gateway.auth.keyring.info"), "settings-keyring-info")}
-          <span class="settings-keyring-status" role="status">${escapeHtml(i18n.t(unlocked ? "gateway.auth.keyring.unlocked" : "gateway.auth.keyring.locked"))}</span>
-          <button id="settings-keyring-toggle" type="button" class="${unlocked ? "btn-cancel" : "btn-confirm"}">${escapeHtml(i18n.t(unlocked ? "gateway.auth.keyring.lock" : "gateway.auth.keyring.unlock"))}</button>
-          <button id="settings-keyring-add" type="button" class="btn-confirm"${unlocked ? "" : " disabled"}>${escapeHtml(i18n.t("gateway.auth.keyring.add"))}</button>
-          <button id="settings-keyring-change-password" type="button" class="btn-neutral"${unlocked ? "" : " disabled"}>${escapeHtml(i18n.t("gateway.auth.keyring.change_password"))}</button>
-          <button id="settings-keyring-clear" type="button" class="btn-cancel">${escapeHtml(i18n.t(unlocked ? "gateway.auth.keyring.clear" : "gateway.auth.keyring.destroy"))}</button>
+          ${renderInfoTooltip(i18n.translate("gateway.auth.keyring.description"), i18n.translate("gateway.auth.keyring.info"), "settings-keyring-info")}
+          <span class="settings-keyring-status" role="status">${escapeHtml(i18n.translate(unlocked ? "gateway.auth.keyring.unlocked" : "gateway.auth.keyring.locked"))}</span>
+          <button id="settings-keyring-toggle" type="button" class="${unlocked ? "btn-cancel" : "btn-confirm"}">${escapeHtml(i18n.translate(unlocked ? "gateway.auth.keyring.lock" : "gateway.auth.keyring.unlock"))}</button>
+          <button id="settings-keyring-add" type="button" class="btn-confirm"${unlocked ? "" : " disabled"}>${escapeHtml(i18n.translate("gateway.auth.keyring.add"))}</button>
+          <button id="settings-keyring-change-password" type="button" class="btn-neutral"${unlocked ? "" : " disabled"}>${escapeHtml(i18n.translate("gateway.auth.keyring.change_password"))}</button>
+          <button id="settings-keyring-clear" type="button" class="btn-cancel">${escapeHtml(i18n.translate(unlocked ? "gateway.auth.keyring.clear" : "gateway.auth.keyring.destroy"))}</button>
         </div>
         <section class="components-section">
-          <h3 class="components-section-heading">${escapeHtml(i18n.t("gateway.auth.keyring.relock"))}</h3>
+          <h3 class="components-section-heading">${escapeHtml(i18n.translate("gateway.auth.keyring.relock"))}</h3>
           <div class="components-section-body">
             <label class="settings-keyring-timeout">
               <select id="settings-keyring-relock" class="theme-select">
                 ${KEYRING_RELOCK_OPTIONS.map(
                     ([minutes, labelKey]) =>
-                        `<option value="${minutes}"${timeout === minutes ? " selected" : ""}>${escapeHtml(i18n.t(labelKey))}</option>`,
+                        `<option value="${minutes}"${timeout === minutes ? " selected" : ""}>${escapeHtml(i18n.translate(labelKey))}</option>`,
                 ).join("")}
               </select>
             </label>
           </div>
         </section>
         <details class="components-section settings-keyring-section" data-keyring-section="keys"${keysExpanded ? " open" : ""}>
-          <summary class="components-section-heading">${escapeHtml(i18n.t("gateway.auth.keyring.keys"))}</summary>
+          <summary class="components-section-heading">${escapeHtml(i18n.translate("gateway.auth.keyring.keys"))}</summary>
           <div id="settings-keyring-entries" class="components-section-body">${renderEntries(unlocked)}</div>
         </details>
         <details class="components-section settings-keyring-section" data-keyring-section="logs"${logsExpanded ? " open" : ""}>
-          <summary class="components-section-heading">${escapeHtml(i18n.t("gateway.auth.keyring.logs"))}</summary>
+          <summary class="components-section-heading">${escapeHtml(i18n.translate("gateway.auth.keyring.logs"))}</summary>
           <div class="components-section-body">${renderEventLog(unlocked)}</div>
         </details>`;
     }
@@ -226,17 +226,17 @@ export function createSettingsSection({ i18n, root, signal }) {
             ? pageEvents
                   .map(
                       (event) => `<tr>
-                <td>${escapeHtml(i18n.t(`gateway.auth.keyring.event_${event.type}`))}</td>
-                <td><code>${escapeHtml(event.identifier || i18n.t("gateway.auth.keyring.event_keyring"))}</code></td>
+                <td>${escapeHtml(i18n.translate(`gateway.auth.keyring.event_${event.type}`))}</td>
+                <td><code>${escapeHtml(event.identifier || i18n.translate("gateway.auth.keyring.event_keyring"))}</code></td>
                 <td>${escapeHtml(formatDateTime(event.timestamp))}</td>
               </tr>`,
                   )
                   .join("")
-            : `<tr><td colspan="3" class="profile-empty">${escapeHtml(i18n.t(unlocked ? "gateway.auth.keyring.event_empty" : "gateway.auth.keyring.event_locked"))}</td></tr>`;
+            : `<tr><td colspan="3" class="profile-empty">${escapeHtml(i18n.translate(unlocked ? "gateway.auth.keyring.event_empty" : "gateway.auth.keyring.event_locked"))}</td></tr>`;
         return `<section class="settings-keyring-log" aria-labelledby="settings-keyring-log-title">
-          <h4 id="settings-keyring-log-title" class="structured-content__subheading">${escapeHtml(i18n.t("gateway.auth.keyring.event_log"))}</h4>
+          <h4 id="settings-keyring-log-title" class="structured-content__subheading">${escapeHtml(i18n.translate("gateway.auth.keyring.event_log"))}</h4>
           <div class="pagination-table-wrap"><table class="pagination-table settings-keyring-table">
-            <thead><tr><th>${escapeHtml(i18n.t("gateway.auth.keyring.event"))}</th><th>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</th><th>${escapeHtml(i18n.t("gateway.auth.keyring.updated"))}</th></tr></thead>
+            <thead><tr><th>${escapeHtml(i18n.translate("gateway.auth.keyring.event"))}</th><th>${escapeHtml(i18n.translate("gateway.auth.keyring.identifier"))}</th><th>${escapeHtml(i18n.translate("gateway.auth.keyring.updated"))}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table></div>
           ${renderPager(eventPage, "gateway.auth.keyring.log_pages")}
@@ -255,9 +255,11 @@ export function createSettingsSection({ i18n, root, signal }) {
     async function promptToUnlock() {
         return requestKeyringUnlock({
             request: {
-                component: i18n.t("gateway.auth.keyring.section_title"),
-                action: i18n.t("gateway.auth.keyring.request_action_manage"),
-                process: i18n.t(
+                component: i18n.translate("gateway.auth.keyring.section_title"),
+                action: i18n.translate(
+                    "gateway.auth.keyring.request_action_manage",
+                ),
+                process: i18n.translate(
                     "gateway.auth.keyring.request_process_stored_secrets",
                 ),
             },
@@ -269,25 +271,25 @@ export function createSettingsSection({ i18n, root, signal }) {
         let idInput = null;
         let valueInput = null;
         const result = await openOwnedPopup({
-            title: i18n.t(
+            title: i18n.translate(
                 entry
                     ? "gateway.auth.keyring.edit_title"
                     : "gateway.auth.keyring.add_title",
             ),
             body: `<div class="stack">
-              <label><span>${escapeHtml(i18n.t("gateway.auth.keyring.label"))}</span><input id="keyring-entry-label" maxlength="80" value="${escapeHtml(entry?.label ?? "")}" required></label>
-              <label><span>${escapeHtml(i18n.t("gateway.auth.keyring.identifier"))}</span><input id="keyring-entry-id" maxlength="160" value="${escapeHtml(entry?.id ?? "")}" ${entry ? "disabled" : ""} required></label>
-              <label><span>${escapeHtml(i18n.t("gateway.auth.keyring.value"))}</span><input id="keyring-entry-value" type="password" autocomplete="off" required></label>
+              <label><span>${escapeHtml(i18n.translate("gateway.auth.keyring.label"))}</span><input id="keyring-entry-label" maxlength="80" value="${escapeHtml(entry?.label ?? "")}" required></label>
+              <label><span>${escapeHtml(i18n.translate("gateway.auth.keyring.identifier"))}</span><input id="keyring-entry-id" maxlength="160" value="${escapeHtml(entry?.id ?? "")}" ${entry ? "disabled" : ""} required></label>
+              <label><span>${escapeHtml(i18n.translate("gateway.auth.keyring.value"))}</span><input id="keyring-entry-value" type="password" autocomplete="off" required></label>
             </div>`,
             actions: [
                 {
                     id: "save",
-                    label: i18n.t("ui.reuse.save"),
+                    label: i18n.translate("ui.reuse.save"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -326,21 +328,21 @@ export function createSettingsSection({ i18n, root, signal }) {
             : "gateway.auth.keyring.clear";
         return (
             (await openOwnedPopup({
-                title: i18n.t(
+                title: i18n.translate(
                     destroy
                         ? "gateway.auth.keyring.destroy_title"
                         : "gateway.auth.keyring.clear_title",
                 ),
-                body: `<p>${escapeHtml(i18n.t(destroy ? "gateway.auth.keyring.destroy_message" : "gateway.auth.keyring.clear_message"))}</p>`,
+                body: `<p>${escapeHtml(i18n.translate(destroy ? "gateway.auth.keyring.destroy_message" : "gateway.auth.keyring.clear_message"))}</p>`,
                 actions: [
                     {
                         id: "clear",
-                        label: i18n.t(actionKey),
+                        label: i18n.translate(actionKey),
                         variant: "cancel",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "neutral",
                     },
                 ],
@@ -386,17 +388,19 @@ export function createSettingsSection({ i18n, root, signal }) {
         );
         let formController = null;
         const result = await openOwnedPopup({
-            title: i18n.t("gateway.auth.keyring.change_password_title"),
+            title: i18n.translate("gateway.auth.keyring.change_password_title"),
             body: formBuilder.render(),
             actions: [
                 {
                     id: "change",
-                    label: i18n.t("gateway.auth.keyring.change_password"),
+                    label: i18n.translate(
+                        "gateway.auth.keyring.change_password",
+                    ),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -491,9 +495,12 @@ export function createSettingsSection({ i18n, root, signal }) {
                 "change",
                 async (event) => {
                     await setKeyringRelockMinutes(Number(event.target.value));
-                    showToast(i18n.t("gateway.auth.keyring.timeout_saved"), {
-                        variant: "success",
-                    });
+                    showToast(
+                        i18n.translate("gateway.auth.keyring.timeout_saved"),
+                        {
+                            variant: "success",
+                        },
+                    );
                     rerender();
                 },
                 { once: true },
@@ -508,7 +515,7 @@ export function createSettingsSection({ i18n, root, signal }) {
                     label: input.label,
                 });
                 rerender();
-                showToast(i18n.t("gateway.auth.keyring.saved"), {
+                showToast(i18n.translate("gateway.auth.keyring.saved"), {
                     variant: "success",
                 });
             },
@@ -529,7 +536,7 @@ export function createSettingsSection({ i18n, root, signal }) {
                 }
                 if (!completed) return;
                 rerender();
-                showToast(i18n.t("gateway.auth.keyring.cleared"), {
+                showToast(i18n.translate("gateway.auth.keyring.cleared"), {
                     variant: "success",
                 });
             },
@@ -544,9 +551,12 @@ export function createSettingsSection({ i18n, root, signal }) {
                     if (!password || actions.signal.aborted) return;
                     await changeKeyringPassword(password);
                     rerender();
-                    showToast(i18n.t("gateway.auth.keyring.password_changed"), {
-                        variant: "success",
-                    });
+                    showToast(
+                        i18n.translate("gateway.auth.keyring.password_changed"),
+                        {
+                            variant: "success",
+                        },
+                    );
                 },
                 { once: true },
             );
@@ -582,7 +592,7 @@ export function createSettingsSection({ i18n, root, signal }) {
                         label: input.label,
                     });
                     rerender();
-                    showToast(i18n.t("gateway.auth.keyring.saved"), {
+                    showToast(i18n.translate("gateway.auth.keyring.saved"), {
                         variant: "success",
                     });
                 },
@@ -594,7 +604,7 @@ export function createSettingsSection({ i18n, root, signal }) {
                     if (!isKeyringUnlocked()) return;
                     await deleteKeyringValue(id);
                     rerender();
-                    showToast(i18n.t("gateway.auth.keyring.deleted"), {
+                    showToast(i18n.translate("gateway.auth.keyring.deleted"), {
                         variant: "success",
                     });
                 },
@@ -605,8 +615,8 @@ export function createSettingsSection({ i18n, root, signal }) {
 
     const section = {
         id: "keyring",
-        label: i18n.t("gateway.auth.keyring.section_title"),
-        heading: i18n.t("gateway.auth.keyring.section_title"),
+        label: i18n.translate("gateway.auth.keyring.section_title"),
+        heading: i18n.translate("gateway.auth.keyring.section_title"),
         preferenceKey: "settings-keyring-layout",
         renderContent: () =>
             `<section class="settings-keyring-manager" id="settings-keyring-manager">${renderManager()}</section>`,
@@ -643,7 +653,7 @@ export function createSettingsSection({ i18n, root, signal }) {
                     operation: "readSettings",
                     errorName: result.error.name,
                 });
-                showToast(i18n.t("gateway.auth.keyring.unavailable"), {
+                showToast(i18n.translate("gateway.auth.keyring.unavailable"), {
                     variant: "error",
                 });
             }

@@ -141,7 +141,7 @@ test("module filters expose every selected state", () => {
         ],
         filters,
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => value,
         },
     );
@@ -212,7 +212,7 @@ test("module marketplace content keeps a stable Modules heading", () => {
 
     assert.match(
         marketplaceSource,
-        /<h2>\$\{escapeHtml\(i18n\.t\("ui\.reuse\.modules"\)\)\}<\/h2>/,
+        /<h2>\$\{escapeHtml\(i18n\.translate\("ui\.reuse\.modules"\)\)\}<\/h2>/,
     );
     assert.doesNotMatch(
         source,
@@ -350,12 +350,12 @@ test("module presentation resolves manifest localization keys", async () => {
     let requestedStringsBaseUrl;
     await localizeModulePresentation(
         module,
-        { locale: "en", t: (key) => key },
+        { locale: "en", translate: (key) => key },
         async (_baseI18n, stringsBaseUrl) => {
             requestedStringsBaseUrl = stringsBaseUrl;
             return {
                 locale: "en",
-                t: (key) => translations.get(key) ?? key,
+                translate: (key) => translations.get(key) ?? key,
             };
         },
     );
@@ -390,10 +390,10 @@ test("module presentation discovers conventional strings and preserves literal v
     let requestedStringsBaseUrl;
     await localizeModulePresentation(
         module,
-        { locale: "en", t: () => "" },
+        { locale: "en", translate: () => "" },
         async (_baseI18n, stringsBaseUrl) => {
             requestedStringsBaseUrl = stringsBaseUrl;
-            return { locale: "en", t: () => "Localized name" };
+            return { locale: "en", translate: () => "Localized name" };
         },
     );
     assert.equal(requestedStringsBaseUrl, "/static/modules/example/languages");
@@ -413,7 +413,7 @@ test("module presentation respects catalog suppression of unavailable strings", 
             module,
             {
                 locale: "en",
-                t: (key) => {
+                translate: (key) => {
                     throw Object.assign(new Error("missing_translation"), {
                         code: "missing_translation",
                         key,
@@ -821,7 +821,7 @@ test("module marketplace exposes releases and pending action feedback", () => {
     assert.match(source, /module-detail-release/);
     assert.match(releaseChannelSource, /module-release-channel-list/);
     assert.match(marketplaceStyles, /button\.is-active/);
-    assert.match(source, /i18n\.t\("ui\.reuse\.installed"\)/);
+    assert.match(source, /i18n\.translate\("ui\.reuse\.installed"\)/);
     assert.match(
         marketplaceStyles,
         /\.module-release-channel-list[\s\S]*overflow-y: auto/,

@@ -90,7 +90,7 @@ export async function mountUsers(options = {}) {
                 },
             },
             "../../reuse/i18n.js": {
-                createI18n: async () => ({ t: (key) => key }),
+                createI18n: async () => ({ translate: (key) => key }),
                 applyDocumentTitle() {},
             },
             "../../reuse/page-composer/index.js": {

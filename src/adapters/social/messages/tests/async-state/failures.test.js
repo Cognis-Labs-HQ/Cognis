@@ -78,7 +78,7 @@ async function prepareSendFailure() {
         requireRoomKey: async () => ({}),
         drafts: draft.drafts,
         renderComposerPreview() {},
-        i18n: { t: String },
+        i18n: { translate: String },
     });
     const sending = sender(new Event("submit", { cancelable: true }));
     await until(() => reached);

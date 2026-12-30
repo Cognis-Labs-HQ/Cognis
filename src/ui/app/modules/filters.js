@@ -97,7 +97,7 @@ export function renderModuleFilters(categories, filters, { i18n, escapeHtml }) {
     const viewButtons = ["all", "recommended", "installed", "available"]
         .map((item) => {
             const active = filters.view === item;
-            const label = i18n.t(
+            const label = i18n.translate(
                 item === "all" ? "ui.reuse.all" : `ui.app.modules.${item}`,
             );
             return `<button type="button" class="btn-neutral side-menu-link${active ? " is-active" : ""}" data-store-view="${item}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
@@ -112,8 +112,8 @@ export function renderModuleFilters(categories, filters, { i18n, escapeHtml }) {
     const allCategoriesActive = filters.categories.size === 0;
     return `<aside data-module-sidebar>
       ${viewButtons}
-      <h3>${escapeHtml(i18n.t("ui.app.modules.categories"))}</h3>
-      <button type="button" class="btn-neutral side-menu-link${allCategoriesActive ? " is-active" : ""}" data-store-category="" aria-pressed="${allCategoriesActive}">${escapeHtml(i18n.t("ui.reuse.all"))}</button>
+      <h3>${escapeHtml(i18n.translate("ui.app.modules.categories"))}</h3>
+      <button type="button" class="btn-neutral side-menu-link${allCategoriesActive ? " is-active" : ""}" data-store-category="" aria-pressed="${allCategoriesActive}">${escapeHtml(i18n.translate("ui.reuse.all"))}</button>
       ${categoryButtons}
     </aside>`;
 }
@@ -126,7 +126,7 @@ export function formatModuleTag(tag, modules, i18n) {
             if (localized && localized !== tag) return localized;
         }
     }
-    if (isPresentationTranslationKey(tag)) return i18n.t(tag);
+    if (isPresentationTranslationKey(tag)) return i18n.translate(tag);
     return formatLiteralTag(tag);
 }
 

@@ -1,3 +1,4 @@
+import * as messageCategories from "../../ui/search-categories.js";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
@@ -116,6 +117,15 @@ export function createRoomFixture() {
         handleError() {},
     };
     const utilities = {
+        ...loadTestModule(
+            new URL("../../ui/message-utils.js", import.meta.url),
+            {
+                "/static/reuse/message-style-options.js": {},
+                "/static/reuse/crypto-utils.js": {},
+                "./emoji-helpers.js": {},
+            },
+            { TextEncoder },
+        ),
         normalizeReactionEmoji: String,
         stableJson: JSON.stringify,
         decryptMessageOrReturnPlaintext: (...args) => state.decrypt(...args),
@@ -144,6 +154,7 @@ export function createRoomFixture() {
             formatDate: () => "",
             formatTime: () => "",
         },
+        "./search-categories.js": messageCategories,
         "/static/reuse/search-util/popup.js": { registerSearchIndex() {} },
         "/static/reuse/popup.js": {
             openPopup: () => assert.fail("Unexpected popup"),
@@ -227,7 +238,7 @@ export function createRoomFixture() {
     state.renderThread = dependencies["./message-render.js"].renderThread;
     state.create = () =>
         load("room-state.js").createMessagesRoomState({
-            i18n: { t: String },
+            i18n: { translate: String },
             currentAccountId: "reader",
             signal: controller.signal,
             getRoomKey: (...args) => state.key(...args),

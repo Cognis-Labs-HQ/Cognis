@@ -33,7 +33,7 @@ test("Broadcast publishes through ctx and releases only its own banner on dispos
             "/static/reuse/ui-ctx.js": { uiCtx: ctx },
             "/static/reuse/offline-state.js": { isOffline: () => false },
             "/static/reuse/i18n.js": {
-                createI18n: async () => ({ t: (key) => key }),
+                createI18n: async () => ({ translate: (key) => key }),
             },
             "/static/reuse/api-client.js": {
                 apiFetch: async () => {

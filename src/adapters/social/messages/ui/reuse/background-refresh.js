@@ -27,9 +27,12 @@ export function createBackgroundRefresh({ captureRoom, run, i18n, operation }) {
                 });
                 if (!failureReported) {
                     failureReported = true;
-                    showToast(i18n.t("module.social.messages.update_failed"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("module.social.messages.update_failed"),
+                        {
+                            variant: "error",
+                        },
+                    );
                 }
             }
         })().finally(() => {

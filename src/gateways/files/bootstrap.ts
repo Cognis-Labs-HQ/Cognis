@@ -235,7 +235,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     ctx.uiRegistry?.registerStaticDirectory("files", uiDirectory);
     ctx.uiRegistry?.registerAdminSection({
         id: "file-namespace-quotas",
-        label: "Quotas",
+        label: "gateway.files.admin.title",
         scriptUrl: "/static/gateways/files/admin-section.js",
         stringsBaseUrl: "/static/gateways/files/languages",
     });

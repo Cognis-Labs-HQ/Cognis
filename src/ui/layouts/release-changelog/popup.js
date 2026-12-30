@@ -9,7 +9,7 @@
  * Usage example:
  *   await maybeShowReleaseChangelogPopup(i18n);
  *
- * @param {{ t: (key: string) => string }} i18n Localization instance with string
+ * @param {{ translate: (key: string) => string }} i18n Localization instance with string
  * translation function returning plain text for each i18n key.
  * @param {object} options Optional cancellation signal for the active page.
  * @returns {Promise<void>}
@@ -18,7 +18,7 @@ import { apiFetch } from "../../reuse/api-client.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import { linkShortCommitReferences } from "../../reuse/commit-links.js";
 import { renderMarkdown } from "../../reuse/markdown-renderer.js";
-import { readPreferredLanguages } from "../../reuse/i18n.js";
+import { readDisplayLanguages } from "../../reuse/i18n.js";
 import { openPopup } from "../../reuse/popup.js";
 import { navigateTo } from "../../reuse/app-router.js";
 import { uiCtx } from "../../reuse/ui-ctx.js";
@@ -61,14 +61,17 @@ function buildReleaseNotesBody(i18n, releaseVersion, releaseEntries) {
         })
         .join("");
     const introText = i18n
-        .t("ui.reuse.release_notes_intro")
-        .replace("{version}", releaseVersion || i18n.t("ui.reuse.unknown"));
+        .translate("ui.reuse.release_notes_intro")
+        .replace(
+            "{version}",
+            releaseVersion || i18n.translate("ui.reuse.unknown"),
+        );
     return `
       <p>${escapeHtml(introText)}</p>
       <ul class="popup-summary-list">${notesItems}</ul>
       <label class="popup-summary-checkbox-row">
         <input id="release-notes-never-show-checkbox" type="checkbox" />
-        <span>${escapeHtml(i18n.t("ui.reuse.release_notes_never_show_again"))}</span>
+        <span>${escapeHtml(i18n.translate("ui.reuse.release_notes_never_show_again"))}</span>
       </label>
     `;
 }
@@ -93,7 +96,7 @@ export async function maybeShowReleaseChangelogPopup(i18n, { signal } = {}) {
 
     let changelogPayload;
     try {
-        const languages = readPreferredLanguages().join(",");
+        const languages = readDisplayLanguages().join(",");
         const response = await apiFetch(
             `/api/v1/system/release-changelog?langs=${encodeURIComponent(languages)}`,
             { signal },
@@ -140,19 +143,22 @@ export async function maybeShowReleaseChangelogPopup(i18n, { signal } = {}) {
     const action = await openPopup({
         signal,
         title: i18n
-            .t("ui.reuse.release_notes_title")
-            .replace("{version}", releaseVersion || i18n.t("ui.reuse.unknown")),
+            .translate("ui.reuse.release_notes_title")
+            .replace(
+                "{version}",
+                releaseVersion || i18n.translate("ui.reuse.unknown"),
+            ),
         body: buildReleaseNotesBody(i18n, releaseVersion, entriesToRender),
         maxWidth: "680px",
         actions: [
             {
                 id: "view_changelogs",
-                label: i18n.t("ui.reuse.release_notes_view_all"),
+                label: i18n.translate("ui.reuse.release_notes_view_all"),
                 variant: "confirm",
             },
             {
                 id: "dismiss",
-                label: i18n.t("ui.reuse.dismiss"),
+                label: i18n.translate("ui.reuse.dismiss"),
                 variant: "cancel",
             },
         ],

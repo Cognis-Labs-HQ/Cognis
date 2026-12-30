@@ -15,6 +15,9 @@ test("logging admin section prepends newer log rows and keeps timestamps precise
     assert.match(source, /createPagination\(\{ perPage: 10 \}\)/);
     assert.match(source, /severity:\s*"info"/);
     assert.match(source, /formatDateTime\(\s*entry\.ts,/);
-    assert.match(source, /i18n\.t\("ui\.app\.admin\.logs\.time_unknown"\)/);
+    assert.match(
+        source,
+        /i18n\.translate\("ui\.app\.admin\.logs\.time_unknown"\)/,
+    );
     assert.match(source, /includeSeconds: true/);
 });
