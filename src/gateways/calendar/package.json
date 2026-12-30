@@ -5,7 +5,7 @@
     "type": "module",
     "private": true,
     "dependencies": {
-        "@cognis/adapter-social-profile": "<=4.1.0",
+        "@cognis/adapter-social-profile": "<=4.1.1",
         "@cognis/gateways": "<=0.4.8"
     }
 }

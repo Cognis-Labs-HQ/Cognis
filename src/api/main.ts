@@ -1,5 +1,6 @@
 import type { Dirent } from "node:fs";
 import { registerSecretEncryption } from "./bootstrap/secret-encryption.js";
+import { registerEngagementAccountCleanup } from "./bootstrap/engagement-account-cleanup.js";
 import type { EngagementStore } from "@cognis/core";
 import { buildServer } from "./server.js";
 import type {
@@ -330,8 +331,13 @@ const {
     scoring: scoringEngine,
     achievements: achievementRegistry,
     ledger: engagementLedger,
+    deleteParticipant: deleteEngagementParticipant,
 } = registerEngagementCapabilities(systemCtx, () =>
     capabilities.require<EngagementStore>("engagement:store"),
+);
+capabilities.contribute(
+    "engagement:leaderboards",
+    systemCtx.requireCapability("engagement:leaderboards"),
 );
 capabilities.contribute("engagement:ledger", engagementLedger);
 capabilities.contribute("engagement:scoring", scoringEngine);
@@ -481,6 +487,13 @@ try {
     process.exit(1);
 }
 
+registerEngagementAccountCleanup(
+    systemCtx,
+    deleteEngagementParticipant,
+    capabilities.require<
+        (ownerId: string, purge: (accountId: string) => Promise<void>) => void
+    >("auth:registerAccountDataOwner"),
+);
 const flowCtx = systemCtx;
 if (flowCtx.flow.exists("bootstrap-platform")) {
     await flowCtx.flow.run("bootstrap-platform");

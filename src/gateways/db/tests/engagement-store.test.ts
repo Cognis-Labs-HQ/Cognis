@@ -108,3 +108,39 @@ test("reward storage retries schema initialization after a failed attempt", asyn
         state: { receipts: [], invalid: [], boosters: [] },
     });
 });
+
+test("account erasure removes the complete chunked ledger atomically and leaves other participants", async () => {
+    const fixture = structuredStore();
+    const store = createEngagementStore(() => fixture.db);
+    const state = {
+        receipts: [],
+        boosters: [],
+        invalid: Array.from(
+            { length: 6000 },
+            (_, index) => `activity-${index}-𠮷`,
+        ),
+    };
+    await store.commit("learner", 0, state);
+    await store.commit("other", 0, state);
+    assert.ok(fixture.rows("engagement_participant_parts").length > 0);
+    fixture.fail(
+        (command) =>
+            command.option === "DELETE" &&
+            command.table === "engagement_participants",
+    );
+    await assert.rejects(store.deleteParticipant("learner"), /storage_failed/);
+    assert.deepEqual(await store.read("learner"), { revision: 1, state });
+    fixture.fail(() => false);
+    await store.deleteParticipant("learner");
+    assert.deepEqual(await store.read("learner"), {
+        revision: 0,
+        state: { receipts: [], invalid: [], boosters: [] },
+    });
+    assert.deepEqual(await store.read("other"), { revision: 1, state });
+    assert.ok(
+        fixture
+            .rows("engagement_participant_parts")
+            .every((part) => part.participant_id === "other"),
+    );
+    await store.deleteParticipant("learner");
+});

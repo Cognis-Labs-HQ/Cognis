@@ -30,6 +30,7 @@ export interface EngagementStore {
         revision: number,
         state: EngagementState,
     ): Promise<void>;
+    deleteParticipant(participantId: string): Promise<void>;
 }
 
 export class MemoryEngagementStore implements EngagementStore {
@@ -42,6 +43,10 @@ export class MemoryEngagementStore implements EngagementStore {
                 state: { receipts: [], invalid: [], boosters: [] },
             },
         );
+    }
+
+    async deleteParticipant(participantId: string): Promise<void> {
+        this.participants.delete(participantId);
     }
 
     async commit(

@@ -51,9 +51,38 @@ export type LibraryContentNotifier = (input: {
     language?: string;
 }) => Promise<void>;
 
+export type LibraryPracticeRecord = Pick<
+    LibraryEntry,
+    "id" | "label" | "fields" | "tags" | "class" | "hidden"
+> & { schemaVersion?: number };
+
+export interface LibraryPracticeContent {
+    entries: LibraryEntry[];
+    transformations: Record<
+        string,
+        Array<{
+            setId: string;
+            path: string[];
+            value: string;
+            pronunciation: string;
+            state: string;
+        }>
+    >;
+}
+
 /** Public surface used by language modules during their bootstrap. */
 export interface LibraryProviderCapability {
     readonly transformationModel: "generated";
+    /** Resolve supplied base content against the registered canonical schema. */
+    resolvePracticeForms(
+        schemaId: string,
+        records: readonly LibraryPracticeRecord[],
+    ): LibraryPracticeContent["transformations"];
+    /** Read current authorized Study records and generated forms for private practice. */
+    readPracticeContent(
+        actor: LibraryActor,
+        schemaId: string,
+    ): Promise<LibraryPracticeContent>;
     /** Validate a provider pack against the installed contract without mutating storage. */
     inspectContentPack(root: string): Promise<LibraryContentPackPlan>;
     ingestContentPack(root: string): Promise<LibraryContentPackReceipt>;

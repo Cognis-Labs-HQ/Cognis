@@ -95,6 +95,24 @@ export function createEngagementStore(
                       state: { receipts: [], invalid: [], boosters: [] },
                   };
         },
+        async deleteParticipant(participantId): Promise<void> {
+            const executor = await database();
+            await executor.transaction(async (db) => {
+                const where = [
+                    { column: "participant_id", value: participantId },
+                ];
+                await db.executeCommand({
+                    option: "DELETE",
+                    table: "engagement_participant_parts",
+                    where,
+                });
+                await db.executeCommand({
+                    option: "DELETE",
+                    table: "engagement_participants",
+                    where,
+                });
+            });
+        },
         async commit(participantId, revision, state): Promise<void> {
             const executor = await database();
             const chunks = textChunks(JSON.stringify(state), 60_000);

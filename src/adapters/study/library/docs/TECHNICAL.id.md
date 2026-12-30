@@ -666,6 +666,12 @@ Fungsi pembuat data uji dalam `tests/reuse/` menyediakan entri, skema, dan tirua
 
 Perilaku bersama: [Study](/docs/gateways/study/technical).
 
+### Konten latihan terotorisasi
+
+Penyedia bahasa server dapat memanggil `study:library:provider.readPracticeContent(actor, schemaId)` dengan ID akun dan peran terverifikasi. Hasil hanya berisi entri dari lokasi global, pribadi, dan kelas yang dapat dibaca untuk skema tersebut, termasuk definisi tersembunyi yang dirujuk, beserta bentuk kanonis yang dihasilkan menurut ID entri. Pustaka memeriksa ulang lokasi sebelum mengembalikan hasil, menolak pembacaan lama setelah dinonaktifkan dan diaktifkan kembali, dan tidak memberikan keanggotaan kelas. Jangan terbitkan entri pribadi dalam katalog global atau ruang bersama. Pembacaan berjalan melalui `study:library:practiceContent`.
+
+Gunakan `resolvePracticeForms(schemaId, records)` dari penyedia yang sama untuk menyelesaikan bentuk kartu dasar bawaan dengan skema terdaftar tanpa membaca data akun. Paket permainan publik juga menggunakan jalur transformasi kanonis.
+
 ## Keamanan
 
 Referensi konten harus berupa UUID kanonis yang dapat diselesaikan. Kepemilikan, cakupan, dan visibilitas mengatur edit serta publikasi; keanggotaan kelas diperiksa saat operasi, bukan dari hasil cache lama.

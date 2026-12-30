@@ -22,11 +22,18 @@ export interface EngagementSummary {
 }
 
 export interface EngagementLedgerCapability {
+    history(
+        participantId: string,
+        providerId: string,
+    ): Promise<readonly EngagementReceipt[]>;
     redeemBooster(
         participantId: string,
         modifier: ScoreModifier,
     ): Promise<void>;
-    summary(participantId: string): Promise<EngagementSummary>;
+    summary(
+        participantId: string,
+        providerId?: string,
+    ): Promise<EngagementSummary>;
     invalidate(
         participantId: string,
         providerId: string,
@@ -59,8 +66,10 @@ export function registerEngagementLedger(
 ): {
     record: (input: ActivityScoreInput) => Promise<FlowRunResult>;
     ledger: EngagementLedgerCapability;
+    deleteParticipant: (participantId: string) => Promise<void>;
 } {
     const pending = new Map<string, Promise<unknown>>();
+    const summaryReads = new Map<string, Set<{ invalidated: boolean }>>();
     const serialize = async <Result>(
         participantId: string,
         operation: () => Promise<Result>,
@@ -285,16 +294,41 @@ export function registerEngagementLedger(
                 hydrate(participantId, snapshot);
             });
         },
-        async summary(participantId) {
-            const store = resolveStore();
-            const snapshot = await store.read(participantId);
-            hydrate(participantId, snapshot);
-            const receipts = activeReceipts(snapshot);
-            return structuredClone({
-                xp: receipts.reduce((total, { score }) => total + score.xp, 0),
-                activities: receipts.length,
-                achievements: receipts.flatMap(({ awards }) => awards),
-            });
+        async history(participantId, providerId) {
+            const snapshot = await resolveStore().read(participantId);
+            return structuredClone(
+                activeReceipts(snapshot).filter(
+                    (receipt) => receipt.activity.providerId === providerId,
+                ),
+            );
+        },
+        async summary(participantId, providerId) {
+            const reads = summaryReads.get(participantId) ?? new Set();
+            summaryReads.set(participantId, reads);
+            const read = { invalidated: false };
+            reads.add(read);
+            try {
+                const snapshot = await resolveStore().read(participantId);
+                // A snapshot read before account erasure must not rehydrate
+                // its old scoring or badge state after cleanup.
+                if (!read.invalidated) hydrate(participantId, snapshot);
+                const receipts = activeReceipts(snapshot).filter(
+                    ({ activity }) =>
+                        providerId === undefined ||
+                        activity.providerId === providerId,
+                );
+                return structuredClone({
+                    xp: receipts.reduce(
+                        (total, { score }) => total + score.xp,
+                        0,
+                    ),
+                    activities: receipts.length,
+                    achievements: receipts.flatMap(({ awards }) => awards),
+                });
+            } finally {
+                reads.delete(read);
+                if (!reads.size) summaryReads.delete(participantId);
+            }
         },
         async invalidate(participantId, providerId, activityId) {
             await serialize(participantId, async () => {
@@ -318,7 +352,12 @@ export function registerEngagementLedger(
             });
         },
     };
-    const actionIds = ["summary", "redeemBooster", "invalidate"] as const;
+    const actionIds = [
+        "summary",
+        "history",
+        "redeemBooster",
+        "invalidate",
+    ] as const;
     for (const action of actionIds)
         ctx.registerFlow({
             id: `engagement:ledger:${action}`,
@@ -339,6 +378,12 @@ export function registerEngagementLedger(
                         /[\u0000-\u001f]/.test(input.participantId)
                     )
                         throw new Error("invalid_participant_id");
+                    if (
+                        input.providerId !== undefined &&
+                        (typeof input.providerId !== "string" ||
+                            !input.providerId.trim())
+                    )
+                        throw new Error("invalid_provider_id");
                 },
                 execute: async () => {
                     result = await execute();
@@ -348,9 +393,13 @@ export function registerEngagementLedger(
         return result;
     };
     const ledger: EngagementLedgerCapability = {
-        summary: (participantId) =>
-            runAction("summary", { participantId }, () =>
-                operations.summary(participantId),
+        history: (participantId, providerId) =>
+            runAction("history", { participantId, providerId }, () =>
+                operations.history(participantId, providerId),
+            ),
+        summary: (participantId, providerId) =>
+            runAction("summary", { participantId, providerId }, () =>
+                operations.summary(participantId, providerId),
             ),
         redeemBooster: (participantId, modifier) =>
             runAction("redeemBooster", { participantId, modifier }, () =>
@@ -374,5 +423,13 @@ export function registerEngagementLedger(
                 ctx.flow.run("engagement:scoreActivity", input),
             ),
         ledger,
+        deleteParticipant: (participantId) =>
+            serialize(participantId, async () => {
+                await resolveStore().deleteParticipant(participantId);
+                for (const read of summaryReads.get(participantId) ?? [])
+                    read.invalidated = true;
+                scoring.deleteParticipant(participantId);
+                achievements.restoreParticipant(participantId, []);
+            }),
     };
 }

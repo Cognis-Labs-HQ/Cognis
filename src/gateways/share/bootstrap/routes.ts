@@ -2,7 +2,10 @@ import { readResultLimit } from "../../../api/reuse/result-limit.js";
 import { createShareEmailHandler } from "./share-email.js";
 import type { ContentRequirement } from "./load-content.js";
 import { isGuestSessionClosed } from "./guest-session-status.js";
-import { getFirstStageResult } from "../../../api/reuse/flow-helpers.js";
+import {
+    getFirstMatchingStageResult,
+    getFirstStageResult,
+} from "../../../api/reuse/flow-helpers.js";
 import type { BootstrapLog } from "../../shared.js";
 import {
     normalizeExpiresAt,
@@ -491,10 +494,13 @@ export function createShareRoutes(input: {
                 }
                 throw error;
             }
-            const updateResult = getFirstStageResult<{
-                updated?: boolean;
-                updatedToken?: unknown;
-            }>(flowResult.stageResults, "update-token");
+            const updateResult = getFirstMatchingStageResult(
+                flowResult.stageResults,
+                "update-token",
+                (result) =>
+                    typeof (result as { updated?: boolean } | null)?.updated ===
+                    "boolean",
+            ) as { updated: boolean; updatedToken?: unknown } | null;
             if (!updateResult?.updated) {
                 sendError(res, 404, "not_found", "Share token not found.");
                 return true;

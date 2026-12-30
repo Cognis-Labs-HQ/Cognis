@@ -1,4 +1,8 @@
 <resources>
+  <string name="ui.app.profile.badge.none">Kein Abzeichen</string>
+  <string name="ui.app.profile.badge.third">Drittes Abzeichen</string>
+  <string name="ui.app.profile.badge.second">Zweites Abzeichen</string>
+  <string name="ui.app.profile.badge.first">Erstes Abzeichen</string>
   <string name="ui.app.profile.crop_avatar_title">Profilfoto zuschneiden</string>
   <string name="ui.app.profile.crop_banner_title">Bannerfoto zuschneiden</string>
   <string name="ui.app.profile.crop_zoom_label">Zoom</string>
@@ -21,7 +25,7 @@
   <string name="module.social.profile.tutorial.profile.posts.title">Beiträge</string>
   <string name="module.social.profile.tutorial.profile.posts.body">Lesen Sie sichtbare Beiträge und nutzen Sie die für Ihr Konto erlaubten Aktionen. Löschen erfordert eine Bestätigung. Abbrechen behält den Beitrag.</string>
   <string name="module.social.profile.tutorial.profile.social.actions.title">Soziale Aktionen</string>
-  <string name="module.social.profile.tutorial.profile.social.actions.body">Folgen, Nachrichten und Beziehungen steuern Sie am Profil; prüfen Sie zuvor die ausgewählte Person. Im eigenen Profil öffnet Profil bearbeiten Ihre Angaben. Bei einem Speicherfehler bleiben Ihre Änderungen zum Korrigieren und erneuten Versuchen erhalten. Entfolgen und Blockieren erfordern eine Bestätigung. Abbrechen behält die aktuelle Beziehung.</string>
+  <string name="module.social.profile.tutorial.profile.social.actions.body">Folgen, Nachrichten und Beziehungen steuern Sie am Profil; prüfen Sie zuvor die ausgewählte Person. Im eigenen Profil öffnet Profil bearbeiten Ihre Angaben. Bei einem Speicherfehler bleiben Ihre Änderungen zum Korrigieren und erneuten Versuchen erhalten. Entfolgen und Blockieren erfordern eine Bestätigung. Abbrechen behält die aktuelle Beziehung. Wähle unter Profil bearbeiten bis zu drei verdiente Abzeichen aus. Nur Personen mit Zugriff auf das vollständige Profil sehen die Auswahl.</string>
   <string name="module.social.profile.tutorial.profile.preview.post.title">Beitrag prüfen</string>
   <string name="module.social.profile.tutorial.profile.preview.post.body">Die Vorschau zeigt vor dem Veröffentlichen den aktuellen Titel und Text. Wechsle zurück zum Schreiben oder drehe das Gerät, ohne den Entwurf zu verlieren.</string>
   <string name="ui.app.profile.save_pending_closed">Das Schließen macht einen gesendeten Speichervorgang nicht rückgängig. Laden Sie die Profilseite neu, um das Ergebnis zu prüfen.</string>

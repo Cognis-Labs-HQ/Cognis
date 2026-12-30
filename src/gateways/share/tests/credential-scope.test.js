@@ -166,3 +166,31 @@ test("stored guest subject resolves display metadata without granting credential
     assert.equal(await resolveProfile("share:other:synthetic-guest"), null);
     assert.equal(await resolveProfile({ sub: subject }), null);
 });
+
+test("live participation verifies exact scope on entry and keeps the admitted credential independent of the invitation", async (context) => {
+    const host = await guestHost(context);
+    const admit = host.capabilities.require("share:liveGuest");
+    const target = {
+        resourceType: "fixture",
+        resourceId: "resource-1",
+        requiredCapability: "read",
+    };
+    for (const mismatch of [
+        { resourceId: "other" },
+        { resourceType: "other" },
+        { requiredCapability: "write" },
+        { requiredCapability: "" },
+    ]) {
+        assert.equal(
+            await admit(host.request, { ...target, ...mismatch }),
+            null,
+        );
+    }
+    const seat = await admit(host.request, target);
+    assert.equal(seat.subject, (await host.authenticate()).sub);
+    host.record.granted_capabilities = "[]";
+    assert.equal(await admit(host.request, target), null);
+    assert.ok(seat.matches(host.request));
+    host.credentials.delete("synthetic-credential");
+    assert.equal(seat.matches(host.request), false);
+});

@@ -1,4 +1,8 @@
 <resources>
+  <string name="ui.app.profile.badge.none">Tanpa lencana</string>
+  <string name="ui.app.profile.badge.third">Lencana ketiga</string>
+  <string name="ui.app.profile.badge.second">Lencana kedua</string>
+  <string name="ui.app.profile.badge.first">Lencana pertama</string>
   <string name="ui.app.profile.crop_avatar_title">Potong Foto Profil</string>
   <string name="ui.app.profile.crop_banner_title">Potong Foto Banner</string>
   <string name="ui.app.profile.crop_zoom_label">Zoom</string>
@@ -21,7 +25,7 @@
   <string name="module.social.profile.tutorial.profile.posts.title">Postingan</string>
   <string name="module.social.profile.tutorial.profile.posts.body">Jelajahi postingan yang terlihat dan gunakan aksi yang diizinkan bagi akun Anda. Hapus meminta konfirmasi. Batal mempertahankan postingan.</string>
   <string name="module.social.profile.tutorial.profile.social.actions.title">Aksi Sosial</string>
-  <string name="module.social.profile.tutorial.profile.social.actions.body">Ikuti, kirim pesan, atau kelola hubungan melalui kontrol profil; periksa orang yang dipilih sebelum bertindak. Pada profil Anda sendiri, Edit Profil membuka detail Anda. Jika penyimpanan gagal, perubahan tetap tersedia untuk diperbaiki dan dicoba kembali. Berhenti Mengikuti dan Blokir meminta konfirmasi. Batal mempertahankan hubungan saat ini.</string>
+  <string name="module.social.profile.tutorial.profile.social.actions.body">Ikuti, kirim pesan, atau kelola hubungan melalui kontrol profil; periksa orang yang dipilih sebelum bertindak. Pada profil Anda sendiri, Edit Profil membuka detail Anda. Jika penyimpanan gagal, perubahan tetap tersedia untuk diperbaiki dan dicoba kembali. Berhenti Mengikuti dan Blokir meminta konfirmasi. Batal mempertahankan hubungan saat ini. Pilih hingga tiga lencana yang sudah diperoleh di Edit Profil. Hanya orang yang dapat melihat profil lengkapmu yang dapat melihat pilihanmu.</string>
   <string name="module.social.profile.tutorial.profile.preview.post.title">Pratinjau Kiriman</string>
   <string name="module.social.profile.tutorial.profile.preview.post.body">Pratinjau menampilkan judul dan isi terkini sebelum diterbitkan. Kembali ke mode Tulis atau putar perangkat tanpa kehilangan draf.</string>
   <string name="ui.app.profile.save_pending_closed">Menutup editor tidak membatalkan penyimpanan yang telah dikirim. Muat ulang halaman Profil untuk memeriksa hasilnya.</string>

@@ -1,6 +1,6 @@
 # Usage
 
-Practical procedures for Profiles and Posts.
+Practical procedures for Profiles and Posts. In Edit Profile, choose up to three earned badges. Only people who can see your full profile can see your selection.
 
 ## Prerequisites
 

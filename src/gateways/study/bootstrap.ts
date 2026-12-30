@@ -317,6 +317,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             id: "study:library:search",
             stages: ["authorize", "validate", "search", "audit"],
         },
+        { id: "study:library:practiceContent", stages: ["resolve"] },
         { id: "study:library:notifyRequest", stages: ["deliver"] },
         { id: "study:library:notifyContent", stages: ["deliver"] },
         { id: "study:library:stageRequest", stages: ["authorize", "persist"] },

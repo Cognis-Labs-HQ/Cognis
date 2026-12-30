@@ -234,6 +234,13 @@ test("share bootstrap registers gateway routes and serves share html", async () 
         { id: "test:authorize-minter" },
         () => ({ authorized: true, ownerAccountId: "alice" }),
     );
+    // Optional resource validators execute before the canonical persistence hook.
+    flowCtx.flow.extend(
+        "update-share-token",
+        "update-token",
+        { id: "test:validate-update", order: -100 },
+        () => null,
+    );
     flowCtx.flow.extend(
         "revoke-share-token",
         "authorize-revocation",

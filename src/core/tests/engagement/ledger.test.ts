@@ -99,6 +99,7 @@ test("failed persistence leaves boosters and achievements available for a succes
     let fail = true;
     const state = fixture({
         read: (id) => backing.read(id),
+        deleteParticipant: (id) => backing.deleteParticipant(id),
         commit: async (...args) => {
             if (fail) throw new Error("storage_unavailable");
             await backing.commit(...args);
@@ -273,4 +274,155 @@ test("ledger reads, booster redemption and invalidation execute their registered
         state.ledger.summary("bad\u0000actor"),
         /invalid_participant_id/,
     );
+});
+
+test("provider summaries project only active receipts while definition cleanup preserves earned awards", async () => {
+    const store = new MemoryEngagementStore();
+    const state = fixture(store);
+    const definition = {
+        id: "other:first",
+        providerId: "other",
+        difficulty: "normal" as const,
+        title: { en: "First" },
+        description: { en: "First completion" },
+        icon: "/first.svg",
+        evaluate: () => true,
+    };
+    const remove = state.achievements.register(definition);
+    await state.record(activity);
+    await state.record({ ...nextActivity("other-event"), providerId: "other" });
+    const own = await state.ledger.summary("learner", "other");
+    assert.equal(own.activities, 1);
+    const history = await state.ledger.history("learner", "other");
+    assert.deepEqual(
+        history.map((receipt) => receipt.activity.activityId),
+        ["other-event"],
+    );
+    assert.deepEqual(
+        own.achievements.map((award) => award.definitionId),
+        ["other:first"],
+    );
+    assert.equal(
+        (await state.ledger.summary("learner")).xp,
+        own.xp + (await state.ledger.summary("learner", "study")).xp,
+    );
+    remove();
+    const release = state.achievements.register(definition);
+    remove();
+    assert.throws(
+        () => state.achievements.register(definition),
+        /achievement_definition_exists/,
+    );
+    release();
+    const restored = fixture(store);
+    assert.deepEqual(await restored.ledger.summary("learner", "other"), own);
+    await restored.ledger.invalidate("learner", "other", "other-event");
+    assert.deepEqual(await restored.ledger.history("learner", "other"), []);
+    assert.deepEqual(await restored.ledger.summary("learner", "other"), {
+        activities: 0,
+        xp: 0,
+        achievements: [],
+    });
+    assert.equal((await restored.ledger.summary("learner")).activities, 1);
+    await assert.rejects(
+        restored.ledger.summary("learner", " "),
+        /invalid_provider_id/,
+    );
+});
+
+test("host account erasure clears receipts, bests, achievements and unspent boosters for only that participant", async () => {
+    const store = new MemoryEngagementStore();
+    const state = fixture(store);
+    await state.record(activity);
+    await state.record({
+        ...nextActivity("other-one"),
+        participantId: "other",
+    });
+    booster(state);
+    await state.ledger.redeemBooster("learner", {
+        id: "persisted",
+        multiplier: 2,
+        startsAt: "2026-10-19T00:00:00Z",
+        endsAt: "2026-10-20T00:00:00Z",
+        source: "booster",
+        consumable: true,
+    });
+    assert.equal((await state.ledger.summary("learner")).activities, 1);
+    assert.ok(state.scoring.personalBest("learner", "drawing"));
+    assert.equal(state.achievements.list("learner").length, 1);
+    await state.deleteParticipant("learner");
+    assert.deepEqual(await store.read("learner"), {
+        revision: 0,
+        state: { receipts: [], invalid: [], boosters: [] },
+    });
+    assert.equal(state.scoring.personalBest("learner", "drawing"), null);
+    assert.equal(state.achievements.list("learner").length, 0);
+    assert.equal((await state.ledger.summary("other")).activities, 1);
+    await state.record(activity);
+    assert.equal((await state.ledger.summary("learner")).xp, 13);
+    assert.equal((await state.ledger.summary("learner")).activities, 1);
+    assert.equal(state.achievements.list("learner").length, 1);
+    assert.equal(
+        "deleteParticipant" in
+            state.ctx.requireCapability<object>("engagement:ledger"),
+        false,
+    );
+});
+
+test("host account erasure follows an in-flight activity write rather than restoring a deleted participant", async () => {
+    const backing = new MemoryEngagementStore();
+    let releaseWrite!: () => void;
+    let signalWrite!: () => void;
+    const writing = new Promise<void>((resolve) => (signalWrite = resolve));
+    const state = fixture({
+        read: (id) => backing.read(id),
+        deleteParticipant: (id) => backing.deleteParticipant(id),
+        async commit(...args) {
+            signalWrite();
+            await new Promise<void>((resolve) => (releaseWrite = resolve));
+            await backing.commit(...args);
+        },
+    });
+    const record = state.record(activity);
+    await writing;
+    const erase = state.deleteParticipant("learner");
+    releaseWrite();
+    await Promise.all([record, erase]);
+    assert.deepEqual(await state.ledger.summary("learner"), {
+        xp: 0,
+        activities: 0,
+        achievements: [],
+    });
+    assert.equal(state.achievements.list("learner").length, 0);
+});
+
+test("a summary started before account deletion cannot rehydrate deleted achievements", async () => {
+    const backing = new MemoryEngagementStore();
+    let blockRead = false;
+    let signalRead!: () => void;
+    let releaseRead!: () => void;
+    const reading = new Promise<void>((resolve) => (signalRead = resolve));
+    const state = fixture({
+        async read(id) {
+            const snapshot = await backing.read(id);
+            if (blockRead) {
+                blockRead = false;
+                signalRead();
+                await new Promise<void>((resolve) => (releaseRead = resolve));
+            }
+            return snapshot;
+        },
+        commit: (...args) => backing.commit(...args),
+        deleteParticipant: (id) => backing.deleteParticipant(id),
+    });
+    await state.record(activity);
+    blockRead = true;
+    const summary = state.ledger.summary("learner");
+    await reading;
+    await state.deleteParticipant("learner");
+    releaseRead();
+    await summary;
+    assert.equal(state.scoring.personalBest("learner", "drawing"), null);
+    assert.equal(state.achievements.list("learner").length, 0);
+    assert.equal((await state.ledger.summary("learner")).xp, 0);
 });

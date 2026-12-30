@@ -4,6 +4,10 @@
 
 ## Schnittstellen
 
+Externe Module verwenden anbieterspezifische Funktionen. Der Host setzt die Anbieterkennung, ergänzt Nachweis- und Abzeichenkennungen und liefert über `engagement:recordActivity` den gespeicherten Beleg. `engagement:ledger.summary(participantId)` zeigt aktive EP und Auszeichnungen des Moduls. Beim Start registrierte Definitionen werden beim Entfernen freigegeben. Verdiente Abzeichen bleiben erhalten. Das Modul erhält über `history(participantId)` nur aktive Belege des eigenen Anbieters.
+
+Ranglistenbeobachtungen beanspruchen Nachweise atomar je Definition und Kriterium, auch bei gleichzeitigen Übermittlungen. Schlägt das Speichern einer Ungültigerklärung fehl, bleibt die zuvor bestätigte Beobachtung für einen erneuten Versuch aktiv.
+
 ### Erweiterungspunkte
 
 - Cross-Component-Capabilities über `ctx.contributeCapability(key, value)` beitragen.
@@ -114,6 +118,8 @@ await record(activity);
 ### Ablauf für Anbieter
 
 Sprach- und Aktivitätsanbieter erweitern Engagement ausschließlich über öffentliche `ctx`-Capabilities. Beim Bootstrap dient `engagement:scoring` zur Registrierung von Standardgewichten für Aktivitätstypen, geplanten bereichsgebundenen Modifikatoren und einlösbaren Boostern. Über `engagement:achievements` werden normale, seltene oder legendäre Abzeichen definiert. Eine abgeschlossene Sammlung wird an `engagement:recordActivity` übergeben; einzelne Elemente beim selbstbestimmten Lernen vergeben keine XP.
+
+Bei bestätigter Kontolöschung entfernt der Host das vollständige Engagement-Ledger nach der Bereinigung der Anbieter und serialisiert die Löschung wie Aktivitätsschreibvorgänge pro Teilnehmer. Belege, Entwertungen, Booster, zwischengespeicherte Bestleistungen und Abzeichen werden nur für diesen Teilnehmer entfernt. Bereits laufende Zusammenfassungen können gelöschte Cache-Einträge nicht wiederherstellen. Das alleinige Entfernen eines Moduls erhält verdiente Auszeichnungen.
 
 Eine Aktivität liefert eindeutige Evidenzereignis-IDs, Anbieter- und Teilnehmer-ID, Inhaltsschwierigkeit, Abschlusszeit, optionales Anbietergewicht und Bereiche wie `language` und `activity`. Ein explizites Anbietergewicht ersetzt den Standard des Aktivitätstyps. Schwierigkeit, Gewichte, Modifikatoren, Hinweise, Genauigkeit, selbstständige Antworten, Erstabschluss, Wiederholung und Zeitziele des Anbieters fließen in die Wertung ein. Wiederholungen verwenden eine einmalige feste Reduzierung statt fortlaufender Abwertung.
 

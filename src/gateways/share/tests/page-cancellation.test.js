@@ -76,8 +76,15 @@ for (const [reason, key, prompt] of [
     });
 }
 
-for (const blocked of ["i18n", "composer", "providers", "strings", "styles"]) {
-    test(`a cancelled share page stops after pending ${blocked} work`, async () => {
+for (const [blocked, liveAccount] of [
+    ["i18n", false],
+    ["composer", false],
+    ["providers", false],
+    ["strings", false],
+    ["styles", false],
+    ["strings", true],
+]) {
+    test(`a cancelled ${liveAccount ? "direct live account" : "share"} page stops after pending ${blocked} work`, async () => {
         const entered = Promise.withResolvers();
         const release = Promise.withResolvers();
         const calls = [];
@@ -151,7 +158,15 @@ for (const blocked of ["i18n", "composer", "providers", "strings", "styles"]) {
                 shareContext: {
                     resourceType: "fixture",
                     payload: {},
+                    ...(liveAccount && {
+                        contentUrl: "/games",
+                        directAccess: true,
+                    }),
                     page: {
+                        ...(liveAccount && {
+                            liveSession: true,
+                            liveAccountAdmission: true,
+                        }),
                         mountScriptUrl: "/fixture/share-page.js",
                         stringsBaseUrl: "/fixture/languages",
                         stylesheetUrls: ["/fixture.css"],

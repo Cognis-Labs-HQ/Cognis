@@ -1,4 +1,5 @@
 import { documentPageLifecycle } from "../document-page-lifecycle.js";
+import { installLiveViewRegistry } from "../offline-live-view.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { reportClientError } from "../error-reporting.js";
 import { uiCtx as flowEngine } from "../ui-ctx.js";
@@ -131,6 +132,7 @@ function createRouter({
         "./error-reporting.js": { reportClientError },
         "./page-redraw.js": { registerPageRedraw },
         "./offline-state.js": sandbox,
+        "./offline-live-view.js": { installLiveViewRegistry },
         "./offline-route-assets.js": { prepareOfflineRouteAssets() {} },
         "./offline-unavailable.js": {
             showOfflineUnavailable: async () => {
@@ -560,6 +562,38 @@ for (const previousAvailable of [true, false]) {
         );
     });
 }
+
+test("offline recovery retains only the explicitly registered active live view", async () => {
+    let offline = false;
+    let stopped = false;
+    let held = 0;
+    const router = createRouter({
+        offline: () => offline,
+        allowOfflineRoute: async () => !offline,
+        routes: [
+            routeFixture("/live", async (root, { signal }) => {
+                root.textContent = "Live";
+                signal.addEventListener("abort", () => {
+                    stopped = true;
+                });
+            }),
+        ],
+    });
+    await router.navigateTo("/live");
+    router.capabilities.set("offline:holdLiveView", (root, path) => {
+        assert.equal(root, router.root);
+        assert.equal(path, "/live");
+        held++;
+        return true;
+    });
+    offline = true;
+    router.listeners.get("cognis:connectivity-changed")();
+    await new Promise(setImmediate);
+    assert.equal(held, 1);
+    assert.equal(stopped, false);
+    assert.equal(router.root.textContent, "Live");
+    assert.equal(await router.navigateTo("/unavailable"), false);
+});
 
 test("disabled menu destinations ignore activation before resolving or loading routes", async () => {
     for (const href of [

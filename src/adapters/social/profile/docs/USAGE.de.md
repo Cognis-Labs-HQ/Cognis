@@ -1,6 +1,6 @@
 # Anwendung
 
-Praktische Abläufe für Profile und Beiträge.
+Praktische Abläufe für Profile und Beiträge. Wähle unter Profil bearbeiten bis zu drei verdiente Abzeichen aus. Nur Personen mit Zugriff auf das vollständige Profil sehen die Auswahl.
 
 ## Voraussetzungen
 

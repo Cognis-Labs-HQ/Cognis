@@ -1,4 +1,8 @@
 import { bootstrapAdapter } from "../../reuse/adapter-bootstrap.js";
+import {
+    LiveAccountAccess,
+    type LiveAccountTarget,
+} from "./live-account-access.js";
 import type { GatewayBootstrapContext } from "../../shared.js";
 import type { RoleAccessPolicy } from "@cognis/core";
 import { resolveExternalBaseUrl } from "../../../api/reuse/url-parts.js";
@@ -102,6 +106,21 @@ export type IssuedShareToken = ShareTokenView & {
 export class CoreShareGateway {
     private readonly adapters = new Map<string, ShareMethodAdapter>();
     private readonly disabledAdapters = new Set<string>();
+    private readonly liveAccounts = new LiveAccountAccess((shareId) =>
+        this.getTokenById(shareId),
+    );
+
+    rememberLiveAccount(record: ShareTokenRecord, accountId: string): void {
+        this.liveAccounts.remember(record, accountId);
+    }
+
+    async authorizeLiveAccount(
+        accountId: string,
+        target: LiveAccountTarget,
+    ): Promise<boolean> {
+        return this.liveAccounts.authorize(accountId, target);
+    }
+
     constructor(
         private readonly store: ShareTokenStore,
         private readonly guestProfileStore: GuestProfileStore,

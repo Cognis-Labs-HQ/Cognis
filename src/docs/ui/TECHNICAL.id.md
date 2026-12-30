@@ -21,6 +21,8 @@ Formulir kata sandi lintas komponen memakai `ui.reuse.password_requirements` dan
 
 ## Perilaku
 
+Halaman langsung khusus daring dapat mendaftarkan konten yang sudah terpasang melalui `ctx.capabilities.get("offline:registerLiveView")(root, { signal, active, view })`. Predikat bernilai benar hanya saat sesi langsung aktif; callback view mengembalikan elemen konten miliknya. Saat terputus, host mempertahankan pemasangan, menyembunyikan dan menonaktifkan interaksi pada konten, lalu melanjutkan setelah pemulihan koneksi dan sesi bersama untuk rute dan identitas yang sama. Ini tidak mengizinkan navigasi offline, menyimpan konten pribadi dalam cache, atau mengotorisasi permintaan. Pemilik melakukan pemeriksaan ulang tanpa perubahan dan mematuhi masa berlaku sesi server.
+
 Router SPA memuat halaman yang dideklarasikan dan membatalkan mount yang tergantikan; URL langsung memakai titik masuk yang sama. Aset shell terpisah dari halaman milik gateway/adaptor.
 
 Service worker menyimpan aset publik, bukan respons API pribadi atau dokumen terautentikasi. Sumber daya yang berubah dapat mengembalikan salinan cache sambil melakukan penyegaran jaringan sesuai permintaan, paling sering sekali per menit. Aset dengan hash konten memakai ulang data tetap. Pembaruan worker menunggu tab yang dikendalikan ditutup. Pemulihan koneksi menawarkan penyegaran terlindungi.

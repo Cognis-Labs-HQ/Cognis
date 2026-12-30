@@ -5,14 +5,14 @@ import type {
     StudyAdapterBootstrapCtx,
     StudyClassAccessCapability,
 } from "../../../gateways/study/gateway.js";
-import { LeaderboardService } from "./service.js";
+import { studyLeaderboards } from "./service.js";
 import type {
     LeaderboardCapability,
     LeaderboardActor,
     LeaderboardObservation,
     ProgressEvidenceCapability,
     StandingsQuery,
-} from "./types.js";
+} from "@cognis/core";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RouteContext } from "../../../api/reuse/route-context.js";
@@ -70,7 +70,10 @@ export async function bootstrapStudyAdapter(
         ctx.capabilities.require<DatabaseExecutor>("db:executor");
     const store = new DatabaseLeaderboardStore(databaseExecutor);
     await store.ensureSchema();
-    const service = new LeaderboardService(
+    const service = studyLeaderboards(
+        ctx.capabilities.require<
+            typeof import("@cognis/core").createLeaderboards
+        >("engagement:leaderboards"),
         () =>
             ctx.capabilities.get<ProgressEvidenceCapability>("study:progress"),
         () => ctx.isAdapterEnabled(),
@@ -174,7 +177,7 @@ export async function bootstrapStudyAdapter(
                         query,
                         locale,
                         result.stageResults.rank?.[0] as {
-                            rows: import("./types.js").StandingRow[];
+                            rows: import("@cognis/core").StandingRow[];
                             total: number;
                         },
                     );
@@ -228,6 +231,3 @@ export async function bootstrapStudyAdapter(
     });
     ready = true;
 }
-
-export type * from "./types.js";
-export { LeaderboardService } from "./service.js";

@@ -4,6 +4,10 @@ Antarmuka publik dan aturan operasional Sistem Inti.
 
 ## Antarmuka
 
+Modul eksternal memakai kapabilitas sesuai penyedia. Host menetapkan ID penyedia, memberi awalan pada ID bukti dan lencana, lalu mengembalikan bukti tersimpan lewat `engagement:recordActivity`. Modul membaca XP dan penghargaan aktifnya lewat `engagement:ledger.summary(participantId)`. Daftarkan definisi saat modul dimulai. Penghapusan modul melepaskan definisi tanpa menghapus penghargaan yang diraih. Modul hanya menerima bukti aktif milik penyedianya melalui `history(participantId)`.
+
+Observasi papan peringkat mengklaim bukti secara atomik untuk setiap definisi dan kriteria, termasuk pengiriman bersamaan. Jika penyimpanan pembatalan gagal, observasi yang telah dikonfirmasi tetap aktif agar dapat dicoba ulang.
+
 ### Rute API
 
 Komponen ini tidak mendaftarkan rute HTTP secara langsung.
@@ -107,6 +111,8 @@ Mesin keterlibatan inti menghitung XP berdasarkan bukti dan memberikan pencapaia
 ### Alur penyedia
 
 Penyedia bahasa dan aktivitas memperluas keterlibatan hanya melalui kapabilitas `ctx` publik. Saat bootstrap, gunakan `engagement:scoring` untuk mendaftarkan bobot bawaan jenis aktivitas, pengubah terjadwal berdasarkan cakupan, dan booster yang dapat ditukar. Gunakan `engagement:achievements` untuk mendaftarkan lencana normal, langka, atau legendaris. Kirim kumpulan yang selesai melalui `engagement:recordActivity`; tampilan item belajar mandiri tidak memberikan XP.
+
+Saat penghapusan akun dikonfirmasi, host menghapus seluruh ledger engagement setelah pembersihan penyedia dengan serialisasi peserta yang sama seperti penulisan aktivitas. Bukti, pembatalan, booster, rekor pribadi dalam cache, dan penghargaan dihapus hanya untuk peserta tersebut. Ringkasan yang masih berjalan tidak dapat memulihkan cache yang telah dihapus. Penghapusan modul saja tetap mempertahankan penghargaan yang diperoleh.
 
 Aktivitas menyertakan ID peristiwa bukti yang unik, ID penyedia dan peserta, kesulitan konten, waktu selesai, bobot penyedia opsional, serta cakupan seperti `language` dan `activity`. Bobot penyedia eksplisit menggantikan bobot bawaan jenis aktivitas. Kesulitan, bobot, pengubah, petunjuk, akurasi, jawaban mandiri, penyelesaian pertama, pengulangan, dan target waktu penyedia memengaruhi skor. Pengulangan memakai satu tingkat pengurangan tetap, bukan penurunan berkelanjutan.
 

@@ -1,19 +1,6 @@
 import { textChunks } from "../../../gateways/reuse/text-chunks.js";
 import type { DatabaseExecutor } from "../../../gateways/db/reuse/db-executor.js";
-import type {
-    LeaderboardDefinition,
-    LeaderboardObservation,
-    StandingRow,
-} from "./types.js";
-
-export interface LeaderboardState {
-    definitions: [string, LeaderboardDefinition][];
-    observations: [string, LeaderboardObservation][];
-    invalid: string[];
-    cohorts: [string, string][];
-    participation: [string, { optedIn: boolean; alias?: string }][];
-    archives: [string, { seasonId: string; rows: StandingRow[] }[]][];
-}
+import type { LeaderboardState } from "@cognis/core";
 
 export interface LeaderboardStore {
     load(): Promise<LeaderboardState | undefined>;

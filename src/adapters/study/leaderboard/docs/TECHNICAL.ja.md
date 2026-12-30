@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+`engagement:leaderboards` は証拠、権限判定、表示名、保存先を指定して独立したランキングを作成します。Study は練習記録とクラスの権限を提供し、過去のシーズンを含む study_leaderboard_state のデータを復元します。
+
 study:leaderboard は定義・所属・参加を登録し、requestTableModel と queryStandings を提供します。認証付き GET /api/v1/study/leaderboard/definitions と /standings で取得します。
 
 ## 設定

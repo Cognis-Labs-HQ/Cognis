@@ -4,6 +4,8 @@ import {
     hasAdminProfileBypass,
     serveProfileAvatar,
 } from "./visibility.js";
+import { profileResponse, minimalProfileResponse } from "./presentation.js";
+import { badgeShowcase, validatePins } from "./badges.js";
 import { getFirstStageResult } from "../../../../api/reuse/flow-helpers.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
@@ -46,54 +48,6 @@ const BANNER_ALLOWED_MIME = new Set([
 ]);
 
 type SocialAdapterLog = NonNullable<SocialAdapterBootstrapCtx["log"]>;
-
-function profileResponse(
-    profile: AccountProfile,
-    followerCount: number | null,
-    followingCount: number | null,
-    postCount: number | null,
-) {
-    return {
-        accountId: profile.accountId,
-        handle: profile.handle,
-        displayName: profile.displayName,
-        role: profile.role,
-        bio: profile.bio,
-        location: profile.location,
-        website: profile.website,
-        avatarKey: profile.avatarKey,
-        bannerKey: profile.bannerKey,
-        visibility: profile.visibility,
-        lifecycleState: profile.lifecycleState,
-        followerCount,
-        followingCount,
-        postCount,
-        createdAt: profile.createdAt,
-        updatedAt: profile.updatedAt,
-    };
-}
-
-function minimalProfileResponse(profile: AccountProfile) {
-    return {
-        accountId: profile.accountId,
-        handle: profile.handle,
-        canViewDetails: false,
-        displayName: null,
-        role: null,
-        bio: null,
-        location: null,
-        website: null,
-        avatarKey: null,
-        bannerKey: null,
-        visibility: profile.visibility,
-        lifecycleState: profile.lifecycleState,
-        followerCount: null,
-        followingCount: null,
-        postCount: null,
-        createdAt: null,
-        updatedAt: null,
-    };
-}
 
 /**
  * Creates route handlers for the profile API.
@@ -199,6 +153,12 @@ export function createProfileRoutes(
                 profileStore.getFollowingCount(profile.accountId),
                 profileStore.getPostsByAccount(profile.accountId),
             ]);
+            const badges = await badgeShowcase(
+                ctx,
+                profileStore,
+                profile.accountId,
+                true,
+            );
             log?.("debug", "Read own profile.", {
                 ...logMetadata,
                 targetAccountId: profile.accountId,
@@ -206,12 +166,15 @@ export function createProfileRoutes(
             res.writeHead(200, { "content-type": "application/json" });
             res.end(
                 JSON.stringify({
-                    data: profileResponse(
-                        profile,
-                        followerCount,
-                        followingCount,
-                        posts.length,
-                    ),
+                    data: {
+                        ...badges,
+                        ...profileResponse(
+                            profile,
+                            followerCount,
+                            followingCount,
+                            posts.length,
+                        ),
+                    },
                 }),
             );
             return true;
@@ -225,6 +188,23 @@ export function createProfileRoutes(
             const body = await readJson(req);
             const updates: Parameters<typeof profileStore.updateProfile>[1] =
                 {};
+            if ("pinnedBadges" in body) {
+                const pins = await validatePins(
+                    ctx,
+                    claims!.sub,
+                    body.pinnedBadges,
+                );
+                if (!pins) {
+                    res.writeHead(400, { "content-type": "application/json" });
+                    res.end(
+                        JSON.stringify({
+                            error: { code: "invalid_badge_selection" },
+                        }),
+                    );
+                    return true;
+                }
+                updates.pinnedBadges = pins;
+            }
             if ("bio" in body)
                 updates.bio = body.bio != null ? String(body.bio) : null;
             if ("location" in body)
@@ -305,8 +285,20 @@ export function createProfileRoutes(
                 ...logMetadata,
                 changedFields: Object.keys(updates),
             });
+            const badges = updated
+                ? await badgeShowcase(
+                      ctx,
+                      profileStore,
+                      updated.accountId,
+                      true,
+                  )
+                : {};
             res.writeHead(200, { "content-type": "application/json" });
-            res.end(JSON.stringify({ data: updated }));
+            res.end(
+                JSON.stringify({
+                    data: updated ? { ...updated, ...badges } : null,
+                }),
+            );
             return true;
         }
 
@@ -883,6 +875,14 @@ export function createProfileRoutes(
                       profileStore.getPostsByAccount(target.accountId),
                   ])
                 : [null, null, []];
+            const badges = showDetails
+                ? await badgeShowcase(
+                      ctx,
+                      profileStore,
+                      target.accountId,
+                      false,
+                  )
+                : {};
             log?.("debug", "Read public profile.", {
                 ...logMetadata,
                 targetHandle: handle,
@@ -893,12 +893,15 @@ export function createProfileRoutes(
             res.end(
                 JSON.stringify({
                     data: showDetails
-                        ? profileResponse(
-                              target,
-                              followerCount,
-                              followingCount,
-                              posts.length,
-                          )
+                        ? {
+                              ...badges,
+                              ...profileResponse(
+                                  target,
+                                  followerCount,
+                                  followingCount,
+                                  posts.length,
+                              ),
+                          }
                         : minimalProfileResponse(target),
                 }),
             );

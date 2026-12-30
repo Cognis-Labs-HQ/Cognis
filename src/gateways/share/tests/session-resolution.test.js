@@ -18,6 +18,9 @@ function fixture(
     {
         signedIn = false,
         liveSession = false,
+        directAccess = false,
+        liveAccountAdmission = directAccess && liveSession,
+        liveGuestAdmission = false,
         pausePrompt = false,
         pauseActivation = false,
         requireResponse = false,
@@ -57,6 +60,7 @@ function fixture(
         ends: 0,
         toasts: [],
         navigations: [],
+        watches: 0,
     };
     const gate = deferred();
     const activationGate = deferred();
@@ -151,7 +155,12 @@ function fixture(
                           accountId: "share:fixture",
                           passphrase: "fixture-secret",
                       },
-                      page: { liveSession },
+                      directAccess,
+                      page: {
+                          liveSession,
+                          liveAccountAdmission,
+                          liveGuestAdmission,
+                      },
                   },
               })
             : Response.json(
@@ -261,6 +270,7 @@ function fixture(
             "./status-monitor.js": {
                 stopShareStatusWatch() {},
                 watchShareStatus(_shareId, onUnavailable) {
+                    calls.watches++;
                     unavailable = onUnavailable;
                 },
             },
@@ -295,6 +305,40 @@ function fixture(
             ).stageResults["apply-alternate-auth"][0],
     };
 }
+
+test("direct live account shares preserve the account and leave seat lifetime to the resource", async (context) => {
+    const account = fixture(context, {
+        signedIn: true,
+        liveSession: true,
+        directAccess: true,
+    });
+    const result = await account.run();
+    assert.equal(result.authenticated, true);
+    assert.equal(result.isGuestSession, false);
+    assert.equal(account.local.get("cognis_access_token"), "account-token");
+    assert.equal(account.calls.activations, 0);
+    assert.equal(account.calls.watches, 0);
+    account.revoke();
+    assert.deepEqual(account.calls.navigations, []);
+});
+
+test("admission-only live guest shares leave seat authorization to the resource", async (context) => {
+    const guest = fixture(context, {
+        liveSession: true,
+        liveGuestAdmission: true,
+    });
+    const result = await guest.run();
+    assert.equal(result.isGuestSession, true);
+    assert.equal(guest.calls.watches, 1);
+    await guest.reportUnavailable(401);
+    await guest.reportUnavailable(403);
+    await guest.reportUnavailable(404);
+    guest.revoke();
+    assert.deepEqual(guest.calls.navigations, []);
+    assert.equal(guest.calls.ends, 0);
+    await guest.run("/dashboard");
+    assert.equal(guest.calls.ends, 1);
+});
 
 test("closed live shares end the temporary guest session and route to the account prompt", async (context) => {
     const host = fixture(context, { liveSession: true });

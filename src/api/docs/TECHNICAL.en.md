@@ -87,6 +87,8 @@ A lost or unreadable response leaves the caller's outcome unknown even if the se
 
 The API captures the real invocation's result-map identity through a per-run handler before the registered authorization hooks. Existing hooks retain their ordering and execute normally. Only the prebound, current `auth:deprovisionOutcome` reader can confirm an outcome for the original input and exact invocation identity. Public stage values, copied results and another request's receipt cannot establish deletion.
 
+After gateway initialization the API connects the host-owned engagement erasure operation to confirmed Auth account deletion, after activity-provider cleanup. Auth account-instance reconciliation uses the same operation to remove stale engagement data when a known account instance is replaced.
+
 The normal 200 response confirms deletion after the flow returned; it makes no new claim about the completeness of every dependent component's work. A thrown flow with a matching persisted receipt confirms deletion while reporting unfinished cleanup. The API logs a safe failure category, writes one structured response and rethrows the original exception so the existing component-recovery boundary retains its attribution and accounting. Raw exception details are never returned.
 
 ### Compatibility

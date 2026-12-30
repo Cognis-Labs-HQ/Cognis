@@ -69,6 +69,7 @@ const SCHEMA_TABLE_DEFINITIONS: StructuredDatabaseTableDefinition[] = [
             { name: "display_name", type: "text" },
             { name: "role", type: "text", notNull: true, default: "user" },
             { name: "bio", type: "text" },
+            { name: "badge_pins", type: "text" },
             { name: "location", type: "text" },
             { name: "website", type: "text" },
             { name: "avatar_key", type: "text" },
@@ -196,6 +197,17 @@ class DatabaseProfileStore implements ProfileCreateStore {
         } catch {
             return null;
         }
+    }
+
+    async getBadgePins(accountId: string): Promise<string[]> {
+        const result = await this.db.executeCommand({
+            option: "SELECT",
+            table: "account_profiles",
+            columns: ["badge_pins"],
+            where: [{ column: "account_id", value: accountId }],
+        });
+        const pins = result.rows?.[0]?.badge_pins;
+        return typeof pins === "string" ? JSON.parse(pins) : [];
     }
 
     async getProfile(accountId: string): Promise<AccountProfile | null> {
@@ -378,7 +390,7 @@ class DatabaseProfileStore implements ProfileCreateStore {
                 | "displayName"
                 | "lifecycleState"
             >
-        >,
+        > & { pinnedBadges?: string[] },
     ): Promise<AccountProfile | null> {
         const fieldMap: Record<string, string> = {
             handle: "handle",
@@ -393,6 +405,8 @@ class DatabaseProfileStore implements ProfileCreateStore {
         };
 
         const setRecord: Record<string, unknown> = {};
+        if (updates.pinnedBadges)
+            setRecord.badge_pins = JSON.stringify(updates.pinnedBadges);
 
         for (const [key, column] of Object.entries(fieldMap)) {
             if (key in updates) {

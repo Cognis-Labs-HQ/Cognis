@@ -403,3 +403,74 @@ test("profile routes - blocked caller gets 404 on public profile", async () => {
     );
     assert.equal(status, 404);
 });
+
+test("only full profile viewers see pinned active awards without ledger evidence", async () => {
+    const store = new VolatileProfileStore();
+    await setupUser(store, "alice", "community");
+    await setupUser(store, "bob", "community");
+    const awards = ["a", "b", "c", "d"].map((definitionId) => ({
+        definitionId,
+        title: { en: definitionId },
+        description: { en: "Complete" },
+        difficulty: "normal",
+        evidenceEventIds: ["private"],
+    }));
+    const gateway = createDefaultRouteContext({
+        getCapability: <T>(key: string) =>
+            (key === "engagement:ledger"
+                ? { summary: async () => ({ achievements: awards }) }
+                : undefined) as T | undefined,
+    });
+    const route = createProfileRoutes(
+        store,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        gateway,
+    );
+    const owner = issueAccessToken("alice", "user", 60);
+    const viewer = issueAccessToken("bob", "user", 60);
+    async function request(pins?: string[]) {
+        let status = 0;
+        let body = "";
+        const path = pins
+            ? "/api/v1/social/profile"
+            : "/api/v1/social/users/alice/profile";
+        await route(
+            makeRequest(
+                pins ? "PATCH" : "GET",
+                pins ? owner : viewer,
+                pins ? JSON.stringify({ pinnedBadges: pins }) : undefined,
+            ),
+            {
+                writeHead(code: number) {
+                    status = code;
+                },
+                end(payload: string) {
+                    body = payload;
+                },
+            } as import("node:http").ServerResponse,
+            new URL(path, "http://localhost"),
+        );
+        return { status, data: JSON.parse(body).data };
+    }
+    for (const invalid of [["a", "b", "c", "d"], ["a", "a"], ["unknown"]])
+        assert.equal((await request(invalid)).status, 400);
+    const result = await request(["c", "a", "b"]);
+    assert.equal(result.data.earnedBadges.length, 4);
+    awards.shift();
+    const visible = await request();
+    assert.deepEqual(
+        visible.data.badges.map(
+            (entry: { definitionId: string }) => entry.definitionId,
+        ),
+        ["c", "b"],
+    );
+    assert.equal(visible.data.earnedBadges, undefined);
+    assert.ok(!JSON.stringify(visible.data).includes("evidenceEventIds"));
+    await store.updateProfile("alice", { visibility: "friends" });
+    assert.equal((await request()).data.badges, undefined);
+    await store.updateProfile("alice", { visibility: "hidden" });
+    assert.equal((await request()).status, 404);
+});

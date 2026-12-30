@@ -614,6 +614,12 @@ Test factories in `tests/reuse/` provide complete entries, schemas and public ca
 
 Shared behavior: [Study](/docs/gateways/study/technical).
 
+### Authorized practice content
+
+Server language providers may call `study:library:provider.readPracticeContent(actor, schemaId)` with the verified account ID and role. The result contains entries only from the current global, personal and readable class locations of that schema, including referenced hidden definitions, and canonical generated transformation nodes keyed by entry ID. The Library rechecks locations before returning, rejects stale reads across disable/re-enable and never grants class membership. Consumers must not publish private entries in global catalogues or shared rooms. The read runs through `study:library:practiceContent`.
+
+Use `resolvePracticeForms(schemaId, records)` on that same provider to resolve supplied bundled base records with the registered schema, without reading any account data. This keeps public game packs on the canonical transformation path as well.
+
 ## Security
 
 ### Access

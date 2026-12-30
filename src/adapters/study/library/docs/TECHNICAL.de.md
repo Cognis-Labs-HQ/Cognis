@@ -619,6 +619,12 @@ Testfabriken in `tests/reuse/` liefern vollständige Einträge, Schemas und Nach
 
 Gemeinsames Verhalten: [Study](/docs/gateways/study/technical).
 
+### Autorisierte Übungsinhalte
+
+Server-Sprachanbieter können `study:library:provider.readPracticeContent(actor, schemaId)` mit verifizierter Konto-ID und Rolle aufrufen. Das Ergebnis enthält nur Einträge aus den aktuell globalen, persönlichen und lesbaren Klassenbereichen dieses Schemas einschließlich referenzierter versteckter Definitionen sowie kanonische erzeugte Formen nach Eintrags-ID. Die Bibliothek prüft die Bereiche vor der Rückgabe erneut und lehnt veraltete Lesevorgänge nach Deaktivierung und erneuter Aktivierung ab. Klassenmitgliedschaften werden nicht erteilt. Private Einträge dürfen nicht in globalen Katalogen oder geteilten Räumen erscheinen. Der Lesevorgang läuft über `study:library:practiceContent`.
+
+Mit `resolvePracticeForms(schemaId, records)` desselben Anbieters lassen sich mitgelieferte Basiskarten anhand des registrierten Schemas auflösen, ohne Kontodaten zu lesen. So nutzen auch öffentliche Spielpakete den kanonischen Transformationspfad.
+
 ## Sicherheit
 
 ### Authentifizierte Audiowiedergabe

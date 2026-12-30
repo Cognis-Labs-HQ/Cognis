@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE } from "@cognis/core";
 import type { RouteContext } from "../../../../api/reuse/route-context.js";
-import type { LeaderboardCapability } from "../types.js";
+import type { LeaderboardCapability } from "@cognis/core";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 export function createLeaderboardRoutes(
