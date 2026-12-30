@@ -19,17 +19,12 @@
     align-items: center;
 }
 .profile-mini-preview__avatar {
-    width: var(--profile-avatar-size, 32px);
-    height: var(--profile-avatar-size, 32px);
+    text-decoration: none;
+    width: 48px;
+    height: 48px;
     border-radius: 999px;
     position: relative;
     flex: 0 0 auto;
-}
-.profile-mini-preview__avatar-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: inherit;
 }
 .profile-mini-preview__identity {
     display: grid;

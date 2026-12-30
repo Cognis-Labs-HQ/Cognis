@@ -1,6 +1,6 @@
 import { POSTS_CATEGORY } from "./search-categories.js";
 import { createFormBuilder } from "/static/reuse/form-builder.js";
-import { buildProfileInitialImage } from "/static/reuse/profile-initials.js";
+import { buildProfileAvatarContent } from "./profile-avatar.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { renderMarkdown } from "/static/reuse/markdown-renderer.js";
 import { formatDate } from "/static/reuse/timestamp.js";
@@ -197,15 +197,12 @@ export function renderAvatarBadge(roleValue, i18n) {
 }
 
 function renderAvatarContent({ avatarBlobUrl, profile, i18n }) {
-    if (avatarBlobUrl) {
-        return `<img src="${escapeHtml(avatarBlobUrl)}" class="profile-hero-avatar-img" alt="${i18n.translate("ui.layout.avatar.alt")}" />`;
-    }
-    if (profile?.canViewDetails === false)
-        return buildProfileInitialImage({ label: "?" });
-    return buildProfileInitialImage({
-        label: profile?.displayName || profile?.handle,
-        colorSeed: profile?.handle,
-        className: "profile-avatar-initials",
+    return buildProfileAvatarContent({
+        profile,
+        size: "large",
+        blobUrl: avatarBlobUrl,
+        imageClass: "profile-hero-avatar-img",
+        imageAlt: i18n.translate("ui.layout.avatar.alt"),
     });
 }
 
