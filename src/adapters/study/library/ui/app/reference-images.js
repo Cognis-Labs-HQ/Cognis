@@ -62,9 +62,12 @@ export function bindReferenceImageUploads(form, entry, i18n, signal) {
         const urls = new Map();
         const uploaded = new Set();
         const errorToast = () =>
-            showToast(i18n.t("adapter.study.library.images_upload_error"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("adapter.study.library.images_upload_error"),
+                {
+                    variant: "error",
+                },
+            );
         const discard = async (value) => {
             try {
                 await discardLibraryImage(value, { keepalive: true });
@@ -83,10 +86,12 @@ export function bindReferenceImageUploads(form, entry, i18n, signal) {
                 .map((value, index) =>
                     renderImagePreview({
                         src: urls.get(value),
-                        alt: entry.label || i18n.t("ui.reuse.image_preview"),
+                        alt:
+                            entry.label ||
+                            i18n.translate("ui.reuse.image_preview"),
                         removeId: index,
                         disabled: picker.disabled,
-                        removeLabel: i18n.t("ui.reuse.delete"),
+                        removeLabel: i18n.translate("ui.reuse.delete"),
                         imageAttributes: { "data-image-preview": index },
                     }),
                 )
@@ -117,7 +122,9 @@ export function bindReferenceImageUploads(form, entry, i18n, signal) {
                         code: error?.message,
                     });
                     showToast(
-                        i18n.t("adapter.study.library.images_load_error"),
+                        i18n.translate(
+                            "adapter.study.library.images_load_error",
+                        ),
                         { variant: "error" },
                     );
                 });
@@ -163,9 +170,12 @@ export function bindReferenceImageUploads(form, entry, i18n, signal) {
                         urls.set(result.value, URL.createObjectURL(file));
                         stored.libraryFieldValue.push(result.value);
                     }
-                    showToast(i18n.t("adapter.study.library.images_uploaded"), {
-                        variant: "success",
-                    });
+                    showToast(
+                        i18n.translate("adapter.study.library.images_uploaded"),
+                        {
+                            variant: "success",
+                        },
+                    );
                 } catch (error) {
                     if (!signal?.aborted) {
                         reportClientError({

@@ -11,7 +11,7 @@ export async function mountOfflineStudyPage(root, { i18n, signal, title }) {
         preferenceKey: "study-offline-empty-layout",
         pageContext: {
             title,
-            subtitle: i18n.t("ui.reuse.offline_mode_active"),
+            subtitle: i18n.translate("ui.reuse.offline_mode_active"),
         },
         elements: [
             {
@@ -19,7 +19,7 @@ export async function mountOfflineStudyPage(root, { i18n, signal, title }) {
                 label: title,
                 pinned: true,
                 render: () =>
-                    `<section class="study-offline-empty"><p>${escapeHtml(i18n.t("ui.reuse.offline_no_cached_content"))}</p></section>`,
+                    `<section class="study-offline-empty"><p>${escapeHtml(i18n.translate("ui.reuse.offline_no_cached_content"))}</p></section>`,
             },
         ],
     });

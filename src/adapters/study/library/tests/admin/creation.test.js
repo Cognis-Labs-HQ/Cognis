@@ -122,7 +122,7 @@ test("global writers create globally without publish checkboxes", async () => {
         entries: [],
         schemaId: "test",
         layerId: "words",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         contributions: [],
     });
     assert.doesNotMatch(

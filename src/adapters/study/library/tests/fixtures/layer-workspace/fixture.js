@@ -84,7 +84,7 @@ async function showLayer(id, count = data.entries.length) {
         enableAccountEnhancements: false,
         pageContext: {
             title: layer.metadata.labels.en,
-            subtitle: i18n.t("gateway.study.library_subtitle"),
+            subtitle: i18n.translate("gateway.study.library_subtitle"),
         },
         toolbar: [{ id: "layers", render: () => menu.render() }],
         toolbarScrollable: true,

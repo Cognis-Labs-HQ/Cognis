@@ -75,11 +75,11 @@ export function bindModuleToggles(
                                 },
                             );
                             const result = await operation.confirm({
-                                title: i18n.t(
+                                title: i18n.translate(
                                     "ui.app.admin.enable_confirm_module",
                                 ),
-                                body: `<p>${i18n.t("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((dependencyName) => `<li><strong>${escapeHtml(dependencyName)}</strong></li>`).join("")}</ul>`,
-                                label: i18n.t("ui.reuse.enable"),
+                                body: `<p>${i18n.translate("ui.app.admin.enable_deps_will_enable")}</p><ul>${dependencyNames.map((dependencyName) => `<li><strong>${escapeHtml(dependencyName)}</strong></li>`).join("")}</ul>`,
+                                label: i18n.translate("ui.reuse.enable"),
                                 destructive: false,
                                 cancelId: "cancel",
                             });
@@ -100,10 +100,12 @@ export function bindModuleToggles(
 
                     if (action === "disable") {
                         const result = await operation.confirm({
-                            title: i18n.t("ui.app.admin.disable_confirm"),
+                            title: i18n.translate(
+                                "ui.app.admin.disable_confirm",
+                            ),
                             body: `<strong>${escapeHtml(moduleId)}</strong>`,
                             variant: "danger",
-                            label: i18n.t("ui.reuse.disable"),
+                            label: i18n.translate("ui.reuse.disable"),
                             destructive: true,
                             cancelId: "cancel",
                         });
@@ -198,7 +200,7 @@ export function bindModuleConfigureButtons(
                         refreshAdministrationComposer(getComposer, getElements);
                     }
                 } catch (error) {
-                    showToast(i18n.t("ui.reuse.save_failed"), {
+                    showToast(i18n.translate("ui.reuse.save_failed"), {
                         variant: "error",
                     });
                     void log("error", "module_configure_failed", {
@@ -236,15 +238,15 @@ export function bindGithubModuleImportButton(
     button.addEventListener("click", async () => {
         const { i18n } = getState();
         const result = await openPopup({
-            title: i18n.t("ui.app.admin.import_module_from_github"),
+            title: i18n.translate("ui.app.admin.import_module_from_github"),
             body: `
               <div class="stack">
                 <label>
-                  <span>${escapeHtml(i18n.t("ui.app.admin.github_repository_url"))}</span>
+                  <span>${escapeHtml(i18n.translate("ui.app.admin.github_repository_url"))}</span>
                   <input id="import-module-github-url" type="url" placeholder="https://github.com/owner/repo" />
                 </label>
                 <label>
-                  <span>${escapeHtml(i18n.t("ui.app.admin.github_version_tag"))}</span>
+                  <span>${escapeHtml(i18n.translate("ui.app.admin.github_version_tag"))}</span>
                   <input id="import-module-github-tag" type="text" placeholder="v1.0.0" />
                 </label>
               </div>
@@ -252,12 +254,12 @@ export function bindGithubModuleImportButton(
             actions: [
                 {
                     id: "confirm",
-                    label: i18n.t("ui.reuse.confirm"),
+                    label: i18n.translate("ui.reuse.confirm"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -269,9 +271,12 @@ export function bindGithubModuleImportButton(
         const repositoryUrl = String(urlInput?.value ?? "").trim();
         const versionTag = String(tagInput?.value ?? "").trim();
         if (!repositoryUrl || !versionTag) {
-            showToast(i18n.t("ui.app.admin.github_import_missing_fields"), {
-                variant: "warning",
-            });
+            showToast(
+                i18n.translate("ui.app.admin.github_import_missing_fields"),
+                {
+                    variant: "warning",
+                },
+            );
             return;
         }
 
@@ -279,7 +284,7 @@ export function bindGithubModuleImportButton(
             await importGithubModule(repositoryUrl, versionTag);
             await reloadModules();
             refreshAdministrationComposer(getComposer, getElements);
-            showToast(i18n.t("ui.app.admin.github_import_success"), {
+            showToast(i18n.translate("ui.app.admin.github_import_success"), {
                 variant: "success",
             });
         } catch (error) {
@@ -288,7 +293,7 @@ export function bindGithubModuleImportButton(
                 operation: "saveModule",
                 errorName: error?.name,
             });
-            showToast(i18n.t("ui.reuse.save_failed"), {
+            showToast(i18n.translate("ui.reuse.save_failed"), {
                 variant: "error",
             });
         }

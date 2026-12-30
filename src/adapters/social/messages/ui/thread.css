@@ -41,6 +41,7 @@
 }
 
 .messages-classroom-collage-tile {
+    --profile-avatar-size: 100%;
     font-size: 0.65rem;
 }
 

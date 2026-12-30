@@ -19,7 +19,7 @@ const GROUP_KEYS = {
 
 function groupLabel(i18n, group) {
     const key = GROUP_KEYS[group];
-    if (key) return i18n.t(key);
+    if (key) return i18n.translate(key);
     return group
         .split("/")
         .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
@@ -155,7 +155,7 @@ export async function mount(root, { signal } = {}) {
     const elements = [
         {
             id: "changelog-reader",
-            label: i18n.t("ui.layout.footer.changelogs"),
+            label: i18n.translate("ui.layout.footer.changelogs"),
             gridSize: { default: [4, 8], min: [2, 4], max: "full" },
             render: () =>
                 `<article id="doc" class="content-panel changelog-content-panel"></article>`,
@@ -170,15 +170,15 @@ export async function mount(root, { signal } = {}) {
         i18n,
         onRender: renderActiveDocument,
         pageContext: {
-            title: i18n.t("ui.app.changelogs.page_title"),
-            subtitle: i18n.t("ui.app.changelogs.page_subtitle"),
+            title: i18n.translate("ui.app.changelogs.page_title"),
+            subtitle: i18n.translate("ui.app.changelogs.page_subtitle"),
         },
         toolbar: [
             {
                 id: "changelogs-nav",
-                label: i18n.t("ui.reuse.navigation"),
+                label: i18n.translate("ui.reuse.navigation"),
                 render: () =>
-                    `<h3>${i18n.t("ui.reuse.navigation")}</h3>${navigationMenu.render()}`,
+                    `<h3>${i18n.translate("ui.reuse.navigation")}</h3>${navigationMenu.render()}`,
             },
         ],
         toolbarScrollable: true,

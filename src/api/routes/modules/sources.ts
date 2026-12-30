@@ -22,6 +22,7 @@ const INPUT_ERRORS = new Set([
     "module_source_credential_scope_changed",
     "trusted_module_source_readonly",
     "invalid_recommended_modules_url",
+    "invalid_module_schedule",
 ]);
 
 export function createModuleSourceRoutes(

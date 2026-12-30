@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "../../ui/reuse/locale-policy.js";
 import { writeTerminalReport } from "../reuse/terminal-output.ts";
 import { COMMON_STYLESHEETS } from "../../ui/reuse/resources.js";
 import assert from "node:assert/strict";
@@ -60,7 +61,7 @@ for (const name of COMMON_STYLESHEETS) {
         `Built shared offline stylesheet: ${logical}`,
     );
 }
-for (const locale of await readdir(path.resolve("src", "ui", "languages"))) {
+for (const locale of SUPPORTED_LOCALES) {
     assert.ok(
         offlineAssets.has(`/static/languages/${locale}/strings.xml`),
         `Offline UI strings: ${locale}`,

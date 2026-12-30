@@ -31,7 +31,7 @@ export function createLoginSubmitHandler({
                 try {
                     await submitPasswordReset?.();
                 } catch {
-                    showToast(i18n.t("ui.app.login.error.generic"), {
+                    showToast(i18n.translate("ui.app.login.error.generic"), {
                         variant: "error",
                     });
                 }
@@ -49,7 +49,7 @@ export function createLoginSubmitHandler({
                 const assuranceClient = await loadAssuranceClient();
                 if (!isCurrent()) return;
                 if (!assuranceClient) {
-                    showToast(i18n.t("ui.app.login.error.generic"), {
+                    showToast(i18n.translate("ui.app.login.error.generic"), {
                         variant: "error",
                     });
                     return;
@@ -68,7 +68,7 @@ export function createLoginSubmitHandler({
                 showToast(
                     assuranceClient?.resolveErrorMessage(
                         body?.error?.message,
-                    ) ?? i18n.t("ui.app.login.error.generic"),
+                    ) ?? i18n.translate("ui.app.login.error.generic"),
                     { variant: "error" },
                 );
                 return;
@@ -106,8 +106,9 @@ export function createLoginSubmitHandler({
             };
             const errorKey = errorKeyByCode[body?.error?.code];
             const errorMessage = errorKey
-                ? i18n.t(errorKey)
-                : body?.error?.message || i18n.t("ui.app.login.error.generic");
+                ? i18n.translate(errorKey)
+                : body?.error?.message ||
+                  i18n.translate("ui.app.login.error.generic");
             showToast(errorMessage, { variant: "error" });
         } catch (error) {
             if (!isCurrent()) return;
@@ -116,7 +117,7 @@ export function createLoginSubmitHandler({
                 operation: "submitLogin",
                 errorName: error?.name,
             });
-            showToast(i18n.t("ui.app.login.error.generic"), {
+            showToast(i18n.translate("ui.app.login.error.generic"), {
                 variant: "error",
             });
         } finally {
@@ -141,13 +142,13 @@ export async function showResetLinkOutcome(
 ) {
     const body = response.status === 429 ? null : await response.json();
     if (response.status === 429 || body?.error?.code === "rate_limited") {
-        showToast(i18n.t("ui.app.login.login_link.rate_limited"), {
+        showToast(i18n.translate("ui.app.login.login_link.rate_limited"), {
             variant: "warning",
         });
         return;
     }
     if (response.ok && body?.data?.outcome === "email_sent") {
-        showToast(i18n.t("ui.app.login.login_link.sent"), {
+        showToast(i18n.translate("ui.app.login.login_link.sent"), {
             variant: "success",
             permanent: true,
         });
@@ -160,5 +161,7 @@ export async function showResetLinkOutcome(
         });
         return;
     }
-    showToast(i18n.t("ui.app.login.error.generic"), { variant: "error" });
+    showToast(i18n.translate("ui.app.login.error.generic"), {
+        variant: "error",
+    });
 }

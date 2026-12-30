@@ -34,8 +34,9 @@ export function createUserDetailsReader({ i18n, signal }) {
     uiCtx.extendFlow(flowId, "present", { id: hook }, (stage) => {
         active();
         const info = { ...stage.input.user, ...stage.data.info };
-        const yesNo = (value) => i18n.t(value ? "ui.reuse.yes" : "ui.reuse.no");
-        const unknown = i18n.t("ui.reuse.unknown");
+        const yesNo = (value) =>
+            i18n.translate(value ? "ui.reuse.yes" : "ui.reuse.no");
+        const unknown = i18n.translate("ui.reuse.unknown");
         const fields = [
             ["ui.app.users.username", info.username],
             ["ui.reuse.account_id", info.accountId],
@@ -50,7 +51,7 @@ export function createUserDetailsReader({ i18n, signal }) {
             ["ui.app.users.founder", yesNo(info.isFounder)],
             [
                 "ui.app.users.status",
-                i18n.t(
+                i18n.translate(
                     info.enabled
                         ? "ui.app.users.enabled"
                         : "ui.app.users.disabled",
@@ -69,10 +70,10 @@ export function createUserDetailsReader({ i18n, signal }) {
             stage.data.emails
                 ?.map(
                     (email) =>
-                        `<div class="users-email-row"><span>${escapeHtml(email.email)}</span><span class="users-email-badges">${email.primary ? `<span class="state-pill pill-available">${escapeHtml(i18n.t("ui.app.settings.emails_primary"))}</span>` : ""}<span class="state-pill ${email.verified ? "pill-active" : "pill-disabled"}">${escapeHtml(i18n.t(email.verified ? "ui.app.settings.emails_verified" : "ui.app.settings.emails_unverified"))}</span></span></div>`,
+                        `<div class="users-email-row"><span>${escapeHtml(email.email)}</span><span class="users-email-badges">${email.primary ? `<span class="state-pill pill-available">${escapeHtml(i18n.translate("ui.app.settings.emails_primary"))}</span>` : ""}<span class="state-pill ${email.verified ? "pill-active" : "pill-disabled"}">${escapeHtml(i18n.translate(email.verified ? "ui.app.settings.emails_verified" : "ui.app.settings.emails_unverified"))}</span></span></div>`,
                 )
                 .join("") ?? escapeHtml(unknown);
-        return `<dl class="users-details-grid">${fields.map(([key, value]) => `<div class="users-detail-field"><dt>${escapeHtml(i18n.t(key))}</dt><dd>${escapeHtml(value ?? unknown)}</dd></div>`).join("")}<div class="users-detail-field users-detail-emails"><dt>${escapeHtml(i18n.t("ui.app.settings.emails"))}</dt><dd class="users-email-list">${emails || escapeHtml(i18n.t("ui.app.settings.emails_none"))}</dd></div></dl>`;
+        return `<dl class="users-details-grid">${fields.map(([key, value]) => `<div class="users-detail-field"><dt>${escapeHtml(i18n.translate(key))}</dt><dd>${escapeHtml(value ?? unknown)}</dd></div>`).join("")}<div class="users-detail-field users-detail-emails"><dt>${escapeHtml(i18n.translate("ui.app.settings.emails"))}</dt><dd class="users-email-list">${emails || escapeHtml(i18n.translate("ui.app.settings.emails_none"))}</dd></div></dl>`;
     });
     signal.addEventListener(
         "abort",

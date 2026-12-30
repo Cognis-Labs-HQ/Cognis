@@ -190,7 +190,7 @@ async function drawingSession({
             };
         },
         showToast() {},
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         document: {
             querySelector: (selector) =>
                 selector === ".app-page__main" ? host : null,

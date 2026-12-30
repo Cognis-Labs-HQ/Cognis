@@ -168,7 +168,7 @@ test("LDAP setup requires a successful user bind before completion", () => {
     assert.match(ldapPopupSource, /credentialTestResult/);
     assert.match(
         ldapPopupSource,
-        /id: "complete"[\s\S]*label: i18n\.t\("ui\.app\.admin\.notif\.save_settings"\)[\s\S]*variant: "confirm"/,
+        /id: "complete"[\s\S]*label: i18n\.translate\(\s*"ui\.app\.admin\.notif\.save_settings",?\s*\)[\s\S]*variant: "confirm"/,
     );
     assert.match(ldapPopupSource, /action !== "complete"/);
     assert.match(

@@ -65,9 +65,6 @@ interface SmtpQueueEntry extends NotificationSenderQueueEntry {
     attachments?: import("./mime-attachments.js").MimeAttachment[];
 }
 
-// Keep a bounded in-memory history so admins can inspect recent outcomes
-// without allowing long-running processes to grow this cache unbounded.
-const SMTP_QUEUE_HISTORY_LIMIT = 200;
 const MAX_CONCURRENT_DELIVERIES = 4;
 
 export class SmtpRetryError extends Error {
@@ -104,6 +101,7 @@ export interface SmtpNotificationQueuePayload {
 }
 
 export class SmtpNotificationQueue {
+    private readonly active = new Set<SmtpQueueEntry>();
     private readonly queueById = new Map<string, SmtpQueueEntry>();
     private readonly pendingWaiters = new Map<
         string,
@@ -127,9 +125,7 @@ export class SmtpNotificationQueue {
     ) {}
 
     private listActiveQueue(): SmtpQueueEntry[] {
-        return Array.from(this.queueById.values()).filter(
-            (entry) => entry.status !== "sent" && entry.status !== "failed",
-        );
+        return Array.from(this.active);
     }
 
     private snapshotQueueEntry(
@@ -162,6 +158,10 @@ export class SmtpNotificationQueue {
     private notifyWaiters(entry: SmtpQueueEntry): void {
         // History needs only the public receipt, never the message or SMTP credentials.
         entry.disposeLifetime?.();
+        this.active.delete(entry);
+        entry.signal = undefined;
+        entry.disposeLifetime = undefined;
+        entry.cancelDelivery = undefined;
         entry.config = undefined;
         entry.body = "";
         entry.verifyUrl = undefined;
@@ -181,7 +181,11 @@ export class SmtpNotificationQueue {
         }
     }
 
-    private cancelEntry(entry: SmtpQueueEntry, error: Error): void {
+    private cancelEntry(
+        entry: SmtpQueueEntry,
+        error: Error,
+        resume = true,
+    ): void {
         if (entry.status === "sent" || entry.status === "failed") return;
         this.touchQueueEntry(entry, {
             status: "failed",
@@ -192,24 +196,19 @@ export class SmtpNotificationQueue {
         entry.cancelDelivery?.(error);
         entry.disposeLifetime?.();
         this.notifyWaiters(entry);
-        this.drain();
-        this.pruneQueueHistory();
+        if (resume) this.drain();
     }
 
-    private pruneQueueHistory(): void {
-        const completed = Array.from(this.queueById.values())
-            .filter(
-                (entry) => entry.status === "sent" || entry.status === "failed",
-            )
-            .sort(
-                (leftEntry, rightEntry) =>
-                    Date.parse(rightEntry.updatedAt) -
-                    Date.parse(leftEntry.updatedAt),
-            );
-        if (completed.length <= SMTP_QUEUE_HISTORY_LIMIT) return;
-        for (const entry of completed.slice(SMTP_QUEUE_HISTORY_LIMIT)) {
-            this.queueById.delete(entry.notificationId);
-        }
+    // Promise continuations can run before an overdue timer.
+    private expireIfDue(
+        entry: SmtpQueueEntry,
+        now: number,
+        resume: boolean,
+    ): boolean {
+        if (entry.expiresAt === undefined || now < entry.expiresAt)
+            return false;
+        this.cancelEntry(entry, new Error("smtp_delivery_expired"), resume);
+        return true;
     }
 
     // Only the oldest pending entry per recipient can compete for a slot.
@@ -238,6 +237,11 @@ export class SmtpNotificationQueue {
                 continue;
             }
             if (slots <= 0) break;
+            // Continue this pass without recursively draining the same snapshot.
+            if (this.expireIfDue(entry, Date.now(), false)) {
+                recipients.delete(key);
+                continue;
+            }
             slots--;
             this.touchQueueEntry(entry, {
                 status: "sending",
@@ -276,7 +280,9 @@ export class SmtpNotificationQueue {
                 signal: nextEntry.signal,
             });
             if (this.closed || nextEntry.status !== "sending") return;
-            this.rateLimiter.record(nextEntry.rateKey);
+            const completedAt = Date.now();
+            if (this.expireIfDue(nextEntry, completedAt, true)) return;
+            this.rateLimiter.record(nextEntry.rateKey, completedAt);
             this.touchQueueEntry(nextEntry, {
                 status: "sent",
                 availableAt: undefined,
@@ -304,7 +310,6 @@ export class SmtpNotificationQueue {
             this.notifyWaiters(nextEntry);
         }
 
-        this.pruneQueueHistory();
         this.drain();
     }
 
@@ -388,6 +393,7 @@ export class SmtpNotificationQueue {
                 ? { availableAt: new Date(nextAttemptAt).toISOString() }
                 : {}),
         };
+        this.active.add(entry);
         this.queueById.set(notificationId, entry);
         lifetime?.signal.addEventListener(
             "abort",

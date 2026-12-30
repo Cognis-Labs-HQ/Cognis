@@ -1,9 +1,10 @@
+import { EVENTS_CATEGORY } from "./search-categories.js";
 import { createI18n } from "/static/reuse/i18n.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 import { formatDateTime } from "/static/reuse/timestamp.js";
 import { fetchCalendarState, fetchEvents } from "./calendar-api.js";
 
-async function collectCalendarSearchGroups() {
+async function collectCalendarSearchGroups({ i18n }) {
     const calendarState = await fetchCalendarState();
     const eventResults = await Promise.allSettled(
         calendarState.calendars.map(async (calendar) => ({
@@ -39,7 +40,15 @@ async function collectCalendarSearchGroups() {
                 };
             });
         });
-    return items.length ? [{ category: "Calendar Events", items }] : [];
+    return items.length
+        ? [
+              {
+                  category: EVENTS_CATEGORY,
+                  categoryLabel: i18n.translate("ui.layout.search.events"),
+                  items,
+              },
+          ]
+        : [];
 }
 
 export async function mountProvider(ctx) {
@@ -51,7 +60,7 @@ export async function mountProvider(ctx) {
     if (!navbar) throw new Error("navbar_links_unavailable");
     const releaseLink = navbar.contribute("calendar", {
         href: "/calendar",
-        label: i18n.t("ui.reuse.calendar"),
+        label: i18n.translate("ui.reuse.calendar"),
         labelKey: "ui.reuse.calendar",
     });
     try {

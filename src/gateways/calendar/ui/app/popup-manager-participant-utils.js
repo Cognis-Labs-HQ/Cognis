@@ -116,7 +116,7 @@ export function buildParticipantCardHtml(
 ) {
     const key = escapeHtml(participantKey(entry));
     const removeLabel = escapeHtml(
-        i18n.t("gateway.calendar.remove_participant"),
+        i18n.translate("gateway.calendar.remove_participant"),
     );
     const removeButton = removable
         ? `<a href="#" role="button" class="calendar-participant-card-remove btn-cancel" data-participant-remove="${key}" aria-label="${removeLabel}">×</a>`
@@ -130,6 +130,7 @@ export function buildParticipantCardHtml(
             avatarKey: avatarKey || null,
             label: displayName || handle,
             colorSeed: handle,
+            username: handle,
             avatarClass: "calendar-participant-card-avatar-profile",
             imageClass: "calendar-participant-card-avatar-image",
             fallbackClass: "calendar-participant-card-avatar-fallback",
@@ -162,6 +163,7 @@ export function buildParticipantOptionHtml(option, { escapeHtml }) {
             avatarKey: avatarKey || null,
             label: displayName || handle,
             colorSeed: handle,
+            username: handle,
             avatarClass: "calendar-participant-card-avatar-profile",
             imageClass: "calendar-participant-card-avatar-image",
             fallbackClass: "calendar-participant-card-avatar-fallback",

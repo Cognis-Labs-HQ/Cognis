@@ -12,6 +12,7 @@ export function createLoggingAdapter(supportedLevels: readonly string[]) {
             },
             {
                 key: "rotateMaxBytes",
+                sizeUnit: "B",
                 labelKey: "adapter.logging.file.rotate_max_bytes",
                 type: "number",
             },
