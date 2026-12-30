@@ -9,19 +9,13 @@ function geometry(state) {
         clientHeight: { get: () => 100 },
         scrollHeight: { get: () => state.container.children.length * 20 },
     });
-    Object.defineProperty(
-        state.document.defaultView.HTMLElement.prototype,
-        "offsetTop",
-        {
-            get() {
-                return (
-                    Array.from(this.parentNode?.children ?? []).indexOf(this) *
-                    20
-                );
-            },
-            configurable: true,
-        },
-    );
+    state.container.getBoundingClientRect = () => ({ top: 120 });
+    state.document.defaultView.HTMLElement.prototype.getBoundingClientRect =
+        function () {
+            const index = Array.from(state.container.children).indexOf(this);
+            const top = 120 + index * 20 - state.container.scrollTop;
+            return { top, bottom: top + 20 };
+        };
 }
 
 test("synthetic scroll geometry keeps near-bottom following and a scrolled-up row anchored", async (context) => {
@@ -90,11 +84,15 @@ test("growth below a partially visible message leaves the text being read in pla
         clientHeight: { value: 100 },
         scrollHeight: { get: () => height() + 300 },
     });
-    Object.defineProperties(first, {
-        offsetTop: { value: 0 },
-        offsetHeight: { get: height },
-    });
-    Object.defineProperty(next, "offsetTop", { get: height });
+    state.container.getBoundingClientRect = () => ({ top: 80 });
+    first.getBoundingClientRect = () => {
+        const top = 80 - state.container.scrollTop;
+        return { top, bottom: top + height() };
+    };
+    next.getBoundingClientRect = () => {
+        const top = first.getBoundingClientRect().bottom;
+        return { top, bottom: top + 300 };
+    };
     state.container.scrollTop = 150;
     state.messages[0].reactions = [{ emoji: "♥", count: 1, reactedBy: [] }];
     await state.render();
