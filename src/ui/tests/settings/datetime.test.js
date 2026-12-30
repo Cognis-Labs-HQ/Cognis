@@ -31,7 +31,7 @@ function createController(existingPreferences = { timezone: "auto" }) {
         },
         {
             existingPrefs: existingPreferences,
-            i18n: { t: (key) => `localized:${key}:{tz}` },
+            i18n: { translate: (key) => `localized:${key}:{tz}` },
             onDirtyChange: (value) => dirty.push(value),
         },
     );

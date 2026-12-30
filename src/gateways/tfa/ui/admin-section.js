@@ -21,13 +21,13 @@ export function createAdminSection({ i18n, apiFetch, showToast }) {
                 items: [
                     {
                         type: "title",
-                        text: i18n.t(
+                        text: i18n.translate(
                             "ui.app.admin.security.tfa_enforce_all_users_label",
                         ),
                     },
                     {
                         type: "text",
-                        text: i18n.t(
+                        text: i18n.translate(
                             "ui.app.admin.security.tfa_enforce_all_users_hint",
                         ),
                     },
@@ -39,7 +39,7 @@ export function createAdminSection({ i18n, apiFetch, showToast }) {
                     {
                         type: "button",
                         id: "tfa-admin-save-btn",
-                        text: i18n.t("ui.reuse.save"),
+                        text: i18n.translate("ui.reuse.save"),
                     },
                 ],
             },
@@ -64,11 +64,13 @@ export function createAdminSection({ i18n, apiFetch, showToast }) {
                 body: JSON.stringify({ enforceTfaForAllUsers: toggle.checked }),
             });
             if (!response.ok) {
-                showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
+                showToast(i18n.translate("ui.reuse.save_failed"), {
+                    variant: "error",
+                });
                 return;
             }
             enforceAllUsers = toggle.checked;
-            showToast(i18n.t("ui.app.admin.security.saved"), {
+            showToast(i18n.translate("ui.app.admin.security.saved"), {
                 variant: "success",
             });
         };
@@ -76,7 +78,7 @@ export function createAdminSection({ i18n, apiFetch, showToast }) {
 
     return {
         id: "tfa-administration",
-        label: i18n.t("gateway.tfa.settings.section_title"),
+        label: i18n.translate("gateway.tfa.settings.section_title"),
         parentSectionId: "security",
         dataReady,
         get content() {

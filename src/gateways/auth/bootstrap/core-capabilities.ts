@@ -43,7 +43,8 @@ export async function registerAuthBootstrapHook({
         description:
             "List enabled login providers and their SSO registration eligibility.",
     });
-    function listRegistrationProviders() {
+    const contributedProviders = new Map<string, AuthProviderAdapter>();
+    function listRegistrationProviders({ includeRegistered = false } = {}) {
         const providers = new Map<
             string,
             { id: string; name: string; sso: boolean }
@@ -57,6 +58,23 @@ export async function registerAuthBootstrapHook({
                 });
             }
         }
+        // Policy can be configured before sign-in is enabled. Authorization uses enabled methods only.
+        if (includeRegistered)
+            for (const provider of contributedProviders.values()) {
+                if (
+                    providers.has(provider.id) ||
+                    provider.authenticationProvider === false
+                )
+                    continue;
+                const methods = provider.getLoginMethods?.();
+                if (methods && !methods.some((method) => !method.credential))
+                    continue;
+                providers.set(provider.id, {
+                    id: provider.id,
+                    name: provider.name,
+                    sso: true,
+                });
+            }
         return [...providers.values()];
     }
     contracts.define("auth:readCredentialClaims", {
@@ -147,7 +165,10 @@ export async function registerAuthBootstrapHook({
                     providerId: provider.id,
                 },
             );
+            contributedProviders.set(provider.id, provider);
             return () => {
+                if (contributedProviders.get(provider.id) === provider)
+                    contributedProviders.delete(provider.id);
                 unregisterRoutes();
                 if (!unregisterProvider()) return;
                 ctx.log?.(

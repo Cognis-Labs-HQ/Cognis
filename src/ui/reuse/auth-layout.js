@@ -10,13 +10,13 @@
  * Usage:
  *   import { renderAuthBrandline, renderAuthLayout } from '../../reuse/auth-layout.js';
  *   const brandlineHtml = renderAuthBrandline(
- *     i18n.t('ui.shared.brand.name'),
- *     i18n.t('ui.app.login.hero.tagline'),
+ *     i18n.translate('ui.shared.brand.name'),
+ *     i18n.translate('ui.app.login.hero.tagline'),
  *   );
  *   const html = renderAuthLayout({
- *     introPanelAriaLabel: i18n.t('ui.app.login.intro.aria'),
+ *     introPanelAriaLabel: i18n.translate('ui.app.login.intro.aria'),
  *     introPanelHtml: brandlineHtml + `<p class="auth-intro">...</p>`,
- *     formPanelAriaLabel: i18n.t('ui.app.login.title'),
+ *     formPanelAriaLabel: i18n.translate('ui.app.login.title'),
  *     formPanelHtml: `<h2 class="auth-heading">...</h2><form>...</form>`,
  *   });
  */

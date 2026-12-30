@@ -23,14 +23,15 @@ for (const locale of ["en", "de", "id", "ja"]) {
                 for (const [id, key] of Object.entries(controlKeys)) {
                     const input = state.securityRoot.querySelector(`#${id}`);
                     const expected = id.endsWith("-unit")
-                        ? `${state.i18n.t(controlKeys["security-login-session-timeout"])} ${state.i18n.t(key)}`
-                        : state.i18n.t(key);
+                        ? `${state.i18n.translate(controlKeys["security-login-session-timeout"])} ${state.i18n.translate(key)}`
+                        : state.i18n.translate(key);
                     assert.equal(associatedName(input), expected);
                     const labels = [...input.labels];
                     assert.ok(
                         labels.some(
                             (label) =>
-                                label.textContent.trim() === state.i18n.t(key),
+                                label.textContent.trim() ===
+                                state.i18n.translate(key),
                         ),
                     );
                     assert.ok(
@@ -61,14 +62,16 @@ for (const locale of ["en", "de", "id", "ja"]) {
                 );
                 assert.equal(
                     associatedName(policy),
-                    state.i18n.t("ui.app.admin.security.policy_min_length"),
+                    state.i18n.translate(
+                        "ui.app.admin.security.policy_min_length",
+                    ),
                 );
                 for (const button of state.securityRoot.querySelectorAll(
                     ".info-tooltip__btn",
                 )) {
                     assert.equal(
                         button.getAttribute("aria-label"),
-                        state.i18n.t("ui.reuse.more_information"),
+                        state.i18n.translate("ui.reuse.more_information"),
                     );
                     assert.equal(button.closest("label"), null);
                 }
@@ -229,7 +232,7 @@ for (const key of Object.values(controlKeys)) {
             const english = state.englishStrings.get(key);
             assert.ok(english);
             assert.ok(associatedName(input).includes(english));
-            assert.equal(state.i18n.t(key), english);
+            assert.equal(state.i18n.translate(key), english);
             assert.equal(state.i18n.locale, "de");
         });
 

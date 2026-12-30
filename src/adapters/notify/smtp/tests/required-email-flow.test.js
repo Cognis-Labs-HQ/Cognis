@@ -72,7 +72,7 @@ function fixture({ codes, resendStatus = 200, cancel = false }) {
                 .createRequiredEmailEnforcementClient()
                 .enforceRequiredEmailSetup({
                     accountId: "synthetic-account",
-                    i18n: { t: (key) => `translated:${key}` },
+                    i18n: { translate: (key) => `translated:${key}` },
                 }),
     };
 }

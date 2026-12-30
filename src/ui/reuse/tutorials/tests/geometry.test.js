@@ -251,3 +251,45 @@ test("overlay input highlights retain their full height when covering shell chro
     assert.equal(highlight.height, 60);
     assert.equal(tutorialViewport(window, document, input).offsetTop, 140);
 });
+
+test("open popovers escape page clipping but still clip their own content", () => {
+    const page = {
+        style: { overflowX: "hidden", overflowY: "hidden" },
+        clientLeft: 0,
+        clientTop: 0,
+        clientWidth: 100,
+        clientHeight: 100,
+        getBoundingClientRect: () => ({ left: 80, top: 180 }),
+    };
+    let open = false;
+    const popover = {
+        ...page,
+        ...target({ left: 220, top: 300, right: 320, bottom: 400 }, page),
+        showPopover() {
+            open = true;
+        },
+        matches: (selector) => selector === ":popover-open" && open,
+    };
+    assert.equal(visibleTargetRectangle(popover, viewport, 8), null);
+    popover.showPopover();
+    assert.deepEqual(visibleTargetRectangle(popover, viewport, 8), {
+        left: 212,
+        top: 292,
+        right: 328,
+        bottom: 408,
+        width: 116,
+        height: 116,
+    });
+    const child = target(
+        { left: 200, top: 320, right: 300, bottom: 370 },
+        popover,
+    );
+    assert.deepEqual(visibleTargetRectangle(child, viewport), {
+        left: 220,
+        top: 320,
+        right: 300,
+        bottom: 370,
+        width: 80,
+        height: 50,
+    });
+});

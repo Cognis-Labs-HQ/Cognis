@@ -153,18 +153,18 @@ export async function openPasswordChangePopup({
     let formController = null;
 
     const popupResult = await openPopup({
-        title: i18n.t("gateway.auth.security.popup_title"),
+        title: i18n.translate("gateway.auth.security.popup_title"),
         maxWidth: "420px",
         body: () => formBuilder.render(),
         actions: [
             {
                 id: "save",
-                label: i18n.t("ui.reuse.save"),
+                label: i18n.translate("ui.reuse.save"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -199,7 +199,7 @@ export async function openPasswordChangePopup({
     const nextPassword = (values.nextPassword ?? "").trim();
     const confirmPassword = (values.confirmPassword ?? "").trim();
     if (!currentPassword.length || !nextPassword || !confirmPassword) {
-        showToast(i18n.t("gateway.auth.security.required"), {
+        showToast(i18n.translate("gateway.auth.security.required"), {
             variant: "warning",
         });
         return;
@@ -228,7 +228,7 @@ export async function openPasswordChangePopup({
         return;
     }
     localStorage.removeItem("cognis_access_token");
-    showToast(i18n.t("gateway.auth.security.reset_success"), {
+    showToast(i18n.translate("gateway.auth.security.reset_success"), {
         variant: "success",
     });
     setTimeout(() => {

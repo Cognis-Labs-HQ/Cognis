@@ -120,11 +120,10 @@ test("register confirm password revalidates reactively when password changes", (
     );
 });
 
-test("administration registration policy uses composed radio groups and dirty tracking", () => {
+test("administration registration policy tracks separate registration and invitation transfers", () => {
     const source = read("src/gateways/registration/ui/admin-section.js");
-    assert.match(source, /createFormBuilder/);
-    assert.match(source, /createFormDirtyTracker/);
-    assert.match(source, /type: "radio"/);
-    assert.doesNotMatch(source, /type: "checkbox"/);
-    assert.match(source, /policyFormBinding\?\.getValues\(\)/);
+    assert.match(source, /createTransferTables/);
+    assert.match(source, /invites-active/);
+    assert.match(source, /selectedInvites/);
+    assert.match(source, /onDirtyChange/);
 });

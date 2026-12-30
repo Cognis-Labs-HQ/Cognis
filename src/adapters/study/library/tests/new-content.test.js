@@ -38,7 +38,7 @@ test("relocated cards stay ordinary across private/shared oscillation while genu
     );
     for (const scope of ["global", "user", "global", "user", "global"]) {
         entries[2].scope = scope;
-        const result = await context.loadLibrary("ja", { t: String });
+        const result = await context.loadLibrary("ja", { translate: String });
         assert.equal(result.entries[0].isNew, true);
         assert.equal(result.entries[1].isNew, false);
         assert.equal(result.entries[2].isNew, false);

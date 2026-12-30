@@ -296,6 +296,7 @@ test("GET /api/v1/notify/categories returns categories to authenticated user", a
     const preferenceStore = new VolatileNotificationPreferenceStore();
     const gateway = new CoreNotificationGateway(preferenceStore);
     gateway.registerCategory("system", "System");
+    gateway.registerCategory("messages", "ui.reuse.private_messages");
     const route = createNotificationRoutes(gateway);
     const userToken = issueAccessToken("alice", "user", 60);
     const res = makeResponse();
@@ -307,11 +308,15 @@ test("GET /api/v1/notify/categories returns categories to authenticated user", a
             [Symbol.asyncIterator]: async function* () {},
         }),
         res,
-        new URL("http://localhost/api/v1/notify/categories"),
+        new URL("http://localhost/api/v1/notify/categories?lang=ja-JP"),
     );
 
     assert.equal(res.status, 200);
     const data = JSON.parse(res.payload);
+    assert.deepEqual(data.data, [
+        { id: "system", label: "System" },
+        { id: "messages", label: "プライベートメッセージ" },
+    ]);
     assert.ok(Array.isArray(data.data));
     assert.ok(
         data.data.some((category: { id: string }) => category.id === "system"),

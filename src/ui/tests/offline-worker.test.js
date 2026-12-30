@@ -621,6 +621,45 @@ function limitStorage(fixture, full) {
     return () => attempts;
 }
 
+for (const persistent of [false, true]) {
+    test(`upgrade keeps authorized route assets offline under ${persistent ? "persistent" : "transient"} quota pressure`, async () => {
+        const fixture = workerFixture();
+        const scriptUrl = "/static/modules/demo/page.js?revision=2";
+        const stale = "/static/modules/demo/page.js?revision=1";
+        fixture.routes = [
+            { id: "demo", public: true, scriptUrl, offline: { assets: [] } },
+        ];
+        const name = "cognis-offline-v15";
+        const prior = await fixture.caches.open(name);
+        await prior.put(stale, new Response("obsolete"));
+        await prior.put(scriptUrl, new Response("current"));
+        await fixture.lifecycle("install");
+        let full = true;
+        const attempts = limitStorage(fixture, () => {
+            const fail = full;
+            full = persistent;
+            return fail;
+        });
+        await fixture.lifecycle("activate");
+        assert.equal(attempts(), 2);
+        assert.equal((await fixture.caches.keys()).includes(name), persistent);
+        if (persistent) assert.equal(await prior.match(stale), undefined);
+        fixture.unavailable = true;
+        assert.equal(
+            (await fixture.message("COGNIS_OFFLINE_ROUTES")).result[0]
+                .offlineAvailable,
+            true,
+        );
+        assert.equal(
+            await (await fixture.request(scriptUrl)).text(),
+            "current",
+        );
+        await fixture.message("COGNIS_INVALIDATE_OFFLINE_ROUTES");
+        await assert.rejects(fixture.request(scriptUrl), /server_unreachable/);
+        assert.ok(!(await fixture.caches.keys()).includes(name));
+    });
+}
+
 test("unchanged controls need no free space and revocation works at quota", async () => {
     const fixture = workerFixture();
     fixture.guards = ["guard"];
@@ -741,4 +780,162 @@ test("full asset storage keeps serving online resources and resumes caching late
         await (await fixture.request("/static/b.css")).text(),
         "public asset",
     );
+});
+
+test("policy writes can reclaim optional files while keeping route assets, the shell and unrelated storage", async () => {
+    const fixture = workerFixture();
+    fixture.guards = ["guard"];
+    fixture.routes = [
+        {
+            public: true,
+            scriptUrl: "/static/lesson.js",
+            offline: { assets: [] },
+        },
+    ];
+    await fixture.lifecycle("install");
+    const unrelated = await fixture.caches.open("other");
+    await unrelated.put("/static/user.css", new Response("unrelated"));
+    await fixture.request("/static/lazy.css");
+    await fixture.request("/static/lesson.js");
+    const runtime = await fixture.caches.open(
+        (await fixture.caches.keys()).find((name) => name.endsWith("-runtime")),
+    );
+    const attempts = limitStorage(fixture, async () =>
+        Boolean(await runtime.match("/static/lazy.css")),
+    );
+    assert.equal(
+        (await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: true }))
+            .result,
+        null,
+    );
+    assert.equal(attempts(), 2);
+    assert.ok(await unrelated.match("/static/user.css"));
+    assert.equal(
+        (await fixture.message("COGNIS_OFFLINE_ROUTES")).result[0]
+            .offlineAvailable,
+        true,
+    );
+    fixture.unavailable = true;
+    assert.equal((await fixture.request("/private", "navigate")).status, 200);
+    assert.equal(
+        (await fixture.request("/assets/entry-ABCDEFGH.js")).status,
+        200,
+    );
+});
+
+test("quota cannot grant access and recovery is acknowledged after backoff", async () => {
+    const fixture = workerFixture();
+    fixture.guards = ["guard"];
+    await fixture.lifecycle("install");
+    let full = true;
+    const attempts = limitStorage(fixture, () => full);
+    for (let index = 0; index < 4; index++) {
+        const reply = await fixture.message("COGNIS_OFFLINE_ACCESS", {
+            allowed: true,
+        });
+        assert.equal(reply.storagePressure, true);
+    }
+    assert.equal(attempts(), 1);
+    fixture.advance(60_001);
+    await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: true });
+    assert.equal(attempts(), 2);
+    assert.deepEqual(
+        fixture.messages.map((message) => message.entry.level),
+        ["warn"],
+    );
+    fixture.unavailable = true;
+    await assert.rejects(
+        fixture.request("/private", "navigate"),
+        /server_unreachable/,
+    );
+    full = false;
+    fixture.advance(60_001);
+    assert.equal(
+        (await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: true }))
+            .result,
+        null,
+    );
+    assert.equal((await fixture.request("/private", "navigate")).status, 200);
+});
+
+test("low headroom pauses optional writes before quota and leaves controls writable", async () => {
+    let usage = 9_000_000;
+    const fixture = workerFixture({
+        estimate: async () => ({ usage, quota: 10_000_000 }),
+    });
+    await fixture.lifecycle("install");
+    const attempts = limitStorage(fixture, () => false);
+    assert.equal((await fixture.request("/static/one.css")).status, 200);
+    assert.equal(attempts(), 0);
+    await fixture.message("COGNIS_OFFLINE_ACCESS", { allowed: true });
+    assert.equal(attempts(), 1);
+    usage = 1_000;
+    fixture.advance(60_001);
+    await fixture.request("/static/two.css");
+    assert.equal(attempts(), 2);
+});
+
+test("optional asset storage limits decoded sizes and concurrent insertions", async () => {
+    const fixture = workerFixture();
+    await fixture.lifecycle("install");
+    fixture.serve(() => new Response(new Uint8Array(1024 * 1024 + 1)));
+    assert.equal((await fixture.request("/static/large.svg")).status, 200);
+    fixture.serve(() => new Response("small"));
+    await Promise.all(
+        Array.from({ length: 130 }, (_, index) =>
+            fixture.request("/static/image-" + index + ".svg"),
+        ),
+    );
+    const runtime = await fixture.caches.open(
+        (await fixture.caches.keys()).find((name) => name.endsWith("-runtime")),
+    );
+    assert.equal((await runtime.keys()).length, 128);
+    assert.equal(
+        fixture.writes.filter((write) => write.url.endsWith("large.svg"))
+            .length,
+        0,
+    );
+    assert.ok(await runtime.match("/static/image-129.svg"));
+});
+
+test("a failed boot install releases partial storage without deleting the active build", async () => {
+    const fixture = workerFixture();
+    const active = await fixture.caches.open("cognis-offline-active");
+    await active.put("/static/pages/offline.html", new Response("previous"));
+    let count = 0;
+    limitStorage(fixture, () => ++count > 2);
+    await assert.rejects(fixture.lifecycle("install"), {
+        name: "QuotaExceededError",
+    });
+    assert.deepEqual(await fixture.caches.keys(), ["cognis-offline-active"]);
+    assert.equal(
+        await (await active.match("/static/pages/offline.html")).text(),
+        "previous",
+    );
+});
+
+test("delayed revalidation of an evicted runtime file still respects the entry limit", async () => {
+    const fixture = workerFixture();
+    await fixture.lifecycle("install");
+    fixture.serve(() => new Response("old"));
+    for (let index = 0; index < 128; index++)
+        await fixture.request("/static/image-" + index + ".svg");
+    fixture.advance(60_001);
+    const runtime = await fixture.caches.open(
+        (await fixture.caches.keys()).find((name) => name.endsWith("-runtime")),
+    );
+    const oldest = "/static/image-0.svg";
+    const delayed = Promise.withResolvers();
+    fixture.serve((url) =>
+        url.endsWith(oldest) ? delayed.promise : new Response("new"),
+    );
+    const refresh = fixture.beginRequest(oldest);
+    assert.equal(await (await refresh.response).text(), "old");
+    await fixture.request("/static/new.svg");
+    assert.equal(await runtime.match(oldest), undefined);
+    delayed.resolve(new Response("changed"));
+    await refresh.finished();
+    assert.equal((await runtime.keys()).length, 128);
+    assert.equal(await (await runtime.match(oldest)).text(), "changed");
+    assert.ok(await runtime.match("/static/new.svg"));
 });

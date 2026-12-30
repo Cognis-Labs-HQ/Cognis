@@ -8,7 +8,7 @@ async function fixture(context) {
     const main = state.document.querySelector("main");
     main.innerHTML =
         '<a href="/profile/alice">Alice</a><a href="/profile/bob">Bob</a>';
-    state.preview.bindProfilePreviews({ t: () => "Loading" });
+    state.preview.bindProfilePreviews({ translate: () => "Loading" });
     const links = main.querySelectorAll("a");
     const focus = (index) =>
         links[index].dispatchEvent(
