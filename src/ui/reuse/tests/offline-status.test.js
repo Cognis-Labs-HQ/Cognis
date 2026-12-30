@@ -117,7 +117,7 @@ const { mountOfflineStatus } = loadTestModule(
     { window, document: { createElement: element }, AbortController, console },
 );
 const i18n = {
-    t: (key) =>
+    translate: (key) =>
         ({
             "ui.reuse.offline_mode_active": "You are in offline mode",
             "ui.reuse.offline_connection_restored": "Connection restored",

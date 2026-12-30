@@ -1,3 +1,5 @@
+import * as profileInitials from "../../../../ui/reuse/profile-initials.js";
+import * as searchCategories from "../ui/search-categories.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createProviderLifecycle } from "../../../../ui/reuse/provider-lifecycle.js";
@@ -222,7 +224,7 @@ export async function heroFixture(
         ]),
     );
     const i18n = {
-        t: (key) => {
+        translate: (key) => {
             if (key === translationFailure)
                 throw Object.assign(new Error(`missing_translation:${key}`), {
                     code: "missing_translation",
@@ -244,7 +246,10 @@ export async function heroFixture(
                 })[character],
         );
     const imports = {
+        "/static/reuse/profile-initials.js": profileInitials,
+        "/static/reuse/api-client.js": {},
         ...host.imports,
+        "./search-categories.js": searchCategories,
         "./offline-client.js": client,
         "/static/reuse/escape-html.js": { escapeHtml },
         "/static/reuse/markdown-renderer.js": { renderMarkdown: escapeHtml },

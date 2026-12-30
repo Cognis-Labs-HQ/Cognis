@@ -88,7 +88,7 @@ for (const notifyState of ["absent", "failed", "available", "unmounted"]) {
         const lifetime = new AbortController();
         const preferences = initializeGeneralPreferences(root, {
             signal: lifetime.signal,
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             username: "learner",
         });
         if (notifyState === "failed")

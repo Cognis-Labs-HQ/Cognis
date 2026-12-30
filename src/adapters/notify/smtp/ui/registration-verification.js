@@ -8,7 +8,9 @@ import {
 
 export function createRegistrationNotice({ i18n, invite, descriptor }) {
     if (!invite && descriptor.requiresVerification === true)
-        return i18n.t("gateway.notify.registration.verification.notice");
+        return i18n.translate(
+            "gateway.notify.registration.verification.notice",
+        );
 }
 
 export async function completeRegistration({
@@ -26,13 +28,13 @@ export async function completeRegistration({
     if (signal?.aborted) return false;
     const added = await addOnboardingEmail(executeOnboarding, email);
     if (added.verificationEmailFailed) throw new Error("email_delivery_failed");
-    const label = i18n.t("ui.app.settings.emails_verify_submit");
+    const label = i18n.translate("ui.app.settings.emails_verify_submit");
     while (!signal?.aborted) {
         let input;
         const action = await openPopup({
             signal,
-            title: i18n.t("ui.app.settings.emails_verify_title"),
-            body: `<p>${escapeHtml(i18n.t("gateway.notify.registration.verification.prompt").replace("{email}", () => email))}</p>
+            title: i18n.translate("ui.app.settings.emails_verify_title"),
+            body: `<p>${escapeHtml(i18n.translate("gateway.notify.registration.verification.prompt").replace("{email}", () => email))}</p>
                 <label class="stack">${escapeHtml(label)}
                     <input data-registration-verification-code type="text" inputmode="numeric" autocomplete="one-time-code">
                 </label>`,
@@ -51,7 +53,7 @@ export async function completeRegistration({
         } catch (error) {
             if (signal?.aborted) return false;
             if (error.code !== "invalid_code") throw error;
-            showToast(i18n.t("ui.app.settings.emails_verify_invalid"), {
+            showToast(i18n.translate("ui.app.settings.emails_verify_invalid"), {
                 variant: "error",
             });
         }

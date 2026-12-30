@@ -71,6 +71,10 @@ export function bindLibraryInteractions(root, context) {
             context.renderContent?.(entries) ??
             renderBrowser(schemas, entries, i18n, requestedLayer);
     };
+    const showLoadError = () =>
+        showToast(i18n.translate("gateway.study.library_load_error"), {
+            variant: "error",
+        });
     void fetchLibraryLocations()
         .then((value) => {
             if (signal.aborted) return;
@@ -79,9 +83,7 @@ export function bindLibraryInteractions(root, context) {
         })
         .catch((error) => {
             if (signal.aborted || isOfflineContentMiss(error)) return;
-            showToast(i18n.t("gateway.study.library_load_error"), {
-                variant: "error",
-            });
+            showLoadError();
         });
     const visibilityActions = createLibraryVisibilityActions({
         root,
@@ -245,9 +247,7 @@ export function bindLibraryInteractions(root, context) {
                             errorName: error?.name,
                         },
                     );
-                    showToast(i18n.t("gateway.study.library_load_error"), {
-                        variant: "error",
-                    });
+                    showLoadError();
                 })
                 .finally(() => {
                     if (activeEntryPopup === opening) activeEntryPopup = null;

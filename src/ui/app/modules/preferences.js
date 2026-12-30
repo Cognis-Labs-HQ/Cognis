@@ -102,9 +102,9 @@ export async function openModulePreferences(
     if (!available()) return null;
     const localizedDefinitions = definitions.map((definition) => ({
         ...definition,
-        label: moduleI18n.t(definition.labelKey),
+        label: moduleI18n.translate(definition.labelKey),
         description: definition.descriptionKey
-            ? moduleI18n.t(definition.descriptionKey)
+            ? moduleI18n.translate(definition.descriptionKey)
             : undefined,
     }));
     const fieldValue = (definition) => {
@@ -164,7 +164,7 @@ export async function openModulePreferences(
             actions: [
                 ...configActions.map((action) => ({
                     id: `config:${action.id}`,
-                    label: moduleI18n.t(action.labelKey),
+                    label: moduleI18n.translate(action.labelKey),
                     variant: "neutral",
                 })),
                 { id: "save", label: labels.save, variant: "confirm" },
@@ -264,7 +264,7 @@ export async function openModulePreferences(
                             errorName: error?.name,
                         });
                         showToast(
-                            labels.i18n.t(
+                            labels.i18n.translate(
                                 "ui.app.modules.config_action_failed",
                             ),
                             { variant: "error" },

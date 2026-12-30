@@ -44,6 +44,7 @@
 }
 
 .profile-hero-avatar-btn {
+    --profile-avatar-size: 100%;
     position: relative;
     width: 80px;
     height: 80px;
@@ -287,6 +288,7 @@ body[data-theme="dark"] .profile-globe-icon {
 }
 
 .profile-hero-avatar-display {
+    --profile-avatar-size: 100%;
     position: relative;
     width: 80px;
     height: 80px;

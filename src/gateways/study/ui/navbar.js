@@ -45,12 +45,12 @@ export async function mountProvider(ctx) {
             const { i18n, languagesAvailable } = stage.data;
             stage.data.link = {
                 href: "/study",
-                label: i18n.t("ui.reuse.study"),
+                label: i18n.translate("ui.reuse.study"),
                 labelKey: "ui.reuse.study",
                 disabled: !languagesAvailable,
                 title: languagesAvailable
                     ? ""
-                    : i18n.t("gateway.study.no_languages"),
+                    : i18n.translate("gateway.study.no_languages"),
             };
             stage.data.releaseLink = navbar.contribute(
                 "study",
@@ -77,7 +77,7 @@ export async function mountProvider(ctx) {
             if (ctx.signal.aborted || current !== revision) return;
             data.link.disabled = !languages?.length;
             data.link.title = data.link.disabled
-                ? data.i18n.t("gateway.study.no_languages")
+                ? data.i18n.translate("gateway.study.no_languages")
                 : "";
             ctx.capabilities.get("ui:navbarLinks")?.render();
         } catch (error) {

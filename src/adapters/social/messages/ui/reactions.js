@@ -8,8 +8,6 @@ import { resolveMemberDisplayName } from "/static/reuse/member-display-name.js";
 
 const log = bindCapability("ui:log");
 
-const MAX_EMOJI_PICKER_DISPLAY_COUNT = 80;
-
 async function loadAllEmojis(cache) {
     if (cache.emojiList) return cache.emojiList;
     try {
@@ -42,7 +40,7 @@ function emojiDisplayName(emoji, i18n, cache) {
         }
     }
     if (!matchingEntry) return emoji;
-    return i18n?.t(matchingEntry.name) ?? emoji;
+    return i18n?.translate(matchingEntry.name) ?? emoji;
 }
 
 /**
@@ -51,8 +49,7 @@ function emojiDisplayName(emoji, i18n, cache) {
  * loads emoji usage data, opens the emoji picker popup, and toggles reactions.
  *
  * @param {{
- *   i18n: { t: (key: string) => string },
- *   maxEmojiDisplayCount?: number,
+ *   i18n: { translate: (key: string) => string },
  *   onReactionUpdated?: (input: { roomId: string, messageId: string, emoji: string }) => Promise<void> | void
  * }} [options]
  * @returns {{
@@ -69,7 +66,6 @@ function emojiDisplayName(emoji, i18n, cache) {
  */
 export function createMessageReactionsController({
     i18n,
-    maxEmojiDisplayCount = MAX_EMOJI_PICKER_DISPLAY_COUNT,
     onReactionUpdated,
 } = {}) {
     const stateCache = {
@@ -272,7 +268,8 @@ export function createMessageReactionsController({
                     `<button type="button" class="messages-reaction-add-btn" title="${escapeHtml(emojiDisplayName(emoji, i18n, stateCache))}" data-message-id="${escapeHtml(message.id)}" data-emoji="${escapeHtml(emoji)}">${escapeHtml(emoji)}</button>`,
             )
             .join("");
-        const moreLabel = i18n?.t("module.social.messages.emoji_more") ?? "···";
+        const moreLabel =
+            i18n?.translate("module.social.messages.emoji_more") ?? "···";
         const moreButton = `<button type="button" class="messages-reaction-more-btn" title="${escapeHtml(moreLabel)}" data-message-id="${escapeHtml(message.id)}" data-reaction-more="1">···</button>`;
         const activeRowClass = hasChips
             ? "messages-reactions-row messages-reactions-row--has-active"
@@ -308,16 +305,16 @@ export function createMessageReactionsController({
     async function openEmojiPickerPopup(roomId, messageId) {
         if (!roomId || !messageId) return;
         const allEmojis = await loadAllEmojis(stateCache);
-        const pickerPlaceholder = i18n.t(
+        const pickerPlaceholder = i18n.translate(
             "module.social.messages.emoji_search_placeholder",
         );
-        const pickerTitle = i18n.t("module.social.messages.emoji_more");
+        const pickerTitle = i18n.translate("module.social.messages.emoji_more");
 
         function buildEmojiGridHtml(entries) {
             return entries
-                .slice(0, maxEmojiDisplayCount)
                 .map((entry) => {
-                    const resolvedName = i18n.t(entry.name) ?? entry.name;
+                    const resolvedName =
+                        i18n.translate(entry.name) ?? entry.name;
                     return `<button type="button" class="messages-emoji-picker-btn" data-emoji="${escapeHtml(entry.emoji)}" title="${escapeHtml(resolvedName)}">${escapeHtml(entry.emoji)}</button>`;
                 })
                 .join("");
@@ -330,7 +327,7 @@ export function createMessageReactionsController({
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -358,7 +355,7 @@ export function createMessageReactionsController({
                     const filtered = query
                         ? allEmojis.filter((entry) => {
                               const resolvedName = (
-                                  i18n.t(entry.name) ?? entry.name
+                                  i18n.translate(entry.name) ?? entry.name
                               )
                                   .normalize("NFC")
                                   .toLowerCase();

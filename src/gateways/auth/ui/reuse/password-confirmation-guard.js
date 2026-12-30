@@ -14,7 +14,7 @@
  *   });
  *   await guard.runWithReprompt(saveSecret, { alwaysPrompt: true });
  *
- * @param {{ i18n: { t: (key: string) => string }, confirmPasswordImpl: (password?: string) => Promise<boolean>, openPopupImpl: Function, escapeHtmlImpl: (value: unknown) => string, createFormBuilderImpl: Function }} options
+ * @param {{ i18n: { translate: (key: string) => string }, confirmPasswordImpl: (password?: string) => Promise<boolean>, openPopupImpl: Function, escapeHtmlImpl: (value: unknown) => string, createFormBuilderImpl: Function }} options
  * @returns {{ requestPasswordConfirmation: (config?: { title?: string, message?: string, alwaysPrompt?: boolean }) => Promise<{ password: string | null } | null>, runWithReprompt: (action: () => Promise<void> | void, config?: { title?: string, message?: string, alwaysPrompt?: boolean }) => Promise<boolean> }}
  */
 export function createPasswordConfirmationGuard({
@@ -26,9 +26,11 @@ export function createPasswordConfirmationGuard({
 }) {
     const createFormBuilder = createFormBuilderImpl;
     async function requestPasswordConfirmation(config = {}) {
-        const title = config.title ?? i18n.t("ui.reuse.reconfirm_action");
+        const title =
+            config.title ?? i18n.translate("ui.reuse.reconfirm_action");
         const message =
-            config.message ?? i18n.t("ui.reuse.sensitive_action_prompt");
+            config.message ??
+            i18n.translate("ui.reuse.sensitive_action_prompt");
         let inputElement = null;
         let warningElement = null;
         let isVerifying = false;
@@ -51,7 +53,7 @@ export function createPasswordConfirmationGuard({
                 trustedContentHtml: `
           <p>${escapeHtmlImpl(message)}</p>
           <label class="stack">
-            <span>${escapeHtmlImpl(i18n.t("ui.reuse.enter_password_prompt"))}</span>
+            <span>${escapeHtmlImpl(i18n.translate("ui.reuse.enter_password_prompt"))}</span>
             <input id="reprompt-password" type="password" autocomplete="current-password" />
           </label>
           <p id="reprompt-warning" class="reprompt-warning" role="alert" aria-live="polite" hidden></p>
@@ -64,12 +66,12 @@ export function createPasswordConfirmationGuard({
             actions: [
                 {
                     id: "confirm",
-                    label: i18n.t("ui.reuse.confirm"),
+                    label: i18n.translate("ui.reuse.confirm"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -89,7 +91,7 @@ export function createPasswordConfirmationGuard({
 
                 const warnAndRefocus = () => {
                     if (warningElement instanceof HTMLElement) {
-                        warningElement.textContent = i18n.t(
+                        warningElement.textContent = i18n.translate(
                             "ui.reuse.incorrect_password",
                         );
                         warningElement.hidden = false;

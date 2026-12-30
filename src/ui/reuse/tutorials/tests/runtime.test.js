@@ -393,7 +393,7 @@ test("catalog and replay resolve the current UI language through staged reads", 
         signal: state.ctx.signal,
         i18n: async () => {
             const language = locale;
-            return { t: (key) => `${language}:${key}` };
+            return { translate: (key) => `${language}:${key}` };
         },
     });
     const definition = await owner.register(play());

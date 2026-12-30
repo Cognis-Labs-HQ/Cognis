@@ -56,4 +56,5 @@
   <string name="adapter.auth.ldap.server_url">URL Server LDAP</string>
   <string name="adapter.auth.ldap.user_dn">DN Pengguna</string>
   <string name="adapter.auth.ldap.discovery_succeeded">Koneksi LDAP berhasil dan data direktori ditemukan.</string>
+  <string name="adapter.auth.ldap.uid_example">uid (OpenLDAP atau FreeIPA)</string>
 </resources>

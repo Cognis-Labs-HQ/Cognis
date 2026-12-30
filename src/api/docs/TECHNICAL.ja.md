@@ -27,6 +27,8 @@
 
 ## 動作
 
+モジュールの変更時は、対象モジュールと、それを必須とするモジュールのうち同時に無効化または復元されるものだけを再読み込みします。任意の依存先を利用するモジュールはルートとナビゲーションリンクを維持し、リクエスト時に提供元が利用可能か確認できます。
+
 ### 文書の差分
 
 `docs:versionStore.createStore({ namespace, database, documents })` は `ensureSchema`、`get`、`list`、`publish`、`diff` を持つ名前空間付きストアを作ります。`diff(fromHash, toHash)` の2つの版は同じスラッグに属する必要があります。

@@ -100,7 +100,7 @@ export async function templateFixture(context) {
     const expected = identity();
     const templates = createMessageTemplatesUi({
         i18n: {
-            t: (key) =>
+            translate: (key) =>
                 key.endsWith("template_delete_confirm_body")
                     ? "Delete {name}?"
                     : key,

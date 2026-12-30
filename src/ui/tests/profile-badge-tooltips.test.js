@@ -46,7 +46,7 @@ test("profile badges render localized title and aria-label attributes", () => {
             return "";
         },
         getRoleLabel(i18n, role) {
-            return i18n.t(`ui.reuse.role_${role}`);
+            return i18n.translate(`ui.reuse.role_${role}`);
         },
         normalizeRoleValue(role) {
             return String(role ?? "")
@@ -62,7 +62,7 @@ test("profile badges render localized title and aria-label attributes", () => {
 
     const { renderAvatarBadge } = context.testExports;
     const i18n = {
-        t(key) {
+        translate(key) {
             const labels = {
                 "ui.reuse.role_owner": "Owner",
                 "ui.reuse.role_admin": "Admin",
