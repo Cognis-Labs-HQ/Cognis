@@ -24,7 +24,7 @@
 
 ## 実 DOM の動作を検証
 
-Messages 2.7.71 では、公開されたレンダラーとオフラインクライアント契約を通じて、バージョン固定のテスト専用 jsdom による検証を追加します。各言語の履歴ガイドで選択と過去のメッセージの読み込みを説明します。寸法を使う検証の対象はスクロール方針であり、ブラウザーのピクセルやクリップボードではありません。
+Messages 2.7.71 では、公開されたレンダラーとオフラインクライアント契約を通じて、バージョン固定のテスト専用 jsdom による検証を追加します。各言語の履歴ガイドで選択と過去のメッセージの読み込みを説明します。Chromium でブラウザーのスクロールアンカーを有効・無効にした両方の状態で、前のメッセージの高さが増しても、ヘッダーの下に一部が見えているメッセージの位置が変わらないことを確認します。
 
 ## コミット
 
@@ -33,3 +33,4 @@ Messages 2.7.71 では、公開されたレンダラーとオフラインクラ�
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
 - [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
 - [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
+- [e3e303c](https://github.com/Cognis-Labs-HQ/Cognis/commit/e3e303cd71a6f1d55c1f9313e5f5b7d20a717089)
