@@ -76,3 +76,28 @@ test("synthetic history prepend geometry preserves the viewport offset and selec
     assert.equal(state.body("message-55"), body);
     assert.equal(snapshot.selection.toString(), snapshot.text);
 });
+
+test("growth below a partially visible message leaves the text being read in place", async (context) => {
+    const state = createRenderer();
+    context.after(state.dispose);
+    state.messages = [message("long", 1), message("next", 2)];
+    await state.render();
+    const first = state.body("long").closest("[data-message-id]");
+    const next = state.body("next").closest("[data-message-id]");
+    const height = () =>
+        first.querySelector(".messages-reaction-chip") ? 240 : 200;
+    Object.defineProperties(state.container, {
+        clientHeight: { value: 100 },
+        scrollHeight: { get: () => height() + 300 },
+    });
+    Object.defineProperties(first, {
+        offsetTop: { value: 0 },
+        offsetHeight: { get: height },
+    });
+    Object.defineProperty(next, "offsetTop", { get: height });
+    state.container.scrollTop = 150;
+    state.messages[0].reactions = [{ emoji: "♥", count: 1, reactedBy: [] }];
+    await state.render();
+    assert.equal(height(), 240);
+    assert.equal(state.container.scrollTop, 150);
+});
