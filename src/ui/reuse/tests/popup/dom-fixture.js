@@ -70,7 +70,15 @@ export async function popupFixture(
         },
     };
     const boundaries = new Map([
-        ["i18n.js", { extendI18n: async (i18n) => i18n }],
+        [
+            "i18n.js",
+            {
+                createI18n: async () => ({
+                    translate: (key) => translations[key],
+                }),
+                extendI18n: async (i18n) => i18n,
+            },
+        ],
         ["flow-registry.js", {}],
         [
             "bundled-strings.js",
