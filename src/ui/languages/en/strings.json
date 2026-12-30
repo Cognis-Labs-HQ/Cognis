@@ -275,6 +275,8 @@
     "ui.app.verify_email.return_link": "Return to Cognis",
     "ui.reuse.reconfirm_action": "Re-Confirm Action",
     "ui.reuse.sensitive_action_prompt": "Please confirm this sensitive action.",
+    "ui.reuse.password_requirements": "Password Requirements",
+    "ui.reuse.passwords_match": "Passwords match.",
     "ui.reuse.enter_password_prompt": "Enter your password to continue.",
     "ui.reuse.incorrect_password": "Incorrect password. Please try again.",
     "ui.reuse.sign_in_instead": "Sign In Instead",
