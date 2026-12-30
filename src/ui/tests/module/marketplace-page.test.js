@@ -48,6 +48,7 @@ const sourceSettingsSource = readFileSync(
 );
 
 const marketplaceSource =
+    readFileSync(resolve(ROOT, "src/ui/app/modules/dependencies.js"), "utf8") +
     readFileSync(resolve(ROOT, "src/ui/app/modules/index.js"), "utf8") +
     readFileSync(resolve(ROOT, "src/ui/app/modules/polling.js"), "utf8") +
     readFileSync(
@@ -106,10 +107,10 @@ test("module filters include modules matching any active category", () => {
     const modules = [
         {
             id: "notes",
-            tags: ["productivity", "collaboration"],
+            categories: ["productivity", "collaboration"],
         },
-        { id: "tasks", tags: ["productivity"] },
-        { id: "meetings", tags: ["collaboration"] },
+        { id: "tasks", categories: ["productivity"] },
+        { id: "meetings", categories: ["collaboration"] },
     ];
 
     assert.deepEqual(
@@ -134,12 +135,14 @@ test("module filters expose every selected state", () => {
     applyModuleFilterSelection(filters, { storeCategory: "productivity" });
     applyModuleFilterSelection(filters, { storeCategory: "collaboration" });
     const html = renderModuleFilters(
-        ["productivity", "collaboration"],
+        [
+            { id: "productivity", label: "Productivity", count: 2 },
+            { id: "collaboration", label: "Collaboration", count: 1 },
+        ],
         filters,
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => value,
-            formatTag: (value) => value,
         },
     );
 
@@ -188,7 +191,7 @@ test("module marketplace cards keep consistent content and action geometry", () 
     assert.match(marketplaceStyles, /-webkit-line-clamp: 2/);
     assert.match(
         marketplaceStyles,
-        /\.module-store-grid[\s\S]*minmax\(min\(100%, 22rem\), 1fr\)/,
+        /\.module-store-grid[\s\S]*repeat\(auto-fill, minmax\(min\(100%, 22rem\), 1fr\)/,
     );
     assert.match(
         marketplaceStyles,
@@ -209,7 +212,7 @@ test("module marketplace content keeps a stable Modules heading", () => {
 
     assert.match(
         marketplaceSource,
-        /<h2>\$\{escapeHtml\(i18n\.t\("ui\.reuse\.modules"\)\)\}<\/h2>/,
+        /<h2>\$\{escapeHtml\(i18n\.translate\("ui\.reuse\.modules"\)\)\}<\/h2>/,
     );
     assert.doesNotMatch(
         source,
@@ -269,7 +272,7 @@ test("module details preserve position and update enabled modules atomically", (
     );
     assert.match(
         source,
-        /await setModuleEnabled\(module\.id, false, \{[\s\S]*preserveEnabledState: true[\s\S]*await installModule[\s\S]*await enableModuleWithIntegrityCheck\(/,
+        /await installModule\([\s\S]*restoreEnabledState,[\s\S]*changeDirection/,
     );
     assert.doesNotMatch(source, /disable_before_update/);
     assert.doesNotMatch(
@@ -347,12 +350,12 @@ test("module presentation resolves manifest localization keys", async () => {
     let requestedStringsBaseUrl;
     await localizeModulePresentation(
         module,
-        { locale: "en", t: (key) => key },
+        { locale: "en", translate: (key) => key },
         async (_baseI18n, stringsBaseUrl) => {
             requestedStringsBaseUrl = stringsBaseUrl;
             return {
                 locale: "en",
-                t: (key) => translations.get(key) ?? key,
+                translate: (key) => translations.get(key) ?? key,
             };
         },
     );
@@ -586,10 +589,7 @@ test("module sources use an independent list and editor", () => {
 });
 
 test("module marketplace opens repository readmes in a full detail view", () => {
-    const source = readFileSync(
-        resolve(ROOT, "src/ui/app/modules/index.js"),
-        "utf8",
-    );
+    const source = marketplaceSource;
     const presentationSource = readFileSync(
         resolve(ROOT, "src/ui/app/modules/presentation.js"),
         "utf8",
@@ -647,7 +647,7 @@ test("module marketplace opens repository readmes in a full detail view", () => 
     assert.match(source, /data-module-menu/);
     assert.match(
         source,
-        /const finishLoading = target\.dataset\.moduleMenu[\s\S]*\? null[\s\S]*: beginButtonLoading\(target\)/,
+        /pendingModuleActions\.set[\s\S]*refreshMarketplace\(\)[\s\S]*pendingModuleActions\.delete/,
     );
     assert.match(
         marketplaceStyles,
@@ -676,17 +676,16 @@ test("module marketplace opens repository readmes in a full detail view", () => 
     );
     assert.match(
         source,
-        /setModuleEnabled\(module\.id, false, \{[\s\S]*preserveEnabledState: true[\s\S]*installModule\([\s\S]*module,[\s\S]*branch,[\s\S]*\)[\s\S]*enableModuleWithIntegrityCheck\(/,
+        /await installModule\([\s\S]*branch,[\s\S]*restoreEnabledState,/,
     );
     assert.doesNotMatch(source, /class="theme-select" data-module-branch/);
     assert.match(source, /createSelectedBranchResolver/);
     assert.match(presentationSource, /function hasModuleUpdate/);
     assert.match(source, /module\.defaultBranch/);
     assert.match(presentationSource, /module\.installedCommit/);
-    assert.match(source, /filterModules\(modules, \{/);
-    assert.match(source, /categories: new Set\(\)/);
-    assert.match(source, /formatTag,/);
-    assert.match(filterSource, /formatTag\(item\)/);
+    assert.match(source, /categoryCounts\(modules, filters, i18n\)/);
+    assert.match(filterSource, /categories: new Set\(\)/);
+    assert.match(filterSource, /moduleCategories\(module\)/);
     assert.match(source, /capture: true/);
     assert.match(source, /composer\?\.refreshElements\(\["module-store"\]\)/);
     assert.doesNotMatch(source, /composer\.refresh\(elements\(\)\)/);
@@ -718,7 +717,7 @@ test("module marketplace uses curated recommendations and compact details", () =
     );
     assert.match(activation, /cognis:navbar-plugins-refresh/);
     assert.match(activation, /cognis:module-lifecycle-changed/);
-    assert.match(source, /void loadKnownModules\(false, signal\)\.catch/);
+    assert.match(source, /void loadKnownModules\(false, activeSignal\)\.catch/);
     assert.match(marketplaceStyles, /\.module-detail[\s\S]*width: 100%/);
     assert.match(marketplaceStyles, /arrow-back-light\.svg/);
     assert.match(marketplaceStyles, /arrow-back-dark\.svg/);
@@ -735,10 +734,7 @@ test("module marketplace defaults to all statuses", () => {
 });
 
 test("module marketplace exposes releases and pending action feedback", () => {
-    const source = readFileSync(
-        resolve(ROOT, "src/ui/app/modules/index.js"),
-        "utf8",
-    );
+    const source = marketplaceSource;
     const loadingSource = readFileSync(
         resolve(ROOT, "src/ui/reuse/button-loading.js"),
         "utf8",
@@ -753,8 +749,8 @@ test("module marketplace exposes releases and pending action feedback", () => {
     );
     assert.match(source, /module\.releases/);
     assert.match(source, /ui\.app\.modules\.releases/);
-    assert.match(source, /beginButtonLoading\(target\)/);
-    assert.match(source, /pendingModuleActions\.set\(module\.uuid, action\)/);
+    assert.match(source, /refreshMarketplace\(\)/);
+    assert.match(source, /pendingModuleActions\.set\(module\.uuid, \{/);
     assert.match(presentationSource, /function moduleChangeDirection/);
     assert.match(source, /action = changeDirection/);
     assert.match(
@@ -776,7 +772,7 @@ test("module marketplace exposes releases and pending action feedback", () => {
     assert.match(source, /module-detail-release/);
     assert.match(releaseChannelSource, /module-release-channel-list/);
     assert.match(marketplaceStyles, /button\.is-active/);
-    assert.match(source, /i18n\.t\("ui\.reuse\.installed"\)/);
+    assert.match(source, /i18n\.translate\("ui\.reuse\.installed"\)/);
     assert.match(
         marketplaceStyles,
         /\.module-release-channel-list[\s\S]*overflow-y: auto/,

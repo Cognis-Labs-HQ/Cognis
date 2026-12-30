@@ -8,23 +8,21 @@
  * initials when an image is unavailable or fails to load.
  *
  * Public exports:
- *   getProfileInitials(label) — generates canonical initials for a profile label.
- *   getProfileInitialsColor(seed) — generates the canonical fallback colour.
+ *   getInitials(username?) — resolves a visible profile to core SVG markup.
  *   fetchProfileAvatarBlobUrl(avatarKey) — fetches the avatar image via
  *     authenticated API and returns a blob: URL, or null if unavailable.
  *     Results are cached per key for the lifetime of the page.
  *   isProfileAvatarUnavailable(avatarKey) — returns true when a key is
  *     known to be permanently unavailable in this session.
  *   buildProfileAvatarMarkup(params) — generates avatar HTML that shows
- *     an initials placeholder wired for async hydration when an avatarKey
- *     is provided, or pure initials when no key exists. Pair with
+ *     a neutral placeholder until the server confirms avatar visibility for a username. Pair with
  *     hydrateProfileAvatars() after inserting the HTML into the DOM.
  *   hydrateProfileAvatars(container) — finds all pending avatar
  *     placeholders inside container and replaces them with loaded <img>
  *     elements.
  *   handleProfileAvatarError(event) — attach to a container's "error"
  *     event (capture phase) to automatically revert a failed avatar <img>
- *     back to an initials span.
+ *     back to an initials SVG.
  *
  * Usage:
  *   import {
@@ -51,6 +49,11 @@
  *   root.addEventListener('error', handleProfileAvatarError, { capture: true });
  */
 
+import {
+    currentUserInitials,
+    buildProfileInitialImage,
+    getInitialsColor,
+} from "/static/reuse/profile-initials.js";
 import { apiFetch } from "/static/reuse/api-client.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { ensurePersistentStylesheet } from "/static/reuse/page-styles.js";
@@ -59,6 +62,61 @@ import {
     availabilityIndicatorMarkup,
     hydrateAvailabilityIndicators,
 } from "./availability.js";
+
+const pendingProfiles = new Map();
+
+function sessionIdentity() {
+    return [
+        localStorage.getItem("cognis_account"),
+        localStorage.getItem("cognis_access_token"),
+    ];
+}
+
+function sameSession([account, token]) {
+    const [currentAccount, currentToken] = sessionIdentity();
+    return currentAccount === account && currentToken === token;
+}
+
+async function visibleAvatar(username) {
+    if (typeof username !== "string") return null;
+    const handle = username.trim().replace(/^@/, "");
+    if (!handle || handle === "." || handle === ".." || /[\/\\]/.test(handle))
+        return null;
+    const session = sessionIdentity();
+    const pending = pendingProfiles.get(handle);
+    if (pending && sameSession(pending.session)) return pending.request;
+    const request = (async () => {
+        try {
+            const response = await apiFetch(
+                `/api/v1/social/users/${encodeURIComponent(handle)}/avatar`,
+                { cache: "no-store" },
+            );
+            if (!response.ok) return null;
+            const { data } = await response.json();
+            return sameSession(session) && data?.handle && data?.displayName
+                ? data
+                : null;
+        } catch {
+            return null;
+        }
+    })();
+    pendingProfiles.set(handle, { session, request });
+    try {
+        return await request;
+    } finally {
+        if (pendingProfiles.get(handle)?.request === request)
+            pendingProfiles.delete(handle);
+    }
+}
+
+export async function getInitials(username) {
+    if (username === undefined) return currentUserInitials();
+    const profile = await visibleAvatar(username);
+    return buildProfileInitialImage({
+        label: profile?.displayName || "?",
+        colorSeed: profile?.handle,
+    });
+}
 
 const unavailableAvatarKeys = new Set();
 const avatarBlobUrlCache = new Map();
@@ -69,26 +127,6 @@ const availabilityStylesReady = ensurePersistentStylesheet(
 /** Waits until the profile avatar and availability styles are ready. */
 export async function ensureProfileAvatarStyles() {
     await availabilityStylesReady;
-}
-
-/** Returns profile initials using the profile adapter's canonical rules. */
-export function getProfileInitials(label) {
-    if (!label) return "?";
-    const clean = String(label).replace(/^@/, "").trim();
-    const parts = clean.split(/[\s._-]+/).filter(Boolean);
-    if (parts.length >= 2) {
-        return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return (parts[0]?.[0] ?? clean[0] ?? "?").toUpperCase();
-}
-
-/** Returns the profile adapter's deterministic initials colour. */
-export function getProfileInitialsColor(seed) {
-    let hash = 0;
-    for (const character of String(seed ?? "")) {
-        hash = (hash * 31 + character.charCodeAt(0)) | 0;
-    }
-    return `hsl(${Math.abs(hash) % 360}, 55%, 42%)`;
 }
 
 /**
@@ -110,7 +148,7 @@ function buildAvatarFileUrl(avatarKey) {
 }
 
 /**
- * Generates an initials span, optionally annotated with data attributes for
+ * Generates an initials SVG, optionally annotated with data attributes for
  * deferred image hydration when an avatarKey and imageClass are supplied.
  *
  * @param {string} label
@@ -125,19 +163,13 @@ function buildInitialsHtml(
     fallbackClass,
     { avatarKey = "", imageClass = "" } = {},
 ) {
-    const color = getProfileInitialsColor(colorSeed);
-    const dataAttributes = avatarKey
-        ? ` data-avatar-key="${escapeHtml(avatarKey)}"` +
-          ` data-avatar-label="${escapeHtml(label)}"` +
-          ` data-avatar-color-seed="${escapeHtml(colorSeed)}"` +
-          ` data-avatar-fallback-class="${escapeHtml(fallbackClass)}"` +
-          ` data-avatar-image-class="${escapeHtml(imageClass)}"`
-        : "";
-    return (
-        `<span class="${escapeHtml(fallbackClass)}"` +
-        ` style="--initials-bg: ${escapeHtml(color)};"${dataAttributes}>` +
-        `${escapeHtml(getProfileInitials(label))}</span>`
-    );
+    return buildProfileInitialImage({
+        label,
+        colorSeed,
+        className: fallbackClass,
+        avatarKey,
+        imageClass,
+    });
 }
 
 /**
@@ -198,10 +230,11 @@ export function isProfileAvatarUnavailable(avatarKey) {
 }
 
 /**
- * Generates complete avatar markup. When avatarKey is present and not yet
- * known to be unavailable, produces an initials span with data attributes
+ * Named profiles start with a neutral placeholder until authorized.
+ * For non-profile labels, when avatarKey is present and not yet
+ * known to be unavailable, produces an initials SVG with data attributes
  * for deferred image hydration via hydrateProfileAvatars(). When no key is
- * available or the key is known unavailable, produces a plain initials span.
+ * available or the key is known unavailable, produces a plain initials SVG.
  * The result is wrapped in a linked <a> when profileHandle is provided,
  * or a plain <span> otherwise.
  *
@@ -212,6 +245,8 @@ export function isProfileAvatarUnavailable(avatarKey) {
  * @param {string} params.avatarClass
  * @param {string} params.imageClass
  * @param {string} params.fallbackClass
+ * @param {string} [params.accessibleLabel] Full link name, independent of visible initials.
+ * @param {string|null} [params.username] Profile to resolve without making the avatar a link.
  * @param {string|null} [params.profileHandle]
  * @param {string} [params.linkClass]
  * @param {boolean} [params.showAvailability=true]
@@ -224,21 +259,25 @@ export function buildProfileAvatarMarkup({
     avatarClass,
     imageClass,
     fallbackClass,
+    accessibleLabel = label,
     profileHandle = null,
+    username = profileHandle,
     linkClass = "",
     showAvailability = true,
 }) {
-    const safeColorSeed = colorSeed || label;
-    const rendererAvatarClass = `${avatarClass} profile-capability-avatar`;
-    const rendererImageClass = `${imageClass} profile-capability-avatar-image`;
-    const rendererFallbackClass = `${fallbackClass} profile-capability-avatar-initials`;
+    const safeColorSeed = profileHandle || colorSeed || label;
+    const rendererAvatarClass = `${avatarClass || ""} profile-capability-avatar`;
+    const rendererImageClass = `${imageClass || ""} profile-capability-avatar-image`;
+    const rendererFallbackClass = `${fallbackClass || ""} profile-capability-avatar-initials`;
     const canHydrate = avatarKey && !unavailableAvatarKeys.has(avatarKey);
-    const avatarContent = canHydrate
-        ? buildInitialsHtml(label, safeColorSeed, rendererFallbackClass, {
-              avatarKey,
-              imageClass: rendererImageClass,
-          })
-        : buildInitialsHtml(label, safeColorSeed, rendererFallbackClass);
+    const avatarContent = username
+        ? `<span class="profile-avatar-pending" data-avatar-username="${escapeHtml(username)}" data-avatar-fallback-class="${escapeHtml(rendererFallbackClass)}" data-avatar-image-class="${escapeHtml(rendererImageClass)}">${buildProfileInitialImage({ label: "?" })}</span>`
+        : canHydrate
+          ? buildInitialsHtml(label, safeColorSeed, rendererFallbackClass, {
+                avatarKey,
+                imageClass: rendererImageClass,
+            })
+          : buildInitialsHtml(label, safeColorSeed, rendererFallbackClass);
     const profileLink = profileHandle
         ? `/profile/${encodeURIComponent(
               String(profileHandle).replace(/^@/, ""),
@@ -255,7 +294,7 @@ export function buildProfileAvatarMarkup({
         return (
             `<a class="${escapeHtml(classes)}"` +
             ` href="${escapeHtml(profileLink)}"` +
-            ` aria-label="${escapeHtml(label)}">${avatarContent}` +
+            ` aria-label="${escapeHtml(accessibleLabel)}">${avatarContent}` +
             `${showAvailability ? availabilityIndicatorMarkup(profileHandle) : ""}</a>`
         );
     }
@@ -278,6 +317,33 @@ export function buildProfileAvatarMarkup({
  */
 export async function hydrateProfileAvatars(container) {
     await ensureProfileAvatarStyles();
+    const session = sessionIdentity();
+    await Promise.all(
+        Array.from(
+            container.querySelectorAll("[data-avatar-username]"),
+            async (placeholder) => {
+                const {
+                    avatarUsername,
+                    avatarFallbackClass,
+                    avatarImageClass,
+                } = placeholder.dataset;
+                const profile = await visibleAvatar(avatarUsername);
+                if (!placeholder.isConnected || !sameSession(session)) return;
+                const template = document.createElement("template");
+                template.innerHTML = buildInitialsHtml(
+                    profile?.displayName || "?",
+                    profile?.handle || "?",
+                    avatarFallbackClass,
+                    {
+                        avatarKey: profile?.avatarKey,
+                        imageClass: avatarImageClass,
+                    },
+                );
+                placeholder.replaceWith(template.content.firstElementChild);
+            },
+        ),
+    );
+    if (!sameSession(session)) return;
     const placeholders = Array.from(
         container.querySelectorAll(
             "[data-avatar-key][data-avatar-image-class]",
@@ -292,7 +358,7 @@ export async function hydrateProfileAvatars(container) {
                 unavailableAvatarKeys.add(avatarKey);
                 return;
             }
-            if (!placeholder.isConnected) return;
+            if (!placeholder.isConnected || !sameSession(session)) return;
             replaceAvatarPlaceholder(placeholder, blobUrl);
         }),
     );
@@ -302,8 +368,8 @@ export async function hydrateProfileAvatars(container) {
 uiCtx.capabilities.contribute("ui:profileAvatarRenderer", {
     buildMarkup: buildProfileAvatarMarkup,
     fetch: fetchProfileAvatarBlobUrl,
-    getInitials: getProfileInitials,
-    getInitialsColor: getProfileInitialsColor,
+    getInitials,
+    getInitialsColor,
     handleError: handleProfileAvatarError,
     hydrate: hydrateProfileAvatars,
     isUnavailable: isProfileAvatarUnavailable,
@@ -311,7 +377,7 @@ uiCtx.capabilities.contribute("ui:profileAvatarRenderer", {
 
 /**
  * Handles an "error" event on an avatar <img> by marking its key as
- * unavailable and reverting the element to an initials span in place.
+ * unavailable and reverting the element to an initials SVG in place.
  * Attach to a shared ancestor in capture phase:
  *   root.addEventListener('error', handleProfileAvatarError, { capture: true });
  *

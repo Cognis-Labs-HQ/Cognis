@@ -1,3 +1,4 @@
+import * as fileSize from "../../reuse/file-size.js";
 import { createFormDirtyTracker } from "../../reuse/unsaved-changes.js";
 import { requestDelivery } from "../../reuse/delivery-request.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
@@ -37,7 +38,7 @@ class Element {
 class Input extends Element {}
 class Select extends Element {}
 
-function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
+function fixture(payload, i18n = { translate: (key) => `translated:${key}` }) {
     const fields = new Map();
     const tooltips = [];
     const requests = [];
@@ -66,9 +67,11 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
     };
     form.querySelectorAll = (selector) =>
         [...fields.values()].filter((field) =>
-            selector === "[data-provider-test-field]"
-                ? field.testField
-                : !field.testField,
+            selector === "[data-size-storage]"
+                ? false
+                : selector === "[data-provider-test-field]"
+                  ? field.testField
+                  : !field.testField,
         );
     overlay.querySelector = (selector) =>
         selector === ".popup-body" ? content : form;
@@ -78,6 +81,7 @@ function fixture(payload, i18n = { t: (key) => `translated:${key}` }) {
             import.meta.url,
         ),
         {
+            "../../reuse/file-size.js": fileSize,
             "../../reuse/delivery-request.js": { requestDelivery },
             "../../reuse/capabilities.js": {
                 bindCapability:
@@ -320,7 +324,7 @@ for (const englishHelp of [true, false]) {
             assert.equal(host.tooltips[0].text, "Controls the provider limit.");
             assert.equal(
                 host.tooltips[0].ariaLabel,
-                i18n.t("ui.reuse.more_information"),
+                i18n.translate("ui.reuse.more_information"),
             );
         } else {
             await assert.rejects(host.open(), {

@@ -422,3 +422,15 @@ body[data-theme="light"] .slider::before {
         transform: rotate(90deg);
     }
 }
+.file-size-control {
+    display: inline-grid;
+    grid-template-columns: minmax(5rem, 10rem) minmax(5rem, auto);
+    gap: 0.5rem;
+    align-items: center;
+    max-width: 100%;
+}
+.file-size-control > :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}

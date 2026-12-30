@@ -31,6 +31,7 @@ import {
 } from "./emoji-helpers.js";
 import { createMessageTemplatesUi } from "./template-ui.js";
 import {
+    parseEncodedPayload,
     normalizeReactionEmoji,
     resolveMessageStyle,
 } from "./message-utils.js";
@@ -39,7 +40,6 @@ import {
     hideReactionHoverPopup,
     hideReadReceiptHoverPopup,
     openReactionDetailsPopup,
-    parseEncodedPayload,
     renderComposerPreviewMarkup,
     repositionReactionHoverPopup,
     showReactionHoverPopup,
@@ -146,7 +146,7 @@ export async function mount(root, { signal } = {}) {
                     roomId: roomState.getSelectedRoomId(),
                     errorName: error?.name,
                 });
-                showToast(i18n.t("ui.reuse.error"), {
+                showToast(i18n.translate("ui.reuse.error"), {
                     variant: "error",
                 });
             }
@@ -288,16 +288,16 @@ export async function mount(root, { signal } = {}) {
             },
             trustedContentHtml: `
             <div class="messages-composer-mode-row">
-              <button type="button" class="messages-composer-mode-toggle" id="messages-composer-compose-toggle" aria-pressed="true">${escapeHtml(i18n.t("module.social.messages.compose"))}</button>
-              <button type="button" class="messages-composer-mode-toggle" id="messages-composer-preview-toggle" aria-pressed="false">${escapeHtml(i18n.t("module.social.messages.preview"))}</button>
+              <button type="button" class="messages-composer-mode-toggle" id="messages-composer-compose-toggle" aria-pressed="true">${escapeHtml(i18n.translate("module.social.messages.compose"))}</button>
+              <button type="button" class="messages-composer-mode-toggle" id="messages-composer-preview-toggle" aria-pressed="false">${escapeHtml(i18n.translate("module.social.messages.preview"))}</button>
             </div>
             <div class="messages-composer-main">
               <div class="messages-composer-pane messages-composer-pane--compose" id="messages-composer-compose-pane">
-                <textarea id="messages-composer-input" class="messages-composer-input" placeholder="${escapeHtml(i18n.t("module.social.messages.placeholder"))}" aria-label="${escapeHtml(i18n.t("module.social.messages.placeholder"))}" rows="2"></textarea>
-                <button type="submit" class="messages-composer-send">${escapeHtml(i18n.t("module.social.messages.send"))}</button>
+                <textarea id="messages-composer-input" class="messages-composer-input" placeholder="${escapeHtml(i18n.translate("module.social.messages.placeholder"))}" aria-label="${escapeHtml(i18n.translate("module.social.messages.placeholder"))}" rows="2"></textarea>
+                <button type="submit" class="messages-composer-send">${escapeHtml(i18n.translate("module.social.messages.send"))}</button>
               </div>
               <div id="messages-composer-preview-pane" class="messages-composer-pane messages-composer-pane--preview" hidden>
-                <div id="messages-composer-preview" class="messages-composer-preview messages-message-body" aria-live="polite">${renderComposerPreviewMarkup("", i18n.t("module.social.messages.preview_placeholder"))}</div>
+                <div id="messages-composer-preview" class="messages-composer-preview messages-message-body" aria-live="polite">${renderComposerPreviewMarkup("", i18n.translate("module.social.messages.preview_placeholder"))}</div>
               </div>
             </div>
           `,
@@ -306,7 +306,7 @@ export async function mount(root, { signal } = {}) {
     const elements = [
         {
             id: "messages-thread",
-            label: i18n.t("ui.reuse.messages"),
+            label: i18n.translate("ui.reuse.messages"),
             gridSize: { default: [12, 8], min: [4, 4], max: "full" },
             render: () =>
                 `<section class="messages-thread">
@@ -357,7 +357,9 @@ export async function mount(root, { signal } = {}) {
                             : "";
                     composerPreview.innerHTML = renderComposerPreviewMarkup(
                         resolveSelectedRoomTemplateContent(contentValue),
-                        i18n.t("module.social.messages.preview_placeholder"),
+                        i18n.translate(
+                            "module.social.messages.preview_placeholder",
+                        ),
                     );
                 };
 
@@ -751,11 +753,12 @@ export async function mount(root, { signal } = {}) {
         const newButton = document.getElementById("messages-new-btn");
         newButton?.addEventListener("click", () => {
             openSearchPopup({
+                i18n,
                 endpoint: "/api/v1/social/messages/users/lookup",
-                category: "user",
+                placeholder: i18n.translate("ui.layout.search.placeholder"),
                 typeFilter: "user",
-                ariaLabel: i18n.t("module.social.messages.new"),
-                noResultsText: i18n.t("ui.layout.search.no_results"),
+                ariaLabel: i18n.translate("module.social.messages.new"),
+                noResultsText: i18n.translate("ui.layout.search.no_results"),
                 onSelect: async (result) => {
                     if (!result?.handle) return;
                     await roomState.createConversationFromHandle(result.handle);
@@ -833,13 +836,13 @@ export async function mount(root, { signal } = {}) {
         toolbar: [
             {
                 id: "messages-sidebar",
-                label: i18n.t("ui.reuse.messages"),
+                label: i18n.translate("ui.reuse.messages"),
                 render: () => sidebarHtml,
             },
         ],
         pageContext: {
-            title: i18n.t("ui.reuse.messages"),
-            subtitle: i18n.t("module.social.messages.page_subtitle"),
+            title: i18n.translate("ui.reuse.messages"),
+            subtitle: i18n.translate("module.social.messages.page_subtitle"),
         },
         onRender: bindSidebarEvents,
     });

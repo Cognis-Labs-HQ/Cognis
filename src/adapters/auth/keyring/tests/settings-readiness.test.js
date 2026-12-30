@@ -89,7 +89,7 @@ function fixture({
         { window, AbortController, AbortSignal, console },
     );
     const section = createSettingsSection({
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         root,
         signal: controller.signal,
     });

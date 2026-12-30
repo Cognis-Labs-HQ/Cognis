@@ -1,7 +1,7 @@
 export function bindFollowButtonHover(button, i18n) {
     if (button.dataset.following !== "true") return;
-    const followingLabel = i18n.t("ui.app.profile.following");
-    const unfollowLabel = i18n.t("ui.app.profile.unfollow");
+    const followingLabel = i18n.translate("ui.app.profile.following");
+    const unfollowLabel = i18n.translate("ui.app.profile.unfollow");
     button.addEventListener("mouseenter", () => {
         button.textContent = unfollowLabel;
         button.classList.add("btn-cancel");

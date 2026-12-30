@@ -65,6 +65,7 @@ test(
                     ),
                 },
                 apiResponses: {
+                    "/api/v1/modules/tasks": { data: [] },
                     "/api/v1/ui/capability-providers": {
                         data: [
                             {
@@ -131,7 +132,10 @@ test(
                         ],
                     },
                     "/api/v1/tutorials/completions": {
-                        data: ["ui.marketplace:details"],
+                        data: [
+                            "ui.marketplace:browse",
+                            "ui.marketplace:details",
+                        ],
                     },
                 },
                 apiHandler(request, response, { pathname }) {
@@ -169,9 +173,11 @@ test(
                 },
             },
         );
-        context.after(() => server.close());
         const browser = await launchChromium(chromium);
-        context.after(() => browser.close());
+        context.after(async () => {
+            await browser.close();
+            await server.close();
+        });
         await browser.command("Page.navigate", { url: server.url });
         await browser.waitFor("document.querySelector('#app') !== null");
         assert.equal(
@@ -253,7 +259,7 @@ test(
             const {presentActivationGuidance}=await import("/static/app/modules/activation-guidance.js");
             const moduleRecord=${JSON.stringify(moduleRecord)};
             moduleRecord.ui.activationGuidance.steps[0].targets.push({kind:"adapter", gatewayId:"notify",adapterId:"smtp"});
-            await presentActivationGuidance(moduleRecord,{t:key=>key});
+            await presentActivationGuidance(moduleRecord,{translate:key=>key});
         })()`);
         assert.equal(
             await browser.evaluate(

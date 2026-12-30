@@ -28,19 +28,19 @@ const composer = createPageComposer(document.querySelector("#app"), {
     elements,
     preferenceKey: "my-page-layout",
     i18n,
-    pageContext: { title: i18n.t("ui.page.title.settings") },
+    pageContext: { title: i18n.translate("ui.page.title.settings") },
     onRender: () => bindPageEvents(),
     toolbar: [
         {
             id: "nav",
-            label: i18n.t("ui.reuse.navigation"),
+            label: i18n.translate("ui.reuse.navigation"),
             render: () => renderNavHtml(),
         },
     ],
     floatingMenu: [
         {
             id: "save-bar",
-            label: i18n.t("ui.reuse.save"),
+            label: i18n.translate("ui.reuse.save"),
             render: () => renderSaveBarHtml(),
         },
     ],

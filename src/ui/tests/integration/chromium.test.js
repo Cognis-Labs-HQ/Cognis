@@ -67,3 +67,25 @@ test("a stalled Chromium startup gets one fresh profile and cleans up both attem
     for (const directory of directories)
         await assert.rejects(filesystem.access(directory), { code: "ENOENT" });
 });
+
+test("a slow cold start can publish its port on the original profile", async (context) => {
+    let now = 0;
+    context.mock.method(performance, "now", () => now);
+    const processes = simulateStartup(context, async () => {
+        if (now === 0) {
+            now = 15_000;
+            throw Object.assign(new Error("port pending"), { code: "ENOENT" });
+        }
+        return "45977\n/devtools/browser/test";
+    });
+    const targetError = new Error("target request failed");
+    context.mock.method(globalThis, "fetch", async () => {
+        throw targetError;
+    });
+    await assert.rejects(
+        launchChromium("chromium", { attemptTimeoutMs: 30_000 }),
+        targetError,
+    );
+    assert.equal(processes.length, 1);
+    assert.equal(processes[0].signalCode, "SIGKILL");
+});

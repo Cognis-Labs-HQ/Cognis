@@ -8,7 +8,7 @@ Inhaber verwalten Einladungsrichtlinien; Ausstellung hängt von Rolle und Anbiet
 
 ## Beispiele
 
-Unter Administration → Registrierung die öffentliche Registrierung oder einen aktivierten SSO-Anbieter von Verfügbar nach Aktiv verschieben und speichern. Die Zeile ziehen oder fokussieren und die Eingabe- oder Leertaste drücken. Das Zurückverschieben sperrt neue Registrierungen ohne Einladung. Bestehende Konten können sich weiter anmelden.
+Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter nach Aktiv und speichern Sie. Für SSO muss auch die Anmeldung beim Anbieter aktiviert sein. Aktivieren Sie unter „Methoden“ die native Registrierung, um „Einladungsberechtigte“ zu bearbeiten. Verschieben Sie Gründer oder Administratoren zwischen Verfügbar und Aktiv mit der Maus, der Eingabe- oder der Leertaste.
 
 Prüfe deine Einladungsrechte und stelle eine Einladung aus. Der Empfänger löst sie mit der eingeladenen Adresse ein.
 

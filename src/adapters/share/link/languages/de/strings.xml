@@ -18,4 +18,6 @@
   <string name="adapter.share.link.popup.copy_failed">Der Link konnte nicht kopiert werden.</string>
   <string name="adapter.share.link.popup.create_failed">Die Freigabe konnte nicht erstellt werden.</string>
   <string name="adapter.share.link.popup.delete_failed">Die Freigabe konnte nicht widerrufen werden.</string>
+  <string name="adapter.share.link.popup.user">Benutzer</string>
+  <string name="adapter.share.link.popup.create">Freigabelink erstellen</string>
 </resources>

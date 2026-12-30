@@ -1,6 +1,9 @@
+import { DEFAULT_LOCALE } from "../reuse/locale-policy.js";
+import { readCatalog } from "../reuse/read-catalog.js";
+import { markupIssues, visibleStrings } from "./visible-strings.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { globSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 function walk(dir) {
@@ -120,4 +123,107 @@ test("no hardcoded text nodes inside HTML template literals in ui js", () => {
         0,
         `Hardcoded HTML text nodes in template literals:\n${[...new Set(hits)].join("\n")}`,
     );
+});
+
+test("single-word labels are checked in visible contexts only", () => {
+    const source = [
+        'toggle.textContent = status || "Free";',
+        'button.setAttribute("aria-label", "Busy");',
+        'const menu = { label: "Shares" };',
+        'item.innerHTML = `<button class="${name}">Tentative</button>`;',
+        'escapeHtml(labels.close || "Dismiss");',
+        'const group = {category: "Pages"};',
+        'item.dataset.searchCategory = "Chats";',
+        'item.innerHTML = `<a data-search-category="Posts"></a>`;',
+        'const title = i18n?.translate("calendar.meeting") ?? "Meeting";',
+        'let dismissLabel = "Dismiss";',
+        'function render({toggleLabel = "Reveal"}) {}',
+        'const genericMessage = options.genericMessage ?? "Try again";',
+        'item.dataset.status = "free";',
+        'item.title = i18n.translate("ui.title");',
+    ].join("\n");
+    assert.deepEqual(
+        visibleStrings(source).map((issue) => issue.text),
+        [
+            "Free",
+            "Busy",
+            "Shares",
+            "Tentative",
+            "Dismiss",
+            "Pages",
+            "Chats",
+            "Posts",
+            "Meeting",
+            "Dismiss",
+            "Reveal",
+            "Try again",
+        ],
+    );
+});
+
+test("core, gateway and adapter UI scripts translate visible literals", () => {
+    const issues = [];
+    for (const path of globSync([
+        "src/ui/{app,layouts,reuse}/**/*.js",
+        "src/gateways/*/ui/**/*.js",
+        "src/adapters/*/*/ui/**/*.js",
+        "src/adapters/share/*/page.js",
+    ])) {
+        if (/(?:^|\/)(?:tests|fixtures|vendor)\/|\.test\.js$/.test(path))
+            continue;
+        for (const { line, text } of visibleStrings(readFileSync(path, "utf8")))
+            issues.push(`${path}:${line} ${text}`);
+    }
+    assert.deepEqual(issues, []);
+});
+
+test("HTML pages and templates translate text and accessible names", () => {
+    assert.deepEqual(
+        markupIssues(
+            '<button title="Busy">Free</button><button data-i18n="ui.label">Label</button>',
+        ),
+        ["Busy", "Free"],
+    );
+    const issues = [];
+    for (const path of globSync([
+        "src/ui/public/**/*.html",
+        "src/gateways/*/ui/**/*.html",
+        "src/adapters/*/*/ui/**/*.html",
+    ])) {
+        if (/(?:^|\/)(?:tests|fixtures|vendor)\//.test(path)) continue;
+        for (const value of markupIssues(readFileSync(path, "utf8")))
+            issues.push(path + " " + value);
+    }
+    assert.deepEqual(issues, []);
+});
+
+test("provider registrations use translated categories and section labels", () => {
+    const issues = [];
+    const catalog = readCatalog(
+        readFileSync(`src/ui/languages/${DEFAULT_LOCALE}/strings.xml`, "utf8"),
+    );
+    for (const path of globSync([
+        "src/gateways/**/*.ts",
+        "src/adapters/**/*.ts",
+    ])) {
+        if (/(?:^|\/)(?:tests|fixtures|vendor)\/|\.test\.ts$/.test(path))
+            continue;
+        const source = readFileSync(path, "utf8");
+        if (path.includes("/routes/")) {
+            for (const [, label] of source.matchAll(
+                /\blabel:\s*"([A-Z][^"]*)"/g,
+            ))
+                issues.push(path + " " + label);
+        }
+        for (const [, label] of source.matchAll(
+            /(?:register(?:Notification)?Category\(|"notify:registerCategory",?\s*\)\?\.\()\s*"[^"]+"\s*,\s*"([^"]+)"/g,
+        )) {
+            if (!catalog.has(label)) issues.push(path + " " + label);
+        }
+        for (const [, label] of source.matchAll(
+            /register(?:AdminSection|SettingsSection|PageExtension)\(\{[^}]*?\blabel:\s*"([A-Z][^"]*)"/g,
+        ))
+            issues.push(path + " " + label);
+    }
+    assert.deepEqual(issues, []);
 });

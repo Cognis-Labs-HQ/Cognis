@@ -130,6 +130,17 @@ export async function offlineWorkerRequest(type, options = {}) {
         channel.port1.onmessage = ({ data }) => {
             if (!data || typeof data !== "object")
                 return finish(new Error("offline_worker_invalid_reply"));
+            // Only optional writes may be deferred. Never turn a failed read,
+            // invalidation or access revocation into a successful acknowledgement.
+            if (
+                data.storagePressure === true &&
+                (type === "COGNIS_REFRESH_OFFLINE_ROUTES" ||
+                    (type === "COGNIS_OFFLINE_ACCESS" &&
+                        options.allowed === true) ||
+                    (type === "COGNIS_OFFLINE_PREFERENCE" &&
+                        options.enabled === true))
+            )
+                return finish(null, { stored: false, storagePressure: true });
             finish(data.error ? new Error(data.error) : null, data.result);
         };
         channel.port1.onmessageerror = () =>
