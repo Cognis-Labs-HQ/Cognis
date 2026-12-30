@@ -19,5 +19,5 @@ export async function createUsersLeadingControls({ i18n, role, isFounder }) {
     ) {
         return "";
     }
-    return `<div class="controls"><a class="btn-confirm btn-animated" href="/invite">+ ${escapeHtml(i18n.t("ui.reuse.invite"))}</a></div>`;
+    return `<div class="controls"><a class="btn-confirm btn-animated" href="/invite">+ ${escapeHtml(i18n.translate("ui.reuse.invite"))}</a></div>`;
 }

@@ -1,3 +1,4 @@
+import { NOTIFICATIONS_CATEGORY } from "./search-categories.js";
 /**
  * Internal notification adapter navbar plugin.
  *
@@ -19,7 +20,10 @@ import { formatRelativeTime } from "/static/reuse/timestamp.js";
 import { registerSearchIndex } from "/static/reuse/search-util/popup.js";
 import { showToast } from "/static/reuse/toast.js";
 import { openPopup } from "/static/reuse/popup.js";
-import { renderNotificationItem as renderItem } from "./notification-item.js";
+import {
+    localizeNotification,
+    renderNotificationItem as renderItem,
+} from "./notification-item.js";
 import {
     navigateNotification,
     renderNotificationActions,
@@ -27,7 +31,6 @@ import {
     isNotificationOwnedByCurrentPage,
     decryptRoomMessage,
     parseRoomId,
-    localizeNotification,
 } from "./notification-content.js";
 import { createArrivalLifetime } from "./arrival-lifetime.js";
 import { createCorrelationResolver } from "./correlation.js";
@@ -147,7 +150,7 @@ export async function mountProvider(ctx) {
     }
 
     function reportError(key) {
-        showToast(i18n.t(`adapter.notify.internal.${key}`), {
+        showToast(i18n.translate(`adapter.notify.internal.${key}`), {
             variant: "error",
         });
     }
@@ -208,7 +211,15 @@ export async function mountProvider(ctx) {
                 visible: true,
             };
         });
-        return items.length ? [{ category: "Notifications", items }] : [];
+        return items.length
+            ? [
+                  {
+                      category: NOTIFICATIONS_CATEGORY,
+                      categoryLabel: i18n.translate("ui.reuse.notifications"),
+                      items,
+                  },
+              ]
+            : [];
     }
 
     function tickRelativeTimes() {
@@ -422,7 +433,10 @@ export async function mountProvider(ctx) {
         const button = document.createElement("button");
         button.id = "notification-toggle";
         button.className = "notification-button";
-        button.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+        button.setAttribute(
+            "aria-label",
+            i18n.translate("ui.reuse.notifications"),
+        );
         button.setAttribute("type", "button");
         button.innerHTML =
             '<span class="notification-badge-wrap">' +
@@ -436,20 +450,23 @@ export async function mountProvider(ctx) {
         panel.className = "notification-panel";
         panel.hidden = true;
         panel.setAttribute("role", "dialog");
-        panel.setAttribute("aria-label", i18n.t("ui.reuse.notifications"));
+        panel.setAttribute(
+            "aria-label",
+            i18n.translate("ui.reuse.notifications"),
+        );
 
         const header = document.createElement("div");
         header.className = "notification-panel-header";
 
         const title = document.createElement("h2");
         title.className = "notification-panel-title";
-        title.textContent = i18n.t("ui.reuse.notifications");
+        title.textContent = i18n.translate("ui.reuse.notifications");
         header.appendChild(title);
 
         markAllButton = document.createElement("button");
         markAllButton.className = "notification-mark-all-read";
         markAllButton.type = "button";
-        markAllButton.textContent = i18n.t(
+        markAllButton.textContent = i18n.translate(
             "adapter.notify.internal.mark_all_read",
         );
         markAllButton.addEventListener(
@@ -475,9 +492,11 @@ export async function mountProvider(ctx) {
         clearAllButton.type = "button";
         clearAllButton.setAttribute(
             "aria-label",
-            i18n.t("adapter.notify.internal.clear_all"),
+            i18n.translate("adapter.notify.internal.clear_all"),
         );
-        clearAllButton.title = i18n.t("adapter.notify.internal.clear_all");
+        clearAllButton.title = i18n.translate(
+            "adapter.notify.internal.clear_all",
+        );
         clearAllButton.disabled = true;
         clearAllButton.innerHTML = "&#x1F5D1;";
         clearAllButton.addEventListener(
@@ -495,9 +514,9 @@ export async function mountProvider(ctx) {
                 confirmationPending = true;
                 synchronize();
                 const result = await openPopup({
-                    title: i18n.t("adapter.notify.internal.clear_all"),
+                    title: i18n.translate("adapter.notify.internal.clear_all"),
                     body: escapeHtml(
-                        i18n.t(
+                        i18n.translate(
                             "adapter.notify.internal.clear_all_confirm_body",
                         ),
                     ),
@@ -506,12 +525,14 @@ export async function mountProvider(ctx) {
                     actions: [
                         {
                             id: "confirm",
-                            label: i18n.t("adapter.notify.internal.clear_all"),
+                            label: i18n.translate(
+                                "adapter.notify.internal.clear_all",
+                            ),
                             variant: "confirm",
                         },
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "cancel",
                         },
                     ],
@@ -541,7 +562,7 @@ export async function mountProvider(ctx) {
         retryButton = document.createElement("button");
         retryButton.className = "notification-retry btn-neutral";
         retryButton.type = "button";
-        retryButton.textContent = i18n.t("ui.reuse.retry");
+        retryButton.textContent = i18n.translate("ui.reuse.retry");
         retryButton.hidden = true;
         retryButton.addEventListener(
             "click",
@@ -561,7 +582,7 @@ export async function mountProvider(ctx) {
 
         const empty = document.createElement("p");
         empty.className = "notification-empty";
-        empty.textContent = i18n.t("adapter.notify.internal.empty");
+        empty.textContent = i18n.translate("adapter.notify.internal.empty");
         empty.hidden = true;
         panel.appendChild(empty);
         emptyElement = empty;
@@ -575,7 +596,10 @@ export async function mountProvider(ctx) {
         mobileBackdrop.setAttribute("role", "button");
         mobileBackdrop.tabIndex = 0;
         mobileBackdrop.hidden = true;
-        mobileBackdrop.setAttribute("aria-label", i18n.t("ui.reuse.close"));
+        mobileBackdrop.setAttribute(
+            "aria-label",
+            i18n.translate("ui.reuse.close"),
+        );
         mobileBackdrop.addEventListener("click", () => closePanel());
         mobileBackdrop.addEventListener("keydown", (event) => {
             if (event.key === "Enter" || event.key === " ") {
@@ -734,7 +758,7 @@ export async function mountProvider(ctx) {
         let toastSubject = notification.subject;
         let toastPreview = notification.body;
         if (notification.category === "messages") {
-            const genericMessage = i18n.t(
+            const genericMessage = i18n.translate(
                 "adapter.notify.internal.new_message",
             );
             toastSubject = genericMessage;
@@ -779,14 +803,15 @@ export async function mountProvider(ctx) {
                 ? toastPreview.slice(0, TOAST_BODY_PREVIEW_LENGTH) + "\u2026"
                 : toastPreview;
 
-        const sender = notification.senderName ?? i18n.t("ui.reuse.system");
+        const sender =
+            notification.senderName ?? i18n.translate("ui.reuse.system");
 
         const isPersistent = notification.metadata?.continuous === true;
         toast.classList.toggle("arrival-toast--persistent", isPersistent);
         const primary = createPrimaryAction({
             actionUrl: notification.actionUrl,
             subject: toastSubject,
-            buttonLabel: i18n.t("adapter.notify.internal.open_inbox"),
+            buttonLabel: i18n.translate("adapter.notify.internal.open_inbox"),
             content:
                 '<span class="arrival-toast-icon" aria-hidden="true">\uD83D\uDD14</span>' +
                 '<span class="arrival-toast-text">' +
@@ -800,7 +825,7 @@ export async function mountProvider(ctx) {
             "beforeend",
             isPersistent
                 ? renderNotificationActions(notification)
-                : `<button class="arrival-toast-dismiss" type="button" aria-label="${escapeHtml(i18n.t("ui.reuse.dismiss"))}">&#215;</button>`,
+                : `<button class="arrival-toast-dismiss" type="button" aria-label="${escapeHtml(i18n.translate("ui.reuse.dismiss"))}">&#215;</button>`,
         );
 
         const dismiss = () => {

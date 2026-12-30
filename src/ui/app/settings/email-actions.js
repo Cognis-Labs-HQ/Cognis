@@ -37,7 +37,7 @@ export function createEmailActions(
     }
 
     function notify(key, variant) {
-        showToast(i18n.t(`ui.app.settings.emails_${key}`), { variant });
+        showToast(i18n.translate(`ui.app.settings.emails_${key}`), { variant });
     }
 
     function update() {
@@ -58,7 +58,7 @@ export function createEmailActions(
             retry.type = "button";
             retry.className = "btn-neutral btn-animated";
             retry.dataset.refreshEmails = "";
-            retry.textContent = i18n.t("ui.reuse.refresh");
+            retry.textContent = i18n.translate("ui.reuse.refresh");
             item.append(retry);
             list.append(item);
         } else if (!recovery && retry) {

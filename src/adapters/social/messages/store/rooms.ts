@@ -334,7 +334,6 @@ export async function findGroupByExactMembers(
         table: "chatrooms",
         where: [{ column: "kind", value: "group" }],
         orderBy: [{ column: "updated_at", direction: "DESC" }],
-        limit: 250,
     });
     const candidates = (candidateRoomsResult.rows ?? []).map((row) =>
         rowToRoom(row),

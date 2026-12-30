@@ -8,12 +8,15 @@ const cache = new Map();
  *   const html = await loadTemplate('dashboard-layout');
  *
  * @param {string} name  Template filename without extension
+ * @param {string} [directory] Public template directory owned by the calling component.
  * @returns {Promise<string>}
  */
-export async function loadTemplate(name) {
-    if (cache.has(name)) return cache.get(name);
-    const response = await fetch(`/static/templates/${name}.html`);
+export async function loadTemplate(name, directory = "/static/templates") {
+    const url = `${directory}/${name}.html`;
+    if (cache.has(url)) return cache.get(url);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("template_unavailable");
     const html = await response.text();
-    cache.set(name, html);
+    cache.set(url, html);
     return html;
 }

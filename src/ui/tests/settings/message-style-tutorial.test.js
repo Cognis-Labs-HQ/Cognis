@@ -58,7 +58,7 @@ for (const provider of [true, false]) {
             owner: guides[0].owner,
             root,
             signal: lifetime.signal,
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             definitions: [appearance],
             authorized: () => true,
         });

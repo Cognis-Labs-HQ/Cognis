@@ -406,7 +406,7 @@ export async function bootstrapStudyAdapter(
 
     ctx.registerPageExtension("dashboard", {
         id: "study-classes-dashboard",
-        label: "My Classes",
+        label: "ui.reuse.classes",
         scriptUrl: "/static/gateways/study/classes-dashboard-element.js",
         isEnabled: () => ctx.isAdapterEnabled(),
     });

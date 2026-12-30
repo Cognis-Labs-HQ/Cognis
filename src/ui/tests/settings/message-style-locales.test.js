@@ -30,16 +30,16 @@ for (const locale of ["en", "de", "id", "ja"]) {
         assert.equal(
             fixture.root.querySelector("#message-style-preview-title")
                 .textContent,
-            translation.t("ui.app.settings.message_preview_title"),
+            translation.translate("ui.app.settings.message_preview_title"),
         );
         const records = fixture.state.renders.at(-1).records;
         assert.equal(
             records[0].text,
-            translation.t("ui.app.settings.message_preview_text_1"),
+            translation.translate("ui.app.settings.message_preview_text_1"),
         );
         assert.equal(
             records[1].senderDisplayName,
-            translation.t("ui.app.settings.message_preview_self"),
+            translation.translate("ui.app.settings.message_preview_self"),
         );
         assert.ok(records[1].text.length > 20);
     });
@@ -73,11 +73,11 @@ test("sample copy falls back to English and missing English fails explicitly", a
             persistLocale: false,
         });
         if (missing)
-            assert.throws(() => i18n.t(key), {
+            assert.throws(() => i18n.translate(key), {
                 code: "missing_translation",
                 key,
             });
-        else assert.equal(i18n.t(key), "How is your practice going?");
+        else assert.equal(i18n.translate(key), "How is your practice going?");
     }
 });
 
@@ -112,6 +112,9 @@ test("language remount regenerates synthetic records from the new active catalog
     await settle();
     const after = fixture.state.renders.at(-1).records[0].text;
     assert.notEqual(after, before);
-    assert.equal(after, japanese.t("ui.app.settings.message_preview_text_1"));
+    assert.equal(
+        after,
+        japanese.translate("ui.app.settings.message_preview_text_1"),
+    );
     assert.equal(fixture.state.writes.length, 0);
 });

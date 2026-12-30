@@ -186,29 +186,3 @@ export async function decryptRoomMessage(
         return null;
     }
 }
-
-export function localizeNotification(notification) {
-    const localizedText = notification.metadata?.localizedText;
-    if (!localizedText || typeof localizedText !== "object") {
-        return notification;
-    }
-    const preferredLocales = [
-        ...(navigator.languages ?? []),
-        navigator.language,
-        "en",
-    ];
-    for (const locale of preferredLocales) {
-        const normalizedLocale = String(locale ?? "")
-            .toLowerCase()
-            .split("-")[0];
-        const copy = localizedText[normalizedLocale];
-        if (
-            copy &&
-            typeof copy.subject === "string" &&
-            typeof copy.body === "string"
-        ) {
-            return { ...notification, subject: copy.subject, body: copy.body };
-        }
-    }
-    return notification;
-}

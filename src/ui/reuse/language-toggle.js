@@ -8,7 +8,7 @@
  * Usage:
  *   bindLanguageToggle({ i18n, navigateTo, showToast });
  *
- * @param {{ i18n: { t: (key: string) => string }, navigateTo: (url: string) => void, showToast: Function }} options
+ * @param {{ i18n: { translate: (key: string) => string }, navigateTo: (url: string) => void, showToast: Function }} options
  * @returns {Promise<void>}
  */
 
@@ -102,7 +102,7 @@ export async function bindLanguageToggle({
             toggle.title = language.name;
             toggle.setAttribute(
                 "aria-label",
-                `${i18n.t("ui.layout.language.aria")}: ${language.name}`,
+                `${i18n.translate("ui.layout.language.aria")}: ${language.name}`,
             );
         };
 
@@ -146,7 +146,7 @@ export async function bindLanguageToggle({
                                 error,
                             },
                         );
-                        showToast(i18n.t("ui.reuse.error"), {
+                        showToast(i18n.translate("ui.reuse.error"), {
                             variant: "error",
                         });
                     }
@@ -166,6 +166,6 @@ export async function bindLanguageToggle({
         if (scope.signal.aborted) return;
         toggle.hidden = true;
         void log("error", "[language-toggle]:catalog-load-failed", { error });
-        showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+        showToast(i18n.translate("ui.reuse.error"), { variant: "error" });
     }
 }

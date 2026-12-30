@@ -39,17 +39,17 @@ async function promptForPassword({
     let saveInput = null;
     const action = await openPopup({
         signal,
-        title: i18n.t("share.unlock.title"),
-        body: `<div class="stack share-unlock-content">${showBrand ? '<div class="brandline share-unlock-brand"><img src="/static/assets/icons/cognis-icon.png" alt="" class="topbar-icon" /><strong>Cognis</strong></div>' : ""}<label class="stack"><span>${escapeHtml(i18n.t("share.unlock.message"))}</span><input id="share-unlock-password" type="password" autocomplete="current-password" required /></label>${allowSave ? `<label><input id="share-unlock-save" type="checkbox" checked /> ${escapeHtml(i18n.t("share.unlock.save_to_keyring"))}</label>` : ""}</div>`,
+        title: i18n.translate("share.unlock.title"),
+        body: `<div class="stack share-unlock-content">${showBrand ? '<div class="brandline share-unlock-brand"><img src="/static/assets/icons/cognis-icon.png" alt="" class="topbar-icon" /><strong>Cognis</strong></div>' : ""}<label class="stack"><span>${escapeHtml(i18n.translate("share.unlock.message"))}</span><input id="share-unlock-password" type="password" autocomplete="current-password" required /></label>${allowSave ? `<label><input id="share-unlock-save" type="checkbox" checked /> ${escapeHtml(i18n.translate("share.unlock.save_to_keyring"))}</label>` : ""}</div>`,
         actions: [
             {
                 id: "unlock",
-                label: i18n.t("share.unlock.action"),
+                label: i18n.translate("share.unlock.action"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("share.unlock.cancel"),
+                label: i18n.translate("share.unlock.cancel"),
                 variant: "cancel",
             },
         ],
@@ -75,10 +75,10 @@ async function unlockKeyringForShare(i18n, shareId) {
     if (typeof requestUnlock !== "function") return false;
     return requestUnlock({
         request: {
-            component: i18n.t("share.keyring.request_component"),
-            action: i18n.t("share.keyring.request_action_access"),
+            component: i18n.translate("share.keyring.request_component"),
+            action: i18n.translate("share.keyring.request_action_access"),
             process: i18n
-                .t("share.keyring.request_process")
+                .translate("share.keyring.request_process")
                 .replace("{{shareId}}", shareId),
         },
     });
@@ -113,10 +113,10 @@ export async function fetchProtectedShareResource({
                 throw new Error("keyring_locked");
             }
             await keyring?.set(keyringId, entered.password, {
-                label: i18n.t("share.unlock.keyring_label"),
+                label: i18n.translate("share.unlock.keyring_label"),
             });
         } catch {
-            showToast(i18n.t("share.error.keyring_locked"), {
+            showToast(i18n.translate("share.error.keyring_locked"), {
                 variant: "warning",
             });
         }
@@ -236,7 +236,7 @@ export async function resolveReceivedShare(
             const i18n = await createI18n({
                 componentStringBaseUrls: ["/static/gateways/share/languages"],
             });
-            showToast(i18n.t("share.error.invalid_password"), {
+            showToast(i18n.translate("share.error.invalid_password"), {
                 variant: "error",
             });
         }
@@ -254,7 +254,7 @@ export async function resolveReceivedShare(
                 uiCtx.capabilities.get("keyring:isUnlocked")?.()
             ) {
                 const metadata = {
-                    label: i18n.t("share.unlock.keyring_label"),
+                    label: i18n.translate("share.unlock.keyring_label"),
                     shareId,
                 };
                 const identifiers = [keyringId];
@@ -275,7 +275,7 @@ export async function resolveReceivedShare(
             const i18n = await createI18n({
                 componentStringBaseUrls: ["/static/gateways/share/languages"],
             });
-            showToast(i18n.t("share.error.keyring_locked"), {
+            showToast(i18n.translate("share.error.keyring_locked"), {
                 variant: "warning",
             });
         }
@@ -337,13 +337,13 @@ export async function resolveAccountShare(
             const i18n = await createI18n({
                 componentStringBaseUrls: ["/static/gateways/share/languages"],
             });
-            showToast(i18n.t("share.error.invalid_password"), {
+            showToast(i18n.translate("share.error.invalid_password"), {
                 variant: "error",
             });
         }
         if (response.ok && entered.saveToKeyring) {
             await keyring?.set(keyringId, entered.password, {
-                label: i18n.t("share.unlock.keyring_label"),
+                label: i18n.translate("share.unlock.keyring_label"),
                 shareId: normalizedShareId,
             });
         }

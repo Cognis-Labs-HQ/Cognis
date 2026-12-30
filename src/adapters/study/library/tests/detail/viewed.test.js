@@ -152,7 +152,7 @@ function popupFixture({
                 initial,
                 [schema],
                 [],
-                { t: String },
+                { translate: String },
                 "ja",
                 signal,
                 options,

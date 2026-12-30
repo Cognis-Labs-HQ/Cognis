@@ -27,6 +27,7 @@ export function createNavbarAvatarProvider(scope) {
         const result = (avatarState, profileAvailable, extra = {}) => ({
             avatarState,
             profileAvailable,
+            profile: currentProfile,
             ...extra,
             renderContent: (previous, options) =>
                 isCurrent()

@@ -50,7 +50,7 @@ export function bindTextComposition(
                             ...entry,
                             relationshipId: relationship.id,
                             preview: pathways.length
-                                ? i18n.t(
+                                ? i18n.translate(
                                       "gateway.study.library_transforms_available",
                                   )
                                 : entryDefinition(entry, entries, schema),
@@ -168,7 +168,7 @@ export function bindTextComposition(
                 ? labels
                       .map((label) => `<span>${escapeHtml(label)}</span>`)
                       .join("")
-                : `<p>${escapeHtml(i18n.t("gateway.study.library_editor_no_relationships"))}</p>`;
+                : `<p>${escapeHtml(i18n.translate("gateway.study.library_editor_no_relationships"))}</p>`;
         }
         syncPronunciation();
         if (lookups) lookups.hidden = !form.elements.label.value.trim();
@@ -200,7 +200,7 @@ export function bindTextComposition(
             )
             .join(
                 "",
-            )}${text && fallbackRelationship && !matches.length ? `<button class="btn-confirm library-composer-unmatched" type="button" data-library-create-unmatched="${escapeHtml(fallbackRelationship)}" data-unmatched-label="${escapeHtml(text)}">${escapeHtml(text)} — ${escapeHtml(i18n.t("gateway.study.library_composer_no_match"))}</button>` : ""}`;
+            )}${text && fallbackRelationship && !matches.length ? `<button class="btn-confirm library-composer-unmatched" type="button" data-library-create-unmatched="${escapeHtml(fallbackRelationship)}" data-unmatched-label="${escapeHtml(text)}">${escapeHtml(text)} — ${escapeHtml(i18n.translate("gateway.study.library_composer_no_match"))}</button>` : ""}`;
         syncLabel();
     };
     input.addEventListener("input", renderSuggestions);
@@ -276,7 +276,9 @@ export function bindTextComposition(
                 input.value.trim();
             input.setCustomValidity(
                 unresolved
-                    ? i18n.t("gateway.study.library_composer_resolve_input")
+                    ? i18n.translate(
+                          "gateway.study.library_composer_resolve_input",
+                      )
                     : "",
             );
             return !unresolved;

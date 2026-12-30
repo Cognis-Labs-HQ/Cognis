@@ -33,9 +33,9 @@ export function createProfilePostActions({
     function runAction({
         key,
         operation,
-        title,
+        titleKey,
         body = "",
-        label,
+        labelKey,
         destructive = true,
         path,
         method,
@@ -46,7 +46,7 @@ export function createProfilePostActions({
         const existing = mutations.get(key);
         if (existing) {
             if (existing.uncertain)
-                showToast(i18n.t("ui.app.profile.action_uncertain"), {
+                showToast(i18n.translate("ui.app.profile.action_uncertain"), {
                     variant: "error",
                 });
             return existing.promise;
@@ -58,21 +58,21 @@ export function createProfilePostActions({
             let startedOffline = false;
             try {
                 if (!isCurrent() || signal?.aborted) return;
-                if (title) {
+                if (titleKey) {
                     const result = await openPopup({
-                        title: i18n.t(title),
+                        title: i18n.translate(titleKey),
                         body,
                         signal,
                         variant: destructive ? "danger" : "info",
                         actions: [
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "neutral",
                             },
                             {
                                 id: "confirm",
-                                label: i18n.t(label),
+                                label: i18n.translate(labelKey),
                                 variant: destructive ? "cancel" : "neutral",
                             },
                         ],
@@ -93,7 +93,7 @@ export function createProfilePostActions({
                         uncertain: entry.uncertain,
                     });
                     showToast(
-                        i18n.t(
+                        i18n.translate(
                             entry.uncertain
                                 ? "ui.app.profile.action_uncertain"
                                 : "ui.app.profile.action_failed",
@@ -126,7 +126,7 @@ export function createProfilePostActions({
                 });
                 if (!isCurrent() || signal?.aborted) return;
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         entry.accepted
                             ? "ui.app.profile.action_refresh_failed"
                             : entry.uncertain
@@ -186,7 +186,7 @@ export function createProfilePostActions({
                 }
                 refreshPage();
             } else {
-                showToast(i18n.t("ui.app.profile.post_failed"), {
+                showToast(i18n.translate("ui.app.profile.post_failed"), {
                     variant: "error",
                 });
             }
@@ -206,7 +206,7 @@ export function createProfilePostActions({
             );
             if (delivered || !isCurrent()) return;
             showToast(
-                i18n.t(
+                i18n.translate(
                     error.message === "offline_outbox_full"
                         ? "ui.reuse.offline_buffer_full_body"
                         : "ui.app.profile.post_failed",
@@ -249,8 +249,8 @@ export function createProfilePostActions({
         return runAction({
             key: `post:${postId}`,
             operation: "deletePost",
-            title: "ui.app.profile.delete_post_confirm",
-            label: "ui.app.profile.delete_post",
+            titleKey: "ui.app.profile.delete_post_confirm",
+            labelKey: "ui.app.profile.delete_post",
             path: `/api/v1/social/posts/${encodeURIComponent(postId)}`,
             method: "DELETE",
             retain: true,
@@ -284,13 +284,13 @@ export function createProfilePostActions({
             key: `relationship:${handle}`,
             operation: isFollowingTarget ? "unfollow" : "follow",
             retain: !isProfileTarget,
-            title: isFollowingTarget
+            titleKey: isFollowingTarget
                 ? "ui.app.profile.unfollow_confirm_title"
                 : null,
             body: isFollowingTarget
-                ? `<p>${escapeHtml(i18n.t("ui.app.profile.unfollow_confirm_body"))}</p><strong>${escapeHtml(handle)}</strong>`
+                ? `<p>${escapeHtml(i18n.translate("ui.app.profile.unfollow_confirm_body"))}</p><strong>${escapeHtml(handle)}</strong>`
                 : "",
-            label: "ui.app.profile.unfollow",
+            labelKey: "ui.app.profile.unfollow",
             path: `/api/v1/social/users/${encodeURIComponent(handle)}/follow`,
             method: isFollowingTarget ? "DELETE" : "POST",
             apply: async () => {
@@ -337,7 +337,7 @@ export function createProfilePostActions({
                 refreshProfileHero();
                 refreshProfileCards(["followers", "following", "suggested"]);
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         isFollowingTarget
                             ? "ui.app.profile.unfollowed_toast"
                             : "ui.app.profile.followed_toast",
@@ -373,17 +373,17 @@ export function createProfilePostActions({
         return runAction({
             key: `relationship:${urlHandle}`,
             operation: blocked ? "block" : "unblock",
-            title: blocked
+            titleKey: blocked
                 ? "ui.app.profile.block_user"
                 : "ui.app.profile.unblock_user",
             body: escapeHtml(
-                i18n.t(
+                i18n.translate(
                     blocked
                         ? "ui.app.profile.block_user_confirm"
                         : "ui.app.profile.unblock_user_confirm",
                 ),
             ),
-            label: blocked
+            labelKey: blocked
                 ? "ui.app.profile.block_user_action"
                 : "ui.app.profile.unblock_user_action",
             destructive: blocked,
@@ -426,18 +426,24 @@ export function createProfilePostActions({
             });
             if (!isCurrent()) return;
             if (!response.ok) {
-                showToast(i18n.t("ui.app.profile.message_start_failed"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.message_start_failed"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             const payload = await response.json();
             if (!isCurrent()) return;
             const roomId = payload?.data?.id;
             if (!roomId && payload?.data?.requiresApproval) {
-                showToast(i18n.t("ui.app.profile.message_request_sent"), {
-                    variant: "info",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.message_request_sent"),
+                    {
+                        variant: "info",
+                    },
+                );
                 return;
             }
             if (!roomId) return;
@@ -450,7 +456,7 @@ export function createProfilePostActions({
                 operation: "openMessageRoom",
                 errorName: error?.name,
             });
-            showToast(i18n.t("ui.app.profile.message_start_failed"), {
+            showToast(i18n.translate("ui.app.profile.message_start_failed"), {
                 variant: "error",
             });
         }

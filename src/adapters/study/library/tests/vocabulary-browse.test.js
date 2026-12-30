@@ -59,7 +59,7 @@ test("providers control carousel vocabulary visibility without excluding ordinar
         },
         { id: "reading", label: "Reading helper", hidden: true },
     ].map((entry) => ({ ...entry, schemaId: schema.id, layer: "words" }));
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const all = renderBrowser([schema], entries, i18n, {
         schemaId: schema.id,
         layerId: "words",

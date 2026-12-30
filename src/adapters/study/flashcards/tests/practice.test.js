@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { randomIndex } from "../../../../gateways/study/ui/reuse/random.js";
 import assert from "node:assert/strict";
@@ -39,7 +40,10 @@ Object.assign(
     environment,
     loadTestModule(
         new URL("../ui/reuse/flashcard.js", import.meta.url),
-        { "/static/gateways/study/reuse/pronunciation.js": environment },
+        {
+            "/static/reuse/locale-policy.js": localePolicy,
+            "/static/gateways/study/reuse/pronunciation.js": environment,
+        },
         environment,
     ),
 );
@@ -336,7 +340,7 @@ function practiceHarness(filter, status = "due", options = {}) {
         progress: {},
         filter,
         mode: "reading",
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         signal: controller.signal,
         onNext: async (grade) => grades.push(grade),
         ...options,

@@ -88,7 +88,10 @@ test("updating the same module identity is accepted", async () => {
     const route = createModuleRoutes(
         { list: async () => [identity] } as never,
         undefined,
-        { requireAuth: () => ({ sub: "tester", role: "admin" }) } as never,
+        {
+            ...createDefaultRouteContext(),
+            requireAuth: () => ({ sub: "tester", role: "admin" }),
+        },
         {
             install: async () => {
                 installs++;
@@ -113,5 +116,6 @@ test("updating the same module identity is accepted", async () => {
         new URL("http://localhost/api/v1/modules/install"),
     );
     assert.equal(status, 202);
+    await new Promise((resolve) => setImmediate(resolve));
     assert.equal(installs, 1);
 });

@@ -52,6 +52,7 @@ const sourceSettingsSource = readFileSync(
 );
 
 const marketplaceSource =
+    readFileSync(resolve(ROOT, "src/ui/app/modules/dependencies.js"), "utf8") +
     readFileSync(resolve(ROOT, "src/ui/app/modules/index.js"), "utf8") +
     readFileSync(resolve(ROOT, "src/ui/app/modules/polling.js"), "utf8") +
     readFileSync(
@@ -110,10 +111,10 @@ test("module filters include modules matching any active category", () => {
     const modules = [
         {
             id: "notes",
-            tags: ["productivity", "collaboration"],
+            categories: ["productivity", "collaboration"],
         },
-        { id: "tasks", tags: ["productivity"] },
-        { id: "meetings", tags: ["collaboration"] },
+        { id: "tasks", categories: ["productivity"] },
+        { id: "meetings", categories: ["collaboration"] },
     ];
 
     assert.deepEqual(
@@ -138,12 +139,14 @@ test("module filters expose every selected state", () => {
     applyModuleFilterSelection(filters, { storeCategory: "productivity" });
     applyModuleFilterSelection(filters, { storeCategory: "collaboration" });
     const html = renderModuleFilters(
-        ["productivity", "collaboration"],
+        [
+            { id: "productivity", label: "Productivity", count: 2 },
+            { id: "collaboration", label: "Collaboration", count: 1 },
+        ],
         filters,
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => value,
-            formatTag: (value) => value,
         },
     );
 
@@ -186,7 +189,10 @@ test("module marketplace passes root and options to the page composer", () => {
     assert.match(source, /allowCustomization: false/);
     assert.match(source, /i18n,/);
     assert.match(source, /signal,/);
-    assert.match(source, /max: "full"/);
+    assert.match(
+        readFileSync(resolve(ROOT, "src/ui/app/modules/store-view.js"), "utf8"),
+        /max: "full"/,
+    );
     assert.match(source, /const finishPageLoading = beginPageLoading\(\)/);
     assert.match(source, /finally \{\s*finishPageLoading\(\)/);
 });
@@ -195,7 +201,7 @@ test("module marketplace cards keep consistent content and action geometry", () 
     assert.match(marketplaceStyles, /-webkit-line-clamp: 2/);
     assert.match(
         marketplaceStyles,
-        /\.module-store-grid[\s\S]*minmax\(min\(100%, 22rem\), 1fr\)/,
+        /\.module-store-grid[\s\S]*repeat\(auto-fill, minmax\(min\(100%, 22rem\), 1fr\)/,
     );
     assert.match(
         marketplaceStyles,
@@ -219,7 +225,7 @@ test("module marketplace content keeps a stable Modules heading", () => {
 
     assert.match(
         marketplaceSource,
-        /<h2>\$\{escapeHtml\(i18n\.t\("ui\.reuse\.modules"\)\)\}<\/h2>/,
+        /<h2>\$\{escapeHtml\(i18n\.translate\("ui\.reuse\.modules"\)\)\}<\/h2>/,
     );
     assert.doesNotMatch(
         source,
@@ -363,12 +369,12 @@ test("module presentation resolves manifest localization keys", async () => {
     let requestedStringsBaseUrl;
     await localizeModulePresentation(
         module,
-        { locale: "en", t: (key) => key },
+        { locale: "en", translate: (key) => key },
         async (_baseI18n, stringsBaseUrl) => {
             requestedStringsBaseUrl = stringsBaseUrl;
             return {
                 locale: "en",
-                t: (key) => translations.get(key) ?? key,
+                translate: (key) => translations.get(key) ?? key,
             };
         },
     );
@@ -687,7 +693,7 @@ test("module marketplace opens repository readmes in a full detail view", () => 
     assert.match(source, /data-module-menu/);
     assert.match(
         source,
-        /const finishLoading = target\.dataset\.moduleMenu[\s\S]*\? null[\s\S]*: beginButtonLoading\(target\)/,
+        /pendingModuleActions\.set[\s\S]*refreshMarketplace\(\)[\s\S]*pendingModuleActions\.delete/,
     );
     assert.match(
         marketplaceStyles,
@@ -723,10 +729,9 @@ test("module marketplace opens repository readmes in a full detail view", () => 
     assert.match(presentationSource, /function hasModuleUpdate/);
     assert.match(source, /module\.defaultBranch/);
     assert.match(presentationSource, /module\.installedCommit/);
-    assert.match(source, /filterModules\(modules, \{/);
-    assert.match(source, /categories: new Set\(\)/);
-    assert.match(source, /formatTag,/);
-    assert.match(filterSource, /formatTag\(item\)/);
+    assert.match(source, /categoryCounts\(modules, filters, i18n\)/);
+    assert.match(filterSource, /categories: new Set\(\)/);
+    assert.match(filterSource, /moduleCategories\(module\)/);
     assert.match(source, /capture: true/);
     assert.match(source, /composer\?\.refreshElements\(\["module-store"\]\)/);
     assert.doesNotMatch(source, /composer\.refresh\(elements\(\)\)/);
@@ -798,8 +803,8 @@ test("module marketplace exposes releases and pending action feedback", () => {
     );
     assert.match(source, /module\.releases/);
     assert.match(source, /ui\.app\.modules\.releases/);
-    assert.match(source, /beginButtonLoading\(target\)/);
-    assert.match(source, /pendingModuleActions\.set\(module\.uuid, action\)/);
+    assert.match(source, /refreshMarketplace\(\)/);
+    assert.match(source, /pendingModuleActions\.set\(module\.uuid, \{/);
     assert.match(presentationSource, /function moduleChangeDirection/);
     assert.match(
         source,
@@ -824,7 +829,7 @@ test("module marketplace exposes releases and pending action feedback", () => {
     assert.match(source, /module-detail-release/);
     assert.match(releaseChannelSource, /module-release-channel-list/);
     assert.match(marketplaceStyles, /button\.is-active/);
-    assert.match(source, /i18n\.t\("ui\.reuse\.installed"\)/);
+    assert.match(source, /i18n\.translate\("ui\.reuse\.installed"\)/);
     assert.match(
         marketplaceStyles,
         /\.module-release-channel-list[\s\S]*overflow-y: auto/,

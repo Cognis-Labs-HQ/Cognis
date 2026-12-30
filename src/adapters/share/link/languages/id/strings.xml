@@ -18,4 +18,6 @@
   <string name="adapter.share.link.popup.copy_failed">Tautan tidak dapat disalin.</string>
   <string name="adapter.share.link.popup.create_failed">Berbagi tidak dapat dibuat.</string>
   <string name="adapter.share.link.popup.delete_failed">Berbagi tidak dapat dicabut.</string>
+  <string name="adapter.share.link.popup.user">Pengguna</string>
+  <string name="adapter.share.link.popup.create">Buat tautan berbagi</string>
 </resources>
