@@ -1,0 +1,13 @@
+#register-form > .register-account-action,
+#register-signin-instead {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    padding: 10px 14px;
+    font: inherit;
+    line-height: 1.25;
+}
+
+#register-signin-instead {
+    margin-top: 8px;
+}

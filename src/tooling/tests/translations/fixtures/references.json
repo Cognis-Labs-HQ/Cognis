@@ -1,0 +1,19 @@
+[
+    {
+        "source": "i18n.translate('example.title'); i18n?.translate?.(`example.body`);",
+        "keys": ["example.title", "example.body"]
+    },
+    {
+        "source": "// i18n.translate('comment.title')\nconst pattern = /i18n.translate('regex.title')/; i18n.translate('example.' + kind);",
+        "keys": []
+    },
+    {
+        "source": "const markup = `Title ${i18n.translate('example.label')}`;",
+        "keys": ["example.label"]
+    },
+    {
+        "source": "<!-- <b data-i18n='comment.title'> --><input data-i18n-aria-label='example.title'><span data-i18n=\"example.body\">",
+        "html": true,
+        "keys": ["example.title", "example.body"]
+    }
+]

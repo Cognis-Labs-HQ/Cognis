@@ -1,30 +1,21 @@
 {
-  "extends": "./tsconfig.base.json",
-  "files": [],
-  "references": [
-    {
-      "path": "./core"
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "declaration": false,
+        "lib": ["ES2024", "DOM", "DOM.Iterable"],
+        "types": ["node"],
+        "allowImportingTsExtensions": true,
+        "paths": {
+            "@cognis/core": ["./src/core/index.ts"]
+        },
+        "allowJs": true,
+        "checkJs": false,
+        "target": "ES2024",
+        "composite": false,
+        "incremental": false,
+        "jsx": "preserve"
     },
-    {
-      "path": "./adapters/file-local"
-    },
-    {
-      "path": "./adapters/db-memory"
-    },
-    {
-      "path": "./adapters/db-sqlite"
-    },
-    {
-      "path": "./adapters/db-postgres"
-    },
-    {
-      "path": "./adapters/db-mariadb"
-    },
-    {
-      "path": "./api"
-    },
-    {
-      "path": "./tooling/cli"
-    }
-  ]
+    "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.mts", "src/**/*.cts"],
+    "exclude": ["**/dist/**", "**/node_modules/**"]
 }
