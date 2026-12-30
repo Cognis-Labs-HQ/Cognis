@@ -25,7 +25,7 @@ test("a directly opened Explore card path opens the requested preview without hi
         navigateTo: async (path) => redirects.push(path),
         history: { state: null },
         document: { documentElement: { lang: "en" } },
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         loadStudyNestedNavigationModel: async () => ({
             selectedLanguageCode: "ja",
         }),

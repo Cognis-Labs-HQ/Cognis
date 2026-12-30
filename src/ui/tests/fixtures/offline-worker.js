@@ -4,6 +4,7 @@ import vm from "node:vm";
 export function workerFixture({
     bootAssets = ["/assets/entry-ABCDEFGH.js"],
     abortSignal = AbortSignal,
+    estimate,
 } = {}) {
     const handlers = new Map();
     const stores = new Map();
@@ -65,6 +66,7 @@ export function workerFixture({
             console,
             caches,
             self: {
+                navigator: { storage: { estimate } },
                 location: { origin },
                 addEventListener(type, handler) {
                     handlers.set(type, handler);

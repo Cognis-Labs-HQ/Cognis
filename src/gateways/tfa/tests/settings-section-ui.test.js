@@ -1,3 +1,4 @@
+import { insertPreferredMethodId } from "../ui/method-order.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -34,13 +35,23 @@ test("tfa settings drag and drop uses dirty tracker", () => {
     assert.match(SOURCE, /insertPreferredMethodId/);
     assert.match(SOURCE, /pendingPreferredIds/);
     assert.match(SOURCE, /isDirtyTfa/);
-    assert.match(
-        SOURCE,
-        /nextPreferredMethodIds\.splice\(\s*targetIsAfter \? targetIndex \+ 1 : targetIndex,\s*0,\s*methodId,\s*\)/,
-    );
+    for (const targetIsAfter of [false, true]) {
+        const ordered = insertPreferredMethodId({
+            preferredMethodIds: ["first", "second", "third"],
+            methodId: "third",
+            targetRow: { getAttribute: () => "first" },
+            targetIsAfter,
+        });
+        assert.deepEqual(
+            ordered,
+            targetIsAfter
+                ? ["first", "third", "second"]
+                : ["third", "first", "second"],
+        );
+    }
     assert.doesNotMatch(
         SOURCE,
-        /showToast\(\s*i18n\.t\("gateway\.tfa\.settings\.method_moved_available"\)/,
+        /showToast\(\s*i18n\.translate\("gateway\.tfa\.settings\.method_moved_available"\)/,
     );
 });
 
@@ -105,11 +116,11 @@ test("tfa setup maps smtp setup failures to user-facing toast messages", () => {
 test("tfa setup success toast relies on the success variant icon", () => {
     assert.match(
         SOURCE,
-        /showToast\(\s*i18n\.t\("gateway\.tfa\.settings\.setup_success"\),\s*\{\s*variant: "success",/,
+        /showToast\(\s*i18n\.translate\("gateway\.tfa\.settings\.setup_success"\),\s*\{\s*variant: "success",/,
     );
     assert.doesNotMatch(
         SOURCE,
-        /`\\u2713 \$\{i18n\.t\("gateway\.tfa\.settings\.setup_success"\)\}`/,
+        /`\\u2713 \$\{i18n\.translate\("gateway\.tfa\.settings\.setup_success"\)\}`/,
     );
 });
 

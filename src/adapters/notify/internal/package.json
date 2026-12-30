@@ -1,11 +1,11 @@
 {
     "name": "@cognis/adapter-notify-internal",
-    "version": "0.5.43",
+    "version": "0.5.45",
     "private": true,
     "type": "module",
     "main": "index.ts",
     "dependencies": {
-        "@cognis/core": "<=0.6.15",
+        "@cognis/core": "<=0.6.16",
         "@cognis/gateways": "<=0.4.8"
     }
 }

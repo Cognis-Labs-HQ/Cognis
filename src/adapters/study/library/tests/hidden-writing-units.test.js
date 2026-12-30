@@ -124,7 +124,7 @@ test("manual composition resolves a complete small-kana sequence and activates e
             relationships: [{ id: "spelling", targetLayer: "characters" }],
         },
         schema,
-        { t: (key) => key },
+        { translate: (key) => key },
         new Set(["spelling"]),
     );
     const sequence = output.innerHTML.match(
@@ -189,7 +189,7 @@ test("character carousels retain hidden writing units as selectable references",
         { schemaId: "ja", layer: "words", label: "こっち", fields: {} },
         [{ ...schema, layers: [...schema.layers, wordLayer] }],
         characters,
-        { t: (key) => key },
+        { translate: (key) => key },
         "",
         {
             relationshipCarousels: true,

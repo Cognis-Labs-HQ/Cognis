@@ -34,6 +34,7 @@ export function createNavbarAvatarProvider(scope) {
             ...fallback,
             avatarState,
             profileAvailable,
+            profile: currentProfile,
             ...extra,
         });
         if (!context || scope.signal.aborted) return result("stale", false);

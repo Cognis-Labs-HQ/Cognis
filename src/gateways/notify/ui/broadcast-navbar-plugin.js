@@ -49,7 +49,7 @@ async function navigateAfterClose(redirectUrl, i18n) {
         }
         window.location.assign(parsedUrl.toString());
     } catch {
-        showToast(i18n.t("gateway.notify.broadcast.invalid_redirect"), {
+        showToast(i18n.translate("gateway.notify.broadcast.invalid_redirect"), {
             variant: "warning",
         });
     }
@@ -103,12 +103,12 @@ function renderBroadcastBar(broadcast, i18n) {
             actionsHtml: `
           <button type="button" class="notify-broadcast-ack btn-neutral btn-animated">${
               broadcast.requireAcknowledgement
-                  ? i18n.t("gateway.notify.broadcast.acknowledge")
-                  : i18n.t("ui.reuse.dismiss")
+                  ? i18n.translate("gateway.notify.broadcast.acknowledge")
+                  : i18n.translate("ui.reuse.dismiss")
           }</button>
           ${
               broadcast.requireAcknowledgement
-                  ? `<button type="button" class="notify-broadcast-close btn-neutral">${i18n.t("ui.reuse.close")}</button>`
+                  ? `<button type="button" class="notify-broadcast-close btn-neutral">${i18n.translate("ui.reuse.close")}</button>`
                   : ""
           }
     `,
@@ -132,9 +132,12 @@ function renderBroadcastBar(broadcast, i18n) {
             removeBroadcastBar();
             await navigateAfterClose(broadcast.redirectUrl, i18n);
         } catch {
-            showToast(i18n.t("gateway.notify.broadcast.action_failed"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("gateway.notify.broadcast.action_failed"),
+                {
+                    variant: "error",
+                },
+            );
         }
     });
 
@@ -154,19 +157,19 @@ async function openBroadcastPopup(broadcast, i18n) {
         ? [
               {
                   id: "acknowledge",
-                  label: i18n.t("gateway.notify.broadcast.acknowledge"),
+                  label: i18n.translate("gateway.notify.broadcast.acknowledge"),
                   variant: "confirm",
               },
           ]
         : [
               {
                   id: "dismiss",
-                  label: i18n.t("ui.reuse.dismiss"),
+                  label: i18n.translate("ui.reuse.dismiss"),
                   variant: "confirm",
               },
               {
                   id: "close",
-                  label: i18n.t("ui.reuse.close"),
+                  label: i18n.translate("ui.reuse.close"),
                   variant: "cancel",
               },
           ];
@@ -193,7 +196,7 @@ async function openBroadcastPopup(broadcast, i18n) {
         await dismissBroadcast(broadcast.id);
         await navigateAfterClose(broadcast.redirectUrl, i18n);
     } catch {
-        showToast(i18n.t("gateway.notify.broadcast.action_failed"), {
+        showToast(i18n.translate("gateway.notify.broadcast.action_failed"), {
             variant: "error",
         });
     } finally {

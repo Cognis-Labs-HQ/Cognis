@@ -28,11 +28,11 @@ Unter Administration → Komponenten nutzen Statusbeschriftung, Zustandsanzeige 
 
 2. Nutze `ui.reuse.*`-Schlüssel für Labels, die auf mehreren Seiten erscheinen, und `ui.app.<page>.*` für seitenspezifische Texte.
 
-3. Lies den Wert in JS mit `i18n.t()`:
+3. Lies den Wert in JS mit `i18n.translate()`:
 
     ```js
     const i18n = await createI18n();
-    element.textContent = i18n.t("ui.app.mypage.my_label");
+    element.textContent = i18n.translate("ui.app.mypage.my_label");
     ```
 
 4. Für statische HTML-Templates füge ein `data-i18n`-Attribut hinzu und rufe `applyStaticTranslations(i18n)` nach dem Rendern einmal auf:

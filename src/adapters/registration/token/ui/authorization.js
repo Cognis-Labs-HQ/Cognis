@@ -39,7 +39,7 @@ export function renderAccountCreationAuthorization({
         },
     );
     return `
-      <p>${escapeHtml(i18n.t("adapter.registration.token.sso_intro"))}</p>
+      <p>${escapeHtml(i18n.translate("adapter.registration.token.sso_intro"))}</p>
       ${expiresAt ? '<p id="account-creation-countdown" class="auth-countdown-pill" aria-live="off"></p>' : ""}
       <div class="auth-form-shell">
         ${builder.render()}
@@ -89,7 +89,7 @@ export function bindAccountCreationAuthorization({
                 return;
             }
             countdown.textContent = i18n
-                .t("adapter.registration.token.lease_expires_in")
+                .translate("adapter.registration.token.lease_expires_in")
                 .replace("{countdown}", formatCountdownClock(remaining));
         }
         updateCountdown();
@@ -117,9 +117,12 @@ export function bindAccountCreationAuthorization({
             );
             if (response.ok) {
                 persistLoginSession(payload?.data ?? {});
-                showToast(i18n.t("adapter.registration.token.created"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("adapter.registration.token.created"),
+                    {
+                        variant: "success",
+                    },
+                );
                 window.setTimeout(() => {
                     window.location.replace("/dashboard");
                 }, 800);
@@ -132,7 +135,7 @@ export function bindAccountCreationAuthorization({
                     : errorCode === "registration_token_email_mismatch"
                       ? "adapter.registration.token.email_mismatch"
                       : "adapter.registration.token.failed";
-            showToast(i18n.t(errorKey), { variant: "error" });
+            showToast(i18n.translate(errorKey), { variant: "error" });
         },
         signal ? { signal } : undefined,
     );

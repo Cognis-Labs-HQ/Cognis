@@ -39,8 +39,8 @@ const DETAIL_FLOW = "study:library:composeEntryDetail";
 
 function relationTree(references, usedBy, i18n) {
     const branch = (label, related) =>
-        `<div class="library-relation-group"><strong>${escapeHtml(label)}</strong>${related.length ? `<div class="library-related-entries">${related.map((candidate) => renderEntryLink(candidate, "library-related-entry btn-neutral")).join("")}</div>` : `<span>${escapeHtml(i18n.t("gateway.study.library_no_relationships"))}</span>`}</div>`;
-    return `<section class="library-detail-section library-relation-tree"><h3>${escapeHtml(i18n.t("gateway.study.library_relation_tree"))}</h3><div class="library-relation-groups">${branch(i18n.t("gateway.study.library_relation_parents"), references)}${branch(i18n.t("gateway.study.library_relation_children"), usedBy)}</div></section>`;
+        `<div class="library-relation-group"><strong>${escapeHtml(label)}</strong>${related.length ? `<div class="library-related-entries">${related.map((candidate) => renderEntryLink(candidate, "library-related-entry btn-neutral")).join("")}</div>` : `<span>${escapeHtml(i18n.translate("gateway.study.library_no_relationships"))}</span>`}</div>`;
+    return `<section class="library-detail-section library-relation-tree"><h3>${escapeHtml(i18n.translate("gateway.study.library_relation_tree"))}</h3><div class="library-relation-groups">${branch(i18n.translate("gateway.study.library_relation_parents"), references)}${branch(i18n.translate("gateway.study.library_relation_children"), usedBy)}</div></section>`;
 }
 
 function coreSections(detail, schemas, entries, i18n, options = {}) {
@@ -149,32 +149,32 @@ function coreSections(detail, schemas, entries, i18n, options = {}) {
     const variants = options.transformation
         ? ""
         : hasVariants
-          ? `<button class="library-detail-variants btn-neutral" type="button" data-library-transform-variants>${escapeHtml(i18n.t("gateway.study.library_variants"))}</button>`
+          ? `<button class="library-detail-variants btn-neutral" type="button" data-library-transform-variants>${escapeHtml(i18n.translate("gateway.study.library_variants"))}</button>`
           : "";
     return [
-        `<header class="library-detail-summary">${renderAudio(entry, layer, entries, schemas, i18n.t("gateway.study.library_play_audio"), i18n.t("gateway.study.library_dependencies_missing_audio"))}<div class="library-entry-indicators">${classPill}${tagPills}${renderMetadataPills(entry, layer)}</div>${variants}</header>`,
+        `<header class="library-detail-summary">${renderAudio(entry, layer, entries, schemas, i18n.translate("gateway.study.library_play_audio"), i18n.translate("gateway.study.library_dependencies_missing_audio"))}<div class="library-entry-indicators">${classPill}${tagPills}${renderMetadataPills(entry, layer)}</div>${variants}</header>`,
         options.showReferenceTree ? relationTree(references, usedBy, i18n) : "",
         renderReferenceImages(entry, layer),
         renderDetailFields(genericFields),
         !options.showReferenceTree && relatedDependants.length
             ? relationSection(
-                  i18n.t("gateway.study.library_used_by"),
+                  i18n.translate("gateway.study.library_used_by"),
                   relatedDependants,
-                  i18n.t("gateway.study.library_no_relationships"),
+                  i18n.translate("gateway.study.library_no_relationships"),
               )
             : "",
         !options.showReferenceTree && directExamples.length
             ? relationSection(
-                  i18n.t("gateway.study.library_usage_examples"),
+                  i18n.translate("gateway.study.library_usage_examples"),
                   directExamples,
-                  i18n.t("gateway.study.library_no_relationships"),
+                  i18n.translate("gateway.study.library_no_relationships"),
               )
             : "",
         !options.showReferenceTree
             ? relationSection(
-                  i18n.t("gateway.study.library_similar_items"),
+                  i18n.translate("gateway.study.library_similar_items"),
                   similarEntries(entry, entries),
-                  i18n.t("gateway.study.library_no_similar_items"),
+                  i18n.translate("gateway.study.library_no_similar_items"),
               )
             : "",
     ].filter(Boolean);
@@ -256,7 +256,7 @@ export async function composeDetail(
         `<div class="library-detail">${[
             ...core,
             section(
-                i18n.t("gateway.study.library_additional_definitions"),
+                i18n.translate("gateway.study.library_additional_definitions"),
                 definitions.slice(1),
             ),
             ...tail,

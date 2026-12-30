@@ -89,9 +89,12 @@ export function bindAutomaticClassification(
                     operation: "detectClassification",
                     errorName: error?.name,
                 });
-                showToast(i18n.t("gateway.study.library_lookup_error"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_lookup_error"),
+                    {
+                        variant: "error",
+                    },
+                );
             }
         })();
         return form.libraryClassificationPending;

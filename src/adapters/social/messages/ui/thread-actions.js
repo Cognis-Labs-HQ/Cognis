@@ -30,7 +30,7 @@ export function createThreadActions({
                 operation,
                 errorName: error?.name,
             });
-            showToast(i18n.t("module.social.messages.update_failed"), {
+            showToast(i18n.translate("module.social.messages.update_failed"), {
                 variant: "error",
             });
         }

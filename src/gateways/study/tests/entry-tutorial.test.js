@@ -27,7 +27,10 @@ for (const dictionary of [true, false]) {
         host.ctx.capabilities.contribute("ui:tutorials", {
             ...host.api,
             owner: (id, options) =>
-                host.api.owner(id, { ...options, i18n: { t: (key) => key } }),
+                host.api.owner(id, {
+                    ...options,
+                    i18n: { translate: (key) => key },
+                }),
         });
         host.window.location.pathname = "/study/explore/cy/symbols";
         const selectors = [
@@ -75,7 +78,7 @@ for (const dictionary of [true, false]) {
                     return { mountTutorialProvider };
                 if (name === "i18n.js")
                     return {
-                        createI18n: async () => ({ t: (key) => key }),
+                        createI18n: async () => ({ translate: (key) => key }),
                         extendI18n: async (base) => base,
                     };
                 throw new Error(name);

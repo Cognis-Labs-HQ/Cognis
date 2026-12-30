@@ -1,10 +1,17 @@
+import {
+    DEFAULT_LOCALE,
+    SUPPORTED_LOCALES,
+} from "../../../ui/reuse/locale-policy.js";
 import { readFileSync } from "node:fs";
 
 export function duplicateTechnicalParagraphs(paths) {
     const owners = new Map();
     const issues = [];
     for (const path of paths) {
-        const language = path.match(/\.(en|de|id|ja)\.md$/)?.[1] ?? "en";
+        const language =
+            path.match(
+                new RegExp(`[.](${SUPPORTED_LOCALES.join("|")})[.]md$`),
+            )?.[1] ?? DEFAULT_LOCALE;
         let fence = "";
         for (const paragraph of readFileSync(path, "utf8").split("\n\n")) {
             const code = Boolean(fence) || /```|~~~/.test(paragraph);

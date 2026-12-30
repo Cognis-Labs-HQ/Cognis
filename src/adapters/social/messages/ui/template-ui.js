@@ -28,7 +28,7 @@ export function createMessageTemplatesUi({
         );
         if (!(listElement instanceof HTMLElement)) return;
         if (savedMessageTemplates.length === 0) {
-            listElement.innerHTML = `<li class="messages-template-list-empty">${escapeHtml(i18n.t("module.social.messages.templates_empty"))}</li>`;
+            listElement.innerHTML = `<li class="messages-template-list-empty">${escapeHtml(i18n.translate("module.social.messages.templates_empty"))}</li>`;
             return;
         }
         listElement.innerHTML = savedMessageTemplates
@@ -37,8 +37,8 @@ export function createMessageTemplatesUi({
                     `<li class="messages-template-card" data-template-id="${escapeHtml(templateRecord.id)}">
             <button type="button" class="messages-sidebar-template-load-btn" data-template-action="use" data-template-id="${escapeHtml(templateRecord.id)}">${escapeHtml(templateRecord.title)}</button>
             <div class="messages-template-card-actions">
-              <button type="button" class="messages-sidebar-template-edit-btn" aria-label="${escapeHtml(i18n.t("module.social.messages.template_edit"))}" data-template-action="edit" data-template-id="${escapeHtml(templateRecord.id)}"><span class="messages-template-edit-icon" aria-hidden="true"></span></button>
-              <button type="button" class="messages-sidebar-template-delete-btn btn-cancel" aria-label="${escapeHtml(i18n.t("module.social.messages.template_delete"))}" data-template-action="delete" data-template-id="${escapeHtml(templateRecord.id)}">🗑</button>
+              <button type="button" class="messages-sidebar-template-edit-btn" aria-label="${escapeHtml(i18n.translate("module.social.messages.template_edit"))}" data-template-action="edit" data-template-id="${escapeHtml(templateRecord.id)}"><span class="messages-template-edit-icon" aria-hidden="true"></span></button>
+              <button type="button" class="messages-sidebar-template-delete-btn btn-cancel" aria-label="${escapeHtml(i18n.translate("module.social.messages.template_delete"))}" data-template-action="delete" data-template-id="${escapeHtml(templateRecord.id)}">🗑</button>
             </div>
           </li>`,
             )
@@ -54,7 +54,7 @@ export function createMessageTemplatesUi({
         const resolvedContent = resolveTemplateContent(bodyValue);
         templatePreview.innerHTML = renderComposerPreviewMarkup(
             resolvedContent,
-            i18n.t("module.social.messages.preview_placeholder"),
+            i18n.translate("module.social.messages.preview_placeholder"),
         );
     }
 
@@ -67,41 +67,41 @@ export function createMessageTemplatesUi({
                 includeSubmitButton: false,
                 fields: [],
                 formAttributes: {
-                    "aria-label": i18n.t(
+                    "aria-label": i18n.translate(
                         "module.social.messages.template_editor",
                     ),
                 },
                 trustedContentHtml: `
-      <label class="messages-template-label" for="messages-template-title">${escapeHtml(i18n.t("module.social.messages.template_title"))}</label>
+      <label class="messages-template-label" for="messages-template-title">${escapeHtml(i18n.translate("module.social.messages.template_title"))}</label>
       <input
         id="messages-template-title"
         class="messages-template-title-input"
         type="text"
         maxlength="120"
-        placeholder="${escapeHtml(i18n.t("module.social.messages.template_title_placeholder"))}"
+        placeholder="${escapeHtml(i18n.translate("module.social.messages.template_title_placeholder"))}"
       />
-      <label class="messages-template-label" for="messages-template-body">${escapeHtml(i18n.t("module.social.messages.template_body"))}</label>
+      <label class="messages-template-label" for="messages-template-body">${escapeHtml(i18n.translate("module.social.messages.template_body"))}</label>
       <textarea
         id="messages-template-body"
         class="messages-template-body-input"
         rows="4"
-        placeholder="${escapeHtml(i18n.t("module.social.messages.template_body_placeholder"))}"
+        placeholder="${escapeHtml(i18n.translate("module.social.messages.template_body_placeholder"))}"
       ></textarea>
       <div class="messages-template-token-row">
-        <span class="messages-template-token-label">${escapeHtml(i18n.t("module.social.messages.template_variables"))}</span>
+        <span class="messages-template-token-label">${escapeHtml(i18n.translate("module.social.messages.template_variables"))}</span>
         <button type="button" class="messages-template-token-btn" data-template-token="{username}">{username}</button>
         <button type="button" class="messages-template-token-btn" data-template-token="{displayName}">{displayName}</button>
       </div>
       <div class="messages-template-preview">
-        <p class="messages-template-preview-label">${escapeHtml(i18n.t("module.social.messages.template_preview"))}</p>
+        <p class="messages-template-preview-label">${escapeHtml(i18n.translate("module.social.messages.template_preview"))}</p>
         <div
           id="messages-template-preview"
           class="messages-template-preview-markup messages-message-body"
           aria-live="polite"
-        >${renderComposerPreviewMarkup("", i18n.t("module.social.messages.preview_placeholder"))}</div>
+        >${renderComposerPreviewMarkup("", i18n.translate("module.social.messages.preview_placeholder"))}</div>
       </div>
       <div class="messages-template-actions">
-        <button type="submit" class="btn-confirm btn-animated">${escapeHtml(isEditing ? i18n.t("ui.reuse.save") : i18n.t("ui.reuse.create"))}</button>
+        <button type="submit" class="btn-confirm btn-animated">${escapeHtml(isEditing ? i18n.translate("ui.reuse.save") : i18n.translate("ui.reuse.create"))}</button>
       </div>
     `,
             },
@@ -142,18 +142,24 @@ export function createMessageTemplatesUi({
                     ? templateBodyInput.value.trim()
                     : "";
             if (!titleValue || !contentValue) {
-                showToast(i18n.t("module.social.messages.template_invalid"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.template_invalid"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             if (
                 !activeTemplateId &&
                 savedMessageTemplates.length >= MAX_SAVED_MESSAGE_TEMPLATES
             ) {
-                showToast(i18n.t("module.social.messages.template_limit"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.template_limit"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             const templateRecord = {
@@ -181,7 +187,7 @@ export function createMessageTemplatesUi({
                 currentAccountId,
             );
             renderSidebarTemplateList();
-            showToast(i18n.t("module.social.messages.template_saved"), {
+            showToast(i18n.translate("module.social.messages.template_saved"), {
                 variant: "success",
             });
             overlay.querySelector('[data-popup-action="close"]')?.click();
@@ -216,13 +222,13 @@ export function createMessageTemplatesUi({
         activeTemplateId = null;
         const isEditing = preloadTemplateId !== null;
         await openPopup({
-            title: i18n.t("module.social.messages.templates"),
+            title: i18n.translate("module.social.messages.templates"),
             body: renderTemplatePopupBody(isEditing),
             maxWidth: "600px",
             actions: [
                 {
                     id: "close",
-                    label: i18n.t("ui.reuse.close"),
+                    label: i18n.translate("ui.reuse.close"),
                     variant: "cancel",
                 },
             ],
@@ -264,14 +270,14 @@ export function createMessageTemplatesUi({
         if (!templateRecord) return;
         const escapedTemplateTitle = escapeHtml(templateRecord.title);
         const deleteConfirmBodyTemplate = i18n
-            .t("module.social.messages.template_delete_confirm_body")
+            .translate("module.social.messages.template_delete_confirm_body")
             .replace("{name}", "{templateName}");
         const deleteConfirmBody = escapeHtml(deleteConfirmBodyTemplate).replace(
             "{templateName}",
             escapedTemplateTitle,
         );
         const deleteResult = await openPopup({
-            title: i18n.t(
+            title: i18n.translate(
                 "module.social.messages.template_delete_confirm_title",
             ),
             body: deleteConfirmBody,
@@ -279,12 +285,14 @@ export function createMessageTemplatesUi({
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
                 {
                     id: "confirm",
-                    label: i18n.t("module.social.messages.template_delete"),
+                    label: i18n.translate(
+                        "module.social.messages.template_delete",
+                    ),
                     variant: "confirm",
                 },
             ],
@@ -295,7 +303,7 @@ export function createMessageTemplatesUi({
         );
         persistSavedMessageTemplates(savedMessageTemplates, currentAccountId);
         renderSidebarTemplateList();
-        showToast(i18n.t("module.social.messages.template_deleted"), {
+        showToast(i18n.translate("module.social.messages.template_deleted"), {
             variant: "success",
         });
     }

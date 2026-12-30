@@ -6,22 +6,36 @@ import { fileURLToPath } from "node:url";
 import { normalizeActivationGuidance } from "../../app/modules/activation-guidance.js";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
-test("module lifecycle actions are serialized without dropping queued work", () => {
-    const source = readFileSync(
-        resolve(ROOT, "src/ui/app/modules/index.js"),
-        "utf8",
+test("lifecycle requests use background receipts and read their outcomes", async () => {
+    const { loadTestModule } =
+        await import("../../../tooling/reuse/test-module.ts");
+    const requests = [];
+    const api = loadTestModule(
+        new URL("../../app/modules/api.js", import.meta.url),
+        {
+            "../../reuse/ui-ctx.js": { uiCtx: {} },
+            "../../reuse/api-client.js": {
+                apiFetch: async (path, options) => {
+                    requests.push({ path, options });
+                    return Response.json({
+                        data:
+                            requests.length === 1
+                                ? { jobId: "receipt" }
+                                : {
+                                      status: "succeeded",
+                                      data: { enabled: true },
+                                  },
+                    });
+                },
+            },
+        },
+        { setTimeout: (callback) => callback() },
     );
-    const pollingSource = readFileSync(
-        resolve(ROOT, "src/ui/app/modules/polling.js"),
-        "utf8",
-    );
-
-    assert.match(source, /createSerializedOperationQueue\(\)/);
-    assert.match(pollingSource, /queue\.then\(operation, operation\)/);
-    assert.match(
-        source,
-        /await queueModuleLifecycleAction\(\(\) =>\s*runLifecycleAction/,
-    );
+    assert.deepEqual(await api.setModuleEnabled("notes", true), {
+        enabled: true,
+    });
+    assert.equal(requests[0].options.headers.prefer, "respond-async");
+    assert.equal(requests[1].path, "/api/v1/modules/tasks/receipt");
 });
 
 test("module refresh preserves its current view and redraws detail actions", () => {

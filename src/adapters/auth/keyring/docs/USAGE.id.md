@@ -8,7 +8,9 @@ Gunakan akun dengan brankas dan konten terlindungi, misalnya percakapan terenkri
 
 ## Contoh
 
-Buka konten terlindungi, periksa fitur peminta akses, lalu buka kunci brankas. Periksa entri dan aktivitas di Pengaturan, kemudian kunci kembali.
+Pilih satuan ukuran brankas. Cognis menyimpan batas dalam MiB.
+
+Buka konten terlindungi, periksa fitur peminta akses, lalu buka kunci brankas. Periksa entri dan aktivitas di Pengaturan, kemudian kunci kembali. Kunci dan Log masing-masing menampilkan sepuluh entri per halaman. Gunakan Sebelumnya dan Berikutnya tanpa mengubah halaman bagian lain.
 
 ## Hasil yang Diharapkan
 

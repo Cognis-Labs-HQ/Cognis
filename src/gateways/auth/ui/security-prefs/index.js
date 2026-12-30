@@ -39,7 +39,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 supported: false,
                 reason:
                     payload?.error?.message ||
-                    i18n.t("gateway.auth.security.load_failed"),
+                    i18n.translate("gateway.auth.security.load_failed"),
             };
             return;
         }
@@ -170,20 +170,20 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             countdown.textContent =
                 remaining > 0
                     ? i18n
-                          .t("gateway.auth.security.session_expires_in")
+                          .translate("gateway.auth.security.session_expires_in")
                           .replace(
                               "{countdown}",
                               getCountdownParts(remaining)
                                   .map(({ unit, value }) =>
                                       i18n
-                                          .t(
+                                          .translate(
                                               `gateway.auth.security.countdown.${unit}.${value === 1 ? "one" : "many"}`,
                                           )
                                           .replace("{count}", String(value)),
                                   )
                                   .join(", "),
                           )
-                    : i18n.t("gateway.auth.security.session_expired");
+                    : i18n.translate("gateway.auth.security.session_expired");
             if (remaining <= 0) {
                 window.clearInterval(sessionCountdownTimer);
                 sessionCountdownTimer = null;
@@ -197,7 +197,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
 
     function renderBody() {
         if (!capability) {
-            return `<p class="structured-content__text">${i18n.t("gateway.auth.security.loading")}</p>`;
+            return `<p class="structured-content__text">${i18n.translate("gateway.auth.security.loading")}</p>`;
         }
         const unsupported = capability.supported !== true;
         const duration = splitDurationMinutes(
@@ -212,27 +212,27 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         );
         return `
       <div class="components-section settings-auth-password-reset">
-        <button class="btn-animated btn-cancel" type="button" id="settings-reset-password-btn"${unsupported ? " disabled" : ""}>${i18n.t("gateway.auth.security.reset_action")}</button>
-        ${unsupported ? `<p class="structured-content__text">${escapeHtml(i18n.t("gateway.auth.security.external_password_notice"))}</p>` : ""}
+        <button class="btn-animated btn-cancel" type="button" id="settings-reset-password-btn"${unsupported ? " disabled" : ""}>${i18n.translate("gateway.auth.security.reset_action")}</button>
+        ${unsupported ? `<p class="structured-content__text">${escapeHtml(i18n.translate("gateway.auth.security.external_password_notice"))}</p>` : ""}
       </div>
       <div class="components-section">
-        <h3 class="components-section-heading">${escapeHtml(i18n.t("gateway.auth.security.session_timeout_label"))}</h3>
+        <h3 class="components-section-heading">${escapeHtml(i18n.translate("gateway.auth.security.session_timeout_label"))}</h3>
         <div class="security-field-row">
           <input id="settings-login-session-timeout" type="number" min="1" step="1" value="${duration.value}"${timeoutDisabled ? " disabled" : ""} />
           <select id="settings-login-session-timeout-unit" class="theme-select"${timeoutDisabled ? " disabled" : ""}>
             ${
                 timeoutDisabled
-                    ? `<option value="never" selected disabled>${escapeHtml(i18n.t("gateway.auth.security.session_timeout_never"))}</option>`
+                    ? `<option value="never" selected disabled>${escapeHtml(i18n.translate("gateway.auth.security.session_timeout_never"))}</option>`
                     : unitLimits
                           .map(
                               ({ unit }) =>
-                                  `<option value="${unit}"${duration.unit === unit ? " selected" : ""}>${escapeHtml(i18n.t(`ui.reuse.duration.${unit}`))}</option>`,
+                                  `<option value="${unit}"${duration.unit === unit ? " selected" : ""}>${escapeHtml(i18n.translate(`ui.reuse.duration.${unit}`))}</option>`,
                           )
                           .join("")
             }
           </select>
           ${!timeoutDisabled && hasSessionExpiry ? `<span id="settings-login-session-timeout-countdown" class="structured-content__text" aria-live="off"></span>` : ""}
-          ${timeoutDisabled ? `<p class="structured-content__text">${escapeHtml(i18n.t("gateway.auth.security.session_timeout_disabled"))}</p>` : ""}
+          ${timeoutDisabled ? `<p class="structured-content__text">${escapeHtml(i18n.translate("gateway.auth.security.session_timeout_disabled"))}</p>` : ""}
         </div>
       </div>
     `;
@@ -338,12 +338,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
 
     return {
         id: "security",
-        label: i18n.t("gateway.auth.security.section_title"),
-        heading: i18n.t("gateway.auth.security.section_title"),
+        label: i18n.translate("gateway.auth.security.section_title"),
+        heading: i18n.translate("gateway.auth.security.section_title"),
         preferenceKey: "settings-security-layout",
         renderContent() {
             return `<section class="components-section">
-                <h3 class="components-section-heading">${escapeHtml(i18n.t("gateway.auth.security.reset_title"))}</h3>
+                <h3 class="components-section-heading">${escapeHtml(i18n.translate("gateway.auth.security.reset_title"))}</h3>
                 <div id="auth-security-reset-panel" class="components-section-body">${renderBody()}</div>
             </section>
             <div id="auth-security-subsections"></div>`;
@@ -392,7 +392,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 const payload = await response.json();
                 if (payload.data?.appliesOnNextLogin === true) {
                     showToast(
-                        i18n.t(
+                        i18n.translate(
                             "gateway.auth.security.session_timeout_next_login",
                         ),
                         { variant: "warning" },

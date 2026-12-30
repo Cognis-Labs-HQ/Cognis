@@ -22,7 +22,7 @@ export function bindAudioUploads(form, i18n, signal) {
                 code: key,
                 errorName: error?.name,
             });
-            return showToast(i18n.t(`gateway.study.${key}`), {
+            return showToast(i18n.translate(`gateway.study.${key}`), {
                 variant: "error",
             });
         };
@@ -41,7 +41,9 @@ export function bindAudioUploads(form, i18n, signal) {
                 stored.libraryStagedAudio = file;
                 form.dispatchEvent(new Event("change", { bubbles: true }));
                 showToast(
-                    i18n.t("gateway.study.library_audio_upload_success"),
+                    i18n.translate(
+                        "gateway.study.library_audio_upload_success",
+                    ),
                     { variant: "success" },
                 );
             } catch {
@@ -76,7 +78,9 @@ export function bindAudioUploads(form, i18n, signal) {
                 button.setAttribute("aria-busy", "true");
                 button.setAttribute(
                     "aria-label",
-                    i18n.t("gateway.study.library_audio_permission_wait"),
+                    i18n.translate(
+                        "gateway.study.library_audio_permission_wait",
+                    ),
                 );
                 try {
                     if (!navigator.mediaDevices?.getUserMedia)
@@ -121,7 +125,9 @@ export function bindAudioUploads(form, i18n, signal) {
                         button.setAttribute("aria-pressed", "false");
                         button.setAttribute(
                             "aria-label",
-                            i18n.t("gateway.study.library_audio_record"),
+                            i18n.translate(
+                                "gateway.study.library_audio_record",
+                            ),
                         );
                         delete field.dataset.uploading;
                         picker.disabled = false;
@@ -138,7 +144,9 @@ export function bindAudioUploads(form, i18n, signal) {
                     button.setAttribute("aria-pressed", "true");
                     button.setAttribute(
                         "aria-label",
-                        i18n.t("gateway.study.library_audio_record_stop"),
+                        i18n.translate(
+                            "gateway.study.library_audio_record_stop",
+                        ),
                     );
                 } catch (error) {
                     release();
@@ -159,7 +167,9 @@ export function bindAudioUploads(form, i18n, signal) {
                         picker.disabled = false;
                         button.setAttribute(
                             "aria-label",
-                            i18n.t("gateway.study.library_audio_record"),
+                            i18n.translate(
+                                "gateway.study.library_audio_record",
+                            ),
                         );
                     }
                     button.disabled = false;

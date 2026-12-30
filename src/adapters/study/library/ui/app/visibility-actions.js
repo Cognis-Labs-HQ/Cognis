@@ -54,17 +54,21 @@ export function createLibraryVisibilityActions({
                 if (!classes.length) return;
                 let select;
                 const action = await openPopup({
-                    title: i18n.t("gateway.study.library_publish_class"),
-                    body: `<label>${escapeHtml(i18n.t("gateway.study.library_class"))}<select data-library-publish-class>${classes.map((location) => `<option value="${escapeHtml(location.scopeId)}">${escapeHtml(location.scopeId)}</option>`).join("")}</select></label>`,
+                    title: i18n.translate(
+                        "gateway.study.library_publish_class",
+                    ),
+                    body: `<label>${escapeHtml(i18n.translate("gateway.study.library_class"))}<select data-library-publish-class>${classes.map((location) => `<option value="${escapeHtml(location.scopeId)}">${escapeHtml(location.scopeId)}</option>`).join("")}</select></label>`,
                     actions: [
                         {
                             id: "submit",
-                            label: i18n.t("gateway.study.library_publish_to"),
+                            label: i18n.translate(
+                                "gateway.study.library_publish_to",
+                            ),
                             variant: "confirm",
                         },
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "neutral",
                         },
                     ],
@@ -103,7 +107,7 @@ export function createLibraryVisibilityActions({
                     if (!leaves.length) {
                         showToast(
                             i18n
-                                .t(
+                                .translate(
                                     "gateway.study.library_publish_dependencies_first",
                                 )
                                 .replace(
@@ -117,21 +121,21 @@ export function createLibraryVisibilityActions({
                         return;
                     }
                     const action = await openPopup({
-                        title: i18n.t(
+                        title: i18n.translate(
                             "gateway.study.library_dependency_scope_title",
                         ),
-                        body: `<p>${escapeHtml(i18n.t("gateway.study.library_publish_dependencies_help"))}</p><ul>${leaves.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`,
+                        body: `<p>${escapeHtml(i18n.translate("gateway.study.library_publish_dependencies_help"))}</p><ul>${leaves.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`,
                         actions: [
                             {
                                 id: "publish",
-                                label: i18n.t(
+                                label: i18n.translate(
                                     "gateway.study.library_publish_components",
                                 ),
                                 variant: "confirm",
                             },
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "neutral",
                             },
                         ],
@@ -145,7 +149,7 @@ export function createLibraryVisibilityActions({
                         applyRelocation(result, component);
                     }
                     showToast(
-                        i18n.t(
+                        i18n.translate(
                             "gateway.study.library_publish_dependencies_help",
                         ),
                         { variant: "info" },
@@ -158,7 +162,7 @@ export function createLibraryVisibilityActions({
                 );
                 applyRelocation(result, entry);
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         result.entry
                             ? "gateway.study.library_relocated"
                             : "gateway.study.library_request_submitted",
@@ -185,20 +189,22 @@ export function createLibraryVisibilityActions({
             const selected = selectedEntries();
             if (relocationState(selected, "user", requests).disabled) return;
             const decision = await openPopup({
-                title: i18n.t("gateway.study.library_relocation_review_title"),
-                body: `<p>${escapeHtml(i18n.t("gateway.study.library_relocation_review_warning"))}</p><ul>${selected.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`,
+                title: i18n.translate(
+                    "gateway.study.library_relocation_review_title",
+                ),
+                body: `<p>${escapeHtml(i18n.translate("gateway.study.library_relocation_review_warning"))}</p><ul>${selected.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`,
                 variant: "warning",
                 actions: [
                     {
                         id: "request",
-                        label: i18n.t(
+                        label: i18n.translate(
                             "gateway.study.library_request_relocation",
                         ),
                         variant: "cancel",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "neutral",
                     },
                 ],
@@ -208,9 +214,12 @@ export function createLibraryVisibilityActions({
                 const request = await moveLibraryEntryToPersonal(entry.id);
                 applyRelocation({ request }, entry);
             }
-            showToast(i18n.t("gateway.study.library_request_submitted"), {
-                variant: "success",
-            });
+            showToast(
+                i18n.translate("gateway.study.library_request_submitted"),
+                {
+                    variant: "success",
+                },
+            );
             setSelectionMode(root, false);
         },
     };
@@ -237,7 +246,7 @@ export function createLibraryVisibilityActions({
                                 "entry_required_by_shared_content"
                               ? "gateway.study.library_move_dependencies"
                               : "gateway.study.library_visibility_error";
-                    showToast(i18n.t(key), { variant: "error" });
+                    showToast(i18n.translate(key), { variant: "error" });
                 } finally {
                     busy = false;
                     updateSelectionActions(

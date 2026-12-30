@@ -1,3 +1,6 @@
+import * as cryptoUtils from "../../../../../ui/reuse/crypto-utils.js";
+import * as styleOptions from "../../../../../ui/reuse/message-style-options.js";
+import * as messageCategories from "../../ui/search-categories.js";
 import { loadPresentation } from "../fixtures/presentation.js";
 import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
 import * as reactionRecord from "../../ui/reuse/reaction-record.js";
@@ -119,6 +122,7 @@ export function createRenderer({
     );
     client.mountProvider(offline.ctx);
     const dependencies = {
+        "./search-categories.js": messageCategories,
         "./reuse/conversation-presentation.js": loadPresentation(),
         "./thread-dom.js": threadDom,
         "./reuse/reaction-record.js": reactionRecord,
@@ -197,6 +201,15 @@ export function createRenderer({
         dependencies,
         globals,
     );
+    const { parseEncodedPayload } = loadTestModule(
+        new URL("../../ui/message-utils.js", import.meta.url),
+        {
+            "/static/reuse/message-style-options.js": styleOptions,
+            "/static/reuse/crypto-utils.js": cryptoUtils,
+            "./emoji-helpers.js": { getCachedEmojiList: () => [] },
+        },
+        { crypto, TextEncoder, TextDecoder },
+    );
     const renderer = loadTestModule(rendererUrl, dependencies, globals);
     dependencies["./message-render.js"] = renderer;
     dependencies["./reaction-state.js"] = loadTestModule(
@@ -214,7 +227,7 @@ export function createRenderer({
         getSelectedRoom: () => ({}),
         resolveThreadRoomKey: async () => state.key,
         currentAccountId: "learner",
-        i18n: { t: String },
+        i18n: { translate: String },
         signal: offline.controller.signal,
     });
     state.key = {};
@@ -228,7 +241,7 @@ export function createRenderer({
             room,
             state.key,
             container,
-            { t: String },
+            { translate: String },
             account,
             before,
             options,
@@ -243,7 +256,7 @@ export function createRenderer({
     };
     return Object.assign(
         state,
-        { offline, client, dependencies, globals },
+        { offline, client, dependencies, globals, parseEncodedPayload },
         renderer,
     );
 }

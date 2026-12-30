@@ -90,9 +90,12 @@ export function createProfileImageUploadActions({
             if (error?.code === "missing_translation") throw error;
             reportFailure("profile_image_deletion_failed", error);
             if (isCurrent())
-                showToast(i18n.t("ui.app.profile.remove_image_failed"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.remove_image_failed"),
+                    {
+                        variant: "error",
+                    },
+                );
         } finally {
             pendingUploads.delete(kind);
         }
@@ -110,7 +113,7 @@ export function createProfileImageUploadActions({
                 aspectRatio,
                 outputMode: preserveOriginalGif ? "sourceRect" : "blob",
                 openPopupDialog: openPopup,
-                translate: (key) => i18n.t(key),
+                translate: (key) => i18n.translate(key),
                 escapeHtmlText: escapeHtml,
             });
             if (!isCurrent() || !cropResult) return false;
@@ -132,7 +135,7 @@ export function createProfileImageUploadActions({
             });
             if (!isCurrent()) return false;
             if (!response.ok) {
-                showToast(i18n.t("ui.app.profile.upload_failed"), {
+                showToast(i18n.translate("ui.app.profile.upload_failed"), {
                     variant: "error",
                 });
                 return false;
