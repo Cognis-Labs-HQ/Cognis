@@ -19,6 +19,8 @@ import { bindPopupFocus } from "../popup/focus.js";
 import { lockPageScroll } from "../page-scroll-lock.js";
 import { transientSurfaces } from "../transient-surfaces.js";
 import { uiCtx } from "../ui-ctx.js";
+import { captureAccountGuard } from "../offline-identity.js";
+import { selectSearchResult } from "./selection.js";
 import { search } from "./capability.js";
 import {
     DEBOUNCE_MS,
@@ -86,6 +88,7 @@ async function runSearch({
     searchOptions,
     searchingText,
     errorText,
+    selectionState,
 }) {
     if (query.length < MIN_SEARCH_QUERY_LENGTH) {
         renderSearchPendingMessage(resultsContainer, categoriesContainer, i18n);
@@ -119,6 +122,8 @@ async function runSearch({
                 onSelect,
                 closeOverlay,
                 categoriesContainer,
+                multiSelectState,
+                selectionState,
             );
             return;
         }
@@ -131,6 +136,7 @@ async function runSearch({
                 closeOverlay,
                 multiSelectState,
                 categoriesContainer,
+                selectionState,
             );
             return;
         }
@@ -151,6 +157,7 @@ async function runSearch({
                 closeOverlay,
                 multiSelectState,
                 categoriesContainer,
+                selectionState,
             );
         }
     };
@@ -327,7 +334,9 @@ function unlockSearchPopupScroll() {
     releaseSearchScroll = undefined;
 }
 
+/** @param {object} options Search callbacks, presentation and optional owner signal. @returns {Function} Dismiss this Search surface. */
 export function openSearchPopup({
+    signal,
     endpoint,
     onSelect,
     onSelectMultiple,
@@ -345,8 +354,9 @@ export function openSearchPopup({
     searchingText = i18n.translate("ui.layout.search.searching"),
     errorText = i18n.translate("ui.layout.search.failed"),
 }) {
+    if (signal?.aborted) return () => {};
     const existingOverlay = document.querySelector(
-        ".search-popup-overlay[data-popup-active]",
+        ".search-popup-overlay:not(.search-popup-overlay--closing)",
     );
     if (existingOverlay) {
         existingOverlay.__closeSearchPopup?.();
@@ -459,6 +469,7 @@ export function openSearchPopup({
             button.textContent = label;
             button.setAttribute("aria-pressed", "false");
             button.addEventListener("click", () => {
+                if (selectionState.pending) return;
                 searchOptions[optionName] = !searchOptions[optionName];
                 button.classList.toggle(
                     "search-popup-option--active",
@@ -481,6 +492,33 @@ export function openSearchPopup({
 
     let multiSelectState = null;
     let confirmFooter = null;
+    const assertAccount = captureAccountGuard();
+    let lockedQuery = "";
+    const selectionState = {
+        signal: eventController.signal,
+        invalidate: () => closeOverlay(),
+        assertCurrent() {
+            assertAccount();
+            if (!overlay.isConnected)
+                throw new DOMException("Search closed", "AbortError");
+        },
+        setPending(pending) {
+            if (pending) lockedQuery = input.value;
+            overlay.setAttribute("aria-busy", String(pending));
+            input.disabled = pending;
+            clearButton.disabled = pending;
+            for (const region of [
+                resultsContainer,
+                categoriesContainer,
+                confirmFooter,
+                popup.querySelector(".search-popup-options"),
+            ]) {
+                if (region) region.inert = pending;
+            }
+            const confirm = confirmFooter?.querySelector("button");
+            if (confirm) confirm.disabled = pending;
+        },
+    };
 
     if (multiSelect) {
         confirmFooter = document.createElement("div");
@@ -489,7 +527,8 @@ export function openSearchPopup({
 
         const confirmButton = document.createElement("button");
         confirmButton.type = "button";
-        confirmButton.className = "search-popup-confirm-btn btn-animated";
+        confirmButton.className =
+            "search-popup-confirm-btn btn-confirm btn-animated";
         confirmButton.textContent = confirmLabel;
         confirmFooter.appendChild(confirmButton);
         popup.appendChild(confirmFooter);
@@ -508,6 +547,7 @@ export function openSearchPopup({
                 const key = checkbox.dataset.key ?? "";
                 const isChecked = multiSelectState.selected.has(key);
                 checkbox.checked = isChecked;
+                item.setAttribute("aria-checked", String(isChecked));
                 item.classList.toggle(
                     "search-popup-result--checked",
                     isChecked,
@@ -521,12 +561,22 @@ export function openSearchPopup({
             onSelectionChange: updateFooter,
         };
 
-        confirmButton.addEventListener("mousedown", (event) => {
-            event.preventDefault();
-            const selectedItems = Array.from(multiSelectState.itemMap.values());
-            closeOverlay();
-            onSelectMultiple?.(selectedItems);
-        });
+        confirmButton.addEventListener(
+            "click",
+            () => {
+                if (!multiSelectState.selected.size) return;
+                const selectedItems = Array.from(
+                    multiSelectState.itemMap.values(),
+                );
+                void selectSearchResult(
+                    selectedItems,
+                    onSelectMultiple,
+                    closeOverlay,
+                    selectionState,
+                );
+            },
+            { signal: eventController.signal },
+        );
     }
 
     const pageFindState = { highlights: [], currentIndex: -1 };
@@ -568,14 +618,20 @@ export function openSearchPopup({
         eventController.abort();
         unlockSearchPopupScroll();
         overlay.classList.add("search-popup-overlay--closing");
+        onClose?.();
         window.setTimeout(() => {
             overlay.remove();
-            onClose?.();
         }, 140);
     };
 
     transientSurfaces.register(overlay, closeOverlay, eventController.signal);
     overlay.__closeSearchPopup = closeOverlay;
+    if (signal) transientSurfaces.attachLifetime(overlay, signal);
+    for (const event of ["cognis:route-will-change", "pagehide"]) {
+        window.addEventListener(event, closeOverlay, {
+            signal: eventController.signal,
+        });
+    }
 
     const onKeyDown = (event) => {
         if (!focusLifecycle.isTopmost()) return;
@@ -594,6 +650,7 @@ export function openSearchPopup({
     };
 
     const runCurrentSearch = () => {
+        if (selectionState.pending || eventController.signal.aborted) return;
         latestSearchRunId += 1;
         activeSearchController?.abort();
         clearTimeout(debounceTimer);
@@ -633,6 +690,7 @@ export function openSearchPopup({
                     searchOptions,
                     searchingText,
                     errorText,
+                    selectionState,
                 }),
             DEBOUNCE_MS,
         );
@@ -643,6 +701,7 @@ export function openSearchPopup({
     });
 
     clearButton.addEventListener("click", () => {
+        if (selectionState.pending) return;
         input.value = "";
         currentQuery = "";
         clearButton.classList.remove("search-popup-clear--visible");
@@ -661,6 +720,10 @@ export function openSearchPopup({
     });
 
     input.addEventListener("input", () => {
+        if (selectionState.pending) {
+            input.value = lockedQuery;
+            return;
+        }
         const query = input.value.trim();
         if (query === currentQuery) return;
         currentQuery = query;
@@ -689,6 +752,7 @@ export function openSearchPopup({
     return closeOverlay;
 }
 
+/** @param {object} options Search callbacks, presentation and optional owner signal. @returns {HTMLElement} Navbar control wrapper. */
 export function createSearchBar({
     endpoint,
     onSelect,
@@ -699,6 +763,7 @@ export function createSearchBar({
     noResultsText = i18n.translate("ui.layout.search.no_results"),
     typeFilter = "",
     localGroups = [],
+    signal,
 }) {
     const wrapper = document.createElement("div");
     wrapper.className = "search-bar-wrap";
@@ -716,37 +781,38 @@ export function createSearchBar({
     bindSearchShortcut();
 
     let closePopup = null;
+    let opening = null;
 
-    toggleButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        if (
-            closePopup &&
-            document.querySelector(".search-popup-overlay[data-popup-active]")
-                ?.__closeSearchPopup === closePopup
-        ) {
-            closePopup();
-            closePopup = null;
-            return;
-        }
-        const close = openSearchPopup({
-            i18n,
-            endpoint,
-            onSelect: (result) => {
+    toggleButton.addEventListener(
+        "click",
+        (event) => {
+            event.stopPropagation();
+            if (!wrapper.isConnected) return;
+            if (typeof closePopup === "function") {
+                closePopup();
                 closePopup = null;
-                onSelect(result);
-            },
-            onClose: () => {
-                if (closePopup === close) closePopup = null;
-            },
-            placeholder,
-            category,
-            ariaLabel,
-            noResultsText,
-            typeFilter,
-            localGroups,
-        });
-        closePopup = close;
-    });
+                return;
+            }
+            const currentOpening = {};
+            opening = currentOpening;
+            closePopup = openSearchPopup({
+                endpoint,
+                onSelect,
+                i18n,
+                signal,
+                onClose: () => {
+                    if (opening === currentOpening) closePopup = null;
+                },
+                placeholder,
+                category,
+                ariaLabel,
+                noResultsText,
+                typeFilter,
+                localGroups,
+            });
+        },
+        signal ? { signal } : undefined,
+    );
 
     return wrapper;
 }
