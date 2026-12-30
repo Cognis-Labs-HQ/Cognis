@@ -18,7 +18,7 @@ export function translationReferences(source, { html = false } = {}) {
     const tokens = sourceTokens(source);
     return tokens.flatMap((token, index) => {
         if (
-            token.text !== "t" ||
+            token.text !== "translate" ||
             ![".", "?."].includes(tokens[index - 1]?.text)
         )
             return [];

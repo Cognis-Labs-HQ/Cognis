@@ -119,12 +119,13 @@ export function renderReactionRows(message, i18n, isOwn = false) {
         ),
     );
     const detailsButtonLabel =
-        i18n?.t("module.social.messages.emoji_more") ?? "···";
+        i18n?.translate("module.social.messages.emoji_more") ?? "···";
     const detailsButton =
         hiddenReactionCount > 0
             ? `<button type="button" class="messages-reaction-chip messages-reaction-more-btn messages-reaction-more-btn--details" data-reaction-details="1" data-reaction-details-payload="${escapeHtml(reactionDetailsPayload)}" data-message-id="${escapeHtml(message.id)}" title="${escapeHtml(detailsButtonLabel)}">+${escapeHtml(String(hiddenReactionCount))}</button>`
             : "";
-    const moreLabel = i18n?.t("module.social.messages.emoji_more") ?? "···";
+    const moreLabel =
+        i18n?.translate("module.social.messages.emoji_more") ?? "···";
     const moreButton = `<button type="button" class="messages-reaction-more-btn" title="${escapeHtml(moreLabel)}" data-message-id="${escapeHtml(message.id)}" data-reaction-more="1">···</button>`;
     const activeRowClass = hasChips
         ? "messages-reactions-row messages-reactions-row--has-active"

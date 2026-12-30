@@ -7,7 +7,7 @@ import { ambiguousNameIssues } from "../../tooling/reuse/ambiguous-names.js";
 
 const sourceRoot = fileURLToPath(new URL("../../", import.meta.url));
 
-test("all core source bindings and table aliases use descriptive names", () => {
+test("all core source bindings, methods and table aliases use descriptive names", () => {
     const violations = [];
     for (const file of sourceFiles(sourceRoot, {
         excludeDirectories: ["node_modules", ".git", "dist"],

@@ -36,13 +36,19 @@ export function bindExternalProfileSync({
                     providerId: profileSync.providerId,
                 });
                 await applyProfile();
-                showToast(i18n.t("ui.app.profile.provider_sync_complete"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.provider_sync_complete"),
+                    {
+                        variant: "success",
+                    },
+                );
             } catch {
-                showToast(i18n.t("ui.app.profile.provider_sync_failed"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.provider_sync_failed"),
+                    {
+                        variant: "error",
+                    },
+                );
             }
         },
     );

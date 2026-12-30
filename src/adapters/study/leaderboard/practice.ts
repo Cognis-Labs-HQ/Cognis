@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "@cognis/core";
 import { createHash } from "node:crypto";
 import type { ActivityScoreInput, ActivityScore } from "@cognis/core";
 import type { StudyAdapterBootstrapCtx } from "../../../gateways/study/gateway.js";
@@ -64,7 +65,7 @@ export function registerPracticeIntegration(
                 ) {
                     const labels = Object.fromEntries(
                         await Promise.all(
-                            ["en", "de", "id", "ja"].map(
+                            SUPPORTED_LOCALES.map(
                                 async (locale) =>
                                     [
                                         locale,

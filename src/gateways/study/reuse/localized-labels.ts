@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { readFile } from "node:fs/promises";
 
 /** Load declared XML labels with English fallback and explicit missing-key errors. */
@@ -18,16 +19,17 @@ export async function localizedLabels(
                 .map(([, key, value]) => [key.slice(prefix.length), value]),
         );
     };
-    const english = await load("en");
+    const fallback = await load(DEFAULT_LOCALE);
     for (const key of required)
-        if (!english[key])
+        if (!fallback[key])
             throw new Error(`missing_translation:${prefix}${key}`);
-    const normalized = locale.toLowerCase().match(/^[a-z]{2,3}/)?.[0] ?? "en";
-    if (normalized === "en") return english;
+    const normalized =
+        locale.toLowerCase().match(/^[a-z]{2,3}/)?.[0] ?? DEFAULT_LOCALE;
+    if (normalized === DEFAULT_LOCALE) return fallback;
     try {
-        return { ...english, ...(await load(normalized)) };
+        return { ...fallback, ...(await load(normalized)) };
     } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-        return english;
+        return fallback;
     }
 }

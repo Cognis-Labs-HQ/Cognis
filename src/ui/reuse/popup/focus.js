@@ -5,9 +5,12 @@
  */
 
 import { uiCtx } from "../ui-ctx.js";
-import { popupFocusOwnership, reportPopupFocus } from "./focus-ownership.js";
+import {
+    activePopup,
+    popupFocusOwnership,
+    reportPopupFocus,
+} from "./focus-ownership.js";
 
-const ACTIVE_POPUP = ".popup-overlay[data-popup-active]";
 const FOCUSABLE =
     'a[href], area[href], button, input, select, textarea, iframe, [tabindex], [contenteditable="true"]';
 
@@ -57,7 +60,7 @@ export function bindPopupFocus(overlay, invoker) {
         component: "ui.popup",
         operation: "bindFocus",
     });
-    const topmost = () => [...document.querySelectorAll(ACTIVE_POPUP)].at(-1);
+    const topmost = () => activePopup(document);
     const isTopmost = () => !released && topmost() === overlay;
 
     function focusInside(preferred) {

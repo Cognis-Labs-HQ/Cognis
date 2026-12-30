@@ -60,7 +60,11 @@ test("shared-relationship carousel changes keep selections in both sentence stru
         context,
         loadTestModule(
             new URL("../reuse/horizontal-carousel.js", import.meta.url),
-            { "./escape-html.js": context, "./popup.js": context },
+            {
+                "./escape-html.js": context,
+                "./popup.js": context,
+                "./bundled-strings.js": context,
+            },
             context,
         ),
     );

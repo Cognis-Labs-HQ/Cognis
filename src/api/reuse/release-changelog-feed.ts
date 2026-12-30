@@ -1,7 +1,7 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
 
-const DEFAULT_DOCUMENT_LANGUAGE = "en";
 const CHANGELOG_DOCUMENTS_DIRECTORY = resolve(
     process.cwd(),
     "src",
@@ -18,7 +18,6 @@ const API_PACKAGE_JSON_FILE = resolve(
     "package.json",
 );
 const RELEASE_NOTES_SUMMARY_MAX_LENGTH = 260;
-const MAX_RELEASE_CHANGE_BULLETS = 8;
 const SAFE_LANGUAGE_PATTERN = /^[a-z]{2}(?:-[a-z]{2})?$/;
 const LOCALIZED_DOCUMENT_SUFFIX_PATTERN = /\.([a-z]{2}(?:-[a-z]{2})?)\.md$/i;
 
@@ -75,12 +74,12 @@ function extractChangeHeadings(markdown: string): string[] {
     const headings = headingMatches
         .map((match) => truncateHeading(collapseWhitespace(match[1] ?? "")))
         .filter((headingText) => headingText.length > 0);
-    return headings.slice(0, MAX_RELEASE_CHANGE_BULLETS);
+    return headings;
 }
 
 function extractChangeDetails(markdown: string): string[] {
     const sections = markdown.split(/^##\s+.+$/gm).slice(1);
-    return sections.slice(0, MAX_RELEASE_CHANGE_BULLETS).map((section) => {
+    return sections.map((section) => {
         const summary = collapseWhitespace(section.replace(/^#+\s+/gm, ""));
         return truncateHeading(summary);
     });
@@ -110,8 +109,7 @@ function normalizePreferredLanguages(preferredLanguages: string[]): string[] {
         seen.add(normalizedLanguage);
         normalized.push(normalizedLanguage);
     }
-    if (!seen.has(DEFAULT_DOCUMENT_LANGUAGE))
-        normalized.push(DEFAULT_DOCUMENT_LANGUAGE);
+    if (!seen.has(DEFAULT_LOCALE)) normalized.push(DEFAULT_LOCALE);
     return normalized;
 }
 

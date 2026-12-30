@@ -18,7 +18,7 @@
  * if (isAdminScope()) showAdminControls();
  * ```
  *
- * @param {{ t: (key: string) => string }} i18n i18n instance with `t()`.
+ * @param {{ translate: (key: string) => string }} i18n i18n instance with `translate()`.
  * @param {string | null | undefined} role Role ID to localize.
  * @returns {string} Localized role label, or the raw role when unknown.
  */
@@ -37,7 +37,7 @@ export function normalizeRoleValue(role) {
 export function getRoleLabel(i18n, role) {
     const normalizedRole = normalizeRoleValue(role);
     const key = `ui.reuse.role_${normalizedRole}`;
-    const label = i18n?.t?.(key);
+    const label = i18n?.translate?.(key);
     if (typeof label === "string" && label !== key) return label;
     return normalizedRole || "user";
 }
