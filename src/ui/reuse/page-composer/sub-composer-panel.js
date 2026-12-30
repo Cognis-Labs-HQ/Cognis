@@ -162,30 +162,30 @@ function createNestedComposerPanelHandlers({
 
         let listHtml;
         if (hiddenElements.length === 0) {
-            listHtml = `<li class="composer-library-empty">${i18n.t("ui.reuse.all_elements_visible")}</li>`;
+            listHtml = `<li class="composer-library-empty">${i18n.translate("ui.reuse.all_elements_visible")}</li>`;
         } else {
             listHtml = hiddenElements
                 .map(
                     (elementDefinition) =>
-                        `<li class="composer-library-item" data-composer-panel-item="${elementDefinition.id}"><span>${elementDefinition.label}</span><button type="button" class="composer-add-btn btn-confirm">${i18n.t("ui.reuse.add")}</button></li>`,
+                        `<li class="composer-library-item" data-composer-panel-item="${elementDefinition.id}"><span>${elementDefinition.label}</span><button type="button" class="composer-add-btn btn-confirm">${i18n.translate("ui.reuse.add")}</button></li>`,
                 )
                 .join("");
         }
 
         panel.innerHTML = `
       <div id="${panelId}-drag-handle" class="composer-panel-header">
-        <span class="composer-panel-title">${i18n.t("ui.reuse.elements")}</span>
-        <button aria-label="${i18n.t("ui.reuse.elements")}" aria-expanded="true" class="composer-panel-minimize-btn" type="button">−</button>
+        <span class="composer-panel-title">${i18n.translate("ui.reuse.elements")}</span>
+        <button aria-label="${i18n.translate("ui.reuse.elements")}" aria-expanded="true" class="composer-panel-minimize-btn" type="button">−</button>
       </div>
       <div class="composer-panel-body">
         <ul class="composer-library-list">${listHtml}</ul>
       </div>
       <div class="composer-panel-actions">
         <div class="composer-panel-decisions">
-          <a href="#" class="composer-discard-btn btn-cancel btn-animated" role="button">${i18n.t("ui.reuse.discard")}</a>
-          <a href="#" class="composer-done-btn btn-confirm btn-animated" role="button">${i18n.t("ui.reuse.done")}</a>
+          <a href="#" class="composer-discard-btn btn-cancel btn-animated" role="button">${i18n.translate("ui.reuse.discard")}</a>
+          <a href="#" class="composer-done-btn btn-confirm btn-animated" role="button">${i18n.translate("ui.reuse.done")}</a>
         </div>
-        <a href="#" class="composer-reset-btn btn-neutral btn-animated" role="button">↺ ${i18n.t("ui.reuse.reset_layout")}</a>
+        <a href="#" class="composer-reset-btn btn-neutral btn-animated" role="button">↺ ${i18n.translate("ui.reuse.reset_layout")}</a>
       </div>
     `;
 

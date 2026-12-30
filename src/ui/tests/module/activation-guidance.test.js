@@ -14,7 +14,7 @@ test("activation fallbacks report safe context and ignore cancelled requests", a
     ]);
     let request = failure;
     let popups = 0;
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const { presentActivationGuidance, mountConfigurationLinks } =
         loadTestModule(
             new URL(

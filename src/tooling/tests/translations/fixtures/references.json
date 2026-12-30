@@ -1,14 +1,14 @@
 [
     {
-        "source": "i18n.t('example.title'); i18n?.t?.(`example.body`);",
+        "source": "i18n.translate('example.title'); i18n?.translate?.(`example.body`);",
         "keys": ["example.title", "example.body"]
     },
     {
-        "source": "// i18n.t('comment.title')\nconst pattern = /i18n.t('regex.title')/; i18n.t('example.' + kind);",
+        "source": "// i18n.translate('comment.title')\nconst pattern = /i18n.translate('regex.title')/; i18n.translate('example.' + kind);",
         "keys": []
     },
     {
-        "source": "const markup = `Title ${i18n.t('example.label')}`;",
+        "source": "const markup = `Title ${i18n.translate('example.label')}`;",
         "keys": ["example.label"]
     },
     {

@@ -22,8 +22,13 @@
     border-radius: 999px;
     box-sizing: border-box;
 }
-.profile-capability-avatar-image,
-.profile-capability-avatar-initials {
+.profile-avatar-pending {
+    display: contents;
+}
+.profile-capability-avatar .profile-initials {
+    --profile-avatar-size: 100%;
+}
+.profile-capability-avatar-image {
     display: grid;
     place-items: center;
     width: 100%;
@@ -32,10 +37,6 @@
     border-radius: inherit;
     object-fit: cover;
     box-sizing: border-box;
-}
-.profile-capability-avatar-initials {
-    color: #fff;
-    background: var(--initials-bg);
 }
 .availability-indicator[data-availability-status="busy"] {
     background: #d94b4b;

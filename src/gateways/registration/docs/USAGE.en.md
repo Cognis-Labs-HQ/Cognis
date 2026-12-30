@@ -8,7 +8,7 @@ Owners manage invitation policy; issuance depends on role and enabled providers.
 
 ## Examples
 
-In Administration → Registration, move Allow Public Registration or an enabled SSO provider from Available to Active and save. Drag the row or focus it and press Enter or Space. Moving a provider back stops new uninvited registrations through it. Existing accounts can still sign in.
+Move Native Registration or a registered SSO provider to Active and save. SSO also requires an enabled sign-in provider. Activate Native Registration under Methods to edit Can Invite. Move founding users or administrators between Available and Active by dragging or pressing Enter or Space.
 
 To invite a user, check your invitation permissions, issue an invitation and ask the recipient to redeem it with the invited address.
 

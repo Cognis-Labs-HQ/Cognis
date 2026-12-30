@@ -1,3 +1,4 @@
+import { UIRegistry } from "../../reuse/ui-registry.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
@@ -47,11 +48,13 @@ async function createFixture(context: test.TestContext) {
         },
     };
     const failures: string[] = [];
+    const uiRegistry = new UIRegistry();
     const extensions = createModuleExtensionRoutes(
         runtime,
         (moduleId) => enabled.has(moduleId),
         undefined,
         {
+            uiRegistry,
             routeContext: createDefaultRouteContext({
                 getCapability: <T>(key: string) =>
                     routeCapabilities.get(key) as T | undefined,
@@ -105,6 +108,7 @@ async function createFixture(context: test.TestContext) {
         );
         manifests.push(manifest);
         enabled.add(id);
+        return manifest;
     }
     async function request(
         route = "/api/v1/modules/jitsi-meet/whiteboard/availability",
@@ -127,6 +131,7 @@ async function createFixture(context: test.TestContext) {
         return JSON.parse(body);
     }
     return {
+        uiRegistry,
         systemCtx,
         routeCapabilities,
         enabled,
@@ -143,6 +148,9 @@ const providerSource = `export async function bootstrapModule(ctx) {
   ctx.contributeCapability('whiteboard:internal', 'private');
 }`;
 const consumerSource = `export function bootstrapModule(ctx) {
+  ctx.registerNavbarPlugin({ scriptUrl: "/static/modules/jitsi-meet/navbar.js" });
+  ctx.registerSpaRoute({ id: "meetings", pattern: "^/meetings$", base: "/meetings", scriptUrl: "/static/modules/jitsi-meet/app.js" });
+  ctx.registerDisposer(() => ctx.getCapability("host:meetingDisposed")?.());
   ctx.registerApiGet('/api/v1/modules/jitsi-meet/whiteboard/availability', async (_req, res) => {
     const fetchBoard = ctx.getCapability('whiteboard:fetchBoardData');
     const assurance = await ctx.getModuleAssurance('nextcloud-whiteboard');
@@ -565,4 +573,56 @@ test("module reconciliation waits for consent requests already using its flows",
     assert.equal(flowRetained, true);
     await refresh;
     assert.equal(refreshed, true);
+});
+
+test("Whiteboard replacement keeps the optional Meetings consumer mounted throughout refresh", async (context) => {
+    const fixture = await createFixture(context);
+    const board = await fixture.addModule(
+        "nextcloud-whiteboard",
+        providerSource,
+        true,
+    );
+    const meetings = await fixture.addModule("jitsi-meet", consumerSource);
+    meetings.softDependencies = [board.uuid];
+    let disposals = 0;
+    fixture.routeCapabilities.set("host:meetingDisposed", () => {
+        disposals++;
+    });
+    await fixture.extensions.refresh({ throwOnFailure: true });
+    const links = () =>
+        fixture.uiRegistry.listNavbarPlugins().map((plugin) => plugin.ownerId);
+    assert.deepEqual(links(), [meetings.id]);
+    const refreshBoard = () =>
+        fixture.extensions.refresh({
+            moduleIds: [board.id],
+            throwOnFailure: true,
+        });
+    fixture.enabled.delete(board.id);
+    await refreshBoard();
+    assert.deepEqual(links(), [meetings.id]);
+    assert.equal(
+        ((await fixture.request()) as { available: boolean }).available,
+        false,
+    );
+    fixture.enabled.add(board.id);
+    let during: Array<string | undefined> = [];
+    fixture.routeCapabilities.set("host:bootstrapGate", () => {
+        during = links();
+    });
+    await refreshBoard();
+    assert.deepEqual(during, [meetings.id]);
+    assert.equal(disposals, 0);
+    assert.deepEqual(links(), [meetings.id]);
+    assert.equal(
+        fixture.uiRegistry.resolveSpaRoute("/meetings")?.ownerId,
+        meetings.id,
+    );
+    assert.equal(
+        ((await fixture.request()) as { available: boolean }).available,
+        true,
+    );
+    fixture.enabled.delete(meetings.id);
+    await fixture.extensions.refresh({ moduleIds: [meetings.id] });
+    assert.equal(disposals, 1);
+    assert.deepEqual(links(), []);
 });

@@ -57,7 +57,7 @@ An element is a named content block declared as a plain object:
 ```js
 {
   id: 'my-widget',
-  label: i18n.t('ui.reuse.settings'),
+  label: i18n.translate('ui.reuse.settings'),
   render: () => renderSettingsContent(),
   gridSize: { default: [4, 3], min: [2, 2] },
   pinned: false,
@@ -146,7 +146,7 @@ DOM parking is disabled by default. Set `enableDomParking: true` on the page com
 
 Layout writes run through `ui:pageComposer:saveLayout` with `validate`, `persist` and `notify` stages. Concurrent saves for the same preference key share one immutable request snapshot. Done and the layout shortcut show localized success or error toasts. Reset only stages default placements and visibility; it does not write preferences, emit save feedback or change the discard snapshot. HTTP errors and missing sessions cannot report success. While saving, editing controls are inert; a failed write restores the pending layout and keeps editing active for retry. Page cancellation aborts persistence and suppresses late feedback. Diagnostics use `ui:log`.
 
-`createLayoutSaveHandler({ctx, save, notify, i18n, signal})` returns `update(key, profiles, columns, layout)`. The injected `save(key, profiles, columns, layout, signal)` must resolve with updated profiles and reject failed writes. `update` resolves to those profiles or `null` for persistence failure/page cancellation; flow and translation errors reject. Its ctx must support flow registration/execution and capabilities. `notify` uses the shared toast signature; `i18n.t` supplies the success/error keys.
+`createLayoutSaveHandler({ctx, save, notify, i18n, signal})` returns `update(key, profiles, columns, layout)`. The injected `save(key, profiles, columns, layout, signal)` must resolve with updated profiles and reject failed writes. `update` resolves to those profiles or `null` for persistence failure/page cancellation; flow and translation errors reject. Its ctx must support flow registration/execution and capabilities. `notify` uses the shared toast signature; `i18n.translate` supplies the success/error keys.
 
 `stageLayoutReset({state, initialize, render})` replaces the editable draft with initialized defaults, leaves `layoutSnapshot` and saved profiles untouched, and keeps editing active. It returns false while saving, outside editing or after page cancellation. `commitLayoutEdit({state, save, finish?, render})` commits the current draft with interaction disabled. `save()` returns a boolean and updates owner profiles on success. Failure retains the draft, including a staged reset, so the user may retry Done or Discard back to the pre-edit layout. Success advances `layoutSnapshot` and calls `finish` when supplied. Optional `container` or `contentGrid`, `elementsPanel` and `signal` control interaction and page lifetime. Unexpected callback errors propagate after interaction is restored.
 

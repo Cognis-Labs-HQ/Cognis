@@ -45,9 +45,13 @@ export function registerOfflineAssets(ctx) {
         async ({ input, data }) => {
             if (isOffline() || !offlineEnabled() || !offlinePolicy.allows())
                 return;
-            await offlineWorkerRequest("COGNIS_OFFLINE_ACCESS", {
-                allowed: true,
-            });
+            const receipt = await offlineWorkerRequest(
+                "COGNIS_OFFLINE_ACCESS",
+                {
+                    allowed: true,
+                },
+            );
+            if (receipt?.storagePressure) return;
             input.signal.throwIfAborted();
             const worker = globalThis.navigator?.serviceWorker?.controller;
             let owner = owners.get(input.signal);

@@ -230,7 +230,10 @@ test("Study Library integrates definitions and particles into item details", () 
     assert.doesNotMatch(source, /function renderCompositionGroups/);
     assert.match(source, /relationship\.resolverRole/);
     assert.doesNotMatch(source, /library-composition-operator/);
-    assert.match(source, /i18n\.t\("gateway\.study\.library_variants"\)/);
+    assert.match(
+        source,
+        /i18n\.translate\("gateway\.study\.library_variants"\)/,
+    );
     assert.match(source, /titleDefinition/);
     assert.match(source, /titleLeading: renderScope/);
     assert.doesNotMatch(source, /library-definition-link/);
@@ -298,7 +301,7 @@ test("Study Library integrates definitions and particles into item details", () 
     assert.match(source, /Object\.keys\(value\)\.length === 0/);
     assert.doesNotMatch(
         source,
-        /i18n\.t\("gateway\.study\.library_alternate_definitions"\)/,
+        /i18n\.translate\("gateway\.study\.library_alternate_definitions"\)/,
     );
 });
 test("Study Library separates admin data browsing from learner layer pages", () => {

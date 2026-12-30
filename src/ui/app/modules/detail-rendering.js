@@ -10,7 +10,9 @@ export function renderRepositoryLink({ module, resolveUrl, escapeHtml }) {
 
 export function renderRestartWarning({ module, i18n, escapeHtml }) {
     if (!module.restartRequired) return "";
-    const message = escapeHtml(i18n.t("ui.app.modules.restart_required"));
+    const message = escapeHtml(
+        i18n.translate("ui.app.modules.restart_required"),
+    );
     return `<span class="module-restart-warning" role="img" aria-label="${message}" title="${message}">!</span>`;
 }
 
@@ -54,20 +56,20 @@ export function renderLifecycleActions({
     selectedBranch,
 }) {
     if (uncertain) {
-        return `<span role="status">${escapeHtml(i18n.t(uncertaintyKind === "installation" ? "ui.app.modules.installation_unknown" : "ui.app.modules.outcome_unknown"))}</span><button type="button" class="btn-neutral" data-module-recheck="${escapeHtml(module.uuid)}"${Boolean(pendingAction) ? " disabled" : ""}>${escapeHtml(i18n.t("ui.app.modules.recheck_state"))}</button>`;
+        return `<span role="status">${escapeHtml(i18n.translate(uncertaintyKind === "installation" ? "ui.app.modules.installation_unknown" : "ui.app.modules.outcome_unknown"))}</span><button type="button" class="btn-neutral" data-module-recheck="${escapeHtml(module.uuid)}"${Boolean(pendingAction) ? " disabled" : ""}>${escapeHtml(i18n.translate("ui.app.modules.recheck_state"))}</button>`;
     }
     if (module.restartRequired) {
-        return `<button type="button" class="btn-neutral" disabled>${escapeHtml(i18n.t("ui.app.modules.restart_required"))}</button>`;
+        return `<button type="button" class="btn-neutral" disabled>${escapeHtml(i18n.translate("ui.app.modules.restart_required"))}</button>`;
     }
     if (!module.installed && !module.status) {
         return renderLifecycleButton(module, "install", "confirm");
     }
     const installedLabel =
         pendingAction === "change-channel"
-            ? i18n.t("ui.app.modules.changing_release_channel")
+            ? i18n.translate("ui.app.modules.changing_release_channel")
             : pendingAction === "force-update"
-              ? i18n.t("ui.app.modules.installing")
-              : i18n.t("ui.reuse.installed");
+              ? i18n.translate("ui.app.modules.installing")
+              : i18n.translate("ui.reuse.installed");
     const installedPending = ["change-channel", "force-update"].includes(
         pendingAction,
     );
@@ -95,6 +97,35 @@ export function renderLifecycleActions({
         const labelKey = isPending
             ? pendingLabelKey
             : `ui.${["upgrade", "downgrade"].includes(updateDirection) ? "app.modules" : "reuse"}.${updateDirection}`;
-        return `<button type="button"${hint && ["enable", "install"].includes(action) ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.t(labelKey))}</button>`;
+        return `<button type="button"${hint && ["enable", "install"].includes(action) ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.translate(labelKey))}</button>`;
     }
+}
+
+export function renderState(
+    module,
+    i18n,
+    selectedBranch,
+    hasModuleUpdate,
+    moduleChangeDirection,
+    escapeHtml,
+) {
+    const state =
+        module.status === "enabled"
+            ? "ui.reuse.enabled"
+            : module.installed
+              ? "ui.reuse.disabled"
+              : "ui.app.modules.available";
+    const direction =
+        module.installed && hasModuleUpdate(module, selectedBranch(module))
+            ? moduleChangeDirection(module, selectedBranch(module))
+            : null;
+    const label =
+        direction && direction !== "none"
+            ? i18n.translate(
+                  direction === "update"
+                      ? "ui.reuse.update"
+                      : "ui.app.modules." + direction,
+              )
+            : "";
+    return `<span class="module-state">${escapeHtml(i18n.translate(state))}${label ? " · " + escapeHtml(label) : ""}</span>`;
 }

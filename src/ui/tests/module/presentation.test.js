@@ -12,7 +12,7 @@ test("module presentation discovers conventional strings and rejects missing tra
             async (_base, stringsBaseUrl) => {
                 requestedStringsBaseUrl = stringsBaseUrl;
                 return {
-                    t(key) {
+                    translate(key) {
                         throw new Error(`missing_translation:${key}`);
                     },
                 };
@@ -32,10 +32,10 @@ test("module presentation discovers conventional strings and preserves literal v
     let requestedStringsBaseUrl;
     await localizeModulePresentation(
         module,
-        { locale: "en", t: () => "" },
+        { locale: "en", translate: () => "" },
         async (_baseI18n, stringsBaseUrl) => {
             requestedStringsBaseUrl = stringsBaseUrl;
-            return { locale: "en", t: () => "Localized name" };
+            return { locale: "en", translate: () => "Localized name" };
         },
     );
     assert.equal(requestedStringsBaseUrl, "/static/modules/example/languages");
@@ -55,7 +55,7 @@ test("module presentation respects catalog suppression of unavailable strings", 
             module,
             {
                 locale: "en",
-                t: (key) => {
+                translate: (key) => {
                     throw Object.assign(new Error("missing_translation"), {
                         code: "missing_translation",
                         key,
