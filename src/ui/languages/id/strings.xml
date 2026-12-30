@@ -52,6 +52,8 @@
 
   <string name="ui.reuse.enable">Aktifkan</string>
   <string name="ui.reuse.disable">Nonaktifkan</string>
+  <string name="ui.reuse.enabled">Aktif</string>
+  <string name="ui.reuse.disabled">Nonaktif</string>
   <string name="ui.reuse.true">Benar</string>
   <string name="ui.reuse.false">Salah</string>
   <string name="ui.reuse.actions">Aksi</string>
@@ -788,8 +790,6 @@
   <string name="ui.tutorial.docs.read.document.views.body">Gunakan Info untuk pengenalan, Penggunaan untuk prosedur, dan Teknis untuk antarmuka serta konfigurasi. Ketiganya mengikuti versi yang dipilih.</string>
   <string name="ui.reuse.components">Komponen</string>
   <string name="ui.reuse.email">Email</string>
-  <string name="ui.reuse.enabled">Diaktifkan</string>
-  <string name="ui.reuse.disabled">Dinonaktifkan</string>
   <string name="ui.app.admin.started">Dimulai</string>
   <string name="ui.reuse.size_unit">Satuan Ukuran</string>
   <string name="ui.reuse.invalid_size">Masukkan ukuran positif yang setara dengan jumlah byte bulat.</string>
