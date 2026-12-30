@@ -71,7 +71,7 @@ for (const populated of [true, false])
             assert.equal(session.state().stepId, "room-history");
             assert.equal(rendered.at(-1).target, state.root);
             assert.match(
-                state.i18n.t(
+                state.i18n.translate(
                     "module.social.messages.tutorial.messages.room.history.body",
                 ),
                 /Seen by.*reader list.*read times/,

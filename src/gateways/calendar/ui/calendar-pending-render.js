@@ -25,7 +25,7 @@ export function createRenderPendingEvents({
             return "";
         }
         return `<section class="calendar-toolbar-subsection">
-      <h4>${escapeHtml(i18n.t("gateway.calendar.pending_events"))}</h4>
+      <h4>${escapeHtml(i18n.translate("gateway.calendar.pending_events"))}</h4>
       <ul class="calendar-events-list calendar-events-list--compact">${events
           .map(
               (
@@ -38,7 +38,7 @@ export function createRenderPendingEvents({
           <div class="calendar-pending-actions">
             ${EVENT_RESPONSE_OPTIONS.map(
                 (responseOption) =>
-                    `<button type="button" class="${escapeHtml(PENDING_ACTION_CLASSES[responseOption] ?? "calendar-pending-action")}" data-calendar-pending-response="${escapeHtml(responseOption)}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" aria-label="${escapeHtml(i18n.t(getResponseActionLabelKey(responseOption)))}" title="${escapeHtml(i18n.t(getResponseActionLabelKey(responseOption)))}">${PENDING_ACTION_ICONS[responseOption] ?? responseOption}</button>`,
+                    `<button type="button" class="${escapeHtml(PENDING_ACTION_CLASSES[responseOption] ?? "calendar-pending-action")}" data-calendar-pending-response="${escapeHtml(responseOption)}" data-calendar-event="${escapeHtml(event.id)}" data-calendar-id="${escapeHtml(event.calendarId)}" aria-label="${escapeHtml(i18n.translate(getResponseActionLabelKey(responseOption)))}" title="${escapeHtml(i18n.translate(getResponseActionLabelKey(responseOption)))}">${PENDING_ACTION_ICONS[responseOption] ?? responseOption}</button>`,
             ).join("")}
           </div>
         </li>`,

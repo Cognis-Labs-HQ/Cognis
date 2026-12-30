@@ -56,18 +56,20 @@ function initializeAdvancedPreferences(
         if (!editor.readOnly || warningOpen) return;
         warningOpen = true;
         const action = await openPopup({
-            title: i18n.t("ui.app.settings.preferences_warning_title"),
-            body: `<p>${escapeHtml(i18n.t("ui.app.settings.preferences_warning_body"))}</p>`,
+            title: i18n.translate("ui.app.settings.preferences_warning_title"),
+            body: `<p>${escapeHtml(i18n.translate("ui.app.settings.preferences_warning_body"))}</p>`,
             variant: "warning",
             actions: [
                 {
                     id: "accept",
-                    label: i18n.t("ui.app.settings.preferences_warning_accept"),
+                    label: i18n.translate(
+                        "ui.app.settings.preferences_warning_accept",
+                    ),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -78,7 +80,9 @@ function initializeAdvancedPreferences(
             await saveAcknowledgement?.();
         } catch {
             showToast(
-                i18n.t("ui.app.settings.preferences_acknowledgement_error"),
+                i18n.translate(
+                    "ui.app.settings.preferences_acknowledgement_error",
+                ),
                 { variant: "error" },
             );
             return;

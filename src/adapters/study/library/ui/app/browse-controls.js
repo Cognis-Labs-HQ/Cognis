@@ -158,7 +158,7 @@ export async function bindBrowseControls(root, entries, schemas, i18n, signal) {
         refresh();
     } catch {
         if (signal?.aborted) return;
-        showToast(i18n.t("gateway.study.favourite_failed"), {
+        showToast(i18n.translate("gateway.study.favourite_failed"), {
             variant: "error",
         });
     }

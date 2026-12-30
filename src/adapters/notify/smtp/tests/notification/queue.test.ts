@@ -170,3 +170,32 @@ test("SmtpNotificationQueue wakes during rate-limit sleep when a different recip
         "delayed@example.com",
     ]);
 });
+
+test("completed deliveries keep every receipt outside the active delivery queue", async () => {
+    const delivered = new Set();
+    const queue = new SmtpNotificationQueue(
+        new SmtpRateLimiter(0),
+        sleepWithoutKeepingProcessAlive,
+        async ({ subject }) => {
+            delivered.add(subject);
+        },
+        "test",
+    );
+    for (let index = 0; index < 201; index++) {
+        const { notificationId } = queue.enqueue({
+            purpose: "test",
+            recipientEmail: "admin@example.org",
+            subject: String(index),
+            body: "Test",
+        });
+        await queue.waitForResult(notificationId);
+    }
+    assert.equal(delivered.size, 201);
+    assert.equal(queue.listQueue().length, 201);
+    assert.ok(
+        queue
+            .listQueue()
+            .every((entry) => entry.status === "sent" && !("body" in entry)),
+    );
+    queue.close();
+});

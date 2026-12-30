@@ -71,9 +71,12 @@ test("guest keyring creation resolves its real catalog and lifecycle toast in ev
         host.storage.set("cognis_language_priority_mode", "manual");
         if (!available) {
             const unavailable = await loadKeyringI18n();
-            assert.throws(() => unavailable.t("adapter.auth.keyring.created"), {
-                code: "missing_translation",
-            });
+            assert.throws(
+                () => unavailable.translate("adapter.auth.keyring.created"),
+                {
+                    code: "missing_translation",
+                },
+            );
             available = true;
         }
         const i18n = await loadKeyringI18n();
@@ -91,6 +94,6 @@ test("guest keyring creation resolves its real catalog and lifecycle toast in ev
             "utf8",
         );
         for (const [, key] of xml.matchAll(/<string name="([^"]+)"/g))
-            assert.ok(i18n.t(key).trim(), `${locale}: ${key}`);
+            assert.ok(i18n.translate(key).trim(), `${locale}: ${key}`);
     }
 });

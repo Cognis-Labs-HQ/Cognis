@@ -37,7 +37,7 @@
  *   const html = formBuilder.render();
  *   const controller = formBuilder.attach(document.querySelector('#register-form'));
  *
- * @param {{ i18n?: { t: (key: string) => string }, escapeHtml?: (value: string) => string, renderInfoTooltip?: (text: string, ariaLabel?: string, id?: string) => string } | undefined} ctx
+ * @param {{ i18n?: { translate: (key: string) => string }, escapeHtml?: (value: string) => string, renderInfoTooltip?: (text: string, ariaLabel?: string, id?: string) => string } | undefined} ctx
  * @param {{
  *   formId: string,
  *   formClassName?: string,
@@ -114,7 +114,7 @@ export function createFormBuilder(ctx, options) {
     }
 
     function resolveMessage(messageKey, messageParameters = {}) {
-        let translatedMessage = i18n.t(messageKey);
+        let translatedMessage = i18n.translate(messageKey);
         for (const [parameterKey, parameterValue] of Object.entries(
             messageParameters,
         )) {
@@ -135,7 +135,7 @@ export function createFormBuilder(ctx, options) {
         const inputId = `form-builder-${fieldName}`;
         const label = fieldConfig.labelHtml
             ? ""
-            : (fieldConfig.label ?? i18n.t(fieldConfig.labelKey));
+            : (fieldConfig.label ?? i18n.translate(fieldConfig.labelKey));
         const labelMarkup = fieldConfig.labelHtml
             ? String(fieldConfig.labelHtml)
             : escapeHtml(label);
@@ -274,7 +274,7 @@ export function createFormBuilder(ctx, options) {
           ${type === "checkbox" && value === "true" ? "checked" : `value="${escapeHtml(value)}"`}${fieldConfig.secret ? " data-secret-visibility-input" : ""}${attributes.join("")}
         />`;
         const inputMarkup = fieldConfig.secret
-            ? `<span class="secret-visibility-control">${plainInputMarkup}<button type="button" class="secret-visibility-toggle" data-secret-visibility-toggle="${escapeHtml(inputId)}" aria-controls="${escapeHtml(inputId)}" aria-pressed="false" aria-label="${escapeHtml(i18n.t("ui.reuse.toggle_secret_visibility"))}"><span class="secret-visibility-eye" aria-hidden="true"></span></button></span>`
+            ? `<span class="secret-visibility-control">${plainInputMarkup}<button type="button" class="secret-visibility-toggle" data-secret-visibility-toggle="${escapeHtml(inputId)}" aria-controls="${escapeHtml(inputId)}" aria-pressed="false" aria-label="${escapeHtml(i18n.translate("ui.reuse.toggle_secret_visibility"))}"><span class="secret-visibility-eye" aria-hidden="true"></span></button></span>`
             : fieldConfig.slider && type === "checkbox"
               ? `<label class="switch" for="${escapeHtml(inputId)}">${plainInputMarkup}<span class="slider"></span></label>`
               : plainInputMarkup;
@@ -308,7 +308,7 @@ export function createFormBuilder(ctx, options) {
             .map(([name, value]) => renderAttribute(name, value))
             .join("");
         const submitButtonMarkup = includeSubmitButton
-            ? `<button type="submit" class="${escapeHtml(submitButtonClassName)}">${escapeHtml(i18n.t(submitLabelKey))}</button>`
+            ? `<button type="submit" class="${escapeHtml(submitButtonClassName)}">${escapeHtml(i18n.translate(submitLabelKey))}</button>`
             : "";
         return `
       <form id="${escapeHtml(formId)}" class="form-builder stack${formClassAttribute}"${includeSubmitButton ? "" : ' data-form-submit="external"'}${formAttributes}>

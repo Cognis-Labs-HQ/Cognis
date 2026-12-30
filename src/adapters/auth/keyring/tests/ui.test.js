@@ -30,7 +30,7 @@ async function testPasswordPrompt(prompt) {
 }
 
 const testI18n = {
-    t: (key) =>
+    translate: (key) =>
         key === "adapter.auth.keyring.unlock_message"
             ? "{{component}} requested {{action}} {{process}}"
             : key,

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 /**
  * Shared language utilities for the Study gateway and language modules.
  *
@@ -33,7 +34,7 @@ export function resolveLanguageLabel(
     locale = globalThis.document?.documentElement?.lang,
 ) {
     try {
-        const displayName = new Intl.DisplayNames(locale || "en", {
+        const displayName = new Intl.DisplayNames(locale || DEFAULT_LOCALE, {
             fallback: "none",
             type: "language",
         }).of(languageCode);

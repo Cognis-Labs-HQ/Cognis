@@ -12,6 +12,8 @@ Anleitungen deklarieren stabile Eigentümer-, Guide- und Schritt-IDs, Übersetzu
 
 ## Verhalten
 
+Bei einem offenen Popover endet die Prüfung übergeordneter Begrenzungen. Der sichtbare Bildschirmbereich und Scrollbereiche im Popover begrenzen die Hervorhebung weiterhin.
+
 Seitenerkennung wartet auf Kontoabschlüsse und überspringt abgeschlossene Guides. Wiederholung löscht keinen Abschluss. Zurück und Neustart behalten das Beispiel; Abbruch und Seitenende räumen Ziele auf. Abschluss gilt erst nach erfolgreichem Speichern.
 
 ## Sicherheit

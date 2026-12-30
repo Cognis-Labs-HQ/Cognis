@@ -245,7 +245,7 @@ test("keyboard focus, hydrated avatars and interaction payloads survive targeted
     const receiptMarkup = state.receipts.renderReaders(
         state.parseEncodedPayload(status.dataset.readers),
         state.avatars,
-        { t: String },
+        { translate: String },
     );
     assert.match(receiptMarkup, /12:00/);
     state.messages[0].readBy[0].readAt = "2026-11-14T12:01:00.000Z";
