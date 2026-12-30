@@ -120,9 +120,12 @@ export function bindLookupProviders(
                       { ...draft, label },
                   );
             if (!suggestions.length) {
-                showToast(i18n.t("gateway.study.library_lookup_empty"), {
-                    variant: "info",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_lookup_empty"),
+                    {
+                        variant: "info",
+                    },
+                );
                 return;
             }
             if (strokeOnly) {
@@ -132,17 +135,23 @@ export function bindLookupProviders(
                         (value) => value?.strokes?.length,
                     )
                 ) {
-                    showToast(i18n.t("gateway.study.library_lookup_empty"), {
-                        variant: "info",
-                    });
+                    showToast(
+                        i18n.translate("gateway.study.library_lookup_empty"),
+                        {
+                            variant: "info",
+                        },
+                    );
                     return;
                 }
                 applyLookupFields(form, fields, draft);
                 button.hidden = true;
                 button.dataset.libraryLookupApplied = label.normalize("NFKC");
-                showToast(i18n.t("gateway.study.library_lookup_applied"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_lookup_applied"),
+                    {
+                        variant: "success",
+                    },
+                );
                 return;
             }
             const selectedSuggestion = await chooseLookupSuggestion(
@@ -173,9 +182,12 @@ export function bindLookupProviders(
                 inputCarouselIds,
             );
             if (unresolved)
-                showToast(i18n.t("gateway.study.library_lookup_unlinked"), {
-                    variant: "warning",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_lookup_unlinked"),
+                    {
+                        variant: "warning",
+                    },
+                );
             const importedDefinitions = [];
             const definitionRelationship = layer.relationships.find(
                 ({ targetLayer }) =>
@@ -326,11 +338,11 @@ export function bindLookupProviders(
             draft.dictionarySource = imported?.suggestion.dictionarySource;
             button.hidden = true;
             button.dataset.libraryLookupApplied = form.libraryLookupLabel;
-            showToast(i18n.t("gateway.study.library_lookup_applied"), {
+            showToast(i18n.translate("gateway.study.library_lookup_applied"), {
                 variant: "success",
             });
         } catch {
-            showToast(i18n.t("gateway.study.library_lookup_error"), {
+            showToast(i18n.translate("gateway.study.library_lookup_error"), {
                 variant: "error",
             });
         } finally {

@@ -310,7 +310,9 @@ for (const installationFailure of ["post", "poll", "missing"]) {
                 page.toasts.some(
                     (toast) =>
                         toast.message ===
-                        page.i18n.t("ui.app.modules.installation_unknown"),
+                        page.i18n.translate(
+                            "ui.app.modules.installation_unknown",
+                        ),
                 ),
             );
             page.pageRoot.querySelector("[data-module-recheck]").click();
@@ -351,7 +353,7 @@ test("successful enabled-module update retains the server restart requirement wi
                 page.toasts.some(
                     (toast) =>
                         toast.message ===
-                        page.i18n.t("ui.app.modules.restart_required"),
+                        page.i18n.translate("ui.app.modules.restart_required"),
                 ),
             "restart required",
         );

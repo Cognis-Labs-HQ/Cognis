@@ -47,7 +47,9 @@ function initializeNotificationPreferences(
     }
 
     async function loadCategories() {
-        const res = await apiFetch("/api/v1/notify/categories");
+        const res = await apiFetch(
+            `/api/v1/notify/categories?lang=${encodeURIComponent(i18n.locale)}`,
+        );
         if (!res.ok) return;
         const payload = await res.json();
         categories = payload.data ?? [];
@@ -88,11 +90,11 @@ function initializeNotificationPreferences(
         if (!container) return;
 
         if (!providers.length) {
-            container.innerHTML = `<p>${i18n.t("ui.app.settings.notif_no_providers")}</p>`;
+            container.innerHTML = `<p>${i18n.translate("ui.app.settings.notif_no_providers")}</p>`;
             return;
         }
         if (!categories.length) {
-            container.innerHTML = `<p>${i18n.t("ui.app.settings.notif_no_categories")}</p>`;
+            container.innerHTML = `<p>${i18n.translate("ui.app.settings.notif_no_categories")}</p>`;
             return;
         }
 
@@ -122,7 +124,7 @@ function initializeNotificationPreferences(
             .join("");
 
         container.innerHTML = `
-      <h3>${i18n.t("ui.app.settings.notif_matrix_heading")}</h3>
+      <h3>${i18n.translate("ui.app.settings.notif_matrix_heading")}</h3>
       <table class="notif-matrix">
         <thead><tr><th></th>${headerCells}</tr></thead>
         <tbody>${rows}</tbody>
@@ -149,7 +151,9 @@ function initializeNotificationPreferences(
                     ) {
                         checkbox.checked = false;
                         showToast(
-                            i18n.t("ui.app.settings.notif_email_required_body"),
+                            i18n.translate(
+                                "ui.app.settings.notif_email_required_body",
+                            ),
                             { variant: "warning" },
                         );
                         return;
@@ -236,8 +240,8 @@ export function createSettingsSection({ i18n, root, markDirty }) {
 
     return {
         id: "notifications",
-        label: i18n.t("ui.reuse.notifications"),
-        heading: i18n.t("ui.reuse.notifications"),
+        label: i18n.translate("ui.reuse.notifications"),
+        heading: i18n.translate("ui.reuse.notifications"),
         preferenceKey: "settings-notifications-layout",
         renderContent: () => `<div id="notif-matrix-container"></div>`,
         onRender: () => {

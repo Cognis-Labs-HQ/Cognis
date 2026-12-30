@@ -4,6 +4,8 @@
 
 ## インターフェース
 
+`auth:listRegistrationProviders` で `includeRegistered` を指定すると、ポリシー設定に登録済みの SSO モジュールも含まれます。アカウント作成には引き続き有効なプロバイダーが必要です。
+
 CTX の `auth:listAccessRoles` は対応するロールを返します。`auth:listRegistrationProviders` は有効なログインアダプターの ID、名前、SSO 区分を返します。`auth:registerProvider` で追加したプロバイダーもアダプターの状態に従います。
 
 ### アーキテクチャ

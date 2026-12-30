@@ -103,6 +103,7 @@ function renderAvatar(profile) {
     const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
     return renderer.buildMarkup({
         avatarKey: profile?.avatarKey,
+        username: profile?.handle,
         label: profile?.displayName || profile?.handle || "",
         colorSeed: profile?.handle || profile?.displayName || "",
         avatarClass: "profile-mini-preview__avatar-content",
@@ -158,7 +159,7 @@ async function showPreview(link) {
             ? preview.querySelector("img[data-avatar-key]")
             : null;
     if (!retainedImage)
-        preview.innerHTML = `<div class="profile-mini-preview__loading">${escapeHtml(previewI18n?.t("ui.reuse.loading") ?? "…")}</div>`;
+        preview.innerHTML = `<div class="profile-mini-preview__loading">${escapeHtml(previewI18n?.translate("ui.reuse.loading") ?? "…")}</div>`;
     positionPreview(link, preview);
 
     const result = await loadProfilePreview(handle, context);
@@ -192,13 +193,13 @@ async function showPreview(link) {
         : "";
     const stats = [
         profile.followerCount != null
-            ? `${profile.followerCount} ${previewI18n?.t("ui.reuse.followers") ?? ""}`
+            ? `${profile.followerCount} ${previewI18n?.translate("ui.reuse.followers") ?? ""}`
             : null,
         profile.followingCount != null
-            ? `${profile.followingCount} ${previewI18n?.t("ui.reuse.following") ?? ""}`
+            ? `${profile.followingCount} ${previewI18n?.translate("ui.reuse.following") ?? ""}`
             : null,
         profile.postCount != null
-            ? `${profile.postCount} ${previewI18n?.t("ui.reuse.posts") ?? ""}`
+            ? `${profile.postCount} ${previewI18n?.translate("ui.reuse.posts") ?? ""}`
             : null,
     ]
         .filter(Boolean)

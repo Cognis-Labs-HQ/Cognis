@@ -10,7 +10,7 @@ function mount() {
     controller?.detach();
     owner = new AbortController();
     const builder = createFormBuilder(
-        { i18n: { t: String }, escapeHtml },
+        { i18n: { translate: String }, escapeHtml },
         {
             formId: "headings",
             formClassName: "grid-label-form",

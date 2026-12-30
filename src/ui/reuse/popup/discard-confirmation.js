@@ -10,8 +10,8 @@ import { escapeHtml } from "../escape-html.js";
 export async function confirmPopupDiscard(i18n, signal) {
     const decision = await openPopup({
         signal,
-        title: i18n.t("ui.reuse.unsaved_changes"),
-        body: `<p>${escapeHtml(i18n.t("ui.reuse.close_form_warning"))}</p>`,
+        title: i18n.translate("ui.reuse.unsaved_changes"),
+        body: `<p>${escapeHtml(i18n.translate("ui.reuse.close_form_warning"))}</p>`,
         variant: "warning",
         onOpen: (overlay) => {
             overlay.querySelector('[data-popup-action="keep"]').focus();
@@ -19,12 +19,12 @@ export async function confirmPopupDiscard(i18n, signal) {
         actions: [
             {
                 id: "discard",
-                label: i18n.t("ui.reuse.discard"),
+                label: i18n.translate("ui.reuse.discard"),
                 variant: "cancel",
             },
             {
                 id: "keep",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "neutral",
             },
         ],

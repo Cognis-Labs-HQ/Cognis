@@ -362,7 +362,7 @@ test("editing retains transformed text when rebuilding the label from selected r
         entry: sentence,
         entries,
         schemas: [schema],
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
     });
     assert.equal(form.elements.label.value, "水はあります！");
 });

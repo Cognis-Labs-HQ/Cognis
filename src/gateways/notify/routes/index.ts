@@ -1,3 +1,4 @@
+import { localizeCategories } from "./categories.js";
 import { createDeliveryPoller } from "../../reuse/delivery-poll.js";
 import type { BootstrapLog } from "@cognis/core";
 import {
@@ -402,7 +403,14 @@ export function createNotificationRoutes(
                 return true;
             }
             res.writeHead(200, { "content-type": "application/json" });
-            res.end(JSON.stringify({ data: gateway.listCategories() }));
+            res.end(
+                JSON.stringify({
+                    data: await localizeCategories(
+                        gateway.listCategories(),
+                        url,
+                    ),
+                }),
+            );
             return true;
         }
 

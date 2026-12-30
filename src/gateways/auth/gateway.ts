@@ -15,6 +15,7 @@ import type { LocalAccountStore } from "./reuse/account-store.js";
 export type { AuthContext, AuthGateway };
 
 export interface AuthConfigField {
+    sizeUnit?: string;
     key: string;
     label: string;
     type: "text" | "password" | "number" | "boolean";

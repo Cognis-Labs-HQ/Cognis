@@ -498,11 +498,11 @@ export async function requestKeyringUnlock(options = {}) {
         if (!identityGuard.currentBinding() || !keyringExists) return false;
         const i18n = options.i18n ?? (await loadKeyringI18n());
         const message = i18n
-            .t("adapter.auth.keyring.unlock_message")
+            .translate("adapter.auth.keyring.unlock_message")
             .replace("{{component}}", request.component)
             .replace("{{action}}", request.action)
             .replace("{{process}}", request.process);
-        const prompt = i18n.t("adapter.auth.keyring.unlock_prompt");
+        const prompt = i18n.translate("adapter.auth.keyring.unlock_prompt");
         const passwordPrompt = options.passwordPrompt ?? requestKeyringPassword;
         const password = await passwordPrompt({
             i18n,
@@ -518,7 +518,7 @@ export async function requestKeyringUnlock(options = {}) {
         const unlocked = await unlockKeyring(password);
         if (!unlocked) {
             const { showToast } = await import("/static/reuse/toast.js");
-            showToast(i18n.t("adapter.auth.keyring.unlock_failed"), {
+            showToast(i18n.translate("adapter.auth.keyring.unlock_failed"), {
                 variant: "warning",
             });
         }
@@ -572,18 +572,24 @@ async function renderManualUnlockButton() {
         button.textContent = "🔒";
         document.querySelector(".app-shell")?.append(button);
     }
-    button.title = i18n.t("adapter.auth.keyring.manual_unlock");
+    button.title = i18n.translate("adapter.auth.keyring.manual_unlock");
     button.setAttribute(
         "aria-label",
-        i18n.t("adapter.auth.keyring.manual_unlock"),
+        i18n.translate("adapter.auth.keyring.manual_unlock"),
     );
     button.onclick = async () => {
         await requestKeyringUnlock({
             manual: true,
             request: {
-                component: i18n.t("adapter.auth.keyring.component_name"),
-                action: i18n.t("adapter.auth.keyring.request_action_unlock"),
-                process: i18n.t("adapter.auth.keyring.request_process_keyring"),
+                component: i18n.translate(
+                    "adapter.auth.keyring.component_name",
+                ),
+                action: i18n.translate(
+                    "adapter.auth.keyring.request_action_unlock",
+                ),
+                process: i18n.translate(
+                    "adapter.auth.keyring.request_process_keyring",
+                ),
             },
         });
     };

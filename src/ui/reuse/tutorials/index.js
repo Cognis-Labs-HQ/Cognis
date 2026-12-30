@@ -48,7 +48,7 @@ export function installTutorials(ctx) {
         feedback: async (kind) => {
             const i18n = await localize();
             ctx.capabilities.get("ui:showToast")?.(
-                i18n.t(
+                i18n.translate(
                     kind === "completion"
                         ? "ui.tutorial.progress_error"
                         : "ui.tutorial.error",
@@ -81,7 +81,7 @@ export function installTutorials(ctx) {
                 void localize()
                     .then((i18n) =>
                         ctx.capabilities.get("ui:showToast")?.(
-                            i18n.t(
+                            i18n.translate(
                                 error?.message?.includes("completion")
                                     ? "ui.tutorial.progress_error"
                                     : "ui.tutorial.error",

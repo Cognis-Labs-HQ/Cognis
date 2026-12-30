@@ -27,7 +27,7 @@ for (const [code, key] of [
         );
         const client = await createTfaLoginClient({
             root: {},
-            baseI18n: { t: (value) => `translated:${value}` },
+            baseI18n: { translate: (value) => `translated:${value}` },
         });
         assert.equal(client.resolveErrorMessage(code), `translated:${key}`);
     });
