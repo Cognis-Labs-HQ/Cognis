@@ -104,7 +104,12 @@ export function prepareDiscoveredCatalog(
 }
 
 /** A single server operation can change several providers, including dependents without tasks. */
-export function reconcileLifecycle(previous, installed, dispatch) {
+export function reconcileLifecycle(
+    previous,
+    installed,
+    dispatch,
+    include = () => true,
+) {
     const current = new Map(installed.map((module) => [module.uuid, module]));
     const changes = [];
     for (const prior of previous) {
@@ -126,7 +131,8 @@ export function reconcileLifecycle(previous, installed, dispatch) {
         if (module.status === "enabled") changes.push([module, "enable"]);
 
     // Notify each module, then invalidate routes and reload providers once.
-    changes.forEach(([module, action], index) =>
-        dispatch(module, action, index === changes.length - 1),
+    const observed = changes.filter(([module]) => include(module.uuid));
+    observed.forEach(([module, action], index) =>
+        dispatch(module, action, index === observed.length - 1),
     );
 }

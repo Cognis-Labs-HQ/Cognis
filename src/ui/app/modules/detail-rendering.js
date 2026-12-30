@@ -1,3 +1,6 @@
+import { escapeHtml } from "../../reuse/escape-html.js";
+import { hasModuleUpdate, moduleChangeDirection } from "./presentation.js";
+
 export function renderRepositoryLink({ module, resolveUrl, escapeHtml }) {
     const repositoryUrl = resolveUrl(module);
     if (!repositoryUrl) return "";
@@ -43,18 +46,18 @@ export const createSelectedBranchResolver =
                 module.defaultBranch,
         );
 
-export function renderActions(
+export function renderLifecycleActions({
+    hint = "",
     module,
-    {
-        pendingAction,
-        i18n,
-        escapeHtml,
-        selectedBranch,
-        hasModuleUpdate,
-        moduleChangeDirection,
-        dependencyHint,
-    },
-) {
+    i18n,
+    pendingAction,
+    uncertain,
+    uncertaintyKind,
+    selectedBranch,
+}) {
+    if (uncertain) {
+        return `<span role="status">${escapeHtml(i18n.translate(uncertaintyKind === "installation" ? "ui.app.modules.installation_unknown" : "ui.app.modules.outcome_unknown"))}</span><button type="button" class="btn-neutral" data-module-recheck="${escapeHtml(module.uuid)}"${Boolean(pendingAction) ? " disabled" : ""}>${escapeHtml(i18n.translate("ui.app.modules.recheck_state"))}</button>`;
+    }
     if (module.restartRequired) {
         return `<button type="button" class="btn-neutral" disabled>${escapeHtml(i18n.translate("ui.app.modules.restart_required"))}</button>`;
     }
@@ -70,32 +73,21 @@ export function renderActions(
     const installedPending = ["change-channel", "force-update"].includes(
         pendingAction,
     );
-    function buttonContent(label, pending) {
-        const text = escapeHtml(label);
-        if (!pending) return text;
-        return `<span>${text}</span>`;
-    }
-    const installedState = `<button type="button" class="btn-neutral${installedPending ? " button-loading" : ""}" disabled${installedPending ? ' aria-busy="true"' : ""}>${buttonContent(installedLabel, installedPending)}</button>`;
+    const installedState = `<button type="button" class="btn-neutral${installedPending ? " button-loading" : ""}" disabled${installedPending ? ' aria-busy="true"' : ""}>${escapeHtml(installedLabel)}</button>`;
     if (module.status === "enabled") {
         return `${installedState}${hasModuleUpdate(module, selectedBranch(module)) ? renderLifecycleButton(module, "update", "confirm") : ""}${renderLifecycleButton(module, "disable", "cancel")}`;
     }
     return `${installedState}${hasModuleUpdate(module, selectedBranch(module)) ? renderLifecycleButton(module, "update", "confirm") : ""}${renderLifecycleButton(module, "enable", "confirm")}${renderLifecycleButton(module, "uninstall", "cancel")}`;
 
     function renderLifecycleButton(module, action, consequence) {
-        const isPending =
-            pendingAction === action ||
-            (action === "update" &&
-                ["upgrade", "downgrade"].includes(pendingAction));
+        const isPending = pendingAction === action;
         const isBlocked = Boolean(pendingAction);
         const updateDirection =
             action === "update"
-                ? isPending
-                    ? pendingAction
-                    : moduleChangeDirection(module, selectedBranch(module))
+                ? moduleChangeDirection(module, selectedBranch(module))
                 : action;
         const pendingLabelKey =
             {
-                update: "ui.app.modules.updating",
                 enable: "ui.app.modules.enabling",
                 disable: "ui.app.modules.disabling",
                 uninstall: "ui.app.modules.uninstalling",
@@ -105,10 +97,7 @@ export function renderActions(
         const labelKey = isPending
             ? pendingLabelKey
             : `ui.${["upgrade", "downgrade"].includes(updateDirection) ? "app.modules" : "reuse"}.${updateDirection}`;
-        const hint = ["enable", "install"].includes(action)
-            ? dependencyHint()
-            : "";
-        return `<button type="button"${hint ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${buttonContent(i18n.translate(labelKey), isPending)}</button>`;
+        return `<button type="button"${hint && ["enable", "install"].includes(action) ? ` title="${escapeHtml(hint)}"` : ""} class="btn-${consequence}${isPending ? " button-loading" : ""}" data-module-${action}="${escapeHtml(module.uuid)}"${isBlocked ? " disabled" : ""}${isPending ? ' aria-busy="true"' : ""}>${escapeHtml(i18n.translate(labelKey))}</button>`;
     }
 }
 

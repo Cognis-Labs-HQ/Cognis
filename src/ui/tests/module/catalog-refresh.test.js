@@ -1,4 +1,3 @@
-import * as localePolicy from "../../reuse/locale-policy.js";
 import * as storeView from "../../app/modules/store-view.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides, settingsSignal } from "../../app/modules/guides.js";
@@ -13,6 +12,8 @@ import * as filters from "../../app/modules/filters.js";
 import * as presentation from "../../app/modules/presentation.js";
 import * as detailRendering from "../../app/modules/detail-rendering.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
+import { flowHost } from "../../reuse/tests/fixtures/flow-host.js";
+import * as dependencies from "../../app/modules/dependencies.js";
 import { replaceMountScope } from "../../reuse/mount-scope.js";
 
 const missing = (key) =>
@@ -172,6 +173,98 @@ async function fixture(
         composerOptions.toolbar[0].render();
     };
     const unused = () => assert.fail("unexpected action");
+    const api = {
+        loadModuleTasks: async () => structuredClone(tasks),
+        loadMarketplaceState: async (etag) => {
+            operations.push("state-poll");
+            const current = `"fixture-${snapshotVersion}"`;
+            return etag === current
+                ? null
+                : {
+                      etag: current,
+                      sources: structuredClone(sourceList),
+                      installed: structuredClone(initial),
+                      cached: structuredClone(initial),
+                  };
+        },
+        loadAvailableModules: async (sourceUuids, forceRefresh) => {
+            operations.push("source-scan");
+            handlers.set("last-scan", { sourceUuids, forceRefresh });
+            return {
+                modules: structuredClone(initial),
+                sourceFailures,
+            };
+        },
+        moduleMutationUncertainty: () => undefined,
+        installModule: async (module, branch, enabled, { action }) => {
+            operations.push([branch, enabled, action].join("/"));
+            await install;
+            operations.push(`installed:${module.id}`);
+            return { version: "4.0.2", restartRequired: true };
+        },
+        setModuleEnabled: async (id, enabled) =>
+            operations.push(`${enabled ? "enabled" : "disabled"}:${id}`),
+        saveModuleReleaseChannel: unused,
+        uninstallModule: unused,
+        deleteModuleConfig: unused,
+    };
+    const activation = {
+        mountConfigurationLinks() {},
+        activateModule: unused,
+        enableModuleWithIntegrityCheck: async () => {
+            operations.push("reenabled");
+            if (settings) await settings.enable;
+            return true;
+        },
+        modulePreferenceLabels: () => ({ i18n }),
+    };
+    const host = flowHost();
+    host.ctx.capabilities.contribute("ui:moduleTutorialTargets", {
+        settingsSignal: () => settings?.signal,
+    });
+    const ownedOperations = loadTestModule(
+        new URL("../../app/modules/operations.js", import.meta.url),
+        {
+            "../../reuse/escape-html.js": { escapeHtml },
+            "../../reuse/popup.js": { openPopup: unused },
+            "./api.js": api,
+            "./activation.js": activation,
+            "./preferences.js": {
+                openModulePreferences: async (_module, _labels, options) => {
+                    assert.ok(settings, "unexpected preferences opening");
+                    assert.equal(options?.signal, settings.captured);
+                    assert.equal(options.signal.aborted, true);
+                    operations.push("cancelled-preferences");
+                    return null;
+                },
+            },
+            "./presentation.js": presentation,
+            "./release-channels.js": { selectReleaseChannel: unused },
+            "./uninstall.js": { confirmModuleUninstall: unused },
+        },
+    );
+    const lifecycleModule = loadTestModule(
+        new URL("../../app/modules/lifecycle.js", import.meta.url),
+        {
+            "../../reuse/ui-ctx.js": {
+                uiCtx: host.ctx,
+            },
+            "./operations.js": ownedOperations,
+            "./api.js": {
+                loadMarketplaceState: unused,
+                moduleMutationUncertainty: unused,
+                setModuleEnabled: unused,
+            },
+            "./dependencies.js": {
+                resolveModuleLifecycleErrorMessage: () => null,
+            },
+            "../../reuse/toast.js": {
+                showToast: (message, options) =>
+                    messages.push({ message, ...options }),
+            },
+        },
+        { window, Event, CustomEvent },
+    );
     const scope = new AbortController();
     context.after(() => scope.abort());
     const page = await importTestModule(
@@ -179,6 +272,22 @@ async function fixture(
         {
             "../../reuse/capabilities.js": createDiagnosticFixture(),
             "./guides.js": { guides, settingsSignal },
+            "./lifecycle.js": {
+                ...lifecycleModule,
+                dispatchModuleLifecycleRefresh: (
+                    module,
+                    action,
+                    source,
+                    refreshNavigation = true,
+                ) =>
+                    lifecycle.push([
+                        module.id,
+                        module.status,
+                        action,
+                        refreshNavigation,
+                    ]),
+            },
+            "./activation.js": activation,
             "./catalog.js": catalog,
             "./filters.js": filters,
             "./store-view.js": storeView,
@@ -231,14 +340,7 @@ async function fixture(
             "../../reuse/mount-scope.js": { replaceMountScope },
             "../../reuse/hamburger-menu.js": { openHamburgerMenu: unused },
             "../../reuse/ui-ctx.js": {
-                uiCtx: {
-                    capabilities: {
-                        get: (id) =>
-                            id === "ui:moduleTutorialTargets"
-                                ? { settingsSignal: () => settings?.signal }
-                                : undefined,
-                    },
-                },
+                uiCtx: host.ctx,
             },
             "./carousel.js": {
                 initializeScreenshotCarousels: () => () =>
@@ -246,64 +348,7 @@ async function fixture(
                 revealLoadedModulePictures: () => operations.push("pictures"),
                 updateScreenshotCarousel: unused,
             },
-            "./api.js": {
-                loadModuleTasks: async () => structuredClone(tasks),
-                loadMarketplaceState: async (etag) => {
-                    operations.push("state-poll");
-                    const current = `"fixture-${snapshotVersion}"`;
-                    return etag === current
-                        ? null
-                        : {
-                              etag: current,
-                              tasks: structuredClone(tasks),
-                              sources: structuredClone(sourceList),
-                              installed: structuredClone(initial),
-                              cached: structuredClone(initial),
-                          };
-                },
-                loadAvailableModules: async (sourceUuids, forceRefresh) => {
-                    operations.push("source-scan");
-                    handlers.set("last-scan", { sourceUuids, forceRefresh });
-                    return {
-                        modules: structuredClone(initial),
-                        sourceFailures,
-                    };
-                },
-                installModule: async (module, branch, enabled, action) => {
-                    operations.push([branch, enabled, action].join("/"));
-                    await install;
-                    operations.push(`installed:${module.id}`);
-                    return { version: "4.0.2" };
-                },
-                setModuleEnabled: async (id, enabled) =>
-                    operations.push(
-                        `${enabled ? "enabled" : "disabled"}:${id}`,
-                    ),
-                saveModuleReleaseChannel: unused,
-                uninstallModule: unused,
-                deleteModuleConfig: unused,
-            },
-            "./activation.js": {
-                activateModule: unused,
-                dispatchLifecycleRefresh: (
-                    module,
-                    action,
-                    refreshNavigation = true,
-                ) =>
-                    lifecycle.push([
-                        module.id,
-                        module.status,
-                        action,
-                        refreshNavigation,
-                    ]),
-                mountConfigurationLinks: () => {},
-                enableModuleWithIntegrityCheck: async () => {
-                    operations.push("reenabled");
-                    if (settings) await settings.enable;
-                    return true;
-                },
-                modulePreferenceLabels: () => ({ i18n }),
-            },
+            "./api.js": api,
             "./presentation.js": {
                 ...presentation,
                 ...localized,
@@ -329,12 +374,7 @@ async function fixture(
                 loadAuthenticatedModuleAssets: async (modules) =>
                     assert.ok(Array.isArray(modules)),
             },
-            "./dependencies.js": {
-                dependencyMessage: () => "",
-                confirmModuleDependencies: unused,
-                resolveInstallDependencies: unused,
-                resolveModuleLifecycleErrorMessage: () => null,
-            },
+            "./dependencies.js": dependencies,
             "./release-channels.js": {
                 releaseChannels: (module) => module.branches ?? [],
                 selectReleaseChannel: unused,
@@ -439,8 +479,20 @@ test("a Japanese update can redraw safely while another module's catalog transla
         false,
     );
     assert.match(state.sidebar.outerHTML, /Audio/);
-    assert.doesNotMatch(state.sidebar.outerHTML, /Speech/);
-    assert.ok(state.operations.includes("master/true/upgrade"));
+    assert.deepEqual(
+        state.operations.filter(
+            (operation) =>
+                operation.startsWith("disabled:") || operation === "reenabled",
+        ),
+        ["disabled:study-language-ja"],
+    );
+    assert.ok(
+        state.messages.some(
+            ({ message }) =>
+                message ===
+                state.i18n.translate("ui.app.modules.restart_required"),
+        ),
+    );
     release();
     await new Promise(setImmediate);
 });
@@ -606,8 +658,13 @@ for (const failTranslations of ["name", "tag", "bundle"]) {
                 `module.elevenlabs.tts.${failTranslations}`,
             );
 
+        const countScans = () =>
+            state.operations.filter((operation) => operation === "source-scan")
+                .length;
+        const scansBeforeRefresh = countScans();
         state.repairTranslations();
         await state.clickButton({ id: "module-source-refresh" });
+        assert.equal(countScans(), scansBeforeRefresh + 1);
         assert.deepEqual(state.handlers.get("last-scan"), {
             sourceUuids: undefined,
             forceRefresh: true,
@@ -667,13 +724,14 @@ test("a click reserves its module immediately while other actions and shared sta
     const update = () => state.clickButton({ attribute: "data-module-update" });
     assert.match(state.storeMarkup, /Enabled · Upgrade/);
     const first = update();
+    await new Promise(setImmediate);
     assert.match(state.storeMarkup, /Japanese · Upgrade[\s\S]*Queued/);
     await update();
-    await state.clickButton({
+    const second = state.clickButton({
         attribute: "data-module-disable",
         uuid: "elevenlabs-tts",
     });
-    assert.ok(state.operations.includes("disabled:elevenlabs-tts"));
+    assert.ok(!state.operations.includes("disabled:elevenlabs-tts"));
     assert.equal(
         state.operations.filter((entry) => entry === "master/true/upgrade")
             .length,
@@ -694,7 +752,8 @@ test("a click reserves its module immediately while other actions and shared sta
     assert.equal(state.storeMarkup.match(/Japanese · Upgrade/g)?.length, 1);
     assert.match(state.storeMarkup, /pagination-controls[\s\S]*Page 1 of 1/);
     resolve();
-    await first;
+    await Promise.all([first, second]);
+    assert.ok(state.operations.includes("disabled:elevenlabs-tts"));
     tasks[0].status = "completed";
     state.handlers.get("tasks")();
     await new Promise(setImmediate);

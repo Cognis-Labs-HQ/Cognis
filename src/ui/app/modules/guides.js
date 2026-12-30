@@ -47,7 +47,7 @@ export const guides = [
                         id: "install-and-update",
                         when: ({ targetAvailable }) => targetAvailable,
                         selector:
-                            ".module-store-card-actions>button:not(:disabled)",
+                            ".module-store-card-actions>button:not(:disabled):not([data-module-recheck])",
                         targetMatch: "first",
                         titleKey:
                             "ui.tutorial.marketplace.browse.install.and.update.title",
@@ -64,7 +64,16 @@ export const guides = [
                         bodyKey: "ui.tutorial.marketplace.browse.history.body",
                     },
                     {
-                        highlightNext: false,
+                        highlightNext: true,
+                        id: "check-state",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        selector: "[data-module-recheck]:not(:disabled)",
+                        targetMatch: "first",
+                        titleKey: "ui.tutorial.marketplace.check.state.title",
+                        bodyKey: "ui.tutorial.marketplace.check.state.body",
+                    },
+                    {
+                        highlightNext: true,
                         id: "review-source",
                         interaction: "target",
                         group: "marketplace-settings",
@@ -150,6 +159,15 @@ export const guides = [
                             "ui.tutorial.marketplace.details.configure.module.title",
                         bodyKey:
                             "ui.tutorial.marketplace.details.configure.module.body",
+                    },
+                    {
+                        highlightNext: true,
+                        id: "check-state",
+                        when: ({ targetAvailable }) => targetAvailable,
+                        selector: "[data-module-recheck]:not(:disabled)",
+                        targetMatch: "first",
+                        titleKey: "ui.tutorial.marketplace.check.state.title",
+                        bodyKey: "ui.tutorial.marketplace.check.state.body",
                     },
                     {
                         highlightNext: true,

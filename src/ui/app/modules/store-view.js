@@ -142,3 +142,29 @@ export function createStoreView(root, i18n, signal, activityTemplate) {
     }
     return { render, refresh };
 }
+
+export function storeElements(i18n, renderStore) {
+    return [
+        {
+            id: "module-store",
+            label: i18n.translate("ui.reuse.modules"),
+            pinned: true,
+            gridSize: {
+                default: [12, 8],
+                min: [6, 5],
+                max: "full",
+            },
+            render: renderStore,
+        },
+    ];
+}
+
+export function pendingModuleTask(uuid, serverTasks, pendingModuleActions) {
+    return (
+        serverTasks.find(
+            (task) =>
+                task.moduleUuid === uuid &&
+                ["queued", "running"].includes(task.status),
+        ) ?? pendingModuleActions.get(uuid)
+    );
+}
