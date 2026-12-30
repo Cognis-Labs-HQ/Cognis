@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@cognis/core";
 import { readFile } from "node:fs/promises";
 
 const XML_ENTITIES: Record<string, string> = {
@@ -11,7 +12,7 @@ const XML_ENTITIES: Record<string, string> = {
 export function notificationMessages(
     xml: string,
     prefix: string,
-    englishXml = xml,
+    fallbackXml = xml,
     values: Record<string, string> = {},
 ): { subject: string; body: string } {
     const strings = (source: string) =>
@@ -22,12 +23,12 @@ export function notificationMessages(
             ),
         );
     const preferred = strings(xml);
-    const english = xml === englishXml ? preferred : strings(englishXml);
+    const fallback = xml === fallbackXml ? preferred : strings(fallbackXml);
     const get = (suffix: string) => {
         const key = `adapter.study.library.notification_${prefix}_${suffix}`;
         const value = preferred.get(key)?.trim()
             ? preferred.get(key)
-            : english.get(key);
+            : fallback.get(key);
         if (!value?.trim())
             throw new Error(`missing_notification_translation:${key}`);
         return value
@@ -66,15 +67,15 @@ export function createNotificationMessages(): (
         return pending;
     };
     return async (prefix, values = {}) => {
-        const english = await catalog("en");
+        const fallback = await catalog(DEFAULT_LOCALE);
         return Object.fromEntries(
             await Promise.all(
-                ["en", "de", "ja", "id"].map(async (locale) => [
+                SUPPORTED_LOCALES.map(async (locale) => [
                     locale,
                     notificationMessages(
                         await catalog(locale),
                         prefix,
-                        english,
+                        fallback,
                         values,
                     ),
                 ]),

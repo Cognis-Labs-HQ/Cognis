@@ -142,7 +142,10 @@ export function showLoginReasonToast({ reason, i18n, showToast }) {
             "ui.app.login.reason.sso_provider_unavailable",
     }[reason];
     if (!key) return null;
-    return showToast(i18n.t(key), { variant: "error", permanent: true });
+    return showToast(i18n.translate(key), {
+        variant: "error",
+        permanent: true,
+    });
 }
 
 export function createLoginReasonNotifier(options) {

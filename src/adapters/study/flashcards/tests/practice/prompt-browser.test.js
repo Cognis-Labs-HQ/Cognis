@@ -50,7 +50,7 @@ test(
             cleanup=mountPractice(document.body,{
                 templates,mode:"reading",entries:entries.slice(0,count),detail:{entry:entries[0],references:[]},
                 schemas:[{id:"en",language:"en",layers:[{id:"words",fields:[]}]}],
-                i18n:{t:key=>key},signal:new AbortController().signal,authenticated:false,onNext:()=>{},
+                i18n:{translate:key=>key},signal:new AbortController().signal,authenticated:false,onNext:()=>{},
             });
         };
         window.showPractice(2);

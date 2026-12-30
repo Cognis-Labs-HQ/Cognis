@@ -162,10 +162,10 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         return ctx.gatewayRegistry.get("registration")?.status !== "disabled";
     }
 
-    const listProviders = () =>
-        ctx.capabilities.get<() => RegistrationProvider[]>(
-            "auth:listRegistrationProviders",
-        )?.() ?? [];
+    const listProviders = (includeRegistered = false) =>
+        ctx.capabilities.get<
+            (options: { includeRegistered: boolean }) => RegistrationProvider[]
+        >("auth:listRegistrationProviders")?.({ includeRegistered }) ?? [];
     const preflight = registerRegistrationPreflight({
         ctx,
         gateway,
@@ -192,7 +192,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
             isGatewayEnabled,
             ctx.log,
             routeContext,
-            listProviders,
+            () => listProviders(true),
         ),
         "registration",
     );
@@ -216,7 +216,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     );
     ctx.uiRegistry?.registerAdminSection({
         id: "registration",
-        label: "Registration",
+        label: "ui.reuse.registration",
         isEnabled: isGatewayEnabled,
         scriptUrl: "/static/gateways/registration/admin-section.js",
         stringsBaseUrl: "/static/gateways/registration/languages",

@@ -1,3 +1,4 @@
+import { EVENTS_CATEGORY } from "../search-categories.js";
 import { mountCalendarEventPreviews } from "../calendar-event-preview.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import {
@@ -225,7 +226,7 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         await reloadState();
     } catch {
         if (signal?.aborted) return;
-        showToast(i18n.t("gateway.calendar.load_failed"), "error");
+        showToast(i18n.translate("gateway.calendar.load_failed"), "error");
     }
 
     if (signal?.aborted) return;
@@ -271,7 +272,7 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         );
     }
 
-    function collectCalendarSearchGroups() {
+    function collectCalendarSearchGroups({ i18n }) {
         const items = allCalendarEvents().map((event) => {
             const timeLabel = `${formatDateTime(event.startAt)} - ${formatDateTime(event.endAt)}`;
             return {
@@ -295,7 +296,15 @@ export async function mount(root, { signal, shareContext = null } = {}) {
                     .join(" "),
             };
         });
-        return items.length ? [{ category: "Calendar Events", items }] : [];
+        return items.length
+            ? [
+                  {
+                      category: EVENTS_CATEGORY,
+                      categoryLabel: i18n.translate("ui.layout.search.events"),
+                      items,
+                  },
+              ]
+            : [];
     }
 
     function allUpcomingEvents() {
@@ -421,14 +430,14 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         elements: [
             {
                 id: "calendar-view",
-                label: i18n.t("gateway.calendar.calendar_view"),
+                label: i18n.translate("gateway.calendar.calendar_view"),
                 pinned: true,
                 gridSize: { default: [12, 9], min: [6, 6], max: "full" },
                 responsive: true,
                 render: ({ layout }) => {
                     const compact = layout !== "regular";
                     return `
-          <section class="calendar-section calendar-pane" tabindex="0" aria-label="${escapeHtml(i18n.t("gateway.calendar.calendar_view"))}">
+          <section class="calendar-section calendar-pane" tabindex="0" aria-label="${escapeHtml(i18n.translate("gateway.calendar.calendar_view"))}">
             <header class="calendar-view-header" data-composer-header>
               ${renderCalendarNavigation(selectedView, activeDate, i18n)}
               ${renderCalendarViewSwitcher(calendarUi.CALENDAR_VIEWS, selectedView, i18n, activeDate)}
@@ -474,12 +483,12 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         toolbar: [
             {
                 id: "calendar-manager",
-                label: i18n.t("gateway.calendar.my_calendars"),
+                label: i18n.translate("gateway.calendar.my_calendars"),
                 render: () => `
           <section class="toolbar-section calendar-toolbar-section">
             <header class="calendar-toolbar-heading">
-              <h3>${i18n.t("gateway.calendar.my_calendars")}</h3>
-              <button type="button" class="calendar-toolbar-add btn-confirm" id="calendar-create-trigger" aria-label="${i18n.t("gateway.calendar.create_calendar")}">${i18n.t("gateway.calendar.new_calendar_short")}</button>
+              <h3>${i18n.translate("gateway.calendar.my_calendars")}</h3>
+              <button type="button" class="calendar-toolbar-add btn-confirm" id="calendar-create-trigger" aria-label="${i18n.translate("gateway.calendar.create_calendar")}">${i18n.translate("gateway.calendar.new_calendar_short")}</button>
             </header>
             <div id="calendar-toolbar-list">${calendarUi.renderCalendarToolbarList(calendars, selectedCalendarId, i18n)}</div>
             <div id="calendar-toolbar-summary">${calendarUi.renderPendingEvents(allPendingEvents(), i18n)}</div>
@@ -488,11 +497,11 @@ export async function mount(root, { signal, shareContext = null } = {}) {
             },
             {
                 id: "upcoming-events",
-                label: i18n.t("gateway.calendar.upcoming_events"),
+                label: i18n.translate("gateway.calendar.upcoming_events"),
                 render: () => `
           <section class="toolbar-section calendar-toolbar-section">
             <header class="calendar-toolbar-heading">
-              <h3>${i18n.t("gateway.calendar.upcoming_events")}</h3>
+              <h3>${i18n.translate("gateway.calendar.upcoming_events")}</h3>
             </header>
             <div id="calendar-toolbar-upcoming">${calendarUi.renderToolbarSummary(allUpcomingEvents(), /* pendingEvents */ [], i18n)}</div>
           </section>
@@ -502,8 +511,8 @@ export async function mount(root, { signal, shareContext = null } = {}) {
         preferenceKey: "calendar-layout",
         i18n,
         pageContext: {
-            title: i18n.t("gateway.calendar.page_title"),
-            subtitle: i18n.t("gateway.calendar.page_subtitle"),
+            title: i18n.translate("gateway.calendar.page_title"),
+            subtitle: i18n.translate("gateway.calendar.page_subtitle"),
         },
         onRender: () => {
             bindViewInteractions();
@@ -592,31 +601,31 @@ export async function mount(root, { signal, shareContext = null } = {}) {
                 trustedContentHtml: `
           <div class="calendar-create-row">
             <input id="calendar-popup-color" type="color" value="${popupColorValue}" class="calendar-color-picker-bare" />
-            <input id="calendar-popup-name" type="text" maxlength="30" placeholder="${i18n.t("gateway.calendar.calendar_name_placeholder")}" value="${popupNameValue}" required />
+            <input id="calendar-popup-name" type="text" maxlength="30" placeholder="${i18n.translate("gateway.calendar.calendar_name_placeholder")}" value="${popupNameValue}" required />
           </div>
           <div class="calendar-visibility-row">
-            <p class="calendar-share-label">${escapeHtml(i18n.t("gateway.calendar.visibility_heading"))}</p>
+            <p class="calendar-share-label">${escapeHtml(i18n.translate("gateway.calendar.visibility_heading"))}</p>
             <select id="calendar-popup-visibility">
-              <option value="private"${popupVisibilityValue === "private" ? " selected" : ""}>${i18n.t("gateway.calendar.visibility_private")}</option>
-              <option value="public"${popupVisibilityValue === "public" ? " selected" : ""}>${i18n.t("gateway.calendar.visibility_public")}</option>
+              <option value="private"${popupVisibilityValue === "private" ? " selected" : ""}>${i18n.translate("gateway.calendar.visibility_private")}</option>
+              <option value="public"${popupVisibilityValue === "public" ? " selected" : ""}>${i18n.translate("gateway.calendar.visibility_public")}</option>
             </select>
           </div>
         `,
             },
         );
         await openPopup({
-            title: i18n.t("gateway.calendar.create_calendar"),
+            title: i18n.translate("gateway.calendar.create_calendar"),
             body: () => calendarFormBuilder.render(),
             closeProtection: false,
             actions: [
                 {
                     id: "save",
-                    label: i18n.t("gateway.calendar.create_calendar"),
+                    label: i18n.translate("gateway.calendar.create_calendar"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -640,7 +649,9 @@ export async function mount(root, { signal, shareContext = null } = {}) {
                 });
                 if (!response.ok) {
                     showToast(
-                        i18n.t("gateway.calendar.create_calendar_failed"),
+                        i18n.translate(
+                            "gateway.calendar.create_calendar_failed",
+                        ),
                         "error",
                     );
                     return false;
@@ -648,7 +659,7 @@ export async function mount(root, { signal, shareContext = null } = {}) {
                 await reloadState();
                 syncRouteSelection();
                 showToast(
-                    i18n.t("gateway.calendar.create_calendar_success"),
+                    i18n.translate("gateway.calendar.create_calendar_success"),
                     "success",
                 );
                 refreshCalendarComposer();

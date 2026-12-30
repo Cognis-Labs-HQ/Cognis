@@ -32,7 +32,7 @@ for (const [code, key] of [
             root: {},
             signal: new AbortController().signal,
             lifecycleVersion: 1,
-            baseI18n: { t: (value) => `translated:${value}` },
+            baseI18n: { translate: (value) => `translated:${value}` },
         });
         assert.equal(client.resolveErrorMessage(code), `translated:${key}`);
     });

@@ -162,7 +162,7 @@ for (const columns of [2, 3, 8]) {
                     state,
                     UNIT: 90,
                     getGridSize: resolveElementGridSize,
-                    i18n: { t: (key) => key },
+                    i18n: { translate: (key) => key },
                     renderGridComposer() {
                         renders++;
                         handlers.computeGridDimensions();

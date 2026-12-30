@@ -1,3 +1,8 @@
+export {
+    readDisplayLanguages,
+    selectSupportedLanguage,
+    requireTranslation,
+} from "../../../../../ui/reuse/i18n.js";
 import assert from "node:assert/strict";
 export const state = {
     messages: [],
@@ -39,7 +44,7 @@ export async function apiFetch(path, options = {}) {
     throw new Error(`Unexpected read ${path}`);
 }
 export const createI18n = async () => ({
-    t: (key) => {
+    translate: (key) => {
         assert.ok(state.strings.has(key), `Translation missing ${key}`);
         return state.strings.get(key);
     },

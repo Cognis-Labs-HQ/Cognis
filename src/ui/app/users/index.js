@@ -1,3 +1,8 @@
+import {
+    splitFileSize,
+    fileSizeOptions,
+    parseFileSize,
+} from "../../reuse/file-size.js";
 import { createButtonCooldowns } from "../../reuse/button-countdown.js";
 import { bindCapability } from "../../reuse/capabilities.js";
 
@@ -37,14 +42,6 @@ let providerIcons = new Map();
 let readUserDetails;
 let pageSignal;
 
-const QUOTA_UNITS = [
-    { id: "B", multiplier: 1 },
-    { id: "KiB", multiplier: 1024 },
-    { id: "MiB", multiplier: 1024 ** 2 },
-    { id: "GiB", multiplier: 1024 ** 3 },
-    { id: "TiB", multiplier: 1024 ** 4 },
-];
-
 function getCurrentRole() {
     return (localStorage.getItem("cognis_role") ?? "user").trim();
 }
@@ -54,7 +51,7 @@ function buildElements() {
     elements = [
         {
             id: "users-table",
-            label: i18n.t("ui.reuse.users"),
+            label: i18n.translate("ui.reuse.users"),
             pinned: true,
             gridSize: {
                 default: [12, estimatedHeight],
@@ -93,12 +90,12 @@ async function promptInput({ title, label, type = "text", placeholder = "" }) {
         actions: [
             {
                 id: "confirm",
-                label: i18n.t("ui.reuse.confirm"),
+                label: i18n.translate("ui.reuse.confirm"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -122,55 +119,28 @@ async function fetchUserQuotas(username) {
     return payload?.data ?? { namespaces: [], globalQuota: undefined };
 }
 
-function splitQuotaBytes(quotaBytes) {
-    const safeBytes =
-        Number.isFinite(quotaBytes) && quotaBytes > 0 ? quotaBytes : 0;
-    const unit =
-        [...QUOTA_UNITS]
-            .reverse()
-            .find(
-                (entry) =>
-                    safeBytes >= entry.multiplier &&
-                    safeBytes % entry.multiplier === 0,
-            ) ?? QUOTA_UNITS[0];
-    return {
-        value: safeBytes ? safeBytes / unit.multiplier : "",
-        unit: unit.id,
-    };
-}
-
-function quotaUnitOptions(selectedUnit) {
-    return QUOTA_UNITS.map(
-        (unit) =>
-            `<option value="${unit.id}"${unit.id === selectedUnit ? " selected" : ""}>${unit.id}</option>`,
-    ).join("");
-}
-
 function renderQuotaControl(namespaceId, quotaBytes) {
-    const quota = splitQuotaBytes(quotaBytes);
+    const quota = splitFileSize(quotaBytes);
     return `
         <div class="users-quota-control">
-          <span>${escapeHtml(namespaceId === "global" ? i18n.t("ui.app.users.storage_quota_global") : namespaceId)}</span>
+          <span>${escapeHtml(namespaceId === "global" ? i18n.translate("ui.app.users.storage_quota_global") : namespaceId)}</span>
           <input
             class="users-quota-input"
             type="number"
             min="1"
-            step="0.01"
+            step="any"
             data-namespace-id="${escapeHtml(namespaceId)}"
             value="${escapeHtml(String(quota.value))}"
           />
           <select
-            class="users-quota-unit-select theme-select"
+            class="users-quota-unit-select theme-select" aria-label="${escapeHtml(i18n.translate("ui.reuse.size_unit"))}"
             data-namespace-id="${escapeHtml(namespaceId)}"
-          >${quotaUnitOptions(quota.unit)}</select>
+          >${fileSizeOptions(quota.unit)}</select>
         </div>`;
 }
 
 function parseQuotaBytes(input, select) {
-    const unit = QUOTA_UNITS.find((entry) => entry.id === select.value);
-    const value = Number(input.value);
-    const quotaBytes = unit ? value * unit.multiplier : NaN;
-    return Number.isInteger(quotaBytes) && quotaBytes > 0 ? quotaBytes : null;
+    return parseFileSize(input.value, select.value);
 }
 
 async function saveStorageQuota(username, namespaceId, quotaBytes) {
@@ -188,7 +158,7 @@ async function promptStorageQuotas(username) {
     const { namespaces, globalQuota } = await fetchUserQuotas(username);
     let controls = [];
     const result = await openPopup({
-        title: i18n.t("ui.app.users.storage_quotas"),
+        title: i18n.translate("ui.app.users.storage_quotas"),
         body: () => `
           <div class="users-quota-list">
             ${namespaces
@@ -201,12 +171,12 @@ async function promptStorageQuotas(username) {
         actions: [
             {
                 id: "confirm",
-                label: i18n.t("ui.reuse.confirm"),
+                label: i18n.translate("ui.reuse.confirm"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -237,7 +207,7 @@ async function promptStorageQuotas(username) {
                 !namespaceId || quotaBytes === null,
         )
     ) {
-        showToast(i18n.t("ui.app.users.storage_quota_invalid"), {
+        showToast(i18n.translate("ui.app.users.storage_quota_invalid"), {
             variant: "error",
         });
         return;
@@ -251,8 +221,8 @@ async function promptStorageQuotas(username) {
     const saved = responses.every((response) => response.ok);
     showToast(
         saved
-            ? i18n.t("ui.app.users.storage_quotas_saved")
-            : i18n.t("ui.reuse.save_failed"),
+            ? i18n.translate("ui.app.users.storage_quotas_saved")
+            : i18n.translate("ui.reuse.save_failed"),
         { variant: saved ? "success" : "error" },
     );
 }
@@ -294,7 +264,7 @@ async function refreshUsersAfterMutation() {
             operation: "refreshUsersAfterMutation",
             errorName: error?.name,
         });
-        showToast(i18n.t("ui.app.users.refresh_failed"), {
+        showToast(i18n.translate("ui.app.users.refresh_failed"), {
             variant: "warning",
         });
     }
@@ -309,7 +279,7 @@ function renderUsersList() {
     const viewerCanManagePrivileged = currentRole === "owner";
     const sectionComposer = createCollapsibleSectionComposer({
         escapeHtml,
-        detailsLabel: i18n.t("ui.reuse.details"),
+        detailsLabel: i18n.translate("ui.reuse.details"),
     });
     const rows = users.map((user) => {
         const isSelf = user.accountId === currentAccountId;
@@ -329,24 +299,24 @@ function renderUsersList() {
                     `<option value="${escapeHtml(role)}"${userRole === role ? " selected" : ""}>${escapeHtml(getRoleLabel(i18n, role))}</option>`,
             )
             .join("");
-        const roleControlHtml = `<select class="users-role-select theme-select" aria-label="${escapeHtml(i18n.t("ui.app.users.role"))}" data-username="${escapeHtml(user.accountId)}"${roleDisabled ? " disabled" : ""}>${roleOptionsHtml}</select>`;
+        const roleControlHtml = `<select class="users-role-select theme-select" aria-label="${escapeHtml(i18n.translate("ui.app.users.role"))}" data-username="${escapeHtml(user.accountId)}"${roleDisabled ? " disabled" : ""}>${roleOptionsHtml}</select>`;
         const lifecycleState = user.lifecycleState ?? "active";
         const statusLabel =
             lifecycleState === "archived"
-                ? i18n.t("ui.app.users.archived")
+                ? i18n.translate("ui.app.users.archived")
                 : lifecycleState === "deactivated"
-                  ? i18n.t("ui.app.users.deactivated")
+                  ? i18n.translate("ui.app.users.deactivated")
                   : user.enabled
-                    ? i18n.t("ui.app.users.enabled")
-                    : i18n.t("ui.app.users.disabled");
-        const deleteUserLabel = i18n.t("ui.app.users.delete_user");
+                    ? i18n.translate("ui.app.users.enabled")
+                    : i18n.translate("ui.app.users.disabled");
+        const deleteUserLabel = i18n.translate("ui.app.users.delete_user");
         const actionsHtml =
             isOwner || protectPrivilegedFromViewer
                 ? ""
                 : `
-                              <button class="users-toggle-btn btn-animated" data-username="${escapeHtml(user.accountId)}" data-enabled="${user.enabled}" data-lifecycle-state="${escapeHtml(lifecycleState)}"${isSelf ? " disabled" : ""}>${lifecycleState === "archived" || lifecycleState === "deactivated" || !user.enabled ? escapeHtml(i18n.t("ui.reuse.enable")) : escapeHtml(i18n.t("ui.reuse.disable"))}</button>
+                              <button class="users-toggle-btn btn-animated" data-username="${escapeHtml(user.accountId)}" data-enabled="${user.enabled}" data-lifecycle-state="${escapeHtml(lifecycleState)}"${isSelf ? " disabled" : ""}>${lifecycleState === "archived" || lifecycleState === "deactivated" || !user.enabled ? escapeHtml(i18n.translate("ui.reuse.enable")) : escapeHtml(i18n.translate("ui.reuse.disable"))}</button>
                               <button class="users-delete-btn btn-animated" data-i18n-aria-label="ui.app.users.delete_user" aria-label="${escapeHtml(deleteUserLabel)}" title="${escapeHtml(deleteUserLabel)}" data-username="${escapeHtml(user.accountId)}"${isSelf ? " disabled" : ""}>🗑</button>
-                              <button class="users-menu-btn btn-animated" data-i18n-aria-label="ui.app.users.action_menu_help" aria-label="${escapeHtml(i18n.t("ui.app.users.action_menu_help"))}" data-username="${escapeHtml(user.accountId)}"${isSelf ? " disabled" : ""}>☰</button>
+                              <button class="users-menu-btn btn-animated" data-i18n-aria-label="ui.app.users.action_menu_help" aria-label="${escapeHtml(i18n.translate("ui.app.users.action_menu_help"))}" data-username="${escapeHtml(user.accountId)}"${isSelf ? " disabled" : ""}>☰</button>
                           `;
         return {
             id: user.accountId,
@@ -356,7 +326,7 @@ function renderUsersList() {
             contentClassName: "users-row-meta",
             attributesHtml: `data-user-details="${escapeHtml(user.accountId)}" data-username="${escapeHtml(user.accountId)}"`,
             titleHtml: `<span class="users-identity">${providerIcons.has(user.provider) ? `<img class="users-provider-icon" src="${escapeHtml(providerIcons.get(user.provider))}" alt="" />` : ""}<strong class="users-name">${escapeHtml(user.username)}</strong></span>`,
-            controlsHtml: `${roleControlHtml}<span class="state-pill ${user.enabled && lifecycleState === "active" ? "pill-active" : "pill-disabled"}" aria-label="${escapeHtml(i18n.t("ui.app.users.status"))}">${escapeHtml(statusLabel)}</span><div class="users-actions" role="group" aria-label="${escapeHtml(i18n.t("ui.reuse.actions"))}">${actionsHtml}</div>`,
+            controlsHtml: `${roleControlHtml}<span class="state-pill ${user.enabled && lifecycleState === "active" ? "pill-active" : "pill-disabled"}" aria-label="${escapeHtml(i18n.translate("ui.app.users.status"))}">${escapeHtml(statusLabel)}</span><div class="users-actions" role="group" aria-label="${escapeHtml(i18n.translate("ui.reuse.actions"))}">${actionsHtml}</div>`,
             contentHtml: `<div data-user-details-content></div>`,
         };
     });
@@ -366,8 +336,8 @@ function renderUsersList() {
 async function runUserMenuAction(action, username) {
     if (action === "password") {
         const password = await promptInput({
-            title: i18n.t("ui.app.users.reset_password"),
-            label: i18n.t("ui.app.users.new_password"),
+            title: i18n.translate("ui.app.users.reset_password"),
+            label: i18n.translate("ui.app.users.new_password"),
             type: "password",
         });
         if (!password) return;
@@ -381,8 +351,8 @@ async function runUserMenuAction(action, username) {
         );
         showToast(
             res.ok
-                ? i18n.t("ui.app.users.password_reset_done")
-                : i18n.t("ui.reuse.save_failed"),
+                ? i18n.translate("ui.app.users.password_reset_done")
+                : i18n.translate("ui.reuse.save_failed"),
             { variant: res.ok ? "success" : "error" },
         );
         return;
@@ -407,7 +377,7 @@ async function runUserMenuAction(action, username) {
                 (emailEntry) => emailEntry.primary && !emailEntry.verified,
             ) ?? emails.find((emailEntry) => !emailEntry.verified);
         if (!unverifiedEmail) {
-            showToast(i18n.t("ui.app.users.no_unverified_email"), {
+            showToast(i18n.translate("ui.app.users.no_unverified_email"), {
                 variant: "error",
             });
             return;
@@ -431,15 +401,17 @@ async function runUserMenuAction(action, username) {
                     operation: "resendUserEmail",
                     errorName: error?.name,
                 });
-                showToast(i18n.t("ui.reuse.save_failed"), { variant: "error" });
+                showToast(i18n.translate("ui.reuse.save_failed"), {
+                    variant: "error",
+                });
             });
         if (!res || signal?.aborted) return;
         showToast(
             res.status === 429
-                ? i18n.t("ui.reuse.delivery_wait")
+                ? i18n.translate("ui.reuse.delivery_wait")
                 : res.ok
-                  ? i18n.t("ui.app.users.verification_resent")
-                  : i18n.t("ui.reuse.save_failed"),
+                  ? i18n.translate("ui.app.users.verification_resent")
+                  : i18n.translate("ui.reuse.save_failed"),
             { variant: res?.ok ? "success" : "error" },
         );
         return;
@@ -452,8 +424,8 @@ async function runUserMenuAction(action, username) {
         );
         showToast(
             resetResponse.ok
-                ? i18n.t("ui.app.users.tfa_reset_done")
-                : i18n.t("ui.reuse.save_failed"),
+                ? i18n.translate("ui.app.users.tfa_reset_done")
+                : i18n.translate("ui.reuse.save_failed"),
             { variant: resetResponse.ok ? "success" : "error" },
         );
         return;
@@ -466,18 +438,18 @@ async function runUserMenuAction(action, username) {
 
     if (action === "delete") {
         const confirmAction = await openPopup({
-            title: i18n.t("ui.app.users.delete_user"),
-            body: `<p>${escapeHtml(username)}</p><p>${escapeHtml(i18n.t("ui.app.users.delete_permanent_warning"))}</p>`,
+            title: i18n.translate("ui.app.users.delete_user"),
+            body: `<p>${escapeHtml(username)}</p><p>${escapeHtml(i18n.translate("ui.app.users.delete_permanent_warning"))}</p>`,
             variant: "danger",
             actions: [
                 {
                     id: "confirm",
-                    label: i18n.t("ui.reuse.confirm"),
+                    label: i18n.translate("ui.reuse.confirm"),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
             ],
@@ -490,7 +462,7 @@ async function runUserMenuAction(action, username) {
             },
         );
         if (!response.ok) {
-            showToast(i18n.t("ui.reuse.save_failed"), {
+            showToast(i18n.translate("ui.reuse.save_failed"), {
                 variant: "error",
             });
             return;
@@ -520,12 +492,12 @@ async function runUserMenuAction(action, username) {
         );
         showToast(
             res.ok
-                ? i18n.t(
+                ? i18n.translate(
                       isFounder
                           ? "ui.app.users.founder_enabled"
                           : "ui.app.users.founder_disabled",
                   )
-                : i18n.t("ui.reuse.save_failed"),
+                : i18n.translate("ui.reuse.save_failed"),
             { variant: res.ok ? "success" : "error" },
         );
         if (!res.ok) return;
@@ -563,7 +535,7 @@ function bindUsersInteractions() {
                     operation: "readUserDetails",
                     errorName: error?.name,
                 });
-                showToast(i18n.t("ui.app.users.details_failed"), {
+                showToast(i18n.translate("ui.app.users.details_failed"), {
                     variant: "error",
                 });
             }
@@ -591,7 +563,7 @@ function bindUsersInteractions() {
                 },
             );
             if (!res.ok) {
-                showToast(i18n.t("ui.reuse.save_failed"), {
+                showToast(i18n.translate("ui.reuse.save_failed"), {
                     variant: "error",
                 });
                 return;
@@ -618,7 +590,7 @@ function bindUsersInteractions() {
                 {
                     id: user?.isFounder ? "unset-founder" : "set-founder",
                     disabled: isSelf,
-                    label: i18n.t(
+                    label: i18n.translate(
                         user?.isFounder
                             ? "ui.app.users.unmark_founder"
                             : "ui.app.users.mark_founder",
@@ -626,24 +598,26 @@ function bindUsersInteractions() {
                 },
                 {
                     id: "password",
-                    label: i18n.t("ui.app.users.reset_password"),
+                    label: i18n.translate("ui.app.users.reset_password"),
                     disabled:
                         isSelf ||
                         (Boolean(user?.provider) && user.provider !== "local"),
                     title:
                         user?.provider && user.provider !== "local"
-                            ? i18n.t("ui.app.users.external_password_managed")
+                            ? i18n.translate(
+                                  "ui.app.users.external_password_managed",
+                              )
                             : undefined,
                 },
                 {
                     id: "storage-quotas",
-                    label: i18n.t("ui.app.users.storage_quotas"),
+                    label: i18n.translate("ui.app.users.storage_quotas"),
                 },
                 ...(user?.hasTfaConfigured === true
                     ? [
                           {
                               id: "tfa-reset",
-                              label: i18n.t("ui.app.users.reset_tfa"),
+                              label: i18n.translate("ui.app.users.reset_tfa"),
                           },
                       ]
                     : []),
@@ -657,7 +631,9 @@ function bindUsersInteractions() {
                                       username,
                                       pageSignal,
                                   ),
-                              label: i18n.t("ui.app.users.resend_verification"),
+                              label: i18n.translate(
+                                  "ui.app.users.resend_verification",
+                              ),
                           },
                       ]
                     : []),
@@ -692,12 +668,12 @@ function bindUsersInteractions() {
                 },
             );
             if (res.ok) {
-                showToast(i18n.t("ui.app.users.role_updated"), {
+                showToast(i18n.translate("ui.app.users.role_updated"), {
                     variant: "success",
                 });
                 await refreshUsersAfterMutation();
             } else {
-                showToast(i18n.t("ui.reuse.save_failed"), {
+                showToast(i18n.translate("ui.reuse.save_failed"), {
                     variant: "error",
                 });
                 await refreshUsersAfterMutation();
@@ -740,8 +716,8 @@ export async function mount(rootElement, { signal } = {}) {
         i18n,
         preferenceKey: "users-layout",
         pageContext: {
-            title: i18n.t("ui.reuse.users"),
-            subtitle: i18n.t("ui.app.users.page_subtitle"),
+            title: i18n.translate("ui.reuse.users"),
+            subtitle: i18n.translate("ui.app.users.page_subtitle"),
         },
         toolbar: [],
         elements,

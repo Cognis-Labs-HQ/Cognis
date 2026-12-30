@@ -19,7 +19,7 @@ function monitorAccountShare(shareId) {
         const i18n = await createI18n({
             componentStringBaseUrls: ["/static/gateways/share/languages"],
         });
-        showToast(i18n.t("share.error.access_denied"), {
+        showToast(i18n.translate("share.error.access_denied"), {
             variant: "error",
         });
         await navigateTo("/shares");
@@ -58,7 +58,7 @@ export async function navigateAccountShare(share) {
             const i18n = await createI18n({
                 componentStringBaseUrls: ["/static/gateways/share/languages"],
             });
-            showToast(i18n.t("share.error.access_denied"), {
+            showToast(i18n.translate("share.error.access_denied"), {
                 variant: "error",
             });
         }

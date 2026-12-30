@@ -176,7 +176,7 @@ test("a delayed refresh and earlier-history renderer cannot overwrite a newer se
         "A",
         {},
         state.elements["messages-thread-list"],
-        { t: String },
+        { translate: String },
         "reader",
         "earlier",
         { isCurrent: state.roomState.captureRoom() },
@@ -371,7 +371,13 @@ for (const phase of ["open", "refresh"]) {
             await until(() => reached);
             state.decrypt = async (_key, record) => record.ciphertext;
             const thread = state.elements["messages-thread-list"];
-            await state.renderThread("A", {}, thread, { t: String }, "reader");
+            await state.renderThread(
+                "A",
+                {},
+                thread,
+                { translate: String },
+                "reader",
+            );
             const body = thread.querySelector(".messages-message-body");
             const requests = state.requests.length;
             gate.resolve();

@@ -28,9 +28,9 @@ async function buildChatUnlockRequest(roomId, actionKey) {
     const i18n = await messagesI18nPromise;
     return {
         component: "Social Messages",
-        action: i18n.t(actionKey),
+        action: i18n.translate(actionKey),
         process: i18n
-            .t("adapter.social.messages.keyring_request_process")
+            .translate("adapter.social.messages.keyring_request_process")
             .replace("{{roomId}}", roomId),
     };
 }
@@ -47,17 +47,17 @@ async function promptForRoomKey(roomId) {
     ]);
     let keyInput = null;
     const result = await openPopup({
-        title: i18n.t("adapter.social.messages.room_key_prompt_title"),
-        body: `<label class="stack"><span>${escapeHtml(i18n.t("adapter.social.messages.room_key_prompt"))}</span><input id="messages-room-key" type="password" autocomplete="off" required></label>`,
+        title: i18n.translate("adapter.social.messages.room_key_prompt_title"),
+        body: `<label class="stack"><span>${escapeHtml(i18n.translate("adapter.social.messages.room_key_prompt"))}</span><input id="messages-room-key" type="password" autocomplete="off" required></label>`,
         actions: [
             {
                 id: "save",
-                label: i18n.t("ui.reuse.save"),
+                label: i18n.translate("ui.reuse.save"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "neutral",
             },
         ],
