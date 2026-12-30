@@ -40,19 +40,19 @@ for (const locale of ["en", "de", "id", "ja"])
     test(`reader controls use the ${locale} owner catalog and English fallback`, async (context) => {
         await fixture(context);
         const i18n = await translator(locale);
-        assert.ok(i18n.t(key).includes("{count}"));
-        assert.ok(i18n.t("ui.reuse.close"));
+        assert.ok(i18n.translate(key).includes("{count}"));
+        assert.ok(i18n.translate("ui.reuse.close"));
         assert.ok(
-            i18n.t(
+            i18n.translate(
                 "module.social.messages.tutorial.messages.room.history.body",
             ),
         );
         if (locale !== "en") {
             const fallback = await translator(locale, [locale]);
-            assert.equal(fallback.t(key), "Seen by {count}");
+            assert.equal(fallback.translate(key), "Seen by {count}");
         }
         const absent = await translator(locale, [locale, "en"]);
-        assert.throws(() => absent.t(key), {
+        assert.throws(() => absent.translate(key), {
             code: "missing_translation",
             key,
         });

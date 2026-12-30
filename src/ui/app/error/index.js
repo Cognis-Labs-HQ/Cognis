@@ -40,21 +40,21 @@ function buildErrorContent(i18n, errorCode, errorMessage, isAuthenticated) {
     const descriptionKey = KNOWN_ERROR_CODES.has(errorCode)
         ? `ui.app.error.code.${errorCode}`
         : "ui.app.error.code.default";
-    const description = errorMessage || i18n.t(descriptionKey);
+    const description = errorMessage || i18n.translate(descriptionKey);
     const fullscreenClass = isAuthenticated ? "" : " error-page--fullscreen";
     const contentClass = isAuthenticated ? "" : " error-content--fullscreen";
-    const ariaLabel = `${escapeHtml(i18n.t("ui.app.error.aria_prefix"))} ${escapeHtml(displayCode)}`;
+    const ariaLabel = `${escapeHtml(i18n.translate("ui.app.error.aria_prefix"))} ${escapeHtml(displayCode)}`;
     const brandMarkup = isAuthenticated
         ? ""
         : `
             <div class="error-brand">
                 <img src="/static/assets/icons/cognis-icon-384.png" alt="" aria-hidden="true" class="error-brand-icon" />
-                <span class="error-brand-name">${escapeHtml(i18n.t("ui.shared.brand.name"))}</span>
+                <span class="error-brand-name">${escapeHtml(i18n.translate("ui.shared.brand.name"))}</span>
             </div>
         `;
 
     const offlineNavigation = isOffline()
-        ? `<a href="/license" class="error-dashboard-btn">${escapeHtml(i18n.t("ui.app.license.page_title"))}</a>`
+        ? `<a href="/license" class="error-dashboard-btn">${escapeHtml(i18n.translate("ui.app.license.page_title"))}</a>`
         : "";
 
     return `
@@ -64,7 +64,7 @@ function buildErrorContent(i18n, errorCode, errorMessage, isAuthenticated) {
                 <div class="error-code" role="img" aria-label="${ariaLabel}">${escapeHtml(displayCode)}</div>
                 <p class="error-description">${escapeHtml(description)}</p>
                 <a href="/dashboard" class="error-dashboard-btn" data-error-dashboard>
-                    ${escapeHtml(i18n.t("ui.reuse.return_to_dashboard"))}
+                    ${escapeHtml(i18n.translate("ui.reuse.return_to_dashboard"))}
                 </a>
                 ${offlineNavigation}
             </div>
@@ -75,7 +75,7 @@ function buildErrorContent(i18n, errorCode, errorMessage, isAuthenticated) {
 function buildErrorElement(i18n, errorCode, errorMessage, isAuthenticated) {
     return {
         id: "error-view",
-        label: errorCode || "error",
+        label: errorCode || i18n.translate("ui.reuse.error"),
         pinned: true,
         gridSize: {
             default: [12, 1],
@@ -131,8 +131,8 @@ export async function mount(root, { signal } = {}) {
         i18n,
         preferenceKey: "error-layout",
         pageContext: {
-            title: i18n.t("ui.reuse.error"),
-            subtitle: i18n.t("ui.app.error.page_subtitle"),
+            title: i18n.translate("ui.reuse.error"),
+            subtitle: i18n.translate("ui.app.error.page_subtitle"),
         },
         persistLayoutPreferences: false,
     };

@@ -27,6 +27,8 @@ Ein Kernthema verwendet den relativen Verzeichnisnamen als Slug; das Wurzelthema
 
 ## Verhalten
 
+Bei Moduländerungen werden nur die betroffenen Module und die mit ihnen deaktivierten oder wiederhergestellten abhängigen Module neu geladen. Module mit optionalen Abhängigkeiten behalten ihre Routen und Navigationslinks und können die Verfügbarkeit des Anbieters bei jeder Anfrage prüfen.
+
 ### Dokumentunterschiede
 
 `docs:versionStore.createStore({ namespace, database, documents })` erzeugt einen Namensraumspeicher mit `ensureSchema`, `getLatest`, `getVersion`, `deleteAll`, `publish` und `diff`. `diff(fromHash, toHash)` verlangt zwei Versionen desselben Slugs.

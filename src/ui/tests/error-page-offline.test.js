@@ -13,7 +13,7 @@ async function mountErrorPage({ offline = false, guest = false } = {}) {
             "../../reuse/offline-state.js": { isOffline: () => offline },
             "../../reuse/i18n.js": {
                 applyDocumentTitle() {},
-                createI18n: async () => ({ t: (key) => key }),
+                createI18n: async () => ({ translate: (key) => key }),
             },
             "../../reuse/page-composer/index.js": {
                 createPageComposer: (_root, options) => {

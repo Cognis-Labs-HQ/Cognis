@@ -108,7 +108,7 @@ export async function presentActivationGuidance(
     const moduleI18n = await extendI18n(i18n, module.ui?.stringsBaseUrl);
     if (!isCurrent() || !isVisible()) return;
     const description = guidance.descriptionKey
-        ? `<p>${escapeHtml(moduleI18n.t(guidance.descriptionKey))}</p>`
+        ? `<p>${escapeHtml(moduleI18n.translate(guidance.descriptionKey))}</p>`
         : "";
     const steps = guidance.steps
         .map((step) => {
@@ -124,7 +124,7 @@ export async function presentActivationGuidance(
                 .join("");
 
             const targetList = links ? `<ul>${links}</ul>` : "";
-            return `<li><strong>${escapeHtml(moduleI18n.t(step.labelKey))}</strong>${step.descriptionKey ? `<p>${escapeHtml(moduleI18n.t(step.descriptionKey))}</p>` : ""}${targetList}</li>`;
+            return `<li><strong>${escapeHtml(moduleI18n.translate(step.labelKey))}</strong>${step.descriptionKey ? `<p>${escapeHtml(moduleI18n.translate(step.descriptionKey))}</p>` : ""}${targetList}</li>`;
         })
         .join("");
     let destination;
@@ -147,18 +147,18 @@ export async function presentActivationGuidance(
                 }),
             );
         },
-        title: moduleI18n.t(guidance.titleKey),
+        title: moduleI18n.translate(guidance.titleKey),
         body: `${description}<ol class="module-activation-guidance">${steps}</ol>`,
         actions: [
             {
                 id: "configure",
                 prompt: pending.size > 0,
-                label: i18n.t("ui.app.modules.configure_adapters"),
+                label: i18n.translate("ui.app.modules.configure_adapters"),
                 variant: "confirm",
             },
             {
                 id: "later",
-                label: i18n.t("ui.app.modules.configure_later"),
+                label: i18n.translate("ui.app.modules.configure_later"),
                 variant: "neutral",
             },
         ],
@@ -200,7 +200,7 @@ export async function mountConfigurationLinks(root, module, i18n, signal) {
         for (const target of step.targets) {
             add(
                 urlFor(target),
-                i18n.t("ui.reuse.settings") +
+                i18n.translate("ui.reuse.settings") +
                     " · " +
                     target.gatewayId +
                     " / " +
@@ -235,9 +235,9 @@ export async function mountConfigurationLinks(root, module, i18n, signal) {
                 );
                 add(
                     url,
-                    i18n.t("ui.reuse.administration") +
+                    i18n.translate("ui.reuse.administration") +
                         " · " +
-                        strings.t(section.label),
+                        strings.translate(section.label),
                 );
             } catch (error) {
                 logFailure(

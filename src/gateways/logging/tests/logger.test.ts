@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
+import {
+    mkdir,
+    writeFile,
+    mkdtemp,
+    readFile,
+    readdir,
+    rm,
+    stat,
+} from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -198,6 +206,64 @@ test("Logger rotates and compresses old log files", async () => {
         }
     } finally {
         await rm(temporaryRoot, { recursive: true, force: true });
+    }
+});
+
+test("rotation index cleanup respects both output thresholds without re-entering the queue", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "cognis-rotation-"));
+    const file = path.join(directory, "app.log");
+    const archive = file + ".2020-01-01T00-00-00-000Z-abc";
+    const output: string[] = [];
+    const stdout = process.stdout.write;
+    try {
+        process.stdout.write = ((chunk: string | Uint8Array) => {
+            if (typeof chunk !== "string")
+                return stdout.call(process.stdout, chunk);
+            output.push(chunk);
+            return true;
+        }) as typeof process.stdout.write;
+        // A directory in place of the sidecar cannot be removed as a file.
+        await mkdir(archive + ".dates");
+        await writeFile(archive, "");
+        const logger = new Logger(
+            "error",
+            file,
+            undefined,
+            "json",
+            {
+                maxBytes: 1,
+                maxFiles: 0,
+            },
+            "warn",
+        );
+        await logger.warn("initial");
+        await logger.warn("rotating");
+        assert.deepEqual(output, []);
+        const entries = (await readFile(file, "utf8"))
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line));
+        assert.deepEqual(
+            entries.map((entry) => entry.message),
+            ["rotating", "logging_archive_index_failed"],
+        );
+        assert.equal(entries[1].level, "warn");
+        assert.equal(entries[1].component, "logging-gateway");
+        assert.equal(entries[1].operation, "rotation");
+        assert.ok(entries[1].code);
+
+        await writeFile(archive, "");
+        logger.configure({ consoleLevel: "warn", fileLevel: "error" });
+        await logger.error("next");
+        assert.equal(output.length, 1);
+        assert.equal(
+            JSON.parse(output[0]).message,
+            "logging_archive_index_failed",
+        );
+        assert.equal(JSON.parse(await readFile(file, "utf8")).message, "next");
+    } finally {
+        process.stdout.write = stdout;
+        await rm(directory, { recursive: true, force: true });
     }
 });
 

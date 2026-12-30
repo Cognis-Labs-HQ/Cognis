@@ -85,8 +85,8 @@ test("share history supports email delivery and form-based update mode", () => {
         popupSource,
         /updateButton\?\.classList\.add\("btn-confirm"\)/,
     );
-    assert.match(linkPageSource, /Create Link Share/);
-    assert.match(linkPageSource, /Update Link Share/);
+    assert.match(linkPageSource, /labels\.createLinkShare/);
+    assert.match(linkPageSource, /labels\.updateLinkShare/);
     assert.match(linkPageSource, /openEmailPopup/);
     assert.match(linkPageSource, /await openPopup/);
     assert.match(linkPageSource, /labels\.emailRecipientsRequired/);
@@ -117,7 +117,7 @@ test("share popup reuses an existing user share after duplicate rejection", () =
 test("share popup uses neutral close and destructive revoke actions", () => {
     assert.match(
         popupSource,
-        /label: labels\.close \|\| labels\.done \|\| "Close",[\s\S]*variant: "neutral"/,
+        /label: labels\.close \|\| labels\.done,[\s\S]*variant: "neutral"/,
     );
     assert.match(
         popupSource,

@@ -7,7 +7,7 @@
  *     load method resolves asynchronous payload providers before rendering.
  *
  * Usage:
- *   const composer = createCollapsibleSectionComposer({ escapeHtml, detailsLabel: i18n.t('ui.reuse.details') });
+ *   const composer = createCollapsibleSectionComposer({ escapeHtml, detailsLabel: i18n.translate('ui.reuse.details') });
  *   root.innerHTML = composer.render([{ id: 'privacy', title: 'Privacy', contentHtml: '<p>Policy</p>' }]);
  *
  * Descriptor HTML properties are trusted markup and must be sanitized by the

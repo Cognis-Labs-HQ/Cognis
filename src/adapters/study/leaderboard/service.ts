@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { createHash } from "node:crypto";
 import type {
     LeaderboardCapability,
@@ -474,7 +475,7 @@ export class LeaderboardService implements LeaderboardCapability {
         query: StandingsQuery,
     ): Promise<{ rows: StandingRow[]; total: number }> {
         this.requireEnabled();
-        const labels = await tableLabels("en");
+        const labels = await tableLabels(DEFAULT_LOCALE);
         const definition = this.definitions.get(query.definitionId);
         if (!definition) throw new Error("definition_not_found");
         const now = Date.parse(query.now ?? new Date().toISOString());
@@ -753,7 +754,7 @@ export class LeaderboardService implements LeaderboardCapability {
                     id: criterion.id,
                     label:
                         criterion.label[locale] ||
-                        criterion.label.en ||
+                        criterion.label[DEFAULT_LOCALE] ||
                         (() => {
                             throw new Error("missing_translation");
                         })(),

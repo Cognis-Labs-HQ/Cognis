@@ -73,7 +73,7 @@ export function createProfileEditFields(profile, i18n) {
                             visibilityOption === "private");
                     return {
                         value: visibilityOption,
-                        label: i18n.t(
+                        label: i18n.translate(
                             `ui.app.profile.visibility.${visibilityOption}`,
                         ),
                         disabled: isRestrictedForProfileRole,
