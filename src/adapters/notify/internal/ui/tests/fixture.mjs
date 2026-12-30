@@ -135,7 +135,7 @@ export async function fixture(options = {}) {
                       : { ok: true },
         });
     };
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     capabilities.set("ui:log", (...args) => logs.push(args));
     const providerController = new window.AbortController();
     const flowCalls = [];
@@ -437,7 +437,7 @@ export async function fixture(options = {}) {
                         "/static/gateways/notify-internal/languages",
                     ],
                 });
-            return resolver.t(key);
+            return resolver.translate(key);
         },
         close: () => {
             for (const mounting of mounts) {

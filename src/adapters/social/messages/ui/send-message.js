@@ -33,7 +33,9 @@ export function createMessageSender({
                 currentRoom.isArchived
             ) {
                 showToast(
-                    i18n.t("module.social.messages.archived_cannot_send"),
+                    i18n.translate(
+                        "module.social.messages.archived_cannot_send",
+                    ),
                     {
                         variant: "error",
                     },
@@ -62,9 +64,12 @@ export function createMessageSender({
             }
             if (!roomState.isActive()) return;
             if (!key) {
-                showToast(i18n.t("module.social.messages.key_unavailable"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.key_unavailable"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             const { iv, ciphertext } = await encryptMessage(key, text);
@@ -91,7 +96,9 @@ export function createMessageSender({
                 });
                 if (code === "not_member") {
                     showToast(
-                        i18n.t("module.social.messages.not_member_cannot_send"),
+                        i18n.translate(
+                            "module.social.messages.not_member_cannot_send",
+                        ),
                         {
                             variant: "error",
                         },
@@ -101,7 +108,9 @@ export function createMessageSender({
                 }
                 if (code === "chat_archived") {
                     showToast(
-                        i18n.t("module.social.messages.archived_cannot_send"),
+                        i18n.translate(
+                            "module.social.messages.archived_cannot_send",
+                        ),
                         {
                             variant: "error",
                         },
@@ -109,9 +118,12 @@ export function createMessageSender({
                     await roomState.reloadRoomsList();
                     return;
                 }
-                showToast(i18n.t("module.social.messages.send_failed"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.send_failed"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             delivered = true;
@@ -145,13 +157,16 @@ export function createMessageSender({
                 },
             );
             if (delivered) {
-                showToast(i18n.t("module.social.messages.refresh_failed"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("module.social.messages.refresh_failed"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return;
             }
             showToast(
-                i18n.t(
+                i18n.translate(
                     error.message === "offline_outbox_full"
                         ? "ui.reuse.offline_buffer_full_body"
                         : "module.social.messages.send_failed",

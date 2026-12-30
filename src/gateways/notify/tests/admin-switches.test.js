@@ -83,7 +83,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
                 assert.equal(input.labels.length, 1);
                 assert.equal(
                     input.labels[0].textContent.trim(),
-                    fixture.i18n.t(key),
+                    fixture.i18n.translate(key),
                 );
             }
             const roles = [

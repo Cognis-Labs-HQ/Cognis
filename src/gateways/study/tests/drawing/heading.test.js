@@ -47,7 +47,7 @@ function headingSession(pathname, choice = "open", onNavigate) {
     let revealed = 0;
     environment.bindDrawingHeading(heading, {
         signal: new AbortController().signal,
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         schemas: [],
         getCard: () => card,
         onNavigate,

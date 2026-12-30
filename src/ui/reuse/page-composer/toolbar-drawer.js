@@ -62,7 +62,10 @@ export function mountComposerToolbarDrawer({
         !toolbar.hasAttribute("aria-label") &&
         !toolbar.hasAttribute("aria-labelledby")
     ) {
-        toolbar.setAttribute("aria-label", i18n.t("ui.layout.toolbar.expand"));
+        toolbar.setAttribute(
+            "aria-label",
+            i18n.translate("ui.layout.toolbar.expand"),
+        );
     }
     toggle.setAttribute("aria-controls", toolbar.id);
     toolbar.tabIndex = toolbarScrollable ? 0 : -1;
@@ -127,7 +130,7 @@ export function mountComposerToolbarDrawer({
         toggle.innerHTML = renderToolbarToggleIcon();
         toggle.setAttribute(
             "aria-label",
-            i18n.t(
+            i18n.translate(
                 open
                     ? "ui.layout.toolbar.collapse"
                     : "ui.layout.toolbar.expand",

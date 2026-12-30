@@ -59,7 +59,7 @@ export async function mountRegistrationPage({
     const window = new EventTarget();
     window.location = { search: "", href: "/register" };
     window.setTimeout = (callback) => timers.push(callback);
-    const i18n = { locale: "en", t: (key) => key };
+    const i18n = { locale: "en", translate: (key) => key };
     const registrationClient = {
         stringsBaseUrl: "/fixture/account-catalog",
         loadRegistrationConfig: async () => ({

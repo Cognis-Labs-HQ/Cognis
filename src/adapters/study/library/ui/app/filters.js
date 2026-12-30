@@ -50,7 +50,7 @@ function filterDescriptors(layer, layerEntries, contentLanguage, i18n) {
               ...fieldFilters,
               {
                   id: "__tags",
-                  label: i18n.t("gateway.study.library_tags"),
+                  label: i18n.translate("gateway.study.library_tags"),
                   values: tags.map(({ value }) => value),
                   options: tags,
                   detail: { exclusive: false, autoSelectSingle: false },
@@ -72,7 +72,7 @@ export function renderLayerFilters(layer, layerEntries, i18n, contentLanguage) {
             (layer.fields ?? []).find(({ id }) => id === filter.id)?.detail
                 ?.group ?? filter.id,
     );
-    return `<div class="library-filters study-browse-filters" aria-label="${escapeHtml(i18n.t("gateway.study.library_filters"))}">${Array.from(
+    return `<div class="library-filters study-browse-filters" aria-label="${escapeHtml(i18n.translate("gateway.study.library_filters"))}">${Array.from(
         groups.entries(),
     )
         .map(([groupId, groupFilters]) => {

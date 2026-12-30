@@ -20,7 +20,7 @@ function fixture(context, save) {
         logs = [];
     host.ctx.capabilities.contribute("ui:log", (...args) => logs.push(args));
     const i18n = {
-        t: (key) =>
+        translate: (key) =>
             ({
                 "ui.reuse.layout_saved": "saved",
                 "ui.reuse.layout_save_failed": "failed",
@@ -106,7 +106,7 @@ test("page cancellation suppresses late layout feedback", async (context) => {
 
 test("missing feedback translations fail explicitly", async (context) => {
     const state = fixture(context, async () => ({}));
-    state.i18n.t = (key) => {
+    state.i18n.translate = (key) => {
         throw new Error(`missing_translation:${key}`);
     };
     await assert.rejects(

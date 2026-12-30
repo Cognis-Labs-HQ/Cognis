@@ -59,7 +59,7 @@ export async function tutorialFixture(context) {
         ctx,
         loadStyles: async () => {},
         hostI18n: {
-            t: (key) => {
+            translate: (key) => {
                 assert.ok(translations[key], key);
                 return translations[key];
             },
@@ -71,17 +71,21 @@ export async function tutorialFixture(context) {
             interaction = "target",
             index = 0,
             total = 3,
-            target = popup.overlay,
+            target = popup?.overlay ?? fixture.invoker,
+            advance,
             selector = "[data-tutorial-fixture]",
         } = {},
     ) {
-        popup.overlay.classList.add("popup-overlay--visible");
-        popup.overlay.dataset.tutorialFixture = "";
+        if (popup) {
+            popup.overlay.classList.add("popup-overlay--visible");
+            popup.overlay.dataset.tutorialFixture = "";
+        }
         const controller = new window.AbortController();
         const actions = [];
         const view = await render({
             step: {
                 popup: selector,
+                advance,
                 interaction,
                 layer: "overlay",
                 effects: { callout: true },
@@ -101,6 +105,7 @@ export async function tutorialFixture(context) {
                 ),
             ),
             valid: () => true,
+            interacted: () => actions.push("interacted"),
         });
         const panel = document.querySelector(".tutorial-callout");
         const menu = document.querySelector(".tutorial-actions");

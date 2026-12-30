@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../ui/reuse/locale-policy.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -41,6 +42,7 @@ async function resolver(context, locale, omitted = []) {
     const { createI18n } = loadTestModule(
         new URL("../../../../ui/reuse/i18n.js", import.meta.url),
         {
+            "./locale-policy.js": localePolicy,
             "./capabilities.js": createDiagnosticFixture(),
             "./ui-language-state.js": {
                 activeUiLanguage: () => undefined,
@@ -77,11 +79,11 @@ for (const locale of ["en", "de", "id", "ja"]) {
             "module.social.profile.tutorial.profile.posts.body",
             "module.social.profile.tutorial.profile.social.actions.body",
         ])
-            assert.ok(language.t(key));
+            assert.ok(language.translate(key));
         if (locale !== "en")
             assert.notEqual(
-                language.t(keys[0]),
-                (await resolver(context, "en")).t(keys[0]),
+                language.translate(keys[0]),
+                (await resolver(context, "en")).translate(keys[0]),
             );
     });
 }
@@ -89,12 +91,15 @@ for (const locale of ["en", "de", "id", "ja"]) {
 test("Profile confirmation keys fall back to English and fail explicitly when English is absent", async (context) => {
     const language = await resolver(context, "de", { de: keys });
     const english = await resolver(context, "en");
-    for (const key of keys) assert.equal(language.t(key), english.t(key));
+    for (const key of keys)
+        assert.equal(language.translate(key), english.translate(key));
     assert.throws(
-        () => language.t("ui.app.profile.unavailable_confirmation_key"),
+        () => language.translate("ui.app.profile.unavailable_confirmation_key"),
         { code: "missing_translation" },
     );
     const missing = await resolver(context, "de", keys);
     for (const key of keys)
-        assert.throws(() => missing.t(key), { code: "missing_translation" });
+        assert.throws(() => missing.translate(key), {
+            code: "missing_translation",
+        });
 });

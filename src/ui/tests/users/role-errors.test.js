@@ -24,7 +24,7 @@ for (const [status, code] of [
             const requestedKeys = [];
             const state = await mountUsers({
                 i18n: {
-                    t(key) {
+                    translate(key) {
                         requestedKeys.push(key);
                         if (!translations.has(key))
                             throw new Error(`missing_translation:${key}`);

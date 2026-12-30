@@ -87,7 +87,7 @@ test("definition editors render translations in Content and ordinary cards retai
             { schemaId: "ja", layer: "test", label: "teach", fields: {} },
             [schema],
             [],
-            { t: (key) => key },
+            { translate: (key) => key },
         );
         assert.match(html, /data-form-panel="content"/);
         assert.match(html, /Translations/);
@@ -141,7 +141,7 @@ test("vocabulary has one composed input and lookup precedes component carousels"
         { schemaId: "ja", layer: "words", label: "", fields: {} },
         [schema],
         [],
-        { t: (key) => key },
+        { translate: (key) => key },
         "",
         {
             inputCarouselIds: new Set(["spelling"]),

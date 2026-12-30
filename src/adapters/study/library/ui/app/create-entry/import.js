@@ -16,7 +16,7 @@ export async function openLibraryImport(i18n) {
     );
     let form;
     await openPopup({
-        title: i18n.t("gateway.study.library_import"),
+        title: i18n.translate("gateway.study.library_import"),
         body: createFormBuilder(
             { i18n, escapeHtml },
             {
@@ -38,7 +38,7 @@ export async function openLibraryImport(i18n) {
                         options: locations.map((location, index) => ({
                             value: String(index),
                             label: i18n
-                                .t(
+                                .translate(
                                     `gateway.study.library_scope_${location.scope}`,
                                 )
                                 .replace(
@@ -53,12 +53,12 @@ export async function openLibraryImport(i18n) {
         actions: [
             {
                 id: "import",
-                label: i18n.t("ui.reuse.import"),
+                label: i18n.translate("ui.reuse.import"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -78,7 +78,7 @@ export async function openLibraryImport(i18n) {
                 );
                 showToast(
                     i18n
-                        .t("gateway.study.library_import_success")
+                        .translate("gateway.study.library_import_success")
                         .replace("{{ count }}", String(result.entries.length)),
                     { variant: "success" },
                 );
@@ -87,7 +87,7 @@ export async function openLibraryImport(i18n) {
             } catch (error) {
                 showToast(
                     i18n
-                        .t("gateway.study.library_import_error")
+                        .translate("gateway.study.library_import_error")
                         .replace("{{ reason }}", error.message),
                     { variant: "error" },
                 );

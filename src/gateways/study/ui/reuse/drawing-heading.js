@@ -51,17 +51,21 @@ export function bindDrawingHeading(
                 signal.addEventListener("abort", abort, { once: true });
                 try {
                     const choice = await openPopup({
-                        title: i18n.t("gateway.study.drawing_open_card"),
-                        body: i18n.t("gateway.study.drawing_open_card_body"),
+                        title: i18n.translate(
+                            "gateway.study.drawing_open_card",
+                        ),
+                        body: i18n.translate(
+                            "gateway.study.drawing_open_card_body",
+                        ),
                         actions: [
                             {
                                 id: "open",
-                                label: i18n.t("ui.reuse.continue"),
+                                label: i18n.translate("ui.reuse.continue"),
                                 variant: "confirm",
                             },
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "neutral",
                             },
                         ],

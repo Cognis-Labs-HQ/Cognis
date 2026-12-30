@@ -47,7 +47,7 @@ export async function editDeck(
             .join("");
     };
     await openPopup({
-        title: i18n.t(
+        title: i18n.translate(
             importing
                 ? "adapter.study.flashcards.deck_import"
                 : deck
@@ -96,7 +96,10 @@ export async function editDeck(
                         type: "select",
                         labelKey: "adapter.study.flashcards.deck_layer",
                         options: [
-                            { value: "", label: i18n.t("ui.reuse.all") },
+                            {
+                                value: "",
+                                label: i18n.translate("ui.reuse.all"),
+                            },
                             ...layers.map((layer) => ({
                                 value: layer.id,
                                 label: layer.label,
@@ -112,10 +115,14 @@ export async function editDeck(
             },
         ).render(),
         actions: [
-            { id: "save", label: i18n.t("ui.reuse.save"), variant: "confirm" },
+            {
+                id: "save",
+                label: i18n.translate("ui.reuse.save"),
+                variant: "confirm",
+            },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -153,15 +160,21 @@ export async function editDeck(
                     },
                     deck?.id,
                 );
-                showToast(i18n.t("adapter.study.flashcards.deck_saved"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("adapter.study.flashcards.deck_saved"),
+                    {
+                        variant: "success",
+                    },
+                );
                 saved = true;
                 return true;
             } catch {
-                showToast(i18n.t("adapter.study.flashcards.deck_save_error"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("adapter.study.flashcards.deck_save_error"),
+                    {
+                        variant: "error",
+                    },
+                );
                 return false;
             }
         },
