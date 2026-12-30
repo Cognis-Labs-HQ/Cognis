@@ -137,7 +137,7 @@ export function createPageTutorials({
             );
             heading.append(help);
         }
-        help.setAttribute("aria-label", i18n.t("ui.tutorial.replay"));
+        help.setAttribute("aria-label", i18n.translate("ui.tutorial.replay"));
         const ready = ctx.capabilities.get("ui:pageReadiness");
         if (!ready) throw new Error("page_readiness_unavailable");
         help.disabled = !ready.isReady();
@@ -225,7 +225,7 @@ export function createPageTutorials({
             document,
             priority: 100,
             ctx,
-            label: i18n.t("ui.reuse.tutorials"),
+            label: i18n.translate("ui.reuse.tutorials"),
             signal,
             items: [
                 ...plays.map((play) => ({
@@ -238,7 +238,7 @@ export function createPageTutorials({
                 })),
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                     execute: () => menu.dispose(),
                 },

@@ -36,11 +36,11 @@ test("cached marketplace names retain their matching locale bundle after an inst
     };
     await localizeModulePresentation(
         module,
-        { t: (key) => key },
+        { translate: (key) => key },
         async (_base, url) => {
             assert.equal(url, "/api/v1/modules/catalog/strings/terms");
             return {
-                t: (key) =>
+                translate: (key) =>
                     ({
                         "module.catalog.name": "Terms of Service",
                         "module.catalog.summary": "Summary",

@@ -44,7 +44,7 @@ test("a queued event remains successful and readable when optional activity and 
                 ),
         },
         showToast: (message, variant) => notices.push({ message, variant }),
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         getEventsByCalendar: () => ({}),
         reloadState: async () => {
             throw new Error("view_unavailable");

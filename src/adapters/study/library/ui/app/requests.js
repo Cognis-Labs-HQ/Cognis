@@ -20,7 +20,7 @@ export async function loadLibraryRequests(i18n) {
     try {
         return await fetchLibraryPushRequests();
     } catch {
-        showToast(i18n.t("gateway.study.library_requests_load_error"), {
+        showToast(i18n.translate("gateway.study.library_requests_load_error"), {
             variant: "error",
         });
         return [];
@@ -74,11 +74,11 @@ function requestPerson(account, role, timestamp, profiles, i18n) {
     const profile = profiles.get(account);
     const label = profile?.displayName || account;
     const title =
-        i18n.t(role).replace("{{ account }}", label) +
+        i18n.translate(role).replace("{{ account }}", label) +
         (timestamp ? ` · ${formatDateTime(timestamp)}` : "");
     const renderer = uiCtx.capabilities.get("ui:profileAvatarRenderer");
     const roleLabel = escapeHtml(
-        i18n.t(role).replace("{{ account }}", "").trim(),
+        i18n.translate(role).replace("{{ account }}", "").trim(),
     );
     if (!profile || !renderer)
         return `<span class="library-request-person"><span>${roleLabel}</span><a href="/profile/${encodeURIComponent(profile?.handle || account)}">${escapeHtml(label)}</a></span>`;
@@ -111,24 +111,24 @@ export function renderLibraryRequests(
         visible.length
             ? visible
                   .map((request) => {
-                      const destination = i18n.t(
+                      const destination = i18n.translate(
                           `gateway.study.library_destination_${request.destination.scope}`,
                       );
-                      const status = i18n.t(
+                      const status = i18n.translate(
                           `gateway.study.library_requests_${request.status}`,
                       );
                       const canAct =
                           filter === "pending" && request.status === "pending";
                       return `<article class="library-request" data-library-request="${escapeHtml(request.id)}">
             <header class="library-request-header"><div class="library-request-meta">${requestPerson(request.requestedBy, "adapter.study.library.request_submitted_by", request.requestedAt, profiles, i18n)}${requestPerson(request.reviewedBy, request.status === "approved" ? "adapter.study.library.request_approved_by" : "gateway.study.library_request_reviewed_by", null, profiles, i18n)}</div><span class="library-metadata-pill"${request.reviewedAt ? ` title="${escapeHtml(formatDateTime(request.reviewedAt))}" tabindex="0"` : ""}>${escapeHtml(status)}</span></header>
-            <div class="library-request-destination">${renderScope(request.destination, i18n, destination)}<span>${escapeHtml(i18n.t("gateway.study.library_relocate_to"))} ${escapeHtml(destination)}${request.destination.scope === "class" ? ` · ${escapeHtml(request.destination.scopeId)}` : ""}</span></div>
-            <div class="library-request-previews">${request.proposedEntry ? `<section><h3>${escapeHtml(i18n.t("gateway.study.library_request_current"))}</h3>${renderRequestPreview(request, schemas, entries, i18n, false)}</section><section><h3>${escapeHtml(i18n.t("gateway.study.library_request_proposed"))}</h3>${renderRequestPreview(request, schemas, entries, i18n, true)}</section>` : renderRequestPreview(request, schemas, entries, i18n, true)}</div>
+            <div class="library-request-destination">${renderScope(request.destination, i18n, destination)}<span>${escapeHtml(i18n.translate("gateway.study.library_relocate_to"))} ${escapeHtml(destination)}${request.destination.scope === "class" ? ` · ${escapeHtml(request.destination.scopeId)}` : ""}</span></div>
+            <div class="library-request-previews">${request.proposedEntry ? `<section><h3>${escapeHtml(i18n.translate("gateway.study.library_request_current"))}</h3>${renderRequestPreview(request, schemas, entries, i18n, false)}</section><section><h3>${escapeHtml(i18n.translate("gateway.study.library_request_proposed"))}</h3>${renderRequestPreview(request, schemas, entries, i18n, true)}</section>` : renderRequestPreview(request, schemas, entries, i18n, true)}</div>
 
-            <footer class="library-request-actions">${canAct && request.canReview ? `<button class="btn-confirm" type="button" data-library-review="approved">${escapeHtml(i18n.t("gateway.study.library_approve"))}</button><button class="btn-cancel" type="button" data-library-review="rejected">${escapeHtml(i18n.t("gateway.study.library_reject"))}</button>` : ""}${canAct && request.canWithdraw ? `<button class="btn-cancel" type="button" data-library-withdraw-request>${escapeHtml(i18n.t("gateway.study.library_withdraw"))}</button>` : ""}</footer>
+            <footer class="library-request-actions">${canAct && request.canReview ? `<button class="btn-confirm" type="button" data-library-review="approved">${escapeHtml(i18n.translate("gateway.study.library_approve"))}</button><button class="btn-cancel" type="button" data-library-review="rejected">${escapeHtml(i18n.translate("gateway.study.library_reject"))}</button>` : ""}${canAct && request.canWithdraw ? `<button class="btn-cancel" type="button" data-library-withdraw-request>${escapeHtml(i18n.translate("gateway.study.library_withdraw"))}</button>` : ""}</footer>
         </article>`;
                   })
                   .join("")
-            : `<p>${escapeHtml(i18n.t("gateway.study.library_requests_empty"))}</p>`
+            : `<p>${escapeHtml(i18n.translate("gateway.study.library_requests_empty"))}</p>`
     }</section>`;
 }
 
@@ -160,20 +160,20 @@ export function bindLibraryRequestReviews(
                     ? "withdraw"
                     : review.dataset.libraryReview;
                 const confirmation = await openPopup({
-                    title: i18n.t("ui.reuse.confirm"),
+                    title: i18n.translate("ui.reuse.confirm"),
                     body:
                         request?.destination.scope === "user" &&
                         action === "approved"
-                            ? i18n.t(
+                            ? i18n.translate(
                                   "gateway.study.library_relocation_approval_warning",
                               )
                             : i18n
-                                  .t(
+                                  .translate(
                                       "adapter.study.library.request_confirm_action",
                                   )
                                   .replace(
                                       "{{ action }}",
-                                      i18n.t(
+                                      i18n.translate(
                                           action === "approved"
                                               ? "gateway.study.library_approve"
                                               : action === "rejected"
@@ -185,7 +185,7 @@ export function bindLibraryRequestReviews(
                     actions: [
                         {
                             id: "confirm",
-                            label: i18n.t("ui.reuse.confirm"),
+                            label: i18n.translate("ui.reuse.confirm"),
                             variant:
                                 action === "approved" &&
                                 request?.destination.scope !== "user"
@@ -194,7 +194,7 @@ export function bindLibraryRequestReviews(
                         },
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "neutral",
                         },
                     ],
@@ -215,12 +215,15 @@ export function bindLibraryRequestReviews(
                         canWithdraw: false,
                     };
                 render();
-                showToast(i18n.t("gateway.study.library_request_completed"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("gateway.study.library_request_completed"),
+                    {
+                        variant: "success",
+                    },
+                );
             } catch (error) {
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         error.message === "already_reviewed" ||
                             [
                                 "request_source_moved",
@@ -245,7 +248,9 @@ export function bindLibraryRequestReviews(
                         await reload();
                     } catch {
                         showToast(
-                            i18n.t("gateway.study.library_requests_load_error"),
+                            i18n.translate(
+                                "gateway.study.library_requests_load_error",
+                            ),
                             { variant: "error" },
                         );
                     }

@@ -45,7 +45,7 @@ async function fixture(testContext) {
             stylesLoaded.push(url);
         },
         createI18n: async () => ({
-            t: (key) =>
+            translate: (key) =>
                 ({
                     "ui.reuse.close": "Schließen",
                     "ui.reuse.image_preview": "Bildvorschau",

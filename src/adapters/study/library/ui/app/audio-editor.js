@@ -8,7 +8,7 @@ export function renderAudioEditor(entry, layer, field, i18n) {
     if (field.type !== "audio") return "";
     const refresh =
         entry.canRegenerateAudio === true && entry.scope === "global"
-            ? `<button type="button" class="btn-neutral" data-library-refresh-audio="${escapeHtml(field.id)}" aria-label="${escapeHtml(i18n.t("gateway.study.library_audio_refresh"))}"><img class="library-speaker-icon library-speaker-icon-light" src="/static/assets/reuse/refresh-light.svg" alt=""><img class="library-speaker-icon library-speaker-icon-dark" src="/static/assets/reuse/refresh-dark.svg" alt=""></button>`
+            ? `<button type="button" class="btn-neutral" data-library-refresh-audio="${escapeHtml(field.id)}" aria-label="${escapeHtml(i18n.translate("gateway.study.library_audio_refresh"))}"><img class="library-speaker-icon library-speaker-icon-light" src="/static/assets/reuse/refresh-light.svg" alt=""><img class="library-speaker-icon library-speaker-icon-dark" src="/static/assets/reuse/refresh-dark.svg" alt=""></button>`
             : "";
     return `<div data-library-editor-audio>${renderAudio(entry, { ...layer, fields: [field] }, [], [], "", "", true)}${refresh}</div>`;
 }
@@ -47,7 +47,7 @@ export function bindAudioEditor(form, entry, i18n, signal) {
         form,
         objectUrls,
         signal,
-        i18n.t("gateway.study.library_audio_upload_error"),
+        i18n.translate("gateway.study.library_audio_upload_error"),
     );
     signal.addEventListener(
         "abort",
@@ -106,9 +106,12 @@ export function bindAudioEditor(form, entry, i18n, signal) {
                         .querySelector(
                             "[data-library-audio-sequence-toggle]",
                         ).disabled = false;
-                    showToast(i18n.t("gateway.study.library_audio_refreshed"), {
-                        variant: "success",
-                    });
+                    showToast(
+                        i18n.translate("gateway.study.library_audio_refreshed"),
+                        {
+                            variant: "success",
+                        },
+                    );
                 } catch (error) {
                     if (signal.aborted) return;
                     reportClientError({
@@ -118,7 +121,9 @@ export function bindAudioEditor(form, entry, i18n, signal) {
                         errorName: error?.name,
                     });
                     showToast(
-                        i18n.t("gateway.study.library_audio_upload_error"),
+                        i18n.translate(
+                            "gateway.study.library_audio_upload_error",
+                        ),
                         { variant: "error" },
                     );
                 } finally {

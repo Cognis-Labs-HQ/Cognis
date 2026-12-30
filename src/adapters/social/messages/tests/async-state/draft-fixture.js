@@ -37,7 +37,7 @@ export function createDraftFixture() {
         FORM_DRAFT_STORAGE_PREFIX: "cognis_messages_draft",
         resolveStoragePath: (roomId) =>
             `/messages/${encodeURIComponent(roomId)}`,
-        i18n: { t: String },
+        i18n: { translate: String },
     });
     const { createMessageDrafts } = loadTestModule(
         new URL("../../ui/composer-drafts.js", import.meta.url),

@@ -48,7 +48,7 @@ for (const activation of ["click", "Enter", " "]) {
                 target
                     .querySelector(".notif-broadcast-details")
                     .getAttribute("aria-label"),
-                fixture.i18n.t(
+                fixture.i18n.translate(
                     `gateway.notify.admin.broadcast_${expanded ? "collapse" : "expand"}_details`,
                 ) +
                     " · " +
@@ -171,7 +171,7 @@ for (const failure of ["http", "network", "malformed"]) {
         assert.deepEqual(details(fixture), []);
         assert.deepEqual(fixture.notices, [
             {
-                message: fixture.i18n.t(
+                message: fixture.i18n.translate(
                     "gateway.notify.admin.broadcast_details_failed",
                 ),
                 variant: "error",

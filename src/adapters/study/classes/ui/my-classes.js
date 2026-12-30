@@ -79,7 +79,7 @@ export async function mount(root, { signal } = {}) {
 
     function renderEnrolledSection() {
         if (!enrolledClasses.length) {
-            return `<p class="classes-empty">${escapeHtml(i18n.t("module.study.classes.no_enrolled_classes"))}</p>`;
+            return `<p class="classes-empty">${escapeHtml(i18n.translate("module.study.classes.no_enrolled_classes"))}</p>`;
         }
         const items = enrolledClasses
             .map(
@@ -87,14 +87,14 @@ export async function mount(root, { signal } = {}) {
           <li class="classes-item">
             <span class="classes-language">${escapeHtml(studyClass.languageCode)}</span>
             <span class="classes-member-count">
-              ${escapeHtml(i18n.t("module.study.classes.teacher"))}: ${escapeHtml(studyClass.teacherAccountId)}
+              ${escapeHtml(i18n.translate("module.study.classes.teacher"))}: ${escapeHtml(studyClass.teacherAccountId)}
             </span>
             <div class="classes-actions">
               <button
                 type="button"
                 class="btn-cancel btn-animated classes-leave-btn"
                 data-class-id="${escapeHtml(studyClass.id)}"
-              >${escapeHtml(i18n.t("module.study.classes.leave_class"))}</button>
+              >${escapeHtml(i18n.translate("module.study.classes.leave_class"))}</button>
             </div>
           </li>
         `,
@@ -109,7 +109,7 @@ export async function mount(root, { signal } = {}) {
             type="button"
             class="classes-filter-pill${selectedLanguageFilter === "" ? " active" : ""}"
             data-language=""
-          >${escapeHtml(i18n.t("module.study.classes.all_languages"))}</button>
+          >${escapeHtml(i18n.translate("module.study.classes.all_languages"))}</button>
         `;
         const languagePills = languages
             .map(
@@ -130,7 +130,7 @@ export async function mount(root, { signal } = {}) {
         if (!availableClasses.length) {
             return `
               ${filterRow}
-              <p class="classes-empty">${escapeHtml(i18n.t("module.study.classes.no_available_classes"))}</p>
+              <p class="classes-empty">${escapeHtml(i18n.translate("module.study.classes.no_available_classes"))}</p>
             `;
         }
         const items = availableClasses
@@ -139,14 +139,14 @@ export async function mount(root, { signal } = {}) {
           <li class="classes-item">
             <span class="classes-language">${escapeHtml(studyClass.languageCode)}</span>
             <span class="classes-member-count">
-              ${escapeHtml(i18n.t("module.study.classes.teacher"))}: ${escapeHtml(studyClass.teacherAccountId)}
+              ${escapeHtml(i18n.translate("module.study.classes.teacher"))}: ${escapeHtml(studyClass.teacherAccountId)}
             </span>
             <div class="classes-actions">
               <button
                 type="button"
                 class="btn-confirm btn-animated classes-join-btn"
                 data-class-id="${escapeHtml(studyClass.id)}"
-              >${escapeHtml(i18n.t("module.study.classes.join_request"))}</button>
+              >${escapeHtml(i18n.translate("module.study.classes.join_request"))}</button>
             </div>
           </li>
         `,
@@ -157,19 +157,19 @@ export async function mount(root, { signal } = {}) {
 
     const myClassesElement = {
         id: "my-classes",
-        title: i18n.t("module.study.classes.my_classes_page_title"),
+        title: i18n.translate("module.study.classes.my_classes_page_title"),
         render() {
             const languages = buildLanguageOptions();
             return `
               <div class="classes-section">
                 <div class="classes-request-form">
-                  <h3 class="classes-section-heading">${escapeHtml(i18n.t("module.study.classes.enrolled_classes"))}</h3>
+                  <h3 class="classes-section-heading">${escapeHtml(i18n.translate("module.study.classes.enrolled_classes"))}</h3>
                   <div class="classes-enrolled-content">
                     ${renderEnrolledSection()}
                   </div>
                 </div>
                 <div class="classes-request-form">
-                  <h3 class="classes-section-heading">${escapeHtml(i18n.t("module.study.classes.available_classes"))}</h3>
+                  <h3 class="classes-section-heading">${escapeHtml(i18n.translate("module.study.classes.available_classes"))}</h3>
                   <div class="classes-available-content">
                     ${renderAvailableSection(languages)}
                   </div>
@@ -221,20 +221,20 @@ export async function mount(root, { signal } = {}) {
                     if (leaveButton instanceof HTMLElement) {
                         const classId = leaveButton.dataset.classId ?? "";
                         const confirmed = await openPopup({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "module.study.classes.leave_confirm_title",
                             ),
-                            body: `<p>${escapeHtml(i18n.t("module.study.classes.leave_confirm_body"))}</p>`,
+                            body: `<p>${escapeHtml(i18n.translate("module.study.classes.leave_confirm_body"))}</p>`,
                             variant: "confirm",
                             actions: [
                                 {
                                     id: "cancel",
-                                    label: i18n.t("ui.reuse.cancel"),
+                                    label: i18n.translate("ui.reuse.cancel"),
                                     variant: "cancel",
                                 },
                                 {
                                     id: "confirm",
-                                    label: i18n.t(
+                                    label: i18n.translate(
                                         "module.study.classes.leave_class",
                                     ),
                                     variant: "confirm",
@@ -249,7 +249,7 @@ export async function mount(root, { signal } = {}) {
                             );
                             if (response.ok) {
                                 showToast(
-                                    i18n.t(
+                                    i18n.translate(
                                         "module.study.classes.leave_success",
                                     ),
                                     { variant: "success" },
@@ -261,13 +261,17 @@ export async function mount(root, { signal } = {}) {
                                 refreshContent();
                             } else {
                                 showToast(
-                                    i18n.t("module.study.classes.leave_failed"),
+                                    i18n.translate(
+                                        "module.study.classes.leave_failed",
+                                    ),
                                     { variant: "error" },
                                 );
                             }
                         } catch {
                             showToast(
-                                i18n.t("module.study.classes.leave_failed"),
+                                i18n.translate(
+                                    "module.study.classes.leave_failed",
+                                ),
                                 { variant: "error" },
                             );
                         }
@@ -286,21 +290,27 @@ export async function mount(root, { signal } = {}) {
                             );
                             if (response.ok) {
                                 showToast(
-                                    i18n.t("module.study.classes.join_sent"),
+                                    i18n.translate(
+                                        "module.study.classes.join_sent",
+                                    ),
                                     { variant: "success" },
                                 );
                                 await loadAvailable();
                                 refreshContent();
                             } else {
                                 showToast(
-                                    i18n.t("module.study.classes.join_failed"),
+                                    i18n.translate(
+                                        "module.study.classes.join_failed",
+                                    ),
                                     { variant: "error" },
                                 );
                                 joinButton.disabled = false;
                             }
                         } catch {
                             showToast(
-                                i18n.t("module.study.classes.join_failed"),
+                                i18n.translate(
+                                    "module.study.classes.join_failed",
+                                ),
                                 { variant: "error" },
                             );
                             joinButton.disabled = false;
@@ -321,8 +331,10 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "my-classes-layout",
         i18n,
         pageContext: {
-            title: i18n.t("module.study.classes.my_classes_page_title"),
-            subtitle: i18n.t("module.study.classes.my_classes_page_subtitle"),
+            title: i18n.translate("module.study.classes.my_classes_page_title"),
+            subtitle: i18n.translate(
+                "module.study.classes.my_classes_page_subtitle",
+            ),
         },
     });
 

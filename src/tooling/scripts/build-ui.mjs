@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "../../ui/reuse/locale-policy.js";
 import { writeTerminalReport } from "../reuse/terminal-output.ts";
 import { createHash } from "node:crypto";
 import { COMMON_STYLESHEETS } from "../../ui/reuse/resources.js";
@@ -204,7 +205,7 @@ if (manifest["/static/app/offline/index.js"]) {
     // Prepare public bundles without executing pages or fetching private data.
     const offlineAssets = new Set([
         ...Object.values(manifest),
-        "/static/languages/en/strings.xml",
+        `/static/languages/${DEFAULT_LOCALE}/strings.xml`,
         "/static/templates/dashboard-layout.html",
         "/static/assets/reuse/license.en.md",
         "/static/assets/reuse/clipboard.svg",

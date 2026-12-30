@@ -4,6 +4,8 @@ Antarmuka publik dan aturan operasional Masuk.
 
 ## Antarmuka
 
+Dengan `includeRegistered`, `auth:listRegistrationProviders` menyertakan modul SSO terdaftar untuk konfigurasi kebijakan. Pembuatan akun tetap memerlukan penyedia aktif.
+
 Kueri CTX `auth:listAccessRoles` mengembalikan peran akun yang didukung. `auth:listRegistrationProviders` mencantumkan adaptor masuk aktif beserta ID, nama, dan klasifikasi SSO. Penyedia dari `auth:registerProvider` mengikuti siklus hidup adaptor.
 
 ### Arsitektur

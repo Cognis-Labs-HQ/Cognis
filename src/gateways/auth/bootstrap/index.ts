@@ -513,7 +513,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     ctx.uiRegistry?.registerStaticDirectory("auth", uiDirectory);
     ctx.uiRegistry?.registerSettingsSection({
         id: "security",
-        label: "Security",
+        label: "ui.app.admin.security.title",
         scriptUrl: "/static/gateways/auth/security-prefs/index.js",
         stringsBaseUrl: "/static/gateways/auth/languages",
     });

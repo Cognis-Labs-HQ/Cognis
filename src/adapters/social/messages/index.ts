@@ -351,8 +351,8 @@ export async function bootstrapSocialAdapter(
         (id: string, label: string) => void
     >("notify:registerCategory");
     if (registerCategory) {
-        registerCategory("messages", "Private Messages");
-        registerCategory("message-requests", "Message Requests");
+        registerCategory("messages", "ui.reuse.private_messages");
+        registerCategory("message-requests", "ui.reuse.message_requests");
     }
 
     /**

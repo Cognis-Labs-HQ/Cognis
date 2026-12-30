@@ -27,7 +27,9 @@ export function createLanguageRedraw({ i18n, signal }) {
                     operation: "redrawLanguage",
                     errorName: error?.name,
                 });
-                showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+                showToast(i18n.translate("ui.reuse.error"), {
+                    variant: "error",
+                });
             }
         }, 2000);
     };

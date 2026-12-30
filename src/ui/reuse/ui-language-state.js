@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "./locale-policy.js";
 /** Keep the displayed locale separate from the account's configured language order. */
 
 import { bindCapability } from "./capabilities.js";
@@ -31,7 +32,7 @@ export function enabledUiLanguages() {
         : storedJson("cognis_language_priority");
     return [
         ...new Set(
-            (Array.isArray(priority) ? priority : ["en"])
+            [...(Array.isArray(priority) ? priority : []), DEFAULT_LOCALE]
                 .map(
                     (locale) =>
                         String(locale).trim().toLowerCase().split("-")[0],

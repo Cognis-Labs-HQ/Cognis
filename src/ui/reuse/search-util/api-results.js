@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 /**
  * Filters API-backed search results for selection and advanced match options.
  *
@@ -15,9 +16,18 @@
 import {
     attachSearchMatch,
     createSearchMatchResolver,
+    normalizeSearchGroup,
     normalizeSearchItem,
     normalizeSearchOptions,
 } from "./matching.js";
+
+/** Resolve a server-supplied category key in the active UI language. */
+export function normalizeApiGroup(group, i18n) {
+    const normalized = normalizeSearchGroup(group);
+    if (normalized && group.categoryLabelKey)
+        normalized.categoryLabel = i18n.translate(group.categoryLabelKey);
+    return normalized;
+}
 
 /**
  * Determine whether an API result identifies a selectable target.
@@ -90,7 +100,10 @@ export function filterApiFlatMatches(items, query, searchOptions = {}) {
     return (items ?? [])
         .map((item) =>
             attachSearchMatch(
-                normalizeSearchItem(item, item?.category ?? "Search") ?? item,
+                normalizeSearchItem(
+                    item,
+                    item?.category ?? SEARCH_CATEGORY.search,
+                ) ?? item,
                 resolveMatch,
             ),
         )
