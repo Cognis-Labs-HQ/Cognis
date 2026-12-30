@@ -20,6 +20,12 @@ Von Komponenten deklarierte Sitzungs-GET-Antworten, die über den Lesecache vera
 
 Nicht deklarierte Anfragen, Gast-Zugangsdaten, ausdrückliche Authorization-Header und Abrufe mit `bufferOffline: false` geben die ursprüngliche Response unverändert zurück. Fehlerantworten mit Status null und undurchsichtige Responses werden ebenfalls ohne zusätzliche Kennzeichnung unverändert weitergegeben. Empfänger verwalteter HTTP-Fehler erhalten unabhängig lesbare Datenströme. Die Werte beschreiben das Leseergebnis auf dem Client, keine Serverrevision oder Berechtigungsentscheidung; bestehende Prüfungen von Zuständigkeit und Zugriff gelten weiterhin.
 
+### Verwaltungsentscheidungen
+
+Dialoge zum Deaktivieren stellen das neutrale Abbrechen voran und kennzeichnen Deaktivieren als destruktiv. Aktivieren bleibt eine positive Aktion. Abbrechen, Schließen und Escape ändern den Komponentenstatus nicht. Laufende Steuerelemente starten denselben Vorgang nicht erneut. Das Verlassen der Komponentenansicht, eine neue Verwaltungsseite oder ein Sitzungswechsel bricht noch nicht gesendete Arbeit ab. Bereits gesendete Anfragen lassen sich nicht rückgängig machen. Abgelehnte Anfragen stoppen abhängige Änderungen. Bei einem unklaren Ergebnis oder einem Lesefehler nach angenommenen Änderungen bleibt das Steuerelement bis zum erneuten Laden der Verwaltung gesperrt. Bei ungespeicherten Änderungen ist Bleiben neutral und Verwerfen und fortfahren destruktiv; nur Letzteres entfernt den Entwurf.
+
+Einzeln gesperrte Adapter werden weiterhin von ihrem Gateway verwaltet. Gateway-Aktionen senden für sie keine einzelnen Änderungen und bieten sie nicht zur Aktivierung einzelner Adapter an.
+
 ## Sicherheit
 
 Vor geschützter Arbeit werden Sitzung, Bearer-Claims und Routenrichtlinie geprüft. Rollen ersetzen keine Ressourcenprüfung. Zugangsdaten, private Daten und Autorisierungsentscheidungen gehören nicht in öffentliche Dokumente oder Diagnose-URLs.
