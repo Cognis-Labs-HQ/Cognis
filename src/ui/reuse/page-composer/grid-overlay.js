@@ -188,7 +188,7 @@ export function createGridOverlayHandlers({
         return `
       <div class="composer-missing-element" role="status">
         <div class="composer-missing-element-icon" aria-hidden="true">❗</div>
-        <p class="composer-missing-element-label">${escapeHtml(i18n.t("ui.reuse.unknown"))}</p>
+        <p class="composer-missing-element-label">${escapeHtml(i18n.translate("ui.reuse.unknown"))}</p>
         <p class="composer-missing-element-id">${escapeHtml(elementId)}</p>
       </div>
     `;
@@ -206,7 +206,10 @@ export function createGridOverlayHandlers({
         closeButton.className = "composer-close-btn btn-cancel";
         closeButton.type = "button";
         closeButton.textContent = "×";
-        closeButton.setAttribute("aria-label", i18n.t("ui.reuse.remove"));
+        closeButton.setAttribute(
+            "aria-label",
+            i18n.translate("ui.reuse.remove"),
+        );
         closeButton.addEventListener("click", () => {
             state.layout.hidden.push(placement.id);
             state.layout.placements = state.layout.placements.filter(
@@ -502,7 +505,7 @@ export function createGridOverlayHandlers({
                 closeButton.textContent = "×";
                 closeButton.setAttribute(
                     "aria-label",
-                    i18n.t("ui.reuse.remove"),
+                    i18n.translate("ui.reuse.remove"),
                 );
                 closeButton.addEventListener("pointerdown", (event) =>
                     event.stopPropagation(),

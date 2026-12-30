@@ -1,0 +1,27 @@
+<div data-files-quota-admin>
+    <p>{description}</p>
+    <span>{global_default} {globalInput}</span>
+    <button
+        class="btn-confirm btn-animated"
+        type="button"
+        data-files-save-global
+    >
+        {save}
+    </button>
+    <div class="users-table-wrap">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>{namespace}</th>
+                    <th>{owner}</th>
+                    <th>{visibility}</th>
+                    <th>{quota_bytes}</th>
+                    <th>{actions}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {namespaces}
+            </tbody>
+        </table>
+    </div>
+</div>

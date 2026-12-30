@@ -171,7 +171,7 @@ uiCtx.capabilities.contribute("ui:reuse", {
     loadStylesheets: async () => {},
     importModule: async (name) => {
         assert.equal(name, "i18n.js");
-        return { createI18n: async () => ({ t: (key) => key }) };
+        return { createI18n: async () => ({ translate: (key) => key }) };
     },
 });
 uiCtx.capabilities.contribute("session:isAuthenticated", () => true);
@@ -218,7 +218,7 @@ for (const scenario of [
             ...scenario.guide,
             root: document.body,
             signal: owner.signal,
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
         });
         const listed = await api.list({ page: { pathname: scenario.path } });
         const play = listed.find((entry) =>

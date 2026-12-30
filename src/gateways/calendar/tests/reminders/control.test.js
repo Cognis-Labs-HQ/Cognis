@@ -9,7 +9,7 @@ const { renderReminderField, getSelectedReminderOffsets } = loadTestModule(
 
 test("reminder control renders independent visible checkboxes and preserves nonpreset selections", () => {
     const markup = renderReminderField({
-        i18n: { t: (key, values) => `${key}:{minutes}` },
+        i18n: { translate: (key, values) => `${key}:{minutes}` },
         escapeHtml: (value) => value,
         selectedOffsets: [5, 30, 90],
     });

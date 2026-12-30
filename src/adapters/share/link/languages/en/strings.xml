@@ -18,4 +18,6 @@
   <string name="adapter.share.link.popup.copy_failed">Could not copy the link.</string>
   <string name="adapter.share.link.popup.create_failed">Could not create the share.</string>
   <string name="adapter.share.link.popup.delete_failed">Could not revoke the share.</string>
+  <string name="adapter.share.link.popup.user">User</string>
+  <string name="adapter.share.link.popup.create">Create share link</string>
 </resources>

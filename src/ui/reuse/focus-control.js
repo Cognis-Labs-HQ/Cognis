@@ -12,16 +12,13 @@
  * @param {object} input - Composer-owned Focus Control dependencies.
  * @returns {object} A coordinator with mount, receive, follow, dismiss, and destroy methods.
  */
+import { escapeHtml } from "./escape-html.js";
 import { uiCtx } from "./ui-ctx.js";
 import { pageActions } from "./page-actions.js";
 import { makeFloatingWindow } from "./floating-window.js";
 
 const sessionsByRoot = new WeakMap();
 const SAFE_ID = /^[a-z0-9][a-z0-9._:-]{0,127}$/;
-
-function text(i18n, key, fallback) {
-    return i18n?.t?.(key) ?? i18n?.get?.(key) ?? fallback;
-}
 
 function serializable(value) {
     const pending = [value];
@@ -152,13 +149,10 @@ export function createFocusControlCoordinator({
         }
         overlay.setAttribute("role", "dialog");
         overlay.setAttribute("aria-modal", "true");
-        overlay.setAttribute(
-            "aria-label",
-            text(i18n, surface.labelKey, surface.id),
-        );
+        overlay.setAttribute("aria-label", i18n.translate(surface.labelKey));
         overlay.innerHTML = `<div class="focus-control-controls">
-            <button type="button" class="btn-neutral" data-focus-follow aria-pressed="true">${text(i18n, "focus.control.follow", "Follow presenter")}</button>
-            <button type="button" class="btn-cancel" data-focus-dismiss aria-label="${text(i18n, "focus.control.dismiss", "Close focused content")}">×</button>
+            <button type="button" class="btn-neutral" data-focus-follow aria-pressed="true">${escapeHtml(i18n.translate("ui.reuse.follow_presenter"))}</button>
+            <button type="button" class="btn-cancel" data-focus-dismiss aria-label="${escapeHtml(i18n.translate("ui.reuse.close_focused_content"))}">×</button>
         </div><div class="focus-control-status" role="status" aria-live="polite" data-focus-status></div><div class="focus-control-target" data-focus-target></div>`;
         root.append(overlay);
         overlay
@@ -190,11 +184,7 @@ export function createFocusControlCoordinator({
             const switchButton = document.createElement("button");
             switchButton.type = "button";
             switchButton.className = "btn-confirm";
-            switchButton.textContent = text(
-                i18n,
-                alternative.labelKey,
-                alternative.id,
-            );
+            switchButton.textContent = i18n.translate(alternative.labelKey);
             switchButton.addEventListener(
                 "click",
                 async () => {
@@ -223,9 +213,7 @@ export function createFocusControlCoordinator({
                 { signal, focusState: session.state },
             );
             overlay.focus();
-            announce(
-                text(i18n, "focus.control.started", "Focused content started"),
-            );
+            announce(i18n.translate("ui.reuse.focus_started"));
         } catch (error) {
             dismiss();
             throw error;
@@ -288,7 +276,7 @@ export function createFocusControlCoordinator({
             const button = document.createElement("button");
             button.type = "button";
             button.className = "btn-confirm";
-            button.textContent = text(i18n, surface.labelKey, surface.id);
+            button.textContent = i18n.translate(surface.labelKey);
             button.setAttribute(
                 "aria-describedby",
                 `focus-description-${surface.id}`,

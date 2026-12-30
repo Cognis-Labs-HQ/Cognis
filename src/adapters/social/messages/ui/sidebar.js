@@ -10,8 +10,10 @@ export async function renderMessagesSidebar({ signal, i18n, ...roomOptions }) {
     );
     if (!response.ok) throw new Error("messages_sidebar_template_failed");
     return formatTemplate(await response.text(), {
-        new_label: escapeHtml(i18n.t("module.social.messages.new")),
-        templates_label: escapeHtml(i18n.t("module.social.messages.templates")),
+        new_label: escapeHtml(i18n.translate("module.social.messages.new")),
+        templates_label: escapeHtml(
+            i18n.translate("module.social.messages.templates"),
+        ),
         rooms: renderRoomList({ ...roomOptions, i18n }),
     });
 }

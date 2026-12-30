@@ -1,3 +1,17 @@
+const PRIVATE_SOURCE_FAILURE_KEYS = new Set([
+    "private_repository_access_failed",
+    "private_repository_contents_access_failed",
+]);
+
+export function createSerializedOperationQueue() {
+    let queue = Promise.resolve();
+    return (operation) => {
+        const queued = queue.then(operation, operation);
+        queue = queued.catch(() => {});
+        return queued;
+    };
+}
+
 const MARKETPLACE_POLL_INTERVAL_MS = 15_000;
 const MARKETPLACE_SCAN_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -7,6 +21,7 @@ export function startMarketplacePolling({
     poll,
     reportError,
     setPending,
+    intervalMs = MARKETPLACE_POLL_INTERVAL_MS,
 }) {
     if (signal.aborted) return;
     const run = () => {
@@ -23,7 +38,7 @@ export function startMarketplacePolling({
             })
             .finally(() => setPending(false));
     };
-    const interval = window.setInterval(run, MARKETPLACE_POLL_INTERVAL_MS);
+    const interval = window.setInterval(run, intervalMs);
     signal.addEventListener("abort", () => window.clearInterval(interval), {
         once: true,
     });
@@ -31,32 +46,38 @@ export function startMarketplacePolling({
 
 export function reportMarketplaceSourceFailures({
     failures,
-    privateFailureKeys,
+
     i18n,
     showToast,
 }) {
     for (const failure of failures) {
         if (
             failure?.code !== "module_source_refresh_failed" &&
-            !privateFailureKeys.has(failure?.code)
+            !PRIVATE_SOURCE_FAILURE_KEYS.has(failure?.code)
         )
             continue;
         showToast(
             i18n
-                .t(`ui.app.modules.${failure.code}`)
+                .translate(`ui.app.modules.${failure.code}`)
                 .replace("{{source}}", String(failure.sourceName ?? "")),
             { variant: "warning" },
         );
     }
 }
 
-export function createSerializedOperationQueue() {
-    let queue = Promise.resolve();
-    return (operation) => {
-        const queued = queue.then(operation, operation);
-        queue = queued.catch(() => {});
-        return queued;
-    };
+export function startTaskPolling(signal, load, isPaused, publish, reportError) {
+    let pending = false;
+    startMarketplacePolling({
+        signal,
+        intervalMs: 2000,
+        isBusy: () => pending || isPaused(),
+        setPending: (value) => (pending = value),
+        poll: async () => {
+            const tasks = await load(signal);
+            if (!signal.aborted) await publish(tasks);
+        },
+        reportError,
+    });
 }
 
 export function createModulesPagePolling({

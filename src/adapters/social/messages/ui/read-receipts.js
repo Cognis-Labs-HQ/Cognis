@@ -212,7 +212,7 @@ function createReceiptPanel(
             operation: "openReadReceipts",
             errorName: error.name,
         });
-        showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+        showToast(i18n.translate("ui.reuse.error"), { variant: "error" });
     }
 
     function dispose() {

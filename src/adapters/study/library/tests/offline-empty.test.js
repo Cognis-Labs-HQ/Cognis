@@ -58,7 +58,7 @@ test("an uncached Explore model is empty and schedules one targeted notice throu
     const state = fixture();
     const controller = new AbortController();
     const i18n = {
-        t: (key) =>
+        translate: (key) =>
             key === "ui.reuse.offline_no_cached_content"
                 ? "No offline cached content available."
                 : key,
@@ -113,7 +113,9 @@ test("Explore retains cached characters when another collection and viewed marke
         },
     });
     try {
-        const model = await state.data.loadLibrary("ja", { t: (key) => key });
+        const model = await state.data.loadLibrary("ja", {
+            translate: (key) => key,
+        });
         assert.equal(model.entries.length, 1);
         assert.equal(model.entries[0].label, "学");
         assert.equal(model.entries[0].isNew, undefined);
@@ -135,7 +137,7 @@ test("a denied collection never falls back to a partially authorized Explore vie
     });
     try {
         await assert.rejects(
-            state.data.loadLibrary("ja", { t: (key) => key }),
+            state.data.loadLibrary("ja", { translate: (key) => key }),
             /offline_access_denied/,
         );
     } finally {

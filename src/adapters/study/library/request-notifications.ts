@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { createNotificationMessages } from "./reuse/notification-messages.js";
 import type { FlowApi } from "@cognis/core";
 import { runOperation } from "./reuse/operation.js";
@@ -69,8 +70,9 @@ export function createRequestNotifier({
                                 dispatch({
                                     category: "study",
                                     recipientUsername: accountId,
-                                    subject: localizedText.en.subject,
-                                    body: localizedText.en.body,
+                                    subject:
+                                        localizedText[DEFAULT_LOCALE].subject,
+                                    body: localizedText[DEFAULT_LOCALE].body,
                                     actionUrl: "/study/library/requests",
                                     metadata: {
                                         requestId: request.id,

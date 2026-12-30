@@ -45,9 +45,12 @@ export function bindExternalProfileSync({
                 });
                 if (!isCurrent()) return;
                 if ((await applyProfile()) === false || !isCurrent()) return;
-                showToast(i18n.t("ui.app.profile.provider_sync_complete"), {
-                    variant: "success",
-                });
+                showToast(
+                    i18n.translate("ui.app.profile.provider_sync_complete"),
+                    {
+                        variant: "success",
+                    },
+                );
             } catch (error) {
                 if (error?.code === "missing_translation") throw error;
                 uiCtx.capabilities.get("ui:log")?.(
@@ -60,9 +63,12 @@ export function bindExternalProfileSync({
                     },
                 );
                 if (isCurrent())
-                    showToast(i18n.t("ui.app.profile.provider_sync_failed"), {
-                        variant: "error",
-                    });
+                    showToast(
+                        i18n.translate("ui.app.profile.provider_sync_failed"),
+                        {
+                            variant: "error",
+                        },
+                    );
             } finally {
                 pendingSyncs.delete(isCurrent);
                 if (isCurrent()) button.disabled = false;

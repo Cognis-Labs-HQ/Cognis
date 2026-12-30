@@ -338,7 +338,16 @@ export async function composerFixture({
     const modules = new Map();
     function load(identifier) {
         if (modules.has(identifier)) return modules.get(identifier);
-        const boundary = boundaries.get(identifier);
+        const boundary =
+            /^(?:src\/)?ui\/languages\/(en|de|id|ja)\/strings\.json$/.test(
+                identifier,
+            )
+                ? {
+                      default: JSON.parse(
+                          readFileSync(new URL(identifier, rootUrl), "utf8"),
+                      ),
+                  }
+                : boundaries.get(identifier);
         assert.ok(
             boundary || identifier.startsWith("src/ui/reuse/"),
             `Unexpected source: ${identifier}`,

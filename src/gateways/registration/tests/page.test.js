@@ -109,7 +109,7 @@ test("register page uses shared auth intro copy and class", () => {
     );
     assert.match(
         source,
-        /<p class="auth-intro">\$\{escapeHtml\(i18n\.t\("ui\.app\.login\.hero\.subtitle"\)\)\}<\/p>/,
+        /<p class="auth-intro">\$\{escapeHtml\(i18n\.translate\("ui\.app\.login\.hero\.subtitle"\)\)\}<\/p>/,
     );
 });
 
@@ -121,7 +121,7 @@ test("register page renders invalid-token intro message instead of disabled form
 
     assert.match(
         source,
-        /if \(isInvalid\) \{\s*messageHtml = renderInPageCallout\(\{\s*variant: "danger",\s*title: i18n\.t\("ui\.reuse\.error"\),\s*\}\);/m,
+        /if \(isInvalid\) \{\s*messageHtml = renderInPageCallout\(\{\s*variant: "danger",\s*title: i18n\.translate\("ui\.reuse\.error"\),\s*\}\);/m,
     );
 });
 

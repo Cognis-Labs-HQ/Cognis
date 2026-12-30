@@ -159,7 +159,7 @@ test("Security validates all policy criteria and matching passwords before recor
     assert.equal(host.window.localStorage.getItem("cognis_access_token"), null);
     assert.equal(
         host.toasts.at(-1)[0],
-        host.i18n.t("gateway.auth.security.reset_success"),
+        host.i18n.translate("gateway.auth.security.reset_success"),
     );
     assert.equal(host.redirects.length, 1);
 });
@@ -215,7 +215,7 @@ test("A rejected synthetic reset retains the session and displays localized fail
     );
     assert.equal(
         host.toasts.at(-1)[0],
-        host.i18n.t("gateway.auth.security.reset_failed"),
+        host.i18n.translate("gateway.auth.security.reset_failed"),
     );
     assert.equal(host.redirects.length, 0);
 });

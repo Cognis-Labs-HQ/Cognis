@@ -135,7 +135,7 @@ export async function openEntryPopup(
             titleDetailItems,
             detail.entry,
             selectedTransformation,
-            i18n.t("gateway.study.library_from_parent"),
+            i18n.translate("gateway.study.library_from_parent"),
         );
         composed.body = selectedTransformation
             ? composed.renderBody(transformed.definitions)
@@ -160,7 +160,7 @@ export async function openEntryPopup(
             layer,
             schemas,
             entries,
-            i18n.t("gateway.study.library_from_parent"),
+            i18n.translate("gateway.study.library_from_parent"),
         );
         let relatedEntry, chosenTransformation;
         const audioObjectUrls = new Set();
@@ -182,7 +182,7 @@ export async function openEntryPopup(
                           {
                               id: "edit",
                               label: i18n
-                                  .t("gateway.study.library_admin_edit")
+                                  .translate("gateway.study.library_admin_edit")
                                   .replace("{{ entry }}", detail.entry.label),
                               icon: {
                                   light: "/static/adapters/study/library/assets/edit-light.svg",
@@ -211,10 +211,10 @@ export async function openEntryPopup(
                             ? options.requestId
                             : undefined,
                     audioObjectUrls,
-                    imageError: i18n.t(
+                    imageError: i18n.translate(
                         "adapter.study.library.images_load_error",
                     ),
-                    audioError: i18n.t(
+                    audioError: i18n.translate(
                         "gateway.study.library_audio_load_error",
                     ),
                 });

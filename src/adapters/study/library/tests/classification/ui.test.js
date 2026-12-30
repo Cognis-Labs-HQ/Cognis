@@ -36,7 +36,7 @@ const field = {
         })),
     },
 };
-const i18n = { t: (key) => key };
+const i18n = { translate: (key) => key };
 
 test("Kanji exposes ordered level filters without selecting a sole level or exposing internal tags", () => {
     const layer = { id: "kanji", fields: [field] };

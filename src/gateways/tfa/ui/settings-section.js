@@ -1,3 +1,7 @@
+import {
+    resolveTfaDropTarget,
+    insertPreferredMethodId,
+} from "./method-order.js";
 import { createButtonCooldowns } from "/static/reuse/button-countdown.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { createSetupDismissalGuard } from "./setup-dismissal.js";
@@ -99,7 +103,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const messageKey = Object.hasOwn(messageKeyByCode, normalizedMessage)
             ? messageKeyByCode[normalizedMessage]
             : "gateway.tfa.settings.setup_failed";
-        return i18n.t(messageKey);
+        return i18n.translate(messageKey);
     }
 
     function resolveTfaErrorToastVariant(message) {
@@ -115,8 +119,10 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         return renderSecretVisibilityField({
             id: fieldId,
             value: manualSecret,
-            label: i18n.t("gateway.tfa.settings.manual_secret"),
-            toggleLabel: i18n.t("gateway.tfa.settings.manual_secret_toggle"),
+            label: i18n.translate("gateway.tfa.settings.manual_secret"),
+            toggleLabel: i18n.translate(
+                "gateway.tfa.settings.manual_secret_toggle",
+            ),
             escapeHtml,
         });
     }
@@ -136,7 +142,9 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const cell = document.createElement("td");
         cell.setAttribute("colspan", "2");
         cell.className = "language-table-empty-cell";
-        cell.textContent = i18n.t("gateway.tfa.settings.recovery_codes_none");
+        cell.textContent = i18n.translate(
+            "gateway.tfa.settings.recovery_codes_none",
+        );
         row.append(cell);
         return row;
     }
@@ -197,11 +205,11 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                     ? recoveryCodesVisible
                         ? escapeHtml(codeText)
                         : "\u2022\u2022\u2022\u2022-\u2022\u2022\u2022\u2022"
-                    : `${i18n.t("gateway.tfa.settings.recovery_codes_prefix")} ${escapeHtml(entry.label)}`;
+                    : `${i18n.translate("gateway.tfa.settings.recovery_codes_prefix")} ${escapeHtml(entry.label)}`;
                 return `
                     <tr data-recovery-code-row="${escapeHtml(entry.id)}">
                       <td class="settings-recovery-code-cell">${codeDisplay}</td>
-                      <td class="settings-recovery-code-status-cell">${entry.used ? `<span class="settings-recovery-code-used-marker">\u2715 ${i18n.t("gateway.tfa.settings.recovery_codes_used")}</span>` : `<span class="settings-recovery-code-ready-marker">${i18n.t("gateway.tfa.settings.recovery_codes_ready_marker")}</span>`}</td>
+                      <td class="settings-recovery-code-status-cell">${entry.used ? `<span class="settings-recovery-code-used-marker">\u2715 ${i18n.translate("gateway.tfa.settings.recovery_codes_used")}</span>` : `<span class="settings-recovery-code-ready-marker">${i18n.translate("gateway.tfa.settings.recovery_codes_ready_marker")}</span>`}</td>
                     </tr>
                 `;
             })
@@ -220,47 +228,6 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                     "language-row-dragging",
                 );
             });
-    }
-
-    function resolveTfaDropTarget(targetNode, clientY) {
-        const targetTable = targetNode?.closest(
-            "#available-tfa-methods, #preferred-tfa-methods",
-        );
-        const targetRow = targetNode?.closest("[data-tfa-method-row]");
-        const targetIsAfter = Boolean(
-            targetRow &&
-            clientY >
-                targetRow.getBoundingClientRect().top +
-                    targetRow.getBoundingClientRect().height / 2,
-        );
-        return { targetTable, targetRow, targetIsAfter };
-    }
-
-    function insertPreferredMethodId({
-        preferredMethodIds,
-        methodId,
-        targetRow,
-        targetIsAfter,
-    }) {
-        const nextPreferredMethodIds = preferredMethodIds.filter(
-            (entry) => entry !== methodId,
-        );
-        if (!targetRow) {
-            nextPreferredMethodIds.push(methodId);
-            return nextPreferredMethodIds;
-        }
-        const targetMethodId = targetRow.getAttribute("data-tfa-method-row");
-        const targetIndex = nextPreferredMethodIds.indexOf(targetMethodId);
-        if (targetIndex < 0) {
-            nextPreferredMethodIds.push(methodId);
-            return nextPreferredMethodIds;
-        }
-        nextPreferredMethodIds.splice(
-            targetIsAfter ? targetIndex + 1 : targetIndex,
-            0,
-            methodId,
-        );
-        return nextPreferredMethodIds;
     }
 
     async function runTfaSetupFlow(methodId, button) {
@@ -290,13 +257,13 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         }
         let codeInput = null;
         const setupPrompt = setup.view?.prompt
-            ? i18n.t(setup.view.prompt) || setup.view.prompt
+            ? i18n.translate(setup.view.prompt) || setup.view.prompt
             : "";
         const codeLabelKey = setup.view?.fields?.[0]?.label;
         const codeMaxLength = setup.view?.fields?.[0]?.maxLength;
         const codeLabel = codeLabelKey
-            ? i18n.t(codeLabelKey) || codeLabelKey
-            : i18n.t("ui.app.login.tfa.code_label");
+            ? i18n.translate(codeLabelKey) || codeLabelKey
+            : i18n.translate("ui.app.login.tfa.code_label");
         const setupDetails =
             setup.view?.details && typeof setup.view.details === "object"
                 ? setup.view.details
@@ -326,7 +293,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                     operation: "dismissSetup",
                     errorName: error?.name,
                 });
-                showToast(i18n.t("gateway.tfa.settings.setup_failed"), {
+                showToast(i18n.translate("gateway.tfa.settings.setup_failed"), {
                     variant: "error",
                 });
             },
@@ -335,12 +302,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
             popupResult = await openPopup({
                 signal,
                 closeProtection: true,
-                title: i18n.t("gateway.tfa.settings.setup_title"),
+                title: i18n.translate("gateway.tfa.settings.setup_title"),
                 maxWidth: "520px",
                 body: () => `
                 <div class="stack">
                   <p class="settings-tfa-setup-prompt">${escapeHtml(setupPrompt)}</p>
-                  ${qrImage.src ? `<img src="${escapeHtml(qrImage.src)}" alt="${escapeHtml(i18n.t("gateway.tfa.settings.qr_code_alt"))}" class="settings-tfa-setup-qr" />` : ""}
+                  ${qrImage.src ? `<img src="${escapeHtml(qrImage.src)}" alt="${escapeHtml(i18n.translate("gateway.tfa.settings.qr_code_alt"))}" class="settings-tfa-setup-qr" />` : ""}
                   ${renderManualSecretField("settings-tfa-manual-secret", manualSecret)}
                   ${detailsHtml}
                   <label>
@@ -351,12 +318,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 actions: [
                     {
                         id: "confirm",
-                        label: i18n.t("ui.reuse.confirm"),
+                        label: i18n.translate("ui.reuse.confirm"),
                         variant: "confirm",
                     },
                     {
                         id: "cancel",
-                        label: i18n.t("ui.reuse.cancel"),
+                        label: i18n.translate("ui.reuse.cancel"),
                         variant: "cancel",
                     },
                 ],
@@ -377,9 +344,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                         return true;
                     }
                     if (!(codeInput instanceof HTMLInputElement)) {
-                        showToast(i18n.t("gateway.tfa.settings.setup_failed"), {
-                            variant: "error",
-                        });
+                        showToast(
+                            i18n.translate("gateway.tfa.settings.setup_failed"),
+                            {
+                                variant: "error",
+                            },
+                        );
                         return false;
                     }
                     const result = await verifySetup(methodId, setup.setupId, {
@@ -394,9 +364,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                         );
                         return false;
                     }
-                    showToast(i18n.t("gateway.tfa.settings.setup_success"), {
-                        variant: "success",
-                    });
+                    showToast(
+                        i18n.translate("gateway.tfa.settings.setup_success"),
+                        {
+                            variant: "success",
+                        },
+                    );
                     return true;
                 },
             });
@@ -425,7 +398,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 operation: "cancelSetup",
             });
             if (!signal?.aborted)
-                showToast(i18n.t("gateway.tfa.settings.setup_failed"), {
+                showToast(i18n.translate("gateway.tfa.settings.setup_failed"), {
                     variant: "error",
                 });
             return false;
@@ -440,9 +413,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
     async function openConfiguredMethodPopup(methodId) {
         const details = await fetchMethodDetails(methodId);
         if (!details || typeof details !== "object") {
-            showToast(i18n.t("gateway.tfa.settings.method_details_failed"), {
-                variant: "error",
-            });
+            showToast(
+                i18n.translate("gateway.tfa.settings.method_details_failed"),
+                {
+                    variant: "error",
+                },
+            );
             return false;
         }
         const manualSecret =
@@ -453,29 +429,35 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const qrImage = createQrImageSource(qrSvg);
         const methodManagePrompt =
             qrImage.src || manualSecret
-                ? i18n.t("gateway.tfa.settings.method_manage_prompt")
-                : i18n.t("gateway.tfa.settings.method_manage_prompt_no_secret");
+                ? i18n.translate("gateway.tfa.settings.method_manage_prompt")
+                : i18n.translate(
+                      "gateway.tfa.settings.method_manage_prompt_no_secret",
+                  );
         let action = null;
         try {
             action = await openPopup({
                 signal,
-                title: i18n.t("gateway.tfa.settings.method_manage_title"),
+                title: i18n.translate(
+                    "gateway.tfa.settings.method_manage_title",
+                ),
                 maxWidth: "520px",
                 body: () => `
                 <div class="stack">
                   <p class="settings-tfa-setup-prompt">${escapeHtml(methodManagePrompt)}</p>
-                  ${qrImage.src ? `<img src="${escapeHtml(qrImage.src)}" alt="${escapeHtml(i18n.t("gateway.tfa.settings.qr_code_alt"))}" class="settings-tfa-setup-qr" />` : ""}
+                  ${qrImage.src ? `<img src="${escapeHtml(qrImage.src)}" alt="${escapeHtml(i18n.translate("gateway.tfa.settings.qr_code_alt"))}" class="settings-tfa-setup-qr" />` : ""}
                   ${renderManualSecretField("settings-tfa-manual-secret", manualSecret)}
                 </div>`,
                 actions: [
                     {
                         id: "rotate",
-                        label: i18n.t("gateway.tfa.settings.method_rotate"),
+                        label: i18n.translate(
+                            "gateway.tfa.settings.method_rotate",
+                        ),
                         variant: "confirm",
                     },
                     {
                         id: "close",
-                        label: i18n.t("ui.reuse.close"),
+                        label: i18n.translate("ui.reuse.close"),
                         variant: "cancel",
                     },
                 ],
@@ -571,9 +553,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 );
                 if (deactivatedMethod) {
                     showToast(
-                        i18n.t("gateway.tfa.settings.method_deactivated", {
-                            method: deactivatedMethod.name,
-                        }),
+                        i18n.translate(
+                            "gateway.tfa.settings.method_deactivated",
+                            {
+                                method: deactivatedMethod.name,
+                            },
+                        ),
                         { variant: "info" },
                     );
                 }
@@ -628,10 +613,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 let methodSelect = null;
                 const action = await openPopup({
                     signal,
-                    title: i18n.t("gateway.tfa.settings.required_title"),
+                    title: i18n.translate(
+                        "gateway.tfa.settings.required_title",
+                    ),
                     body: () => `
                     <div class="stack">
-                      <p>${escapeHtml(i18n.t("gateway.tfa.settings.required_prompt"))}</p>
+                      <p>${escapeHtml(i18n.translate("gateway.tfa.settings.required_prompt"))}</p>
                       <select id="settings-required-tfa-method" class="theme-select">
                         ${available
                             .map(
@@ -644,7 +631,7 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                     actions: [
                         {
                             id: "confirm",
-                            label: i18n.t("ui.reuse.confirm"),
+                            label: i18n.translate("ui.reuse.confirm"),
                             variant: "confirm",
                         },
                     ],
@@ -744,7 +731,9 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 const recoveryCodes = await rotateCodes();
                 if (!recoveryCodes) {
                     showToast(
-                        i18n.t("gateway.tfa.settings.recovery_codes_failed"),
+                        i18n.translate(
+                            "gateway.tfa.settings.recovery_codes_failed",
+                        ),
                         {
                             variant: "error",
                         },
@@ -757,7 +746,9 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
                 tfaStatus = await fetchTfaStatus();
                 rerender();
                 showToast(
-                    i18n.t("gateway.tfa.settings.recovery_codes_generated"),
+                    i18n.translate(
+                        "gateway.tfa.settings.recovery_codes_generated",
+                    ),
                     {
                         variant: "success",
                     },
@@ -787,23 +778,23 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         const { available, preferred } = resolveTfaLists();
         const hasRecoveryCodes = tfaStatus?.hasRecoveryCodes === true;
         if (!tfaStatus) {
-            return `<p>${i18n.t("gateway.tfa.settings.loading")}</p>`;
+            return `<p>${i18n.translate("gateway.tfa.settings.loading")}</p>`;
         }
         const recoveryCodesHint = renderInfoTooltip(
-            i18n.t("gateway.tfa.settings.recovery_codes_hint"),
-            i18n.t("ui.reuse.more_information"),
+            i18n.translate("gateway.tfa.settings.recovery_codes_hint"),
+            i18n.translate("ui.reuse.more_information"),
         );
         return `
       <div class="settings-auth-tfa">
         <div class="sub-composer-inner content-grid--two-column">
           <section class="components-section">
-            <h3 class="components-section-heading">${i18n.t("gateway.tfa.settings.available_methods")}</h3>
+            <h3 class="components-section-heading">${i18n.translate("gateway.tfa.settings.available_methods")}</h3>
             <div class="components-section-body">
               <table id="available-tfa-methods" class="language-table">${renderTfaRows(available, false)}</table>
             </div>
           </section>
           <section class="components-section">
-            <h3 class="components-section-heading">${i18n.t("gateway.tfa.settings.preferred_methods")}</h3>
+            <h3 class="components-section-heading">${i18n.translate("gateway.tfa.settings.preferred_methods")}</h3>
             <div class="components-section-body">
               <table id="preferred-tfa-methods" class="language-table">${renderTfaRows(preferred, true)}</table>
             </div>
@@ -811,12 +802,12 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
         </div>
       </div>
       <section class="components-section settings-auth-recovery-codes">
-        <h3 class="components-section-heading">${i18n.t("gateway.tfa.settings.recovery_codes_title")}${recoveryCodesHint}</h3>
+        <h3 class="components-section-heading">${i18n.translate("gateway.tfa.settings.recovery_codes_title")}${recoveryCodesHint}</h3>
         <div class="components-section-body">
-          <p class="structured-content__text">${i18n.t(hasRecoveryCodes ? "gateway.tfa.settings.recovery_codes_ready" : "gateway.tfa.settings.recovery_codes_missing")} ${i18n.t("gateway.tfa.settings.recovery_codes_remaining_label").replace("{count}", String(recoveryCodesStatus.remainingCount))}</p>
+          <p class="structured-content__text">${i18n.translate(hasRecoveryCodes ? "gateway.tfa.settings.recovery_codes_ready" : "gateway.tfa.settings.recovery_codes_missing")} ${i18n.translate("gateway.tfa.settings.recovery_codes_remaining_label").replace("{count}", String(recoveryCodesStatus.remainingCount))}</p>
           <div class="settings-auth-recovery-actions">
-            <button class="btn-animated" type="button" id="settings-recovery-codes-btn">${i18n.t(hasRecoveryCodes ? "gateway.tfa.settings.recovery_codes_action" : "gateway.tfa.settings.recovery_codes_create_action")}</button>
-            <button class="btn-animated" type="button" id="settings-recovery-codes-toggle-btn" ${generatedRecoveryCodes.length === 0 ? "disabled" : ""}>${i18n.t(recoveryCodesVisible ? "gateway.tfa.settings.recovery_codes_hide" : "gateway.tfa.settings.recovery_codes_reveal")}</button>
+            <button class="btn-animated" type="button" id="settings-recovery-codes-btn">${i18n.translate(hasRecoveryCodes ? "gateway.tfa.settings.recovery_codes_action" : "gateway.tfa.settings.recovery_codes_create_action")}</button>
+            <button class="btn-animated" type="button" id="settings-recovery-codes-toggle-btn" ${generatedRecoveryCodes.length === 0 ? "disabled" : ""}>${i18n.translate(recoveryCodesVisible ? "gateway.tfa.settings.recovery_codes_hide" : "gateway.tfa.settings.recovery_codes_reveal")}</button>
           </div>
           <table id="settings-recovery-codes-table" class="language-table">${renderRecoveryCodesRows()}</table>
         </div>
@@ -839,8 +830,8 @@ export function createSettingsSection({ i18n, root, markDirty, signal }) {
 
     return {
         id: "tfa",
-        label: i18n.t("gateway.tfa.settings.section_title"),
-        heading: i18n.t("gateway.tfa.settings.section_title"),
+        label: i18n.translate("gateway.tfa.settings.section_title"),
+        heading: i18n.translate("gateway.tfa.settings.section_title"),
         preferenceKey: "settings-tfa-layout",
         renderContent,
         async onRender() {

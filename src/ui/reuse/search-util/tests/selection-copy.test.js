@@ -69,7 +69,7 @@ test("Search outcome copy is translated and uses the English per-key fallback", 
     });
     for (const key of keys)
         assert.equal(
-            i18n.t(key),
+            i18n.translate(key),
             bundles.get("en").querySelector(`string[name="${key}"]`)
                 .textContent,
         );
@@ -81,7 +81,7 @@ test("Search outcome copy is translated and uses the English per-key fallback", 
         persistLocale: false,
     });
     for (const key of keys)
-        assert.throws(() => unavailable.t(key), {
+        assert.throws(() => unavailable.translate(key), {
             code: "missing_translation",
             key,
         });

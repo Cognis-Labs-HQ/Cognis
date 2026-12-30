@@ -17,7 +17,7 @@ export async function renderAdapterSelection(adapters, i18n, { signal } = {}) {
     const [selection, option] = templates;
     return formatTemplate(selection, {
         description: escapeHtml(
-            i18n.t("ui.app.admin.enable_gateway_select_adapters"),
+            i18n.translate("ui.app.admin.enable_gateway_select_adapters"),
         ),
         options: adapters
             .map((adapter) => {
