@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import type { Ctx } from "@cognis/core";
 import { createHash } from "node:crypto";
 import type { StudyAdapterBootstrapCtx } from "../../../gateways/study/gateway.js";
@@ -54,7 +55,7 @@ export async function providerDecks(
             if (
                 !definition.key ||
                 !definition.schemaId ||
-                !definition.name?.en ||
+                !definition.name?.[DEFAULT_LOCALE] ||
                 !Array.isArray(definition.sourceRecordIds) ||
                 !definition.sourceRecordIds.length ||
                 definition.sourceRecordIds.length > 500 ||
@@ -83,7 +84,7 @@ export async function providerDecks(
                 : [];
             result.push({
                 id,
-                name: definition.name.en,
+                name: definition.name[DEFAULT_LOCALE],
                 names: definition.name,
                 language: provider.languageCode,
                 provider: true,

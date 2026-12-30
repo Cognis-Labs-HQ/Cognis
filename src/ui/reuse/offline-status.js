@@ -75,7 +75,7 @@ export function mountOfflineStatus(
             {
                 variant: mode === "offline" ? "warning" : "success",
                 collapsible: true,
-                title: i18n.t(
+                title: i18n.translate(
                     mode === "offline"
                         ? "ui.reuse.offline_mode_active"
                         : "ui.reuse.offline_connection_restored",
@@ -83,13 +83,15 @@ export function mountOfflineStatus(
                 bodyHtml:
                     mode === "offline" && unavailable
                         ? escapeHtml(
-                              i18n.t("ui.reuse.offline_page_unavailable"),
+                              i18n.translate(
+                                  "ui.reuse.offline_page_unavailable",
+                              ),
                           )
                         : "",
                 actionsHtml:
                     mode === "recovered"
-                        ? `<button type="button" class="btn-confirm btn-animated" data-offline-refresh>${escapeHtml(i18n.t("ui.reuse.refresh"))}</button>`
-                        : `<button type="button" class="btn-neutral btn-animated${checking ? " button-loading" : ""}" data-offline-recheck${checking ? ' disabled aria-busy="true"' : ""}>${escapeHtml(i18n.t("ui.reuse.recheck_connectivity"))}</button>`,
+                        ? `<button type="button" class="btn-confirm btn-animated" data-offline-refresh>${escapeHtml(i18n.translate("ui.reuse.refresh"))}</button>`
+                        : `<button type="button" class="btn-neutral btn-animated${checking ? " button-loading" : ""}" data-offline-recheck${checking ? ' disabled aria-busy="true"' : ""}>${escapeHtml(i18n.translate("ui.reuse.recheck_connectivity"))}</button>`,
             },
             { priority: -100, signal: controller.signal },
         );

@@ -123,7 +123,7 @@ export async function environment({ createContribution } = {}) {
             }
         );
     };
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const i18nModule = {
         createI18n: async () => i18n,
         extendI18n: async (value) => value,

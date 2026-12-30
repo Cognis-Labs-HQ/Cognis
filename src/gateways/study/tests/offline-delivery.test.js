@@ -62,7 +62,7 @@ test("favourite changes remain visible across offline remounts and replay in ord
             handler = callback;
         },
     };
-    favourites.bind(root, { i18n: { t: (key) => key } });
+    favourites.bind(root, { i18n: { translate: (key) => key } });
     fixture.disconnect();
     const button = {
         dataset: { studyFavouriteKind: "deck", studyFavourite: "deck" },

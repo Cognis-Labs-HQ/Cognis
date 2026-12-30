@@ -100,7 +100,7 @@ export function createTypingState({
                 )
                 .join(", ");
             const typingLabel = i18n
-                .t("module.social.messages.typing_users")
+                .translate("module.social.messages.typing_users")
                 .replace("{names}", names);
             typingStatusElement.innerHTML = `<span class="messages-typing-indicator" aria-hidden="true"><span></span><span></span><span></span></span><span class="messages-typing-label">${escapeHtml(typingLabel)}</span>`;
         } catch (error) {

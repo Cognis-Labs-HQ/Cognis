@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "../../reuse/locale-policy.js";
 import { extendI18n } from "../../reuse/i18n.js";
 
 export function isPresentationTranslationKey(value) {
@@ -5,7 +6,9 @@ export function isPresentationTranslationKey(value) {
 }
 
 function resolveManifestString(moduleI18n, value) {
-    return isPresentationTranslationKey(value) ? moduleI18n.t(value) : value;
+    return isPresentationTranslationKey(value)
+        ? moduleI18n.translate(value)
+        : value;
 }
 
 export async function localizeModulePresentation(
@@ -50,12 +53,12 @@ export async function localizeModulePresentation(
 }
 
 export function resolveLocalizedReadme(module, locale) {
-    const normalizedLocale = String(locale ?? "en").toLowerCase();
+    const normalizedLocale = String(locale ?? DEFAULT_LOCALE).toLowerCase();
     const baseLocale = normalizedLocale.split("-")[0];
     return (
         module.readmes?.[normalizedLocale] ??
         module.readmes?.[baseLocale] ??
-        module.readmes?.en ??
+        module.readmes?.[DEFAULT_LOCALE] ??
         module.readmes?.default ??
         module.readme ??
         module.localizedPresentation?.description ??

@@ -45,11 +45,11 @@ export function renderRequestPreview(
 ) {
     const context = requestPreviewContext(request, entries, staged);
     if (!context.entry)
-        return `<p>${escapeHtml(i18n.t("gateway.study.library_request_source_missing"))}</p>`;
+        return `<p>${escapeHtml(i18n.translate("gateway.study.library_request_source_missing"))}</p>`;
     const layer = layerForEntry(schemas, context.entry);
     const schema = schemas.find(({ id }) => id === context.entry.schemaId);
     if (!layer || !schema)
-        return `<p>${escapeHtml(i18n.t("gateway.study.library_request_source_missing"))}</p>`;
+        return `<p>${escapeHtml(i18n.translate("gateway.study.library_request_source_missing"))}</p>`;
     return `<div data-request-preview="${staged ? "staged" : "current"}">${renderEntryCard(context.entry, layer, context.entries, schema, new Map(), i18n)}</div>`;
 }
 
@@ -127,7 +127,9 @@ export function bindRequestPreviews(
                 });
                 if (!signal?.aborted)
                     showToast(
-                        i18n.t("gateway.study.library_request_action_error"),
+                        i18n.translate(
+                            "gateway.study.library_request_action_error",
+                        ),
                         {
                             variant: "error",
                         },

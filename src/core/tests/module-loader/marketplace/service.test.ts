@@ -592,15 +592,11 @@ test("module marketplace discovers repository manifests", async () => {
     globalThis.fetch = async (input, init) => {
         if (String(input).includes("/branches?")) {
             branchRequestCaches.push(init?.cache);
+            if (String(input).includes("/acme/empty/branches?"))
+                return Response.json([]);
         }
-        return String(input).includes("/README.md?")
-            ? new Response(
-                  JSON.stringify({
-                      content: Buffer.from(
-                          "# Notes\nA useful module.",
-                      ).toString("base64"),
-                  }),
-              )
+        return String(input).endsWith("/README.md")
+            ? new Response("# Notes\nA useful module.")
             : /\/LICENSE(?:\.md|\.txt)?(?:\?|$)/.test(String(input))
               ? new Response("", { status: 404 })
               : String(input).includes("/assets/")
@@ -626,6 +622,11 @@ test("module marketplace discovers repository manifests", async () => {
                     : String(input).includes("/repos?")
                       ? new Response(
                             JSON.stringify([
+                                {
+                                    clone_url:
+                                        "https://github.com/acme/empty.git",
+                                    full_name: "acme/empty",
+                                },
                                 {
                                     clone_url:
                                         "https://github.com/acme/notes.git",
@@ -690,7 +691,8 @@ test("module marketplace discovers repository manifests", async () => {
                         );
     };
     try {
-        const modules = await service.discover();
+        const { modules, sourceFailures } = await service.discoverWithReport();
+        assert.deepEqual(sourceFailures, []);
         assert.deepEqual(
             scanLogs.map(({ message, meta: meta }) => ({
                 message,
@@ -808,6 +810,19 @@ test("module marketplace discovers repository manifests", async () => {
         assert.equal(preview[0].updateAvailable, false);
 
         const fetchRepository = globalThis.fetch;
+        globalThis.fetch = async (input, init) =>
+            String(input).includes("/acme/notes/branches?")
+                ? Response.json([])
+                : fetchRepository(input, init);
+        const missingBranches = await service.discoverWithReport(
+            undefined,
+            true,
+        );
+        assert.equal(missingBranches.modules[0].name, "Preview Notes");
+        assert.equal(
+            missingBranches.sourceFailures[0]?.code,
+            "module_source_refresh_failed",
+        );
         globalThis.fetch = async (input, init) =>
             String(input).includes(`manifest.json?ref=${previewCommit}`)
                 ? new Response("", { status: 503 })

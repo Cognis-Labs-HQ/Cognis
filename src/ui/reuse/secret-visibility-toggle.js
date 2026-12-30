@@ -1,3 +1,5 @@
+import { bundledStrings } from "./bundled-strings.js";
+
 /**
  * Shared helpers for toggling concealed/visible secret inputs.
  *
@@ -51,7 +53,9 @@ export function renderSecretVisibilityField({
     id,
     value,
     label = "",
-    toggleLabel = "Toggle secret visibility",
+    toggleLabel = bundledStrings().translate(
+        "ui.reuse.toggle_secret_visibility",
+    ),
     escapeHtml = defaultEscapeHtml,
 }) {
     ensureSecretVisibilityStyles();

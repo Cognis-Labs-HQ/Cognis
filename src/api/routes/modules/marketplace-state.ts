@@ -15,12 +15,14 @@ export function createModuleMarketplaceStateRoute({
     ctx,
     restartRequiredModules,
     getStatus,
+    getTasks,
     log,
 }: {
     moduleService: Pick<ModuleService, "list">;
     marketplace: ModuleMarketplaceService;
     ctx: Pick<RouteContext, "requireAuth">;
     restartRequiredModules: Set<string>;
+    getTasks?: () => unknown;
     getStatus?: (id: string) => "enabled" | "disabled" | "available";
     log?: BootstrapLog;
 }) {
@@ -55,10 +57,11 @@ export function createModuleMarketplaceStateRoute({
             restartRequired: restartRequiredModules.has(module.uuid),
             recommended: recommended.has(module.uuid),
         }));
+        const tasks = getTasks?.();
         const etag =
             '"' +
             createHash("sha256")
-                .update(JSON.stringify({ sources, installed, catalog }))
+                .update(JSON.stringify({ sources, installed, catalog, tasks }))
                 .digest("hex") +
             '"';
         const headers = { etag, "cache-control": "private, no-cache" };
@@ -77,7 +80,9 @@ export function createModuleMarketplaceStateRoute({
             "content-type": "application/json",
         });
         res.end(
-            JSON.stringify({ data: { sources, installed, cached: prepared } }),
+            JSON.stringify({
+                data: { sources, installed, cached: prepared, tasks },
+            }),
         );
         return true;
     };

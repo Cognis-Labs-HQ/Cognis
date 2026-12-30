@@ -123,7 +123,7 @@ export async function insertRoomEvent(
 export async function listMessages(
     db: DatabaseExecutor,
     roomId: string,
-    limit: number,
+    limit?: number,
     before?: string,
 ): Promise<MessageRow[]> {
     const result = await db.executeCommand({

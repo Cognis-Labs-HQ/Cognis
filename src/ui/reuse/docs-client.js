@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "./locale-policy.js";
 /**
  * Loads and validates the documentation index exposed by the core docs API.
  *
@@ -21,7 +22,7 @@ function readDocumentsLanguages() {
                 activeUiLanguage() ??
                     globalThis.document?.documentElement?.lang,
                 ...enabledUiLanguages(),
-                "en",
+                DEFAULT_LOCALE,
             ]
                 .filter((language) => typeof language === "string")
                 .map((language) => language.trim().toLowerCase().split("-")[0])

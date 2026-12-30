@@ -69,13 +69,13 @@ export async function mount(root, { signal } = {}) {
         ],
     });
     await loadAuthFooterPlugins().catch(() => {
-        showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+        showToast(i18n.translate("ui.reuse.error"), { variant: "error" });
     });
     const registrationIntegrations = [];
     let registrationIntegrationsReady = false;
     applyDocumentTitle(i18n, "ui.page.title.register");
     if (hadStoredSession) {
-        showToast(i18n.t("ui.app.register.reason.session_cleared"), {
+        showToast(i18n.translate("ui.app.register.reason.session_cleared"), {
             variant: "info",
         });
     }
@@ -147,9 +147,12 @@ export async function mount(root, { signal } = {}) {
                     errorName:
                         error instanceof Error ? error.name : "UnknownError",
                 });
-                showToast(i18n.t("ui.app.register.error.form_unavailable"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("ui.app.register.error.form_unavailable"),
+                    {
+                        variant: "error",
+                    },
+                );
             },
         });
         registrationIntegrations.push(...loaded.integrations);
@@ -159,7 +162,7 @@ export async function mount(root, { signal } = {}) {
             component: "register-page",
             errorName: error instanceof Error ? error.name : "UnknownError",
         });
-        showToast(i18n.t("ui.app.register.error.form_unavailable"), {
+        showToast(i18n.translate("ui.app.register.error.form_unavailable"), {
             variant: "error",
         });
         if (!token && !hasTokenParameter) openRegistrationsEnabled = false;
@@ -304,7 +307,9 @@ export async function mount(root, { signal } = {}) {
                 ) {
                     registrationIntegrationsReady = false;
                     showToast(
-                        i18n.t("ui.app.register.error.form_unavailable"),
+                        i18n.translate(
+                            "ui.app.register.error.form_unavailable",
+                        ),
                         {
                             variant: "error",
                         },
@@ -364,16 +369,16 @@ export async function mount(root, { signal } = {}) {
         } else if (isInvalid) {
             messageHtml = renderInPageCallout({
                 variant: "danger",
-                title: i18n.t("ui.reuse.error"),
+                title: i18n.translate("ui.reuse.error"),
             });
         } else if (!canRenderForm) {
             const messageKey = "ui.app.register.closed";
-            messageHtml = `<p class="auth-intro">${escapeHtml(i18n.t(messageKey))}</p>`;
+            messageHtml = `<p class="auth-intro">${escapeHtml(i18n.translate(messageKey))}</p>`;
         } else {
             const invitedText =
                 inviteData && isInviteFlow
                     ? i18n
-                          .t("ui.app.register.invited_you")
+                          .translate("ui.app.register.invited_you")
                           .replace("{inviter}", inviteData.inviterDisplayName)
                     : "";
             const inviteEmail =
@@ -414,33 +419,33 @@ export async function mount(root, { signal } = {}) {
         }
 
         const brandlineHtml = renderAuthBrandline(
-            i18n.t("ui.shared.brand.name"),
-            i18n.t("ui.app.login.hero.tagline"),
+            i18n.translate("ui.shared.brand.name"),
+            i18n.translate("ui.app.login.hero.tagline"),
         );
         const mobileBrandlineHtml = renderAuthBrandline(
-            i18n.t("ui.shared.brand.name"),
-            i18n.t("ui.app.login.hero.tagline"),
+            i18n.translate("ui.shared.brand.name"),
+            i18n.translate("ui.app.login.hero.tagline"),
             "auth-brandline--panel-mobile",
         );
         const introPanelHtml = `
       ${brandlineHtml}
-      <p class="auth-intro">${escapeHtml(i18n.t("ui.app.login.hero.subtitle"))}</p>
+      <p class="auth-intro">${escapeHtml(i18n.translate("ui.app.login.hero.subtitle"))}</p>
       <div class="cognis-ad-frame" aria-live="polite">
         <span id="typing-text"></span><span class="typing-cursor" aria-hidden="true">_</span>
       </div>
     `;
         const formPanelHtml = `
       ${mobileBrandlineHtml}
-      <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.register.form_title"))}</h2>
+      <h2 class="auth-heading">${escapeHtml(i18n.translate("ui.app.register.form_title"))}</h2>
       ${messageHtml}
       ${formHtml}
-      <a id="register-signin-instead" href="/login" class="btn-neutral btn-animated register-account-action">${escapeHtml(i18n.t("ui.reuse.sign_in_instead"))}</a>
+      <a id="register-signin-instead" href="/login" class="btn-neutral btn-animated register-account-action">${escapeHtml(i18n.translate("ui.reuse.sign_in_instead"))}</a>
       ${renderAuthFooter()}
     `;
         return renderAuthLayout({
-            introPanelAriaLabel: i18n.t("ui.app.login.intro.aria"),
+            introPanelAriaLabel: i18n.translate("ui.app.login.intro.aria"),
             introPanelHtml,
-            formPanelAriaLabel: i18n.t("ui.app.register.form_title"),
+            formPanelAriaLabel: i18n.translate("ui.app.register.form_title"),
             formPanelHtml,
         });
     }
@@ -476,8 +481,8 @@ export async function mount(root, { signal } = {}) {
         i18n,
         preferenceKey: "register-layout",
         pageContext: {
-            title: i18n.t("ui.app.register.form_title"),
-            subtitle: i18n.t("ui.app.register.page_subtitle"),
+            title: i18n.translate("ui.app.register.form_title"),
+            subtitle: i18n.translate("ui.app.register.page_subtitle"),
         },
         showTopbar: false,
         showNavbar: false,
@@ -489,7 +494,7 @@ export async function mount(root, { signal } = {}) {
         elements: [
             {
                 id: "register-shell",
-                label: i18n.t("ui.app.register.form_title"),
+                label: i18n.translate("ui.app.register.form_title"),
                 pinned: true,
                 gridSize: {
                     default: [12, 6],
@@ -504,7 +509,9 @@ export async function mount(root, { signal } = {}) {
                     if (tokenInvalid && invalidTokenToastToken !== token) {
                         invalidTokenToastToken = token;
                         showToast(
-                            i18n.t("ui.app.register.error.invalid_token"),
+                            i18n.translate(
+                                "ui.app.register.error.invalid_token",
+                            ),
                             {
                                 variant: "error",
                                 permanent: true,
@@ -527,14 +534,14 @@ export async function mount(root, { signal } = {}) {
                             }
                             const remaining = expiresAtMs - Date.now();
                             if (remaining <= 0) {
-                                countdown.textContent = i18n.t(
+                                countdown.textContent = i18n.translate(
                                     "ui.app.register.token_expired",
                                 );
                                 clearInterval(countdownTimer);
                                 return;
                             }
                             countdown.textContent = i18n
-                                .t("ui.app.register.token_expires_in")
+                                .translate("ui.app.register.token_expires_in")
                                 .replace(
                                     "{countdown}",
                                     registrationClient.formatCountdownClock(
@@ -596,7 +603,7 @@ export async function mount(root, { signal } = {}) {
                             event.preventDefault();
                             if (!registrationIntegrationsReady) {
                                 showToast(
-                                    i18n.t(
+                                    i18n.translate(
                                         "ui.app.register.error.form_unavailable",
                                     ),
                                     { variant: "error" },
@@ -605,7 +612,7 @@ export async function mount(root, { signal } = {}) {
                             }
                             if (!formController.validateAll(true)) {
                                 showToast(
-                                    i18n.t(
+                                    i18n.translate(
                                         "ui.app.register.error.validation_failed",
                                     ),
                                     { variant: "error" },
@@ -642,7 +649,7 @@ export async function mount(root, { signal } = {}) {
                                         );
                                 } catch (error) {
                                     showToast(
-                                        i18n.t(
+                                        i18n.translate(
                                             "ui.app.register.error.form_unavailable",
                                         ),
                                         { variant: "error" },
@@ -672,7 +679,7 @@ export async function mount(root, { signal } = {}) {
                             }
                             if (password !== confirmPassword) {
                                 showToast(
-                                    i18n.t(
+                                    i18n.translate(
                                         "ui.app.register.error.password_mismatch",
                                     ),
                                     { variant: "error" },
@@ -705,9 +712,12 @@ export async function mount(root, { signal } = {}) {
                                         mode: "manual",
                                     },
                                 );
-                                showToast(i18n.t("ui.app.register.success"), {
-                                    variant: "success",
-                                });
+                                showToast(
+                                    i18n.translate("ui.app.register.success"),
+                                    {
+                                        variant: "success",
+                                    },
+                                );
                                 window.setTimeout(() => {
                                     if (completion.isCurrent())
                                         window.location.href = "/login";
@@ -729,8 +739,10 @@ export async function mount(root, { signal } = {}) {
                                 showToast(
                                     code === "registrations_disabled" ||
                                         code === "public_disabled"
-                                        ? i18n.t("ui.app.register.closed")
-                                        : i18n.t(
+                                        ? i18n.translate(
+                                              "ui.app.register.closed",
+                                          )
+                                        : i18n.translate(
                                               `ui.app.register.error.${knownErrorCodes.has(code) ? code : error.accountCreated ? "account_created_sign_in" : "submission_unavailable"}`,
                                           ),
                                     { variant: "error" },

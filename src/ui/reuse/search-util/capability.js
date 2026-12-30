@@ -141,6 +141,7 @@ function createSearchCapability() {
 
     async function runStage(stageContext) {
         const providerContext = {
+            i18n: stageContext?.input?.i18n,
             query: stageContext?.input?.query ?? "",
             signal: stageContext?.input?.signal,
             searchOptions: normalizeSearchOptions(

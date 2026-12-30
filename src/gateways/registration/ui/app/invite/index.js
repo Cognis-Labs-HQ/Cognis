@@ -49,7 +49,7 @@ async function loadInviteState() {
 function renderTokenRow(row, i18n, issuedTokens) {
     const isPending = !row.status || row.status === "pending";
     const revokeHtml = isPending
-        ? `<button class="invite-revoke-btn btn-cancel btn-animated" data-token-id="${escapeHtml(row.id)}">${escapeHtml(i18n.t("gateway.registration.invite.revoke"))}</button>`
+        ? `<button class="invite-revoke-btn btn-cancel btn-animated" data-token-id="${escapeHtml(row.id)}">${escapeHtml(i18n.translate("gateway.registration.invite.revoke"))}</button>`
         : "";
     const expiresAt = row.expiresAt
         ? escapeHtml(formatDateTime(row.expiresAt))
@@ -63,17 +63,19 @@ function renderTokenRow(row, i18n, issuedTokens) {
           ? `<div class="invite-token-target">${renderSecretVisibilityField({
                 id: `invite-token-${row.id}`,
                 value: registrationToken,
-                toggleLabel: i18n.t("ui.reuse.toggle_secret_visibility"),
+                toggleLabel: i18n.translate(
+                    "ui.reuse.toggle_secret_visibility",
+                ),
                 escapeHtml,
-            })}<button class="invite-copy-btn btn-neutral btn-animated" type="button" data-invite-token="${escapeHtml(registrationToken)}">${escapeHtml(i18n.t("ui.reuse.copy"))}</button></div>`
+            })}<button class="invite-copy-btn btn-neutral btn-animated" type="button" data-invite-token="${escapeHtml(registrationToken)}">${escapeHtml(i18n.translate("ui.reuse.copy"))}</button></div>`
           : "—";
     return `
       <tr>
-        <td>${escapeHtml(i18n.t(row.inviteeEmail ? "gateway.registration.email_tab" : "gateway.registration.token_tab"))}</td>
+        <td>${escapeHtml(i18n.translate(row.inviteeEmail ? "gateway.registration.email_tab" : "gateway.registration.token_tab"))}</td>
         <td>${inviteTarget}</td>
         <td>${escapeHtml(issuerUsername)}</td>
         <td>${redeemedUsername ? escapeHtml(redeemedUsername) : "—"}</td>
-        <td>${escapeHtml(i18n.t(`gateway.registration.invite.status_${row.status ?? "pending"}`))}</td>
+        <td>${escapeHtml(i18n.translate(`gateway.registration.invite.status_${row.status ?? "pending"}`))}</td>
         <td>${expiresAt}</td>
         <td>${revokeHtml}</td>
       </tr>
@@ -103,7 +105,7 @@ export async function mount(root, { signal } = {}) {
     const elements = [
         {
             id: "invite-tokens",
-            label: i18n.t("ui.reuse.invite"),
+            label: i18n.translate("ui.reuse.invite"),
             pinned: true,
             gridSize: { default: [12, 4], min: [6, 4], max: "full" },
             render: () => `
@@ -111,23 +113,23 @@ export async function mount(root, { signal } = {}) {
           ${
               inviteState.inviteEnabled
                   ? inviteState.canInvite
-                      ? `<button id="invite-email-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.send_invite_email"))}</button>
-                         ${inviteState.canGenerateToken ? `<button id="invite-token-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.t("gateway.registration.generate_registration_token"))}</button>` : ""}`
+                      ? `<button id="invite-email-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.translate("gateway.registration.send_invite_email"))}</button>
+                         ${inviteState.canGenerateToken ? `<button id="invite-token-btn" class="btn-neutral btn-animated" type="button">${escapeHtml(i18n.translate("gateway.registration.generate_registration_token"))}</button>` : ""}`
                       : ""
-                  : `<em>${escapeHtml(i18n.t("ui.app.register.closed"))}</em>`
+                  : `<em>${escapeHtml(i18n.translate("ui.app.register.closed"))}</em>`
           }
         </div>
         <div class="users-table-wrap">
         <table class="users-table">
           <thead>
             <tr>
-              <th>${escapeHtml(i18n.t("gateway.registration.invite.method"))}</th>
-              <th>${escapeHtml(i18n.t("gateway.registration.invite.target"))}</th>
-              <th>${escapeHtml(i18n.t("gateway.registration.invite.issuer"))}</th>
-              <th>${escapeHtml(i18n.t("gateway.registration.invite.username"))}</th>
-              <th>${escapeHtml(i18n.t("gateway.registration.invite.status"))}</th>
-              <th>${escapeHtml(i18n.t("gateway.registration.invite.expires_at"))}</th>
-              <th>${escapeHtml(i18n.t("ui.reuse.actions"))}</th>
+              <th>${escapeHtml(i18n.translate("gateway.registration.invite.method"))}</th>
+              <th>${escapeHtml(i18n.translate("gateway.registration.invite.target"))}</th>
+              <th>${escapeHtml(i18n.translate("gateway.registration.invite.issuer"))}</th>
+              <th>${escapeHtml(i18n.translate("gateway.registration.invite.username"))}</th>
+              <th>${escapeHtml(i18n.translate("gateway.registration.invite.status"))}</th>
+              <th>${escapeHtml(i18n.translate("gateway.registration.invite.expires_at"))}</th>
+              <th>${escapeHtml(i18n.translate("ui.reuse.actions"))}</th>
             </tr>
           </thead>
           <tbody>
@@ -145,8 +147,10 @@ export async function mount(root, { signal } = {}) {
         i18n,
         preferenceKey: "invite-layout",
         pageContext: {
-            title: i18n.t("ui.reuse.invite"),
-            subtitle: i18n.t("gateway.registration.invite.page_subtitle"),
+            title: i18n.translate("ui.reuse.invite"),
+            subtitle: i18n.translate(
+                "gateway.registration.invite.page_subtitle",
+            ),
         },
         toolbar: [],
         elements,
@@ -178,12 +182,16 @@ export async function mount(root, { signal } = {}) {
             if (emailButton) {
                 let inviteEmail = "";
                 const action = await openPopup({
-                    title: i18n.t("gateway.registration.send_invite_email"),
-                    body: `<label class="stack"><span>${escapeHtml(i18n.t("gateway.registration.invite.email"))}</span><input id="invite-email" type="email" placeholder="${escapeHtml(i18n.t("ui.reuse.email_placeholder"))}" required /></label>`,
+                    title: i18n.translate(
+                        "gateway.registration.send_invite_email",
+                    ),
+                    body: `<label class="stack"><span>${escapeHtml(i18n.translate("gateway.registration.invite.email"))}</span><input id="invite-email" type="email" placeholder="${escapeHtml(i18n.translate("ui.reuse.email_placeholder"))}" required /></label>`,
                     actions: [
                         {
                             id: "create",
-                            label: i18n.t("gateway.registration.create_invite"),
+                            label: i18n.translate(
+                                "gateway.registration.create_invite",
+                            ),
                             variant: "confirm",
                         },
                     ],
@@ -246,7 +254,7 @@ export async function mount(root, { signal } = {}) {
                                     },
                                 );
                                 showToast(
-                                    i18n.t(
+                                    i18n.translate(
                                         "gateway.registration.invite_failed",
                                     ),
                                     { variant: "error" },
@@ -259,7 +267,7 @@ export async function mount(root, { signal } = {}) {
                                 payload?.error?.code ?? "invite_failed",
                             );
                             showToast(
-                                i18n.t(
+                                i18n.translate(
                                     code === "email_rate_limited"
                                         ? "ui.reuse.delivery_wait"
                                         : code === "email_domain_not_allowed"
@@ -270,9 +278,12 @@ export async function mount(root, { signal } = {}) {
                             );
                             return;
                         }
-                        showToast(i18n.t("gateway.registration.invite_sent"), {
-                            variant: "success",
-                        });
+                        showToast(
+                            i18n.translate("gateway.registration.invite_sent"),
+                            {
+                                variant: "success",
+                            },
+                        );
                     });
                 } finally {
                     await refreshTokens();
@@ -291,7 +302,9 @@ export async function mount(root, { signal } = {}) {
                         );
                         if (!response.ok) {
                             showToast(
-                                i18n.t("gateway.registration.invite_failed"),
+                                i18n.translate(
+                                    "gateway.registration.invite_failed",
+                                ),
                                 {
                                     variant: "error",
                                 },
@@ -307,16 +320,16 @@ export async function mount(root, { signal } = {}) {
                             issuedTokens.set(tokenId, registrationToken);
                         await refreshTokens();
                         await openPopup({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "gateway.registration.generate_registration_token",
                             ),
                             body: renderSecretVisibilityField({
                                 id: "generated-registration-token",
                                 value: registrationToken,
-                                label: i18n.t(
+                                label: i18n.translate(
                                     "gateway.registration.invite.target",
                                 ),
-                                toggleLabel: i18n.t(
+                                toggleLabel: i18n.translate(
                                     "ui.reuse.toggle_secret_visibility",
                                 ),
                                 escapeHtml,
@@ -324,11 +337,11 @@ export async function mount(root, { signal } = {}) {
                             actions: [
                                 {
                                     id: "copy",
-                                    label: i18n.t("ui.reuse.copy"),
+                                    label: i18n.translate("ui.reuse.copy"),
                                 },
                                 {
                                     id: "close",
-                                    label: i18n.t("ui.reuse.done"),
+                                    label: i18n.translate("ui.reuse.done"),
                                     variant: "confirm",
                                 },
                             ],
@@ -349,7 +362,7 @@ export async function mount(root, { signal } = {}) {
                                     copied,
                                 );
                                 showToast(
-                                    i18n.t(
+                                    i18n.translate(
                                         copied
                                             ? "gateway.registration.token_copied"
                                             : "ui.reuse.markdown_code_copy_failed",
@@ -373,7 +386,7 @@ export async function mount(root, { signal } = {}) {
                     copyButton.dataset.inviteToken ?? "",
                 );
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         copied
                             ? "gateway.registration.token_copied"
                             : "ui.reuse.markdown_code_copy_failed",
@@ -394,7 +407,7 @@ export async function mount(root, { signal } = {}) {
                 );
                 if (response.ok) issuedTokens.delete(tokenId);
                 showToast(
-                    i18n.t(
+                    i18n.translate(
                         response.ok
                             ? "gateway.registration.invite.revoke_success"
                             : "gateway.registration.invite.revoke_failed",

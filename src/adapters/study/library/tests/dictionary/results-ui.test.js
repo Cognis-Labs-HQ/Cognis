@@ -1,3 +1,4 @@
+import * as localePolicy from "../../../../../ui/reuse/locale-policy.js";
 import { entryExploreUrl } from "../../../../../gateways/study/ui/reuse/explore.js";
 import { resolveLookupReferences } from "../../ui/app/create-entry/lookup-references.js";
 import { guides } from "../../ui/app/guides.js";
@@ -64,7 +65,7 @@ async function searchPage(lookup, selectedIndex, entries = [], actions = {}) {
             pathname: "/study/library/search",
         },
         document: { documentElement: { lang: "en" } },
-        createI18n: async () => ({ t: (key) => key }),
+        createI18n: async () => ({ translate: (key) => key }),
         applyDocumentTitle() {},
         loadStudyNestedNavigationModel: async () => ({
             selectedLanguageCode: "ja",
@@ -106,6 +107,7 @@ async function searchPage(lookup, selectedIndex, entries = [], actions = {}) {
     const search = await importTestModule(
         new URL("../../ui/app/search/index.js", import.meta.url),
         {
+            "/static/reuse/locale-policy.js": localePolicy,
             "../guides.js": { guides },
             "/static/gateways/study/reuse/explore.js": { entryExploreUrl },
             "/static/reuse/app-router.js": { navigateTo: actions.navigateTo },
@@ -301,7 +303,7 @@ test("My Requests shows every submitted status read-only while Pending exposes a
         destination: { scope: "global" },
         canReview: true,
     });
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const mine = context.renderLibraryRequests(requests, i18n, "mine");
     assert.equal((mine.match(/<article/g) || []).length, 3);
     assert.equal((mine.match(/<button/g) || []).length, 0);
@@ -367,7 +369,7 @@ test("request headers show linked identities and decision time on the status pil
                 destination: { scope: "global" },
             },
         ],
-        { t: (key) => key },
+        { translate: (key) => key },
         "mine",
         {
             profiles: new Map([
