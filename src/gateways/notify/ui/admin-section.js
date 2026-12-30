@@ -30,9 +30,12 @@ export function createAdminSection({
 }) {
     const sends = createButtonCooldowns();
     async function loadCategories() {
-        const response = await apiFetch("/api/v1/notify/categories", {
-            signal: pageSignal,
-        });
+        const response = await apiFetch(
+            `/api/v1/notify/categories?lang=${encodeURIComponent(i18n.locale)}`,
+            {
+                signal: pageSignal,
+            },
+        );
         if (!response.ok) return [];
         const payload = await response.json();
         return payload.data ?? [];
@@ -73,10 +76,10 @@ export function createAdminSection({
             .join("");
 
         const noUsers = !users.length
-            ? `<p class="notif-debug-empty">${i18n.t("gateway.notify.admin.debug_no_users")}</p>`
+            ? `<p class="notif-debug-empty">${i18n.translate("gateway.notify.admin.debug_no_users")}</p>`
             : "";
         const noCategories = !categories.length
-            ? `<p class="notif-debug-empty">${i18n.t("gateway.notify.admin.debug_no_categories")}</p>`
+            ? `<p class="notif-debug-empty">${i18n.translate("gateway.notify.admin.debug_no_categories")}</p>`
             : "";
 
         return `
@@ -85,24 +88,24 @@ export function createAdminSection({
       ${noCategories}
       <div class="notif-debug-fields">
         <label class="notif-debug-field">
-          ${i18n.t("gateway.notify.admin.debug_target_user")}
+          ${i18n.translate("gateway.notify.admin.debug_target_user")}
           <select name="debugUser" class="theme-select"><option value=""></option>${userOptions}</select>
         </label>
         <label class="notif-debug-field">
-          ${i18n.t("gateway.notify.admin.debug_category")}
+          ${i18n.translate("gateway.notify.admin.debug_category")}
           <select name="debugCategory" class="theme-select"><option value=""></option>${categoryOptions}</select>
         </label>
         <label class="notif-debug-field notif-debug-field--full">
-          ${i18n.t("ui.reuse.subject")}
-          <input name="debugSubject" type="text" placeholder="${i18n.t("gateway.notify.admin.debug_subject_placeholder")}" />
+          ${i18n.translate("ui.reuse.subject")}
+          <input name="debugSubject" type="text" placeholder="${i18n.translate("gateway.notify.admin.debug_subject_placeholder")}" />
         </label>
         <label class="notif-debug-field notif-debug-field--full">
-          ${i18n.t("ui.reuse.message")}
-          <textarea name="debugBody" rows="4" placeholder="${i18n.t("gateway.notify.admin.debug_body_placeholder")}"></textarea>
+          ${i18n.translate("ui.reuse.message")}
+          <textarea name="debugBody" rows="4" placeholder="${i18n.translate("gateway.notify.admin.debug_body_placeholder")}"></textarea>
         </label>
       </div>
       <div class="notif-debug-actions">
-        <button class="btn-animated notif-debug-send" type="button">${i18n.t("gateway.notify.admin.debug_send")}</button>
+        <button class="btn-animated notif-debug-send" type="button">${i18n.translate("gateway.notify.admin.debug_send")}</button>
       </div>
     </div>
   `;
@@ -156,9 +159,12 @@ export function createAdminSection({
                     : "";
 
             if (!recipientUsername || !category || !subject || !body) {
-                showToast(i18n.t("gateway.notify.admin.debug_missing_fields"), {
-                    variant: "warning",
-                });
+                showToast(
+                    i18n.translate("gateway.notify.admin.debug_missing_fields"),
+                    {
+                        variant: "warning",
+                    },
+                );
                 return;
             }
 
@@ -202,7 +208,9 @@ export function createAdminSection({
                         errorName: error?.name,
                     });
                     showToast(
-                        i18n.t("gateway.notify.admin.debug_send_failed"),
+                        i18n.translate(
+                            "gateway.notify.admin.debug_send_failed",
+                        ),
                         { variant: "error" },
                     );
                 });
@@ -219,10 +227,12 @@ export function createAdminSection({
             }
             showToast(
                 response.status === 429
-                    ? i18n.t("ui.reuse.delivery_wait")
+                    ? i18n.translate("ui.reuse.delivery_wait")
                     : response.ok
-                      ? i18n.t("gateway.notify.admin.debug_sent")
-                      : i18n.t("gateway.notify.admin.debug_send_failed"),
+                      ? i18n.translate("gateway.notify.admin.debug_sent")
+                      : i18n.translate(
+                            "gateway.notify.admin.debug_send_failed",
+                        ),
                 { variant: response.ok ? "success" : "error" },
             );
         }
@@ -230,16 +240,16 @@ export function createAdminSection({
 
     return {
         id: "notifications",
-        label: i18n.t("ui.reuse.notifications"),
+        label: i18n.translate("ui.reuse.notifications"),
         dataReady,
         subComposerOptions: {
             allowCustomization: false,
             preferenceKey: "administration-notifications-layout",
-            heading: i18n.t("ui.reuse.notifications"),
+            heading: i18n.translate("ui.reuse.notifications"),
             elements: [
                 {
                     id: "notifications-debug",
-                    label: i18n.t("ui.reuse.debug"),
+                    label: i18n.translate("ui.reuse.debug"),
                     pinned: true,
                     render: () => renderNotificationsDebugContent(),
                 },

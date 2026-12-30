@@ -54,15 +54,13 @@ test(
     return new Promise(resolve=>{window.completeDelivery=resolve;});
  }
  if(url.endsWith("/send"))return new Response("{}",{status:window.sendStatus});
- const data=url.endsWith("/policy")?{publicRegistrationLabel:window.emptyCatalog?null:"public",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:window.emptyCatalog?[]:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
+ const data=url.endsWith("/policy")?{publicRegistrationLabel:window.emptyCatalog?null:"gateway.registration.public_registration_enabled",publicRegistrationEnabled:true,activeSsoProviders:[],ssoProviders:window.emptyCatalog?[]:[{id:"first",name:"First"}],founderInvitesEnabled:true,adminInvitesEnabled:false}
  :url.endsWith("/users")?[{username:"Alice"}]:url.endsWith("/categories")?[{id:"test",label:"Test"}]
  :url.endsWith("/broadcasts")?[{id:"row",title:"Long".repeat(40),message:"Hello",enabled:true,requireAcknowledgement:true,targetRoles:["user","admin","owner"]}]:[];
  return Response.json({data,availableRoles:["user","admin","owner"]});
  };
  window.lifetime=new AbortController();
- const i18n=path==="notify/broadcast-admin-section" ?
- await (await import("/static/reuse/i18n.js")).createI18n({preferredLanguages:[language],persistLocale:false,componentStringBaseUrls:["/static/gateways/notify/languages"]})
- : {t:key=>key.split(".").pop()};
+ const i18n=await (await import("/static/reuse/i18n.js")).createI18n({preferredLanguages:[language],persistLocale:false,componentStringBaseUrls:["/static/gateways/"+path.split("/")[0]+"/languages"]});
  window.strings=i18n;
  const section=createAdminSection({signal:lifetime.signal,openPopup:async config=>{prompts.push(config);return window.choice;},i18n,apiFetch,escapeHtml:String,showToast:message=>toasts.push(message)});
  await section.dataReady;
@@ -178,7 +176,7 @@ test(
             'window.choice="delete";window.actionStatus=500;find(".notif-broadcast-delete").click()',
         );
         await browser.waitFor(
-            'toasts.at(-1)===strings.t("gateway.notify.admin.broadcast_delete_failed") && !find(".notif-broadcast-delete").disabled',
+            'toasts.at(-1)===strings.translate("gateway.notify.admin.broadcast_delete_failed") && !find(".notif-broadcast-delete").disabled',
         );
         assert.deepEqual(
             await browser.evaluate(
@@ -216,6 +214,16 @@ test(
         ]);
         await browser.evaluate(`(async()=>{
  await mount("registration/admin-section");
+ if(find("[data-registration-options] h2").textContent!=="Methods" || find("#registration-policy-form h2").textContent!=="Can Invite")throw Error("registration headings");
+ if(find("#invites-active td").textContent.trim()!=="Founding users" || find("#invites-available td").textContent.trim()!=="Administrators")throw Error("invite group labels");
+ window.moveRow=selector=>find(selector+" tr").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
+ moveRow("#registration-active");
+ if(!find("#registration-policy-form").inert)throw Error("invites should be disabled");
+ section.discard();
+ if(find("#registration-policy-form").inert)throw Error("invites should be enabled");
+ moveRow("#invites-available");
+ if(!section.isDirty() || find("#invites-active").querySelectorAll("[data-transfer-id]").length!==2)throw Error("invite selection");
+ section.discard();
  window.transfer=()=>find("#registration-available tr").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
  transfer();
  })()`);
@@ -270,7 +278,7 @@ test(
                 "invitation-permissions",
                 "apply-registration-rules",
             ],
-            ["invitation-permissions", "apply-registration-rules"],
+            ["apply-registration-rules"],
             ["apply-registration-rules"],
         ]);
         for (const leave of [

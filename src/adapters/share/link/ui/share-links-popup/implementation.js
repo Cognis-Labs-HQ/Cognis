@@ -120,8 +120,8 @@ export async function openShareLinksPopup({
     }
     if (state.methods.length === 0) {
         state.methods = [
-            { id: "link", name: labels.linkMethod || "Link" },
-            { id: "user", name: labels.userMethod || "User" },
+            { id: "link", name: labels.linkMethod },
+            { id: "user", name: labels.userMethod },
         ];
     }
     if (Array.isArray(allowedMethodIds)) {
@@ -248,8 +248,8 @@ export async function openShareLinksPopup({
         createButton.disabled = state.isCreating;
         if (state.activeMethodId === "user") {
             createButton.textContent = state.editingShareId
-                ? labels.updateUserShare || "Update User Share"
-                : `${labels.shareWithPrefix || "Share with"} ${state.recipients.length} ${labels.usersCountLabel || "users"}`;
+                ? labels.updateUserShare
+                : `${labels.shareWithPrefix} ${state.recipients.length} ${labels.usersCountLabel}`;
         }
     }
 
@@ -282,7 +282,7 @@ export async function openShareLinksPopup({
         actions: [
             {
                 id: "done",
-                label: labels.close || labels.done || "Close",
+                label: labels.close || labels.done,
                 variant: "neutral",
             },
         ],
@@ -317,7 +317,7 @@ export async function openShareLinksPopup({
                 selectedUsers.innerHTML = state.recipients
                     .map(
                         (recipient) =>
-                            `<span class="share-links-recipient-chip">${buildRecipientAvatarMarkup({ avatarKey: recipient.avatarKey || null, label: recipient.label || recipient.id, colorSeed: recipient.id, profileHandle: recipient.handle || null, avatarClass: "share-links-user-avatar", imageClass: "share-links-user-avatar-image", fallbackClass: "share-links-user-avatar-fallback" })}<span>${escapeHtml(recipient.label || recipient.id)}</span>${state.supportsReadOnly ? `<small>${escapeHtml(recipient.permissions?.includes("write") ? labels.writePermission || "Write" : labels.readPermission || "Read")}</small>` : ""}<button type="button" data-selected-recipient-remove="${escapeHtml(recipient.id)}">×</button></span>`,
+                            `<span class="share-links-recipient-chip">${buildRecipientAvatarMarkup({ avatarKey: recipient.avatarKey || null, label: recipient.label || recipient.id, colorSeed: recipient.id, profileHandle: recipient.handle || null, avatarClass: "share-links-user-avatar", imageClass: "share-links-user-avatar-image", fallbackClass: "share-links-user-avatar-fallback" })}<span>${escapeHtml(recipient.label || recipient.id)}</span>${state.supportsReadOnly ? `<small>${escapeHtml(recipient.permissions?.includes("write") ? labels.writePermission : labels.readPermission)}</small>` : ""}<button type="button" data-selected-recipient-remove="${escapeHtml(recipient.id)}">×</button></span>`,
                     )
                     .join("");
                 hydrateRecipientAvatars(selectedUsers);

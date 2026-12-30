@@ -49,7 +49,7 @@ export function registerTutorials(
                   )
                 : record.i18n;
         record.signal.throwIfAborted();
-        if (typeof i18n?.t !== "function")
+        if (typeof i18n?.translate !== "function")
             throw new TypeError("tutorial_i18n_required");
         return i18n;
     }
@@ -132,11 +132,11 @@ export function registerTutorials(
         if (plays.has(id)) throw new Error("tutorial_play_conflict");
         // Resolve all owner text before publishing; genuine missing translations fail explicitly.
         const i18n = await translationResolver(owner);
-        i18n.t(play.titleKey);
+        i18n.translate(play.titleKey);
         for (const step of play.steps) {
             if (step.popup) document?.querySelectorAll?.(step.popup);
-            i18n.t(step.titleKey);
-            if (step.bodyKey) i18n.t(step.bodyKey);
+            i18n.translate(step.titleKey);
+            if (step.bodyKey) i18n.translate(step.bodyKey);
         }
         if (plays.has(id)) throw new Error("tutorial_play_conflict");
         const record = {
@@ -359,7 +359,7 @@ export function registerTutorials(
                 throw new TypeError("invalid_tutorial_automatic");
             available.push({
                 id: record.id,
-                title: i18n.t(record.play.titleKey),
+                title: i18n.translate(record.play.titleKey),
                 ...(automatic === false ? { automatic: false } : {}),
             });
         }
@@ -389,7 +389,7 @@ export function registerTutorials(
                     : undefined);
             if (
                 typeof resolver !== "function" &&
-                typeof resolver?.t !== "function"
+                typeof resolver?.translate !== "function"
             )
                 throw new TypeError("tutorial_i18n_required");
             if (owners.has(id)) throw new Error("tutorial_owner_conflict");

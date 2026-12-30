@@ -1,4 +1,5 @@
 import * as reactionRecord from "../ui/reuse/reaction-record.js";
+import * as messageCategories from "../ui/search-categories.js";
 import test from "node:test";
 import { JSDOM } from "jsdom";
 import * as threadDom from "../ui/thread-dom.js";
@@ -14,7 +15,7 @@ import * as styleOptions from "../../../../ui/reuse/message-style-options.js";
 const examples = JSON.parse(
     readFileSync(new URL("./fixtures/message-text.json", import.meta.url)),
 );
-const i18n = { t: (key) => key };
+const i18n = { translate: (key) => key };
 
 function createRenderer(style, theme, messageList) {
     const avatarRequests = [];
@@ -88,6 +89,7 @@ function createRenderer(style, theme, messageList) {
                 formatDate: (value) => value?.slice(0, 10) ?? "",
                 formatTime: (value) => value?.slice(11, 16) ?? "",
             },
+            "./search-categories.js": messageCategories,
             "/static/reuse/search-util/popup.js": { registerSearchIndex() {} },
             "./emoji-helpers.js": { getQuickReactionEmojis: () => ["♥"] },
             "./room-render.js": roomRender,

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import {
     mkdir,
     readFile,
@@ -32,7 +33,7 @@ function localizedMarkdown(
     translations: Record<string, string> | undefined,
     languages: string[],
 ): string | undefined {
-    for (const language of [...languages, "en"]) {
+    for (const language of [...languages, DEFAULT_LOCALE]) {
         const locale = language.toLowerCase();
         for (const candidate of new Set([locale, locale.split("-")[0]])) {
             const markdown = translations?.[candidate];
@@ -48,7 +49,10 @@ function validateSnapshot(snapshot: Snapshot): void {
         : ["info", "usage", "technical"];
     if (
         JSON.stringify(snapshot.views) !== JSON.stringify(expected) ||
-        expected.some((view) => !snapshot.documents[view as DocumentView]?.en)
+        expected.some(
+            (view) =>
+                !snapshot.documents[view as DocumentView]?.[DEFAULT_LOCALE],
+        )
     )
         throw new Error(
             `docs_incomplete_bundle:${snapshot.slug}:${snapshot.version}`,
@@ -103,7 +107,7 @@ async function archivedSnapshots(directory: string): Promise<Snapshot[]> {
 async function initializeDocumentsStore(
     sourceRoot: string | string[],
     archiveRoot: string,
-    languages: string[] = ["en"],
+    languages: string[] = [DEFAULT_LOCALE],
 ): Promise<Map<string, StoredDocument>> {
     const live = new Map<string, Snapshot>();
     for (const root of Array.isArray(sourceRoot) ? sourceRoot : [sourceRoot]) {

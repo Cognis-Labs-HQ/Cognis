@@ -36,7 +36,7 @@ function fixture() {
             "../../reuse/markdown-renderer.js": {
                 renderMarkdown: (value) => value,
             },
-            "../../reuse/i18n.js": { readPreferredLanguages: () => ["en"] },
+            "../../reuse/i18n.js": { readDisplayLanguages: () => ["en"] },
             "../../reuse/popup.js": {
                 openPopup: async (options) => {
                     popup = options;
@@ -69,7 +69,7 @@ function fixture() {
     );
     const controller = new AbortController();
     const work = maybeShowReleaseChangelogPopup(
-        { t: (key) => key },
+        { translate: (key) => key },
         { signal: controller.signal },
     );
     return { response, closed, writes, controller, work, popup: () => popup };

@@ -65,7 +65,7 @@ function fixture() {
             "/static/reuse/escape-html.js": { escapeHtml: String },
             "/static/reuse/ui-ctx.js": { uiCtx: host.ctx },
             "/static/reuse/i18n.js": {
-                createI18n: async () => ({ t: (key) => key }),
+                createI18n: async () => ({ translate: (key) => key }),
             },
             "/static/reuse/page-composer/presence-tracker.js": {
                 subscribePresenceActivity(listener) {

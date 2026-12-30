@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "./locale-policy.js";
 /**
  * Page-entry loading helpers for direct page mounts and SPA transitions.
  *
@@ -21,8 +22,8 @@
 
 import { documentPageLifecycle } from "./document-page-lifecycle.js";
 import { bindCapability } from "./capabilities.js";
-import loadingFallback from "../languages/en/loading.json" with { type: "json" };
-import { createI18n, readPreferredLanguages } from "./i18n.js";
+import { bundledStrings } from "./bundled-strings.js";
+import { createI18n, readDisplayLanguages } from "./i18n.js";
 import {
     installRuntimeErrorHandlers,
     openRuntimeErrorPopup,
@@ -44,7 +45,6 @@ let loadingMessageTimer = null;
 let loadingMessageIndex = 0;
 let loadingI18nPromise = null;
 let loadingLanguageKey = null;
-let loadingMessages = null;
 let pageUnloadListenersRegistered = false;
 
 const LOADING_MESSAGE_INTERVAL_MILLISECONDS = 1800;
@@ -55,12 +55,17 @@ const LOADING_MESSAGE_KEYS = [
     "ui.reuse.loading_joke_3",
     "ui.reuse.loading_joke_4",
 ];
-const FALLBACK_LOADING_MESSAGES = LOADING_MESSAGE_KEYS.map((key) => {
-    const value = loadingFallback[key];
-    if (typeof value !== "string" || !value.trim())
-        throw new Error(`Missing translation: ${key}`);
-    return value;
-});
+
+let loadingMessages = resolveLoadingMessages(bundledStrings());
+
+function resolveLoadingMessages(strings) {
+    return LOADING_MESSAGE_KEYS.map((key) => {
+        const value = strings.translate(key);
+        if (typeof value !== "string" || !value.trim())
+            throw new Error(`Missing translation: ${key}`);
+        return value;
+    });
+}
 
 /**
  * Leave a standalone page for a same-origin server document. Dashboard page
@@ -112,7 +117,7 @@ function createLoadingOverlayElement() {
 
     const message = document.createElement("p");
     message.className = "page-loading-overlay__message";
-    message.textContent = FALLBACK_LOADING_MESSAGES[0];
+    message.textContent = loadingMessages[0];
 
     overlay.append(spinner, message);
     return { overlay, message };
@@ -133,13 +138,13 @@ function ensureLoadingOverlay() {
 }
 
 function loadLoadingMessagesI18n() {
-    let preferredLanguages = ["en"];
+    let preferredLanguages = [DEFAULT_LOCALE];
     try {
-        preferredLanguages = readPreferredLanguages();
+        preferredLanguages = readDisplayLanguages();
     } catch (error) {
         log("error", "preferred_languages_read_failed", {
             component: "core",
-            operation: "readPreferredLanguages",
+            operation: "readDisplayLanguages",
             errorName: error?.name,
         });
     }
@@ -147,21 +152,22 @@ function loadLoadingMessagesI18n() {
     if (loadingLanguageKey === languageKey && loadingI18nPromise)
         return loadingI18nPromise;
     loadingLanguageKey = languageKey;
-    loadingMessages = null;
+    const bundled = bundledStrings(preferredLanguages);
+    loadingMessages = resolveLoadingMessages(bundled);
     loadingI18nPromise = createI18n({
         preferredLanguages,
         persistLocale: false,
     })
         .then((i18n) => {
             if (loadingLanguageKey !== languageKey) return;
-            loadingMessages = LOADING_MESSAGE_KEYS.map((key) => i18n.t(key));
+            if (i18n.locale === bundled.locale)
+                loadingMessages = resolveLoadingMessages(i18n);
             return loadingMessages;
         })
         .catch((error) => {
             if (loadingLanguageKey !== languageKey) return;
-            if (error?.code === "missing_translation") throw error;
             loadingI18nPromise = null;
-            loadingMessages = FALLBACK_LOADING_MESSAGES;
+            if (error?.code === "missing_translation") throw error;
             log("error", "loading_message_translation_failed", {
                 component: "core",
                 operation: "loadLoadingMessages",
@@ -172,19 +178,13 @@ function loadLoadingMessagesI18n() {
     return loadingI18nPromise;
 }
 
-function getActiveLoadingMessages() {
-    return loadingMessages?.length
-        ? loadingMessages
-        : FALLBACK_LOADING_MESSAGES;
-}
-
 function normalizeCircularIndex(index, arrayLength) {
     return ((index % arrayLength) + arrayLength) % arrayLength;
 }
 
 function renderLoadingMessage(index) {
     if (!loadingWheelMessageElement) return;
-    const messages = getActiveLoadingMessages();
+    const messages = loadingMessages;
     if (!messages.length) return;
     const safeIndex = normalizeCircularIndex(index, messages.length);
     loadingMessageIndex = safeIndex;

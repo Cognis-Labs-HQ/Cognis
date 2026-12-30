@@ -1,3 +1,7 @@
+import {
+    DEFAULT_LOCALE,
+    SUPPORTED_LOCALES,
+} from "../../../ui/reuse/locale-policy.js";
 import { componentManifestFiles, sourceFiles } from "../component-files.js";
 import { readFileSync, lstatSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
@@ -5,7 +9,7 @@ import structure from "./structure.json" with { type: "json" };
 import { contentIssues } from "./content.js";
 import { markdownLayout } from "./markdown-layout.js";
 
-export const languages = Object.keys(structure);
+export const languages = SUPPORTED_LOCALES;
 export const documents = {
     readme: "README",
     usage: "USAGE",
@@ -154,8 +158,8 @@ export function validateComponent(manifestPath, documentsDirectory = "docs") {
         ];
     for (const kind of Object.keys(documents)) {
         const name = core
-            ? `${coreDocuments[kind]}.en.md`
-            : documentName(kind, "en");
+            ? `${coreDocuments[kind]}.${DEFAULT_LOCALE}.md`
+            : documentName(kind, DEFAULT_LOCALE);
         if (pointers[kind] !== `${documentsDirectory}/${name}`) {
             issues.push(
                 `Invalid documentation.${kind}: use ${documentsDirectory}/${name}`,

@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../../reuse/search-util/categories.js";
 import { renderDocumentViews } from "./views.js";
 import { reportClientError } from "../../reuse/error-reporting.js";
 import { showToast } from "../../reuse/toast.js";
@@ -36,7 +37,7 @@ const GROUP_KEYS = {
 
 function groupLabel(i18n, group) {
     const key = GROUP_KEYS[group];
-    if (key) return i18n.t(key);
+    if (key) return i18n.translate(key);
     return group
         .split("/")
         .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
@@ -84,7 +85,7 @@ function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
             const searchItem = {
                 id: `docs:${item.slug}`,
                 label: title,
-                description: `${isChangelogDocument(item) ? i18n.t("ui.layout.footer.changelogs") : i18n.t("ui.reuse.docs")} / ${groupLabel(i18n, item.group || "platform")}`,
+                description: `${isChangelogDocument(item) ? i18n.translate("ui.layout.footer.changelogs") : i18n.translate("ui.reuse.docs")} / ${groupLabel(i18n, item.group || "platform")}`,
                 resultClass: "page",
                 url: isChangelogDocument(item)
                     ? changelogSlugToRoutePath(item.slug)
@@ -107,11 +108,18 @@ function createDocumentsSearchProvider(i18n, docs, activeDocumentContent) {
         }
         return [
             documentsItems.length
-                ? { category: i18n.t("ui.reuse.docs"), items: documentsItems }
+                ? {
+                      category: SEARCH_CATEGORY.documents,
+                      categoryLabel: i18n.translate("ui.reuse.docs"),
+                      items: documentsItems,
+                  }
                 : null,
             changelogItems.length
                 ? {
-                      category: i18n.t("ui.layout.footer.changelogs"),
+                      category: SEARCH_CATEGORY.changelogs,
+                      categoryLabel: i18n.translate(
+                          "ui.layout.footer.changelogs",
+                      ),
                       items: changelogItems,
                   }
                 : null,
@@ -154,12 +162,12 @@ function renderVersionBar(i18n, item, selectedVersion, view) {
     const links = versions.map((version) => {
         const label =
             version === "latest"
-                ? i18n.t("ui.app.docs.version.latest")
+                ? i18n.translate("ui.app.docs.version.latest")
                 : `v${version}`;
         const active = version === selectedVersion;
         return `<a class="docs-version-link${active ? " active" : ""}" href="${documentsRoute(version, item.slug, view)}" data-doc-version="${version}"${active ? ' aria-current="page"' : ""}>${label}</a>`;
     });
-    return `<nav class="docs-version-bar" aria-label="${i18n.t("ui.app.docs.version.label")}">${links.join("")}</nav>`;
+    return `<nav class="docs-version-bar" aria-label="${i18n.translate("ui.app.docs.version.label")}">${links.join("")}</nav>`;
 }
 
 function isChangelogDocument(item) {
@@ -272,7 +280,9 @@ export async function mount(root, { signal } = {}) {
                 view,
                 error: error.message,
             });
-            showToast(i18n.t("ui.app.docs.load_error"), { variant: "error" });
+            showToast(i18n.translate("ui.app.docs.load_error"), {
+                variant: "error",
+            });
             return;
         } finally {
             if (sequence === requestSequence) stopLoading();
@@ -337,7 +347,7 @@ export async function mount(root, { signal } = {}) {
     const elements = [
         {
             id: "doc-reader",
-            label: i18n.t("ui.reuse.docs"),
+            label: i18n.translate("ui.reuse.docs"),
             gridSize: { default: [4, 8], min: [2, 4], max: "full" },
             render: () => `<article id="doc" class="content-panel"></article>`,
         },
@@ -352,15 +362,15 @@ export async function mount(root, { signal } = {}) {
         i18n,
         onRender: renderActiveDocument,
         pageContext: {
-            title: i18n.t("ui.reuse.docs"),
-            subtitle: i18n.t("ui.app.docs.page_subtitle"),
+            title: i18n.translate("ui.reuse.docs"),
+            subtitle: i18n.translate("ui.app.docs.page_subtitle"),
         },
         toolbar: [
             {
                 id: "docs-nav",
-                label: i18n.t("ui.reuse.navigation"),
+                label: i18n.translate("ui.reuse.navigation"),
                 render: () =>
-                    `<div data-docs-navigation><h3>${i18n.t("ui.reuse.navigation")}</h3>${navigationMenu.render()}</div>`,
+                    `<div data-docs-navigation><h3>${i18n.translate("ui.reuse.navigation")}</h3>${navigationMenu.render()}</div>`,
             },
         ],
         toolbarScrollable: true,
