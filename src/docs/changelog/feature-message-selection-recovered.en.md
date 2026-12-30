@@ -2,29 +2,17 @@
 
 **Feature Branch:** feature-message-selection-recovered
 
-## Preserve Selection During Live Updates
+## Keep Text Selected During Updates
 
-Unchanged message bodies keep their DOM nodes when messages, reactions or reader metadata change. Forward, backward and adjacent-message selections remain attached to the same text. Changed or deleted selected text follows native selection behavior.
+When new messages arrive or reactions and profile photos change, the text you selected stays highlighted. You can select text across several messages. If someone edits or deletes the selected text, your browser decides how the selection changes.
 
-## Retain Loaded History And Reaction State
+## Keep Your Place in the Conversation
 
-Live updates and Load Earlier merge without dropping loaded rows. Queued messages do not count toward server pagination. Acknowledged historical reactions update immediately and refresh their existing page; failed reads do not retry mutations.
+Choose **Load earlier** to read older messages without losing your place. If many messages arrive between updates, Messages loads the missing part of the conversation before showing the newest messages. Near the bottom of the conversation, new messages scroll into view automatically.
 
-Late live or historical responses retain the newer queued projection, including after pending work is cleared or acknowledged. Unchanged polls advance snapshot ownership, and discarded projections invalidate cached signatures. Failed reaction refreshes retain acknowledged state and selection for both recent and older messages.
+## Keep Confirmed Reactions Visible
 
-Older latest-page responses no longer replace a newer publication, including acknowledged queued messages, metadata and pending-request state. Explicit history requests still merge. Stale read errors retain newer visible content.
-
-Overlapping history reads now share view-owned ordering with acknowledged reactions. Newer row metadata and proven deletions survive older results; obsolete follow-up read errors stay silent while current read and mutation failures remain visible. Coverage coalesces relative to active reads and is released when they finish, with conservative timestamp boundaries.
-
-Cached and shared in-flight responses do not gain new server authority. They retain known rows and may fill missing earlier history without reviving a live-complete prefix. Acknowledgement order is distinct from live-read evidence for pagination. Source-tagged signatures let later fresh reads reconcile identical raw payloads. Regression tests cover offline fallback, shared pre-acknowledgement reads, both completion orders, monotonic no-ops and stalled-read bounds.
-
-Obsolete view outcomes now remain distinct from current read failures at every renderer caller. Successful or failed old completions after a same-room style, key or container replacement cannot show stale action errors or start read-status and typing follow-ups.
-
-When a busy room receives more than one page of messages between updates, Messages fills the gap before showing the new messages. Sender photos refresh without disturbing selected text. Reactions below the visible part of a long message leave the reading position unchanged.
-
-## Cover Real DOM Behavior
-
-Messages 2.7.71 adds locked, test-only jsdom coverage through the exported renderer and offline-client contracts. The localized history guide explains selection and loading earlier messages. Chromium verifies that a partially visible message stays in place beneath the thread header when an earlier message grows, with browser scroll anchoring enabled and disabled.
+If an update fails, your confirmed reaction stays visible and your text stays selected. A delayed update won’t make a sent message appear pending again.
 
 ## Commits
 
@@ -34,3 +22,4 @@ Messages 2.7.71 adds locked, test-only jsdom coverage through the exported rende
 - [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
 - [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
 - [e3e303c](https://github.com/Cognis-Labs-HQ/Cognis/commit/e3e303cd71a6f1d55c1f9313e5f5b7d20a717089)
+- [9fc6260](https://github.com/Cognis-Labs-HQ/Cognis/commit/9fc62600da1b0e0d94292cbe247af98b1f5a2a72)

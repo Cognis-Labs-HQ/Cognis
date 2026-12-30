@@ -230,13 +230,13 @@ The message-input step explains that you can start the next draft while a messag
 
 Selecting unchanged message text keeps the same DOM range, including its direction and offsets, when incoming messages, reactions or reader metadata update the thread. This applies to all three message styles and selections spanning adjacent messages. If the selected text itself changes or disappears, native selection rules apply; the client does not restore stale text.
 
-Load Earlier retains already loaded messages while live updates arrive. Server-page fullness and pagination cursors exclude locally queued messages. Duplicate pages do not duplicate rows. Scrolled-up views retain their anchor, while views near the bottom follow new content. Room, account, key, style and remount changes establish a separate view.
+**Load earlier** preserves loaded messages during live updates and ignores duplicates. Only server messages count toward a full page and determine the pagination cursor. When the reader scrolls up, the first visible message keeps its position even if a message above it grows. Near the bottom, the view follows new messages. Changing the room, account, key or style, or remounting the thread, starts a new view.
 
-An acknowledged reaction on an older visible message updates its active state immediately, including durable offline queuing. The existing message-list contract then refreshes that message’s page for reaction metadata without replacing unchanged bodies. A failed refresh reports the current update error while retaining the acknowledged state and selected text, for both recent and older messages; it does not retry the mutation.
+The client shows a reaction on an older visible message as soon as the server confirms it or the client saves it locally for delivery when the connection returns. The client then requests that page again to update reactions without replacing unchanged text. If the refresh fails for a recent or older message, the client reports the error, preserves the confirmed reaction and selection, and does not resubmit the reaction.
 
-Real-DOM regression tests use the exact, test-only jsdom development dependency, compatible with the repository’s supported Node version. They exercise the exported renderer, DOM nodes, Range/Selection, interaction payloads and actual offline projection. Supplied geometry tests the scroll policy; these tests do not measure browser layout, touch selection or clipboard behavior.
+Tests use jsdom to verify DOM selection with simulated layout measurements. Chromium tests check that a partially visible message stays in place beneath the thread header when a message above it grows, with browser scroll anchoring both enabled and disabled.
 
-Queued projections have their own request order, independent of remote history merging. A late response cannot remove newer queued messages, resurrect cleared pending work, or replace an acknowledged row with its queued copy. Unchanged polls advance that order too. Discarding a response’s queued projection invalidates its signature so the next poll can reconcile fresh data.
+The client tracks the order of queue updates separately from requests for server history. A late response cannot remove newer queued messages, resurrect cleared pending work, or replace an acknowledged row with its queued copy. Unchanged polls advance that order too. Discarding stale queue data invalidates the response signature so the next poll can reconcile fresh data.
 
 Latest-page requests also retain their publication order. A late live response cannot remove newer acknowledged messages or replace newer metadata. Older latest snapshots are discarded; explicit history requests still merge. Stale failures leave newer published content intact.
 
@@ -245,8 +245,6 @@ Reads and acknowledged reactions share the current view’s ordering. Overlappin
 The scoped client’s `x-cognis-read-source` header distinguishes a new transport (`live`), a subscriber to an already-started transport (`shared`), and a stored or restored snapshot (`cached`). Shared and cached remote rows cannot overwrite displayed metadata or delete loaded rows. They may fill a missing older prefix unless a live result established its end. An empty cached prefix ends currently readable history, not server history; a later live result can reopen it. Queued projections still reconcile separately. Source-tagged signatures let genuinely fresh responses update retained metadata even when their payload matches an older snapshot.
 
 The renderer returns an explicit obsolete outcome when its room, account, key, style or container ownership has changed. Action, room-opening and background-refresh callers stop without error notices, read-status writes or typing follow-ups for that outcome; current read failures remain distinct.
-
-The room-history step explains selecting text during conversation updates and loading earlier messages while retaining your place. Its region, sequence, completion identity and access rules are unchanged.
 
 ## Security
 
