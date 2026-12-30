@@ -14,6 +14,8 @@ const log = bindCapability("ui:log");
  * Public export: collectGlobalDocumentsSearchGroups({ signal, onResults }).
  * @example collectGlobalDocumentsSearchGroups({ signal, onResults: renderGroups });
  */
+import { resolveDocumentationGroupLabels } from "../docs-client.js";
+
 let content = new Map();
 let contentIdentity = "";
 
@@ -56,6 +58,9 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
         languages,
         signal,
     });
+    const labels = await resolveDocumentationGroupLabels(i18n, docs);
+    const documentationLabel = i18n.translate("ui.reuse.docs");
+    const changelogsLabel = i18n.translate("ui.layout.footer.changelogs");
     const entries = docs
         .filter((item) => String(item?.slug ?? "").trim())
         .map((item) => {
@@ -70,17 +75,19 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
                 item: {
                     id: `global-docs:${slug}`,
                     label: title,
-                    description: i18n.translate(
-                        changelog
-                            ? "ui.layout.footer.changelogs"
-                            : "ui.reuse.docs",
-                    ),
+                    description: `${changelog ? changelogsLabel : documentationLabel} / ${labels.get(item.group || "platform")}`,
                     url: changelog
                         ? `/changelogs/${slug.replace(/^changelog\//, "")}`
                         : `/docs/${slug}`,
                     resultClass: "page",
                     visible: true,
-                    searchText: [title, slug, item.group, item.description]
+                    searchText: [
+                        title,
+                        slug,
+                        labels.get(item.group || "platform"),
+                        item.group,
+                        item.description,
+                    ]
                         .filter(Boolean)
                         .join(" "),
                 },
@@ -90,7 +97,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
         [
             {
                 category: SEARCH_CATEGORY.documents,
-                categoryLabel: i18n.translate("ui.reuse.docs"),
+                categoryLabel: documentationLabel,
                 items: entries
                     .filter((entry) => !entry.changelog)
                     .map((entry) => ({
@@ -100,7 +107,7 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
             },
             {
                 category: SEARCH_CATEGORY.changelogs,
-                categoryLabel: i18n.translate("ui.layout.footer.changelogs"),
+                categoryLabel: changelogsLabel,
                 items: entries
                     .filter((entry) => entry.changelog)
                     .map((entry) => ({

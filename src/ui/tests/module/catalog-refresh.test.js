@@ -87,10 +87,9 @@ async function fixture(
     let waitForStrings = () => Promise.resolve();
     const diagnostics = createDiagnosticFixture();
     const localized = loadTestModule(
-        new URL("../../app/modules/presentation.js", import.meta.url),
+        new URL("../../reuse/presentation.js", import.meta.url),
         {
-            "../../reuse/locale-policy.js": localePolicy,
-            "../../reuse/i18n.js": {
+            "./i18n.js": {
                 extendI18n: async (_base, url) => {
                     await waitForStrings();
                     const id = url.split("/").at(-1);
@@ -100,7 +99,9 @@ async function fixture(
                     )
                         throw Object.assign(
                             new Error("Fixture bundle unavailable"),
-                            { code: "translation_bundle_unavailable" },
+                            {
+                                code: "translation_bundle_unavailable",
+                            },
                         );
                     const bundle = new Map([
                         [
@@ -144,7 +145,7 @@ async function fixture(
                 loadAuthenticatedModuleAssets: async (modules) =>
                     assert.ok(Array.isArray(modules)),
             },
-            "./presentation.js": localized,
+            "../../reuse/presentation.js": localized,
         },
     );
     const window = new EventTarget();

@@ -1,4 +1,4 @@
-import { isPresentationTranslationKey } from "./presentation.js";
+import { isPresentationTranslationKey } from "../../reuse/presentation.js";
 
 /** Keep filter identities independent of translated labels and free-form tags. */
 export function moduleCategories(module) {

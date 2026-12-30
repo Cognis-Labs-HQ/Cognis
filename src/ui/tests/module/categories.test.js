@@ -7,7 +7,7 @@ import {
     moduleCategories,
     filterModules,
 } from "../../app/modules/filters.js";
-import { localizeModulePresentation } from "../../app/modules/presentation.js";
+import { localizeModulePresentation } from "../../reuse/presentation.js";
 
 test("hyphenated module IDs select the same category in every locale with one bundle lookup", async () => {
     const module = { categories: ["module.jitsi-meet.category.communication"] };
