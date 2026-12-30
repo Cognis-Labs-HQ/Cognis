@@ -111,30 +111,41 @@ function invalidateChangedAvatars(container, previous, messages) {
     }
 }
 
+function viewportTop(container) {
+    return container.getBoundingClientRect().top + container.clientTop;
+}
+
+function visibleMessageAnchor(container) {
+    const top = viewportTop(container);
+    const bottom = top + container.clientHeight;
+    for (const row of container.children) {
+        if (!row.hasAttribute("data-message-id")) continue;
+        const bounds = row.getBoundingClientRect();
+        if (bounds.top >= bottom) break;
+        if (bounds.bottom > top) return { row, offset: bounds.top - top };
+    }
+    return null;
+}
+
 function publishThread(container, markup, { prepend, previous, messages }) {
     const previousTop = container.scrollTop;
     const previousHeight = container.scrollHeight;
     const wasNearBottom =
         previousHeight - previousTop - container.clientHeight < 40;
-    const anchor = Array.from(container.children).find(
-        (node) =>
-            node.hasAttribute("data-message-id") &&
-            (node.offsetTop >= previousTop ||
-                node.offsetTop + node.offsetHeight > previousTop),
-    );
-    const anchorTop = anchor?.offsetTop;
+    const anchor =
+        prepend || wasNearBottom ? null : visibleMessageAnchor(container);
     invalidateChangedAvatars(container, previous, messages);
     patchThreadContent(container, markup);
     if (prepend)
         container.scrollTop =
             previousTop + container.scrollHeight - previousHeight;
     else if (wasNearBottom) container.scrollTop = container.scrollHeight;
-    else
-        container.scrollTop =
-            previousTop +
-            (anchor?.parentNode === container
-                ? anchor.offsetTop - anchorTop
-                : 0);
+    else if (anchor?.row.parentNode === container) {
+        // Native scroll anchoring may already have compensated for some or all of the shift.
+        const offset =
+            anchor.row.getBoundingClientRect().top - viewportTop(container);
+        container.scrollTop += offset - anchor.offset;
+    } else container.scrollTop = previousTop;
 }
 
 function readView(container, owner) {
