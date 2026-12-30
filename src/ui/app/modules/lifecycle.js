@@ -311,3 +311,68 @@ export function moduleLifecycleUnsettled(module) {
         readiness?.current() && (readiness.pending || readiness.unresolved),
     );
 }
+
+export async function showLifecycleOutcome(
+    module,
+    action,
+    outcome,
+    owner,
+    configurationTarget,
+) {
+    showToast(
+        owner.i18n.translate(
+            outcome === "reconciled"
+                ? "ui.app.modules.state_reconciled"
+                : action === "configure"
+                  ? "ui.app.modules.preferences_saved"
+                  : `ui.app.modules.${action}_complete`,
+        ),
+        { variant: outcome === "reconciled" ? "info" : "success" },
+    );
+    if (module.restartRequired) {
+        showToast(owner.i18n.translate("ui.app.modules.restart_required"), {
+            variant: "warning",
+        });
+    }
+    if (outcome === "confirmed" && configurationTarget && owner.visible()) {
+        try {
+            await uiCtx.capabilities.get("ui:navigate")?.(configurationTarget);
+        } catch (error) {
+            if (owner.visible()) {
+                uiCtx.capabilities.get("ui:log")?.(
+                    "warn",
+                    "module_activation_guidance_unavailable",
+                    {
+                        moduleId: module.id,
+                        name: error?.name,
+                    },
+                );
+                showToast(
+                    owner.i18n.translate("ui.app.modules.guidance_unavailable"),
+                    {
+                        variant: "warning",
+                    },
+                );
+            }
+        }
+    }
+}
+
+export function reportMarketplaceLoadFailure(error, signal, i18n) {
+    if (
+        signal?.aborted &&
+        (error === signal.reason || error?.name === "AbortError")
+    )
+        return;
+    void uiCtx.capabilities.get("ui:log")?.(
+        "error",
+        "module_marketplace_load_failed",
+        {
+            component: "module-marketplace",
+            operation: "loadMarketplace",
+            error,
+        },
+    );
+    if (!signal?.aborted)
+        showToast(i18n.translate("ui.reuse.load_failed"), { variant: "error" });
+}
