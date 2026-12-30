@@ -90,7 +90,9 @@ function displayedStatus(indicator, status) {
 
 async function applyIndicatorStatus(indicator, status, i18n) {
     const resolvedStatus = displayedStatus(indicator, status);
-    const label = i18n.t(`ui.app.profile.availability.${resolvedStatus}`);
+    const label = i18n.translate(
+        `ui.app.profile.availability.${resolvedStatus}`,
+    );
     indicator.dataset.availabilityStatus = resolvedStatus;
     indicator.dataset.availableStatus = status;
     indicator.title = label;

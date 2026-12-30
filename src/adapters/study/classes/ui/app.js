@@ -130,7 +130,7 @@ export async function mount(root, { signal } = {}) {
             type="button"
             class="classes-filter-pill${selectedLanguageFilter === "" ? " active" : ""}"
             data-filter-language=""
-          >${escapeHtml(i18n.t("module.study.classes.all_languages"))}</button>
+          >${escapeHtml(i18n.translate("module.study.classes.all_languages"))}</button>
         `;
         const pills = allLanguages
             .map(
@@ -148,14 +148,14 @@ export async function mount(root, { signal } = {}) {
 
     function renderMemberItems(members) {
         if (!members.length) {
-            return `<li class="classes-member-item"><span>${escapeHtml(i18n.t("module.study.classes.no_members"))}</span></li>`;
+            return `<li class="classes-member-item"><span>${escapeHtml(i18n.translate("module.study.classes.no_members"))}</span></li>`;
         }
         return members
             .map(
                 (member) => `
               <li class="classes-member-item">
                 <span>${escapeHtml(member.studentAccountId)}</span>
-                <span class="classes-status-badge member">${escapeHtml(i18n.t("module.study.classes.members_section"))}</span>
+                <span class="classes-status-badge member">${escapeHtml(i18n.translate("module.study.classes.members_section"))}</span>
               </li>
             `,
             )
@@ -172,48 +172,48 @@ export async function mount(root, { signal } = {}) {
                       (request) => `
               <li class="classes-member-item">
                 <span>${escapeHtml(request.studentAccountId)}</span>
-                <span class="classes-status-badge pending">${escapeHtml(i18n.t("module.study.classes.join_pending"))}</span>
+                <span class="classes-status-badge pending">${escapeHtml(i18n.translate("module.study.classes.join_pending"))}</span>
                 <div class="classes-actions">
                   <button
                     type="button"
                     class="btn-confirm btn-animated classes-approve-btn"
                     data-class-id="${escapeHtml(classId)}"
                     data-student-id="${escapeHtml(request.studentAccountId)}"
-                  >${escapeHtml(i18n.t("module.study.classes.approve"))}</button>
+                  >${escapeHtml(i18n.translate("module.study.classes.approve"))}</button>
                   <button
                     type="button"
                     class="btn-cancel btn-animated classes-reject-btn"
                     data-class-id="${escapeHtml(classId)}"
                     data-student-id="${escapeHtml(request.studentAccountId)}"
-                  >${escapeHtml(i18n.t("module.study.classes.reject"))}</button>
+                  >${escapeHtml(i18n.translate("module.study.classes.reject"))}</button>
                 </div>
               </li>
             `,
                   )
                   .join("")
-            : `<li class="classes-member-item"><span>${escapeHtml(i18n.t("module.study.classes.no_join_requests"))}</span></li>`;
+            : `<li class="classes-member-item"><span>${escapeHtml(i18n.translate("module.study.classes.no_join_requests"))}</span></li>`;
 
         return `
           <div class="classes-manage-panel">
             <div>
-              <h4 class="classes-section-heading">${escapeHtml(i18n.t("module.study.classes.members_section"))}</h4>
+              <h4 class="classes-section-heading">${escapeHtml(i18n.translate("module.study.classes.members_section"))}</h4>
               <input
                 type="text"
                 class="classes-search-input classes-members-search"
-                placeholder="${escapeHtml(i18n.t("module.study.classes.search_students"))}"
+                placeholder="${escapeHtml(i18n.translate("module.study.classes.search_students"))}"
                 data-class-id="${escapeHtml(classId)}"
               />
               <ul class="classes-member-list">${memberItems}</ul>
             </div>
             <div>
-              <h4 class="classes-section-heading">${escapeHtml(i18n.t("module.study.classes.join_requests"))}</h4>
+              <h4 class="classes-section-heading">${escapeHtml(i18n.translate("module.study.classes.join_requests"))}</h4>
               <ul class="classes-member-list">${requestItems}</ul>
             </div>
             <button
               type="button"
               class="btn-confirm btn-animated classes-invite-btn"
               data-class-id="${escapeHtml(classId)}"
-            >${escapeHtml(i18n.t("module.study.classes.invite_student"))}</button>
+            >${escapeHtml(i18n.translate("module.study.classes.invite_student"))}</button>
           </div>
         `;
     }
@@ -224,7 +224,7 @@ export async function mount(root, { signal } = {}) {
         if (!classes.length) {
             return `
               ${filterRow}
-              <p class="classes-empty">${escapeHtml(i18n.t("module.study.classes.empty"))}</p>
+              <p class="classes-empty">${escapeHtml(i18n.translate("module.study.classes.empty"))}</p>
             `;
         }
         const items = classes
@@ -232,25 +232,25 @@ export async function mount(root, { signal } = {}) {
                 (studyClass) => `
           <li class="classes-item">
             <span class="classes-language">${escapeHtml(studyClass.languageCode)}</span>
-            <span class="classes-member-count">(${escapeHtml(String(studyClass.memberCount ?? 0))} ${escapeHtml(i18n.t("module.study.classes.members_section"))})</span>
+            <span class="classes-member-count">(${escapeHtml(String(studyClass.memberCount ?? 0))} ${escapeHtml(i18n.translate("module.study.classes.members_section"))})</span>
             <div class="classes-actions">
               <button
                 type="button"
                 class="btn-confirm btn-animated classes-chat-btn"
                 data-class-id="${escapeHtml(studyClass.id)}"
-              >${escapeHtml(i18n.t("module.study.classes.open_chat"))}</button>
+              >${escapeHtml(i18n.translate("module.study.classes.open_chat"))}</button>
               <button
                 type="button"
                 class="classes-meeting-btn"
                 data-class-id="${escapeHtml(studyClass.id)}"
                 disabled
-                title="${escapeHtml(i18n.t("ui.reuse.coming_soon"))}"
-              >${escapeHtml(i18n.t("module.study.classes.open_meeting"))}</button>
+                title="${escapeHtml(i18n.translate("ui.reuse.coming_soon"))}"
+              >${escapeHtml(i18n.translate("module.study.classes.open_meeting"))}</button>
               <button
                 type="button"
                 class="btn-confirm btn-animated classes-manage-btn"
                 data-class-id="${escapeHtml(studyClass.id)}"
-              >${escapeHtml(i18n.t("module.study.classes.manage_students"))}</button>
+              >${escapeHtml(i18n.translate("module.study.classes.manage_students"))}</button>
             </div>
             ${renderManagePanel(studyClass.id)}
           </li>
@@ -263,16 +263,16 @@ export async function mount(root, { signal } = {}) {
     function renderRequestForm() {
         return `
           <div class="classes-request-form">
-            <h3 class="classes-section-heading">${escapeHtml(i18n.t("module.study.classes.request_teacher"))}</h3>
+            <h3 class="classes-section-heading">${escapeHtml(i18n.translate("module.study.classes.request_teacher"))}</h3>
             <div class="classes-request-row">
               <input
                 type="text"
                 class="classes-language-input"
-                placeholder="${escapeHtml(i18n.t("ui.reuse.language"))}"
+                placeholder="${escapeHtml(i18n.translate("ui.reuse.language"))}"
                 maxlength="32"
               />
               <button type="button" class="btn-confirm btn-animated classes-request-btn">
-                ${escapeHtml(i18n.t("module.study.classes.request_teacher"))}
+                ${escapeHtml(i18n.translate("module.study.classes.request_teacher"))}
               </button>
             </div>
           </div>
@@ -289,17 +289,17 @@ export async function mount(root, { signal } = {}) {
                     <span class="classes-language">${escapeHtml(request.accountId)} · ${escapeHtml(request.languageCode)}</span>
                     ${request.reason ? `<p class="classes-request-reason">${escapeHtml(request.reason)}</p>` : ""}
                     <div class="classes-actions">
-                        <button type="button" class="btn-confirm btn-animated classes-review-btn" data-request-id="${escapeHtml(request.id)}" data-action="approve">${escapeHtml(i18n.t("module.study.classes.approve"))}</button>
-                        <button type="button" class="btn-cancel btn-animated classes-review-btn" data-request-id="${escapeHtml(request.id)}" data-action="reject">${escapeHtml(i18n.t("module.study.classes.reject"))}</button>
+                        <button type="button" class="btn-confirm btn-animated classes-review-btn" data-request-id="${escapeHtml(request.id)}" data-action="approve">${escapeHtml(i18n.translate("module.study.classes.approve"))}</button>
+                        <button type="button" class="btn-cancel btn-animated classes-review-btn" data-request-id="${escapeHtml(request.id)}" data-action="reject">${escapeHtml(i18n.translate("module.study.classes.reject"))}</button>
                     </div>
                 </li>
             `,
                   )
                   .join("")
-            : `<p class="classes-empty">${escapeHtml(i18n.t("module.study.classes.no_pending_requests"))}</p>`;
+            : `<p class="classes-empty">${escapeHtml(i18n.translate("module.study.classes.no_pending_requests"))}</p>`;
         return `
             <div class="classes-request-form">
-                <h3 class="classes-section-heading">${escapeHtml(i18n.t("module.study.classes.pending_requests"))}</h3>
+                <h3 class="classes-section-heading">${escapeHtml(i18n.translate("module.study.classes.pending_requests"))}</h3>
                 <ul class="classes-list">${rows}</ul>
             </div>
         `;
@@ -308,10 +308,12 @@ export async function mount(root, { signal } = {}) {
     async function askTeacherReason() {
         let reason = "";
         const action = await openPopup({
-            title: i18n.t("module.study.classes.teacher_application_title"),
+            title: i18n.translate(
+                "module.study.classes.teacher_application_title",
+            ),
             body: `
                 <label class="stack">
-                    ${escapeHtml(i18n.t("module.study.classes.teacher_application_reason"))}
+                    ${escapeHtml(i18n.translate("module.study.classes.teacher_application_reason"))}
                     <textarea id="classes-teacher-reason" class="theme-select" rows="5"></textarea>
                 </label>
             `,
@@ -319,12 +321,14 @@ export async function mount(root, { signal } = {}) {
             actions: [
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "cancel",
                 },
                 {
                     id: "submit",
-                    label: i18n.t("module.study.classes.submit_application"),
+                    label: i18n.translate(
+                        "module.study.classes.submit_application",
+                    ),
                     variant: "confirm",
                 },
             ],
@@ -341,7 +345,7 @@ export async function mount(root, { signal } = {}) {
 
     const classListElement = {
         id: "class-list",
-        title: i18n.t("module.study.classes.page_title"),
+        title: i18n.translate("module.study.classes.page_title"),
         render() {
             return `<div class="classes-section">${
                 (isTeacher ? renderClassList() : "") +
@@ -415,7 +419,7 @@ export async function mount(root, { signal } = {}) {
                             { method: "POST" },
                         );
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 response.ok
                                     ? "module.study.classes.request_approved"
                                     : "module.study.classes.request_review_failed",
@@ -443,7 +447,7 @@ export async function mount(root, { signal } = {}) {
                             { method: "POST" },
                         );
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 response.ok
                                     ? "module.study.classes.request_rejected"
                                     : "module.study.classes.request_review_failed",
@@ -464,17 +468,17 @@ export async function mount(root, { signal } = {}) {
                         const classId = inviteButton.dataset.classId ?? "";
                         let inviteAccountId = "";
                         const inviteAction = await openPopup({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "module.study.classes.invite_student",
                             ),
                             body: `
                                 <label class="stack">
-                                    ${escapeHtml(i18n.t("module.study.classes.invite_student"))}
+                                    ${escapeHtml(i18n.translate("module.study.classes.invite_student"))}
                                     <input
                                         id="classes-invite-input"
                                         type="text"
                                         class="theme-select"
-                                        placeholder="${escapeHtml(i18n.t("module.study.classes.invite_placeholder"))}"
+                                        placeholder="${escapeHtml(i18n.translate("module.study.classes.invite_placeholder"))}"
                                     />
                                 </label>
                             `,
@@ -482,12 +486,12 @@ export async function mount(root, { signal } = {}) {
                             actions: [
                                 {
                                     id: "cancel",
-                                    label: i18n.t("ui.reuse.cancel"),
+                                    label: i18n.translate("ui.reuse.cancel"),
                                     variant: "cancel",
                                 },
                                 {
                                     id: "invite",
-                                    label: i18n.t(
+                                    label: i18n.translate(
                                         "module.study.classes.invite_student",
                                     ),
                                     variant: "confirm",
@@ -517,7 +521,9 @@ export async function mount(root, { signal } = {}) {
                         );
                         if (response.ok) {
                             showToast(
-                                i18n.t("module.study.classes.invite_success"),
+                                i18n.translate(
+                                    "module.study.classes.invite_success",
+                                ),
                                 { variant: "success" },
                             );
                             await Promise.allSettled([
@@ -527,12 +533,16 @@ export async function mount(root, { signal } = {}) {
                             refreshSection();
                         } else if (response.status === 404) {
                             showToast(
-                                i18n.t("module.study.classes.invite_not_found"),
+                                i18n.translate(
+                                    "module.study.classes.invite_not_found",
+                                ),
                                 { variant: "error" },
                             );
                         } else {
                             showToast(
-                                i18n.t("module.study.classes.invite_failed"),
+                                i18n.translate(
+                                    "module.study.classes.invite_failed",
+                                ),
                                 { variant: "error" },
                             );
                         }
@@ -550,7 +560,7 @@ export async function mount(root, { signal } = {}) {
                             { method: "POST" },
                         );
                         showToast(
-                            i18n.t(
+                            i18n.translate(
                                 response.ok
                                     ? "module.study.classes.review_saved"
                                     : "module.study.classes.review_failed",
@@ -587,19 +597,25 @@ export async function mount(root, { signal } = {}) {
                         );
                         if (response.ok) {
                             showToast(
-                                i18n.t("module.study.classes.request_sent"),
+                                i18n.translate(
+                                    "module.study.classes.request_sent",
+                                ),
                                 { variant: "success" },
                             );
                             if (languageInput) languageInput.value = "";
                         } else {
                             showToast(
-                                i18n.t("module.study.classes.request_failed"),
+                                i18n.translate(
+                                    "module.study.classes.request_failed",
+                                ),
                                 { variant: "error" },
                             );
                         }
                     } catch {
                         showToast(
-                            i18n.t("module.study.classes.request_failed"),
+                            i18n.translate(
+                                "module.study.classes.request_failed",
+                            ),
                             { variant: "error" },
                         );
                     }
@@ -660,8 +676,8 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "classes-layout",
         i18n,
         pageContext: {
-            title: i18n.t("module.study.classes.page_title"),
-            subtitle: i18n.t("module.study.classes.page_subtitle"),
+            title: i18n.translate("module.study.classes.page_title"),
+            subtitle: i18n.translate("module.study.classes.page_subtitle"),
         },
     });
 

@@ -109,7 +109,7 @@ export function createEventComposerBuilder({
             disabled: readOnly,
             options: EVENT_STATUS_OPTIONS.map((status) => ({
                 value: status,
-                label: i18n.t(getStatusLabelKey(status)),
+                label: i18n.translate(getStatusLabelKey(status)),
             })),
         },
         {
@@ -120,7 +120,7 @@ export function createEventComposerBuilder({
             disabled: readOnly,
             options: EVENT_RECURRENCE_OPTIONS.map((recurrence) => ({
                 value: recurrence,
-                label: i18n.t(getRecurrenceLabelKey(recurrence)),
+                label: i18n.translate(getRecurrenceLabelKey(recurrence)),
             })),
         },
         {
@@ -136,7 +136,9 @@ export function createEventComposerBuilder({
                     : [
                           {
                               value: "",
-                              label: i18n.t("gateway.calendar.no_calendars"),
+                              label: i18n.translate(
+                                  "gateway.calendar.no_calendars",
+                              ),
                               disabled: true,
                           },
                       ],

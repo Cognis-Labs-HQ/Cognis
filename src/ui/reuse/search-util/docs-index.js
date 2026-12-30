@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "./categories.js";
 import { bindCapability } from "../capabilities.js";
 
 import {
@@ -58,8 +59,8 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
         signal,
     });
     const labels = await resolveDocumentationGroupLabels(i18n, docs);
-    const documentationLabel = i18n.t("ui.reuse.docs");
-    const changelogsLabel = i18n.t("ui.layout.footer.changelogs");
+    const documentationLabel = i18n.translate("ui.reuse.docs");
+    const changelogsLabel = i18n.translate("ui.layout.footer.changelogs");
     const entries = docs
         .filter((item) => String(item?.slug ?? "").trim())
         .map((item) => {
@@ -95,7 +96,8 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
     const groups = () =>
         [
             {
-                category: documentationLabel,
+                category: SEARCH_CATEGORY.documents,
+                categoryLabel: documentationLabel,
                 items: entries
                     .filter((entry) => !entry.changelog)
                     .map((entry) => ({
@@ -104,7 +106,8 @@ async function collectGlobalDocumentsSearchGroups({ signal, onResults } = {}) {
                     })),
             },
             {
-                category: changelogsLabel,
+                category: SEARCH_CATEGORY.changelogs,
+                categoryLabel: changelogsLabel,
                 items: entries
                     .filter((entry) => entry.changelog)
                     .map((entry) => ({

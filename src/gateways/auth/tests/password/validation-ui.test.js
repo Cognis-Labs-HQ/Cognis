@@ -84,7 +84,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
                             (criterion) =>
                                 criterion.textContent ===
                                 host.i18n
-                                    .t(
+                                    .translate(
                                         "gateway.auth.security.password_too_short",
                                     )
                                     .replace("{min}", "8"),

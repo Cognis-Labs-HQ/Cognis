@@ -7,6 +7,8 @@
  * @module reuse/search-util/state
  */
 
+import { activePopup } from "../popup/focus-ownership.js";
+
 const DEBOUNCE_MS = 280;
 export { DEBOUNCE_MS };
 export const REGISTERED_SEARCH_CATEGORY_HOOKS = new Set();
@@ -20,9 +22,7 @@ export function setActiveSearchToggleButton(button) {
 }
 
 function focusOpenSearchInput() {
-    const input = document.querySelector(
-        ".search-popup-overlay:not(.search-popup-overlay--closing) .search-popup-input",
-    );
+    const input = activePopup(document)?.querySelector(".search-popup-input");
     if (!(input instanceof HTMLInputElement)) return false;
     input.focus();
     input.select();

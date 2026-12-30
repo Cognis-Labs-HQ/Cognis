@@ -59,13 +59,13 @@ for (const failure of ["http", "network", "malformed", "invalid-json"]) {
         );
         assert.deepEqual(fixture.notices, [
             {
-                message: fixture.i18n.t(
+                message: fixture.i18n.translate(
                     "gateway.notify.admin.broadcast_created",
                 ),
                 variant: "success",
             },
             {
-                message: fixture.i18n.t(
+                message: fixture.i18n.translate(
                     "gateway.notify.admin.broadcast_refresh_failed",
                 ),
                 variant: "error",
@@ -108,7 +108,7 @@ for (const failure of ["http", "network", "malformed", "invalid-json"]) {
         else
             assert.equal(
                 table.querySelector(".notif-broadcast-empty-cell").textContent,
-                fixture.i18n.t("gateway.notify.admin.broadcast_none"),
+                fixture.i18n.translate("gateway.notify.admin.broadcast_none"),
             );
         assert.equal(table.querySelector(".notif-broadcast-ack-row"), null);
         assert.equal(
@@ -190,7 +190,7 @@ for (const failure of ["http", "network"]) {
         assert.equal(fixture.writes().length, 1);
         assert.deepEqual(fixture.notices, [
             {
-                message: fixture.i18n.t(
+                message: fixture.i18n.translate(
                     "gateway.notify.admin.broadcast_toggle_failed",
                 ),
                 variant: "error",
@@ -262,7 +262,7 @@ for (const pendingStage of ["write", "refresh"]) {
         );
         assert.deepEqual(fixture.notices, [
             {
-                message: fixture.i18n.t(
+                message: fixture.i18n.translate(
                     "gateway.notify.admin.broadcast_created",
                 ),
                 variant: "success",

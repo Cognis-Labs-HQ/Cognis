@@ -34,18 +34,18 @@ async function openDefaultNavigationConfirmation(confirmMessage) {
         createI18n(),
     ]);
     return openPopup({
-        title: i18n.t("ui.reuse.unsaved_changes"),
-        body: `<p>${escapeHtml(confirmMessage ?? i18n.t("ui.reuse.leave_page_warning"))}</p>`,
+        title: i18n.translate("ui.reuse.unsaved_changes"),
+        body: `<p>${escapeHtml(confirmMessage ?? i18n.translate("ui.reuse.leave_page_warning"))}</p>`,
         variant: "warning",
         actions: [
             {
                 id: "stay",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "neutral",
             },
             {
                 id: "discard",
-                label: i18n.t("ui.reuse.discard_and_leave"),
+                label: i18n.translate("ui.reuse.discard_and_leave"),
                 variant: "cancel",
             },
         ],

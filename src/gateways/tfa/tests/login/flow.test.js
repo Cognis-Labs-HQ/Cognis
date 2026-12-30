@@ -100,7 +100,7 @@ function fixture() {
         },
     });
     const root = { querySelector: (selector) => nodes.get(selector) ?? null };
-    const i18n = { t: (key) => `translated:${key}` };
+    const i18n = { translate: (key) => `translated:${key}` };
     const module = loadTestModule(
         new URL("../../ui/login-flow.js", import.meta.url),
         {

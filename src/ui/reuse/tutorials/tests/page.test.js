@@ -308,7 +308,7 @@ test("provider removal during discovery leaves other tutorials available", async
         signal: controller.signal,
         i18n: async () => {
             if (dispose) controller.abort();
-            return { t: (key) => key };
+            return { translate: (key) => key };
         },
     });
     await owner.register(play());

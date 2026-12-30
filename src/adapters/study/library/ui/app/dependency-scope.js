@@ -24,17 +24,17 @@ export async function resolveCreationScope(input, destination, entries, i18n) {
     const dependencies = incompatibleDependencies(input, destination, entries);
     if (!dependencies.length) return destination;
     const result = await openPopup({
-        title: i18n.t("gateway.study.library_dependency_scope_title"),
-        body: `<p>${escapeHtml(i18n.t("gateway.study.library_dependency_scope_help"))}</p><ul>${dependencies.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`,
+        title: i18n.translate("gateway.study.library_dependency_scope_title"),
+        body: `<p>${escapeHtml(i18n.translate("gateway.study.library_dependency_scope_help"))}</p><ul>${dependencies.map(({ label }) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`,
         actions: [
             {
                 id: "personal",
-                label: i18n.t("gateway.study.library_save_personal"),
+                label: i18n.translate("gateway.study.library_save_personal"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "neutral",
             },
         ],

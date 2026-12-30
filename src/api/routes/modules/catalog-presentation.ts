@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@cognis/core";
 import { createHash } from "node:crypto";
 import type { BootstrapLog, ModuleMarketplaceService } from "@cognis/core";
 
@@ -33,17 +34,17 @@ export async function withMarketplaceAssetUrls<
     const declaresStrings =
         typeof moduleUi?.stringsBaseUrl === "string" ||
         Boolean(assetIds?.strings);
-    const englishStringsId = assetIds?.strings?.en;
-    const englishStrings = englishStringsId
-        ? await marketplace.getAsset(englishStringsId)
+    const defaultStringsId = assetIds?.strings?.[DEFAULT_LOCALE];
+    const englishStrings = defaultStringsId
+        ? await marketplace.getAsset(defaultStringsId)
         : undefined;
     if (declaresStrings && !englishStrings) {
         log?.("warn", "Module catalog strings were unavailable.", {
             component: "api-modules",
             operation: "resolve-marketplace-strings",
             moduleUuid: String((module as { uuid?: unknown }).uuid ?? ""),
-            locale: "en",
-            assetId: englishStringsId,
+            locale: DEFAULT_LOCALE,
+            assetId: defaultStringsId,
         });
     }
     return {

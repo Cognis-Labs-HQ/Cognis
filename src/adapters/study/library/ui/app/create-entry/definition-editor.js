@@ -44,18 +44,18 @@ export async function openDefinitionPopup({
     );
     let form;
     const action = await openPopup({
-        title: i18n.t("gateway.study.library_add_definition"),
-        body: `${builder.render()}<button class="btn-neutral" type="button" data-library-translate-definition>${escapeHtml(i18n.t("gateway.study.library_translate_definitions"))}</button>`,
+        title: i18n.translate("gateway.study.library_add_definition"),
+        body: `${builder.render()}<button class="btn-neutral" type="button" data-library-translate-definition>${escapeHtml(i18n.translate("gateway.study.library_translate_definitions"))}</button>`,
         closeProtection: true,
         actions: [
             {
                 id: "save",
-                label: i18n.t("ui.reuse.save"),
+                label: i18n.translate("ui.reuse.save"),
                 variant: "confirm",
             },
             {
                 id: "cancel",
-                label: i18n.t("ui.reuse.cancel"),
+                label: i18n.translate("ui.reuse.cancel"),
                 variant: "cancel",
             },
         ],
@@ -86,14 +86,16 @@ export async function openDefinitionPopup({
                         );
                         if (result.missingLanguages.length)
                             showToast(
-                                i18n.t(
+                                i18n.translate(
                                     "gateway.study.library_translation_missing",
                                 ),
                                 { variant: "warning" },
                             );
                     } catch {
                         showToast(
-                            i18n.t("gateway.study.library_lookup_error"),
+                            i18n.translate(
+                                "gateway.study.library_lookup_error",
+                            ),
                             { variant: "error" },
                         );
                     } finally {
@@ -194,7 +196,7 @@ export function linkDefinition(form, schema, layer, entries, definition) {
     previousCard?.remove();
     panel?.insertAdjacentHTML(
         "beforeend",
-        `<article class="library-editor-aggregate" data-library-definition-id="${escapeHtml(definition.id)}"><header><strong>${escapeHtml(definition.label)}</strong>${renderDefinitionActions(definition.id, form.libraryDefinitionI18n, definition.canEdit !== false ? `<button class="btn-neutral" type="button" data-library-edit-definition="${escapeHtml(definition.id)}">${escapeHtml(form.libraryDefinitionI18n?.t("ui.reuse.edit") ?? "")}</button>` : "")}</header><p>${DEFINITION_LANGUAGES.map(
+        `<article class="library-editor-aggregate" data-library-definition-id="${escapeHtml(definition.id)}"><header><strong>${escapeHtml(definition.label)}</strong>${renderDefinitionActions(definition.id, form.libraryDefinitionI18n, definition.canEdit !== false ? `<button class="btn-neutral" type="button" data-library-edit-definition="${escapeHtml(definition.id)}">${escapeHtml(form.libraryDefinitionI18n?.translate("ui.reuse.edit") ?? "")}</button>` : "")}</header><p>${DEFINITION_LANGUAGES.map(
             (language) => {
                 const text =
                     definition.fields?.[
@@ -247,7 +249,7 @@ export function bindCommittedDefinitionEditing(
                 },
             });
         } catch {
-            showToast(i18n.t("gateway.study.library_create_error"), {
+            showToast(i18n.translate("gateway.study.library_create_error"), {
                 variant: "error",
             });
         } finally {

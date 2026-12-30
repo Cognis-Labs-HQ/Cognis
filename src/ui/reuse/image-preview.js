@@ -90,7 +90,7 @@ export function bindImagePreviews(root, { signal }) {
                     throw localeError;
                 });
                 if (retired()) return;
-                showToast(i18n.t("ui.reuse.image_preview_failed"), {
+                showToast(i18n.translate("ui.reuse.image_preview_failed"), {
                     variant: "error",
                 });
             } finally {
@@ -120,11 +120,14 @@ async function openImagePreview({ src, alt, signal }) {
                 overlay.removeAttribute("aria-labelledby");
                 overlay.setAttribute(
                     "aria-label",
-                    i18n.t("ui.reuse.image_preview"),
+                    i18n.translate("ui.reuse.image_preview"),
                 );
                 overlay
                     .querySelector('[data-popup-action="close"]')
-                    .setAttribute("aria-label", i18n.t("ui.reuse.close"));
+                    .setAttribute(
+                        "aria-label",
+                        i18n.translate("ui.reuse.close"),
+                    );
                 if (signal.aborted) dismiss();
             },
         });

@@ -499,7 +499,7 @@ function createNestedComposerHandlers({
                 closeButton.textContent = "×";
                 closeButton.setAttribute(
                     "aria-label",
-                    i18n.t("ui.reuse.remove"),
+                    i18n.translate("ui.reuse.remove"),
                 );
                 closeButton.addEventListener("pointerdown", (event) =>
                     event.stopPropagation(),

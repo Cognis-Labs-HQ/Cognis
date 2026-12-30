@@ -43,7 +43,7 @@ test("failed and repeated Refresh issue reads only and recover after observing r
     assert.equal(state.calls.at(-1).cache, "no-store");
     assert.equal(
         state.messages().at(-1),
-        state.i18n.t("ui.app.settings.emails_refreshed"),
+        state.i18n.translate("ui.app.settings.emails_refreshed"),
     );
 });
 
@@ -57,7 +57,7 @@ test("an unchanged valid live read keeps an unknown write unconfirmed with recov
     assert.equal(state.refresh().disabled, false);
     assert.equal(
         state.messages().at(-1),
-        state.i18n.t("ui.app.settings.emails_outcome_unknown"),
+        state.i18n.translate("ui.app.settings.emails_outcome_unknown"),
     );
     assert.match(state.messages().at(-1), /reopen Settings/);
     assert.equal(state.mutations().length, 1);
@@ -186,7 +186,7 @@ test("a queued write with unavailable projection remains queued and can refresh 
     state.remove().click();
     await settle();
     assert.deepEqual(state.messages(), [
-        state.i18n.t("ui.app.settings.emails_queued_refresh_failed"),
+        state.i18n.translate("ui.app.settings.emails_queued_refresh_failed"),
     ]);
     assert.equal(state.pending.length, 1);
     assert.equal(state.remove().disabled, true);
@@ -264,7 +264,7 @@ test("accepted removal with only cached offline state remains saved but needs on
     state.remove().click();
     await settle();
     assert.deepEqual(state.messages(), [
-        state.i18n.t("ui.app.settings.emails_saved_refresh_failed"),
+        state.i18n.translate("ui.app.settings.emails_saved_refresh_failed"),
     ]);
     assert.equal(state.remove().disabled, true);
     const before = state.calls.length;

@@ -30,7 +30,7 @@ async function popupFixture(runActions, request, signal, capturedSignal) {
         escapeHtml: String,
         renderInfoTooltip() {},
         loadModuleConfig: async () => ({ apiKeyConfigured: true, voiceId: "" }),
-        extendI18n: async () => ({ t: (key) => key }),
+        extendI18n: async () => ({ translate: (key) => key }),
         createFormBuilder: (_dependencies, options) => {
             for (const field of options.fields)
                 inputs.set(field.name, {
@@ -107,7 +107,7 @@ async function popupFixture(runActions, request, signal, capturedSignal) {
                 ],
             },
         },
-        { i18n: { t: (key) => key } },
+        { i18n: { translate: (key) => key } },
         ...(capturedSignal ? [{ signal: capturedSignal }] : []),
     );
     return { inputs, children, revoked, failures, paused, dismissed };

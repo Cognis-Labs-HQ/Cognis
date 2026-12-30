@@ -46,7 +46,7 @@ export async function imageFixture(
         ...overrides,
     };
     const translations = {
-        t(key) {
+        translate(key) {
             if (!labels[key]) throw new Error(`missing_translation:${key}`);
             return labels[key];
         },

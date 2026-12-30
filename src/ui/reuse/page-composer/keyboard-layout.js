@@ -25,7 +25,10 @@ export function bindLayoutKeyboard({
 }) {
     cell.tabIndex = 0;
     cell.setAttribute("role", "group");
-    cell.setAttribute("aria-description", i18n.t("ui.reuse.layout_keyboard"));
+    cell.setAttribute(
+        "aria-description",
+        i18n.translate("ui.reuse.layout_keyboard"),
+    );
     cell.addEventListener("keydown", (event) => {
         if (
             event.target !== cell ||

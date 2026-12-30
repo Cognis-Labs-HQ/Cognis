@@ -14,7 +14,7 @@ SMTP TFAは公開契約レジストリから `notify:deliverEmail` バージョ�
 
 `auth:getPendingLoginLifetime` バージョン1は一次認証済みの既存試行から `{ id, accountId, expiresAt, signal }` を読むだけの公開契約です。権限の作成や延長はできません。Authは自動的な要素準備より前に試行を作りますが、セッション発行やプロフィール有効化はしません。不変の5分期限が配送にも適用されます。消費、中止、期限切れ、継続の置換、ログアウト、所有者の後処理でチャレンジ資源を中止します。Cookieに結び付いた継続、古い試行の保護、再配送なしの再開は維持します。要素検証の成功でチャレンジを終了しても、別の最終セッション確定は中止しません。この契約がなければTFAは処理を拒否します。
 
-`notify:deliverEmail` バージョン1は登録済み用途、宛先、変数に加え、必須の `signal: AbortSignal` と絶対ミリ秒時刻 `expiresAt` を受け取ります。既存の validate/render/enqueue フローと用途別キューを再利用します。受付時に `{ receipt, completion }` を返し、`completion` は最終的な `sent` または `failed` の結果を返します。待機中、制限中、送信処理中は配送完了を意味しません。中止、期限切れ、用途の破棄でキューと通信を中止し、遅い成功結果が失敗を上書きすることはありません。通常の `notify:sendEmail` の遅延配送は変更しません。既定のグレイリスト再試行は5分待機を2回ですが、所有者の期限が先ならそこで停止します。宛先SMTPサーバーが受領済みのメールは取り消せません。
+`notify:deliverEmail` バージョン1は登録済み用途、宛先、変数に加え、必須の `signal: AbortSignal` と絶対ミリ秒時刻 `expiresAt` を受け取ります。既存の validate/render/enqueue フローと用途別キューを再利用します。受付時に `{ receipt, completion }` を返し、`completion` は最終的な `sent` または `failed` の結果を返します。待機中、制限中、送信処理中は配送完了を意味しません。中止、期限切れ、用途の破棄でキューと通信を中止し、遅い成功結果が失敗を上書きすることはありません。通常の `notify:sendEmail` の遅延配送は変更しません。既定のグレイリスト再試行は5分待機を2回ですが、所有者の期限が先ならそこで停止します。宛先SMTPサーバーが受領済みのメールは取り消せません。 キューは送信直前と成功を記録する直前に絶対期限を確認します。期限切れタイマーの処理が遅れても、期限以降に完了した送信は失敗として記録し、待機時間を開始しません。
 
 ## 終了処理の状態変更を調整する
 
@@ -27,3 +27,4 @@ SMTP TFAは公開契約レジストリから `notify:deliverEmail` バージョ�
 - [a7ace92](https://github.com/Cognis-Labs-HQ/Cognis/commit/a7ace92b92a455dfb5b060920749a591997d0a43)
 - [3f537c9](https://github.com/Cognis-Labs-HQ/Cognis/commit/3f537c9889526f904cbb482b8356d9364aa5c2bc)
 - [05f58cb](https://github.com/Cognis-Labs-HQ/Cognis/commit/05f58cb334da6bbfb92eac49215af7c9b540e319)
+- [57d367f](https://github.com/Cognis-Labs-HQ/Cognis/commit/57d367f789bdf7239d5588af922c89c94d75f360)

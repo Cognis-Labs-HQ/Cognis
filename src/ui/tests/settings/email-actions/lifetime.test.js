@@ -66,13 +66,17 @@ test("an acknowledged removal with failed refresh is not reported as a failed mu
         state
             .messages()
             .includes(
-                state.i18n.t("ui.app.settings.emails_saved_refresh_failed"),
+                state.i18n.translate(
+                    "ui.app.settings.emails_saved_refresh_failed",
+                ),
             ),
     );
     assert.ok(
         !state
             .messages()
-            .includes(state.i18n.t("ui.app.settings.emails_remove_failed")),
+            .includes(
+                state.i18n.translate("ui.app.settings.emails_remove_failed"),
+            ),
     );
 });
 
