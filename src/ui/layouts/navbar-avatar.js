@@ -1,3 +1,7 @@
+import {
+    currentUserInitials,
+    rememberNavbarProfile,
+} from "../reuse/profile-initials.js";
 import { bindCapability } from "../reuse/capabilities.js";
 import { uiCtx } from "../reuse/ui-ctx.js";
 
@@ -11,7 +15,7 @@ let avatarSubscription = null;
 function showUnavailable(avatarButton, availabilityIndicator) {
     const placeholder = document.createElement("span");
     placeholder.className = "avatar-initials";
-    placeholder.textContent = "?";
+    placeholder.innerHTML = currentUserInitials();
     avatarButton.replaceChildren(placeholder);
     if (availabilityIndicator) avatarButton.append(availabilityIndicator);
 }
@@ -130,6 +134,8 @@ export async function updateNavbarAvatar() {
     profileLink
         ?.closest("li")
         ?.toggleAttribute("hidden", !content || !result.profileAvailable);
+    if (content && result.profileAvailable && result.profile)
+        rememberNavbarProfile(result.profile);
     if (content) {
         avatarButton.replaceChildren(content);
         if (availabilityIndicator) avatarButton.append(availabilityIndicator);
@@ -142,4 +148,25 @@ export async function updateNavbarAvatar() {
         content,
         stopWatching,
     });
+}
+
+/** Refresh a mounted fallback without replacing a loaded profile photo. */
+export function refreshNavbarFallback() {
+    const button = document.querySelector(".avatar-button");
+    if (button?.querySelector(".avatar-initials"))
+        renderNavbarFallback(
+            button,
+            button.querySelector(".availability-indicator"),
+        );
+}
+
+function renderNavbarFallback(avatarButton, availabilityIndicator) {
+    const markup = currentUserInitials();
+    const existingInitials = avatarButton.querySelector(".avatar-initials");
+    if (existingInitials?.innerHTML === markup) return;
+    const initialsElement = document.createElement("span");
+    initialsElement.className = "avatar-initials";
+    initialsElement.innerHTML = markup;
+    avatarButton.replaceChildren(initialsElement);
+    if (availabilityIndicator) avatarButton.append(availabilityIndicator);
 }

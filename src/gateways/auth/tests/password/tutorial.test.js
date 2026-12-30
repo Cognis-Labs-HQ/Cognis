@@ -67,7 +67,7 @@ for (const locale of ["en", "de", "id", "ja"]) {
             assert.equal(rendered.at(-1).total, 2);
             assert.equal(
                 rendered.at(-1).text.body,
-                host.i18n.t(
+                host.i18n.translate(
                     "gateway.auth.tutorial.security.password.changes.body",
                 ),
             );

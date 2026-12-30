@@ -19,21 +19,22 @@ export function renderCalendarViewSwitcher(
     i18n,
     activeDate,
 ) {
-    const label = (view) => escapeHtml(i18n.t(`gateway.calendar.view_${view}`));
+    const label = (view) =>
+        escapeHtml(i18n.translate(`gateway.calendar.view_${view}`));
     return `<div class="calendar-view-switcher">
-        <select class="theme-select calendar-view-select" data-calendar-view-select aria-label="${escapeHtml(i18n.t("gateway.calendar.calendar_view"))}">${views.map((view) => `<option value="${view}"${view === selectedView ? " selected" : ""}>${label(view)}</option>`).join("")}</select>
-        <input type="date" class="calendar-date-select" data-calendar-date value="${escapeHtml(toDateTimeLocalValue(activeDate).slice(0, 10))}" aria-label="${escapeHtml(i18n.t("ui.reuse.date"))}">
+        <select class="theme-select calendar-view-select" data-calendar-view-select aria-label="${escapeHtml(i18n.translate("gateway.calendar.calendar_view"))}">${views.map((view) => `<option value="${view}"${view === selectedView ? " selected" : ""}>${label(view)}</option>`).join("")}</select>
+        <input type="date" class="calendar-date-select" data-calendar-date value="${escapeHtml(toDateTimeLocalValue(activeDate).slice(0, 10))}" aria-label="${escapeHtml(i18n.translate("ui.reuse.date"))}">
         ${views.map((view) => `<button type="button" data-calendar-view="${view}" class="btn-neutral${selectedView === view ? " active" : ""}" aria-pressed="${selectedView === view}">${label(view)}</button>`).join("")}
     </div>`;
 }
 
 export function getCalendarPeriodLabels(view, date, i18n) {
-    const current = i18n.t(
+    const current = i18n.translate(
         `gateway.calendar.${view === "day" ? "today" : "this_" + view}`,
     );
     const week =
         view === "week"
-            ? ` · ${i18n.t("gateway.calendar.week_number_prefix")}${getISOWeekNumber(date)}`
+            ? ` · ${i18n.translate("gateway.calendar.week_number_prefix")}${getISOWeekNumber(date)}`
             : "";
     const period =
         view === "year"
@@ -46,9 +47,9 @@ export function renderCalendarNavigation(view, date, i18n) {
     const { current, period } = getCalendarPeriodLabels(view, date, i18n);
     const label = escapeHtml(current);
     return `<div class="calendar-view-nav">
-        <button type="button" class="btn-neutral" data-calendar-nav="prev" aria-label="${escapeHtml(i18n.t("gateway.calendar.previous"))}">&lt;</button>
+        <button type="button" class="btn-neutral" data-calendar-nav="prev" aria-label="${escapeHtml(i18n.translate("gateway.calendar.previous"))}">&lt;</button>
         <button type="button" class="btn-neutral" data-calendar-nav="today" aria-label="${label}" title="${label}">${label}</button>
-        <button type="button" class="btn-neutral" data-calendar-nav="next" aria-label="${escapeHtml(i18n.t("gateway.calendar.next"))}">&gt;</button>
+        <button type="button" class="btn-neutral" data-calendar-nav="next" aria-label="${escapeHtml(i18n.translate("gateway.calendar.next"))}">&gt;</button>
         <span class="calendar-nav-month-label">${escapeHtml(period)}</span>
     </div>`;
 }

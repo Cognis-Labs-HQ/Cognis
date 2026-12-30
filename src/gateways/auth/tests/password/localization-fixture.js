@@ -228,14 +228,18 @@ export async function securityFixture(
             ).href;
         const url = new URL(specifier, parent).href;
         assert.ok(
-            url.startsWith(sharedRoot.href) || url.startsWith(authRoot.href),
+            /^\.\.\/languages\/(en|de|id|ja)\/strings\.json$/.test(specifier) ||
+                url.startsWith(sharedRoot.href) ||
+                url.startsWith(authRoot.href),
             `Unsupported module boundary: ${url}`,
         );
         return url;
     }
     async function load(url) {
         if (modules.has(url)) return modules.get(url);
-        const boundary = boundaries.get(url);
+        const boundary = url.endsWith("/strings.json")
+            ? { default: JSON.parse(await readFile(new URL(url), "utf8")) }
+            : boundaries.get(url);
         const module = boundary
             ? new vm.SyntheticModule(
                   Object.keys(boundary),

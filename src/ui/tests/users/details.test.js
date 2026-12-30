@@ -49,7 +49,7 @@ test("account details execute registered stages, escape email/provider values, r
         },
     );
     const reader = createUserDetailsReader({
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         signal: controller.signal,
     });
     const html = await reader({ accountId: "u_account", username: "person" });

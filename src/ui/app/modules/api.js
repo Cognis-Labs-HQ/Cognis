@@ -110,13 +110,13 @@ export async function removeModuleSource(uuid) {
 export async function loadAvailableModules(
     sourceUuids,
     forceRefresh = false,
-    { signal } = {},
+    { signal, automatic = false } = {},
 ) {
     const response = await apiFetch("/api/v1/modules/catalog", {
         method: "POST",
         signal,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ sourceUuids, forceRefresh }),
+        body: JSON.stringify({ sourceUuids, forceRefresh, automatic }),
     });
     if (!response.ok) await data(response);
     const payload = await response.json();
@@ -170,11 +170,32 @@ export async function loadModuleAsset(assetUrl, { signal } = {}) {
     }
 }
 
+export async function loadModuleTasks(signal) {
+    return data(
+        await apiFetch("/api/v1/modules/tasks", { signal, cache: "no-cache" }),
+    );
+}
+
+async function awaitModuleTask(job, path = "tasks") {
+    if (!job?.jobId) return job;
+    while (true) {
+        await new Promise((resolve) =>
+            setTimeout(resolve, MODULE_INSTALL_POLL_MS),
+        );
+        const response = await apiFetch(
+            `/api/v1/modules/${path}/${encodeURIComponent(job.jobId)}`,
+            { suppressConnectionRecoveryToast: true },
+        );
+        const result = await data(response);
+        if (result.status === "succeeded") return result.data;
+    }
+}
+
 export async function installModule(
     module,
     branch,
     wasEnabled,
-    { isCurrent = () => true } = {},
+    { action, isCurrent = () => true } = {},
 ) {
     const check = () => {
         if (!isCurrent()) throw new Error("module_authority_changed");
@@ -187,7 +208,7 @@ export async function installModule(
         const response = await apiFetch("/api/v1/modules/install", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ module, branch, wasEnabled }),
+            body: JSON.stringify({ module, branch, wasEnabled, action }),
             suppressConnectionRecoveryToast: true,
         });
         postStatus = response.status;
@@ -244,25 +265,34 @@ export async function setModuleEnabled(
 ) {
     if (!isCurrent()) throw new Error("module_authority_changed");
     try {
-        return await data(
-            await apiFetch(
-                `/api/v1/modules/${encodeURIComponent(moduleId)}/${enabled ? "enable" : "disable"}`,
-                {
-                    method: "POST",
-                    suppressConnectionRecoveryToast: true,
-                    headers: enabled
-                        ? {
-                              "x-cognis-external-module-disclaimer": "accepted",
-                              ...(integrityAcknowledgementToken
+        return await awaitModuleTask(
+            await data(
+                await apiFetch(
+                    `/api/v1/modules/${encodeURIComponent(moduleId)}/${enabled ? "enable" : "disable"}`,
+                    {
+                        method: "POST",
+                        suppressConnectionRecoveryToast: true,
+                        headers: {
+                            prefer: "respond-async",
+                            ...(enabled
+                                ? {
+                                      "x-cognis-external-module-disclaimer":
+                                          "accepted",
+                                      ...(integrityAcknowledgementToken
+                                          ? {
+                                                "x-cognis-module-integrity-risk": `accepted:${integrityAcknowledgementToken}`,
+                                            }
+                                          : {}),
+                                  }
+                                : preserveEnabledState
                                   ? {
-                                        "x-cognis-module-integrity-risk": `accepted:${integrityAcknowledgementToken}`,
+                                        "x-cognis-module-lifecycle":
+                                            "temporary-update",
                                     }
-                                  : {}),
-                          }
-                        : preserveEnabledState
-                          ? { "x-cognis-module-lifecycle": "temporary-update" }
-                          : undefined,
-                },
+                                  : undefined),
+                        },
+                    },
+                ),
             ),
         );
     } catch (error) {
@@ -277,14 +307,19 @@ export async function uninstallModule(
     moduleUuid,
     { deleteContent = false } = {},
 ) {
-    return data(
-        await apiFetch(
-            `/api/v1/modules/${encodeURIComponent(moduleUuid)}/uninstall`,
-            {
-                method: "DELETE",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ deleteContent }),
-            },
+    return awaitModuleTask(
+        await data(
+            await apiFetch(
+                `/api/v1/modules/${encodeURIComponent(moduleUuid)}/uninstall`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        prefer: "respond-async",
+                        "content-type": "application/json",
+                    },
+                    body: JSON.stringify({ deleteContent }),
+                },
+            ),
         ),
     );
 }

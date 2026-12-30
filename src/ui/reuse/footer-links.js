@@ -173,7 +173,7 @@ export function isFooterLinkActive(href, pathname = window.location.pathname) {
  * Renders current footer link contributions and keeps them synchronized.
  *
  * @param {HTMLElement} root
- * @param {{ i18n?: { t: (key: string) => string }, context?: string }} options
+ * @param {{ i18n?: { translate: (key: string) => string }, context?: string }} options
  * @returns {() => void} Stops synchronization for this shell.
  */
 export function mountFooterLinks(root, { i18n, context = "application" } = {}) {
@@ -203,7 +203,7 @@ export function mountFooterLinks(root, { i18n, context = "application" } = {}) {
                         link.classList.toggle("active", isActive);
                         if (isActive) link.setAttribute("aria-current", "page");
                         link.textContent = descriptor.labelKey
-                            ? (i18n?.t(descriptor.labelKey) ??
+                            ? (i18n?.translate(descriptor.labelKey) ??
                               descriptor.labelKey)
                             : descriptor.label;
                         return link;

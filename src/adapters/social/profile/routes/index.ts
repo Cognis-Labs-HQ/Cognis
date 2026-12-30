@@ -1,3 +1,9 @@
+import {
+    canViewFullProfile,
+    canDiscoverProfile,
+    hasAdminProfileBypass,
+    serveProfileAvatar,
+} from "./visibility.js";
 import { getFirstStageResult } from "../../../../api/reuse/flow-helpers.js";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
@@ -67,17 +73,11 @@ function profileResponse(
     };
 }
 
-function hasAdminProfileBypass(
-    role: string | null | undefined,
-    ctx: RouteContext,
-): boolean {
-    return Boolean(role && ctx.hasMinRole(role as AccountRole, "admin"));
-}
-
 function minimalProfileResponse(profile: AccountProfile) {
     return {
         accountId: profile.accountId,
         handle: profile.handle,
+        canViewDetails: false,
         displayName: null,
         role: null,
         bio: null,
@@ -93,36 +93,6 @@ function minimalProfileResponse(profile: AccountProfile) {
         createdAt: null,
         updatedAt: null,
     };
-}
-
-async function canDiscoverProfile(
-    requesterId: string | null,
-    requesterRole: string | null,
-    target: AccountProfile,
-    ctx: RouteContext,
-): Promise<boolean> {
-    if (hasAdminProfileBypass(requesterRole, ctx)) return true;
-    if (requesterId === target.accountId) return true;
-    if (!requesterId) return false;
-    return target.visibility !== "hidden";
-}
-
-async function canViewFullProfile(
-    requesterId: string | null,
-    requesterRole: string | null,
-    target: AccountProfile,
-    profileStore: ProfileStore,
-    ctx: RouteContext,
-): Promise<boolean> {
-    if (hasAdminProfileBypass(requesterRole, ctx)) return true;
-    if (requesterId === target.accountId) return true;
-    if (!requesterId || target.visibility === "hidden") return false;
-    if (target.visibility === "community") return true;
-    const [requesterFollowsTarget, targetFollowsRequester] = await Promise.all([
-        profileStore.isFollowing(requesterId, target.accountId),
-        profileStore.isFollowing(target.accountId, requesterId),
-    ]);
-    return requesterFollowsTarget && targetFollowsRequester;
 }
 
 /**
@@ -825,6 +795,9 @@ export function createProfileRoutes(
             res.end(JSON.stringify({ data: { removed: true } }));
             return true;
         }
+
+        if (await serveProfileAvatar(req, res, url, profileStore, ctx))
+            return true;
 
         const publicProfileMatch = url.pathname.match(
             /^\/api\/v1\/social\/users\/([^/]+)\/profile$/,

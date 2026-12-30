@@ -48,17 +48,19 @@ export async function createPracticeModePreference({
             return value();
         },
         id: "study-practice-mode",
-        label: i18n.t("adapter.study.flashcards.practice_choose_mode"),
+        label: i18n.translate("adapter.study.flashcards.practice_choose_mode"),
         render: () =>
             formatTemplate(templates.mode, {
                 label: escapeHtml(
-                    i18n.t("adapter.study.flashcards.practice_choose_mode"),
+                    i18n.translate(
+                        "adapter.study.flashcards.practice_choose_mode",
+                    ),
                 ),
                 reading: escapeHtml(
-                    i18n.t("adapter.study.flashcards.practice_reading"),
+                    i18n.translate("adapter.study.flashcards.practice_reading"),
                 ),
                 writing: escapeHtml(
-                    i18n.t("adapter.study.flashcards.practice_writing"),
+                    i18n.translate("adapter.study.flashcards.practice_writing"),
                 ),
             }),
         mount(slot) {
@@ -93,11 +95,11 @@ export async function createPracticeModePreference({
                             async () => {
                                 if (isActive()) {
                                     const decision = await openPopup({
-                                        title: i18n.t(
+                                        title: i18n.translate(
                                             "ui.reuse.unsaved_changes",
                                         ),
                                         body: escapeHtml(
-                                            i18n.t(
+                                            i18n.translate(
                                                 "adapter.study.flashcards.practice_restart_warning",
                                             ),
                                         ),
@@ -110,14 +112,14 @@ export async function createPracticeModePreference({
                                         actions: [
                                             {
                                                 id: "cancel",
-                                                label: i18n.t(
+                                                label: i18n.translate(
                                                     "ui.reuse.cancel",
                                                 ),
                                                 variant: "neutral",
                                             },
                                             {
                                                 id: "discard",
-                                                label: i18n.t(
+                                                label: i18n.translate(
                                                     "ui.reuse.discard",
                                                 ),
                                                 variant: "cancel",
@@ -143,7 +145,9 @@ export async function createPracticeModePreference({
                         );
                     } catch {
                         showToast(
-                            i18n.t("adapter.study.flashcards.deck_save_error"),
+                            i18n.translate(
+                                "adapter.study.flashcards.deck_save_error",
+                            ),
                             { variant: "error" },
                         );
                     } finally {

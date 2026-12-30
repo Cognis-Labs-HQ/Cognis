@@ -144,8 +144,8 @@ function assertStep(env, session, id, total, selector) {
     assert.equal(current.target, env.root.querySelector(selector));
     assert.equal(current.target.isConnected, true);
     assert.equal(current.step.highlightNext, true);
-    assert.equal(current.text.title, env.i18n.t(current.step.titleKey));
-    assert.equal(current.text.body, env.i18n.t(current.step.bodyKey));
+    assert.equal(current.text.title, env.i18n.translate(current.step.titleKey));
+    assert.equal(current.text.body, env.i18n.translate(current.step.bodyKey));
     assert.equal(env.views.filter((view) => !view.disposed).length, 1);
 }
 

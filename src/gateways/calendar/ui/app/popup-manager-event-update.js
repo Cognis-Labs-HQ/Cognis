@@ -38,7 +38,10 @@ export function createCalendarEventUpdate({
             excludedEventId: sourceEventId,
         });
         if (overlaps.length > 0) {
-            showToast(i18n.t("gateway.calendar.overlap_warning"), "warning");
+            showToast(
+                i18n.translate("gateway.calendar.overlap_warning"),
+                "warning",
+            );
         }
         const response = await calendarUi.updateEvent(
             sourceCalendarId,
@@ -59,12 +62,18 @@ export function createCalendarEventUpdate({
             },
         );
         if (!response.ok) {
-            showToast(i18n.t("gateway.calendar.update_event_failed"), "error");
+            showToast(
+                i18n.translate("gateway.calendar.update_event_failed"),
+                "error",
+            );
             return false;
         }
         await reloadState();
         setSelectedCalendarId(targetCalendarId);
-        showToast(i18n.t("gateway.calendar.update_event_success"), "success");
+        showToast(
+            i18n.translate("gateway.calendar.update_event_success"),
+            "success",
+        );
         return true;
     };
 }

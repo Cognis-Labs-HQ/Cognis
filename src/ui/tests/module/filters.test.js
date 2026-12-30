@@ -22,10 +22,10 @@ test("module filters include modules matching any active category", () => {
     const modules = [
         {
             id: "notes",
-            tags: ["productivity", "collaboration"],
+            categories: ["productivity", "collaboration"],
         },
-        { id: "tasks", tags: ["productivity"] },
-        { id: "meetings", tags: ["collaboration"] },
+        { id: "tasks", categories: ["productivity"] },
+        { id: "meetings", categories: ["collaboration"] },
     ];
 
     assert.deepEqual(
@@ -50,10 +50,14 @@ test("module filters expose every selected state", () => {
     applyModuleFilterSelection(filters, { storeCategory: "productivity" });
     applyModuleFilterSelection(filters, { storeCategory: "collaboration" });
     const html = renderModuleFilters(
-        ["productivity", "collaboration"],
+        ["productivity", "collaboration"].map((id) => ({
+            id,
+            label: id,
+            count: 1,
+        })),
         filters,
         {
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             escapeHtml: (value) => value,
             formatTag: (value) => value,
         },

@@ -95,7 +95,7 @@ test("login UI reports prompt restore failures through the guarded shared handle
     assert.match(source, /handleAuthResult\([\s\S]*?\.catch\(\(error\) => \{/);
     assert.match(
         source,
-        /if \(isCurrent\(\)\)\s*showToast\(\s*i18n.t\("ui.app.login.error.generic"\)/,
+        /if \(isCurrent\(\)\)\s*showToast\(\s*i18n\.translate\(\s*"ui\.app\.login\.error\.generic",?\s*\)/,
     );
 });
 

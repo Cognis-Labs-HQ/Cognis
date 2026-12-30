@@ -1,3 +1,4 @@
+import * as bundled from "../../reuse/bundled-strings.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import { loadTestModule } from "../../../tooling/reuse/test-module.ts";
 import test from "node:test";
@@ -44,7 +45,7 @@ test("runtime error handlers ignore benign ResizeObserver loop errors", async ()
         },
         createI18n() {
             return Promise.resolve({
-                t(key) {
+                translate(key) {
                     return key;
                 },
             });
@@ -91,6 +92,7 @@ test("runtime error handlers ignore benign ResizeObserver loop errors", async ()
             "./popup.js": context,
             "./api-client.js": context,
             "./i18n.js": context,
+            "./bundled-strings.js": bundled,
             "./escape-html.js": context,
             "./clipboard.js": context,
             "./theme-toggle.js": context,

@@ -309,8 +309,11 @@ export function createFormDraftManager({
         const button = document.createElement("button");
         button.type = "button";
         button.className = "composer-form-draft-reset-btn";
-        button.textContent = `↺ ${i18n.t("ui.reuse.reset_draft")}`;
-        button.setAttribute("aria-label", i18n.t("ui.reuse.reset_draft"));
+        button.textContent = `↺ ${i18n.translate("ui.reuse.reset_draft")}`;
+        button.setAttribute(
+            "aria-label",
+            i18n.translate("ui.reuse.reset_draft"),
+        );
         button.addEventListener("click", () => {
             resetFormFieldsInCard(card);
             clearPersistedFormState(scopeKey, elementId);

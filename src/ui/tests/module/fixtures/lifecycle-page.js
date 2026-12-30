@@ -86,7 +86,7 @@ export async function fixture({
     }
     const i18n = {
         locale,
-        t(key) {
+        translate(key) {
             if (!translations.has(key))
                 throw Object.assign(new Error(`missing_translation:${key}`), {
                     code: "missing_translation",
@@ -267,6 +267,14 @@ export async function fixture({
         throw new Error(`Unexpected public dependency: ${name}`);
     };
     const stubs = {
+        "src/ui/reuse/timestamp.js": { formatDateTime: String },
+        "src/ui/reuse/template-loader.js": {
+            loadTemplate: (name) =>
+                fs.readFile(
+                    path.join(root, "src/ui/public/templates", name + ".html"),
+                    "utf8",
+                ),
+        },
         "src/ui/reuse/i18n.js": {
             createI18n: async () => i18n,
             applyDocumentTitle: () => {},
@@ -309,7 +317,7 @@ export async function fixture({
                 if (
                     dependencyFlow &&
                     options.title ===
-                        i18n.t("ui.app.modules.dependencies_title")
+                        i18n.translate("ui.app.modules.dependencies_title")
                 ) {
                     const overlay = window.document.createElement("div");
                     overlay.innerHTML =
@@ -445,6 +453,10 @@ export async function fixture({
                         [
                             "src/ui/reuse/api-client.js",
                             "src/ui/reuse/presentation.js",
+                            "src/ui/reuse/locale-policy.js",
+                            "src/ui/reuse/format-template.js",
+                            "src/ui/reuse/pagination.js",
+                            "src/ui/reuse/timestamp.js",
                             "src/ui/reuse/escape-html.js",
                             "src/ui/reuse/capabilities.js",
                             "src/ui/reuse/button-loading.js",
