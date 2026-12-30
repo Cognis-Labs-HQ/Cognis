@@ -134,7 +134,7 @@ test("messages avatars fall back after failed image loads", () => {
     );
     assert.match(sharedSource, /const unavailableAvatarKeys = new Set\(\)/);
     assert.match(sharedSource, /unavailableAvatarKeys\.add\(avatarKey\)/);
-    assert.match(sharedSource, /data-avatar-key=/);
+    assert.match(sharedSource, /buildProfileInitialImage\(\{/);
     assert.match(sharedSource, /apiFetch\(buildAvatarFileUrl\(avatarKey\)\)/);
     assert.doesNotMatch(
         sharedSource,

@@ -47,8 +47,8 @@ async function loadMarkupTemplates() {
 function shareStatus(share, i18n) {
     const expiresAt = String(share?.expiresAt ?? "");
     return expiresAt && Date.parse(expiresAt) <= Date.now()
-        ? { id: "expired", label: i18n.t("share.shares.expired") }
-        : { id: "active", label: i18n.t("share.shares.active") };
+        ? { id: "expired", label: i18n.translate("share.shares.expired") }
+        : { id: "active", label: i18n.translate("share.shares.active") };
 }
 
 function shareRecipients(share) {
@@ -66,14 +66,14 @@ function relationshipCell(share, direction, i18n) {
     badge.className = `shares-type shares-type--${direction}`;
     const detail = document.createElement("span");
     if (direction === "received") {
-        badge.textContent = i18n.t("share.shares.received_badge");
+        badge.textContent = i18n.translate("share.shares.received_badge");
         detail.textContent = String(
             share?.ownerDisplayName || share?.ownerAccountId || "",
         );
     } else {
         const recipients = shareRecipients(share);
         const isUserShare = recipients.length > 0;
-        badge.textContent = i18n.t(
+        badge.textContent = i18n.translate(
             isUserShare ? "share.shares.user_badge" : "share.shares.link_badge",
         );
         detail.textContent = isUserShare
@@ -81,7 +81,7 @@ function relationshipCell(share, direction, i18n) {
                   .map((recipient) => recipient.label || recipient.id)
                   .filter(Boolean)
                   .join(", ")
-            : i18n.t("share.shares.anyone_with_link");
+            : i18n.translate("share.shares.anyone_with_link");
     }
     wrapper.append(badge, detail);
     return wrapper;
@@ -107,7 +107,7 @@ function renderShareDetails(share, i18n) {
         Array.isArray(share.activityEvents) ? share.activityEvents : []
     ).map((event) => ({
         category: String(event.type ?? ""),
-        detail: i18n.t(`share.shares.detail_${event.type}`),
+        detail: i18n.translate(`share.shares.detail_${event.type}`),
         timestamp: event.occurredAt,
     }));
     const detailsRow = document.createElement("tr");
@@ -122,14 +122,14 @@ function renderShareDetails(share, i18n) {
     mountGraph(graph, {
         mode: "dot",
         points: events,
-        xAxisLabel: i18n.t("share.shares.detail_timeline"),
-        yAxisLabel: i18n.t("share.shares.detail_event_count"),
+        xAxisLabel: i18n.translate("share.shares.detail_timeline"),
+        yAxisLabel: i18n.translate("share.shares.detail_event_count"),
         formatTimestamp: formatDateTime,
         formatTimeTimestamp: (timestamp) =>
             formatTime(timestamp, "", { includeSeconds: true }),
         formatDateTimestamp: formatDate,
         onEmptySelection: () =>
-            showToast(i18n.t("share.shares.graph_empty_selection"), {
+            showToast(i18n.translate("share.shares.graph_empty_selection"), {
                 variant: "warning",
             }),
     });
@@ -140,13 +140,15 @@ function renderShareDetails(share, i18n) {
                       `<li>${escapeHtml(String(recipient.label || recipient.id))}</li>`,
               )
               .join("")
-        : `<li>${escapeHtml(i18n.t("share.shares.anyone_with_link"))}</li>`;
+        : `<li>${escapeHtml(i18n.translate("share.shares.anyone_with_link"))}</li>`;
     const activity = document.createElement("div");
     const activityHeading = document.createElement("h3");
-    activityHeading.textContent = i18n.t("share.shares.detail_activity");
+    activityHeading.textContent = i18n.translate(
+        "share.shares.detail_activity",
+    );
     activity.append(activityHeading, graph);
     const userDetails = document.createElement("div");
-    userDetails.innerHTML = `<h3>${escapeHtml(i18n.t("share.shares.detail_users"))}</h3><ul class="shares-detail-users">${users}</ul>`;
+    userDetails.innerHTML = `<h3>${escapeHtml(i18n.translate("share.shares.detail_users"))}</h3><ul class="shares-detail-users">${users}</ul>`;
     details.append(activity, userDetails);
     cell.append(details);
     detailsRow.append(cell);
@@ -179,14 +181,14 @@ function renderShareRow(share, direction, i18n, rowTemplate) {
     row.querySelector("[data-share-status]").appendChild(statusBadge);
     row.querySelector("[data-share-created]").textContent = share.createdAt
         ? formatDateTime(share.createdAt)
-        : i18n.t("share.shares.never");
+        : i18n.translate("share.shares.never");
     row.querySelector("[data-share-accessed]").textContent =
         share.lastAccessedAt
             ? formatDateTime(share.lastAccessedAt)
-            : i18n.t("share.shares.not_accessed");
+            : i18n.translate("share.shares.not_accessed");
     row.querySelector("[data-share-expires]").textContent = share.expiresAt
         ? formatDateTime(share.expiresAt)
-        : i18n.t("share.shares.never");
+        : i18n.translate("share.shares.never");
     const actions = row.querySelector("[data-share-actions]");
     if (direction === "sent") {
         row.dataset.shareExpandable = "true";
@@ -194,7 +196,7 @@ function renderShareRow(share, direction, i18n, rowTemplate) {
             createIconButton({
                 shareId,
                 action: "manage",
-                label: i18n.t("share.shares.manage"),
+                label: i18n.translate("share.shares.manage"),
             }),
         );
         if (shareRecipients(share).length === 0 && shareUrl) {
@@ -202,7 +204,7 @@ function renderShareRow(share, direction, i18n, rowTemplate) {
                 createIconButton({
                     shareId,
                     action: "copy",
-                    label: i18n.t("share.shares.copy_link"),
+                    label: i18n.translate("share.shares.copy_link"),
                 }),
             );
         }
@@ -211,7 +213,7 @@ function renderShareRow(share, direction, i18n, rowTemplate) {
         createIconButton({
             shareId,
             action: direction === "sent" ? "revoke" : "reject",
-            label: i18n.t(
+            label: i18n.translate(
                 direction === "sent"
                     ? "share.shares.delete"
                     : "share.shares.reject",
@@ -240,7 +242,7 @@ function buildSharesElement(overview, i18n, templates, activeFilter = "all") {
             : shares.filter(({ direction }) => direction === activeFilter);
     return {
         id: "shares-overview",
-        label: i18n.t("share.shares.title"),
+        label: i18n.translate("share.shares.title"),
         pinned: true,
         gridSize: {
             default: [12, Math.max(2, Math.min(8, visibleShares.length + 2))],
@@ -251,13 +253,13 @@ function buildSharesElement(overview, i18n, templates, activeFilter = "all") {
             const section =
                 templates.table.content.firstElementChild.cloneNode(true);
             section.querySelector("[data-share-total]").textContent = i18n
-                .t("share.shares.total_count")
+                .translate("share.shares.total_count")
                 .replace("{{count}}", String(shares.length));
             section.querySelector("[data-share-sent]").textContent = i18n
-                .t("share.shares.sent_count")
+                .translate("share.shares.sent_count")
                 .replace("{{count}}", String(overview.sent.length));
             section.querySelector("[data-share-received]").textContent = i18n
-                .t("share.shares.received_count")
+                .translate("share.shares.received_count")
                 .replace("{{count}}", String(overview.received.length));
             section.querySelectorAll("[data-share-filter]").forEach((pill) => {
                 const active = pill.dataset.shareFilter === activeFilter;
@@ -276,7 +278,8 @@ function buildSharesElement(overview, i18n, templates, activeFilter = "all") {
                 ["[data-column-expires]", "share.shares.column_expires"],
                 ["[data-column-actions]", "share.shares.column_actions"],
             ]) {
-                section.querySelector(selector).textContent = i18n.t(key);
+                section.querySelector(selector).textContent =
+                    i18n.translate(key);
             }
             const tableBody = section.querySelector("tbody");
             tableBody.append(
@@ -288,7 +291,7 @@ function buildSharesElement(overview, i18n, templates, activeFilter = "all") {
                 section.querySelector("table").hidden = true;
                 const empty = section.querySelector(".shares-empty");
                 empty.hidden = false;
-                empty.textContent = i18n.t("share.shares.empty");
+                empty.textContent = i18n.translate("share.shares.empty");
             }
             return section.outerHTML;
         },
@@ -296,20 +299,21 @@ function buildSharesElement(overview, i18n, templates, activeFilter = "all") {
 }
 
 function popupLabels(i18n) {
-    const translate = (suffix) => i18n.t(`share.shares.popup_${suffix}`);
+    const translate = (suffix) =>
+        i18n.translate(`share.shares.popup_${suffix}`);
     return {
         empty: translate("empty"),
         userEmpty: translate("user_empty"),
-        untitled: i18n.t("share.shares.untitled"),
+        untitled: i18n.translate("share.shares.untitled"),
         copyLink: translate("copy_link"),
-        revoke: i18n.t("share.shares.delete"),
-        confirm: i18n.t("ui.reuse.confirm"),
-        cancel: i18n.t("share.shares.cancel"),
-        close: i18n.t("ui.reuse.close"),
+        revoke: i18n.translate("share.shares.delete"),
+        confirm: i18n.translate("ui.reuse.confirm"),
+        cancel: i18n.translate("share.shares.cancel"),
+        close: i18n.translate("ui.reuse.close"),
         shareOptions: translate("options"),
         methods: translate("options"),
-        methodUnavailable: i18n.t("share.shares.update_failed"),
-        mail: i18n.t("ui.reuse.mail"),
+        methodUnavailable: i18n.translate("share.shares.update_failed"),
+        mail: i18n.translate("ui.reuse.mail"),
         send: translate("send"),
         emailRecipients: translate("email_recipients"),
         emailRecipientsPlaceholder: translate("email_recipients_placeholder"),
@@ -333,19 +337,19 @@ function popupLabels(i18n) {
         accessMode: translate("permission"),
         updateLinkShare: translate("update"),
         updateUserShare: translate("update"),
-        createFailed: i18n.t("share.shares.update_failed"),
+        createFailed: i18n.translate("share.shares.update_failed"),
         copySuccess: translate("copied"),
         copyFailed: translate("copy_failed"),
-        deleteFailed: i18n.t("share.shares.update_failed"),
-        deleteConfirmTitle: i18n.t("share.shares.delete_title"),
-        deleteConfirmMessage: i18n.t("share.shares.delete_prompt"),
-        statusActive: i18n.t("share.shares.active"),
-        statusExpired: i18n.t("share.shares.expired"),
+        deleteFailed: i18n.translate("share.shares.update_failed"),
+        deleteConfirmTitle: i18n.translate("share.shares.delete_title"),
+        deleteConfirmMessage: i18n.translate("share.shares.delete_prompt"),
+        statusActive: i18n.translate("share.shares.active"),
+        statusExpired: i18n.translate("share.shares.expired"),
         expiresAtLabel: translate("expiry"),
-        expiredAtLabel: i18n.t("share.shares.expired"),
+        expiredAtLabel: i18n.translate("share.shares.expired"),
         createdAtLabel: translate("created"),
-        linkMethod: i18n.t("share.shares.link_badge"),
-        userMethod: i18n.t("share.shares.user_badge"),
+        linkMethod: i18n.translate("share.shares.link_badge"),
+        userMethod: i18n.translate("share.shares.user_badge"),
         users: translate("users"),
         userSearchPlaceholder: translate("user_search"),
         duplicateUserShare: translate("duplicate_user"),
@@ -358,7 +362,9 @@ function popupLabels(i18n) {
 async function openManagePopup(share, i18n) {
     const openShareLinksPopup = uiCtx.capabilities.get("share:openLinksPopup");
     if (typeof openShareLinksPopup !== "function") {
-        showToast(i18n.t("share.shares.update_failed"), { variant: "error" });
+        showToast(i18n.translate("share.shares.update_failed"), {
+            variant: "error",
+        });
         return;
     }
     const permissions = Array.isArray(share?.accessControls?.permissions)
@@ -377,20 +383,20 @@ async function openManagePopup(share, i18n) {
         ? [
               {
                   id: "read",
-                  label: i18n.t("share.shares.popup_read"),
+                  label: i18n.translate("share.shares.popup_read"),
                   permissions: ["read"],
                   grantedCapabilities: readCapabilities,
               },
               {
                   id: "write",
-                  label: i18n.t("share.shares.popup_write"),
+                  label: i18n.translate("share.shares.popup_write"),
                   permissions: ["read", "write"],
                   grantedCapabilities,
               },
           ]
         : [];
     await openShareLinksPopup({
-        title: i18n.t("share.shares.manage_title"),
+        title: i18n.translate("share.shares.manage_title"),
         labels: popupLabels(i18n),
         initialEditingShareId: String(share.id),
         initialEditingShare: share,
@@ -421,7 +427,7 @@ export async function mount(root, { signal } = {}) {
             overview = await fetchShareOverview();
         } catch (error) {
             void log("error", "[share] failed to load share overview", error);
-            showToast(i18n.t("share.shares.load_failed"), {
+            showToast(i18n.translate("share.shares.load_failed"), {
                 variant: "error",
             });
         }
@@ -433,8 +439,8 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "shares-layout",
         i18n,
         pageContext: {
-            title: i18n.t("share.shares.title"),
-            subtitle: i18n.t("share.shares.subtitle"),
+            title: i18n.translate("share.shares.title"),
+            subtitle: i18n.translate("share.shares.subtitle"),
         },
         elements: [buildSharesElement(overview, i18n, templates, activeFilter)],
     });
@@ -475,7 +481,7 @@ export async function mount(root, { signal } = {}) {
                 const shareUrl = String(share?.shareUrl ?? "");
                 if (!shareUrl) return;
                 await navigator.clipboard.writeText(shareUrl);
-                showToast(i18n.t("share.shares.link_copied"), {
+                showToast(i18n.translate("share.shares.link_copied"), {
                     variant: "success",
                 });
                 return;
@@ -534,12 +540,12 @@ export async function mount(root, { signal } = {}) {
             let confirmed;
             try {
                 confirmed = await openPopup({
-                    title: i18n.t(
+                    title: i18n.translate(
                         rejecting
                             ? "share.shares.reject_title"
                             : "share.shares.delete_title",
                     ),
-                    body: i18n.t(
+                    body: i18n.translate(
                         rejecting
                             ? "share.shares.reject_prompt"
                             : "share.shares.delete_prompt",
@@ -547,7 +553,7 @@ export async function mount(root, { signal } = {}) {
                     actions: [
                         {
                             id: "confirm",
-                            label: i18n.t(
+                            label: i18n.translate(
                                 rejecting
                                     ? "share.shares.reject"
                                     : "share.shares.delete",
@@ -556,7 +562,7 @@ export async function mount(root, { signal } = {}) {
                         },
                         {
                             id: "cancel",
-                            label: i18n.t("ui.reuse.cancel"),
+                            label: i18n.translate("ui.reuse.cancel"),
                             variant: "neutral",
                         },
                     ],
@@ -578,7 +584,7 @@ export async function mount(root, { signal } = {}) {
                 ? await rejectShare(shareId)
                 : await revokeShare(shareId);
             showToast(
-                i18n.t(
+                i18n.translate(
                     response.ok
                         ? rejecting
                             ? "share.shares.rejected"

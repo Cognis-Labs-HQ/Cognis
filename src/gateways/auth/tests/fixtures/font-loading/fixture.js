@@ -20,7 +20,7 @@ try {
     const labels = (await (await fetch("/labels.json")).json())[language];
     const brand = renderAuthBrandline(
         "Cognis",
-        i18n.t("ui.app.login.hero.tagline"),
+        i18n.translate("ui.app.login.hero.tagline"),
     );
     const content = document.querySelector("#form").content.cloneNode(true);
     applyStaticTranslations(i18n, content);
@@ -28,13 +28,13 @@ try {
     container.append(content);
     const root = document.querySelector("#app");
     root.innerHTML = renderAuthLayout({
-        introPanelAriaLabel: i18n.t("ui.app.login.intro.aria"),
+        introPanelAriaLabel: i18n.translate("ui.app.login.intro.aria"),
         introPanelHtml: brand,
-        formPanelAriaLabel: i18n.t("ui.app.login.title"),
+        formPanelAriaLabel: i18n.translate("ui.app.login.title"),
         formPanelHtml:
             renderAuthBrandline(
                 "Cognis",
-                i18n.t("ui.app.login.hero.tagline"),
+                i18n.translate("ui.app.login.hero.tagline"),
                 "auth-brandline--panel-mobile",
             ) +
             container.innerHTML +

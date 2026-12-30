@@ -24,8 +24,7 @@ test("Profile adapter owns the complete avatar UI capability", () => {
     for (const method of [
         "buildMarkup",
         "fetch",
-        "getInitials",
-        "getInitialsColor",
+
         "handleError",
         "hydrate",
         "isUnavailable",
@@ -42,6 +41,8 @@ test("Profile adapter owns the complete avatar UI capability", () => {
     );
     assert.match(source, /await availabilityStylesReady;/);
     assert.match(source, /export async function ensureProfileAvatarStyles/);
+    assert.match(source, /export async function getInitials\(username\)/);
+    assert.match(source, /getInitials,\s*getInitialsColor,/);
     assert.match(source, /profile-capability-avatar-image/);
     assert.match(source, /availabilityIndicatorMarkup\(""\)/);
     const styles = readFileSync(
@@ -76,10 +77,10 @@ test("navbar and profile cards derive initials from the same profile label", () 
         "utf8",
     );
     assert.match(navbar, /payload\?\.data\?\.displayName/);
-    assert.match(navbar, /fallbackFor\(profileLabel\)/);
+    assert.match(navbar, /payload\?\.data\?\.handle/);
 });
 
-test("UI callers use CTX without a profile abstraction in core reuse", () => {
+test("Core owns initials and the profile adapter owns authenticated images", () => {
     const sourceRoot = resolve(process.cwd(), "src");
     const canonicalSource = resolve(
         sourceRoot,
@@ -96,11 +97,12 @@ test("UI callers use CTX without a profile abstraction in core reuse", () => {
             path !== canonicalSource &&
             !path.endsWith("avatar-capability.test.js")
         ) {
-            assert.doesNotMatch(
-                source,
-                /function\s+\w*Initials\s*\(/,
-                `competing initials implementation found in ${path}`,
-            );
+            if (!path.endsWith("ui/reuse/profile-initials.js"))
+                assert.doesNotMatch(
+                    source,
+                    /function\s+\w*Initials\s*\(/,
+                    `competing initials implementation found in ${path}`,
+                );
             assert.doesNotMatch(
                 source,
                 /apiFetch\([^)]*["'`]\/api\/v1\/files\/profile\//,

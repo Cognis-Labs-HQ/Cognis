@@ -39,7 +39,7 @@ test("adapter config popup ignores empty and power-only contracts", () => {
 test("adapter config opener reports when an adapter has no settings popup", async () => {
     let popupOpened = false;
     const popup = createAdapterConfigPopup({
-        i18n: { t: (key) => key },
+        i18n: { translate: (key) => key },
         escapeHtml: String,
         apiFetch: async () => ({
             ok: true,

@@ -14,7 +14,10 @@ import { BROWSER_FLOW_CONTRACTS } from "../flow-contracts.js";
 import { createReuseResources } from "../resources.js";
 import { createNestedPageRegistry } from "../sub-page-registry.js";
 
-function fixture({ browser = false } = {}) {
+function fixture({
+    browser = false,
+    offlineWorkerRequest = async () => [],
+} = {}) {
     const window = new EventTarget();
     const values = new Map([
         ["cognis_account", "learner"],
@@ -49,7 +52,7 @@ function fixture({ browser = false } = {}) {
             "./offline-state.js": {
                 isOffline: () => disconnected,
                 offlineEnabled: () => true,
-                offlineWorkerRequest: async () => [],
+                offlineWorkerRequest,
             },
         },
         {
@@ -296,4 +299,26 @@ test("enqueue checks the current Auth capability, fails closed if missing and re
     await assert.rejects(waiting, /offline_delivery_unavailable/);
     assert.equal((await outbox.pending("practice")).length, 1);
     controller.abort();
+});
+
+test("a deferred access write retries with current consent and stops after acknowledgement", async (context) => {
+    context.mock.timers.enable({ apis: ["setTimeout"] });
+    const decisions = [];
+    const state = fixture({
+        browser: true,
+        offlineWorkerRequest: async (type, options) => {
+            assert.equal(type, "COGNIS_OFFLINE_ACCESS");
+            decisions.push(options.allowed);
+            if (decisions.length === 1)
+                return { stored: false, storagePressure: true };
+            return null;
+        },
+    });
+    await new Promise(setImmediate);
+    assert.deepEqual(decisions, [true]);
+    state.consent(false);
+    context.mock.timers.tick(60000);
+    await new Promise(setImmediate);
+    context.mock.timers.tick(60000);
+    assert.deepEqual(decisions, [true, false]);
 });

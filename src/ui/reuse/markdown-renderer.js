@@ -12,11 +12,13 @@
  */
 
 import { copyTextToClipboard } from "./clipboard.js";
+import { bindCapability } from "./capabilities.js";
 import { createI18n } from "./i18n.js";
+import { bundledStrings } from "./bundled-strings.js";
 import { showToast } from "./toast.js";
 
+const log = bindCapability("ui:log");
 let markdownCodeCopyReady = false;
-let markdownCodeCopyI18n = null;
 let markdownCodeCopyLabelObserver = null;
 
 function escapeHtml(value) {
@@ -231,7 +233,7 @@ function highlightCode(code, language) {
 
 function renderMarkdownCopyButtonMarkup(copyValue) {
     const safeCopyValue = escapeHtmlAttribute(copyValue);
-    return `<button class="markdown-code-copy" data-markdown-code-copy="${safeCopyValue}" type="button" aria-label="Copy"><span class="markdown-code-copy-icon" aria-hidden="true"></span><span class="markdown-code-copy-label"></span></button>`;
+    return `<button class="markdown-code-copy" data-markdown-code-copy="${safeCopyValue}" type="button" data-i18n-aria-label="ui.reuse.copy"><span class="markdown-code-copy-icon" aria-hidden="true"></span><span class="markdown-code-copy-label"></span></button>`;
 }
 
 function renderInlineCodeMarkup(codeText) {
@@ -292,7 +294,7 @@ function updateMarkdownCodeCopyLabels(root, i18n) {
         },
     );
     copyButtons.forEach((copyButton) => {
-        const copyLabel = i18n.t("ui.reuse.copy");
+        const copyLabel = i18n.translate("ui.reuse.copy");
         copyButton.setAttribute("aria-label", copyLabel);
         const labelElement = copyButton.querySelector(
             ".markdown-code-copy-label",
@@ -326,27 +328,47 @@ export function initializeMarkdownCodeCopy() {
     if (markdownCodeCopyReady) return;
     if (typeof document === "undefined") return;
     markdownCodeCopyReady = true;
-    markdownCodeCopyI18n = createI18n().catch(() => ({
-        t(key) {
-            const labels = {
-                "ui.reuse.copy": "Copy",
-                "ui.reuse.markdown_code_copied": "Code copied to clipboard.",
-                "ui.reuse.markdown_code_copy_failed": "Could not copy code.",
-            };
-            return labels[key] ?? key;
-        },
-    }));
-    markdownCodeCopyI18n.then((i18n) => {
+    let latestLoad = null;
+    let resolver;
+
+    function applyLabels(i18n) {
+        markdownCodeCopyLabelObserver?.disconnect();
+        markdownCodeCopyLabelObserver = null;
         updateMarkdownCodeCopyLabels(document, i18n);
         observeMarkdownCodeCopyLabels(i18n);
-    });
+        resolver = i18n;
+    }
+
+    function refreshLabels() {
+        const bundled = bundledStrings();
+        if (!resolver || resolver.locale !== bundled.locale)
+            applyLabels(bundled);
+        const pending = createI18n({ persistLocale: false });
+        latestLoad = pending;
+        pending
+            .then((i18n) => {
+                if (pending !== latestLoad) return;
+                if (i18n.locale === bundled.locale) applyLabels(i18n);
+            })
+            .catch((error) => {
+                if (pending !== latestLoad) return;
+                latestLoad = null;
+                log("error", "markdown_translation_failed", {
+                    operation: "translateCopy",
+                    errorName: error?.name,
+                });
+            });
+    }
+    refreshLabels();
+    globalThis.window?.addEventListener?.(
+        "cognis:navbar-refresh",
+        refreshLabels,
+    );
 
     document.addEventListener("click", async (event) => {
         const copyButton = event.target?.closest?.("[data-markdown-code-copy]");
         if (!copyButton) return;
         event.preventDefault();
-        const i18n = await markdownCodeCopyI18n;
-        copyButton.setAttribute("aria-label", i18n.t("ui.reuse.copy"));
         const copied = await copyTextToClipboard(
             copyButton.getAttribute("data-markdown-code-copy") ?? "",
         );
@@ -356,8 +378,11 @@ export function initializeMarkdownCodeCopy() {
                 copyButton.classList.remove("popup-action-btn--copied");
             }, 1500);
         }
+        if (!latestLoad) refreshLabels();
+        const i18n = resolver;
+        copyButton.setAttribute("aria-label", i18n.translate("ui.reuse.copy"));
         showToast(
-            i18n.t(
+            i18n.translate(
                 copied
                     ? "ui.reuse.markdown_code_copied"
                     : "ui.reuse.markdown_code_copy_failed",

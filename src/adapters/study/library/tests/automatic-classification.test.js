@@ -47,7 +47,7 @@ function fixture(lookup, entries = []) {
             layer: { id: "words", semanticRole: "lexicalUnit" },
             entries,
             providers: [{ id: "dictionary", capabilities: ["dictionary"] }],
-            i18n: { t: String },
+            i18n: { translate: String },
             signal: controller.signal,
         },
     );

@@ -98,7 +98,7 @@ test("required module configuration distinguishes unset values from valid false 
     );
     assert.match(
         marketplaceStyles,
-        /\.module-store-card-actions \.button-loading[\s\S]*white-space: nowrap/,
+        /\.module-store-card-actions button,[\s\S]*white-space: normal;[\s\S]*overflow-wrap: anywhere;[\s\S]*:has\(\.button-loading\) button \{\s*grid-column: 1 \/ -1/,
     );
 });
 

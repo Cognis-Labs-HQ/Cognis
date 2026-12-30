@@ -69,7 +69,9 @@ export async function mount(root, { signal } = {}) {
                 collapsible: false,
                 items: filters.map((id) => ({
                     id,
-                    label: i18n.t(`gateway.study.library_requests_${id}`),
+                    label: i18n.translate(
+                        `gateway.study.library_requests_${id}`,
+                    ),
                 })),
             },
         ],
@@ -86,7 +88,7 @@ export async function mount(root, { signal } = {}) {
         elements: [
             {
                 id: "study-library-requests",
-                label: i18n.t("gateway.study.library_requests"),
+                label: i18n.translate("gateway.study.library_requests"),
                 pinned: true,
                 width: "fill",
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
@@ -102,13 +104,13 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "study-library-requests-layout",
         i18n,
         pageContext: {
-            title: i18n.t("gateway.study.library_requests"),
-            subtitle: i18n.t("gateway.study.library_requests_subtitle"),
+            title: i18n.translate("gateway.study.library_requests"),
+            subtitle: i18n.translate("gateway.study.library_requests_subtitle"),
         },
         toolbar: [
             {
                 id: "library-request-filters",
-                label: i18n.t("gateway.study.library_requests"),
+                label: i18n.translate("gateway.study.library_requests"),
                 render: () => filterMenu.render(),
             },
         ],

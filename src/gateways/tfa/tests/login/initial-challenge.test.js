@@ -131,7 +131,7 @@ test("the published assurance client submits the provider-owned form fields", as
         },
     });
     const client = await host.createLoginAssuranceClient({
-        baseI18n: { t: (key) => key },
+        baseI18n: { translate: (key) => key },
         root: host.root,
     });
     host.root.querySelector("#login-tfa-method").value = "synthetic-method";
@@ -154,7 +154,7 @@ for (const hasRecoveryCodes of [false, true]) {
     test(`initial email selection sends exactly one challenge with ${hasRecoveryCodes ? "recovery codes" : "multiple configured methods"}`, async () => {
         const host = clientFixture();
         const client = await host.createTfaLoginClient({
-            baseI18n: { t: (key) => key },
+            baseI18n: { translate: (key) => key },
             root: host.root,
         });
         const requests = [];
@@ -192,7 +192,7 @@ for (const hasRecoveryCodes of [false, true]) {
 test("a server-prepared challenge and a selected authenticator never send an additional email", async () => {
     const host = clientFixture();
     const client = await host.createTfaLoginClient({
-        baseI18n: { t: (key) => key },
+        baseI18n: { translate: (key) => key },
         root: host.root,
     });
     let requests = 0;
@@ -216,7 +216,7 @@ for (const failure of ["response", "network"]) {
     test(`initial challenge ${failure} failure is visible to the user`, async () => {
         const host = clientFixture();
         const client = await host.createTfaLoginClient({
-            baseI18n: { t: (key) => key },
+            baseI18n: { translate: (key) => key },
             root: host.root,
         });
         client.resendCode = async () => {
@@ -250,7 +250,7 @@ for (const failure of ["response", "network"]) {
 test("selecting email after an authenticator requests its first challenge", async () => {
     const host = clientFixture();
     const client = await host.createTfaLoginClient({
-        baseI18n: { t: (key) => key },
+        baseI18n: { translate: (key) => key },
         root: host.root,
     });
     let requests = 0;
@@ -279,7 +279,7 @@ test("selecting email after an authenticator requests its first challenge", asyn
 test("an invalid resend control reports one structured gateway diagnostic", async () => {
     const host = clientFixture({ invalidResend: true });
     const client = await host.createTfaLoginClient({
-        baseI18n: { t: (key) => key },
+        baseI18n: { translate: (key) => key },
         root: host.root,
     });
     await client.switchToTfaPrompt({
@@ -306,7 +306,7 @@ for (const alternative of ["totp", "recovery_code"]) {
             },
         });
         const client = await host.createTfaLoginClient({
-            baseI18n: { t: (key) => key },
+            baseI18n: { translate: (key) => key },
             root: host.root,
         });
         let finishDelivery;
@@ -414,7 +414,7 @@ test("initial challenge delivery times out without retaining the resend lock", a
             ),
     });
     const client = await host.createTfaLoginClient({
-        baseI18n: { t: (key) => key },
+        baseI18n: { translate: (key) => key },
         root: host.root,
     });
     assert.equal(
@@ -457,7 +457,7 @@ test("a new login prompt aborts obsolete challenge delivery and rebinds resend",
         },
     });
     const client = await host.createTfaLoginClient({
-        baseI18n: { t: (key) => key },
+        baseI18n: { translate: (key) => key },
         root: host.root,
     });
     const email = {
