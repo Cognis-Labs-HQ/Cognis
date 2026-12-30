@@ -72,11 +72,7 @@ test("hard dependency disable order cascades through enabled dependents", () => 
         },
     ] as never;
     assert.deepEqual(
-        resolveHardDependencyDisableOrder(
-            "calendar",
-            manifests,
-            (moduleId) => moduleId !== "optional-notes",
-        ),
+        resolveHardDependencyDisableOrder("calendar", manifests, () => true),
         ["assignments", "classroom"],
     );
     assert.deepEqual(

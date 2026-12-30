@@ -73,7 +73,7 @@ export function tutorialHost({
         owners.push(lifetime);
         const handle = api.owner(id, {
             signal: lifetime.signal,
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
         });
         return { ...handle, abort: () => lifetime.abort() };
     };

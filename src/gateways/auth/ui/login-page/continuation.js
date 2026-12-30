@@ -217,7 +217,7 @@ export function bindLoginContinuationControls(
                             errorName: error?.name,
                         },
                     );
-                    showToast(i18n.t("ui.tutorial.error"), {
+                    showToast(i18n.translate("ui.tutorial.error"), {
                         variant: "error",
                     });
                 }),
@@ -244,9 +244,12 @@ export function reportLoginContinuationFailure(
             if (control) control.hidden = true;
         }
     }
-    showToast(i18n.t("ui.app.login.error.verification_prompt_unavailable"), {
-        variant: "error",
-    });
+    showToast(
+        i18n.translate("ui.app.login.error.verification_prompt_unavailable"),
+        {
+            variant: "error",
+        },
+    );
 }
 
 export function finishLoginContinuationPresentation(root) {
@@ -259,7 +262,7 @@ export function finishLoginContinuationPresentation(root) {
 export function resetLoginContinuationPresentation(root, i18n) {
     hideLoginContinuationControls(root);
     const heading = root.querySelector(".auth-heading");
-    if (heading) heading.textContent = i18n.t("ui.app.login.title");
+    if (heading) heading.textContent = i18n.translate("ui.app.login.title");
     const credentials = root.querySelector("#login-credential-fields");
     if (credentials) credentials.hidden = false;
     const sso = root.querySelector("#sso-buttons");
@@ -273,8 +276,8 @@ export function resetLoginContinuationPresentation(root, i18n) {
 export function renderLoginHeading(i18n, escapeHtml) {
     return `
       <div class="auth-heading-row">
-        <h2 class="auth-heading">${escapeHtml(i18n.t("ui.app.login.title"))}</h2>
-        <button type="button" id="login-continuation-help" class="tutorial-help btn-neutral" aria-label="${escapeHtml(i18n.t("gateway.auth.tutorial.login.continuation.title"))}">
+        <h2 class="auth-heading">${escapeHtml(i18n.translate("ui.app.login.title"))}</h2>
+        <button type="button" id="login-continuation-help" class="tutorial-help btn-neutral" aria-label="${escapeHtml(i18n.translate("gateway.auth.tutorial.login.continuation.title"))}">
           <span class="tutorial-help-icon" aria-hidden="true"></span>
         </button>
       </div>
@@ -284,8 +287,8 @@ export function renderLoginHeading(i18n, escapeHtml) {
 export function renderLoginContinuationActions(i18n, escapeHtml) {
     return `
       <div class="auth-continuation-actions">
-        <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.t("ui.reuse.retry"))}</button>
-        <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.t("ui.reuse.cancel"))}</button>
+        <button type="button" id="login-continuation-retry" class="btn-neutral" hidden>${escapeHtml(i18n.translate("ui.reuse.retry"))}</button>
+        <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.translate("ui.reuse.cancel"))}</button>
       </div>
     `;
 }

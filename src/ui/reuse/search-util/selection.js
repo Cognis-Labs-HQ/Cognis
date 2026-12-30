@@ -83,7 +83,7 @@ export async function selectSearchResult(item, onSelect, closeOverlay, state) {
         if (providerSignal.aborted) {
             const i18n = await createI18n({ persistLocale: false });
             if (isCurrent(state, state.signal))
-                showToast(i18n.t("ui.search.selection_unavailable"), {
+                showToast(i18n.translate("ui.search.selection_unavailable"), {
                     variant: "info",
                 });
             return false;
@@ -108,7 +108,7 @@ export async function selectSearchResult(item, onSelect, closeOverlay, state) {
         log("error", "search_selection_failed", { outcome: "rejected" });
         const i18n = await createI18n({ persistLocale: false });
         if (isCurrent(state, signal))
-            showToast(i18n.t("ui.search.selection_failed"), {
+            showToast(i18n.translate("ui.search.selection_failed"), {
                 variant: "error",
             });
         return false;

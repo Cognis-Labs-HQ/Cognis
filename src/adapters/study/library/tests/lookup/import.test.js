@@ -136,7 +136,7 @@ test("dictionary results directly import definitions, source fields, readings, g
     context.bindLookupProviders(
         form,
         draft,
-        { t: (key) => key },
+        { translate: (key) => key },
         {
             schema,
             layer: {
@@ -311,7 +311,7 @@ test("stroke-pattern lookup applies the pattern directly without dictionary prev
             if (type === "click") listener = handler;
         },
     };
-    context.bindLookupProviders(form, draft, { t: (key) => key }, {});
+    context.bindLookupProviders(form, draft, { translate: (key) => key }, {});
     const button = {
         dataset: {
             libraryLookupProvider: "stroke-provider",
@@ -393,7 +393,12 @@ test("failed and empty stroke lookups leave the lookup button available", async 
                 if (type === "click") listener = handler;
             },
         };
-        context.bindLookupProviders(form, draft, { t: (key) => key }, {});
+        context.bindLookupProviders(
+            form,
+            draft,
+            { translate: (key) => key },
+            {},
+        );
         const button = {
             dataset: { libraryLookupKind: "strokePattern" },
             hidden: false,
@@ -452,7 +457,7 @@ test("lookup populates the visible composition input when no authored spelling c
     context.bindLookupProviders(
         form,
         { fields: {} },
-        { t: (key) => key },
+        { translate: (key) => key },
         { schema: { layers: [] }, layer: { relationships: [] }, entries: [] },
     );
     await listener({ target: { closest: () => ({ dataset: {} }) } });
@@ -588,7 +593,7 @@ test("vocabulary lookup preserves text, token order, and selected spelling while
     context.bindLookupProviders(
         form,
         draft,
-        { t: (key) => key },
+        { translate: (key) => key },
         {
             schema,
             layer,

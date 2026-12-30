@@ -10,7 +10,7 @@ async function fixture(context) {
     main.innerHTML =
         '<a href="/profile/le-firehawk">Profile</a><section id="hero"></section>';
     const link = main.querySelector("a");
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     state.preview.bindProfilePreviews(i18n);
     return {
         ...state,

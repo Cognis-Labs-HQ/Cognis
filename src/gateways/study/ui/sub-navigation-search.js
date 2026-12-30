@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 /**
  * Renders and binds Study dictionary search for inline and compact navigation.
  * Exports renderDictionarySearch for provider-owned fields and mountDictionarySearch
@@ -16,13 +17,13 @@ export function renderDictionarySearch(model, i18n) {
     if (!model.dictionaryProviders?.length) return "";
     const providerLabel = (provider) =>
         provider.metadata.labels?.[document.documentElement.lang] ||
-        provider.metadata.labels?.en ||
+        provider.metadata.labels?.[DEFAULT_LOCALE] ||
         provider.id;
     const searchLabel = (provider) =>
         i18n
-            .t("gateway.study.dictionary_search_with")
+            .translate("gateway.study.dictionary_search_with")
             .replace("{{ provider }}", providerLabel(provider));
-    const label = i18n.t("gateway.study.dictionary_search");
+    const label = i18n.translate("gateway.study.dictionary_search");
     const form = createFormBuilder(
         { i18n, escapeHtml },
         {
@@ -34,7 +35,7 @@ export function renderDictionarySearch(model, i18n) {
             },
             includeSubmitButton: false,
             fields: [],
-            trustedContentHtml: `<select class="theme-select" name="provider" aria-label="${escapeHtml(i18n.t("gateway.study.dictionary_provider"))}"${model.dictionaryProviders.length === 1 ? " hidden" : ""}>${model.dictionaryProviders.map((provider) => `<option data-search-label="${escapeHtml(searchLabel(provider))}" value="${escapeHtml(JSON.stringify({ id: provider.id, schemaId: provider.schemaId }))}">${escapeHtml(providerLabel(provider))}</option>`).join("")}</select>
+            trustedContentHtml: `<select class="theme-select" name="provider" aria-label="${escapeHtml(i18n.translate("gateway.study.dictionary_provider"))}"${model.dictionaryProviders.length === 1 ? " hidden" : ""}>${model.dictionaryProviders.map((provider) => `<option data-search-label="${escapeHtml(searchLabel(provider))}" value="${escapeHtml(JSON.stringify({ id: provider.id, schemaId: provider.schemaId }))}">${escapeHtml(providerLabel(provider))}</option>`).join("")}</select>
             <input name="query" maxlength="100" required autocomplete="off" aria-label="${escapeHtml(label)}" placeholder="${escapeHtml(label)}">
             <button type="submit" class="btn-neutral" aria-label="${escapeHtml(searchLabel(model.dictionaryProviders[0]))}" title="${escapeHtml(searchLabel(model.dictionaryProviders[0]))}"><span class="study-dictionary-search-icon" aria-hidden="true"></span></button>`,
         },
@@ -101,7 +102,9 @@ export function mountDictionarySearch(root, { signal, i18n }) {
                 });
                 if (!signal.aborted)
                     showToast(
-                        i18n.t("gateway.study.library_dictionary_error"),
+                        i18n.translate(
+                            "gateway.study.library_dictionary_error",
+                        ),
                         { variant: "error" },
                     );
             } finally {
@@ -123,7 +126,7 @@ export function mountDictionarySearch(root, { signal, i18n }) {
             });
             try {
                 await openPopup({
-                    title: i18n.t("gateway.study.dictionary_search"),
+                    title: i18n.translate("gateway.study.dictionary_search"),
                     body: "",
                     actions: [],
                     closeProtection: false,
@@ -142,7 +145,9 @@ export function mountDictionarySearch(root, { signal, i18n }) {
                     errorName: error?.name,
                 });
                 if (!signal.aborted)
-                    showToast(i18n.t("ui.reuse.error"), { variant: "error" });
+                    showToast(i18n.translate("ui.reuse.error"), {
+                        variant: "error",
+                    });
             } finally {
                 close = undefined;
                 opening = false;

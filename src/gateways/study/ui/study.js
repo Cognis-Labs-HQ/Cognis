@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "/static/reuse/search-util/categories.js";
 import { mountOfflineStudyPage } from "./offline-page.js";
 import { replaceMountScope } from "/static/reuse/mount-scope.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
@@ -83,7 +84,7 @@ export async function mount(root, { signal: externalSignal } = {}) {
                 await mountOfflineStudyPage(root, {
                     i18n,
                     signal,
-                    title: i18n.t("ui.reuse.study"),
+                    title: i18n.translate("ui.reuse.study"),
                 });
             }
         } catch (error) {
@@ -94,7 +95,7 @@ export async function mount(root, { signal: externalSignal } = {}) {
                 operation: "enter",
                 errorName: error?.name,
             });
-            showToast(i18n.t("gateway.study.entry_failed"), {
+            showToast(i18n.translate("gateway.study.entry_failed"), {
                 variant: "error",
             });
             throw error;
@@ -127,7 +128,7 @@ export async function mount(root, { signal: externalSignal } = {}) {
         await mountOfflineStudyPage(root, {
             i18n,
             signal,
-            title: i18n.t("ui.reuse.study"),
+            title: i18n.translate("ui.reuse.study"),
         });
         return;
     }
@@ -177,7 +178,7 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
     function renderWelcomeContent() {
         const cards =
             registeredLanguages.length === 0
-                ? `<p class="study-empty">${escapeHtml(i18n.t("gateway.study.no_languages"))}</p>`
+                ? `<p class="study-empty">${escapeHtml(i18n.translate("gateway.study.no_languages"))}</p>`
                 : registeredLanguages
                       .map(
                           (language, index) => `
@@ -199,13 +200,13 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
                 <div class="study-welcome-hero">
                     <span class="study-welcome-icon study-bounce-in">🎓</span>
                     <h1 class="study-welcome-heading study-fade-in-up" style="animation-delay: 0.1s">
-                        ${escapeHtml(i18n.t("gateway.study.welcome_heading"))}
+                        ${escapeHtml(i18n.translate("gateway.study.welcome_heading"))}
                     </h1>
                     <p class="study-welcome-tagline study-fade-in-up" style="animation-delay: 0.25s">
-                        ${escapeHtml(i18n.t("gateway.study.welcome_tagline"))}
+                        ${escapeHtml(i18n.translate("gateway.study.welcome_tagline"))}
                     </p>
                     <p class="study-welcome-prompt study-fade-in-up" style="animation-delay: 0.4s">
-                        ${escapeHtml(i18n.t("gateway.study.welcome_prompt"))}
+                        ${escapeHtml(i18n.translate("gateway.study.welcome_prompt"))}
                     </p>
                 </div>
                 <div class="study-language-grid study-fade-in-up" style="animation-delay: 0.55s">
@@ -218,7 +219,7 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
                         class="btn-confirm btn-animated btn-prompt study-start-btn"
                         ${selectedLanguages.size === 0 || isOffline() ? "disabled" : ""}
                     >
-                        ${escapeHtml(i18n.t("gateway.study.start"))}
+                        ${escapeHtml(i18n.translate("gateway.study.start"))}
                     </button>
                 </div>
             </div>
@@ -232,7 +233,7 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
         elements: [
             {
                 id: "study-welcome",
-                label: i18n.t("ui.reuse.study"),
+                label: i18n.translate("ui.reuse.study"),
                 pinned: true,
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
                 render: renderWelcomeContent,
@@ -242,8 +243,8 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
         preferenceKey: "study-welcome-layout",
         i18n,
         pageContext: {
-            title: i18n.t("ui.reuse.study"),
-            subtitle: i18n.t("gateway.study.page_subtitle"),
+            title: i18n.translate("ui.reuse.study"),
+            subtitle: i18n.translate("gateway.study.page_subtitle"),
         },
         toolbar: [],
     });
@@ -291,7 +292,7 @@ async function mountWelcome(root, { i18n, registeredLanguages, signal }) {
                     clearStudyNestedNavigationCache();
                     navigateTo("/study");
                 } catch {
-                    showToast(i18n.t("ui.reuse.save_failed"), {
+                    showToast(i18n.translate("ui.reuse.save_failed"), {
                         variant: "error",
                     });
                 }
@@ -364,8 +365,8 @@ async function mountSettings(
         const actionClass = actionType === "add" ? "btn-confirm" : "btn-cancel";
         const actionLabel =
             actionType === "add"
-                ? i18n.t("ui.reuse.add")
-                : i18n.t("ui.reuse.remove");
+                ? i18n.translate("ui.reuse.add")
+                : i18n.translate("ui.reuse.remove");
 
         return languageList
             .map((language) => {
@@ -403,36 +404,36 @@ async function mountSettings(
         const activeRows = renderLanguageSettingRows(activeLanguages, "remove");
         const availableEmptyState =
             availableRows ||
-            `<tr><td colspan="3" class="study-lang-settings-empty">${escapeHtml(i18n.t("gateway.study.no_languages"))}</td></tr>`;
+            `<tr><td colspan="3" class="study-lang-settings-empty">${escapeHtml(i18n.translate("gateway.study.no_languages"))}</td></tr>`;
         const activeEmptyState =
             activeRows ||
-            `<tr><td colspan="3" class="study-lang-settings-empty">${escapeHtml(i18n.t("gateway.study.no_languages"))}</td></tr>`;
+            `<tr><td colspan="3" class="study-lang-settings-empty">${escapeHtml(i18n.translate("gateway.study.no_languages"))}</td></tr>`;
 
         return `
-            <h3>${escapeHtml(i18n.t("gateway.study.language_settings"))}</h3>
+            <h3>${escapeHtml(i18n.translate("gateway.study.language_settings"))}</h3>
             <div class="study-lang-settings-wrap">
                 <div class="study-lang-settings-table">
                     <section class="study-lang-settings-column">
-                        <h4>${escapeHtml(i18n.t("gateway.study.available_languages"))}</h4>
+                        <h4>${escapeHtml(i18n.translate("gateway.study.available_languages"))}</h4>
                         <table class="study-lang-settings-list">
                             <thead>
                                 <tr>
                                     <th></th>
-                                    <th>${escapeHtml(i18n.t("ui.reuse.language"))}</th>
-                                    <th>${escapeHtml(i18n.t("ui.reuse.actions"))}</th>
+                                    <th>${escapeHtml(i18n.translate("ui.reuse.language"))}</th>
+                                    <th>${escapeHtml(i18n.translate("ui.reuse.actions"))}</th>
                                 </tr>
                             </thead>
                             <tbody>${availableEmptyState}</tbody>
                         </table>
                     </section>
                     <section class="study-lang-settings-column">
-                        <h4>${escapeHtml(i18n.t("gateway.study.active_languages"))}</h4>
+                        <h4>${escapeHtml(i18n.translate("gateway.study.active_languages"))}</h4>
                         <table class="study-lang-settings-list">
                             <thead>
                                 <tr>
                                     <th></th>
-                                    <th>${escapeHtml(i18n.t("ui.reuse.language"))}</th>
-                                    <th>${escapeHtml(i18n.t("ui.reuse.actions"))}</th>
+                                    <th>${escapeHtml(i18n.translate("ui.reuse.language"))}</th>
+                                    <th>${escapeHtml(i18n.translate("ui.reuse.actions"))}</th>
                                 </tr>
                             </thead>
                             <tbody>${activeEmptyState}</tbody>
@@ -450,14 +451,16 @@ async function mountSettings(
             const languageName = language.name || languageCode;
             items.push({
                 id: `study-language:${languageCode}`,
-                label: [i18n.t("ui.reuse.study"), languageName].join(" / "),
-                description: i18n.t("ui.reuse.study"),
+                label: [i18n.translate("ui.reuse.study"), languageName].join(
+                    " / ",
+                ),
+                description: i18n.translate("ui.reuse.study"),
                 url:
                     navigationModel.languagePageUrlsByCode.get(languageCode) ??
                     "/study",
                 resultClass: "page",
                 searchText: [
-                    i18n.t("ui.reuse.study"),
+                    i18n.translate("ui.reuse.study"),
                     languageName,
                     languageCode,
                 ]
@@ -471,16 +474,19 @@ async function mountSettings(
                 if (!pageUrl || !label) continue;
                 items.push({
                     id: `study-module:${languageCode}:${component?.id ?? label}`,
-                    label: [i18n.t("ui.reuse.study"), languageName, label].join(
-                        " / ",
-                    ),
-                    description: [i18n.t("ui.reuse.study"), languageName].join(
-                        " / ",
-                    ),
+                    label: [
+                        i18n.translate("ui.reuse.study"),
+                        languageName,
+                        label,
+                    ].join(" / "),
+                    description: [
+                        i18n.translate("ui.reuse.study"),
+                        languageName,
+                    ].join(" / "),
                     url: pageUrl,
                     resultClass: "page",
                     searchText: [
-                        i18n.t("ui.reuse.study"),
+                        i18n.translate("ui.reuse.study"),
                         languageName,
                         label,
                         component?.id,
@@ -493,25 +499,33 @@ async function mountSettings(
         items.push({
             id: "study-settings",
             label: [
-                i18n.t("ui.reuse.study"),
-                i18n.t("gateway.study.language_settings"),
+                i18n.translate("ui.reuse.study"),
+                i18n.translate("gateway.study.language_settings"),
             ].join(" / "),
-            description: i18n.t("ui.reuse.study"),
+            description: i18n.translate("ui.reuse.study"),
             url: "/study/settings",
             resultClass: "setting",
             searchText: [
-                i18n.t("ui.reuse.study"),
-                i18n.t("gateway.study.language_settings"),
+                i18n.translate("ui.reuse.study"),
+                i18n.translate("gateway.study.language_settings"),
             ].join(" "),
         });
-        return items.length ? [{ category: "Pages", items }] : [];
+        return items.length
+            ? [
+                  {
+                      category: SEARCH_CATEGORY.pages,
+                      categoryLabel: i18n.translate("ui.reuse.pages"),
+                      items,
+                  },
+              ]
+            : [];
     }
 
     registerSearchIndex("study-contents", collectStudySearchGroups);
 
     const viewElement = {
         id: "study-settings",
-        label: i18n.t("gateway.study.language_settings"),
+        label: i18n.translate("gateway.study.language_settings"),
         pinned: true,
         gridSize: { default: [12, 8], min: [4, 4], max: "full" },
         render: renderSettingsContent,
@@ -526,14 +540,14 @@ async function mountSettings(
         preferenceKey: "study-settings-layout",
         i18n,
         pageContext: {
-            title: i18n.t("ui.reuse.study"),
-            subtitle: i18n.t("gateway.study.settings_subtitle"),
+            title: i18n.translate("ui.reuse.study"),
+            subtitle: i18n.translate("gateway.study.settings_subtitle"),
         },
         toolbar: [],
         subNavigation: [
             {
                 id: "study-subnav",
-                label: i18n.t("ui.reuse.study"),
+                label: i18n.translate("ui.reuse.study"),
                 render: renderNestedNavigation,
             },
         ],
@@ -561,20 +575,20 @@ async function mountSettings(
 
                 if (updatedLearningLanguages.length === 0) {
                     const confirmationAction = await openPopup({
-                        title: i18n.t(
+                        title: i18n.translate(
                             "gateway.study.remove_last_language_title",
                         ),
-                        body: `<p>${escapeHtml(i18n.t("gateway.study.remove_last_language_body"))}</p>`,
+                        body: `<p>${escapeHtml(i18n.translate("gateway.study.remove_last_language_body"))}</p>`,
                         variant: "warning",
                         actions: [
                             {
                                 id: "cancel",
-                                label: i18n.t("ui.reuse.cancel"),
+                                label: i18n.translate("ui.reuse.cancel"),
                                 variant: "cancel",
                             },
                             {
                                 id: "confirm",
-                                label: i18n.t("ui.reuse.confirm"),
+                                label: i18n.translate("ui.reuse.confirm"),
                                 variant: "confirm",
                             },
                         ],
@@ -601,7 +615,7 @@ async function mountSettings(
                     clearStudyNestedNavigationCache();
                     navigateTo("/study/settings");
                 } catch {
-                    showToast(i18n.t("ui.reuse.save_failed"), {
+                    showToast(i18n.translate("ui.reuse.save_failed"), {
                         variant: "error",
                     });
                     button.disabled = false;

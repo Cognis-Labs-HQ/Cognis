@@ -66,7 +66,7 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
     );
     routeLifetime.register(createTfaAdapterAdminRoutes(gateway, ctx.log));
     if (typeof registerNotificationCategory === "function") {
-        registerNotificationCategory("security", "Security");
+        registerNotificationCategory("security", "ui.app.admin.security.title");
     }
 
     ctx.routeRegistry.registerPrefix("/api/v1/tfa", "tfa");

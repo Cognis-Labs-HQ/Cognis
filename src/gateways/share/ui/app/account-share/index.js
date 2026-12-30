@@ -13,7 +13,7 @@ function resolveAccountShareId() {
 function buildStatusElement(i18n, messageKey) {
     return {
         id: "account-share-status",
-        label: i18n.t("share.page_title"),
+        label: i18n.translate("share.page_title"),
         pinned: true,
         gridSize: {
             default: [12, 10],
@@ -21,7 +21,7 @@ function buildStatusElement(i18n, messageKey) {
             max: ["fill", "fill"],
         },
         render: () =>
-            `<section class="share-window card-elevated"><div class="share-window-body"><p>${escapeHtml(i18n.t(messageKey))}</p></div></section>`,
+            `<section class="share-window card-elevated"><div class="share-window-body"><p>${escapeHtml(i18n.translate(messageKey))}</p></div></section>`,
     };
 }
 
@@ -37,8 +37,8 @@ export async function mount(root, { signal } = {}) {
         i18n,
         preferenceKey: "account-share-page-layout",
         pageContext: {
-            title: i18n.t("share.page_title"),
-            subtitle: i18n.t("share.subtitle"),
+            title: i18n.translate("share.page_title"),
+            subtitle: i18n.translate("share.subtitle"),
         },
         showNavbar: true,
         requireAccountSession: true,

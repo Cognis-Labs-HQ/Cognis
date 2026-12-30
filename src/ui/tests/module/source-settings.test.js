@@ -120,7 +120,7 @@ function fixture({ refreshFails = false, abortDuringRead = false } = {}) {
         writes,
         forms,
         run: () =>
-            openMarketplaceSettings({ t: String }, "settings", {
+            openMarketplaceSettings({ translate: String }, "settings", {
                 signal: owner.signal,
             }),
         popupCount: () => popupCount,

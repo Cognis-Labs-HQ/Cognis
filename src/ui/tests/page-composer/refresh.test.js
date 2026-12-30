@@ -347,9 +347,9 @@ test("page composer persists drafts and renders large-form draft reset control",
     assert.match(source, /button\.className = "composer-form-draft-reset-btn"/);
     assert.match(
         source,
-        /button\.setAttribute\("aria-label", i18n\.t\("ui\.reuse\.reset_draft"\)\)/,
+        /button\.setAttribute\(\s*"aria-label",\s*i18n\.translate\("ui\.reuse\.reset_draft"\),?\s*\)/,
     );
-    assert.match(source, /i18n\.t\("ui\.reuse\.reset_draft"\)/);
+    assert.match(source, /i18n\.translate\("ui\.reuse\.reset_draft"\)/);
 });
 
 test("page composer captures all form values in transient snapshots but persists only opted-in fields", () => {

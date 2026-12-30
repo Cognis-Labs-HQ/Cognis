@@ -26,19 +26,19 @@ try {
         if (success) {
             iconElement.textContent = "✓\uFE0E";
             iconElement.classList.add("verify-icon-success");
-            titleElement.textContent = i18n.t(
+            titleElement.textContent = i18n.translate(
                 "ui.app.verify_email.success_title",
             );
-            bodyElement.textContent = i18n.t(
+            bodyElement.textContent = i18n.translate(
                 "ui.app.verify_email.success_body",
             );
         } else {
             iconElement.textContent = "✗\uFE0E";
             iconElement.classList.add("verify-icon-invalid");
-            titleElement.textContent = i18n.t(
+            titleElement.textContent = i18n.translate(
                 "ui.app.verify_email.invalid_title",
             );
-            bodyElement.textContent = i18n.t(
+            bodyElement.textContent = i18n.translate(
                 "ui.app.verify_email.invalid_body",
             );
         }

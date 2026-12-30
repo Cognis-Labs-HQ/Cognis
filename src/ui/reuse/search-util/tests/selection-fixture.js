@@ -121,7 +121,11 @@ export async function selectionFixture(context) {
         );
     }
     function open(options = {}, navbar = false) {
-        const config = { endpoint: "/api/v1/search", ...options };
+        const config = {
+            i18n: { translate: (key) => key },
+            endpoint: "/api/v1/search",
+            ...options,
+        };
         let toggle;
         let close;
         if (navbar) {

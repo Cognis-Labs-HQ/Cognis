@@ -64,25 +64,25 @@ async function showApprovalPopup(approval, i18n) {
     shownApprovalIds.add(approval.id);
     try {
         const message = formatApprovalMessage(
-            i18n.t("share.approval.message"),
+            i18n.translate("share.approval.message"),
             approval,
             {
-                action: i18n.t("share.approval.default_action"),
+                action: i18n.translate("share.approval.default_action"),
                 target: approval.resourceType || "",
             },
         );
         const result = await openPopup({
-            title: i18n.t("share.approval.title"),
+            title: i18n.translate("share.approval.title"),
             body: message,
             actions: [
                 {
                     id: "declined",
-                    label: i18n.t("share.approval.decline"),
+                    label: i18n.translate("share.approval.decline"),
                     variant: "cancel",
                 },
                 {
                     id: "approved",
-                    label: i18n.t("share.approval.approve"),
+                    label: i18n.translate("share.approval.approve"),
                     variant: "confirm",
                 },
             ],

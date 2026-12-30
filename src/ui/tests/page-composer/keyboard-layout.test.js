@@ -46,7 +46,7 @@ function setup(testContext, maximum) {
         render: () => {
             renders++;
         },
-        i18n: { t: () => "Keyboard layout controls" },
+        i18n: { translate: () => "Keyboard layout controls" },
     });
     const press = (key, options = {}) => {
         const event = new Event("keydown", { cancelable: true });

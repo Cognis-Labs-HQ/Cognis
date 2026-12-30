@@ -44,7 +44,7 @@ function fixture({
         run: (input = {}) =>
             completeRegistration({
                 values: { email: "Synthetic@Example.test" },
-                i18n: { t: (key) => key },
+                i18n: { translate: (key) => key },
                 async executeOnboarding(operation, values) {
                     operations.push([operation, values]);
                     if (operation === "notify:smtp:email:add") return addResult;

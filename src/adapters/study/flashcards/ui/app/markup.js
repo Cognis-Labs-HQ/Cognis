@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "/static/reuse/locale-policy.js";
 import { isCardDue } from "../reuse/review.js";
 import { formatTemplate } from "/static/reuse/format-template.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
@@ -24,10 +25,10 @@ export async function loadDeckTemplates(signal) {
 }
 
 export function renderDeckPreviews(templates, decks, i18n) {
-    const labelText = (key) => escapeHtml(i18n.t(key));
+    const labelText = (key) => escapeHtml(i18n.translate(key));
     const now = Date.now();
     const languageNames = new Intl.DisplayNames(
-        [document.documentElement.lang || "en"],
+        [document.documentElement.lang || DEFAULT_LOCALE],
         { type: "language" },
     );
     const previews = decks
@@ -66,7 +67,7 @@ export function renderDeckPreviews(templates, decks, i18n) {
 }
 
 export function renderDeckBrowser(templates, decks, i18n, query = "") {
-    const labelText = (key) => escapeHtml(i18n.t(key));
+    const labelText = (key) => escapeHtml(i18n.translate(key));
     return formatTemplate(templates.browser, {
         title: labelText("adapter.study.flashcards.page_title"),
         create_label: labelText("adapter.study.flashcards.deck_create"),
@@ -78,7 +79,7 @@ export function renderDeckBrowser(templates, decks, i18n, query = "") {
 }
 
 export function renderDeckDetail(templates, deck, summary, filter, i18n) {
-    const labelText = (key) => escapeHtml(i18n.t(key));
+    const labelText = (key) => escapeHtml(i18n.translate(key));
     return formatTemplate(templates.detail, {
         name: escapeHtml(deck.name),
         favourite: renderFavourite("deck", deck.id, i18n),
@@ -105,11 +106,13 @@ export function renderDeckDetail(templates, deck, summary, filter, i18n) {
 
 export function renderDeckCompletion(templates, i18n, canRetry) {
     return formatTemplate(templates.completion, {
-        message: escapeHtml(i18n.t("adapter.study.flashcards.deck_finished")),
-        home_label: escapeHtml(i18n.t("ui.reuse.home")),
+        message: escapeHtml(
+            i18n.translate("adapter.study.flashcards.deck_finished"),
+        ),
+        home_label: escapeHtml(i18n.translate("ui.reuse.home")),
         retry_action: canRetry
             ? formatTemplate(templates["completion-retry"], {
-                  retry_label: escapeHtml(i18n.t("ui.reuse.try_again")),
+                  retry_label: escapeHtml(i18n.translate("ui.reuse.try_again")),
               })
             : "",
     });

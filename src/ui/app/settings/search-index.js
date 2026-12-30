@@ -1,3 +1,4 @@
+import { SEARCH_CATEGORY } from "../../reuse/search-util/categories.js";
 import { escapeHtml } from "../../reuse/escape-html.js";
 import {
     htmlToSearchEntries,
@@ -10,17 +11,18 @@ function accountOperationSearchAttributes(
     labelKey,
     descriptionKey,
 ) {
-    const label = i18n.t(labelKey);
-    const description = i18n.t(descriptionKey);
+    const label = i18n.translate(labelKey);
+    const description = i18n.translate(descriptionKey);
     return renderSearchDataAttributes({
-        "data-search-category": i18n.t("ui.reuse.operations"),
+        "data-search-category": SEARCH_CATEGORY.operations,
+        "data-search-category-label": i18n.translate("ui.reuse.operations"),
         "data-search-id": `settings-operation-${action}`,
         "data-search-label": label,
         "data-search-description": description,
         "data-search-result-class": "operation",
         "data-search-text": [
-            i18n.t("ui.reuse.settings"),
-            i18n.t("ui.app.settings.danger_zone"),
+            i18n.translate("ui.reuse.settings"),
+            i18n.translate("ui.app.settings.danger_zone"),
             label,
             description,
         ].join(" "),
@@ -33,7 +35,7 @@ export function renderAccountOperationButton(
     labelKey,
     descriptionKey,
 ) {
-    const label = i18n.t(labelKey);
+    const label = i18n.translate(labelKey);
     return `
       <button
         class="btn-cancel btn-animated"
@@ -174,7 +176,7 @@ function collectSettingsElementSearchItems(section) {
     });
 }
 
-export function collectSettingsSearchGroups(sections, loadedPreferences) {
+export function collectSettingsSearchGroups(sections, loadedPreferences, i18n) {
     const items = [];
     for (const section of sections ?? []) {
         const label = String(
@@ -199,5 +201,11 @@ export function collectSettingsSearchGroups(sections, loadedPreferences) {
         items.push(...collectPreferenceSearchItems(loadedPreferences));
     }
 
-    return [{ category: "Settings", items: dedupeSettingsSearchItems(items) }];
+    return [
+        {
+            category: SEARCH_CATEGORY.settings,
+            categoryLabel: i18n.translate("ui.reuse.settings"),
+            items: dedupeSettingsSearchItems(items),
+        },
+    ];
 }
