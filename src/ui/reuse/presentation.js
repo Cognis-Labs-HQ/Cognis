@@ -19,7 +19,9 @@ export function isPresentationTranslationKey(value) {
 }
 
 function resolveManifestString(moduleI18n, value) {
-    return isPresentationTranslationKey(value) ? moduleI18n.t(value) : value;
+    return isPresentationTranslationKey(value)
+        ? moduleI18n.translate(value)
+        : value;
 }
 
 export async function localizeModulePresentation(

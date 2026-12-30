@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { access, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { issueAccessToken } from "../../auth/access-tokens.js";
-import { bootstrap } from "../bootstrap.js";
 import {
+    bootstrap,
     makeContext,
     PreferenceDatabase,
     RequestRecorder,
@@ -18,7 +17,7 @@ import type { Logger } from "../logger.js";
 test("logging gateway bootstrap registers admin logs section and static UI script", async () => {
     const ctx = await makeContext();
 
-    await bootstrap(ctx as any);
+    await bootstrap(ctx);
 
     const sections = ctx.uiRegistry.listAdminSections();
     const logsSection = sections.find((section) => section.id === "logs");
@@ -51,11 +50,11 @@ test("logging adapter level overrides reconfigure the running logger immediately
 
     try {
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
         const logger = ctx.capabilities.get<Logger>("logging:logger");
         assert.ok(logger);
         const adapterHandler = ctx.routeRegistry.getHandlers()[1];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
 
         const fileConfigRequest = new RequestRecorder("GET", token);
         const fileConfigResponse = new ResponseRecorder();
@@ -229,9 +228,9 @@ test("logging adapter level overrides reconfigure the running logger immediately
 test("logging adapter overrides survive a gateway restart", async () => {
     const databaseExecutor = new PreferenceDatabase();
     const firstContext = await makeContext(databaseExecutor);
-    await bootstrap(firstContext as any);
+    await bootstrap(firstContext);
     const adapterHandler = firstContext.routeRegistry.getHandlers()[1];
-    const token = issueAccessToken("admin-test", "admin", 300);
+    const token = "admin-fixture";
     const updateRequest = new RequestRecorder(
         "PUT",
         token,
@@ -249,7 +248,7 @@ test("logging adapter overrides survive a gateway restart", async () => {
     assert.equal(updateResponse.statusCode, 200);
 
     const restartedContext = await makeContext(databaseExecutor);
-    await bootstrap(restartedContext as any);
+    await bootstrap(restartedContext);
     const restartedLogger =
         restartedContext.capabilities.get<Logger>("logging:logger");
     assert.equal(restartedLogger?.getConfiguration().consoleLevel, "error");
@@ -269,7 +268,7 @@ test("logging adapter overrides survive a gateway restart", async () => {
     assert.equal(databaseExecutor.preferences.has("console"), false);
 
     const resetContext = await makeContext(databaseExecutor);
-    await bootstrap(resetContext as any);
+    await bootstrap(resetContext);
     const resetLogger = resetContext.capabilities.get<Logger>("logging:logger");
     const expectedLevel = isLogLevel(process.env.LOG_LEVEL)
         ? process.env.LOG_LEVEL
@@ -282,7 +281,7 @@ test("logging adapter overrides survive a gateway restart", async () => {
 
 test("logging stream route requires admin auth", async () => {
     const ctx = await makeContext();
-    await bootstrap(ctx as any);
+    await bootstrap(ctx);
 
     const handlers = ctx.routeRegistry.getHandlers();
     const streamHandler = handlers[0];
@@ -328,11 +327,11 @@ test("logging stream route returns filtered event stream logs", async () => {
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 
@@ -400,11 +399,11 @@ test("logging stream route treats severity as a threshold", async () => {
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 
@@ -458,11 +457,11 @@ test("logging stream route ignores invalid multi-value severity thresholds", asy
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
 
         const invalidSeverityValues = [
             "warn,error",
@@ -533,11 +532,11 @@ test("logging stream route is not constrained by LOG_LEVEL", async () => {
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 
@@ -598,11 +597,11 @@ test("logging stream route applies time range filtering", async () => {
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 
@@ -630,11 +629,11 @@ test("logging stream route applies time range filtering", async () => {
 
 test("logging stream route returns false for non-matching pathname", async () => {
     const ctx = await makeContext();
-    await bootstrap(ctx as any);
+    await bootstrap(ctx);
 
     const handlers = ctx.routeRegistry.getHandlers();
     const streamHandler = handlers[0];
-    const token = issueAccessToken("admin-test", "admin", 300);
+    const token = "admin-fixture";
     const req = new RequestRecorder("GET", token);
     const res = new ResponseRecorder();
 
@@ -650,9 +649,9 @@ test("logging stream route returns false for non-matching pathname", async () =>
 
 test("browser components can submit authenticated server log entries", async () => {
     const ctx = await makeContext();
-    await bootstrap(ctx as any);
+    await bootstrap(ctx);
     const handler = ctx.routeRegistry.getHandlers()[0];
-    const token = issueAccessToken("module-user", "user", 300);
+    const token = "user-fixture";
     const req = new RequestRecorder(
         "POST",
         token,
@@ -677,11 +676,11 @@ test("browser components can submit authenticated server log entries", async () 
 
 test("logging stream route returns false for non-GET method", async () => {
     const ctx = await makeContext();
-    await bootstrap(ctx as any);
+    await bootstrap(ctx);
 
     const handlers = ctx.routeRegistry.getHandlers();
     const streamHandler = handlers[0];
-    const token = issueAccessToken("admin-test", "admin", 300);
+    const token = "admin-fixture";
     const req = new RequestRecorder("POST", token);
     const res = new ResponseRecorder();
 
@@ -705,11 +704,11 @@ test("logging stream route emits snapshot_error when log file does not exist", a
 
     try {
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 
@@ -756,11 +755,11 @@ test("logging stream route emits reset event when log file shrinks during poll",
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 
@@ -826,11 +825,11 @@ test("logging stream route applies time range filtering in hours", async () => {
         );
 
         const ctx = await makeContext();
-        await bootstrap(ctx as any);
+        await bootstrap(ctx);
 
         const handlers = ctx.routeRegistry.getHandlers();
         const streamHandler = handlers[0];
-        const token = issueAccessToken("admin-test", "admin", 300);
+        const token = "admin-fixture";
         const req = new RequestRecorder("GET", token);
         const res = new ResponseRecorder();
 

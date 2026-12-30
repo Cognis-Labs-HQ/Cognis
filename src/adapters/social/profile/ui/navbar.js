@@ -25,6 +25,24 @@ async function performAvailabilityControlMount(scope, i18n) {
     ];
     if (existingItems.length) {
         existingItems.slice(1).forEach((item) => item.remove());
+        const container = existingItems[0];
+        const indicator = button.querySelector(".availability-indicator");
+        if (indicator && container.querySelector(".availability-menu-value")) {
+            applyStaticTranslations(i18n, container);
+            for (const option of container.querySelectorAll(
+                "[data-availability-option]",
+            ))
+                option.querySelector("[data-availability-label]").textContent =
+                    i18n.translate(
+                        `ui.app.profile.availability.${option.dataset.availabilityOption}`,
+                    );
+            updateAvailabilitySelection(
+                container,
+                indicator,
+                indicator.dataset.availabilityStatus ?? "free",
+                i18n,
+            );
+        }
         await refreshAvailabilityIndicators();
         return;
     }
@@ -92,7 +110,7 @@ async function performAvailabilityControlMount(scope, i18n) {
                 ".availability-menu-dot",
             ).dataset.availabilityStatus = status;
             option.querySelector("[data-availability-label]").textContent =
-                i18n.t(`ui.app.profile.availability.${status}`);
+                i18n.translate(`ui.app.profile.availability.${status}`);
             statusOptions.append(fragment);
         }
         optionTemplate.remove();
@@ -134,6 +152,33 @@ async function performAvailabilityControlMount(scope, i18n) {
                             option.dataset.availabilityOption;
                         if (await setManualAvailability(selectedStatus)) {
                             if (!isCurrent()) return;
+                            const container = existingItems[0];
+                            const indicator = button.querySelector(
+                                ".availability-indicator",
+                            );
+                            if (
+                                indicator &&
+                                container.querySelector(
+                                    ".availability-menu-value",
+                                )
+                            ) {
+                                applyStaticTranslations(i18n, container);
+                                for (const option of container.querySelectorAll(
+                                    "[data-availability-option]",
+                                ))
+                                    option.querySelector(
+                                        "[data-availability-label]",
+                                    ).textContent = i18n.translate(
+                                        `ui.app.profile.availability.${option.dataset.availabilityOption}`,
+                                    );
+                                updateAvailabilitySelection(
+                                    container,
+                                    indicator,
+                                    indicator.dataset.availabilityStatus ??
+                                        "free",
+                                    i18n,
+                                );
+                            }
                             await refreshAvailabilityIndicators();
                             if (!isCurrent()) return;
                             statusOptions.hidden = true;
@@ -160,7 +205,7 @@ function mountAvailabilityControl(scope, i18n) {
 }
 
 function updateAvailabilitySelection(container, indicator, status, i18n) {
-    const label = i18n.t(`ui.app.profile.availability.${status}`);
+    const label = i18n.translate(`ui.app.profile.availability.${status}`);
     const value = container.querySelector(".availability-menu-value");
     const currentDot = container.querySelector(
         ".availability-menu-toggle .availability-menu-dot",
@@ -190,25 +235,37 @@ export async function mountProvider(scope) {
     );
     const removeSearch = registerSearchIndexing();
     scope.signal.addEventListener("abort", removeSearch, { once: true });
-    const i18n = await createI18n({
-        componentStringBaseUrls: ["/static/adapters/social/profile/languages"],
-    });
+    const loadTranslations = () =>
+        createI18n({
+            componentStringBaseUrls: [
+                "/static/adapters/social/profile/languages",
+            ],
+        });
     scope.signal.throwIfAborted();
-    bindProfilePreviews(i18n);
+    let translations = await loadTranslations();
+    scope.signal.throwIfAborted();
+    const i18n = { translate: (...args) => translations.translate(...args) };
+    bindProfilePreviews(translations);
     await mountAvailabilityControl(scope, i18n);
     scope.signal.throwIfAborted();
     window.addEventListener(
         "cognis:navbar-refresh",
         () => {
-            mountAvailabilityControl(scope, i18n).catch((error) => {
-                if (scope.signal.aborted) return;
-                const log = scope.capabilities.get("ui:log");
-                log?.("error", "profile_availability_menu_refresh_failed", {
-                    component: "social-profile",
-                    operation: "refreshAvailabilityMenu",
-                    errorName: error?.name,
+            loadTranslations()
+                .then((next) => {
+                    if (scope.signal.aborted) return;
+                    translations = next;
+                    return mountAvailabilityControl(scope, i18n);
+                })
+                .catch((error) => {
+                    if (scope.signal.aborted) return;
+                    const log = scope.capabilities.get("ui:log");
+                    log?.("error", "profile_availability_menu_refresh_failed", {
+                        component: "social-profile",
+                        operation: "refreshAvailabilityMenu",
+                        errorName: error?.name,
+                    });
                 });
-            });
         },
         { signal: scope.signal },
     );

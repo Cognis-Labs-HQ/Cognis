@@ -1,10 +1,13 @@
+import * as localePolicy from "../../locale-policy.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
-import loadingFallback from "../../../languages/en/loading.json" with { type: "json" };
+import { readDisplayLanguages } from "../../i18n.js";
+import { selectUiLanguage } from "../../ui-language-state.js";
+import { bundledStrings } from "../../bundled-strings.js";
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 
-function fixture({ deferred = false, fallback = loadingFallback } = {}) {
+function fixture({ deferred = false, fallback } = {}) {
     let now = 0;
     let serial = 0;
     let languages = ["en"];
@@ -35,18 +38,26 @@ function fixture({ deferred = false, fallback = loadingFallback } = {}) {
     const module = loadTestModule(
         new URL("../../page-entry.js", import.meta.url),
         {
+            "./locale-policy.js": localePolicy,
             "./capabilities.js": createDiagnosticFixture(),
-            "../languages/en/loading.json": fallback,
+            "./bundled-strings.js": {
+                bundledStrings: fallback
+                    ? () => ({ translate: (key) => fallback[key] })
+                    : bundledStrings,
+            },
             "./i18n.js": {
-                readPreferredLanguages: () => languages,
+                readDisplayLanguages: () => readDisplayLanguages(languages),
                 createI18n(options) {
                     assert.equal(options.persistLocale, false);
                     const locale = options.preferredLanguages[0];
-                    const value = { t: (key) => `${locale}:${key}` };
+                    const value = {
+                        locale,
+                        translate: (key) => `${locale}:${key}`,
+                    };
                     if (!deferred) return Promise.resolve(value);
                     return new Promise((resolve, reject) =>
                         requests.push({
-                            resolve: () => resolve(value),
+                            resolve: (result = value) => resolve(result),
                             reject,
                         }),
                     );
@@ -166,13 +177,12 @@ test("failed loading translations retry on the next task without delaying feedba
     next();
 });
 
-test("missing or blank English bundle keys fail explicitly", () => {
+test("missing or blank default bundle keys fail explicitly", () => {
     assert.throws(() => fixture({ fallback: {} }), /Missing translation/);
     assert.throws(
         () =>
             fixture({
                 fallback: {
-                    ...loadingFallback,
                     "ui.reuse.loading_joke_1": " ",
                 },
             }),
@@ -184,9 +194,15 @@ test("fallback rotation continues while localization is stalled", async () => {
     const loading = fixture({ deferred: true });
     const finish = loading.begin();
     await loading.tick(1800);
-    assert.equal(loading.message(), loadingFallback["ui.reuse.loading_joke_2"]);
+    assert.equal(
+        loading.message(),
+        bundledStrings(["en"]).translate("ui.reuse.loading_joke_2"),
+    );
     await loading.tick(1800);
-    assert.equal(loading.message(), loadingFallback["ui.reuse.loading_joke_3"]);
+    assert.equal(
+        loading.message(),
+        bundledStrings(["en"]).translate("ui.reuse.loading_joke_3"),
+    );
     loading.requests[0].resolve();
     await loading.tick(0);
     assert.match(loading.message(), /loading_joke_3$/);
@@ -202,5 +218,58 @@ test("a missing authoritative translation is surfaced instead of silently replac
     loading.requests[0].reject(error);
     await loading.tick(0);
     assert.deepEqual(loading.errors, [error]);
+    finish();
+});
+
+test("loading uses the preferred catalog before the network responds", async () => {
+    const loading = fixture({ deferred: true });
+    loading.locale("ja");
+    const finish = loading.begin();
+    await loading.tick(120);
+    assert.equal(
+        loading.message(),
+        bundledStrings(["ja"]).translate("ui.reuse.loading_joke_1"),
+    );
+    finish();
+});
+
+test("the active selection wins over saved English during rotation, network fallback and recovery", async (context) => {
+    const previous = globalThis.localStorage;
+    globalThis.localStorage = {
+        getItem: (key) =>
+            key === "cognis_language_priority"
+                ? JSON.stringify(["en", "ja"])
+                : null,
+    };
+    const rollback = selectUiLanguage("ja");
+    context.after(() => {
+        rollback();
+        globalThis.localStorage = previous;
+    });
+    const loading = fixture({ deferred: true });
+    const finish = loading.begin();
+    await loading.tick(120);
+    const japanese = bundledStrings(["ja"]);
+    assert.equal(
+        loading.message(),
+        japanese.translate("ui.reuse.loading_joke_1"),
+    );
+    loading.requests[0].resolve({
+        locale: "en",
+        translate: (key) => "en:" + key,
+    });
+    await loading.tick(1680);
+    assert.equal(
+        loading.message(),
+        japanese.translate("ui.reuse.loading_joke_2"),
+    );
+    rollback();
+    await loading.tick(1800);
+    loading.requests[1].reject(new Error("offline"));
+    await loading.tick(0);
+    assert.equal(
+        loading.message(),
+        bundledStrings(["en"]).translate("ui.reuse.loading_joke_3"),
+    );
     finish();
 });

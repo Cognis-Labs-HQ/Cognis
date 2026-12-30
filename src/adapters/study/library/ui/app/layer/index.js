@@ -86,7 +86,7 @@ export async function mount(root, { signal } = {}) {
         groups: [
             {
                 id: "explore",
-                label: i18n.t("gateway.study.explore"),
+                label: i18n.translate("gateway.study.explore"),
                 collapsible: false,
                 items: browseable.map(({ schema, layer }) => ({
                     id: `${schema.language}/${layer.navigationSlug ?? layer.id}`,
@@ -111,7 +111,7 @@ export async function mount(root, { signal } = {}) {
     const canCreate = Boolean(schema) && canCreateLayerEntries(layer);
     const title = layer
         ? localizedLabel(layer.metadata, schema.language) || layer.id
-        : i18n.t("gateway.study.explore");
+        : i18n.translate("gateway.study.explore");
     applyDocumentTitle(i18n, "gateway.study.library_label");
     const composer = createPageComposer(root, {
         signal,
@@ -128,12 +128,12 @@ export async function mount(root, { signal } = {}) {
         i18n,
         pageContext: {
             title,
-            subtitle: i18n.t("gateway.study.library_subtitle"),
+            subtitle: i18n.translate("gateway.study.library_subtitle"),
         },
         toolbar: [
             {
                 id: "explore-layers",
-                label: i18n.t("gateway.study.explore"),
+                label: i18n.translate("gateway.study.explore"),
                 render: () =>
                     `<nav class="library-layer-navigation">${menu.render()}</nav>`,
             },
@@ -160,7 +160,7 @@ export async function mount(root, { signal } = {}) {
             '<span class="library-create-action" aria-hidden="true">+</span>';
         createButton.setAttribute(
             "aria-label",
-            i18n.t("gateway.study.library_create"),
+            i18n.translate("gateway.study.library_create"),
         );
         createButton.addEventListener(
             "click",

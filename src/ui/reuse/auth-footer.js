@@ -101,7 +101,7 @@ export async function loadAuthFooterPlugins() {
 }
 
 export function renderAuthFooter() {
-    return `<nav class="auth-footer" aria-label="Footer"><span data-footer-links="left"></span><span data-footer-links="right"></span></nav>`;
+    return `<nav class="auth-footer" data-i18n-aria-label="ui.layout.footer.navigation"><span data-footer-links="left"></span><span data-footer-links="right"></span></nav>`;
 }
 
 /**
@@ -110,6 +110,11 @@ export function renderAuthFooter() {
  * @returns {() => void} Removes registry and navigation listeners.
  */
 export function mountAuthFooter(root, { i18n, signal } = {}) {
+    if (i18n)
+        root.querySelector(".auth-footer")?.setAttribute(
+            "aria-label",
+            i18n.translate("ui.layout.footer.navigation"),
+        );
     const unmount = mountFooterLinks(root, {
         i18n,
         context: "authentication",

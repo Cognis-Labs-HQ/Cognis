@@ -23,17 +23,19 @@ export function hasLookupValues(form, strokeOnly = false) {
 export async function confirmLookupReplacement(i18n, strokeOnly = false) {
     return (
         (await openPopup({
-            title: i18n.t("gateway.study.library_lookup_replace_title"),
-            body: `<p>${escapeHtml(i18n.t(strokeOnly ? "gateway.study.library_lookup_replace_stroke_warning" : "gateway.study.library_lookup_replace_warning"))}</p>`,
+            title: i18n.translate("gateway.study.library_lookup_replace_title"),
+            body: `<p>${escapeHtml(i18n.translate(strokeOnly ? "gateway.study.library_lookup_replace_stroke_warning" : "gateway.study.library_lookup_replace_warning"))}</p>`,
             actions: [
                 {
                     id: "replace",
-                    label: i18n.t("gateway.study.library_lookup_replace"),
+                    label: i18n.translate(
+                        "gateway.study.library_lookup_replace",
+                    ),
                     variant: "confirm",
                 },
                 {
                     id: "cancel",
-                    label: i18n.t("ui.reuse.cancel"),
+                    label: i18n.translate("ui.reuse.cancel"),
                     variant: "neutral",
                 },
             ],

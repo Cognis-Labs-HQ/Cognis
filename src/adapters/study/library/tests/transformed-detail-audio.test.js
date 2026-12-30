@@ -136,7 +136,7 @@ test("selected verb, adverb and plural details request their transformed audio t
             { entry, references: [] },
             [schema],
             [],
-            { t: (key) => key },
+            { translate: (key) => key },
             "en",
             {
                 transformation: {

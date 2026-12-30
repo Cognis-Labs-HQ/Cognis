@@ -44,7 +44,7 @@ function createHarness({
         selectedCalendars,
         selects,
         handler: createCalendarResponseHandler({
-            i18n: { t: (key) => key },
+            i18n: { translate: (key) => key },
             calendarUi: {
                 EVENT_RESPONSE_OPTIONS: ["accepted", "tentative", "declined"],
                 respondToEvent: async (...args) => {

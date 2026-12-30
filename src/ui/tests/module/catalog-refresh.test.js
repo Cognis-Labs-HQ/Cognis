@@ -1,5 +1,6 @@
+import * as storeView from "../../app/modules/store-view.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
-import { guides } from "../../app/modules/guides.js";
+import { guides, settingsSignal } from "../../app/modules/guides.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -23,7 +24,13 @@ const missing = (key) =>
 
 async function fixture(
     context,
-    { failTranslations = false, settings, sourceFailures = [] } = {},
+    {
+        failTranslations = false,
+        settings,
+        sourceFailures = [],
+        install,
+        tasks = [],
+    } = {},
 ) {
     const strings = new Map();
     for (const path of [
@@ -37,11 +44,12 @@ async function fixture(
             strings.set(key, value);
     const i18n = {
         locale: "en",
-        t: (key) => {
+        translate: (key) => {
             if (!strings.has(key)) throw missing(key);
             return strings.get(key);
         },
     };
+    const lifecycle = [];
     let snapshotVersion = 0;
     let sourceList = [];
     const messages = [],
@@ -54,6 +62,7 @@ async function fixture(
         name: `module.${id.replaceAll("-", ".")}.name`,
         summary: `module.${id.replaceAll("-", ".")}.summary`,
         description: `module.${id.replaceAll("-", ".")}.description`,
+        categories: [id === "elevenlabs-tts" ? "audio" : "education"],
         tags: [`module.${id.replaceAll("-", ".")}.tag`],
         ui: { stringsBaseUrl: `/catalog/${id}` },
         version,
@@ -91,7 +100,9 @@ async function fixture(
                     )
                         throw Object.assign(
                             new Error("Fixture bundle unavailable"),
-                            { code: "translation_bundle_unavailable" },
+                            {
+                                code: "translation_bundle_unavailable",
+                            },
                         );
                     const bundle = new Map([
                         [
@@ -118,7 +129,7 @@ async function fixture(
                             `module.elevenlabs.tts.${translationFailure}`,
                         );
                     return {
-                        t: (key) => {
+                        translate: (key) => {
                             if (!bundle.has(key)) throw missing(key);
                             return bundle.get(key);
                         },
@@ -142,8 +153,8 @@ async function fixture(
     Object.assign(window, {
         scrollX: 0,
         scrollY: 0,
-        setInterval: (callback) => {
-            handlers.set("poll", callback);
+        setInterval: (callback, interval) => {
+            handlers.set(interval === 2000 ? "tasks" : "poll", callback);
             return 1;
         },
         clearInterval: () => handlers.delete("poll"),
@@ -163,6 +174,7 @@ async function fixture(
     };
     const unused = () => assert.fail("unexpected action");
     const api = {
+        loadModuleTasks: async () => structuredClone(tasks),
         loadMarketplaceState: async (etag) => {
             operations.push("state-poll");
             const current = `"fixture-${snapshotVersion}"`;
@@ -184,7 +196,9 @@ async function fixture(
             };
         },
         moduleMutationUncertainty: () => undefined,
-        installModule: async (module) => {
+        installModule: async (module, branch, enabled, { action }) => {
+            operations.push([branch, enabled, action].join("/"));
+            await install;
             operations.push(`installed:${module.id}`);
             return { version: "4.0.2", restartRequired: true };
         },
@@ -229,7 +243,7 @@ async function fixture(
             "./uninstall.js": { confirmModuleUninstall: unused },
         },
     );
-    const lifecycle = loadTestModule(
+    const lifecycleModule = loadTestModule(
         new URL("../../app/modules/lifecycle.js", import.meta.url),
         {
             "../../reuse/ui-ctx.js": {
@@ -242,7 +256,7 @@ async function fixture(
                 setModuleEnabled: unused,
             },
             "./dependencies.js": {
-                resolveModuleDependencyErrorMessage: () => null,
+                resolveModuleLifecycleErrorMessage: () => null,
             },
             "../../reuse/toast.js": {
                 showToast: (message, options) =>
@@ -257,14 +271,39 @@ async function fixture(
         new URL("../../app/modules/index.js", import.meta.url),
         {
             "../../reuse/capabilities.js": createDiagnosticFixture(),
-            "./guides.js": { guides },
-            "./lifecycle.js": lifecycle,
+            "./guides.js": { guides, settingsSignal },
+            "./lifecycle.js": {
+                ...lifecycleModule,
+                dispatchModuleLifecycleRefresh: (
+                    module,
+                    action,
+                    source,
+                    refreshNavigation = true,
+                ) =>
+                    lifecycle.push([
+                        module.id,
+                        module.status,
+                        action,
+                        refreshNavigation,
+                    ]),
+            },
             "./activation.js": activation,
             "./catalog.js": catalog,
             "./filters.js": filters,
+            "./store-view.js": storeView,
+            "../../reuse/template-loader.js": {
+                loadTemplate: async (name) =>
+                    readFileSync(
+                        new URL(
+                            `../../public/templates/${name}.html`,
+                            import.meta.url,
+                        ),
+                        "utf8",
+                    ),
+            },
             "../../reuse/i18n.js": {
                 createI18n: async () => i18n,
-                applyDocumentTitle: (i18n, key) => i18n.t(key),
+                applyDocumentTitle: (i18n, key) => i18n.translate(key),
             },
             "../../reuse/page-composer/index.js": {
                 createPageComposer: (_root, options) => {
@@ -386,8 +425,10 @@ async function fixture(
         operations,
         handlers,
         initial,
+        lifecycle,
         localized,
         sidebar,
+        reviseSnapshot: () => snapshotVersion++,
         stall: () => {
             snapshotVersion++;
             let release;
@@ -401,12 +442,17 @@ async function fixture(
             sourceList = [{ uuid: "new-source" }];
             snapshotVersion++;
         },
-        clickButton: async ({ id = "", attribute, dataset = {} } = {}) => {
+        clickButton: async ({
+            id = "",
+            attribute,
+            dataset = {},
+            uuid = "study-language-ja",
+        } = {}) => {
             const target = {
                 dataset,
                 id,
                 hasAttribute: (name) => name === attribute,
-                getAttribute: () => "study-language-ja",
+                getAttribute: () => uuid,
                 closest: (selector) => (selector === "button" ? target : null),
             };
             await handlers.get("click")({ target });
@@ -432,7 +478,7 @@ test("a Japanese update can redraw safely while another module's catalog transla
         state.messages.some(({ variant }) => variant === "error"),
         false,
     );
-    assert.match(state.sidebar.outerHTML, /Speech/);
+    assert.match(state.sidebar.outerHTML, /Audio/);
     assert.deepEqual(
         state.operations.filter(
             (operation) =>
@@ -443,7 +489,8 @@ test("a Japanese update can redraw safely while another module's catalog transla
     assert.ok(
         state.messages.some(
             ({ message }) =>
-                message === state.i18n.t("ui.app.modules.restart_required"),
+                message ===
+                state.i18n.translate("ui.app.modules.restart_required"),
         ),
     );
     release();
@@ -590,7 +637,7 @@ for (const failTranslations of ["name", "tag", "bundle"]) {
         );
         assert.match(
             state.sidebar.outerHTML,
-            /data-store-category="module.study.language.ja.tag"/,
+            /data-store-category="education"/,
         );
         assert.doesNotMatch(
             state.sidebar.outerHTML,
@@ -625,16 +672,13 @@ for (const failTranslations of ["name", "tag", "bundle"]) {
         assert.equal(state.isRefreshPending(), false);
         assert.match(state.storeMarkup, /<h3>Japanese/);
         assert.match(state.storeMarkup, /<h3>ElevenLabs Speech/);
-        assert.match(
-            state.sidebar.outerHTML,
-            /data-store-category="module.elevenlabs.tts.tag"/,
-        );
+        assert.match(state.sidebar.outerHTML, /data-store-category="audio"/);
     });
 }
 
 test("an unresolved translation key fails explicitly and literal tags remain usable", () => {
     const i18n = {
-        t: (key) => {
+        translate: (key) => {
             throw missing(key);
         },
     };
@@ -671,4 +715,82 @@ test("settings capture branch ownership before enabling a disabled module and re
     assert.ok(state.operations.includes("cancelled-preferences"));
     assert.ok(state.operations.includes("disabled:study-language-ja"));
     assert.deepEqual(state.errors, []);
+});
+
+test("a click reserves its module immediately while other actions and shared status remain usable", async (context) => {
+    const { promise, resolve } = Promise.withResolvers();
+    const tasks = [];
+    const state = await fixture(context, { install: promise, tasks });
+    const update = () => state.clickButton({ attribute: "data-module-update" });
+    assert.match(state.storeMarkup, /Enabled · Upgrade/);
+    const first = update();
+    await new Promise(setImmediate);
+    assert.match(state.storeMarkup, /Japanese · Upgrade[\s\S]*Queued/);
+    await update();
+    const second = state.clickButton({
+        attribute: "data-module-disable",
+        uuid: "elevenlabs-tts",
+    });
+    assert.ok(!state.operations.includes("disabled:elevenlabs-tts"));
+    assert.equal(
+        state.operations.filter((entry) => entry === "master/true/upgrade")
+            .length,
+        1,
+    );
+    tasks.push({
+        moduleUuid: "study-language-ja",
+        action: "upgrade",
+        status: "running",
+        jobId: "test",
+    });
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.match(
+        state.storeMarkup,
+        /module-detail[\s\S]*Recent operations[\s\S]*Running/,
+    );
+    assert.equal(state.storeMarkup.match(/Japanese · Upgrade/g)?.length, 1);
+    assert.match(state.storeMarkup, /pagination-controls[\s\S]*Page 1 of 1/);
+    resolve();
+    await Promise.all([first, second]);
+    assert.ok(state.operations.includes("disabled:elevenlabs-tts"));
+    tasks[0].status = "completed";
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.match(state.storeMarkup, /Recent operations[\s\S]*Completed/);
+});
+
+test("a scheduled replacement invalidates the module and disabled dependents once", async (context) => {
+    const tasks = [];
+    const state = await fixture(context, { tasks });
+    const [updated, dependent] = state.initial;
+    assert.deepEqual(state.lifecycle, []);
+    tasks.push({
+        moduleUuid: updated.uuid,
+        action: "update",
+        scheduled: true,
+        status: "running",
+        jobId: "auto",
+    });
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.deepEqual(state.lifecycle, []);
+    Object.assign(updated, {
+        status: "disabled",
+        restartRequired: true,
+        version: "4.0.2",
+    });
+    dependent.status = "disabled";
+    tasks[0].status = "completed";
+    state.reviseSnapshot();
+    state.handlers.get("tasks")();
+    await new Promise(setImmediate);
+    assert.deepEqual(state.lifecycle, [
+        [updated.id, "disabled", "update", false],
+        [dependent.id, "disabled", "disable", true],
+    ]);
+    state.reviseSnapshot();
+    state.handlers.get("poll")();
+    await new Promise(setImmediate);
+    assert.equal(state.lifecycle.length, 2);
 });

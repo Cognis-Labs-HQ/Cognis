@@ -145,7 +145,7 @@ export function localizedRows(
         ].map((match) => match.slice(1)),
     );
     const i18n = {
-        t: (key) => {
+        translate: (key) => {
             if (!strings.has(key))
                 throw new Error(`Missing translation: ${key}`);
             return strings.get(key);

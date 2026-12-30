@@ -22,7 +22,7 @@ test("share popup owns user recipient search and selection", () => {
 
 test("share history supports email delivery and form-based update mode", () => {
     assert.match(userPageSource, /state\.recipients\.length/);
-    assert.match(userPageSource, /Update User Share/);
+    assert.match(userPageSource, /labels\.updateUserShare/);
 });
 
 test("selected users retain lookup-card placement without visible handles", () => {

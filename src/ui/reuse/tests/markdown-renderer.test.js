@@ -72,7 +72,7 @@ test("renderMarkdown adds copy controls to inline code", () => {
     );
     assert.match(
         html,
-        /<button class="markdown-code-copy" data-markdown-code-copy="npm test" type="button" aria-label="Copy">.*<span class="markdown-code-copy-label"><\/span><\/button>/,
+        /<button class="markdown-code-copy" data-markdown-code-copy="npm test" type="button" data-i18n-aria-label="ui.reuse.copy">.*<span class="markdown-code-copy-label"><\/span><\/button>/,
     );
 });
 

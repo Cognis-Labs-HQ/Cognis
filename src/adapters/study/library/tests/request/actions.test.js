@@ -44,7 +44,7 @@ test("approve, decline and withdraw each require a deliberate confirmation and c
                 },
             },
             [request],
-            { i18n: { t: (key) => key }, render() {}, reload() {} },
+            { i18n: { translate: (key) => key }, render() {}, reload() {} },
         );
         const event = {
             target: {

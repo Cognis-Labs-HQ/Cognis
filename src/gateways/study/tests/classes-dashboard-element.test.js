@@ -13,7 +13,10 @@ const { createPageElement } = loadTestModule(
 
 for (const role of ["user", "teacher"]) {
     test(`${role} dashboard contribution uses a compact default without changing resize limits`, () => {
-        const element = createPageElement({ i18n: { t: (key) => key }, role });
+        const element = createPageElement({
+            i18n: { translate: (key) => key },
+            role,
+        });
         assert.deepEqual(Array.from(element.gridSize.default), [5, 2]);
         assert.deepEqual(Array.from(element.gridSize.min), [3, 2]);
         assert.match(element.render(), /<h3>/);
@@ -25,7 +28,7 @@ for (const role of ["user", "teacher"]) {
 
 test("unrelated roles do not receive the classes dashboard contribution", () => {
     assert.equal(
-        createPageElement({ i18n: { t: (key) => key }, role: "admin" }),
+        createPageElement({ i18n: { translate: (key) => key }, role: "admin" }),
         null,
     );
 });

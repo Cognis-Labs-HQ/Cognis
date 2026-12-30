@@ -82,7 +82,7 @@ function initializeDateTimePreferences(
 
         const effectiveTimezone = getBrowserDetectedTimezone();
         const autoLabel = i18n
-            .t("ui.app.settings.datetime_tz_auto")
+            .translate("ui.app.settings.datetime_tz_auto")
             .replace("{tz}", effectiveTimezone);
 
         const autoOption = document.createElement("option");
@@ -103,9 +103,12 @@ function initializeDateTimePreferences(
 
         timezoneSelect.value = currentTimezone;
         [
-            ["auto", i18n.t("ui.app.settings.datetime_time_format_auto")],
-            ["12h", i18n.t("ui.app.settings.datetime_time_format_12h")],
-            ["24h", i18n.t("ui.app.settings.datetime_time_format_24h")],
+            [
+                "auto",
+                i18n.translate("ui.app.settings.datetime_time_format_auto"),
+            ],
+            ["12h", i18n.translate("ui.app.settings.datetime_time_format_12h")],
+            ["24h", i18n.translate("ui.app.settings.datetime_time_format_24h")],
         ].forEach(([value, label]) => {
             const option = document.createElement("option");
             option.value = value;
