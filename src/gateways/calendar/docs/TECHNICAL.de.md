@@ -116,6 +116,10 @@ Ganztägige Termine verwenden ein exklusives Enddatum und folgen den ausgewählt
 
 Beim Zeigen auf ein Datum im Raster oder beim Fokussieren öffnet sich eine Kalendervorschau mit den Terminen des Tages. Einzelne Terminkarten zeigen ihren eigenen Eintrag. Ganztägige Termine sind ohne Uhrzeit gekennzeichnet. Escape schließt die Vorschau. Die Wochennummern in der Jahresansicht stehen in einer Zeile.
 
+### Bestätigte Kontolöschung
+
+In `deprovision-user` → `cleanup-dependencies` löst die Komponente `auth:deprovisionOutcome` Version 1 über `system:contracts` auf und ruft `deletedAccount(input, stageResults)` mit den Originalobjekten desselben Aufrufs auf. Nur eine Auth-eigene Bestätigung der dauerhaft ausgeführten Löschung berechtigt dazu, die Kalenderaktivität des Kontos zu entfernen. Kopierte Ergebnisse, Deaktivierungs- oder Archivierungsergebnisse sowie fehlende oder nicht verfügbare Bestätigungen berechtigen nicht zu dieser Bereinigung.
+
 ## Sicherheit
 
 Kalenderänderungen brauchen Eigentum oder übertragenes Bearbeitungsrecht. Freigaben prüfen Bereich, Ablauf und Schutz; Erinnerungen nutzen die beim Start registrierte Kategorie.

@@ -673,11 +673,7 @@ function bindUsersInteractions() {
                 });
                 await refreshUsersAfterMutation();
             } else {
-                const responseBody = await res.json().catch(() => null);
-                const responseMessage =
-                    responseBody?.error?.message ??
-                    i18n.translate("ui.reuse.save_failed");
-                showToast(responseMessage, {
+                showToast(i18n.translate("ui.reuse.save_failed"), {
                     variant: "error",
                 });
                 await refreshUsersAfterMutation();

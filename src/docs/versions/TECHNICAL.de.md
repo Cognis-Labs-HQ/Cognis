@@ -8,7 +8,7 @@ Dieser Index erfasst ausgelieferte Komponentenversionen und erklärt getestete A
 
 | Komponente | Pfad       | Version   |
 | ---------- | ---------- | --------- |
-| API Server | `src/api/` | `0.13.48` |
+| API Server | `src/api/` | `0.13.49` |
 
 ## Konfiguration
 
@@ -29,11 +29,11 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
 | SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.19` |
-| Internal Notification | `src/adapters/notify/internal/`     | `0.5.44` |
+| Internal Notification | `src/adapters/notify/internal/`     | `0.5.45` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
 | Local Auth            | `src/adapters/auth/local/`          | `0.4.6`  |
-| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.18` |
+| User Keyring          | `src/adapters/auth/keyring/`        | `2.1.19` |
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.43` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
@@ -45,12 +45,12 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Memory Database       | `src/adapters/db/memory/`           | `0.1.27` |
 | Registration Token    | `src/adapters/registration/token/`  | `0.1.47` |
 | Public Registration   | `src/adapters/registration/public/` | `0.1.28` |
-| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.32` |
-| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.71` |
-| Calls (Social)        | `src/adapters/social/call/`         | `0.5.42` |
+| Profile (Social)      | `src/adapters/social/profile/`      | `3.0.33` |
+| Messages (Social)     | `src/adapters/social/messages/`     | `2.7.72` |
+| Calls (Social)        | `src/adapters/social/call/`         | `0.5.43` |
 | Link Share            | `src/adapters/share/link/`          | `1.1.50` |
 | User Share            | `src/adapters/share/user/`          | `1.1.23` |
-| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.18` |
+| Classes (Study)       | `src/adapters/study/classes/`       | `1.4.19` |
 | Library (Study)       | `src/adapters/study/library/`       | `4.1.43` |
 | Drawing (Study)       | `src/adapters/study/drawing/`       | `1.1.5`  |
 | Lernkartenadapter     | `src/adapters/study/flashcards/`    | `1.5.41` |
@@ -64,9 +64,9 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Komponente            | Pfad                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.7`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.48` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.49` |
 | Share                 | `src/gateways/share/`         | `1.9.37` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |
 | Notification (notify) | `src/gateways/notify/`        | `2.2.30` |
 | Social                | `src/gateways/social/`        | `1.4.11` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.14` |
@@ -74,13 +74,13 @@ Interne Cognis-Komponentenabhängigkeiten verwenden Bereiche der Form `<=<tested
 | Logging               | `src/gateways/logging/`       | `1.5.36` |
 | Observability         | `src/gateways/observability/` | `1.0.10` |
 | Study                 | `src/gateways/study/`         | `2.6.32` |
-| Calendar              | `src/gateways/calendar/`      | `1.7.43` |
+| Calendar              | `src/gateways/calendar/`      | `1.7.44` |
 
 ### Kernverträge
 
 | Komponente   | Pfad        | Version  |
 | ------------ | ----------- | -------- |
-| Core Package | `src/core/` | `0.6.15` |
+| Core Package | `src/core/` | `0.6.16` |
 
 ### Werkzeuge
 
