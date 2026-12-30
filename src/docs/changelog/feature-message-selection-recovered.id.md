@@ -24,7 +24,7 @@ Jika pesan baru melebihi satu halaman di antara dua pembaruan, Messages memuat p
 
 ## Uji Perilaku DOM Nyata
 
-Messages 2.7.71 menambahkan pengujian jsdom berversi pasti khusus pengujian melalui perender yang diekspor dan kontrak klien luring. Panduan riwayat yang dilokalkan menjelaskan pilihan teks dan pemuatan pesan sebelumnya. Pemeriksaan geometri mencakup kebijakan gulir, bukan piksel browser atau papan klip.
+Messages 2.7.71 menambahkan pengujian jsdom berversi pasti khusus pengujian melalui perender yang diekspor dan kontrak klien luring. Panduan riwayat yang dilokalkan menjelaskan pilihan teks dan pemuatan pesan sebelumnya. Pengujian Chromium memastikan pesan yang terlihat sebagian di bawah judul percakapan tetap pada posisinya saat pesan sebelumnya bertambah tinggi, baik saat penjangkaran gulir browser aktif maupun nonaktif.
 
 ## Komit
 
@@ -33,3 +33,4 @@ Messages 2.7.71 menambahkan pengujian jsdom berversi pasti khusus pengujian mela
 - [1598e28](https://github.com/Cognis-Labs-HQ/Cognis/commit/1598e287716926b5be1c51322ba4d867efc062cd)
 - [b6e4419](https://github.com/Cognis-Labs-HQ/Cognis/commit/b6e44191aa50ca039d5605b355eaa52bb18c9f8b)
 - [36f4153](https://github.com/Cognis-Labs-HQ/Cognis/commit/36f41533dcfe199ffb988facbc4c61d74ad77177)
+- [e3e303c](https://github.com/Cognis-Labs-HQ/Cognis/commit/e3e303cd71a6f1d55c1f9313e5f5b7d20a717089)
