@@ -57,7 +57,7 @@ export function mountCalendarEventPreviews(root, { getEvents, i18n, signal }) {
             : "";
         const items = entries.sort(compareEventsForDisplay).map((entry) => {
             const time = resolveAllDayRange(entry.startAt, entry.endAt)
-                ? i18n.t("gateway.calendar.all_day")
+                ? i18n.translate("gateway.calendar.all_day")
                 : `${formatTime(entry.startAt)} – ${formatTime(entry.endAt)}`;
             return `<li><span>${escapeHtml(entry.title)}</span><small>${escapeHtml(time)}</small></li>`;
         });

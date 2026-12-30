@@ -11,8 +11,8 @@ export async function getMetadata() {
     );
     const metadataI18n = await metadataI18nPromise;
     return {
-        name: metadataI18n.t("adapter.share.user.name"),
-        description: metadataI18n.t("adapter.share.user.description"),
+        name: metadataI18n.translate("adapter.share.user.name"),
+        description: metadataI18n.translate("adapter.share.user.description"),
     };
 }
 
@@ -83,12 +83,12 @@ export function getEmptyLabel(labels) {
 export function renderPage({ labels, state, escapeHtml, gatewayFields }) {
     const permissionChoices = state.allowedPermissions ?? ["read", "write"];
     return `<div class="share-links-create-form share-links-user-picker" data-share-page="user">
-      <label><span>${escapeHtml(labels.users || "Share with people")}</span><input id="share-links-user-search" type="search" autocomplete="off" placeholder="${escapeHtml(labels.userSearchPlaceholder || "Search people…")}" /></label>
+      <label><span>${escapeHtml(labels.users)}</span><input id="share-links-user-search" type="search" autocomplete="off" placeholder="${escapeHtml(labels.userSearchPlaceholder)}" /></label>
       <div class="share-links-user-results"></div>
       <div class="share-links-selected-users"></div>
-      ${state.supportsReadOnly ? `<label><span>${escapeHtml(labels.permission || "Permission")}</span><select id="share-links-user-permission"><option value="read"${state.permission === "read" ? " selected" : ""}>${escapeHtml(labels.readPermission || "Read")}</option>${permissionChoices.includes("write") ? `<option value="write"${state.permission === "write" ? " selected" : ""}>${escapeHtml(labels.writePermission || "Write")}</option>` : ""}</select></label>` : ""}
+      ${state.supportsReadOnly ? `<label><span>${escapeHtml(labels.permission)}</span><select id="share-links-user-permission"><option value="read"${state.permission === "read" ? " selected" : ""}>${escapeHtml(labels.readPermission)}</option>${permissionChoices.includes("write") ? `<option value="write"${state.permission === "write" ? " selected" : ""}>${escapeHtml(labels.writePermission)}</option>` : ""}</select></label>` : ""}
       <label><span>${escapeHtml(labels.expiryLabel)}</span><input id="share-links-expiry" type="datetime-local" value="${escapeHtml(state.expiresAt)}" /></label>
       ${gatewayFields.password}
-      <div class="share-links-form-actions"><button id="share-links-create-btn" class="btn-confirm btn-animated" type="button">${escapeHtml(state.editingShareId ? labels.updateUserShare || "Update User Share" : `${labels.shareWithPrefix || "Share with"} ${state.recipients.length} ${labels.usersCountLabel || "users"}`)}</button>${state.editingShareId ? `<button type="button" class="btn-cancel" data-share-cancel-edit aria-label="${escapeHtml(labels.cancel)}">×</button>` : ""}</div>
+      <div class="share-links-form-actions"><button id="share-links-create-btn" class="btn-confirm btn-animated" type="button">${escapeHtml(state.editingShareId ? labels.updateUserShare : `${labels.shareWithPrefix} ${state.recipients.length} ${labels.usersCountLabel}`)}</button>${state.editingShareId ? `<button type="button" class="btn-cancel" data-share-cancel-edit aria-label="${escapeHtml(labels.cancel)}">×</button>` : ""}</div>
     </div>`;
 }

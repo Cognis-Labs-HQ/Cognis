@@ -45,7 +45,7 @@ for (const [locale, titles] of Object.entries(expectedTitles)) {
             let defaults;
             const manager = createCalendarPopupManager({
                 i18n: {
-                    t: (key) => {
+                    translate: (key) => {
                         assert.ok(
                             strings.get(key),
                             `Missing ${locale} translation: ${key}`,

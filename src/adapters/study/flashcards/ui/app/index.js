@@ -127,11 +127,11 @@ export async function mount(root, { signal: routerSignal } = {}) {
             await mountOfflineStudyPage(root, {
                 i18n,
                 signal,
-                title: i18n.t("adapter.study.flashcards.page_title"),
+                title: i18n.translate("adapter.study.flashcards.page_title"),
             });
             return;
         }
-        showToast(i18n.t("adapter.study.flashcards.deck_load_error"), {
+        showToast(i18n.translate("adapter.study.flashcards.deck_load_error"), {
             variant: "error",
         });
         return;
@@ -159,7 +159,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
         await mountOfflineStudyPage(root, {
             i18n,
             signal,
-            title: i18n.t("adapter.study.flashcards.page_title"),
+            title: i18n.translate("adapter.study.flashcards.page_title"),
         });
         return;
     }
@@ -244,7 +244,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                             });
                         } catch {
                             showToast(
-                                i18n.t(
+                                i18n.translate(
                                     "adapter.study.flashcards.deck_save_error",
                                 ),
                                 { variant: "error" },
@@ -314,7 +314,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
                     .catch(() => {
                         if (!signal.aborted)
                             showToast(
-                                i18n.t(
+                                i18n.translate(
                                     "adapter.study.flashcards.deck_review_error",
                                 ),
                                 { variant: "error" },
@@ -362,7 +362,9 @@ export async function mount(root, { signal: routerSignal } = {}) {
                     nextCard();
                 } catch {
                     showToast(
-                        i18n.t("adapter.study.flashcards.deck_review_error"),
+                        i18n.translate(
+                            "adapter.study.flashcards.deck_review_error",
+                        ),
                         { variant: "error" },
                     );
                 }
@@ -411,7 +413,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
         if (session.unavailable)
             showToast(
                 i18n
-                    .t("adapter.study.flashcards.deck_unavailable")
+                    .translate("adapter.study.flashcards.deck_unavailable")
                     .replace("{{ count }}", String(session.unavailable)),
                 { variant: "warning" },
             );
@@ -459,10 +461,10 @@ export async function mount(root, { signal: routerSignal } = {}) {
         groups: [
             {
                 id: "decks",
-                label: i18n.t("adapter.study.flashcards.page_title"),
+                label: i18n.translate("adapter.study.flashcards.page_title"),
                 collapsible: false,
                 items: [
-                    { id: "all", label: i18n.t("ui.reuse.all") },
+                    { id: "all", label: i18n.translate("ui.reuse.all") },
                     ...decks.map((deck) => ({ id: deck.id, label: deck.name })),
                 ],
             },
@@ -493,13 +495,13 @@ export async function mount(root, { signal: routerSignal } = {}) {
         i18n,
         preferenceKey: "study-flashcards-layout",
         pageContext: {
-            title: i18n.t("adapter.study.flashcards.page_title"),
-            subtitle: i18n.t("adapter.study.flashcards.page_subtitle"),
+            title: i18n.translate("adapter.study.flashcards.page_title"),
+            subtitle: i18n.translate("adapter.study.flashcards.page_subtitle"),
         },
         elements: [
             {
                 id: "study-deck",
-                label: i18n.t("adapter.study.flashcards.page_title"),
+                label: i18n.translate("adapter.study.flashcards.page_title"),
                 pinned: true,
                 width: "fill",
                 gridSize: { default: [12, 8], min: [4, 4], max: "full" },
@@ -509,7 +511,7 @@ export async function mount(root, { signal: routerSignal } = {}) {
         toolbar: [
             {
                 id: "study-flashcard-decks",
-                label: i18n.t("adapter.study.flashcards.page_title"),
+                label: i18n.translate("adapter.study.flashcards.page_title"),
                 render: () => menu.render(),
             },
         ],
@@ -630,21 +632,21 @@ export async function mount(root, { signal: routerSignal } = {}) {
                     }
                     if (action === "add") {
                         const choice = await openPopup({
-                            title: i18n.t(
+                            title: i18n.translate(
                                 "adapter.study.flashcards.page_title",
                             ),
                             body: "",
                             actions: [
                                 {
                                     id: "create",
-                                    label: i18n.t(
+                                    label: i18n.translate(
                                         "adapter.study.flashcards.deck_create",
                                     ),
                                     variant: "neutral",
                                 },
                                 {
                                     id: "import",
-                                    label: i18n.t(
+                                    label: i18n.translate(
                                         "adapter.study.flashcards.deck_import",
                                     ),
                                     variant: "neutral",
@@ -672,17 +674,17 @@ export async function mount(root, { signal: routerSignal } = {}) {
                     }
                     if (action === "delete") {
                         const choice = await openPopup({
-                            title: i18n.t("ui.reuse.delete"),
+                            title: i18n.translate("ui.reuse.delete"),
                             body: escapeHtml(selected.name),
                             actions: [
                                 {
                                     id: "delete",
-                                    label: i18n.t("ui.reuse.delete"),
+                                    label: i18n.translate("ui.reuse.delete"),
                                     variant: "cancel",
                                 },
                                 {
                                     id: "cancel",
-                                    label: i18n.t("ui.reuse.cancel"),
+                                    label: i18n.translate("ui.reuse.cancel"),
                                     variant: "neutral",
                                 },
                             ],
@@ -690,7 +692,9 @@ export async function mount(root, { signal: routerSignal } = {}) {
                         if (choice === "delete") {
                             await deleteStudyDeck(selected.id);
                             showToast(
-                                i18n.t("adapter.study.flashcards.deck_deleted"),
+                                i18n.translate(
+                                    "adapter.study.flashcards.deck_deleted",
+                                ),
                                 {
                                     variant: "success",
                                 },
@@ -734,9 +738,12 @@ export async function mount(root, { signal: routerSignal } = {}) {
                     }
                 });
             } catch {
-                showToast(i18n.t("adapter.study.flashcards.deck_load_error"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("adapter.study.flashcards.deck_load_error"),
+                    {
+                        variant: "error",
+                    },
+                );
             } finally {
                 if (button.isConnected) button.disabled = false;
             }
@@ -751,9 +758,12 @@ export async function mount(root, { signal: routerSignal } = {}) {
             if (isOfflineContentMiss(error))
                 showOfflineContentNotice(i18n, signal);
             else
-                showToast(i18n.t("adapter.study.flashcards.deck_load_error"), {
-                    variant: "error",
-                });
+                showToast(
+                    i18n.translate("adapter.study.flashcards.deck_load_error"),
+                    {
+                        variant: "error",
+                    },
+                );
         }
     }
 }

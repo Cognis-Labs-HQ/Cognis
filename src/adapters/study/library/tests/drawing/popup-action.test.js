@@ -92,7 +92,7 @@ async function drawingAction(openDrawing, signal) {
         entry,
         [{ id: "schema" }],
         [entry],
-        { t: (key) => key },
+        { translate: (key) => key },
         "ja",
         signal,
     );

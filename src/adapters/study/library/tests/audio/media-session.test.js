@@ -18,7 +18,7 @@ test("system media metadata names the playing card and layer, publishes Cognis a
             }
         },
         createI18n: async () => ({
-            t: (key) => {
+            translate: (key) => {
                 assert.equal(key, "ui.reuse.brand_name");
                 return "Cognis";
             },

@@ -1,3 +1,4 @@
+import * as fileSize from "../../../reuse/file-size.js";
 import * as countdown from "../../../reuse/button-countdown.js";
 import { createDiagnosticFixture } from "../../../../tooling/reuse/diagnostic-fixture.ts";
 import { guides } from "../../../app/users/guides.js";
@@ -60,6 +61,7 @@ export async function mountUsers(options = {}) {
         new URL("../../../app/users/index.js", import.meta.url),
         {
             "../../reuse/button-countdown.js": countdown,
+            "../../reuse/file-size.js": fileSize,
             "../../reuse/capabilities.js": createDiagnosticFixture(),
             "./guides.js": { guides },
             "../../reuse/page-styles.js": {
@@ -90,7 +92,8 @@ export async function mountUsers(options = {}) {
                 },
             },
             "../../reuse/i18n.js": {
-                createI18n: async () => options.i18n ?? { t: (key) => key },
+                createI18n: async () =>
+                    options.i18n ?? { translate: (key) => key },
                 applyDocumentTitle() {},
             },
             "../../reuse/page-composer/index.js": {

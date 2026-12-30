@@ -8,7 +8,7 @@ import { renderComponentsContent } from "../../app/administration/render-compone
 
 const ROOT = resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
 
-const i18n = { t: (key) => key };
+const i18n = { translate: (key) => key };
 const escapeHtml = (value) =>
     String(value)
         .replaceAll("&", "&amp;")
@@ -118,7 +118,7 @@ test("database gateway heading explains that Docker manages its driver", () => {
 });
 
 test("active components use health lights and disabled adapters reserve the slot", () => {
-    const i18n = { t: (key) => key };
+    const i18n = { translate: (key) => key };
     const html = renderComponentsContent(
         [{ id: "active-module", name: "Active module", status: "enabled" }],
         [{ id: "notify", name: "Notify", status: "active", hasAdapters: true }],

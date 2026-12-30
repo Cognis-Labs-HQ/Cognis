@@ -1,3 +1,4 @@
+import * as localePolicy from "../locale-policy.js";
 import { createDiagnosticFixture } from "../../../tooling/reuse/diagnostic-fixture.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -43,7 +44,10 @@ function fixture({ guest = false } = {}) {
             },
             "./ui-language-state.js": loadTestModule(
                 new URL("../ui-language-state.js", import.meta.url),
-                { "./capabilities.js": createDiagnosticFixture() },
+                {
+                    "./locale-policy.js": localePolicy,
+                    "./capabilities.js": createDiagnosticFixture(),
+                },
                 globals,
             ),
             "./offline-identity.js": guard,

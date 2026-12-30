@@ -1,3 +1,4 @@
+import * as bundled from "../../../../ui/reuse/bundled-strings.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { popupFixture } from "../../../../ui/reuse/tests/popup/dom-fixture.js";
@@ -135,7 +136,7 @@ export async function editorFixture(
         ].map((element) => [element.getAttribute("name"), element.textContent]),
     );
     const i18n = {
-        t: (key) => {
+        translate: (key) => {
             assert.ok(dictionary.get(key), key);
             return dictionary.get(key);
         },
@@ -148,7 +149,7 @@ export async function editorFixture(
                     "../../../../ui/reuse/secret-visibility-toggle.js",
                     import.meta.url,
                 ),
-                {},
+                { "./bundled-strings.js": bundled },
                 globals,
             ),
         },
@@ -171,7 +172,7 @@ export async function editorFixture(
         "/static/reuse/i18n.js": {
             createI18n: async () => i18n,
             applyDocumentTitle: (language, key) => {
-                document.title = language.t(key);
+                document.title = language.translate(key);
             },
         },
         "/static/reuse/toast.js": {

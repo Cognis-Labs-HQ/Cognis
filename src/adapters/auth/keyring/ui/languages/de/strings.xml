@@ -65,9 +65,6 @@
   <string name="gateway.auth.keyring.keys">Schlüssel</string>
   <string name="gateway.auth.keyring.logs">Protokolle</string>
   <string name="gateway.auth.keyring.log_pages">Seiten des Schlüsselbundprotokolls</string>
-  <string name="gateway.auth.keyring.previous">Zurück</string>
-  <string name="gateway.auth.keyring.next">Weiter</string>
-  <string name="gateway.auth.keyring.page">Seite {{current}} von {{total}}</string>
   <string name="gateway.auth.keyring.event_log">Schlüsselbundaktivität</string>
   <string name="gateway.auth.keyring.event">Ereignis</string>
   <string name="gateway.auth.keyring.event_empty">Es wurde noch keine Schlüsselbundaktivität aufgezeichnet.</string>
@@ -95,6 +92,6 @@
   <string name="gateway.auth.keyring.recreated">Der Schlüsselbund wurde zerstört und neu erstellt.</string>
   <string name="adapter.auth.keyring.sync_failed">Der Schlüsselbund konnte nicht synchronisiert werden. Die verschlüsselte lokale Kopie wurde beibehalten.</string>
   <string name="gateway.auth.keyring.unavailable">Der Schlüsselbund ist nicht verfügbar. Versuchen Sie es erneut, sobald die Verbindung wiederhergestellt ist.</string>
-  <string name="adapter.auth.keyring.config.maximum_vault_size">Maximale Tresorgröße (MiB)</string>
+  <string name="adapter.auth.keyring.config.maximum_vault_size">Maximale Tresorgröße</string>
   <string name="adapter.auth.keyring.config.derivation_iterations">Iterationen zur Passwortableitung</string>
 </resources>

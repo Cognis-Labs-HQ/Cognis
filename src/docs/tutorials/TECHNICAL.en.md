@@ -12,6 +12,8 @@ Guides declare stable owner/guide/step identities, localized strings, page match
 
 ## Behavior
 
+An open popover stops ancestor clipping for tutorial targets. Viewport limits and scroll containers within the popover still apply.
+
 Page discovery waits for account completion state and skips completed guides. Header replay starts a new session without clearing completion. Back and Restart retain the session example; cancelled openings and unmounted pages dispose pending targets. Completion is acknowledged only after persistence succeeds.
 
 ## Security

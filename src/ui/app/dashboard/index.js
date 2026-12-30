@@ -86,60 +86,62 @@ export async function mount(root, { signal } = {}) {
         role,
     });
     const { formatDateValue, formatDateTimeValue } = createDateTimeFormatters({
-        dateFallback: i18n.t("ui.app.dashboard.never"),
-        dateTimeFallback: i18n.t("ui.app.dashboard.never"),
+        dateFallback: i18n.translate("ui.app.dashboard.never"),
+        dateTimeFallback: i18n.translate("ui.app.dashboard.never"),
     });
 
     const elements = [
         {
             id: "app-icon",
-            label: i18n.t("ui.app.dashboard.element.app_icon.label"),
+            label: i18n.translate("ui.app.dashboard.element.app_icon.label"),
             pinned: true,
             gridSize: { default: [2, 2], min: [2, 2], max: [4, 4] },
             render: () => `
       <div class="dashboard-app-icon">
-        <img src="/static/assets/icons/cognis-icon-384.png" alt="${i18n.t("ui.shared.brand.name")}" class="dashboard-app-icon-img" />
-        <span class="dashboard-app-icon-name">${i18n.t("ui.shared.brand.name")}</span>
+        <img src="/static/assets/icons/cognis-icon-384.png" alt="${i18n.translate("ui.shared.brand.name")}" class="dashboard-app-icon-img" />
+        <span class="dashboard-app-icon-name">${i18n.translate("ui.shared.brand.name")}</span>
       </div>
     `,
         },
         {
             id: "welcome",
-            label: i18n.t("ui.app.dashboard.element.welcome.label"),
+            label: i18n.translate("ui.app.dashboard.element.welcome.label"),
             gridSize: { default: [4, 2], min: [2, 2] },
             render: () => `
-      <h2 class="dashboard-welcome-heading">${i18n.t("ui.layout.greeting")} ${displayName}</h2>
+      <h2 class="dashboard-welcome-heading">${i18n.translate("ui.layout.greeting")} ${displayName}</h2>
       <p class="dashboard-welcome-account">${account}</p>
     `,
         },
         {
             id: "account-info",
-            label: i18n.t("ui.app.dashboard.element.account.label"),
+            label: i18n.translate("ui.app.dashboard.element.account.label"),
             gridSize: { default: [4, 2], min: [3, 2] },
             render: () => `
-      <h3>${i18n.t("ui.app.dashboard.element.account.label")}</h3>
+      <h3>${i18n.translate("ui.app.dashboard.element.account.label")}</h3>
       <dl class="dashboard-info-list">
-        <dt>${i18n.t("ui.app.dashboard.role")}</dt>
-        <dd>${escapeHtml(i18n.t(`ui.reuse.role_${role}`) || role)}</dd>
-        <dt>${i18n.t("ui.app.dashboard.member_since")}</dt>
+        <dt>${i18n.translate("ui.app.dashboard.role")}</dt>
+        <dd>${escapeHtml(i18n.translate(`ui.reuse.role_${role}`) || role)}</dd>
+        <dt>${i18n.translate("ui.app.dashboard.member_since")}</dt>
         <dd>${info === null ? "…" : formatDateValue(info?.createdAt ?? null)}</dd>
       </dl>
     `,
         },
         {
             id: "last-login",
-            label: i18n.t("ui.app.dashboard.element.last_login.label"),
+            label: i18n.translate("ui.app.dashboard.element.last_login.label"),
             gridSize: { default: [4, 2], min: [2, 2] },
             render: () => `
-      <h3>${i18n.t("ui.app.dashboard.element.last_login.label")}</h3>
+      <h3>${i18n.translate("ui.app.dashboard.element.last_login.label")}</h3>
       <p class="dashboard-last-seen">
-        ${i18n.t("ui.app.dashboard.last_seen")}: <strong>${info === null ? "…" : formatDateTimeValue(info?.lastLogin ?? null)}</strong>
+        ${i18n.translate("ui.app.dashboard.last_seen")}: <strong>${info === null ? "…" : formatDateTimeValue(info?.lastLogin ?? null)}</strong>
       </p>
     `,
         },
         {
             id: "digital-clock",
-            label: i18n.t("ui.app.dashboard.element.digital_clock.label"),
+            label: i18n.translate(
+                "ui.app.dashboard.element.digital_clock.label",
+            ),
             gridSize: { default: [4, 2], min: [4, 2], max: [6, 2] },
             render: () => `
       <div class="dashboard-clock dashboard-clock--digital">
@@ -160,7 +162,9 @@ export async function mount(root, { signal } = {}) {
         {
             id: "analogue-clock",
             defaultHidden: true,
-            label: i18n.t("ui.app.dashboard.element.analogue_clock.label"),
+            label: i18n.translate(
+                "ui.app.dashboard.element.analogue_clock.label",
+            ),
             gridSize: { default: [4, 2], min: [3, 2], max: [5, 2] },
             render: () => `
       <div class="dashboard-clock dashboard-clock--analogue">
@@ -180,10 +184,12 @@ export async function mount(root, { signal } = {}) {
         },
         {
             id: "calendar-upcoming",
-            label: i18n.t("ui.app.dashboard.element.calendar_upcoming.label"),
+            label: i18n.translate(
+                "ui.app.dashboard.element.calendar_upcoming.label",
+            ),
             gridSize: { default: [5, 3], min: [4, 2], max: [8, 4] },
             render: () => `
-      <h3>${i18n.t("ui.app.dashboard.element.calendar_upcoming.label")}</h3>
+      <h3>${i18n.translate("ui.app.dashboard.element.calendar_upcoming.label")}</h3>
       ${
           upcomingCalendarEvents === null
               ? `<p aria-busy="true">…</p>`
@@ -199,7 +205,7 @@ export async function mount(root, { signal } = {}) {
           </li>`,
                       )
                       .join("")}</ul>`
-                : `<p>${escapeHtml(i18n.t("ui.app.dashboard.element.calendar_upcoming.empty"))}</p>`
+                : `<p>${escapeHtml(i18n.translate("ui.app.dashboard.element.calendar_upcoming.empty"))}</p>`
       }
     `,
         },
@@ -212,8 +218,8 @@ export async function mount(root, { signal } = {}) {
         preferenceKey: "dashboard-layout",
         i18n,
         pageContext: {
-            title: i18n.t("ui.reuse.dashboard"),
-            subtitle: i18n.t("ui.app.dashboard.page_subtitle"),
+            title: i18n.translate("ui.reuse.dashboard"),
+            subtitle: i18n.translate("ui.app.dashboard.page_subtitle"),
         },
     });
 
