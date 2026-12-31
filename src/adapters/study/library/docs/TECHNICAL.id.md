@@ -4,6 +4,56 @@ Antarmuka publik dan aturan operasional Pustaka Pembelajaran.
 
 ## Antarmuka
 
+### Kontrak API HTTP
+
+Semua jalur di bawah relatif terhadap `/api/v1/study/library`. Rute terlebih dahulu meminta sesi terautentikasi; layanan memakai akun dan peran sesi, bukan aktor dari klien. Respons JSON yang berhasil memakai `{data: ...}`; pembacaan biner langsung mengembalikan byte. Masukan JSON harus berupa objek dan dibatasi 5 MiB. `location` adalah `{scope: "global" | "class" | "user", scopeId?: string}`; layanan memvalidasi tujuan dan akses. `entry` adalah `LibraryEntryInput` dengan `schemaId`, `layer`, `label` wajib serta bidang dan relasi sesuai skema. Tipe dan kapabilitas pemilik didefinisikan di `types.ts` dan `contracts.ts`.
+
+| Metode dan jalur                              | Masukan                                                                   | Status dan data berhasil                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                               | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                         | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                               | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*`          | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                         | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                                       | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                                 | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                                    | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`                   | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                         | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                         | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                                    | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                                    | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`             | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                         | `200 {id, metadata, fields?, capabilities?, searchable?}[]`      |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label, refresh?}}` | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                               | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                           | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                               | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                                 | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination}` / `{entryId, proposedEntry}`                     | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                                       | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                                    | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                         | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                                       | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                           | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                         | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                                    | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                                 | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                         | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                         | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                         | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                                    | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                         | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                                    | `200 bytes`                                                      |
+
+Parameter kueri opsional ditandai `?` dan yang dapat diulang `*`. Nilai bawaan `scope` adalah `global`; ID jalur dikodekan dalam URL. Pada `POST /push-requests`, nilai `proposedEntry` yang tidak null dan bernilai benar memilih permintaan sunting serta mengabaikan `destination`; jika tidak, `destination` menentukan promosi. Nilai status: `pending`, `approved`, `rejected`, `withdrawn`.
+
+Daftar dan detail disaring menurut pendaftaran bahasa akun saat ini, termasuk administrator. Pencarian kamus tanpa pendaftaran menampilkan hasil penyedia tanpa kecocokan Pustaka khusus akun. Rencana penghapusan hanya baca; penghapusan memerlukan pilihan daftar blokir Boolean eksplisit. Permintaan peninjauan bukan mutasi yang diterapkan; penggabungan dan pemindahan dapat langsung mengembalikan hasil (200) atau membuat permintaan (201).
+
+Pembacaan media mengembalikan tipe MIME tersimpan, panjang byte, dan `X-Content-Type-Options: nosniff`. Gambar dan aset paket memakai `Cache-Control: private, no-store` serta `Content-Security-Policy: sandbox; default-src 'none'`; audio entri memakai `private, no-cache`. Kedua unggahan menerima byte mentah dengan tipe MIME yang didukung dan batas 5 MiB. Layanan memvalidasi akses dan format media; unggahan gambar mengembalikan referensi berkas sementara.
+
+Kesalahan memakai `{error: {code, ...}}`: 400 untuk kesalahan validasi yang dikenali, 401 tanpa autentikasi, 403 untuk operasi terlarang atau tidak dapat diedit, 404 jika sumber daya tidak ditemukan, 409 untuk konflik yang dikenali dengan ID konflik valid atau audio yang berubah, 413 untuk data terlalu besar, 502 untuk kegagalan penyedia Jisho yang dikenali, serta 500 dengan `request_failed` untuk kegagalan tak terduga. Pemetaan tepat terdapat di `routes/failures.ts`. Detail yang hilang atau tidak diizinkan mengembalikan `not_found`.
+
 ### Resolusi, API, dan UI
 
 Anak bersarang tetap tersedia sebagai subpohon lengkap: mengarahkan penunjuk atau memfokuskan anak yang terbuka menampilkan semua anak langsungnya tanpa menutup jalur saudara. Petunjuk tekan lama tampil dalam satu baris terpotong di area bawah kartu yang disediakan saat diarahkan, sehingga teks bantuan yang membungkus tidak menutupi isi pratinjau. Kartu anak yang diarahkan mempertahankan permukaan terangkat yang sepenuhnya opak agar kartu di bawahnya tidak terlihat menembus.
@@ -436,7 +486,7 @@ Administrator membuat kartu langsung di ruang nama global tanpa kontrol Publikas
 
 ### Pencarian mengisi penyusun kartu
 
-Pencarian kamus langsung mengisi penyusun kartu yang terbuka dan menyimpan semua definisi serta pelafalan yang dikembalikan tanpa popup hasil atau langkah Terapkan. Nilai yang sudah ada memerlukan konfirmasi penggantian sebelum permintaan; pembatalan serta pencarian kosong atau gagal mempertahankan kartu saat ini. Pencarian Pola Goresan yang berhasil menyembunyikan tombolnya. URL sumber kamus disimpan dalam data sumber tersembunyi, bukan ditampilkan sebagai tautan.
+Nilai penyusun yang sudah ada memerlukan konfirmasi penggantian sebelum pencarian (kecuali impor hasil pencarian yang sudah dipilih). Penolakan, hasil kosong, atau kegagalan permintaan sebelum penerapan mempertahankan draf. Pencarian pola goresan terfokus hanya menerapkan saran pertama jika berisi goresan, tanpa membuka pemilih. Impor kamus mengikuti kontrak pemilihan di bawah. URL sumber disimpan dalam data sumber tersembunyi, bukan sebagai tautan.
 
 ### Impor yang terselesaikan dan definisi yang dapat diedit
 
@@ -452,7 +502,7 @@ Impor kamus menyelesaikan pelafalan lengkap ke Kana terpasang melalui kecocokan 
 
 ### Pemilihan hasil kamus
 
-Pembuatan kosakata memakai satu input kartu gabungan tanpa judul Input yang berlebihan. Pencarian kamus berada tepat di bawahnya dan mencari teks lengkap, termasuk komponen kartu yang dipilih. Pelafalan kosakata dimasukkan secara manual atau diimpor dari kamus, bukan dibuat dari bacaan Kanji. Satu hasil langsung mengisi editor; beberapa hasil membuka daftar horizontal pratinjau kartu dengan judul “Beberapa kecocokan ditemukan”. Pilih kandidat lalu konfirmasi untuk mengimpor bidang, pelafalan, definisi, tag, dan hubungan. Konfirmasi dinonaktifkan sampai kandidat dipilih. Pembatalan mempertahankan editor dan tidak membuat definisi. Teks kartu yang dikonfirmasi kamus dapat dikirim; perubahan teks berikutnya perlu diselesaikan kembali. Pelafalan kalimat tetap berasal dari komponennya dan pencarian kamus untuk kalimat tetap dinonaktifkan.
+Pencarian penyusun memakai label lengkap termasuk komponen yang disusun. Pelafalan kosakata ditulis atau diimpor, bukan dihasilkan dari bacaan Kanji. Saran dengan label ternormalisasi yang sama dikelompokkan dengan menggabungkan bacaan, definisi, dan tag. Satu kecocokan persis setelah normalisasi langsung diterapkan. Jika tidak, pemilih menampilkan pratinjau; memilih kandidat langsung menerapkannya dan mengganti input jika label berbeda. Lanjutkan atau menutup pemilih tanpa pilihan memakai kecocokan persis jika tersedia; jika tidak, Lanjutkan dinonaktifkan. Tanpa kecocokan persis, penutupan tidak menerapkan apa pun atau membuat definisi. Perubahan teks bebas yang telah dikonfirmasi membatalkan persetujuan pencariannya. Pelafalan kalimat diturunkan dari komponen; pencarian kamus untuk kalimat dinonaktifkan.
 
 ### Input kosakata dipertahankan
 
@@ -468,7 +518,9 @@ Validasi masukan, pola pengenal, bahasa definisi, dan arah varian memakai fungsi
 
 ### Pencarian kamus dan cache
 
-Cognis core mengelola cache kamus melalui `core:cache`. Kueri tersimpan menjadi dingin setelah satu jam; penggunaan berikutnya memeriksa perubahan pada penyedia. Hasil yang berubah menunggu batas penerbitan dua belas jam, sementara isi yang tidak berubah tetap dipertahankan. Kueri bersamaan berbagi satu pemeriksaan; kegagalan pemeriksaan mempertahankan hasil terakhir yang berhasil. Status cache bertahan setelah mulai ulang. Modul mengambil data penyedia tanpa menjadwalkan kueri atau menyimpan cache respons sendiri. Jisho tidak menyediakan umpan perubahan ringan, sehingga pemeriksaan memerlukan respons pencarian biasa. Tidak ada kontrol Muat Ulang manual. Tautan pelafalan dan kartu selalu diselesaikan terhadap konten yang saat ini dapat diakses.
+Pencarian menerima string tidak kosong dengan panjang maksimum 100 unit kode UTF-16 sebelum dan sesudah normalisasi Unicode NFKC, pemangkasan dan penggabungan spasi. Penemuan dan pencarian memerlukan penyedia yang dapat dicari dengan kapabilitas `dictionary`; keduanya hanya memakai lapisan yang didukung penyedia dan tidak dinonaktifkan melalui `dictionary_lookup: false`. Kunci cache mencakup ID dan revisi cache penyedia, ID dan versi skema, serta kueri ternormalisasi. Hasil membawa ID skema dan lapisan serta sidik jari `dictionarySource: {cacheKey, resultKey}`; makna yang berbeda tetap terpisah terlepas dari peringkat. Cache bersama tidak memuat tautan kartu khusus akun. Setelah memperoleh hasil cache, Pustaka mencocokkan hanya kartu yang saat ini dapat dibaca dan tidak tersembunyi pada cakupan akun terdaftar; `existingEntryId` tidak ada jika tidak cocok atau akun tidak terdaftar pada bahasa tersebut. Pencarian baru dan dari cache menjalankan alur terdaftar `study:library:search`.
+
+Core memiliki kebijakan cache melalui `core:cache`. Snapshot yang masih berlaku diperiksa ketika dipakai setelah satu jam, menerbitkan perubahan pada penggunaan berikutnya setelah interval penerbitan dua belas jam, dan kedaluwarsa setelah 24 jam tanpa pemeriksaan berhasil. Pemuatan bersamaan berbagi satu pemeriksaan. Kegagalan pemeriksaan snapshot yang masih berlaku mempertahankan hasil terbit; kegagalan pemuatan pertama atau setelah kedaluwarsa menggagalkan pencarian. Pustaka menyimpan snapshot setelah mulai ulang, menghapus yang kedaluwarsa saat menulis, dan membatasi penyimpanan hingga 1.024 kunci kueri dengan menghapus entri lain yang paling cepat kedaluwarsa terlebih dahulu. `cached` menandai snapshot tersimpan yang masih berlaku; `cachedAt` adalah waktu penerbitan, bukan waktu pemeriksaan terakhir. Modul mengambil hasil penyedia tanpa menjadwalkan penyegaran atau mengelola cache host. Pemeriksaan Jisho memerlukan respons pencarian biasa; tidak ada kontrol penyegaran manual.
 
 ### Peninjauan dan pemindahan
 
@@ -476,13 +528,11 @@ Administrator dan pemilik langsung memindahkan kartu pribadi ke cakupan bersama 
 
 ### Resolusi Kamus yang Efisien
 
-Hasil kamus ditampilkan setelah referensi berhasil dimuat. Pratinjau hanya mengambil ID entri atau ID penyedia yang dirujuk serta karakter dasar untuk pelafalan. Seluruh pustaka karusel dimuat saat membuka editor atau kartu tertaut. Daftar entri memuat referensi sekaligus, bukan per kartu. Daftar permintaan menggunakan baris yang tersedia dan tidak membaca sumber untuk permintaan tanpa izin atau yang sudah selesai. Pencarian dan tinjauan memakai pemilih visibilitas yang sama untuk kolom tersembunyi. Penulisan cache menghapus hasil kamus yang kedaluwarsa dan menyimpan hingga 1.024 kueri dengan menghapus hasil yang paling cepat kedaluwarsa terlebih dahulu. Relokasi yang disetujui menjalankan alur terdaftar yang sama dengan relokasi langsung di dalam transaksi keputusan.
+Hasil kamus ditampilkan setelah referensi berhasil dimuat. Pratinjau hanya mengambil ID entri atau ID penyedia yang dirujuk serta karakter dasar untuk pelafalan. Seluruh pustaka karusel dimuat saat membuka editor atau kartu tertaut. Daftar entri memuat referensi sekaligus, bukan per kartu. Daftar permintaan menggunakan baris yang tersedia dan tidak membaca sumber untuk permintaan tanpa izin atau yang sudah selesai. Pencarian dan tinjauan memakai pemilih visibilitas yang sama untuk kolom tersembunyi. Relokasi yang disetujui menjalankan alur terdaftar yang sama dengan relokasi langsung di dalam transaksi keputusan.
 
 Daftar referensi mempertahankan urutan dan jumlah kemunculan setiap karakter. Untuk `test`, urutannya adalah `t`, `e`, `s`, `t`. Kedua huruf `t` menautkan kartu yang sama.
 
-Saat membuat kartu, Cognis memeriksa hasil pilihan terhadap cache kamus dan menyimpan sidik jarinya. Setiap pencarian memeriksa akses kartu secara terpisah agar tautan pribadi tidak masuk ke cache bersama.
-
-Hasil dari cache juga menjalankan alur pencarian terdaftar agar kait ekstensi diterapkan secara konsisten.
+Jika input pembuatan memuat `dictionarySource`, Pustaka menyimpan kunci hasil hanya jika kedua hash memiliki format yang diharapkan dan snapshot tersimpan cocok dengan kunci hasil, skema, lapisan, dan label ternormalisasi. Sumber yang tidak terverifikasi tidak menghasilkan sidik jari kamus tersimpan.
 
 Navigasi belajar hanya meminta tinjauan tertunda; halaman Permintaan tetap menampilkan riwayat status lengkap.
 
@@ -514,7 +564,7 @@ Kolom wajib yang belum ada dilengkapi melalui penyedia pencarian tambahan yang t
 
 ### Identitas dan Impor Kartu
 
-Konflik penggabungan menjalankan alur terdaftar: administrator menerapkan tambahan langsung, sedangkan pelajar mengajukan tinjauan untuk kartu bersama. Komposisi masukan dan nilai tunggal asli dipertahankan; bacaan, makna, tag, dan graf bacaan tersembunyi yang memenuhi syarat ditambahkan. Dependensi pribadi tidak dapat masuk ke graf bersama; penggabungan gagal mempertahankan draf. Hasil kamus dengan komposisi sama menggabungkan bacaan dan makna. Ejaan diperluas langsung diterapkan saat dipilih, sedangkan Lanjutkan atau menutup pemilih menggunakan komposisi persis. Bacaan impor ditelusuri melalui kartu tersembunyi ke Kana individual; penyuntingan mengganti tautan kelompok lama. Pembuatan berhasil menampilkan notifikasi singkat. Karusel dengan relasi sama mempertahankan pilihan satu sama lain, termasuk penghubung kalimat.
+Konflik penggabungan menjalankan alur terdaftar: administrator menerapkan tambahan langsung, sedangkan pelajar mengajukan tinjauan untuk kartu bersama. Komposisi masukan dan nilai tunggal asli dipertahankan; bacaan, makna, tag, dan graf bacaan tersembunyi yang memenuhi syarat ditambahkan. Dependensi pribadi tidak dapat masuk ke graf bersama; penggabungan gagal mempertahankan draf. Bacaan impor ditelusuri melalui kartu tersembunyi ke Kana individual; penyuntingan mengganti tautan kelompok lama. Pembuatan berhasil menampilkan notifikasi singkat. Karusel dengan relasi sama mempertahankan pilihan satu sama lain, termasuk penghubung kalimat.
 
 Filter mencerminkan konten terlihat pada lapisan terpilih. Relokasi mempertahankan identitas kartu dan mencatat `relocatedAt`; kartu yang dipindahkan tidak dilaporkan sebagai baru, termasuk setelah perpindahan pribadi/bersama berulang. Kartu global baru dan konten penyedia baru tetap mendapat notifikasi. Permintaan menyimpan konteks kartu turunan asli beserta detail dan makna. Riwayat berizin mempertahankannya setelah relokasi; sumber yang dihapus ditampilkan sebagai tidak tersedia.
 

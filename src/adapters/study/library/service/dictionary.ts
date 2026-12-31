@@ -18,6 +18,24 @@ export interface LibraryDictionaryResult extends LibraryLookupSuggestion {
     layer: string;
 }
 
+function isSearchableDictionary(provider: LibraryLookupProvider) {
+    return (
+        provider.searchable === true &&
+        provider.capabilities?.includes("dictionary")
+    );
+}
+
+function searchableLayers(
+    provider: LibraryLookupProvider,
+    schema: LibrarySchema,
+) {
+    return schema.layers.filter(
+        (layer) =>
+            layer.dictionary_lookup !== false &&
+            provider.supports(schema, layer),
+    );
+}
+
 export class LibraryDictionarySearch {
     private readonly cache?: ProbeCache<LibraryDictionaryResult[]>;
 
@@ -46,22 +64,14 @@ export class LibraryDictionarySearch {
             .filter((schema) => !language || schema.language === language)
             .flatMap((schema) =>
                 registered
-                    .filter(
-                        (provider) =>
-                            provider.searchable === true &&
-                            provider.capabilities?.includes("dictionary"),
-                    )
+                    .filter(isSearchableDictionary)
                     .map((provider) => ({
                         id: provider.id,
                         metadata: provider.metadata,
                         schemaId: schema.id,
-                        layers: schema.layers
-                            .filter(
-                                (layer) =>
-                                    layer.dictionary_lookup !== false &&
-                                    provider.supports(schema, layer),
-                            )
-                            .map(({ id }) => id),
+                        layers: searchableLayers(provider, schema).map(
+                            ({ id }) => id,
+                        ),
                     }))
                     .filter(({ layers }) => layers.length),
             );
@@ -82,10 +92,7 @@ export class LibraryDictionarySearch {
             .trim()
             .replace(/\s+/g, " ");
         if (!query || query.length > 100) throw new Error("invalid_query");
-        if (
-            provider.searchable !== true ||
-            !provider.capabilities?.includes("dictionary")
-        )
+        if (!isSearchableDictionary(provider))
             throw new Error("lookup_provider_not_searchable");
         const key = createHash("sha256")
             .update(
@@ -103,44 +110,36 @@ export class LibraryDictionarySearch {
         const response = await this.cache.read(key, async () =>
             (
                 await Promise.all(
-                    schema.layers
-                        .filter(
-                            (layer) =>
-                                layer.dictionary_lookup !== false &&
-                                provider.supports(schema, layer),
-                        )
-                        .map(async (layer) =>
-                            (await lookup(layer.id, query)).map((result) => {
-                                const label = result.label || query;
-                                // Preserve distinct senses of a spelling independently of provider ranking.
-                                const { confidence, ...identity } = result;
-                                const resultKey = createHash("sha256")
-                                    .update(
-                                        canonicalJson([
-                                            provider.id,
-                                            schema.id,
-                                            layer.id,
-                                            { ...identity, label },
-                                        ]),
-                                    )
-                                    .digest("hex");
-                                return {
-                                    ...result,
-                                    confidence,
-                                    label,
-                                    schemaId: schema.id,
-                                    layer: layer.id,
-                                    dictionarySource: {
-                                        cacheKey: key,
-                                        resultKey,
-                                    },
-                                };
-                            }),
-                        ),
+                    searchableLayers(provider, schema).map(async (layer) =>
+                        (await lookup(layer.id, query)).map((result) => {
+                            const label = result.label || query;
+                            const { confidence, ...identity } = result;
+                            const resultKey = createHash("sha256")
+                                .update(
+                                    canonicalJson([
+                                        provider.id,
+                                        schema.id,
+                                        layer.id,
+                                        { ...identity, label },
+                                    ]),
+                                )
+                                .digest("hex");
+                            return {
+                                ...result,
+                                confidence,
+                                label,
+                                schemaId: schema.id,
+                                layer: layer.id,
+                                dictionarySource: {
+                                    cacheKey: key,
+                                    resultKey,
+                                },
+                            };
+                        }),
+                    ),
                 )
             ).flat(),
         );
-        // The provider cache is shared. Resolve card visibility afresh for each viewer.
         const matches =
             readable.length && response.value.length
                 ? await this.store.dictionaryMatches(

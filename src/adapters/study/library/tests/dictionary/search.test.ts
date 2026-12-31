@@ -7,6 +7,7 @@ import test from "node:test";
 import { LibraryService } from "../../service/index.js";
 import { LibraryDictionarySearch } from "../../service/dictionary.js";
 import { schema } from "../fixtures/service-schema.js";
+import type { LibrarySchema } from "../../types.js";
 
 const provider = {
     id: "dictionary",
@@ -102,6 +103,70 @@ test("dictionary search retries failures and exposes only searchable supported l
         dictionary.search(provider, schema(1), "", lookup),
         /invalid_query/,
     );
+});
+
+test("dictionary discovery and search share provider and layer eligibility", async () => {
+    const dictionary = new LibraryDictionarySearch(
+        {
+            dictionaryCache: async () => null,
+            saveDictionaryCache: async () => {},
+        } as never,
+        createProbeCache,
+    );
+    const languageSchema: LibrarySchema = {
+        ...schema(1),
+        layers: [
+            ...schema(1).layers,
+            {
+                id: "excluded",
+                metadata: { labels: { en: "Excluded" } },
+                dictionary_lookup: false,
+            },
+            { id: "unsupported", metadata: { labels: { en: "Unsupported" } } },
+        ],
+    };
+    const supported = {
+        ...provider,
+        supports: (
+            _schema: typeof languageSchema,
+            layer: (typeof languageSchema.layers)[number],
+        ) => layer.id !== "unsupported",
+    };
+    const strokeOnly = {
+        ...provider,
+        id: "stroke",
+        capabilities: ["strokePattern"] as const,
+    };
+    const providers = dictionary.providers(
+        [supported, strokeOnly],
+        [languageSchema],
+    );
+    assert.deepEqual(
+        providers.map(({ id, layers }) => ({ id, layers })),
+        [{ id: supported.id, layers: ["units"] }],
+    );
+    const calls: Array<[string, string]> = [];
+    const lookup = async (layer: string, query: string) => {
+        calls.push([layer, query]);
+        return [];
+    };
+    const result = await dictionary.search(
+        supported,
+        languageSchema,
+        "  Ｗｏｒｄ　　ｔｅｓｔ  ",
+        lookup,
+    );
+    assert.equal(result.query, "Word test");
+    assert.deepEqual(calls, [["units", "Word test"]]);
+    await assert.rejects(
+        dictionary.search(strokeOnly, languageSchema, "Word", lookup),
+        /not_searchable/,
+    );
+    await assert.rejects(
+        dictionary.search(supported, languageSchema, "㍿".repeat(26), lookup),
+        /invalid_query/,
+    );
+    assert.equal(calls.length, 1);
 });
 
 test("dictionary search invokes its registered flow for fresh and cached queries", async () => {
