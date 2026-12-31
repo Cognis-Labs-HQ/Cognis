@@ -9,3 +9,4 @@ TFA が必要な場合に未使用のバックアップコード、有効な使�
 ## コミット
 
 - [cde5ac4](https://github.com/Cognis-Labs-HQ/Cognis/commit/cde5ac4c306db1e375401eb11a7b7e4723abb503)
+- [71cc113](https://github.com/Cognis-Labs-HQ/Cognis/commit/71cc113d546d6dc45a00c0688b0213404e2109f7)
