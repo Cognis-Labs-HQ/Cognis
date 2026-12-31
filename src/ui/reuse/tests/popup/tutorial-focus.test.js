@@ -249,6 +249,39 @@ test("unrelated popup focus still interrupts a pending trigger", async (context)
     await popup.dismiss();
 });
 
+for (const matching of [true, false]) {
+    test(
+        matching
+            ? "a waiting overlay step lets its declared popup open and delegates focus when the target resolves"
+            : "an unrelated popup still interrupts a waiting overlay step",
+        async (context) => {
+            const fixture = await tutorialFixture(context);
+            const waiting = await fixture.guide(null, {
+                target: null,
+                waiting: true,
+            });
+            const popup = await fixture.open({
+                onOpen(overlay) {
+                    if (matching) overlay.dataset.tutorialFixture = "";
+                },
+            });
+            assert.ok(popup.overlay.contains(fixture.document.activeElement));
+            await new Promise((resolve) =>
+                fixture.window.requestAnimationFrame(resolve),
+            );
+            assert.equal(waiting.actions.includes("modal"), !matching);
+            assert.equal(waiting.panel.isConnected, matching);
+            waiting.controller.abort();
+            if (matching) {
+                const resolved = await fixture.guide(popup);
+                focusAction(fixture, resolved, "next");
+                resolved.controller.abort();
+            }
+            await popup.dismiss();
+        },
+    );
+}
+
 for (const cancel of [false, true]) {
     test(
         cancel

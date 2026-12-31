@@ -292,12 +292,10 @@ export function createTutorialView({ document, hostI18n, loadStyles, ctx }) {
         function popupOwnsFocus() {
             const active = activePopup(document);
             if (!active || active === acceptedPopup) return false;
-            // A warm popup can focus before the trigger's deferred click runs.
-            // Leave focus with that exact popup until the next step delegates it.
             if (
                 !acceptedPopup &&
                 !openingPopup &&
-                interactionPending &&
+                (interactionPending || (waiting && !missing)) &&
                 step.popup &&
                 active.matches(step.popup)
             )
