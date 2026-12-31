@@ -18,6 +18,10 @@ Schlägt eine Aktualisierung fehl, bleiben Ihre bestätigte Reaktion und Ihre Te
 
 Reaktionsanzeigen verwenden dieselbe Aggregations- und Darstellungslogik; doppelte Emoji-Varianten und Namen werden einheitlich behandelt. Die Dokumentation von Nachrichten trennt Anwenderabläufe von technischen Schnittstellenverträgen. Repository-Regeln und Prüfungen verlangen knappe, aktuelle Spezifikationen, eindeutige Abschnittsüberschriften und keine neuen erklärenden Codekommentare.
 
+## Beispielhafte Maintainer-Reviews
+
+Quellverknüpfte Beispiele aus Maintainer-Reviews ergänzen die kompakten Anweisungen, insbesondere für Wiederverwendung, Testintegrität, Lebenszyklus und CLI-Zuständigkeit.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

@@ -18,6 +18,10 @@ If an update fails, your confirmed reaction stays visible and your text stays se
 
 Reaction displays share one aggregation and rendering implementation, so duplicate emoji variants and reactor names are handled consistently. Messages documentation separates user procedures from developer reference contracts. Repository guidance and checks enforce concise, current specifications, unique section headings and no new explanatory code comments.
 
+## Representative maintainer review guidance
+
+Retain source-linked examples of maintainer feedback alongside the concise contributor instructions, including reusable components, test integrity, lifecycle cleanup and CLI ownership.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
