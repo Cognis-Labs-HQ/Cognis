@@ -22,6 +22,10 @@ Reaction displays share one aggregation and rendering implementation, so duplica
 
 Retain source-linked examples of maintainer feedback alongside the concise contributor instructions, including reusable components, test integrity, lifecycle cleanup and CLI ownership.
 
+## Residual compliance and reader identity
+
+Preserve the remaining actionable contributor requirements and test the language-aware comment exceptions and documentation-role diagnostics. Rehydrate a changed reader avatar without replacing unaffected message content or other reader avatars.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

@@ -22,6 +22,10 @@ Reaktionsanzeigen verwenden dieselbe Aggregations- und Darstellungslogik; doppel
 
 Quellverknüpfte Beispiele aus Maintainer-Reviews ergänzen die kompakten Anweisungen, insbesondere für Wiederverwendung, Testintegrität, Lebenszyklus und CLI-Zuständigkeit.
 
+## Weitere Konformität und Leseridentität
+
+Verbleibende konkrete Beitragsregeln bleiben erhalten; Tests prüfen sprachabhängige Kommentarausnahmen und Dokumentationsdiagnosen. Geänderte Leseravatare werden neu geladen, ohne unveränderte Nachrichten oder andere Avatare zu ersetzen.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

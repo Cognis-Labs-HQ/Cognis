@@ -203,6 +203,7 @@ for (const language of languages) {
         for (const example of [
             "```js\nconst client = ctx.capabilities.require('example');\n```",
             "~~~typescript\nconst value = 1;\n~~~",
+            "~~~http\nPOST /api/v1/example HTTP/1.1\nContent-Type: application/json\n\n{}\n~~~",
             "Resolve `ctx.requireCapability` to register the integration.",
         ]) {
             assert.ok(
@@ -229,3 +230,18 @@ for (const language of languages) {
             );
     });
 }
+
+test("README diagnostic distinguishes developer contracts from operator procedures", () => {
+    const baseline = markdown("readme", "en");
+    const issues = validateMarkdown(
+        baseline +
+            "\n```js\nconst client = ctx.capabilities.require('example');\n```\n",
+        "readme",
+        "en",
+    );
+    assert.ok(
+        issues.includes(
+            "README is for non-technical readers; move user procedures and operator examples to USAGE, developer integration examples and API contracts to TECHNICAL",
+        ),
+    );
+});

@@ -70,6 +70,21 @@ function updateChildren(parent, next) {
 export function patchThreadContent(container, markup) {
     const template = container.ownerDocument.createElement("template");
     template.innerHTML = markup;
+    for (const status of template.content.querySelectorAll(
+        ".messages-message-status--read[data-readers]",
+    )) {
+        const readers = JSON.parse(decodeURIComponent(status.dataset.readers));
+        for (const [index, avatar] of Array.from(status.children).entries()) {
+            const reader = readers[index];
+            if (reader)
+                avatar.dataset.threadKey = JSON.stringify([
+                    reader.accountId,
+                    reader.handle,
+                    reader.displayName,
+                    reader.avatarKey,
+                ]);
+        }
+    }
     updateChildren(container, template.content);
     invalidateMarkup(container);
 }

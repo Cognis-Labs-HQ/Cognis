@@ -110,3 +110,51 @@ test("failed gap reads leave the last continuous view available for retry", asyn
     assert.ok(state.body("row-75"));
     assert.equal(state.body("row-9"), body);
 });
+
+test("reader avatar identity and key changes replace only affected hydrated receipts", async (context) => {
+    const state = createRenderer();
+    context.after(state.dispose);
+    const alice = {
+        accountId: "alice",
+        handle: "alice",
+        displayName: "Alice",
+        avatarKey: "old",
+    };
+    const bob = {
+        accountId: "bob",
+        handle: "bob",
+        displayName: "Bob",
+        avatarKey: "other",
+    };
+    state.messages = [message("first", 1, { readBy: [alice, bob] })];
+    await state.render();
+    const body = state.body("first");
+    const snapshot = select(
+        state.document,
+        body.querySelector("strong").firstChild,
+    );
+    const receipts = () =>
+        Array.from(state.container.querySelectorAll(".messages-status-avatar"));
+    const [oldAlice, oldBob] = receipts();
+    for (const avatar of receipts()) {
+        const image = state.document.createElement("img");
+        image.src = "https://example.test/hydrated";
+        avatar.replaceChildren(image);
+    }
+    alice.avatarKey = "new";
+    await state.render();
+    assert.notEqual(receipts()[0], oldAlice);
+    assert.equal(receipts()[0].querySelector("img"), null);
+    assert.equal(receipts()[1], oldBob);
+    assert.ok(oldBob.querySelector("img"));
+    const newAlice = receipts()[0];
+    state.messages[0].readBy = [bob, alice];
+    await state.render();
+    assert.deepEqual(receipts(), [oldBob, newAlice]);
+    alice.avatarKey = null;
+    await state.render();
+    assert.equal(receipts()[0], oldBob);
+    assert.notEqual(receipts()[1], newAlice);
+    assert.equal(state.body("first"), body);
+    assert.equal(snapshot.selection.toString(), snapshot.text);
+});

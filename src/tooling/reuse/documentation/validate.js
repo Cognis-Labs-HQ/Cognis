@@ -23,7 +23,8 @@ export function documentName(kind, language) {
 }
 
 export function validateMarkdown(markdown, kind, language) {
-    const { prose, issues, hasCode, codeLanguages } = markdownLayout(markdown);
+    const { prose, issues, hasCode, codeLanguages, hasHttpContract } =
+        markdownLayout(markdown);
     issues.push(...contentIssues(prose));
     const headings = [...prose.matchAll(/^(#{1,6})\s+(.+)$/gm)];
     if (
@@ -111,15 +112,16 @@ export function validateMarkdown(markdown, kind, language) {
             ))
     )
         issues.push(
-            "README is for non-technical readers; move examples to USAGE and endpoints to TECHNICAL",
+            "README is for non-technical readers; move user procedures and operator examples to USAGE, developer integration examples and API contracts to TECHNICAL",
         );
     if (
         kind === "usage" &&
-        ([...codeLanguages].some((codeLanguage) =>
-            /^(?:js|javascript|ts|typescript|jsx|tsx|mjs|cjs|mts|cts)$/.test(
-                codeLanguage,
-            ),
-        ) ||
+        (hasHttpContract ||
+            [...codeLanguages].some((codeLanguage) =>
+                /^(?:js|javascript|ts|typescript|jsx|tsx|mjs|cjs|mts|cts)$/.test(
+                    codeLanguage,
+                ),
+            ) ||
             /\bctx\.(?:capabilities|requireCapability|contributeCapability|registerFlow)\b|\buiCtx\.capabilities\b/.test(
                 prose,
             ))

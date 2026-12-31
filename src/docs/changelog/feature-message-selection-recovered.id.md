@@ -22,6 +22,10 @@ Tampilan reaksi memakai implementasi agregasi dan perenderan bersama sehingga va
 
 Contoh tinjauan pengelola dengan tautan sumber melengkapi petunjuk ringkas, termasuk penggunaan ulang, integritas pengujian, siklus hidup dan kepemilikan CLI.
 
+## Kepatuhan lanjutan dan identitas pembaca
+
+Pertahankan aturan kontribusi lain yang dapat diterapkan; uji pengecualian komentar sesuai bahasa dan diagnostik peran dokumentasi. Muat ulang avatar pembaca yang berubah tanpa mengganti pesan atau avatar lain yang tidak berubah.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

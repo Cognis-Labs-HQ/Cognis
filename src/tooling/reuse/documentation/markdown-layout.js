@@ -5,6 +5,7 @@ export function markdownLayout(markdown) {
     let hasCode = false;
     const codeLanguages = new Set();
     let codeStart = 0;
+    let hasHttpContract = false;
     const lines = [];
     for (let line of markdown.split("\n")) {
         if (!fence) {
@@ -44,7 +45,15 @@ export function markdownLayout(markdown) {
                 !marker[2].trim()
             )
                 fence = "";
-            else if (line.trim()) lines[codeStart] = "Code example";
+            else if (line.trim()) {
+                lines[codeStart] = "Code example";
+                if (
+                    /^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\/\S*\s+HTTP\/\d(?:\.\d)?\s*$/.test(
+                        line.trim(),
+                    )
+                )
+                    hasHttpContract = true;
+            }
             lines.push("");
             continue;
         }
@@ -79,5 +88,11 @@ export function markdownLayout(markdown) {
         if ((index > 0 && lines[index - 1].trim()) || lines[index + 1]?.trim())
             issues.push("Separate headings from content with blank lines");
     }
-    return { prose: lines.join("\n"), issues, hasCode, codeLanguages };
+    return {
+        prose: lines.join("\n"),
+        issues,
+        hasCode,
+        codeLanguages,
+        hasHttpContract,
+    };
 }

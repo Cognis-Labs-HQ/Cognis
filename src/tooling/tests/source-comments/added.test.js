@@ -85,3 +85,41 @@ test("CSS unquoted URL content is not a comment", () => {
         ["real"],
     );
 });
+
+test("language-specific directives do not exempt inert prose in CSS and HTML", () => {
+    const css =
+        "/* eslint prose */ /* @ts-ignore */ /* prettier-ignore */ /* SPDX-License-Identifier: AGPL-3.0-only */";
+    assert.deepEqual(
+        addedSourceCommentIssues("", css, "css").map((issue) => issue.text),
+        ["eslint prose", "@ts-ignore"],
+    );
+    const html =
+        "<!-- eslint-disable --><!-- prettier-ignore-start --><style>/* @ts-expect-error */ /* prettier-ignore */</style><script>// @ts-ignore\nconst value = 1;\n// eslint prose\n// eslint-disable-next-line no-unused-vars\n</script><!-- prettier-ignore-end -->";
+    assert.deepEqual(
+        addedSourceCommentIssues("", html, "html").map((issue) => issue.text),
+        ["eslint-disable", "@ts-expect-error", "eslint prose"],
+    );
+    assert.equal(
+        addedSourceCommentIssues(
+            "<script>// @ts-ignore\n</script>",
+            "<style>/* @ts-ignore */</style>",
+            "html",
+        ).length,
+        1,
+    );
+});
+
+test("type-affecting JSDoc and tool directives are distinguished from ordinary annotations", () => {
+    const source =
+        "/** @type {string} */\nlet value;\n/**\n * @template T\n * @param {T} input\n * @returns {T}\n */\nfunction identity(input) { return input; }\n// @type {string}\n/** @param {string} value explanatory prose */\n// prettier-ignore irrelevant prose\n";
+    assert.deepEqual(
+        addedSourceCommentIssues("", source, "typescript").map(
+            (issue) => issue.text,
+        ),
+        [
+            "@type {string}",
+            "@param {string} value explanatory prose",
+            "prettier-ignore irrelevant prose",
+        ],
+    );
+});
