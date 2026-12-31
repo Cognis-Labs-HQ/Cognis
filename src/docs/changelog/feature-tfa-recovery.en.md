@@ -8,4 +8,4 @@ Login prompts expose unused backup codes and a valid one-time Admin Code where T
 
 ## Commits
 
-N/A
+- [cde5ac4](https://github.com/Cognis-Labs-HQ/Cognis/commit/cde5ac4c306db1e375401eb11a7b7e4723abb503)

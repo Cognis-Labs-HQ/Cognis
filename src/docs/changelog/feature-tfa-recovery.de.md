@@ -8,4 +8,4 @@ Anmeldeabfragen bieten unverbrauchte Wiederherstellungscodes und gültige einmal
 
 ## Commits
 
-N/A
+- [cde5ac4](https://github.com/Cognis-Labs-HQ/Cognis/commit/cde5ac4c306db1e375401eb11a7b7e4723abb503)

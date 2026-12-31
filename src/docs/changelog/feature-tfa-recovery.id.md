@@ -8,4 +8,4 @@ Permintaan login menampilkan kode pemulihan yang belum dipakai dan Admin Code se
 
 ## Komit
 
-N/A
+- [cde5ac4](https://github.com/Cognis-Labs-HQ/Cognis/commit/cde5ac4c306db1e375401eb11a7b7e4723abb503)
