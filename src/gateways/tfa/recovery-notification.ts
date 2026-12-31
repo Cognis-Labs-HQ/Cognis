@@ -36,7 +36,7 @@ export async function notifyLowRecoveryCodeCount(
             },
         });
     } catch (error) {
-        log?.("error", "Failed to dispatch low recovery-code notification.", {
+        log?.("error", "tfa_recovery_code_notification_failed", {
             component: "tfa-gateway",
             operation: "notify_low_recovery_codes",
             accountId,
