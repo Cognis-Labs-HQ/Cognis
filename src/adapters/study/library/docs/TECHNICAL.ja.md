@@ -4,6 +4,56 @@
 
 ## インターフェース
 
+### HTTP API 契約
+
+以下のパスはすべて `/api/v1/study/library` からの相対パスです。ルートは最初に認証済みセッションを要求し、サービスはクライアントから渡されたアクターではなく、セッションのアカウントとロールを使用します。JSON の成功応答は `{data: ...}`、バイナリ読み取りはバイト列を直接返します。JSON 入力はオブジェクトであり、上限は 5 MiB です。`location` は `{scope: "global" | "class" | "user", scopeId?: string}` で、サービスが移動先とアクセスを検証します。`entry` は `schemaId`、`layer`、`label` を必須とし、スキーマで定義されたフィールドと関係を持つ `LibraryEntryInput` です。型とケイパビリティの正本は `types.ts` と `contracts.ts` です。
+
+| メソッドとパス                                | 入力                                                             | 成功ステータスとデータ                                           |
+| --------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                      | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                      | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*` | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                              | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                        | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                           | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`          | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                           | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                           | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`    | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                | `200 {id, metadata, searchable?}[]`                              |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label}}`  | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                      | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                  | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                      | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                        | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination, proposedEntry?}`                         | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                              | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                           | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                              | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                  | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                        | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                           | `200 bytes`                                                      |
+
+任意のクエリパラメータには `?`、繰り返し可能なものには `*` を付けています。`scope` の既定値は `global` で、パス識別子は URL エンコードします。審査申請で `proposedEntry` を指定すると編集申請になり、指定しない場合は移動先で公開申請を決定します。ステータスは `pending`、`approved`、`rejected`、`withdrawn` です。
+
+一覧と詳細の読み取りでは、管理者も含めアカウントの現在の言語履修状況に基づいて絞り込みます。未履修の言語の辞書検索では、アカウント固有のライブラリ一致情報を付与せずプロバイダー結果を返します。削除計画は読み取り専用で、削除にはブロックリスト登録の真偽値を明示する必要があります。審査申請は変更の適用とは異なります。統合と移動は即時結果 (200) または新規申請 (201) を返します。
+
+メディア取得は保存された MIME タイプ、バイト長、`X-Content-Type-Options: nosniff` を返します。画像とパッケージアセットには `Cache-Control: private, no-store` と `Content-Security-Policy: sandbox; default-src 'none'`、カード音声には `private, no-cache` を使用します。両アップロードは対応する MIME タイプの生バイト列を最大 5 MiB まで受け付けます。サービスはアクセスとメディア形式を検証し、画像のアップロードでは一時ファイル参照を返します。
+
+エラーは `{error: {code, ...}}` です。既知の入力検証エラーは 400、未認証は 401、禁止または編集不可は 403、リソースなしは 404、有効な競合 ID を伴う既知の競合または音声の変更は 409、サイズ超過は 413、既知の Jisho プロバイダーエラーは 502、予期しない失敗は `request_failed` の 500 です。正確な対応は `routes/failures.ts` を参照してください。存在しない、またはアクセスが許可されない詳細は `not_found` を返します。
+
 ### 拡張可能なブラウザー操作
 
 Libraryプロバイダーはライフサイクルに紐づくctxから`study:library:client`を公開します。すべてのゲートウェイクライアント操作は`study:library:<clientFunction>`の`before`、`execute`、`after`を通ります。例えば`study:library:createLibraryEntry`の`before`を拡張すると、`input.args`（クライアント関数の位置引数）を確認・変更でき、エラーを送出するとリクエスト前に拒否できます。`after`は`data.result`を受け取り、戻り値を調整できます。サーバー側の認可と検証は引き続き適用されます。読み取り、辞書解決、インポート、公開リクエスト、メディア変更に同じ境界を使用します。プロバイダーの解除時は実行中のリクエストを中止し、機能、フロー、フックを削除します。古いハンドルは拒否され、再有効化時には新しい操作が登録されます。

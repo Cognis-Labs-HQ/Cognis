@@ -228,6 +228,12 @@ test("asset route keeps authenticated package bytes out of shared caches", async
     assert.equal(response.statusCode, 200);
     assert.equal(response.headers["content-type"], "image/svg+xml");
     assert.equal(response.headers["cache-control"], "private, no-store");
+    assert.equal(response.headers["content-length"], "6");
+    assert.equal(response.headers["x-content-type-options"], "nosniff");
+    assert.equal(
+        response.headers["content-security-policy"],
+        "sandbox; default-src 'none'",
+    );
     assert.equal(response.payload, "<svg/>");
 });
 
@@ -286,6 +292,10 @@ test("packaged audio remains behind authenticated entry access", async () => {
     assert.equal(response.statusCode, 200);
     assert.equal(response.headers["content-type"], "audio/mpeg");
     assert.equal(response.headers["cache-control"], "private, no-cache");
+    assert.equal(response.headers["content-length"], "5");
+    assert.equal(response.headers["x-content-type-options"], "nosniff");
+    assert.equal(response.headers["content-security-policy"], undefined);
+    assert.equal(response.payload, "audio");
     assert.equal(requestedEntry, "character-a");
     assert.equal(requestedField, "audio");
 });
@@ -549,4 +559,190 @@ test("Library list and direct links check current language enrollment even for a
     languages.pop();
     assert.equal((await get("/a")).status, 404);
     assert.deepEqual((await get()).data, []);
+});
+
+test("entry and staged request images preserve access context and isolated media headers", async () => {
+    const calls: unknown[][] = [];
+    const bytes = Buffer.from("画像");
+    const route = createLibraryRoutes(
+        {
+            images: {
+                read: async (...args: unknown[]) => {
+                    calls.push(args);
+                    return { mediaType: "image/png", data: bytes };
+                },
+            },
+        } as never,
+        createAuthContext(
+            new Map([["learner", { sub: "alice", role: "user" }]]),
+        ) as never,
+    );
+    for (const surface of ["entries", "push-requests"]) {
+        const url = new URL(
+            `http://localhost/api/v1/study/library/${surface}/item%2Did/images/field%2Did/2`,
+        );
+        const denied = new ResponseRecorder();
+        await route(
+            new RequestRecorder({ method: "GET" }) as never,
+            denied as never,
+            url,
+        );
+        assert.equal(denied.statusCode, 401);
+        const response = new ResponseRecorder();
+        await route(
+            new RequestRecorder({ method: "GET", token: "learner" }) as never,
+            response as never,
+            url,
+        );
+        assert.equal(response.statusCode, 200);
+        assert.deepEqual(response.headers, {
+            "content-type": "image/png",
+            "content-length": String(bytes.byteLength),
+            "cache-control": "private, no-store",
+            "x-content-type-options": "nosniff",
+            "content-security-policy": "sandbox; default-src 'none'",
+        });
+        assert.equal(response.payload, bytes.toString());
+    }
+    assert.deepEqual(calls, [
+        [{ accountId: "alice", role: "user" }, "item-id", "field-id", 2, false],
+        [{ accountId: "alice", role: "user" }, "item-id", "field-id", 2, true],
+    ]);
+});
+
+test("entry selection routes reject non-string arrays without invoking domain mutations", async () => {
+    let invoked = false;
+    const fail = async () => {
+        invoked = true;
+        throw new Error("unexpected");
+    };
+    const route = createLibraryRoutes(
+        {
+            markEntriesViewed: fail,
+            planDeletion: fail,
+            deleteEntries: fail,
+        } as never,
+        createAuthContext(
+            new Map([["learner", { sub: "alice", role: "user" }]]),
+        ) as never,
+    );
+    for (const [method, path, code] of [
+        ["PUT", "/viewed-entries", "invalid_entry_selection"],
+        ["POST", "/entries/deletion-plan", "invalid_delete_request"],
+        ["DELETE", "/entries", "invalid_delete_request"],
+    ]) {
+        for (const entryIds of [null, "one", ["one", 2], { id: "one" }]) {
+            const response = new ResponseRecorder();
+            await route(
+                new RequestRecorder({
+                    method,
+                    token: "learner",
+                    body: JSON.stringify({
+                        entryIds,
+                        blacklistContentHashes: true,
+                    }),
+                }) as never,
+                response as never,
+                new URL(`http://localhost/api/v1/study/library${path}`),
+            );
+            assert.equal(response.statusCode, 400);
+            assert.equal(JSON.parse(response.payload).error.code, code);
+        }
+    }
+    const response = new ResponseRecorder();
+    await route(
+        new RequestRecorder({
+            method: "DELETE",
+            token: "learner",
+            body: JSON.stringify({
+                entryIds: ["one"],
+                blacklistContentHashes: "true",
+            }),
+        }) as never,
+        response as never,
+        new URL("http://localhost/api/v1/study/library/entries"),
+    );
+    assert.equal(response.statusCode, 400);
+    assert.equal(
+        JSON.parse(response.payload).error.code,
+        "invalid_delete_request",
+    );
+    assert.equal(invoked, false);
+});
+
+test("media uploads retain the selected owner, MIME type and authenticated actor", async () => {
+    const calls: unknown[] = [];
+    const upload =
+        (kind: string) =>
+        async (actor: unknown, mediaType: string, bytes: Buffer) => {
+            calls.push({ kind, actor, mediaType, bytes: bytes.toString() });
+            return { value: kind };
+        };
+    const route = createLibraryRoutes(
+        {
+            images: { upload: upload("image") },
+            uploadAudio: upload("audio"),
+        } as never,
+        createAuthContext(
+            new Map([["learner", { sub: "alice", role: "user" }]]),
+        ) as never,
+    );
+    for (const [surface, kind, mediaType] of [
+        ["images", "image", "image/png"],
+        ["audio", "audio", "audio/mpeg"],
+    ]) {
+        const url = new URL(`http://localhost/api/v1/study/library/${surface}`);
+        const denied = new ResponseRecorder();
+        await route(
+            new RequestRecorder({ method: "PUT", body: "media" }) as never,
+            denied as never,
+            url,
+        );
+        assert.equal(denied.statusCode, 401);
+        const response = new ResponseRecorder();
+        await route(
+            new RequestRecorder({
+                method: "PUT",
+                token: "learner",
+                body: "media",
+                headers: { "content-type": `${mediaType}; param=ignored` },
+            }) as never,
+            response as never,
+            url,
+        );
+        assert.equal(response.statusCode, 201);
+        assert.deepEqual(JSON.parse(response.payload), {
+            data: { value: kind },
+        });
+        const oversized = new ResponseRecorder();
+        await route(
+            new RequestRecorder({
+                method: "PUT",
+                token: "learner",
+                body: "x".repeat(5 * 1024 * 1024 + 1),
+                headers: { "content-type": mediaType },
+            }) as never,
+            oversized as never,
+            url,
+        );
+        assert.equal(oversized.statusCode, 413);
+        assert.equal(
+            JSON.parse(oversized.payload).error.code,
+            "request_body_too_large",
+        );
+    }
+    assert.deepEqual(calls, [
+        {
+            kind: "image",
+            actor: { accountId: "alice", role: "user" },
+            mediaType: "image/png",
+            bytes: "media",
+        },
+        {
+            kind: "audio",
+            actor: { accountId: "alice", role: "user" },
+            mediaType: "audio/mpeg",
+            bytes: "media",
+        },
+    ]);
 });

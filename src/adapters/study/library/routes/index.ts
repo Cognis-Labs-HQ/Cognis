@@ -33,6 +33,30 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
     }
 }
 
+function sendLibraryMedia(
+    res: ServerResponse,
+    media: { mediaType: string; data: Buffer },
+    kind: "audio" | "isolated",
+): void {
+    res.writeHead(200, {
+        "content-type": media.mediaType,
+        "content-length": String(media.data.byteLength),
+        "cache-control":
+            kind === "audio" ? "private, no-cache" : "private, no-store",
+        "x-content-type-options": "nosniff",
+        ...(kind === "isolated"
+            ? { "content-security-policy": "sandbox; default-src 'none'" }
+            : {}),
+    });
+    res.end(media.data);
+}
+
+function entrySelection(value: unknown, code: string): string[] {
+    if (!Array.isArray(value) || !value.every((id) => typeof id === "string"))
+        throw new Error(code);
+    return value;
+}
+
 function locationFrom(url: URL): LibraryLocation {
     const scope = url.searchParams.get("scope") ?? "global";
     if (scope !== "global" && scope !== "class" && scope !== "user")
@@ -78,17 +102,25 @@ export function createLibraryRoutes(
         };
         try {
             if (
-                url.pathname === "/api/v1/study/library/images" &&
-                req.method === "PUT"
+                req.method === "PUT" &&
+                [
+                    "/api/v1/study/library/images",
+                    "/api/v1/study/library/audio",
+                ].includes(url.pathname)
             ) {
+                const audio = url.pathname === "/api/v1/study/library/audio";
                 const data = await readRawBody(req, {
-                    maxBytes: MAX_IMAGE_UPLOAD_BYTES,
+                    maxBytes: audio
+                        ? MAX_AUDIO_UPLOAD_BYTES
+                        : MAX_IMAGE_UPLOAD_BYTES,
                 });
                 const mediaType = String(req.headers["content-type"] ?? "")
                     .split(";")[0]
                     .trim();
                 sendJson(res, 201, {
-                    data: await library.images.upload(actor, mediaType, data),
+                    data: audio
+                        ? await library.uploadAudio(actor, mediaType, data)
+                        : await library.images.upload(actor, mediaType, data),
                 });
                 return true;
             }
@@ -115,29 +147,7 @@ export function createLibraryRoutes(
                     Number(imageMatch[4]),
                     imageMatch[1] === "push-requests",
                 );
-                res.writeHead(200, {
-                    "content-type": image.mediaType,
-                    "content-length": String(image.data.length),
-                    "cache-control": "private, no-store",
-                    "x-content-type-options": "nosniff",
-                    "content-security-policy": "sandbox; default-src 'none'",
-                });
-                res.end(image.data);
-                return true;
-            }
-            if (
-                url.pathname === "/api/v1/study/library/audio" &&
-                req.method === "PUT"
-            ) {
-                const data = await readRawBody(req, {
-                    maxBytes: MAX_AUDIO_UPLOAD_BYTES,
-                });
-                const mediaType = String(req.headers["content-type"] ?? "")
-                    .split(";")[0]
-                    .trim();
-                sendJson(res, 201, {
-                    data: await library.uploadAudio(actor, mediaType, data),
-                });
+                sendLibraryMedia(res, image, "isolated");
                 return true;
             }
             if (
@@ -180,14 +190,7 @@ export function createLibraryRoutes(
                     sendJson(res, 404, { error: { code: "not_found" } });
                     return true;
                 }
-                res.writeHead(200, {
-                    "content-type": asset.mediaType,
-                    "content-length": String(asset.data.byteLength),
-                    "cache-control": "private, no-store",
-                    "x-content-type-options": "nosniff",
-                    "content-security-policy": "sandbox; default-src 'none'",
-                });
-                res.end(asset.data);
+                sendLibraryMedia(res, asset, "isolated");
                 return true;
             }
             if (
@@ -264,13 +267,12 @@ export function createLibraryRoutes(
                 const body = (await readJson(req)) as {
                     entryIds?: unknown;
                 };
-                if (
-                    !Array.isArray(body.entryIds) ||
-                    !body.entryIds.every((id) => typeof id === "string")
-                )
-                    throw new Error("invalid_entry_selection");
-                await library.markEntriesViewed(actor, body.entryIds);
-                sendJson(res, 200, { data: { entryIds: body.entryIds } });
+                const entryIds = entrySelection(
+                    body.entryIds,
+                    "invalid_entry_selection",
+                );
+                await library.markEntriesViewed(actor, entryIds);
+                sendJson(res, 200, { data: { entryIds } });
                 return true;
             }
             const audioMatch = url.pathname.match(
@@ -291,13 +293,7 @@ export function createLibraryRoutes(
                     body.transformation,
                     body.refresh === true,
                 );
-                res.writeHead(200, {
-                    "content-type": audio.mediaType,
-                    "content-length": String(audio.data.byteLength),
-                    "cache-control": "private, no-cache",
-                    "x-content-type-options": "nosniff",
-                });
-                res.end(audio.data);
+                sendLibraryMedia(res, audio, "audio");
                 return true;
             }
             const detailMatch = url.pathname.match(
@@ -364,12 +360,11 @@ export function createLibraryRoutes(
                 const body = (await readJson(req)) as {
                     entryIds?: unknown;
                 };
-                if (
-                    !Array.isArray(body.entryIds) ||
-                    !body.entryIds.every((id) => typeof id === "string")
-                )
-                    throw new Error("invalid_delete_request");
-                const plan = await library.planDeletion(actor, body.entryIds);
+                const entryIds = entrySelection(
+                    body.entryIds,
+                    "invalid_delete_request",
+                );
+                const plan = await library.planDeletion(actor, entryIds);
                 sendJson(res, 200, { data: plan });
                 return true;
             }
@@ -381,25 +376,22 @@ export function createLibraryRoutes(
                     entryIds?: unknown;
                     blacklistContentHashes?: unknown;
                 };
-                if (
-                    !Array.isArray(body.entryIds) ||
-                    !body.entryIds.every(
-                        (entryId) => typeof entryId === "string",
-                    ) ||
-                    typeof body.blacklistContentHashes !== "boolean"
-                ) {
+                const entryIds = entrySelection(
+                    body.entryIds,
+                    "invalid_delete_request",
+                );
+                if (typeof body.blacklistContentHashes !== "boolean")
                     throw new Error("invalid_delete_request");
-                }
                 const deletedEntryIds = await library.deleteEntries(
                     actor,
-                    body.entryIds,
+                    entryIds,
                     body.blacklistContentHashes,
                 );
                 await log?.("info", "Deleted library entries.", {
                     component: "study-library",
                     operation: "delete-entries-route",
                     accountId: actor.accountId,
-                    entryCount: body.entryIds.length,
+                    entryCount: entryIds.length,
                     blacklistContentHashes: body.blacklistContentHashes,
                 });
                 sendJson(res, 200, {

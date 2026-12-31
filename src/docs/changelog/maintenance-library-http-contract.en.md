@@ -1,0 +1,11 @@
+# Library HTTP contract and reuse
+
+**Feature Branch:** maintenance-library-http-contract
+
+## Library requests and media
+
+The developer reference specifies the Library HTTP routes, input and response shapes, access and failure rules in all four languages. Library 4.1.44 uses one media response policy, one upload dispatch and one selection parser; regression checks preserve the distinct cache and validation behavior.
+
+## Commits
+
+N/A

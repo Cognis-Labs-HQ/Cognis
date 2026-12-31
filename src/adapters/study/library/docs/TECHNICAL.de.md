@@ -4,6 +4,56 @@
 
 ## Schnittstellen
 
+### HTTP-API-Vertrag
+
+Alle folgenden Pfade sind relativ zu `/api/v1/study/library`. Die Route verlangt zuerst eine authentifizierte Sitzung; der Dienst verwendet Konto und Rolle der Sitzung, niemals einen vom Client gelieferten Akteur. JSON-Erfolgsantworten verwenden `{data: ...}`; binäre Abrufe liefern direkt Bytes. JSON-Eingaben müssen Objekte sein und sind auf 5 MiB begrenzt. `location` ist `{scope: "global" | "class" | "user", scopeId?: string}`; der Dienst prüft Ziel und Zugriff. `entry` ist ein `LibraryEntryInput` mit Pflichtfeldern `schemaId`, `layer`, `label` sowie schemadefinierten Feldern und Beziehungen. Die maßgeblichen Typen und die Capability stehen in `types.ts` und `contracts.ts`.
+
+| Methode und Pfad                              | Eingabe                                                          | Erfolgsstatus und Daten                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                      | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                      | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*` | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                              | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                        | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                           | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`          | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                           | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                           | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`    | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                | `200 {id, metadata, searchable?}[]`                              |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label}}`  | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                      | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                  | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                      | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                        | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination, proposedEntry?}`                         | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                              | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                           | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                              | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                  | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                        | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                           | `200 bytes`                                                      |
+
+Optionale Abfrageparameter tragen `?`, wiederholbare `*`. `scope` ist standardmäßig `global`; Pfad-IDs sind URL-kodiert. Bei Prüfanträgen wählt `proposedEntry` einen Änderungsantrag, ansonsten bestimmt das Ziel die Freigabe. Statuswerte: `pending`, `approved`, `rejected`, `withdrawn`.
+
+Listen und Detailabrufe prüfen die aktuelle Spracheinschreibung des Kontos, auch für Administratoren. Wörterbuchsuchen ohne Einschreibung liefern Anbieterresultate ohne kontospezifische Bibliothekstreffer. Der Löschplan ist schreibgeschützt; Löschen erfordert eine ausdrückliche boolesche Blacklist-Option. Ein Prüfantrag ist keine ausgeführte Änderung; Zusammenführen und Verschieben liefern entweder das unmittelbare Ergebnis (200) oder einen neuen Antrag (201).
+
+Medienabrufe liefern den gespeicherten MIME-Typ, die Byte-Länge und `X-Content-Type-Options: nosniff`. Bild- und Paket-Asset-Abrufe verwenden `Cache-Control: private, no-store` und `Content-Security-Policy: sandbox; default-src 'none'`; Eintragsaudio verwendet `private, no-cache`. Beide Uploads akzeptieren rohe Bytes mit unterstütztem MIME-Typ und maximal 5 MiB. Der Dienst prüft Zugriff und Medienformat; Bild-Uploads liefern eine temporäre Dateireferenz.
+
+Fehler verwenden `{error: {code, ...}}`: 400 bei bekannten Validierungsfehlern, 401 bei fehlender Anmeldung, 403 bei verbotenem oder nicht bearbeitbarem Vorgang, 404 bei fehlenden Ressourcen, 409 bei erkanntem Konflikt mit gültiger Konflikt-ID oder geändertem Audio, 413 bei zu großen Daten, 502 bei bekannten Jisho-Anbieterfehlern und 500 mit `request_failed` bei unerwarteten Fehlern. Die genaue Zuordnung steht in `routes/failures.ts`. Fehlende oder nicht zugängliche Detaildatensätze liefern `not_found`.
+
 ### Auflösung, API und UI
 
 Verschachtelte Kinder bleiben als vollständiger Teilbaum verfügbar: Beim Überfahren oder Fokussieren eines aufgeklappten Kindes werden alle direkten Kinder angezeigt, ohne Geschwisterpfade einzuklappen. Der Hinweis zum langen Drücken belegt beim Darüberfahren eine abgeschnittene Zeile im reservierten Kartenfußbereich, sodass umbrochener Hilfetext den Vorschauinhalt nicht verdeckt. Untergeordnete Karten behalten beim Darüberfahren eine vollständig deckende, erhöhte Oberfläche, sodass darunterliegende Karten nicht durchscheinen.

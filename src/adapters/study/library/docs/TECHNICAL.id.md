@@ -4,6 +4,56 @@ Antarmuka publik dan aturan operasional Pustaka Pembelajaran.
 
 ## Antarmuka
 
+### Kontrak API HTTP
+
+Semua jalur di bawah relatif terhadap `/api/v1/study/library`. Rute terlebih dahulu meminta sesi terautentikasi; layanan memakai akun dan peran sesi, bukan aktor dari klien. Respons JSON yang berhasil memakai `{data: ...}`; pembacaan biner langsung mengembalikan byte. Masukan JSON harus berupa objek dan dibatasi 5 MiB. `location` adalah `{scope: "global" | "class" | "user", scopeId?: string}`; layanan memvalidasi tujuan dan akses. `entry` adalah `LibraryEntryInput` dengan `schemaId`, `layer`, `label` wajib serta bidang dan relasi sesuai skema. Tipe dan kapabilitas pemilik didefinisikan di `types.ts` dan `contracts.ts`.
+
+| Metode dan jalur                              | Masukan                                                          | Status dan data berhasil                                         |
+| --------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                      | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                      | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*` | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                              | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                        | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                           | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`          | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                           | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                           | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`    | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                | `200 {id, metadata, searchable?}[]`                              |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label}}`  | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                      | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                  | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                      | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                        | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination, proposedEntry?}`                         | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                              | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                           | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                              | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                  | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                        | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                           | `200 bytes`                                                      |
+
+Parameter kueri opsional ditandai `?` dan yang dapat diulang `*`. Nilai bawaan `scope` adalah `global`; ID jalur dikodekan dalam URL. Dalam permintaan peninjauan, `proposedEntry` memilih permintaan sunting; jika tidak, tujuan menentukan promosi. Nilai status: `pending`, `approved`, `rejected`, `withdrawn`.
+
+Daftar dan detail disaring menurut pendaftaran bahasa akun saat ini, termasuk administrator. Pencarian kamus tanpa pendaftaran menampilkan hasil penyedia tanpa kecocokan Pustaka khusus akun. Rencana penghapusan hanya baca; penghapusan memerlukan pilihan daftar blokir Boolean eksplisit. Permintaan peninjauan bukan mutasi yang diterapkan; penggabungan dan pemindahan dapat langsung mengembalikan hasil (200) atau membuat permintaan (201).
+
+Pembacaan media mengembalikan tipe MIME tersimpan, panjang byte, dan `X-Content-Type-Options: nosniff`. Gambar dan aset paket memakai `Cache-Control: private, no-store` serta `Content-Security-Policy: sandbox; default-src 'none'`; audio entri memakai `private, no-cache`. Kedua unggahan menerima byte mentah dengan tipe MIME yang didukung dan batas 5 MiB. Layanan memvalidasi akses dan format media; unggahan gambar mengembalikan referensi berkas sementara.
+
+Kesalahan memakai `{error: {code, ...}}`: 400 untuk kesalahan validasi yang dikenali, 401 tanpa autentikasi, 403 untuk operasi terlarang atau tidak dapat diedit, 404 jika sumber daya tidak ditemukan, 409 untuk konflik yang dikenali dengan ID konflik valid atau audio yang berubah, 413 untuk data terlalu besar, 502 untuk kegagalan penyedia Jisho yang dikenali, serta 500 dengan `request_failed` untuk kegagalan tak terduga. Pemetaan tepat terdapat di `routes/failures.ts`. Detail yang hilang atau tidak diizinkan mengembalikan `not_found`.
+
 ### Resolusi, API, dan UI
 
 Anak bersarang tetap tersedia sebagai subpohon lengkap: mengarahkan penunjuk atau memfokuskan anak yang terbuka menampilkan semua anak langsungnya tanpa menutup jalur saudara. Petunjuk tekan lama tampil dalam satu baris terpotong di area bawah kartu yang disediakan saat diarahkan, sehingga teks bantuan yang membungkus tidak menutupi isi pratinjau. Kartu anak yang diarahkan mempertahankan permukaan terangkat yang sepenuhnya opak agar kartu di bawahnya tidak terlihat menembus.

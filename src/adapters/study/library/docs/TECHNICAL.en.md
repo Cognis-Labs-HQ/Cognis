@@ -4,6 +4,56 @@ The public interfaces and operational rules of Learning Library.
 
 ## Interfaces
 
+### HTTP API contract
+
+All paths below are relative to `/api/v1/study/library`. The route first requires an authenticated session; the service uses the session account and role, never an actor supplied by the client. JSON success responses use `{data: ...}`; binary reads return bytes directly. JSON input must be an object and is limited to 5 MiB. `location` is `{scope: "global" | "class" | "user", scopeId?: string}`; the service validates the destination and access. `entry` is a `LibraryEntryInput` with required `schemaId`, `layer`, `label` and schema-defined fields/relationships. The owning types and capability are defined in `types.ts` and `contracts.ts`.
+
+| Method and path                               | Input                                                            | Success status and data                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                      | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                      | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*` | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                              | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                        | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                           | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`          | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                           | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                           | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`    | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                | `200 {id, metadata, searchable?}[]`                              |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label}}`  | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                      | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                  | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                      | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                        | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination, proposedEntry?}`                         | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                              | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                           | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                              | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                  | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                        | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                           | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                           | `200 bytes`                                                      |
+
+Query parameters are marked with `?` when optional and `*` when repeatable. `scope` defaults to `global`; path identifiers are URL-encoded. For request updates, `proposedEntry` selects an edit request; otherwise the destination selects a promotion. Request status values: `pending`, `approved`, `rejected`, `withdrawn`.
+
+Entry list and detail reads filter against the account’s current language enrolment, even for admins. Dictionary searches without enrolment return provider results without account-specific Library matches. A deletion plan is read-only; deletion requires an explicit Boolean blacklist choice. A review request is not an applied mutation; merge and relocate may return an immediate result (200) or create a request (201).
+
+Media reads return the stored MIME type, byte length and `X-Content-Type-Options: nosniff`. Image and packaged-asset reads use `Cache-Control: private, no-store` and `Content-Security-Policy: sandbox; default-src 'none'`; entry audio uses `private, no-cache`. Both uploads accept raw bytes with a supported MIME type and a 5 MiB limit. The service validates access and media format; image uploads return a temporary file reference.
+
+Errors use `{error: {code, ...}}`: 400 for recognized validation failures, 401 for unauthenticated access, 403 for forbidden or non-editable operations, 404 for missing entries/resources, 409 for recognized conflicts with an eligible conflict ID or changed audio, 413 for oversized bodies/uploads, 502 for recognized Jisho provider failures, and 500 with `request_failed` for unexpected failures. See `routes/failures.ts` for the exact mapping. Missing or disallowed detail reads return `not_found`.
+
 ### API and UI
 
 Nested children remain available as a complete subtree: hovering or focusing any unfolded child reveals all of its direct children without collapsing sibling paths. The long-press hint occupies one clipped line in the reserved card footer on hover, keeping wrapped help text clear of the preview content. Hovered child cards keep a fully opaque raised surface so cards beneath them cannot show through.
