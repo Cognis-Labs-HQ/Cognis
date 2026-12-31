@@ -8,4 +8,4 @@
 
 ## コミット
 
-N/A
+- [bd230ad](https://github.com/Cognis-Labs-HQ/Cognis/commit/bd230ad26916e2c36dd276b108570238b6ee16b1)
