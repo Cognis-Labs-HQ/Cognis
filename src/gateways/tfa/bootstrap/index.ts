@@ -14,6 +14,7 @@ import type { DatabaseExecutor } from "../../db/reuse/db-executor.js";
 import { DatabaseTfaStore } from "../reuse/tfa-store.js";
 import { CoreTfaGateway } from "../gateway.js";
 import { createTfaRoutes, loginChallengePath } from "./tfa-routes.js";
+import { createLoginCodeRoutes } from "./login-code-routes.js";
 import { createTfaAdapterAdminRoutes } from "./adapter-admin-routes.js";
 
 export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
@@ -65,6 +66,9 @@ export async function bootstrap(ctx: GatewayBootstrapContext): Promise<void> {
         createTfaRoutes(gateway, ctx.capabilities, ctx.log, routeLifetime),
     );
     routeLifetime.register(createTfaAdapterAdminRoutes(gateway, ctx.log));
+    routeLifetime.register(
+        createLoginCodeRoutes(gateway, ctx.capabilities, ctx.log),
+    );
     if (typeof registerNotificationCategory === "function") {
         registerNotificationCategory("security", "ui.app.admin.security.title");
     }

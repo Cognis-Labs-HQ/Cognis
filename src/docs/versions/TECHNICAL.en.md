@@ -34,7 +34,7 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 
 | Component             | Path                                | Version  |
 | --------------------- | ----------------------------------- | -------- |
-| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.19` |
+| SMTP Notification     | `src/adapters/notify/smtp/`         | `0.5.20` |
 | Internal Notification | `src/adapters/notify/internal/`     | `0.5.44` |
 | Local File Storage    | `src/adapters/file/local/`          | `0.1.30` |
 | File Quota            | `src/adapters/file/quota/`          | `1.0.28` |
@@ -43,7 +43,8 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | LDAP Auth             | `src/adapters/auth/ldap/`           | `0.5.43` |
 | OIDC Auth             | `src/adapters/auth/oidc/`           | `0.1.27` |
 | SAML Auth             | `src/adapters/auth/saml/`           | `0.1.27` |
-| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.14` |
+| Admin Code TFA        | `src/adapters/tfa/admin-code/`      | `1.0.0`  |
+| SMTP TFA              | `src/adapters/tfa/smtp/`            | `1.1.15` |
 | TOTP TFA              | `src/adapters/tfa/totp/`            | `1.0.32` |
 | PostgreSQL Database   | `src/adapters/db/postgres/`         | `0.5.32` |
 | MariaDB Database      | `src/adapters/db/mariadb/`          | `0.5.37` |
@@ -70,10 +71,10 @@ Internal Cognis component dependencies use `<=<tested-version>` ranges. This rec
 | Component             | Path                          | Version  |
 | --------------------- | ----------------------------- | -------- |
 | Database (db)         | `src/gateways/db/`            | `1.4.7`  |
-| Authentication (auth) | `src/gateways/auth/`          | `2.2.48` |
+| Authentication (auth) | `src/gateways/auth/`          | `2.2.49` |
 | Share                 | `src/gateways/share/`         | `1.9.37` |
-| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.31` |
-| Notification (notify) | `src/gateways/notify/`        | `2.2.29` |
+| Two-Factor (tfa)      | `src/gateways/tfa/`           | `1.3.32` |
+| Notification (notify) | `src/gateways/notify/`        | `2.2.30` |
 | Social                | `src/gateways/social/`        | `1.4.11` |
 | File Storage (files)  | `src/gateways/files/`         | `2.3.14` |
 | Registration          | `src/gateways/registration/`  | `1.2.30` |

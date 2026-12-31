@@ -1,0 +1,17 @@
+{
+    "id": "admin-code",
+    "uuid": "e1fb70d9-6a8d-469d-bae4-8082940c9b50",
+    "name": "Admin Code",
+    "version": "1.0.0",
+    "gateway": "tfa",
+    "description": "One-time administrator-issued codes for second-factor login.",
+    "publisher": "Cognis Labs HQ",
+    "documentation": {
+        "readme": "docs/README.en.md",
+        "usage": "docs/USAGE.en.md",
+        "technical": "docs/TECHNICAL.en.md"
+    },
+    "entrypoints": {
+        "cli": "./cli/index.js"
+    }
+}

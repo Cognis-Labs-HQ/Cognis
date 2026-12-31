@@ -485,3 +485,80 @@ test("a new login prompt aborts obsolete challenge delivery and rebinds resend",
         methods: [{ id: "totp" }],
     });
 });
+
+test("backup and admin methods select text input and localize their labels", async () => {
+    const host = clientFixture();
+    const client = await host.createTfaLoginClient({
+        baseI18n: { translate: (key) => key },
+        root: host.root,
+    });
+    await client.switchToTfaPrompt({
+        loginAttemptId: "attempt",
+        methods: [
+            { id: "totp", name: "Authenticator" },
+            {
+                id: "recovery_code",
+                name: "Backup Code",
+                loginUi: {
+                    nameKey: "backup-label",
+                    inputMode: "text",
+                    placeholderKey: "backup-code",
+                },
+            },
+            {
+                id: "admin-code",
+                name: "Admin Code",
+                loginUi: {
+                    nameKey: "admin-label",
+                    inputMode: "text",
+                    placeholderKey: "admin-code",
+                },
+            },
+        ],
+    });
+    const tabs = host.root.querySelector("#login-tfa-method-nav").children;
+    const code = host.root.querySelector("#login-tfa-code");
+    assert.equal(tabs[1].textContent, "backup-label");
+    assert.equal(tabs[2].textContent, "admin-label");
+    for (const index of [1, 2, 0]) {
+        tabs[index].listeners.get("click")({ preventDefault() {} });
+        assert.equal(
+            code.attributes.get("inputmode"),
+            index === 0 ? "numeric" : "text",
+        );
+    }
+});
+
+test("confirmed delivery fallback completes through the Auth callback, not a code submit", async () => {
+    const host = clientFixture();
+    const session = { token: "synthetic-session", tfaDeliveryFailed: true };
+    const finished = [];
+    const client = await host.createTfaLoginClient({
+        baseI18n: { translate: (key) => key },
+        root: host.root,
+    });
+    client.resendCode = async () => ({
+        response: { ok: true },
+        body: { data: session },
+    });
+    await client.switchToTfaPrompt(
+        {
+            loginAttemptId: "attempt",
+            methods: [
+                {
+                    id: "smtp",
+                    loginUi: { challengeOnSelect: true, supportsResend: true },
+                },
+            ],
+        },
+        async (data) => finished.push(data),
+    );
+    await new Promise(setImmediate);
+    assert.deepEqual(finished, [session]);
+    assert.ok(
+        host.toasts.some(
+            (toast) =>
+                toast.message === "ui.app.login.tfa.delivery_failed_fallback",
+        ),
+    );
+});

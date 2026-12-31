@@ -131,6 +131,13 @@ export function createLoginContinuation({
         setAttempt(loginAttemptId) {
             currentAttemptId = loginAttemptId;
         },
+        complete(id) {
+            if (signal?.aborted || cancelling || currentAttemptId !== id)
+                return false;
+            begin();
+            currentAttemptId = null;
+            return true;
+        },
         async resume() {
             if (cancelling || signal?.aborted) return;
             const isCurrent = begin();
@@ -291,4 +298,21 @@ export function renderLoginContinuationActions(i18n, escapeHtml) {
         <button type="button" id="login-continuation-cancel" class="btn-cancel" hidden>${escapeHtml(i18n.translate("ui.reuse.cancel"))}</button>
       </div>
     `;
+}
+
+export function showLoginChallenge(
+    root,
+    client,
+    data,
+    continuation,
+    onAuthenticated,
+) {
+    const provider = root.querySelector("#auth-provider-toggle");
+    if (provider) provider.hidden = true;
+    const sso = root.querySelector("#sso-buttons");
+    if (sso) sso.hidden = true;
+    return client.showChallenge(data, (session) => {
+        if (continuation.complete(data.loginAttemptId))
+            return onAuthenticated(session);
+    });
 }

@@ -1,0 +1,4 @@
+<resources>
+  <string name="adapter.tfa.admin_code.name">Administratorcode</string>
+  <string name="adapter.tfa.admin_code.placeholder">Administratorcode</string>
+</resources>

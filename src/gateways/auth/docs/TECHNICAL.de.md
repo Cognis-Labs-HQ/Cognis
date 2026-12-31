@@ -259,6 +259,8 @@ Sie prüft die Einwilligung einmal und übergibt den aufgelösten Inhalt an die 
 
 `auth:getPendingLoginLifetime` Version 1 liest ausschließlich `{ id, accountId, expiresAt, signal }` eines vorhandenen, primär authentifizierten Versuchs. Der Aufruf erstellt oder verlängert keine Berechtigung. Auth legt den Versuch vor der automatischen Faktorvorbereitung an, ohne Sitzung oder Profilaktivierung. Die unveränderliche Fünf-Minuten-Frist begrenzt die Zustellung. Verbrauch, Abbruch, Ablauf, Ersetzung der Fortsetzung, Logout und Bereinigung beenden Challenge-Ressourcen. Cookie-gebundene Fortsetzung, Schutz vor veralteten Versuchen und Fortsetzen ohne Neuversand bleiben erhalten. Erfolgreiche Faktorprüfung beendet die Challenge, nicht den getrennten abschließenden Sitzungsabschluss. Ohne diesen Vertrag verweigert TFA den Vorgang.
 
+Auth bietet `auth:isBoundLoginAttempt(req, attemptId, integrationId)` (v1) zur Prüfung des gültigen Browser-Cookies und der passenden Integration. Ein eingerichteter Faktor bleibt bei Ausfällen grundsätzlich erforderlich; die bestätigte Ausnahme für den einzigen Zustellfaktor gemäß [TFA-Vertrag](/docs/gateways/tfa/technical) darf den gebundenen Versuch über den normalen Auth-Sitzungsabschluss beenden. Fehlende Bewertung, falsche Codes, fehlende Bindung oder Kontosperren sind ausgeschlossen.
+
 ## Sicherheit
 
 Authentifizierung prüft Zugangsdaten vor Sitzung und nötiger TFA. Konto-, Rollen- und Inhaltsrechte bleiben getrennt; verweigerte Schlüsselbundfreigabe ändert keine Identität.

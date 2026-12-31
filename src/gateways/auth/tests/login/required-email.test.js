@@ -78,7 +78,7 @@ test("login hides the credential provider selector before showing TFA", () => {
     );
     assert.match(
         source,
-        /hideCredentialProviderSelector\(\);[\s\S]*assuranceClient\.showChallenge\(data\)/,
+        /showLoginChallenge\(\s*root,\s*assuranceClient,\s*data,/,
     );
     assert.match(source, /handleAuthResult\(\s*lastAssurancePayload,/);
     assert.match(

@@ -1,4 +1,6 @@
 <resources>
+  <string name="ui.app.login.tfa.method_backup_code">Backup Code</string>
+  <string name="ui.app.login.tfa.delivery_failed_fallback">Email verification delivery failed. You have been signed in without the second factor because no backup method is available.</string>
   <string name="ui.app.login.tfa.code_label">Two-Factor Code</string>
   <string name="ui.app.login.tfa.code_label_for_method">{method} Code</string>
   <string name="ui.app.login.tfa.code_placeholder_recovery">Recovery Code</string>

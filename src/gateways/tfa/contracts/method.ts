@@ -30,8 +30,21 @@ export interface TfaMethodSetupView {
 
 export interface TfaLoginPresentation {
     placeholderKey: string;
+    nameKey?: string;
+    inputMode?: "text" | "numeric";
     supportsResend?: boolean;
     challengeOnSelect?: boolean;
+}
+
+export interface TfaLoginChallenge {
+    ready: boolean;
+    rateLimited?: boolean;
+    message?: string;
+    retryAfterSeconds?: number;
+    resendAvailableAt?: string;
+    maxLength?: number;
+    deliveryStatus?: "queued" | "sent";
+    isCurrentDeliveryFailure?: () => boolean;
 }
 
 export interface TfaMethodAdapter {
@@ -44,6 +57,11 @@ export interface TfaMethodAdapter {
     readonly defaultEnabled?: boolean;
     readonly stringsBaseUrl?: string;
     readonly loginUi?: TfaLoginPresentation;
+    getLoginState?(accountId: string): Promise<Record<string, unknown> | null>;
+    generateLoginCode?(
+        accountId: string,
+    ): Promise<{ code: string; expiresAt: string }>;
+    revokeLoginCode?(accountId: string): Promise<void>;
     beginSetup(input: {
         lifetime: TfaChallengeLifetime;
         accountId: string;
@@ -76,15 +94,8 @@ export interface TfaMethodAdapter {
         lifetime: TfaChallengeLifetime;
         accountId: string;
         state: Record<string, unknown>;
-    }): Promise<{
-        ready: boolean;
-        rateLimited?: boolean;
-        message?: string;
-        retryAfterSeconds?: number;
-        resendAvailableAt?: string;
-        maxLength?: number;
-        deliveryStatus?: "queued" | "sent";
-    }>;
+        waitForDeliveryOutcome?: boolean;
+    }): Promise<TfaLoginChallenge>;
     renderMethodDetails?(input: {
         accountId: string;
         state: Record<string, unknown>;

@@ -1,4 +1,6 @@
 <resources>
+  <string name="ui.app.login.tfa.method_backup_code">バックアップコード</string>
+  <string name="ui.app.login.tfa.delivery_failed_fallback">確認メールの配信に失敗しました。代替手段がないため、第2要素なしでサインインしました。</string>
   <string name="ui.app.login.tfa.code_label">二要素コード</string>
   <string name="ui.app.login.tfa.code_label_for_method">{method} コード</string>
   <string name="ui.app.login.tfa.code_placeholder_recovery">リカバリーコード</string>

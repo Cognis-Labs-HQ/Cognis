@@ -124,6 +124,8 @@ SMTP stellt die Adressverwaltung und Bestätigung unter `/api/v1/notify`, die ö
 
 Auth erhält den Prüfmodus `email` und die begrenzten Onboarding-Operationen `notify:smtp:email:add` und `notify:smtp:email:verify`. Der Adapter ergänzt `constructRegistrationUi`. Codes und Links sind an Konto und Adresse gebunden und haben getrennte Laufzeiten. Fehlt SMTP, bleibt die vorgeschriebene Prüfung gesperrt. Optionale E-Mail-Steuerelemente entfallen, andere Zustellwege und manuelle Einladungen funktionieren weiterhin.
 
+Eine fehlgeschlagene Quittung enthält `transportFailure: true` ausschließlich, wenn der aktive Sendevorgang selbst vor seiner Frist fehlschlägt. Abbruch, Ablauf und Entfernen der Warteschlange markieren keinen Transportfehler. Verbraucher unterscheiden diesen von wartenden oder unbestätigten Vorgängen.
+
 ## Sicherheit
 
 SMTP-Geheimnisse verwalten Administratoren. TLS und Zertifikatsprüfung bestimmen den Transportschutz; Bestätigungsmails nutzen registrierte Zwecke und geprüfte Empfängeradressen.

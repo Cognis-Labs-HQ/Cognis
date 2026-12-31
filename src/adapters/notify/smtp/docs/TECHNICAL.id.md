@@ -124,6 +124,8 @@ SMTP menyediakan pengelolaan dan verifikasi alamat di `/api/v1/notify`, halaman 
 
 Auth menerima mode validasi `email` dan operasi onboarding terbatas `notify:smtp:email:add` serta `notify:smtp:email:verify`. Adapter menambahkan integrasi ke `constructRegistrationUi`. Kode dan tautan terkait dengan akun dan alamat, dengan masa berlaku terpisah. Jika SMTP tidak ada, verifikasi wajib tetap diblokir, kontrol email opsional disembunyikan, dan pengiriman non-email serta undangan manual tetap berfungsi.
 
+Tanda terima gagal dapat memuat `transportFailure: true` hanya jika operasi pengiriman aktif gagal sebelum tenggat. Pembatalan, kedaluwarsa, dan pelepasan antrean tidak menandai kegagalan transport. Konsumen membedakan kegagalan tersebut dari operasi antre atau belum terkonfirmasi.
+
 ## Keamanan
 
 Rahasia SMTP dikelola administrator. Mode TLS dan validasi sertifikat menentukan perlindungan; email verifikasi memakai tujuan terdaftar dan alamat penerima tervalidasi.

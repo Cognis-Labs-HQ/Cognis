@@ -237,3 +237,33 @@ test("transport success at the deadline cannot beat a delayed expiry timer or st
     assert.equal(signal?.aborted, true);
     assert.equal(limiter.isThrottled(payload.recipientEmail), false);
 });
+
+test("only an actual transport error is marked as a transport failure", async (context) => {
+    const queue = new SmtpNotificationQueue(
+        new SmtpRateLimiter(0),
+        async () => {},
+        async () => {
+            throw new Error("synthetic_transport_failure");
+        },
+        payload.purpose,
+    );
+    context.after(() => queue.close());
+    const id = queue.enqueue({
+        ...payload,
+        signal: new AbortController().signal,
+        expiresAt: Date.now() + 300000,
+    }).notificationId;
+    const receipt = await queue.completion(id);
+    assert.equal(receipt.status, "failed");
+    assert.equal(receipt.transportFailure, true);
+    const controller = new AbortController();
+    const other = queue.enqueue({
+        ...payload,
+        signal: controller.signal,
+        expiresAt: Date.now() + 300000,
+    }).notificationId;
+    controller.abort();
+    const cancelled = await queue.completion(other);
+    assert.equal(cancelled.status, "failed");
+    assert.equal(cancelled.transportFailure, undefined);
+});

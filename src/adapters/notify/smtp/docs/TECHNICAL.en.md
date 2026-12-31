@@ -124,6 +124,8 @@ SMTP serves email management and verification under `/api/v1/notify`, the public
 
 Auth receives the `email` validation mode and the scoped `notify:smtp:email:add` and `notify:smtp:email:verify` onboarding operations. The adapter contributes its browser integration to `constructRegistrationUi`. Codes and links bind the account and address and use separate lifetimes. When SMTP is absent, required email verification remains unavailable, optional email controls are omitted, and non-email delivery and manual invitations continue.
 
+A failed receipt may contain `transportFailure: true` only when the active sender operation itself rejects before its deadline. Queue cancellation, expiry and disposal never assert transport failure. Consumers must distinguish an actual transport failure from a queued or unconfirmed operation.
+
 ## Security
 
 SMTP secrets are administrator-managed. TLS mode and certificate validation determine transport protection; verification mail must use its registered, lifetime-scoped purpose and the recipient's validated address.

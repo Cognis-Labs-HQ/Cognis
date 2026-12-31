@@ -1,4 +1,6 @@
 <resources>
+  <string name="ui.app.login.tfa.method_backup_code">Kode Pemulihan</string>
+  <string name="ui.app.login.tfa.delivery_failed_fallback">Pengiriman verifikasi email gagal. Anda telah masuk tanpa faktor kedua karena tidak ada metode cadangan yang tersedia.</string>
   <string name="ui.app.login.tfa.code_label">Kode Dua Faktor</string>
   <string name="ui.app.login.tfa.code_label_for_method">Kode {method}</string>
   <string name="ui.app.login.tfa.code_placeholder_recovery">Kode Pemulihan</string>
