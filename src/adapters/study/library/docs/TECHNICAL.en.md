@@ -8,45 +8,45 @@ The public interfaces and operational rules of Learning Library.
 
 All paths below are relative to `/api/v1/study/library`. The route first requires an authenticated session; the service uses the session account and role, never an actor supplied by the client. JSON success responses use `{data: ...}`; binary reads return bytes directly. JSON input must be an object and is limited to 5 MiB. `location` is `{scope: "global" | "class" | "user", scopeId?: string}`; the service validates the destination and access. `entry` is a `LibraryEntryInput` with required `schemaId`, `layer`, `label` and schema-defined fields/relationships. The owning types and capability are defined in `types.ts` and `contracts.ts`.
 
-| Method and path                               | Input                                                            | Success status and data                                          |
-| --------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `GET /schemas`                                | `language?`                                                      | `200 LibrarySchema[]`                                            |
-| `GET /forms`                                  | —                                                                | `200 LibraryFormContribution[]`                                  |
-| `GET /locations`                              | `language?`                                                      | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
-| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*` | `200 LibraryEntry[]`                                             |
-| `GET /entries/:id`                            | —                                                                | `200 LibraryEntry`                                               |
-| `POST /entries`                               | `{location, entry}`                                              | `201 LibraryEntry`                                               |
-| `PUT /entries/:id`                            | `{entry}`                                                        | `200 LibraryEntry`                                               |
-| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                           | `200 {entryIds, entries: {id, label}[]}`                         |
-| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`          | `200 {deleted, entryIds}`                                        |
-| `GET /entries/:id/trace`                      | —                                                                | `200 {entry, references, usedBy}`                                |
-| `GET /viewed-entries`                         | —                                                                | `200 string[]`                                                   |
-| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                           | `200 {entryIds}`                                                 |
-| `POST /import`                                | `{location, document}`                                           | `201 {entries, ids}`                                             |
-| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`    | `200 LibraryResolutionProposal[]`                                |
-| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                | `200 {id, metadata, searchable?}[]`                              |
-| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label}}`  | `200 LibraryLookupSuggestion[]`                                  |
-| `GET /dictionary/providers`                   | `language?`                                                      | `200 {id, metadata, schemaId, layers}[]`                         |
-| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                  | `200 {query, cached, cachedAt, results}`                         |
-| `POST /definitions/localize`                  | `{translations, languages}`                                      | `200 {translations, missingLanguages}`                           |
-| `GET /push-requests`                          | `status?`                                                        | `200 LibraryPushRequest[]`                                       |
-| `POST /push-requests`                         | `{entryId, destination, proposedEntry?}`                         | `201 LibraryPushRequest`                                         |
-| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                              | `200 LibraryPushRequest`                                         |
-| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                           | `200 LibraryPushRequest`                                         |
-| `DELETE /push-requests/:id`                   | —                                                                | `200 LibraryPushRequest`                                         |
-| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                              | `200/201 {entry, request?}`                                      |
-| `POST /entries/:id/relocate`                  | `{destination}`                                                  | `200 {entry} / 201 {request}`                                    |
-| `POST /entries/:id/move-to-personal`          | —                                                                | `201 LibraryPushRequest`                                         |
-| `PUT /images`                                 | `Content-Type + bytes`                                           | `201 {value}`                                                    |
-| `DELETE /images`                              | `{value}`                                                        | `200 {discarded}`                                                |
-| `GET /entries/:id/images/:field/:index`       | —                                                                | `200 bytes`                                                      |
-| `GET /push-requests/:id/images/:field/:index` | —                                                                | `200 bytes`                                                      |
-| `GET /assets/:publisher/:pack/:version/:path` | —                                                                | `200 bytes`                                                      |
-| `PUT /audio`                                  | `Content-Type + bytes`                                           | `201 {value}`                                                    |
-| `GET /entries/:id/audio/:field`               | —                                                                | `200 bytes`                                                      |
-| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                           | `200 bytes`                                                      |
+| Method and path                               | Input                                                                     | Success status and data                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                               | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                         | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                               | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*`          | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                         | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                                       | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                                 | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                                    | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`                   | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                         | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                         | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                                    | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                                    | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`             | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                         | `200 {id, metadata, fields?, capabilities?, searchable?}[]`      |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label, refresh?}}` | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                               | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                           | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                               | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                                 | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination}` / `{entryId, proposedEntry}`                     | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                                       | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                                    | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                         | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                                       | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                           | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                         | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                                    | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                                 | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                         | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                         | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                         | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                                    | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                         | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                                    | `200 bytes`                                                      |
 
-Query parameters are marked with `?` when optional and `*` when repeatable. `scope` defaults to `global`; path identifiers are URL-encoded. For request updates, `proposedEntry` selects an edit request; otherwise the destination selects a promotion. Request status values: `pending`, `approved`, `rejected`, `withdrawn`.
+Query parameters are marked with `?` when optional and `*` when repeatable. `scope` defaults to `global`; path identifiers are URL-encoded. For `POST /push-requests`, a non-null, truthy `proposedEntry` selects an edit request and ignores `destination`; otherwise `destination` selects a promotion. Request status values: `pending`, `approved`, `rejected`, `withdrawn`.
 
 Entry list and detail reads filter against the account’s current language enrolment, even for admins. Dictionary searches without enrolment return provider results without account-specific Library matches. A deletion plan is read-only; deletion requires an explicit Boolean blacklist choice. A review request is not an applied mutation; merge and relocate may return an immediate result (200) or create a request (201).
 
@@ -438,7 +438,7 @@ Administrators create cards directly in the global namespace without Publish con
 
 ### Lookup fills the open composer
 
-Dictionary lookup fills the open card composer directly and commits all returned definitions and pronunciations without a result popup or Apply step. Existing values require replacement confirmation before the request; cancellation and empty or failed lookups preserve the current card. Successful Stroke Pattern lookup hides its button. Dictionary source URLs are retained in hidden source data instead of displayed as links.
+Existing composer values require replacement confirmation before fetching a lookup (except an already selected search-result import). Declining, receiving no suggestions, or a request failure before applying a suggestion preserves the draft. A successful focused stroke lookup applies the first suggestion only if it contains strokes, without opening a chooser. The general match selection contract below governs dictionary imports. Dictionary source URLs are retained in hidden source data rather than displayed as links.
 
 ### Resolvable imports and editable definitions
 
@@ -454,7 +454,7 @@ Dictionary imports resolve complete pronunciations to installed Kana using longe
 
 ### Dictionary match selection
 
-Vocabulary creation uses one composed card input without the redundant Input heading. Dictionary lookup sits directly beneath it and searches the complete text, including selected component cards. Vocabulary pronunciations are entered manually or imported from the dictionary instead of being generated from Kanji readings. One result fills the composer directly; multiple results open a horizontal list of card previews headed “Multiple Matches Found”. Click a candidate and Confirm to import its fields, pronunciations, definitions, tags, and relationships. Confirmation is disabled until a candidate is selected. Cancel preserves the current composer and creates no definitions. Dictionary-confirmed card text can be submitted, while subsequent text changes require resolution again. Sentence pronunciation remains derived from its constituents, and sentence dictionary lookup remains disabled.
+Composer lookup searches the full label, including composed components. Vocabulary pronunciations are authored or imported, not generated from Kanji readings. Suggestions sharing the same normalized label are grouped, combining readings, definitions and tags. A sole exact normalized match applies directly. Otherwise the chooser displays candidate previews; selecting a candidate applies it immediately, replacing the input if its label differs. Continue or dismissing the chooser without a choice selects the exact match, if one exists; Continue is disabled otherwise. With no exact match, dismissing the chooser applies nothing and creates no definitions. Changing confirmed free text invalidates its lookup approval. Sentence pronunciation derives from constituents; sentence dictionary lookup is disabled.
 
 ### Preserved vocabulary input
 
@@ -466,7 +466,9 @@ Sentence creation, editing, and detail views derive pronunciations from each ord
 
 ### Dictionary search and caching
 
-Cognis core owns dictionary caching through `core:cache`. A cached query becomes cold after one hour; its next use probes the provider for changes. Changed results remain pending until the twelve-hour publication boundary, and unchanged results retain their content. Concurrent queries share one probe, and failed probes preserve the last successful result. Cache state survives restarts. Modules retrieve provider data without scheduling queries or maintaining provider-response caches. Jisho has no lightweight change feed, so a probe requires the ordinary search response. There is no manual Refresh control. Local pronunciation and card links always resolve against currently accessible content.
+Search accepts a non-blank string of at most 100 UTF-16 code units before and after Unicode NFKC normalization, trimming and whitespace collapse. Discovery and search require a searchable provider with the `dictionary` capability; both restrict layers to those supported by the provider and not opted out via `dictionary_lookup: false`. The provider cache key incorporates provider ID and cache revision, schema ID and version, and normalized query. Results carry schema and layer IDs and a `dictionarySource: {cacheKey, resultKey}` fingerprint with distinct senses preserved independently of ranking. A cached response does not contain account-specific card links. After cache resolution, the Library resolves only currently readable, non-hidden cards in the enrolled account’s locations; `existingEntryId` is absent without a match or current language enrolment. Fresh and cached searches execute the registered `study:library:search` flow.
+
+Core owns cache policy through `core:cache`. A live snapshot is probed on use at least one hour after its last successful load or probe, publishes changes at the next use at or beyond the twelve-hour publication interval, and expires after 24 hours without a successful probe. Concurrent loads share one probe; a failed probe of a live snapshot retains the published result, while a failed initial or expired load fails the search. Library persists snapshots across restarts, removes expired snapshots on writes and limits storage to 1,024 query keys, evicting the earliest expiring other entries. `cached` identifies a live stored snapshot and `cachedAt` is the published timestamp, not the last probe time. Modules retrieve provider results without scheduling refreshes or owning the host cache. Jisho probes require the ordinary search response; there is no manual refresh control.
 
 ### Review and relocation
 
@@ -474,13 +476,11 @@ Administrators and owners relocate personal cards directly into authorized share
 
 ### Efficient dictionary resolution
 
-Dictionary results render after reference hydration succeeds. Preview resolution requests only referenced entry IDs or provider record IDs and the atomic characters needed for pronunciations; the complete carousel library loads when opening a composer or navigating a linked card. Entry lists hydrate references in one batch rather than querying each card. Request lists read source existence only after authorization and use saved downstream context for completed request previews. Hidden fields use the same visibility selector in search and review previews. Cache writes remove expired dictionary results and retain up to 1,024 queries, evicting the earliest expiry first. Approved relocations invoke the same registered move flow as direct relocations, inside the decision transaction.
+Dictionary results render after reference hydration succeeds. Preview resolution requests only referenced entry IDs or provider record IDs and the atomic characters needed for pronunciations; the complete carousel library loads when opening a composer or navigating a linked card. Entry lists hydrate references in one batch rather than querying each card. Request lists read source existence only after authorization and use saved downstream context for completed request previews. Hidden fields use the same visibility selector in search and review previews. Approved relocations invoke the same registered move flow as direct relocations, inside the decision transaction.
 
 The reference list preserves the order and multiplicity of the source characters. For `test`, the sequence is `t`, `e`, `s`, `t`. Both occurrences of `t` link to the same card.
 
-Creation verifies the selected provider result against the dictionary cache and stores its fingerprint. Each search checks visible cards separately so cached results never share private card links.
-
-Search also invokes the registered search flow on cache hits, so extension hooks apply consistently.
+When a create input carries `dictionarySource`, Library records the result key only if both hashes have the expected format and the stored snapshot contains a matching result key, schema, layer and normalized label. An unverified source does not create a stored dictionary fingerprint.
 
 Study navigation requests only pending review items; the Requests page retains complete status history.
 
@@ -512,7 +512,7 @@ Missing required fields are completed through registered auxiliary lookup provid
 
 ### Card identity and import flows
 
-Merge conflicts invoke the registered merge flow: administrators apply additions immediately, while learners request review for shared cards. Canonical input composition and scalar values remain intact; alternate readings, meanings, tags and eligible hidden reading graphs are added. Private dependencies cannot enter shared graphs, and failed merges keep the draft. Dictionary matches with identical composition combine readings and meanings; expanded spellings apply immediately when selected, while Continue or closing the chooser uses the exact composition. Imported reading chips resolve through hidden cards to individual Kana, and editing removes the old grouped links before replacement. Successful creation shows a toast. Carousels sharing a relationship preserve each other’s selections, including sentence connectors.
+Merge conflicts invoke the registered merge flow: administrators apply additions immediately, while learners request review for shared cards. Canonical input composition and scalar values remain intact; alternate readings, meanings, tags and eligible hidden reading graphs are added. Private dependencies cannot enter shared graphs, and failed merges keep the draft. Imported reading chips resolve through hidden cards to individual Kana, and editing removes the old grouped links before replacement. Successful creation shows a toast. Carousels sharing a relationship preserve each other’s selections, including sentence connectors.
 
 Filters reflect visible content in the selected layer. Relocation preserves entry identity and records `relocatedAt`; moved cards are excluded from new-content indicators and announcements, even after repeated private/shared moves. New global cards and new provider records retain their normal notifications. Request snapshots include original downstream context for card details and definitions; authorized history keeps that context after relocation, while a deleted source is reported as unavailable.
 

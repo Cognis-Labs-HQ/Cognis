@@ -8,45 +8,45 @@
 
 Alle folgenden Pfade sind relativ zu `/api/v1/study/library`. Die Route verlangt zuerst eine authentifizierte Sitzung; der Dienst verwendet Konto und Rolle der Sitzung, niemals einen vom Client gelieferten Akteur. JSON-Erfolgsantworten verwenden `{data: ...}`; binäre Abrufe liefern direkt Bytes. JSON-Eingaben müssen Objekte sein und sind auf 5 MiB begrenzt. `location` ist `{scope: "global" | "class" | "user", scopeId?: string}`; der Dienst prüft Ziel und Zugriff. `entry` ist ein `LibraryEntryInput` mit Pflichtfeldern `schemaId`, `layer`, `label` sowie schemadefinierten Feldern und Beziehungen. Die maßgeblichen Typen und die Capability stehen in `types.ts` und `contracts.ts`.
 
-| Methode und Pfad                              | Eingabe                                                          | Erfolgsstatus und Daten                                          |
-| --------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `GET /schemas`                                | `language?`                                                      | `200 LibrarySchema[]`                                            |
-| `GET /forms`                                  | —                                                                | `200 LibraryFormContribution[]`                                  |
-| `GET /locations`                              | `language?`                                                      | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
-| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*` | `200 LibraryEntry[]`                                             |
-| `GET /entries/:id`                            | —                                                                | `200 LibraryEntry`                                               |
-| `POST /entries`                               | `{location, entry}`                                              | `201 LibraryEntry`                                               |
-| `PUT /entries/:id`                            | `{entry}`                                                        | `200 LibraryEntry`                                               |
-| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                           | `200 {entryIds, entries: {id, label}[]}`                         |
-| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`          | `200 {deleted, entryIds}`                                        |
-| `GET /entries/:id/trace`                      | —                                                                | `200 {entry, references, usedBy}`                                |
-| `GET /viewed-entries`                         | —                                                                | `200 string[]`                                                   |
-| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                           | `200 {entryIds}`                                                 |
-| `POST /import`                                | `{location, document}`                                           | `201 {entries, ids}`                                             |
-| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`    | `200 LibraryResolutionProposal[]`                                |
-| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                | `200 {id, metadata, searchable?}[]`                              |
-| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label}}`  | `200 LibraryLookupSuggestion[]`                                  |
-| `GET /dictionary/providers`                   | `language?`                                                      | `200 {id, metadata, schemaId, layers}[]`                         |
-| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                  | `200 {query, cached, cachedAt, results}`                         |
-| `POST /definitions/localize`                  | `{translations, languages}`                                      | `200 {translations, missingLanguages}`                           |
-| `GET /push-requests`                          | `status?`                                                        | `200 LibraryPushRequest[]`                                       |
-| `POST /push-requests`                         | `{entryId, destination, proposedEntry?}`                         | `201 LibraryPushRequest`                                         |
-| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                              | `200 LibraryPushRequest`                                         |
-| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                           | `200 LibraryPushRequest`                                         |
-| `DELETE /push-requests/:id`                   | —                                                                | `200 LibraryPushRequest`                                         |
-| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                              | `200/201 {entry, request?}`                                      |
-| `POST /entries/:id/relocate`                  | `{destination}`                                                  | `200 {entry} / 201 {request}`                                    |
-| `POST /entries/:id/move-to-personal`          | —                                                                | `201 LibraryPushRequest`                                         |
-| `PUT /images`                                 | `Content-Type + bytes`                                           | `201 {value}`                                                    |
-| `DELETE /images`                              | `{value}`                                                        | `200 {discarded}`                                                |
-| `GET /entries/:id/images/:field/:index`       | —                                                                | `200 bytes`                                                      |
-| `GET /push-requests/:id/images/:field/:index` | —                                                                | `200 bytes`                                                      |
-| `GET /assets/:publisher/:pack/:version/:path` | —                                                                | `200 bytes`                                                      |
-| `PUT /audio`                                  | `Content-Type + bytes`                                           | `201 {value}`                                                    |
-| `GET /entries/:id/audio/:field`               | —                                                                | `200 bytes`                                                      |
-| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                           | `200 bytes`                                                      |
+| Methode und Pfad                              | Eingabe                                                                   | Erfolgsstatus und Daten                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `GET /schemas`                                | `language?`                                                               | `200 LibrarySchema[]`                                            |
+| `GET /forms`                                  | —                                                                         | `200 LibraryFormContribution[]`                                  |
+| `GET /locations`                              | `language?`                                                               | `200 {readable: LibraryLocation[], writable: LibraryLocation[]}` |
+| `GET /entries`                                | `scope?, scopeId?, schemaId?, layer?, entryId*, sourceRecordId*`          | `200 LibraryEntry[]`                                             |
+| `GET /entries/:id`                            | —                                                                         | `200 LibraryEntry`                                               |
+| `POST /entries`                               | `{location, entry}`                                                       | `201 LibraryEntry`                                               |
+| `PUT /entries/:id`                            | `{entry}`                                                                 | `200 LibraryEntry`                                               |
+| `POST /entries/deletion-plan`                 | `{entryIds: string[]}`                                                    | `200 {entryIds, entries: {id, label}[]}`                         |
+| `DELETE /entries`                             | `{entryIds: string[], blacklistContentHashes: boolean}`                   | `200 {deleted, entryIds}`                                        |
+| `GET /entries/:id/trace`                      | —                                                                         | `200 {entry, references, usedBy}`                                |
+| `GET /viewed-entries`                         | —                                                                         | `200 string[]`                                                   |
+| `PUT /viewed-entries`                         | `{entryIds: string[]}`                                                    | `200 {entryIds}`                                                 |
+| `POST /import`                                | `{location, document}`                                                    | `201 {entries, ids}`                                             |
+| `POST /resolve`                               | `{location, entry: {schemaId, schemaVersion?, layer, label}}`             | `200 LibraryResolutionProposal[]`                                |
+| `GET /lookup/providers`                       | `schemaId, schemaVersion?, layer`                                         | `200 {id, metadata, fields?, capabilities?, searchable?}[]`      |
+| `POST /lookup`                                | `{providerId, entry: {schemaId, schemaVersion?, layer, label, refresh?}}` | `200 LibraryLookupSuggestion[]`                                  |
+| `GET /dictionary/providers`                   | `language?`                                                               | `200 {id, metadata, schemaId, layers}[]`                         |
+| `POST /dictionary/search`                     | `{providerId, schemaId, query}`                                           | `200 {query, cached, cachedAt, results}`                         |
+| `POST /definitions/localize`                  | `{translations, languages}`                                               | `200 {translations, missingLanguages}`                           |
+| `GET /push-requests`                          | `status?`                                                                 | `200 LibraryPushRequest[]`                                       |
+| `POST /push-requests`                         | `{entryId, destination}` / `{entryId, proposedEntry}`                     | `201 LibraryPushRequest`                                         |
+| `PATCH /push-requests/:id`                    | `LibraryEntryInput`                                                       | `200 LibraryPushRequest`                                         |
+| `PUT /push-requests/:id`                      | `{decision: "approved" \| "rejected"}`                                    | `200 LibraryPushRequest`                                         |
+| `DELETE /push-requests/:id`                   | —                                                                         | `200 LibraryPushRequest`                                         |
+| `POST /entries/:id/merge`                     | `LibraryEntryInput`                                                       | `200/201 {entry, request?}`                                      |
+| `POST /entries/:id/relocate`                  | `{destination}`                                                           | `200 {entry} / 201 {request}`                                    |
+| `POST /entries/:id/move-to-personal`          | —                                                                         | `201 LibraryPushRequest`                                         |
+| `PUT /images`                                 | `Content-Type + bytes`                                                    | `201 {value}`                                                    |
+| `DELETE /images`                              | `{value}`                                                                 | `200 {discarded}`                                                |
+| `GET /entries/:id/images/:field/:index`       | —                                                                         | `200 bytes`                                                      |
+| `GET /push-requests/:id/images/:field/:index` | —                                                                         | `200 bytes`                                                      |
+| `GET /assets/:publisher/:pack/:version/:path` | —                                                                         | `200 bytes`                                                      |
+| `PUT /audio`                                  | `Content-Type + bytes`                                                    | `201 {value}`                                                    |
+| `GET /entries/:id/audio/:field`               | —                                                                         | `200 bytes`                                                      |
+| `POST /entries/:id/audio/:field`              | `{transformation?, refresh?: boolean}`                                    | `200 bytes`                                                      |
 
-Optionale Abfrageparameter tragen `?`, wiederholbare `*`. `scope` ist standardmäßig `global`; Pfad-IDs sind URL-kodiert. Bei Prüfanträgen wählt `proposedEntry` einen Änderungsantrag, ansonsten bestimmt das Ziel die Freigabe. Statuswerte: `pending`, `approved`, `rejected`, `withdrawn`.
+Optionale Abfrageparameter tragen `?`, wiederholbare `*`. `scope` ist standardmäßig `global`; Pfad-IDs sind URL-kodiert. Bei `POST /push-requests` wählt ein nicht-null, wahrer Wert von `proposedEntry` einen Änderungsantrag; `destination` wird dann ignoriert. Andernfalls bestimmt `destination` das Veröffentlichungsziel. Statuswerte: `pending`, `approved`, `rejected`, `withdrawn`.
 
 Listen und Detailabrufe prüfen die aktuelle Spracheinschreibung des Kontos, auch für Administratoren. Wörterbuchsuchen ohne Einschreibung liefern Anbieterresultate ohne kontospezifische Bibliothekstreffer. Der Löschplan ist schreibgeschützt; Löschen erfordert eine ausdrückliche boolesche Blacklist-Option. Ein Prüfantrag ist keine ausgeführte Änderung; Zusammenführen und Verschieben liefern entweder das unmittelbare Ergebnis (200) oder einen neuen Antrag (201).
 
@@ -443,7 +443,7 @@ Administratoren erstellen Karten ohne Veröffentlichungsfelder direkt im globale
 
 ### Suche füllt den offenen Karteneditor
 
-Die Wörterbuchsuche füllt den offenen Karteneditor direkt und übernimmt alle zurückgegebenen Definitionen und Aussprachen ohne Ergebnisfenster oder Übernahmeschritt. Bestehende Werte erfordern vor der Anfrage eine Bestätigung zum Ersetzen; Abbruch und leere oder fehlgeschlagene Suchen erhalten die aktuelle Karte. Eine erfolgreiche Strichmustersuche blendet ihre Schaltfläche aus. Wörterbuch-Quelladressen bleiben als unsichtbare Quelldaten gespeichert statt als Links angezeigt zu werden.
+Vor einer Suche müssen vorhandene Werte zum Ersetzen bestätigt werden (außer beim Import eines bereits ausgewählten Suchergebnisses). Ablehnung, fehlende Treffer oder ein Anfragefehler vor der Übernahme erhalten den Entwurf. Eine erfolgreiche gezielte Strichsuche übernimmt den ersten Vorschlag nur, wenn dieser Striche enthält, ohne eine Auswahl zu öffnen. Für Wörterbuchimporte gilt der unten beschriebene Auswahlvertrag. Quelladressen bleiben in verborgenen Quelldaten statt als Links sichtbar.
 
 ### Auflösbare Importe und editierbare Definitionen
 
@@ -459,7 +459,7 @@ Wörterbuchimporte lösen vollständige Aussprachen über die längsten vollstä
 
 ### Wörterbuchtreffer auswählen
 
-Die Vokabelerstellung verwendet eine zusammengesetzte Karteneingabe ohne die überflüssige Überschrift Eingabe. Die Wörterbuchsuche steht direkt darunter und durchsucht den gesamten Text einschließlich ausgewählter Komponenten. Aussprachen werden manuell eingegeben oder aus dem Wörterbuch übernommen, statt aus Kanji-Lesungen erzeugt zu werden. Ein Treffer füllt den Editor direkt; mehrere Treffer öffnen eine horizontale Liste von Kartenvorschauen mit der Überschrift „Mehrere Treffer gefunden“. Nach Auswahl und Bestätigung werden Felder, Aussprachen, Definitionen, Schlagwörter und Beziehungen übernommen. Die Bestätigung bleibt bis zur Auswahl deaktiviert. Abbrechen bewahrt den aktuellen Editor und erstellt keine Definitionen. Vom Wörterbuch bestätigter Kartentext kann gespeichert werden; spätere Textänderungen erfordern erneut eine Auflösung. Die Aussprache von Sätzen wird weiterhin aus ihren Bestandteilen abgeleitet; ihre Wörterbuchsuche bleibt deaktiviert.
+Die Suche erfasst die vollständige Beschriftung einschließlich zusammengesetzter Bestandteile. Vokabelaussprachen werden eingegeben oder importiert, nicht aus Kanji-Lesungen erzeugt. Vorschläge mit derselben normalisierten Beschriftung werden gruppiert und ihre Lesungen, Definitionen und Tags kombiniert. Ein einziger exakter normalisierter Treffer wird direkt übernommen. Andernfalls zeigt die Auswahl Vorschauen. Die Wahl eines Vorschlags übernimmt ihn sofort und ersetzt die Eingabe bei abweichender Beschriftung. Weiter oder Schließen ohne Auswahl übernimmt den exakten Treffer, falls vorhanden; andernfalls ist Weiter deaktiviert. Ohne exakten Treffer übernimmt Schließen nichts und erzeugt keine Definitionen. Geänderter bestätigter Freitext verliert seine Suchfreigabe. Satzaussprache wird aus Bestandteilen abgeleitet; Wörterbuchsuche für Sätze ist deaktiviert.
 
 ### Vokabeleingabe bleibt erhalten
 
@@ -471,7 +471,9 @@ Satzerstellung, Bearbeitung und Detailansicht leiten Aussprachen aus der gewähl
 
 ### Wörterbuchsuche und Cache
 
-Cognis Core verwaltet den Wörterbuchcache über `core:cache`. Eine gespeicherte Anfrage wird nach einer Stunde kalt; bei der nächsten Nutzung prüft Cognis den Anbieter auf Änderungen. Geänderte Ergebnisse bleiben bis zur Zwölf-Stunden-Grenze vorgemerkt, unveränderte Inhalte bleiben erhalten. Gleichzeitige Anfragen teilen eine Prüfung; fehlgeschlagene Prüfungen behalten das letzte erfolgreiche Ergebnis. Der Zustand übersteht Neustarts. Module laden Anbieterdaten, planen aber weder Anfragen noch eigene Antwortcaches. Jisho bietet keinen schlanken Änderungsfeed, daher benötigt eine Prüfung die normale Suchantwort. Es gibt keine manuelle Aktualisierungsschaltfläche. Aussprache- und Kartenlinks werden stets anhand aktuell zugänglicher Inhalte aufgelöst.
+Die Suche akzeptiert eine nicht leere Zeichenfolge mit höchstens 100 UTF-16-Codeeinheiten vor und nach Unicode-NFKC-Normalisierung, Entfernen äußerer Leerzeichen und Zusammenfassen innerer Leerzeichen. Ermittlung und Suche erfordern einen durchsuchbaren Anbieter mit der Fähigkeit `dictionary`; beide berücksichtigen nur unterstützte Ebenen ohne `dictionary_lookup: false`. Der Cacheschlüssel umfasst Anbieter-ID und Cache-Revision, Schema-ID und Version sowie die normalisierte Abfrage. Ergebnisse enthalten Schema- und Ebenen-ID sowie den Fingerabdruck `dictionarySource: {cacheKey, resultKey}`; unterschiedliche Bedeutungen bleiben unabhängig von der Rangfolge erhalten. Der gemeinsame Cache enthält keine kontospezifischen Kartenlinks. Nach dem Cachezugriff ermittelt Library nur aktuell lesbare, nicht verborgene Karten in den Bereichen des eingeschriebenen Kontos; ohne Treffer oder aktuelle Spracheinschreibung fehlt `existingEntryId`. Auch Cachetreffer führen den registrierten Ablauf `study:library:search` aus.
+
+Core besitzt die Cache-Regeln über `core:cache`. Ein gültiger Snapshot wird bei Nutzung nach einer Stunde geprüft, Änderungen werden bei der nächsten Nutzung ab dem zwölfstündigen Veröffentlichungsintervall übernommen; ohne erfolgreiche Prüfung läuft er nach 24 Stunden ab. Gleichzeitige Ladevorgänge teilen eine Prüfung. Eine fehlgeschlagene Prüfung eines gültigen Snapshots erhält das veröffentlichte Ergebnis; ein fehlgeschlagener Erstabruf oder Abruf nach Ablauf lässt die Suche scheitern. Library speichert Snapshots über Neustarts hinweg, entfernt abgelaufene Einträge beim Schreiben und begrenzt den Cache auf 1.024 Abfrageschlüssel; zuerst werden andere Einträge mit der frühesten Ablaufzeit entfernt. `cached` kennzeichnet einen gültigen gespeicherten Snapshot, `cachedAt` seinen Veröffentlichungszeitpunkt, nicht die letzte Prüfung. Module holen Anbieterergebnisse ab, planen aber keine Aktualisierung und verwalten den Host-Cache nicht. Jisho-Prüfungen benötigen die normale Suchantwort; es gibt keine manuelle Aktualisierung.
 
 ### Prüfung und Bereichswechsel
 
@@ -479,13 +481,11 @@ Administratoren und Eigentümer verschieben persönliche Karten direkt in berech
 
 ### Effiziente Wörterbuchauflösung
 
-Wörterbuchergebnisse erscheinen nach erfolgreichem Laden der Referenzen. Vorschauen laden nur referenzierte Eintrags- oder Anbieter-IDs sowie die für Aussprachen benötigten Zeichen. Die vollständige Karussellbibliothek wird beim Öffnen des Editors oder einer verknüpften Karte geladen. Eintragslisten laden Referenzen gemeinsam statt pro Karte. Anfragen verwenden vorhandene Zeilen und lesen keine Quellen für unberechtigte oder abgeschlossene Anfragen. Suche und Prüfung verwenden denselben Sichtbarkeitsfilter für versteckte Felder. Beim Schreiben werden abgelaufene Wörterbuchergebnisse entfernt. Der Cache behält bis zu 1.024 Abfragen und entfernt zuerst die mit der frühesten Ablaufzeit. Genehmigte Verschiebungen rufen innerhalb der Entscheidungstransaktion denselben registrierten Ablauf wie direkte Verschiebungen auf.
+Wörterbuchergebnisse erscheinen nach erfolgreichem Laden der Referenzen. Vorschauen laden nur referenzierte Eintrags- oder Anbieter-IDs sowie die für Aussprachen benötigten Zeichen. Die vollständige Karussellbibliothek wird beim Öffnen des Editors oder einer verknüpften Karte geladen. Eintragslisten laden Referenzen gemeinsam statt pro Karte. Anfragen verwenden vorhandene Zeilen und lesen keine Quellen für unberechtigte oder abgeschlossene Anfragen. Suche und Prüfung verwenden denselben Sichtbarkeitsfilter für versteckte Felder. Genehmigte Verschiebungen rufen innerhalb der Entscheidungstransaktion denselben registrierten Ablauf wie direkte Verschiebungen auf.
 
 Die Referenzliste enthält alle Zeichen in ihrer ursprünglichen Reihenfolge. Für `test` lautet die Folge `t`, `e`, `s`, `t`. Beide Vorkommen von `t` verweisen auf dieselbe Karte.
 
-Beim Erstellen prüft Cognis das ausgewählte Ergebnis anhand des Wörterbuchcaches und speichert seinen Fingerabdruck. Jede Suche prüft die Sichtbarkeit der Karten separat, damit private Links nicht im gemeinsamen Cache landen.
-
-Auch Cachetreffer rufen den registrierten Suchablauf auf, sodass Erweiterungshooks einheitlich greifen.
+Enthält eine Erstellungsanfrage `dictionarySource`, speichert Library den Ergebnisschlüssel nur, wenn beide Hashes das erwartete Format besitzen und der gespeicherte Snapshot Ergebnisschlüssel, Schema, Ebene und normalisierte Beschriftung bestätigt. Ohne diese Prüfung wird kein Wörterbuchfingerabdruck gespeichert.
 
 Die Studiennavigation fordert nur offene Prüfungen an; die Anfrageseite behält den vollständigen Statusverlauf.
 

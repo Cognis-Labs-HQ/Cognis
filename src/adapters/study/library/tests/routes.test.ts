@@ -155,6 +155,60 @@ test("visibility requests can be withdrawn by their submitter", async () => {
     assert.equal(JSON.parse(response.payload).data.status, "withdrawn");
 });
 
+test("push request dispatch accepts either body and prioritizes a proposed edit", async () => {
+    const calls: unknown[][] = [];
+    const route = createLibraryRoutes(
+        {
+            requestPush: async (
+                ...args: Parameters<LibraryService["requestPush"]>
+            ) => {
+                calls.push(["push", ...args]);
+                return { id: "promotion" };
+            },
+            requestUpdate: async (
+                ...args: Parameters<LibraryService["requestUpdate"]>
+            ) => {
+                calls.push(["update", ...args]);
+                return { id: "edit" };
+            },
+        } as never,
+        createAuthContext(
+            new Map([["learner", { sub: "alice", role: "user" }]]),
+        ) as never,
+    );
+    const actor = { accountId: "alice", role: "user" };
+    const entryId = "entry-a";
+    const destination = { scope: "global" };
+    const proposedEntry = {
+        schemaId: "mock-language",
+        layer: "words",
+        label: "word",
+    };
+    for (const { body, expected } of [
+        { body: { entryId, destination }, expected: "promotion" },
+        { body: { entryId, proposedEntry }, expected: "edit" },
+        { body: { entryId, destination, proposedEntry }, expected: "edit" },
+    ]) {
+        const response = new ResponseRecorder();
+        await route(
+            new RequestRecorder({
+                method: "POST",
+                token: "learner",
+                body: JSON.stringify(body),
+            }) as never,
+            response as never,
+            new URL("http://localhost/api/v1/study/library/push-requests"),
+        );
+        assert.equal(response.statusCode, 201);
+        assert.equal(JSON.parse(response.payload).data.id, expected);
+    }
+    assert.deepEqual(calls, [
+        ["push", actor, entryId, destination],
+        ["update", actor, entryId, proposedEntry],
+        ["update", actor, entryId, proposedEntry],
+    ]);
+});
+
 test("entry deletion passes validated selections to the Library capability", async () => {
     let request:
         | {
