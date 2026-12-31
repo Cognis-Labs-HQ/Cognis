@@ -53,6 +53,7 @@ export async function tutorialFixture(context) {
         "ui.reuse.finish": "Finish",
         "ui.reuse.skip": "Skip",
         "ui.tutorial.restart": "Restart",
+        "ui.tutorial.waiting": "Waiting",
     };
     const render = createTutorialView({
         document,
@@ -73,6 +74,7 @@ export async function tutorialFixture(context) {
             total = 3,
             target = popup?.overlay ?? fixture.invoker,
             advance,
+            waiting = false,
             selector = "[data-tutorial-fixture]",
         } = {},
     ) {
@@ -98,6 +100,7 @@ export async function tutorialFixture(context) {
             index,
             total,
             target,
+            waiting,
             signal: controller.signal,
             actions: Object.fromEntries(
                 ["next", "back", "skip", "cancel", "modal", "restart"].map(
