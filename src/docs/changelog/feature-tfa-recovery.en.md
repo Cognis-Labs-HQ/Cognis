@@ -1,0 +1,11 @@
+# TFA login recovery
+
+**Feature Branch:** feature-tfa-recovery
+
+## Backup and administrator codes
+
+Login prompts expose unused backup codes and a valid one-time Admin Code where TFA is required. The optional adapter issues account-instance-bound, single-use codes valid for 24 hours. A confirmed sole-factor transport failure may complete a bound primary-authenticated login only when no alternate factor remains; invalid verification, cancellation, stale work and missing policy remain closed.
+
+## Commits
+
+N/A

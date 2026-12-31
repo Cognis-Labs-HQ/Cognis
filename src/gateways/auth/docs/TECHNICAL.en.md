@@ -255,6 +255,8 @@ A directly opened share uses the session result from page authentication, so it 
 
 `auth:getPendingLoginLifetime` version 1 is a read-only public lookup of `{ id, accountId, expiresAt, signal }` for an existing primary-authenticated attempt. It cannot create or extend authority. Auth allocates the attempt before automatic factor preparation without issuing a session or activating a profile. Its immutable five-minute deadline applies to delivery. Consumption, explicit cancellation, expiry, continuation replacement, logout and owner cleanup abort challenge resources. Existing cookie-bound continuation, stale-attempt guards and resume without redelivery remain unchanged. Successful factor consumption cancels challenge resources without cancelling the separate final session commit. TFA requires this contract and fails closed when it is absent.
 
+Auth exposes `auth:isBoundLoginAttempt(req, attemptId, integrationId)` (v1) to verify the live browser continuation cookie and matching integration. A configured factor normally remains required during provider failure; the TFA-owned confirmed sole-delivery-failure exception described in the [TFA contract](/docs/gateways/tfa/technical) may complete the existing bound attempt through Auth’s ordinary session commit. A missing assessor, invalid code, absent continuation or account/lifecycle denial cannot use this exception.
+
 ## Security
 
 Authentication validates primary credentials before session issuance and any required TFA challenge. Account, role and resource authorization remain separate; keyring unlock refusal must not create or switch account identity.

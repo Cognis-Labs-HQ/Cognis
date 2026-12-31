@@ -21,6 +21,10 @@ function setActiveTfaInputPresentation(i18n, method, tfaCodeInput) {
     const placeholderText = i18n.translate(placeholderKey);
     tfaCodeInput.placeholder = placeholderText;
     tfaCodeInput.setAttribute("aria-label", placeholderText);
+    tfaCodeInput.setAttribute(
+        "inputmode",
+        method?.loginUi?.inputMode ?? "numeric",
+    );
     const maxLength = method?.challenge?.maxLength;
     if (Number.isInteger(maxLength) && maxLength > 0) {
         tfaCodeInput.setAttribute("maxlength", String(maxLength));
@@ -80,7 +84,9 @@ export function renderTfaMethodTabs(
     normalizedMethods.forEach((method, index) => {
         const tabLink = document.createElement("a");
         tabLink.href = "#";
-        tabLink.textContent = method.name;
+        tabLink.textContent = method.loginUi?.nameKey
+            ? i18n.translate(method.loginUi.nameKey)
+            : method.name;
         tabLink.addEventListener("click", (event) => {
             event.preventDefault();
             methodInput.value = method.id;
@@ -190,7 +196,7 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
     let promptController;
     return {
         i18n,
-        async switchToTfaPrompt(payload) {
+        async switchToTfaPrompt(payload, onAuthenticated) {
             const generation = ++promptGeneration;
             promptController?.abort();
             promptController = new AbortController();
@@ -399,6 +405,20 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
                     if (!isCurrentPrompt()) return;
                     const resolvedMethod = resolveMethod(methodId);
                     if (response.ok) {
+                        if (
+                            body?.data?.tfaDeliveryFailed === true &&
+                            typeof body.data.token === "string" &&
+                            typeof onAuthenticated === "function"
+                        ) {
+                            showToast(
+                                i18n.translate(
+                                    "ui.app.login.tfa.delivery_failed_fallback",
+                                ),
+                                { variant: "warning" },
+                            );
+                            await onAuthenticated(body.data);
+                            return;
+                        }
                         if (resolvedMethod) {
                             challengeStateByMethodId.set(
                                 resolvedMethod.id,
@@ -587,7 +607,8 @@ export async function createTfaLoginClient({ baseI18n, root = document } = {}) {
 export async function createLoginAssuranceClient({ baseI18n, root }) {
     const client = await createTfaLoginClient({ baseI18n, root });
     return {
-        showChallenge: (data) => client.switchToTfaPrompt(data),
+        showChallenge: (data, onAuthenticated) =>
+            client.switchToTfaPrompt(data, onAuthenticated),
         handleSetupRequired: (finish, data) =>
             client.handleSetupRequired(finish, data),
         resolveErrorMessage: (message) => client.resolveErrorMessage(message),

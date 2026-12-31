@@ -7,6 +7,7 @@ import { uiCtx } from "../../../../ui/reuse/ui-ctx.js";
 import {
     createLoginContinuation,
     scopeLoginMount,
+    showLoginChallenge,
 } from "../../ui/login-page/continuation.js";
 
 const pending = {
@@ -281,4 +282,43 @@ test("failed integration loading is evicted and repeated page renders receive th
     );
     assert.equal(oldClient.querySelector("#control"), null);
     assert.equal(currentClient.querySelector("#control"), "new-form");
+});
+
+test("delivery completion must belong to the current prompt and consumes its UI continuation once", async () => {
+    const host = fixture(async () => reply());
+    const controls = new Map([
+        ["#auth-provider-toggle", { hidden: false }],
+        ["#sso-buttons", { hidden: false }],
+    ]);
+    const callbacks = [];
+    const client = {
+        showChallenge(data, onAuthenticated) {
+            callbacks.push(onAuthenticated);
+            return data.loginAttemptId;
+        },
+    };
+    const finalized = [];
+    const root = { querySelector: (key) => controls.get(key) };
+    host.continuation.setAttempt("old");
+    await showLoginChallenge(
+        root,
+        client,
+        { loginAttemptId: "old" },
+        host.continuation,
+        (data) => finalized.push(data),
+    );
+    assert.ok([...controls.values()].every((control) => control.hidden));
+    host.continuation.setAttempt("new");
+    await showLoginChallenge(
+        root,
+        client,
+        { loginAttemptId: "new" },
+        host.continuation,
+        (data) => finalized.push(data),
+    );
+    await callbacks[0]({ token: "stale" });
+    await callbacks[1]({ token: "current" });
+    await callbacks[1]({ token: "duplicate" });
+    assert.deepEqual(finalized, [{ token: "current" }]);
+    host.controller.abort();
 });

@@ -30,6 +30,8 @@ The adapter registers its code-message action during bootstrap through `notify:r
 
 SMTP TFA requires `notify:deliverEmail` version 1 through the public contract registry; there is no fallback to `notify:sendEmail` or an ignored optional flag. A newly admitted code replaces and cancels only its matching older delivery. Rejected admission preserves the prior code. Later delivery failure invalidates the candidate; explicitly resend while the owning attempt remains live to recover. Concurrent resends coalesce only for the same owner operation. Independent setup and login operations keep separate IDs and cancellation. Codes expire at the earlier of the owner deadline and 15 minutes, are single-use, and cannot be restored by a late callback. Queued and sent messages have distinct presentation. Deploy Notification SMTP 0.5.5, SMTP TFA 1.1.3, TFA 1.3.12 and Auth 2.2.11 together; alternative providers must implement the named contract before use.
 
+For a sole configured delivery factor, the gateway requests `waitForDeliveryOutcome`. The existing polling operation waits for the terminal receipt without blocking the primary login response. Only a receipt marked `transportFailure: true` by the Notify sender can produce the internal current-failure predicate. Admission exceptions, cancellations, expiry and completion rejection are not proof. A newer delivery, an aborted lifetime, adapter deactivation or any successful delivery on that attempt invalidates the predicate. The TFA gateway, not this adapter, decides whether a fallback is eligible.
+
 ## Security
 
 Challenges require a verified primary email and available delivery. Pending codes are process-local and invalidated on restart; do not place codes, passwords or challenge secrets in offline queues.

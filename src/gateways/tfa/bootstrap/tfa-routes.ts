@@ -8,6 +8,9 @@ import type { ApplyEnforcementPolicy } from "./enforcement-policy.js";
 import type { RouteLifetime } from "./route-lifetime.js";
 import {
     commitVerifiedSession,
+    finishPendingLogin,
+    loginCompletion,
+    type PendingLoginAttempt,
     rejectExpiredAssurance,
     type CompleteSession,
 } from "./session-completion.js";
@@ -101,9 +104,7 @@ export function createTfaRoutes(
                 return true;
             }
             const getPendingLoginAttempt = capabilities.get<
-                (loginAttemptId: string) => {
-                    accountId: string;
-                } | null
+                (loginAttemptId: string) => PendingLoginAttempt | null
             >("tfa:getPendingLoginAttempt");
             if (!getPendingLoginAttempt) {
                 res.writeHead(503, { "content-type": "application/json" });
@@ -208,6 +209,68 @@ export function createTfaRoutes(
                 return true;
             }
             if (!challenge.ready) {
+                const failure = challenge.isCurrentDeliveryFailure;
+                const binding = capabilities.get<
+                    (
+                        req: IncomingMessage,
+                        id: string,
+                        integrationId: string,
+                    ) => boolean
+                >("auth:isBoundLoginAttempt");
+                const isBound = () =>
+                    url.pathname === loginChallengePath &&
+                    binding?.(req, loginAttemptId, "tfa") === true;
+                if (failure?.() && isBound()) {
+                    const completion = loginCompletion(capabilities);
+                    let eligible = false;
+                    try {
+                        eligible = Boolean(
+                            completion &&
+                            (await gateway.canProceedAfterDeliveryFailure(
+                                accountId,
+                                methodId,
+                                challengeLifetime,
+                            )),
+                        );
+                    } catch (error) {
+                        log?.(
+                            "error",
+                            "tfa_delivery_failure_assessment_failed",
+                            {
+                                ...logMetadata,
+                                accountId,
+                                methodId,
+                                errorName:
+                                    error instanceof Error
+                                        ? error.name
+                                        : "UnknownError",
+                            },
+                        );
+                    }
+                    if (rejectExpiredAssurance(res, lifetime, revision))
+                        return true;
+                    if (eligible && completion && failure() && isBound()) {
+                        await finishPendingLogin(
+                            completion,
+                            req,
+                            res,
+                            loginAttemptId,
+                            pendingAttempt,
+                            {
+                                methodId,
+                                deliveryFailed: true,
+                                ...(lifetime
+                                    ? {
+                                          isAssuranceCurrent: () =>
+                                              lifetime.isCurrent(revision!),
+                                      }
+                                    : {}),
+                            },
+                            log,
+                        );
+                        return true;
+                    }
+                }
                 const unavailableCode =
                     challenge.message === "method_not_configured"
                         ? "method_not_configured"
@@ -299,37 +362,10 @@ export function createTfaRoutes(
                 return true;
             }
             const getPendingLoginAttempt = capabilities.get<
-                (loginAttemptId: string) => {
-                    accountId: string;
-                    displayName: string;
-                    provider: string;
-                    providerId: string;
-                    role: string;
-                    isFounder: boolean;
-                    userValidationMode: "none" | "email";
-                    requiredUserValidation: boolean;
-                    ttlSeconds: number | null;
-                } | null
+                (loginAttemptId: string) => PendingLoginAttempt | null
             >("tfa:getPendingLoginAttempt");
-            const consumePendingLoginAttempt = capabilities.get<
-                (loginAttemptId: string) => boolean
-            >("auth:consumePendingLoginAttempt");
-            const completeSession = capabilities.get<CompleteSession>(
-                "auth:completeSession",
-            );
-            const buildCookie = capabilities.get<
-                (
-                    req: IncomingMessage,
-                    rawToken: string,
-                    ttlSeconds: number | null,
-                ) => string
-            >("auth:buildAccessTokenCookie");
-            if (
-                !getPendingLoginAttempt ||
-                !consumePendingLoginAttempt ||
-                !completeSession ||
-                !buildCookie
-            ) {
+            const completion = loginCompletion(capabilities);
+            if (!getPendingLoginAttempt || !completion) {
                 res.writeHead(503, { "content-type": "application/json" });
                 res.end(
                     JSON.stringify({
@@ -401,27 +437,15 @@ export function createTfaRoutes(
                 );
                 return true;
             }
-            // A concurrent verifier may have consumed this attempt while the factor was checked.
-            if (!consumePendingLoginAttempt(loginAttemptId)) {
-                res.writeHead(401, { "content-type": "application/json" });
-                res.end(
-                    JSON.stringify({
-                        error: {
-                            code: "tfa_attempt_expired",
-                            message: "tfa_attempt_expired",
-                        },
-                    }),
-                );
-                return true;
-            }
-            const accessTokenTtlSeconds = pendingAttempt.ttlSeconds;
-            const apiToken = await commitVerifiedSession(
-                completeSession,
+            await finishPendingLogin(
+                completion,
+                req,
+                res,
+                loginAttemptId,
+                pendingAttempt,
                 {
-                    accountId: pendingAttempt.accountId,
-                    role: pendingAttempt.role as AccessRole,
-                    ttlSeconds: accessTokenTtlSeconds,
-                    providerId: pendingAttempt.providerId,
+                    methodId,
+                    result: tfaResult,
                     ...(lifetime
                         ? {
                               isAssuranceCurrent: () =>
@@ -429,43 +453,7 @@ export function createTfaRoutes(
                           }
                         : {}),
                 },
-                res,
                 log,
-            );
-            if (!apiToken) return true;
-            log?.("info", "Login succeeded after TFA verification.", {
-                ...logMetadata,
-                accountId: pendingAttempt.accountId,
-                provider: pendingAttempt.provider,
-                role: pendingAttempt.role,
-                methodId,
-            });
-            res.writeHead(200, {
-                "content-type": "application/json",
-                "set-cookie": buildCookie(req, apiToken, accessTokenTtlSeconds),
-            });
-            res.end(
-                JSON.stringify({
-                    data: {
-                        accountId: pendingAttempt.accountId,
-                        displayName: pendingAttempt.displayName,
-                        provider: pendingAttempt.provider,
-                        providerId: pendingAttempt.providerId,
-                        role: pendingAttempt.role,
-                        isFounder: pendingAttempt.isFounder,
-                        token: apiToken,
-                        ttlSeconds: accessTokenTtlSeconds,
-                        userValidationMode: pendingAttempt.userValidationMode,
-                        requiredUserValidation:
-                            pendingAttempt.requiredUserValidation,
-                        usedRecoveryCode: tfaResult.usedRecoveryCode === true,
-                        recoveryCodesRemaining:
-                            Number.isFinite(tfaResult.recoveryCodesRemaining) &&
-                            Number(tfaResult.recoveryCodesRemaining) >= 0
-                                ? Number(tfaResult.recoveryCodesRemaining)
-                                : null,
-                    },
-                }),
             );
             return true;
         }

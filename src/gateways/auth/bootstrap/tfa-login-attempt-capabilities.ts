@@ -3,6 +3,7 @@ import {
     type Ctx,
     type CapabilityContracts,
 } from "@cognis/core";
+import type { IncomingMessage } from "node:http";
 import type { AuthRouteBootstrapHookContext } from "./index.js";
 
 export async function registerAuthRouteBootstrapHook({
@@ -19,7 +20,7 @@ export async function registerAuthRouteBootstrapHook({
             version: 1,
             kind: "function",
             description:
-                "Atomically consume one unexpired primary-authenticated login attempt after factor verification.",
+                "Atomically consume one unexpired primary-authenticated login attempt after completed assurance.",
         },
     );
     capabilities.contribute(
@@ -58,6 +59,29 @@ export async function registerAuthRouteBootstrapHook({
         "tfa:createPendingLoginAttempt",
         runtime.createPendingTfaLoginAttempt,
     );
+    const bindingCapability = "auth:isBoundLoginAttempt";
+    root.requireCapability<CapabilityContracts>("system:contracts").define(
+        bindingCapability,
+        {
+            version: 1,
+            kind: "function",
+            description:
+                "Check whether the current browser owns the live login continuation.",
+        },
+    );
+    const isBoundLoginAttempt = (
+        req: IncomingMessage,
+        id: string,
+        integrationId: string,
+    ) => {
+        const continuation = runtime.loginContinuation.resume(req);
+        return (
+            continuation?.loginAttemptId === id &&
+            continuation.loginIntegrationId === integrationId
+        );
+    };
+    root.contributePublicCapability(bindingCapability, isBoundLoginAttempt);
+    capabilities.contribute(bindingCapability, isBoundLoginAttempt);
     const waitCapability = "auth:creditLoginDeliveryWait";
     root.requireCapability<CapabilityContracts>("system:contracts").define(
         waitCapability,

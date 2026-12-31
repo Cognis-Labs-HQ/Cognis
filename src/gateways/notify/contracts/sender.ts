@@ -162,6 +162,7 @@ export interface NotificationDeliveryReceipt {
     updatedAt: string;
     availableAt?: string;
     error?: string;
+    transportFailure?: true;
     recipientEmail?: string;
     subject?: string;
     purpose?: string;

@@ -1,16 +1,8 @@
-export interface DeliveryReceipt {
-    notificationId: string;
-    status: "queued" | "waiting_rate_limit" | "sending" | "sent" | "failed";
-    createdAt: string;
-    updatedAt: string;
-    availableAt?: string;
-    error?: string;
-}
+import type { NotificationDeliveryReceipt } from "../../../gateways/notify/contracts/sender.js";
+import type { EmailDelivery } from "../../../gateways/notify/contracts/action-delivery.js";
 
-export interface VerificationDelivery {
-    receipt: DeliveryReceipt;
-    completion: Promise<DeliveryReceipt>;
-}
+export type DeliveryReceipt = NotificationDeliveryReceipt;
+export type VerificationDelivery = EmailDelivery;
 
 export interface SmtpTfaAdapterContext {
     canSendVerificationEmail?: () => boolean;

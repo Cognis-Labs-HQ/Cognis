@@ -583,3 +583,35 @@ test("finishing a delivery wait cannot restore a consumed login attempt", async 
     assert.equal(finish(), undefined);
     assert.equal(host.runtime.loginContinuation.resume(req), null);
 });
+
+test("bound login capability requires the exact live attempt and integration cookie", async () => {
+    const host = await fixture();
+    const initial = await host.request();
+    const first = host.attempts[0];
+    const secondCookie = cookie(await host.request());
+    const req = new IncomingMessage(new Socket());
+    const bound = host.root
+        .requireCapability<CapabilityContracts>("system:contracts")
+        .resolve<
+            (
+                request: IncomingMessage,
+                id: string,
+                integration: string,
+            ) => boolean
+        >("auth:isBoundLoginAttempt", 1);
+    req.headers.cookie = cookie(initial);
+    assert.equal(bound(req, first.id, "synthetic-assurance"), true);
+    assert.equal(bound(req, first.id, "wrong"), false);
+    assert.equal(bound(req, host.attempts[1].id, "synthetic-assurance"), false);
+    for (const value of [
+        "",
+        secondCookie,
+        `${cookie(initial)}; ${secondCookie}`,
+    ]) {
+        req.headers.cookie = value;
+        assert.equal(bound(req, first.id, "synthetic-assurance"), false);
+    }
+    req.headers.cookie = cookie(initial);
+    host.runtime.consumePendingTfaLoginAttempt(first.id);
+    assert.equal(bound(req, first.id, "synthetic-assurance"), false);
+});

@@ -18,13 +18,18 @@ export function createDeliveryFixture(overrides: SmtpTfaAdapterContext = {}) {
         signal: AbortSignal;
         expiresAt: number;
         receipt: DeliveryReceipt;
-        complete: (status: DeliveryReceipt["status"], error?: string) => void;
+        complete: (
+            status: DeliveryReceipt["status"],
+            error?: string,
+            transportFailure?: true,
+        ) => void;
         reject: () => void;
     }> = [];
     const state = {
         length: 6,
         status: "queued" as DeliveryReceipt["status"],
         failAdmission: false,
+        transportFailure: undefined as true | undefined,
         admissionGate: undefined as Promise<void> | undefined,
         availableAt: undefined as string | undefined,
     };
@@ -45,6 +50,7 @@ export function createDeliveryFixture(overrides: SmtpTfaAdapterContext = {}) {
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
                 availableAt: state.availableAt,
+                ...(state.transportFailure ? { transportFailure: true } : {}),
             };
             let resolve!: (value: DeliveryReceipt) => void;
             let reject!: (error: Error) => void;
@@ -57,7 +63,8 @@ export function createDeliveryFixture(overrides: SmtpTfaAdapterContext = {}) {
             const complete = (
                 status: DeliveryReceipt["status"],
                 error?: string,
-            ) => resolve({ ...receipt, status, error });
+                transportFailure?: true,
+            ) => resolve({ ...receipt, status, error, transportFailure });
             input.signal.addEventListener(
                 "abort",
                 () => complete("failed", "smtp_delivery_cancelled"),
@@ -85,7 +92,11 @@ export function createDeliveryFixture(overrides: SmtpTfaAdapterContext = {}) {
         owner,
         state,
         deliveries,
-        begin: () => adapter.beginLoginChallenge!(loginInput),
+        begin: (waitForDeliveryOutcome = false) =>
+            adapter.beginLoginChallenge!({
+                ...loginInput,
+                waitForDeliveryOutcome,
+            }),
         verify: (code: string) =>
             adapter.verifyLogin({ ...loginInput, payload: { code } }),
         setup: () =>

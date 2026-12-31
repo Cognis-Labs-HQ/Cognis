@@ -11,6 +11,7 @@ import {
     renderLoginContinuationActions,
     reportLoginContinuationFailure,
     scopeLoginMount,
+    showLoginChallenge,
 } from "./continuation.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import {
@@ -131,13 +132,6 @@ async function mountLoginPage(root, { signal }) {
         i18n,
         showToast,
     });
-
-    function hideCredentialProviderSelector() {
-        const providerToggle = document.querySelector("#auth-provider-toggle");
-        if (providerToggle instanceof HTMLElement) {
-            providerToggle.hidden = true;
-        }
-    }
 
     async function loadLoginMethods() {
         try {
@@ -418,10 +412,14 @@ async function mountLoginPage(root, { signal }) {
                 if (!assuranceClient)
                     throw new Error("login_assurance_unavailable");
                 if (data.loginUrl === "/login") {
-                    hideCredentialProviderSelector();
-                    const sso = root.querySelector("#sso-buttons");
-                    if (sso) sso.hidden = true;
-                    const attemptId = await assuranceClient.showChallenge(data);
+                    const attemptId = await showLoginChallenge(
+                        root,
+                        assuranceClient,
+                        data,
+                        continuation,
+                        (session) =>
+                            finalizeAuthenticatedSession(session, password),
+                    );
                     if (!isCurrent()) return;
                     if (attemptId !== data.loginAttemptId)
                         throw new Error("login_assurance_unavailable");

@@ -30,6 +30,8 @@ Adapter mendaftarkan aksi pesan kodenya saat bootstrap melalui `notify:registerE
 
 SMTP TFA mewajibkan `notify:deliverEmail` versi 1 melalui registri kontrak publik, tanpa pengganti `notify:sendEmail` atau opsi yang diabaikan. Kode baru yang diterima mengganti dan membatalkan hanya pengiriman lama yang sesuai. Penolakan penerimaan mempertahankan kode sebelumnya. Kegagalan pengiriman berikutnya membatalkan kode baru; kirim ulang secara eksplisit selama percobaan masih berlaku untuk memulihkan. Permintaan kirim ulang bersamaan digabung hanya dalam operasi pemilik yang sama. Penyiapan dan login mandiri memiliki ID serta pembatalan terpisah. Kode sekali pakai berakhir pada batas lebih awal antara tenggat pemilik dan 15 menit; callback terlambat tidak memulihkannya. Status antrean dan terkirim ditampilkan berbeda. Terapkan Notification SMTP 0.5.5, SMTP TFA 1.1.3, TFA 1.3.12, dan Auth 2.2.11 bersama; penyedia alternatif harus menerapkan kontrak tersebut.
 
+Untuk satu faktor pengiriman terkonfigurasi, gateway meminta `waitForDeliveryOutcome`. Polling yang ada menunggu tanda terima terminal tanpa memblokir respons login primer. Hanya tanda terima bertanda `transportFailure: true` dari pengirim Notify menghasilkan predikat kegagalan internal saat ini. Kesalahan penerimaan, pembatalan, kedaluwarsa, dan penolakan penyelesaian bukan bukti. Pengiriman baru, percobaan batal, penonaktifan adaptor, atau pengiriman berhasil sebelumnya membatalkannya. Gateway TFA memutuskan kelayakan pengecualian.
+
 ## Keamanan
 
 Tantangan memerlukan email utama terverifikasi dan pengiriman tersedia. Kode hanya ada dalam proses dan batal saat restart; jangan masukkan kode atau rahasia ke antrean luring.

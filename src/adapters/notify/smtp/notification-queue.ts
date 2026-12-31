@@ -138,6 +138,7 @@ export class SmtpNotificationQueue {
             updatedAt: entry.updatedAt,
             ...(entry.availableAt ? { availableAt: entry.availableAt } : {}),
             ...(entry.error ? { error: entry.error } : {}),
+            ...(entry.transportFailure ? { transportFailure: true } : {}),
             ...(entry.recipientUsername
                 ? { recipientUsername: entry.recipientUsername }
                 : {}),
@@ -291,6 +292,7 @@ export class SmtpNotificationQueue {
             this.notifyWaiters(nextEntry);
         } catch (error) {
             if (this.closed || nextEntry.status !== "sending") return;
+            if (this.expireIfDue(nextEntry, Date.now(), true)) return;
             const log = this.log;
             log?.("error", "smtp_queue_delivery_failed", {
                 component: "notify-smtp",
@@ -305,6 +307,7 @@ export class SmtpNotificationQueue {
                 status: "failed",
                 availableAt: undefined,
                 error: message,
+                transportFailure: true,
                 failure: error instanceof Error ? error : new Error(message),
             });
             this.notifyWaiters(nextEntry);

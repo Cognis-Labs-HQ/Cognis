@@ -11,6 +11,7 @@ import type { TfaAdapterBootstrapContext } from "../../../gateways/tfa/gateway.j
 import type {
     TfaMethodAdapter,
     TfaChallengeLifetime,
+    TfaLoginChallenge,
 } from "../../../gateways/tfa/gateway.js";
 
 const CODE_EXPIRY_MS = 15 * 60 * 1000;
@@ -26,6 +27,15 @@ interface CodeChallenge {
     expiresAt: number;
     controller: AbortController;
     receipt: DeliveryReceipt;
+    completion: Promise<DeliveryReceipt>;
+    isCurrent: () => boolean;
+    isCurrentFailure: () => boolean;
+}
+
+class TransportDeliveryFailure extends Error {
+    constructor(readonly isCurrent: () => boolean) {
+        super("email_delivery_unavailable");
+    }
 }
 
 function challengeKey(
@@ -49,6 +59,11 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
     private active = true;
 
     private readonly challenges = new Map<string, CodeChallenge>();
+    private readonly successfulDeliveries = new WeakSet<TfaChallengeLifetime>();
+    private readonly latestDeliveries = new WeakMap<
+        TfaChallengeLifetime,
+        object
+    >();
     private readonly pendingDeliveries = new Map<
         string,
         { controller: AbortController; promise: Promise<CodeChallenge> }
@@ -240,6 +255,17 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         const key = challengeKey(scope, input.accountId, lifetime.id);
         const pending = this.pendingDeliveries.get(key);
         if (pending) return pending.promise;
+        const identity = {};
+        this.latestDeliveries.set(lifetime, identity);
+        const isCurrent = () =>
+            this.active &&
+            !lifetime.signal.aborted &&
+            lifetime.expiresAt > Date.now() &&
+            this.latestDeliveries.get(lifetime) === identity;
+        const isCurrentFailure = () =>
+            isCurrent() &&
+            !this.successfulDeliveries.has(lifetime) &&
+            !this.getLiveChallenge(key);
         const controller = new AbortController();
         const cancel = () => controller.abort();
         lifetime.signal.addEventListener("abort", cancel, { once: true });
@@ -276,16 +302,30 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                         !this.active ||
                         controller.signal.aborted ||
                         Date.now() >= expiresAt ||
-                        delivery.receipt.status === "failed" ||
                         !delivery.receipt.notificationId?.trim()
                     )
                         throw new Error("email_delivery_unavailable");
+                    if (delivery.receipt.status === "failed") {
+                        if (
+                            delivery.receipt.transportFailure === true &&
+                            isCurrent()
+                        )
+                            throw new TransportDeliveryFailure(
+                                isCurrentFailure,
+                            );
+                        throw new Error("email_delivery_unavailable");
+                    }
                     const challenge = {
                         code,
                         expiresAt,
                         controller,
                         receipt: delivery.receipt,
+                        completion: delivery.completion,
+                        isCurrent,
+                        isCurrentFailure,
                     };
+                    if (delivery.receipt.status === "sent")
+                        this.successfulDeliveries.add(lifetime);
                     const previous = this.getLiveChallenge(key);
                     this.challenges.set(key, challenge);
                     previous?.controller.abort();
@@ -297,6 +337,8 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                     });
                     const complete = (receipt: DeliveryReceipt) => {
                         challenge.receipt = receipt;
+                        if (receipt.status === "sent")
+                            this.successfulDeliveries.add(lifetime);
                         if (receipt.status !== "failed") return;
                         controller.abort();
                         if (this.challenges.get(key) === challenge)
@@ -505,15 +547,8 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
         accountId: string;
         state: Record<string, unknown>;
         lifetime: TfaChallengeLifetime;
-    }): Promise<{
-        ready: boolean;
-        rateLimited?: boolean;
-        message?: string;
-        retryAfterSeconds?: number;
-        resendAvailableAt?: string;
-        maxLength?: number;
-        deliveryStatus?: "queued" | "sent";
-    }> {
+        waitForDeliveryOutcome?: boolean;
+    }): Promise<TfaLoginChallenge> {
         const email = String(input.state.email ?? "").trim();
         if (!email) return { ready: false, message: "primary_email_required" };
         const log = this.context.log;
@@ -524,9 +559,19 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 email,
                 lifetime: input.lifetime,
             });
-            if (challenge.controller.signal.aborted)
+            const receipt =
+                input.waitForDeliveryOutcome &&
+                challenge.receipt.status !== "sent"
+                    ? await challenge.completion
+                    : challenge.receipt;
+            if (
+                receipt.status === "failed" &&
+                receipt.transportFailure === true &&
+                challenge.isCurrent()
+            )
+                throw new TransportDeliveryFailure(challenge.isCurrentFailure);
+            if (challenge.controller.signal.aborted || !challenge.isCurrent())
                 throw new Error("email_delivery_unavailable");
-            const receipt = challenge.receipt;
             const retry = this.extractRetryMetadata(receipt.availableAt);
             return {
                 ready: true,
@@ -568,7 +613,15 @@ class SmtpTfaAdapter implements TfaMethodAdapter {
                 accountId: input.accountId,
                 errorName: error instanceof Error ? error.name : "UnknownError",
             });
-            return { ready: false, message: "email_delivery_unavailable" };
+            return {
+                ready: false,
+                message: "email_delivery_unavailable",
+                ...(input.waitForDeliveryOutcome &&
+                error instanceof TransportDeliveryFailure &&
+                error.isCurrent()
+                    ? { isCurrentDeliveryFailure: error.isCurrent }
+                    : {}),
+            };
         }
     }
 

@@ -1,3 +1,8 @@
+import { SerialOperations } from "../../api/reuse/serial-operations.js";
+import {
+    notifyLowRecoveryCodeCount,
+    type NotifyDispatch,
+} from "./recovery-notification.js";
 import { logLoginChallenge } from "./reuse/log-login-challenge.js";
 import { MethodSetups } from "./method-setups.js";
 import {
@@ -12,8 +17,11 @@ import {
     type TfaAdapterBootstrapContext,
 } from "./adapter-bootstrap.js";
 import { randomBytes } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
+import {
+    buildLoginMethodChallengeMetadata,
+    readLoginOnlyMethods,
+    canProceedAfterDeliveryFailure,
+} from "./login-methods.js";
 import type { DatabaseTfaStore } from "./reuse/tfa-store.js";
 
 import type {
@@ -21,6 +29,7 @@ import type {
     TfaConfigField,
     TfaMethodSetupView,
     TfaLoginPresentation,
+    TfaLoginChallenge,
     TfaMethodAdapter,
 } from "./contracts/method.js";
 export type {
@@ -28,6 +37,7 @@ export type {
     TfaConfigField,
     TfaMethodSetupView,
     TfaLoginPresentation,
+    TfaLoginChallenge,
     TfaMethodAdapter,
 } from "./contracts/method.js";
 
@@ -106,14 +116,6 @@ export interface TfaLoginMethod {
     };
 }
 
-type NotifyDispatch = (envelope: {
-    category: string;
-    recipientUsername: string;
-    subject: string;
-    body: string;
-    metadata?: Record<string, unknown>;
-}) => Promise<unknown>;
-
 const TFA_METHOD_ISSUER = "Cognis";
 
 export class CoreTfaGateway {
@@ -121,6 +123,7 @@ export class CoreTfaGateway {
     private readonly adapters = new Map<string, TfaMethodAdapter>();
     private readonly enabledAdapters = new Set<string>();
     private readonly setups: MethodSetups;
+    private readonly accountOperations = new SerialOperations();
     private readonly challengeLifetimes = new ChallengeLifetimes();
     private readonly explicitlyDisabledAdapters = new Set<string>();
     private readonly adapterEnabledStateProviders = new Map<
@@ -157,7 +160,8 @@ export class CoreTfaGateway {
         this.setups = new MethodSetups(
             store,
             (methodId) =>
-                this.isAdapterEnabled(methodId)
+                this.isAdapterEnabled(methodId) &&
+                !this.adapters.get(methodId)?.getLoginState
                     ? (this.adapters.get(methodId) ?? null)
                     : null,
             options.log,
@@ -381,6 +385,7 @@ export class CoreTfaGateway {
                 (method) =>
                     method.enabled &&
                     this.adapters.has(method.methodId) &&
+                    !this.adapters.get(method.methodId)?.getLoginState &&
                     this.isAdapterEnabled(method.methodId),
             )
             .sort((left, right) => left.sortOrder - right.sortOrder)
@@ -397,7 +402,10 @@ export class CoreTfaGateway {
         );
 
         const availableMethods = Array.from(this.adapters.values())
-            .filter((adapter) => this.isAdapterEnabled(adapter.id))
+            .filter(
+                (adapter) =>
+                    this.isAdapterEnabled(adapter.id) && !adapter.getLoginState,
+            )
             .map((adapter) => ({
                 id: adapter.id,
                 name: adapter.name,
@@ -417,7 +425,8 @@ export class CoreTfaGateway {
         const hasConfiguredMethod = userMethods.some(
             (method) =>
                 method.enabled &&
-                !this.explicitlyDisabledAdapters.has(method.methodId),
+                !this.explicitlyDisabledAdapters.has(method.methodId) &&
+                !this.adapters.get(method.methodId)?.getLoginState,
         );
 
         return {
@@ -480,7 +489,11 @@ export class CoreTfaGateway {
         const existing = methods.find((method) => method.methodId === methodId);
         if (!existing) return false;
         const adapter = this.adapters.get(methodId);
-        if (!adapter || !this.isAdapterEnabled(methodId)) {
+        if (
+            !adapter ||
+            adapter.getLoginState ||
+            !this.isAdapterEnabled(methodId)
+        ) {
             return false;
         }
         await this.store.upsertUserMethod({
@@ -566,6 +579,52 @@ export class CoreTfaGateway {
         };
     }
 
+    private async configuredLoginMethods(accountId: string) {
+        return (await this.store.listUserMethods(accountId))
+            .filter(
+                (method) =>
+                    method.enabled &&
+                    !this.explicitlyDisabledAdapters.has(method.methodId) &&
+                    !this.adapters.get(method.methodId)?.getLoginState,
+            )
+            .sort((left, right) => left.sortOrder - right.sortOrder);
+    }
+
+    async generateLoginCode(accountId: string, methodId: string) {
+        return this.accountOperations.run(accountId, async () => {
+            const adapter = this.adapters.get(methodId);
+            if (
+                !adapter?.getLoginState ||
+                !adapter.generateLoginCode ||
+                !this.isAdapterEnabled(methodId)
+            )
+                throw new Error("tfa_method_unavailable");
+            if (!(await this.configuredLoginMethods(accountId)).length)
+                throw new Error("method_not_configured");
+            if (!this.isAdapterEnabled(methodId))
+                throw new Error("tfa_method_unavailable");
+            return adapter.generateLoginCode(accountId);
+        });
+    }
+
+    async canProceedAfterDeliveryFailure(
+        accountId: string,
+        methodId: string,
+        lifetime: TfaChallengeLifetime,
+    ): Promise<boolean> {
+        return canProceedAfterDeliveryFailure({
+            accountId,
+            methodId,
+            lifetime,
+            lifetimes: this.challengeLifetimes,
+            configured: () => this.configuredLoginMethods(accountId),
+            hasRecovery: () => this.store.hasUnusedRecoveryCodes(accountId),
+            adapters: this.adapters.values(),
+            isEnabled: (id) => this.isAdapterEnabled(id),
+            log: this.options.log,
+        });
+    }
+
     async verifyLogin(
         accountId: string,
         methodId: string,
@@ -594,7 +653,13 @@ export class CoreTfaGateway {
             );
             assertLiveChallenge(challengeLifetime);
             if (valid) {
-                await this.notifyLowRecoveryCodeCount(accountId);
+                await notifyLowRecoveryCodeCount(
+                    this.store,
+                    accountId,
+                    CoreTfaGateway.RECOVERY_CODE_LOW_THRESHOLD,
+                    this.options.dispatchNotification,
+                    this.options.log,
+                );
                 const recoveryCodesRemaining =
                     await this.store.countUnusedRecoveryCodes(accountId);
                 assertLiveChallenge(challengeLifetime);
@@ -607,24 +672,24 @@ export class CoreTfaGateway {
             return { verified: false, message: "invalid_recovery_code" };
         }
 
-        const methods = await this.store.listUserMethods(accountId);
-        assertLiveChallenge(challengeLifetime);
-        const configuredMethod = methods.find(
-            (method) => method.methodId === methodId && method.enabled,
-        );
-        if (!configuredMethod) {
-            return { verified: false, message: "method_not_configured" };
-        }
-
         const adapter = this.adapters.get(methodId);
         if (!adapter || !this.isAdapterEnabled(methodId)) {
             return { verified: false, message: "tfa_method_unavailable" };
         }
+        const configured = await this.configuredLoginMethods(accountId);
+        const state = adapter.getLoginState
+            ? configured.length
+                ? await adapter.getLoginState(accountId)
+                : null
+            : configured.find((method) => method.methodId === methodId)?.state;
+        assertLiveChallenge(challengeLifetime);
+        if (!state || !this.isAdapterEnabled(methodId))
+            return { verified: false, message: "method_not_configured" };
 
         const result = await adapter.verifyLogin({
             lifetime: challengeLifetime,
             accountId,
-            state: configuredMethod.state,
+            state,
             payload,
         });
         assertLiveChallenge(challengeLifetime);
@@ -636,15 +701,8 @@ export class CoreTfaGateway {
         methodId: string,
         state: Record<string, unknown>,
         lifetime: TfaChallengeLifetime,
-    ): Promise<{
-        ready: boolean;
-        rateLimited?: boolean;
-        message?: string;
-        retryAfterSeconds?: number;
-        resendAvailableAt?: string;
-        maxLength?: number;
-        deliveryStatus?: "queued" | "sent";
-    }> {
+        waitForDeliveryOutcome = false,
+    ): Promise<TfaLoginChallenge> {
         const adapter = this.adapters.get(methodId);
         if (!adapter || !this.isAdapterEnabled(methodId)) {
             return { ready: false, message: "tfa_method_unavailable" };
@@ -661,46 +719,18 @@ export class CoreTfaGateway {
             lifetime: challengeLifetime,
             accountId,
             state,
+            waitForDeliveryOutcome,
         });
         assertLiveChallenge(challengeLifetime);
         logLoginChallenge(this.options.log, accountId, methodId, challenge);
         return challenge;
     }
 
-    private buildLoginMethodChallengeMetadata(
-        challenge: NonNullable<TfaLoginMethod["challenge"]>,
-    ): TfaLoginMethod["challenge"] {
-        const metadata: NonNullable<TfaLoginMethod["challenge"]> = {};
-        if (challenge.deliveryStatus)
-            metadata.deliveryStatus = challenge.deliveryStatus;
-        if (challenge.message) {
-            metadata.message = challenge.message;
-        }
-        if (challenge.retryAfterSeconds != null) {
-            metadata.retryAfterSeconds = challenge.retryAfterSeconds;
-        }
-        if (challenge.resendAvailableAt) {
-            metadata.resendAvailableAt = challenge.resendAvailableAt;
-        }
-        if (Number.isInteger(challenge.maxLength) && challenge.maxLength! > 0) {
-            metadata.maxLength = challenge.maxLength;
-        }
-        return Object.keys(metadata).length > 0 ? metadata : undefined;
-    }
-
     async beginLoginChallenge(
         accountId: string,
         methodId: string,
         lifetime: TfaChallengeLifetime,
-    ): Promise<{
-        ready: boolean;
-        rateLimited?: boolean;
-        message?: string;
-        retryAfterSeconds?: number;
-        resendAvailableAt?: string;
-        maxLength?: number;
-        deliveryStatus?: "queued" | "sent";
-    }> {
+    ): Promise<TfaLoginChallenge> {
         if (!this.adapters.has(methodId) || !this.isAdapterEnabled(methodId))
             return { ready: false, message: "tfa_method_unavailable" };
         try {
@@ -721,6 +751,11 @@ export class CoreTfaGateway {
                 methodId,
                 configuredMethod.state,
                 lifetime,
+                await this.canProceedAfterDeliveryFailure(
+                    accountId,
+                    methodId,
+                    challengeLifetime,
+                ),
             );
         } catch (error) {
             this.options.log?.(
@@ -744,12 +779,9 @@ export class CoreTfaGateway {
     ): Promise<TfaLoginMethod[]> {
         const admission = this.challengeLifetimes.guard(accountId, lifetime);
         try {
-            const configuredMethods =
-                await this.store.listUserMethods(accountId);
+            const enabledConfiguredMethods =
+                await this.configuredLoginMethods(accountId);
             assertLiveChallenge(admission.lifetime);
-            const enabledConfiguredMethods = configuredMethods
-                .filter((method) => method.enabled)
-                .sort((left, right) => left.sortOrder - right.sortOrder);
             const candidateMethods = enabledConfiguredMethods.filter(
                 (method) => {
                     const adapter = this.adapters.get(method.methodId);
@@ -760,10 +792,21 @@ export class CoreTfaGateway {
                 },
             );
             const hasUnusedRecoveryCodes =
-                await this.store.hasUnusedRecoveryCodes(accountId);
+                enabledConfiguredMethods.length > 0 &&
+                (await this.store.hasUnusedRecoveryCodes(accountId));
+            const loginOnly = enabledConfiguredMethods.length
+                ? await readLoginOnlyMethods(
+                      this.adapters.values(),
+                      (id) => this.isAdapterEnabled(id),
+                      accountId,
+                      this.options.log,
+                  )
+                : [];
             assertLiveChallenge(admission.lifetime);
             const initiateChallenge =
-                candidateMethods.length === 1 && !hasUnusedRecoveryCodes;
+                candidateMethods.length === 1 &&
+                !hasUnusedRecoveryCodes &&
+                !loginOnly.length;
             const resolvedMethods = await Promise.all(
                 candidateMethods.map(
                     async (method): Promise<TfaLoginMethod | null> => {
@@ -790,21 +833,14 @@ export class CoreTfaGateway {
                             if (!challenge.ready) {
                                 return null;
                             }
+                            const metadata =
+                                buildLoginMethodChallengeMetadata(challenge);
                             return {
                                 id: adapter.id,
                                 name: adapter.name,
                                 loginUi: adapter.loginUi,
                                 stringsBaseUrl: adapter.stringsBaseUrl,
-                                ...(this.buildLoginMethodChallengeMetadata(
-                                    challenge,
-                                )
-                                    ? {
-                                          challenge:
-                                              this.buildLoginMethodChallengeMetadata(
-                                                  challenge,
-                                              ),
-                                      }
-                                    : {}),
+                                ...(metadata ? { challenge: metadata } : {}),
                             };
                         } catch (error) {
                             this.options.log?.(
@@ -833,11 +869,21 @@ export class CoreTfaGateway {
             if (hasUnusedRecoveryCodes) {
                 methods.push({
                     id: "recovery_code",
-                    name: "Recovery Code",
+                    name: "Backup Code",
                     loginUi: {
+                        nameKey: "ui.app.login.tfa.method_backup_code",
+                        inputMode: "text",
                         placeholderKey:
                             "ui.app.login.tfa.code_placeholder_recovery",
                     },
+                });
+            }
+            for (const adapter of loginOnly) {
+                methods.push({
+                    id: adapter.id,
+                    name: adapter.name,
+                    loginUi: adapter.loginUi,
+                    stringsBaseUrl: adapter.stringsBaseUrl,
                 });
             }
             return methods;
@@ -870,6 +916,10 @@ export class CoreTfaGateway {
         try {
             await this.setups.cancelMatching(accountId);
             await this.store.clearUserState(accountId);
+            await this.accountOperations.run(accountId, async () => {
+                for (const adapter of this.adapters.values())
+                    await adapter.revokeLoginCode?.(accountId);
+            });
         } finally {
             release();
         }
@@ -881,44 +931,6 @@ export class CoreTfaGateway {
 
     async setEnforceAllUsers(required: boolean): Promise<void> {
         await this.store.setEnforceAllUsers(required);
-    }
-
-    private async notifyLowRecoveryCodeCount(accountId: string): Promise<void> {
-        const log = this.options.log;
-        const dispatchNotification = this.options.dispatchNotification;
-        if (typeof dispatchNotification !== "function") {
-            return;
-        }
-        const remainingCount =
-            await this.store.countUnusedRecoveryCodes(accountId);
-        if (remainingCount > CoreTfaGateway.RECOVERY_CODE_LOW_THRESHOLD) {
-            return;
-        }
-        try {
-            await dispatchNotification({
-                category: "security",
-                recipientUsername: accountId,
-                subject: "Recovery Codes Running Low",
-                body: `You have ${remainingCount} recovery code(s) remaining. Generate a new set in Settings > Security.`,
-                metadata: {
-                    component: "tfa-gateway",
-                    event: "recovery_codes_low",
-                    remainingCount,
-                },
-            });
-        } catch (error) {
-            log?.(
-                "error",
-                "Failed to dispatch low recovery-code notification.",
-                {
-                    component: "tfa-gateway",
-                    operation: "notify_low_recovery_codes",
-                    accountId,
-                    remainingCount,
-                    errorName: error instanceof Error ? error.name : undefined,
-                },
-            );
-        }
     }
 
     async bootstrapAdapters(capabilities: CapabilityStore): Promise<void> {
