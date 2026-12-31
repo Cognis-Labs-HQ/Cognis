@@ -11,3 +11,5 @@ Ermittlung und Ausführung der Wörterbuchsuche verwenden dieselbe Anbieter- und
 ## Commits
 
 - [bd230ad](https://github.com/Cognis-Labs-HQ/Cognis/commit/bd230ad26916e2c36dd276b108570238b6ee16b1)
+
+- [93d8360](https://github.com/Cognis-Labs-HQ/Cognis/commit/93d836052c01c4d14501976056278b608cdf3faf)
