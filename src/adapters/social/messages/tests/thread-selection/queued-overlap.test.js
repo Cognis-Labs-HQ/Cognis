@@ -139,8 +139,6 @@ test("an unchanged latest poll advances queued snapshot ownership before delayed
     state.offline.disconnect();
     await state.render();
     await enqueue(state);
-    // History captures the queued projection while the displayed latest page
-    // still matches its earlier empty-queue signature.
     const delayed = await delay(state, "history");
     await state.offline.outbox.clear();
     assert.equal((await state.render()).changed, false);
@@ -177,8 +175,6 @@ test("a request that captures a newer queue late invalidates its discarded proje
     const queued = await enqueue(state);
     gate.resolve();
     await pending;
-    // The older request captured q after the newer history request completed.
-    // Its queue was discarded, so its raw signature cannot authorize a no-op.
     assert.equal(state.body(queued.id), null);
     assert.equal((await state.render()).changed, true);
     assert.equal(state.body(queued.id)?.textContent, queued.ciphertext);
@@ -330,7 +326,6 @@ for (const newer of ["live", "history"]) {
                 return null;
             };
             const pending = state.render();
-            // Observe rejection immediately while retaining the result for assertions.
             const settled = pending.then(
                 (value) => ({ value }),
                 (error) => ({ error }),
@@ -338,8 +333,6 @@ for (const newer of ["live", "history"]) {
             await until(() => reached);
             state.intercept = async () => null;
             state.messages[99].senderDisplayName = "Current sender";
-            // A public cache invalidation allows a fresh latest read instead
-            // of coalescing it with the still-pending older network request.
             if (newer === "live") state.offline.invalidateCache();
             await state.render(
                 newer === "history" ? { before: historyCursor } : {},

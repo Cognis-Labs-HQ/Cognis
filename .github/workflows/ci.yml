@@ -32,6 +32,12 @@ jobs:
               with:
                   base: ${{ github.event.pull_request.base.sha }}
 
+            - name: No new explanatory source comments
+              if: github.event_name == 'pull_request'
+              env:
+                  COMMENTS_BASE: ${{ github.event.pull_request.base.sha }}
+              run: npm run check:comments -- --base "$COMMENTS_BASE"
+
             - name: Typecheck
               run: npm run typecheck
 

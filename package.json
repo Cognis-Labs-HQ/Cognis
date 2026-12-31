@@ -24,7 +24,8 @@
         "start:production": "COGNIS_UI_ASSET_MANIFEST=dist/ui/asset-manifest.json COGNIS_UI_DIST_ROOT=dist/ui COGNIS_GATEWAYS_ROOT=dist/server/src/gateways COGNIS_ADAPTERS_ROOT=dist/server/src/adapters node dist/server/src/api/main.js",
         "ci:test": "npm run typecheck && npm test",
         "cli": "node --import tsx src/tooling/cli/index.ts",
-        "check:docs": "node src/tooling/scripts/check-documentation.mjs"
+        "check:docs": "node src/tooling/scripts/check-documentation.mjs",
+        "check:comments": "node src/tooling/scripts/check-source-comments.mjs"
     },
     "dependencies": {
         "prettier": "^3.9.6"

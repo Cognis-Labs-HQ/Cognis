@@ -4,7 +4,7 @@ The public interfaces and operational rules of Performance Monitoring.
 
 ## Interfaces
 
-observability:metrics.record(name, value, labels) records finite allowlisted values. POST /api/v1/observability/client accepts metrics and navigation, at most sixteen metrics and a 16,384-character accumulated request body.
+observability:metrics.record(name, value, labels) records finite allowlisted values. POST /api/v1/observability/client accepts metrics and navigation, at most sixteen metrics and a 16,384-character accumulated request body. Server contributors resolve the capability through `ctx.capabilities`.
 
 ## Configuration
 

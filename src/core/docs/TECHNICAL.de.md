@@ -33,6 +33,15 @@ Module deklarieren verwendete Dienste im obersten Manifestfeld `requiresCapabili
 
 Anbieter müssen die Capability-ID in ihrer Komponentendokumentation veröffentlichen und Browser-Anbieter über `providesCapabilities` registrieren. Betreiber können die aktive Registrierung als Owner mit `GET /api/v1/system/capabilities` oder mit `cognisctl system:capabilities` prüfen. Ein Modul, dessen Navigationsskript eine Browser-Capability bereitstellt, deklariert die IDs in `registerNavbarPlugin({ providesCapabilities: [...] })`; der Host importiert dieses Skript dann, bevor Seiten eingebunden werden, die diese Capability verwenden.
 
+### Quelle und Integrationsbeispiel
+
+Ein autorisierter Aktivitätsanbieter ruft die Fähigkeit zur Aktivitätserfassung mit einem gültigen Datensatz auf; siehe [Bewertungsvertrag](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/contracts/engagement/scoring.ts).
+
+```ts
+const record = ctx.requireCapability("engagement:recordActivity");
+await record(activity);
+```
+
 ## Konfiguration
 
 ### Konfiguration

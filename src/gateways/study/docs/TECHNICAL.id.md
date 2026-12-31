@@ -16,6 +16,8 @@ Rekaman awal memakai model neural multibahasa Kokoro secara offline dengan suara
 
 Audio baru diambil ketika pelajar meminta pemutaran. Membuka kartu saja tidak membuat permintaan audio. Kegagalan pemutaran memakai toast terlokalisasi host dan log terstruktur. Unsur kalimat mempertahankan deskriptor transformasi terpilih; endpoint audio terautentikasi menurunkan bentuk ucapan dari skema, bukan menerima teks tampilan sembarang. Rekaman awal kombinasi huruf Inggris disintesis dari fonem IPA yang ditulis, sedangkan rekaman alfabet mengucapkan nama huruf.
 
+Klien Study merencanakan penghapusan Pustaka melalui `POST /api/v1/study/library/entries/deletion-plan` dengan `{ entryIds }`, lalu menghasilkan data respons server. Rencana baca-saja memakai versi skema tersimpan dan mencakup kartu dependen di luar halaman saat ini.
+
 ## Konfigurasi
 
 Pendaftaran bahasa menentukan navigasi dan konten. Modul serta adapter mendaftarkan aktivitas, kamus, dan halaman; penyedia hilang hanya menghapus pilihannya.
@@ -40,7 +42,7 @@ Kartu kalimat memiliki bidang audio opsional. Pada pemutaran pertama, Cognis men
 
 Komposisi kalimat meminta label dan pelafalan utama dari transformasi terpilih, termasuk jalur bertingkat. Jika rekaman varian tidak tersedia, pemutaran gagal secara jelas alih-alih menelusuri referensi pelafalan bentuk dasar. Aturan yang sama berlaku untuk pemutaran varian langsung dan penyusun bertingkat.
 
-### Spesifikasi teknis
+### Penghapusan dan pelokalan Pustaka
 
 `{ "entryIds": ["entry-id"] }` → `{ "data": { "entryIds": ["entry-id"], "entries": [{ "id": "entry-id", "label": "..." }] } }`
 
@@ -60,7 +62,7 @@ Pada ponsel dan tablet, tautan halaman Study memakai baris bergulir mendatar dan
 
 Nama bahasa dipersingkat menjadi kode bahasa lalu bendera ketika ruang terbatas. Nama lengkap tetap tersedia sebagai label aksesibel dan tooltip. Bahasa tanpa bendera tetap menampilkan kode. Saat ruang bertambah, nama lengkap ditampilkan kembali.
 
-### Spesifikasi teknis
+### Kontrak navigasi bahasa
 
 Galeri menentukan bahasa dari jalur dan memfilter deck yang terlihat melalui kontrak publik Study. URL detail menyebut bahasa serta UUID deck; pergantian bahasa kembali ke galeri yang sesuai. Navigasi tidak membawa data kueri sementara.
 
@@ -218,7 +220,7 @@ Komposisi otomatis memerlukan rekaman untuk unsur yang diucapkan. Rekaman yang t
 
 Sebelum masukan pertama, pola yang belum pernah diselesaikan menampilkan seluruh goresan. Setelah masukan dimulai, hanya goresan berikutnya yang dipandu, termasuk saat berpindah karakter. Pola yang pernah diselesaikan langsung memakai panduan goresan berikutnya, dengan pengujian goresan tersembunyi dan tombol pengungkap tetap tersedia.
 
-### Spesifikasi Teknis
+### Cakupan tutorial
 
 | Halaman / Permukaan                 | Panduan          | Akses          |
 | ----------------------------------- | ---------------- | -------------- |

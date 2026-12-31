@@ -6,6 +6,8 @@ The public interfaces and operational rules of Public Registration.
 
 Contributes a `register` provider to the Registration gateway. It accepts `username`, `password`, and optional `email` and `displayName`; it exposes no independent HTTP route.
 
+The public caller uses the [Registration gateway capability](/docs/gateways/registration/technical); the adapter implements the provider and is not invoked directly by other components.
+
 ## Configuration
 
 Enable Public Registration through Registration administration only when accounts may be created without invitation tokens.

@@ -41,6 +41,7 @@ function createRenderer(style, theme, messageList) {
             "/static/reuse/message-style-options.js": styleOptions,
             "/static/reuse/crypto-utils.js": cryptoUtils,
             "./emoji-helpers.js": { getCachedEmojiList: () => [] },
+            "./reuse/reaction-record.js": reactionRecord,
         },
         {
             crypto,
@@ -62,6 +63,10 @@ function createRenderer(style, theme, messageList) {
         },
         "./message-utils.js": messageUtils,
     };
+    commonImports["./reuse/reaction-markup.js"] = loadTestModule(
+        new URL("../ui/reuse/reaction-markup.js", import.meta.url),
+        commonImports,
+    );
     commonImports["./thread-reactions.js"] = loadTestModule(
         new URL("../ui/thread-reactions.js", import.meta.url),
         {

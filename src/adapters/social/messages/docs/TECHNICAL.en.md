@@ -1,287 +1,112 @@
 # Technical Reference
 
-The public interfaces and operational rules of Messages.
+Messages defines private direct, group and classroom conversations, room-scoped encryption keys, delivery and history reconciliation.
 
 ## Interfaces
 
-### Endpoints
+### HTTP API
 
-All endpoints are prefixed with `/api/v1/social/messages`. Authentication is
-required for everything except `GET /messages/ping`, which is a lightweight
-probe used by the UI to detect whether the adapter is loaded.
+Paths below are relative to `/api/v1/social/messages`. JSON responses use `{ data: ... }`, except the key acknowledgement (`204`, no body). Room operations require membership or the limited external authorization defined under Security.
 
-| Method | Path                                                | Description                                                                             |
-| ------ | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| GET    | `/messages/ping`                                    | Adapter availability probe (returns `{ ready: true }`).                                 |
-| GET    | `/messages/users/lookup?q=…`                        | Search profiles for messaging recipients (handle match).                                |
-| GET    | `/messages/rooms`                                   | List rooms for current user (with last message preview and unread count).               |
-| POST   | `/messages/rooms`                                   | Create a DM or group; body lists handles. DM may open in pending-request mode.          |
-| GET    | `/messages/requests`                                | List pending incoming message requests for current user.                                |
-| POST   | `/messages/requests/:id/approve`                    | Approve request and create/open the DM room.                                            |
-| POST   | `/messages/requests/:id/reject`                     | Reject a pending message request and remove the recipient from the pending DM room.     |
-| GET    | `/messages/rooms/:id`                               | Room metadata + members.                                                                |
-| GET    | `/messages/rooms/:id/messages?before&limit`         | Paginated history (incoming pending-request recipients see no messages until approval). |
-| POST   | `/messages/rooms/:id/messages`                      | Append message (`ciphertext`, `iv`, optional `authTag`).                                |
-| POST   | `/messages/rooms/:id/messages/:messageId/reactions` | Toggle an emoji reaction for the message.                                               |
-| POST   | `/messages/rooms/:id/read`                          | Mark room read up to now.                                                               |
-| GET    | `/messages/rooms/:id/typing`                        | List active typers in the room (excluding requester).                                   |
-| POST   | `/messages/rooms/:id/typing`                        | Update typing state for the current member.                                             |
-| POST   | `/messages/rooms/:id/members`                       | Add a member (owner/admin only).                                                        |
-| DELETE | `/messages/rooms/:id/members/:handle`               | Remove a member (self-leave or owner kick).                                             |
+| Method     | Path                                       | Input and result                                                                                                                       |
+| ---------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| GET        | `/ping`                                    | Unauthenticated availability probe; `200 { data: { ready: true } }`.                                                                   |
+| GET        | `/users/lookup?q=…&limit=…`                | Eligible recipient profiles with `canDirectMessage` and `requiresApproval`.                                                            |
+| GET        | `/rooms`                                   | Account rooms, members, last message, unread count and access state.                                                                   |
+| POST       | `/rooms`                                   | `{ handles, title?, kind? }`; `201` for a new room, `200` for reuse, or `202 { data: { requiresApproval: true, requestId, status } }`. |
+| GET        | `/requests`                                | Incoming message requests with requester profile.                                                                                      |
+| POST       | `/requests/:id/approve`                    | `200` with the direct room; only the recipient can approve.                                                                            |
+| POST       | `/requests/:id/reject`                     | `200` with `{ status: "rejected" }`; only the recipient can reject.                                                                    |
+| GET        | `/rooms/:id`                               | Room, enriched members, `isArchived`, `canSend`, `pendingRequest`.                                                                     |
+| PATCH      | `/rooms/:id`                               | `{ avatarKey }` for classroom rooms; teacher or admin membership required.                                                             |
+| GET        | `/rooms/:id/messages?before=…&limit=…`     | Message records, sender, delivery, read and reaction metadata; `pendingRequest` alongside `data`.                                      |
+| POST       | `/rooms/:id/messages`                      | `{ ciphertext, iv, authTag?, contentType?, operationId? }`; `201` with persisted message.                                              |
+| POST       | `/rooms/:id/messages/:messageId/reactions` | `{ emoji, active? }`; sets explicit boolean state or toggles when omitted; returns `{ active }`.                                       |
+| POST       | `/rooms/:id/read`                          | `{ readAt? }`; monotonically advances the receipt time.                                                                                |
+| GET / POST | `/rooms/:id/typing`                        | Other active typers; update with `{ typing, ttlSeconds? }` (default 8, range 1–30 seconds).                                            |
+| POST       | `/rooms/:id/members`                       | `{ handle }`; room owner/admin.                                                                                                        |
+| DELETE     | `/rooms/:id/members/:handle`               | Self-leave or owner removal.                                                                                                           |
+| POST       | `/rooms/:id/key-contribution`              | `{ keyContribution: { id, value, metadata } }` for keyring delivery.                                                                   |
+| POST       | `/rooms/:id/key-contribution/acknowledge`  | Acknowledges durable key delivery.                                                                                                     |
+| GET / POST | `/emoji-usage`                             | Account's frequent emoji (`limit`); increments with `{ emoji }`.                                                                       |
+
+Requests use authenticated user sessions except `/ping` and the explicit external grant. Common errors include `400 bad_request`, `403 forbidden` or `not_member`, `404 not_found`, `409 invalid_state`, `chat_archived`, `delivery_conflict`, `room_key_already_delivered`, and `503 flow_unavailable`. Invalid operation IDs and read times return `400`.
+
+### Capability contracts
+
+| Capability / flow                                                 | Contract                                                                                                                                                                                                                                        |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `social:messagesUiClient`                                         | Browser: `listRoomMessages(roomId, options)` (50 latest server records), `openPrivateRoom(payload, options)`, `sendRoomMessage(roomId, input)`. Returns original `Response`; encodes room ID, sends JSON on writes and forwards access options. |
+| `social:messages:resolveGroupChatUrl`                             | `{ usernames, title?, createdByAccountId?, allowSingleMember?, reuseExisting?, roomId?, source? }` → `{ roomId, url, reused }`.                                                                                                                 |
+| `social:messages:sourceBinding`                                   | `bind(input)` / `release(input)`; `input = { roomId, actorAccountId, sourceType, sourceId }`.                                                                                                                                                   |
+| `social:messages:resolveRoomMembership`                           | `{ roomId, requesterAccountId }` → `{ authorized, memberAccountIds }`. Only a non-archived member receives active account IDs.                                                                                                                  |
+| `social:messages:deleteChatroom`                                  | `{ roomId, actorAccountId }` → completion; permanently deletes room and dependent records if authorized.                                                                                                                                        |
+| `social:messages:appendRoomEvent`                                 | `{ roomId, actorId, eventType, subjectAccountId, subjectHandle?, subjectDisplayName?, details? }` → persisted room event.                                                                                                                       |
+| `social:messages:authorizeExternalRoom`                           | `authorize` stage receives `{ request, roomId, source, operation }`; exactly one matching grant authorizes access.                                                                                                                              |
+| `social:messages:resolveExternalAuthors`                          | `resolve` stage receives `{ roomId, source, subjects }`; returns matching author records with `subject`, `displayName`, optional `avatarKey`.                                                                                                   |
+| `messages:formatRoomEvent`                                        | Browser formatting flow; `format` providers supply localized `data.text` for owned event types.                                                                                                                                                 |
+| `messages:compose-room-actions` / `messages:activate-room-action` | Browser extension flows for contributed room controls and their activation; `placement: "after-header"` displays a banner below the thread header.                                                                                              |
+
+The browser capability is resolved through `uiCtx`; server integrations use the published context capabilities and flows, not adapter internals or direct database access. Browser providers register owned actions through `ui:scopedActions`. Bound handles are valid only for the enabled provider lifecycle.
 
 ## Configuration
 
-Rooms declare participants and encryption/access state. Templates and drafts are account-scoped; offline availability requires prepared assets plus cached metadata and threads.
+- `DATA_ENCRYPTION_KEY` is the deployment's persistent server secret used to wrap room keys. Without a configured secret, the process-local fallback is not recoverable on restart.
+- Social Gateway, Messages adapter and their declared dependencies must be enabled. Runtime capabilities are unavailable when their owner is disabled.
+- Appearance and message templates use account preferences; styles are default, speech-bubble and IRC. The keyring scope is Social Messages.
+- Offline navigation depends on the verified account/session, prepared UI assets and cached room list. Reading a thread requires cached encrypted history and an available key.
 
 ## Behavior
 
-### Messages browser client
+### Room lifecycle
 
-New group rooms finish key generation and all member insertions before claiming an integration source. Any setup or binding failure deletes the partial room; cleanup failures are logged and propagated. Existing rooms and source exclusivity keep their current behavior.
+Direct messaging requires visible unblocked profiles and mutual following or an approved pair-scoped request (administrator bypass applies where authorized). A request-only response does not create a room. Approval creates or resolves the direct room, key and memberships; rejection closes the request. Archive state prevents posting to an archived direct room. The remaining participant retains history when the other leaves; opening a subsequent conversation can create a new direct room. Relationship flags are published by the Social Gateway at `GET /api/v1/social/users/:handle/relationship`.
 
-The Messages browser client lets modules list room messages, open private rooms, and send messages through the Social Messages adapter's authenticated API contract.
+Group resolution normalizes and deduplicates handles and requires two resolved accounts by default (one with `allowSingleMember`). A supplied existing `roomId` takes precedence over exact-member reuse; a missing supplied room or `reuseExisting: false` creates a group. Existing room titles and membership are not replaced by the resolver. New groups initialize key and members before binding the source; setup failure deletes the partial room, and cleanup failure is propagated.
 
-### Meeting-owned conversations
+Source identity is the exclusive pair `{ sourceType, sourceId }`. A creator or member can bind an unbound room; repeated matching binds are idempotent. Conditional updates arbitrate concurrent binds. A competing source receives `source_conflict`; release affects only the matching pair. Enabled administrators may release bindings. Deletion requires the creator, sole remaining participant or enabled administrator.
 
-`social:messages:resolveGroupChatUrl` accepts `usernames`, optional `title`, `createdByAccountId`, `allowSingleMember`, `reuseExisting` and `roomId`. The default reuses a group by exact members. `reuseExisting: false` creates a distinct conversation; an explicit saved `roomId` is retained when it exists, regardless of membership changes, and replaced when deleted. New rooms receive their own key and members; reused rooms keep their title. This is a provider-neutral option for independent resources, including meetings.
+Membership changes persist together with passive `member_joined` / `member_left` events, using `application/vnd.cognis.room-event+json`. Providers contribute neutral event metadata and own localized rendering. The user picker uses shared search restricted to `category: "user"`, `typeFilter: "user"`. Notification category `messages` targets other members through Notify, with `actionUrl: /messages/<room-id>`; room mute and notification preferences suppress delivery. A replayed message does not repeat notification fan-out.
 
-### Exclusive integration source bindings
+### Delivery and offline state
 
-`social:messages:sourceBinding` provides `bind` and `release` with `{roomId, actorAccountId, sourceType, sourceId}`. Group resolution also accepts `source: {sourceType, sourceId}`. Authorized room members can claim an unbound room; another source receives `source_conflict` without overwriting it. Repeated claims by the same source are idempotent. Conditional updates arbitrate concurrent claims, and release only removes the matching source. Group resolution and binding operations execute registered ctx flows.
+The `send-message` flow persists ciphertext, IV, optional tag and content type. `operationId` is an optional stable UUID used as the message ID; an identical retry returns the existing result, while a different sender, room or payload conflicts. History is sorted by descending creation time. The `before` cursor is exclusive, and the limit applies to persisted records. Pending incoming request histories are empty.
 
-Browser providers obtain `ui:scopedActions` from their scoped ctx. Calling it with `(ctx, moduleId, actions)` registers an executable flow for each named action and returns the published action functions. Use these functions for administration reads and mutations; the host owns flow disposal and stale handles reject after teardown. Backend administrator privileges come from the current enabled account role, rather than caller-supplied role fields.
+The account-bound offline buffer supports existing-room encrypted messages, explicit reaction states and read receipts; typing, room creation, membership/key administration and calls require connectivity. Message bodies are encrypted before buffering, and plaintext, keys and credentials are excluded from the buffer. Queued rows retain their stable operation ID and receipt times remain monotonic. The shared buffer applies its limits across components; authorization and consent are checked on replay (see [Auth](/docs/gateways/auth/technical)). Changing account/session invalidates work in preparation; same-owner online edits wait behind queued edits.
 
-### Offline Social Changes
+Draft ownership is room- and page-scoped. Only the submitted revision clears after acknowledgement or durable queuing; edits made during sending survive, and duplicate submission is blocked. A failed subsequent refresh cannot reclassify a successful mutation. Failed mutations do not retry automatically; current failures and read-status failures report localized feedback, while obsolete failures are ignored.
 
-Profile and Messages providers register lifecycle-scoped HTTP actions through ctx. Previously loaded profiles, posts, room lists and encrypted threads remain available in the verified tab. Profile text, availability, follow/block state, banner layout, post creation/deletion, existing-room encrypted messages, final reaction states and read receipts use the account-bound offline buffer. Later online edits wait behind buffered edits from the same owner. Account or session changes during preparation or buffer waits cancel the action. Message/post creation uses stable `operationId` UUIDs; changed or cross-account retries are rejected, and message replay does not repeat notifications. Read receipts retain the original read time.
+### History and rendering
 
-Chat is encrypted before buffering: plaintext, room keys and credentials are never added to the queue. Profile text and post content are stored in browser storage for the current account. Avatar/banner uploads up to 350,000 binary bytes may share the existing 1 MB/1,000-record/seven-day queue; larger images require connectivity. A full buffer reports a localized error; message and post drafts are cleared only after durable submission succeeds. These limits apply to the complete buffer, not each component separately.
+The scoped browser client marks reads with `x-cognis-read-source`:
 
-Queued changes remain pending until server acknowledgement. Messages show a queued status; profile/post/media actions use the standard queued toast. Browser close and reload trigger the native unsaved-changes confirmation whenever the current account has buffered records, including records owned by disabled providers. The warning clears after acknowledgement or explicit account cleanup. Browsers control the confirmation wording and may require user interaction before showing it. Pending records still survive reload; the warning protects unacknowledged work and does not discard it.
+| Value    | Reconciliation authority                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `live`   | Newly transported response; may update metadata and establish deletion/coverage authority within the proven range.                   |
+| `shared` | Subscriber to an existing transport; may fill an unloaded older prefix but cannot overwrite retained metadata or remove loaded rows. |
+| `cached` | Stored or restored response; same restricted authority as `shared`. Empty cached history is not proof of server exhaustion.          |
 
-Cached social content remains tab-local and consent-gated. First visits, private offline reloads, creating rooms, membership/key management, calls and large uploads require connectivity. Typing and presence are transient and are not replayed. Current server authorization is checked on replay; offline snapshots cannot reveal remote revocations. ToS consent is still mandatory before access and replay.
+Latest reads are ordered by publication/request identity; older latest results cannot replace newer state. Explicit history pages merge by message ID. Only server records determine page fullness and the cursor; full pages cannot prove absence for omitted rows at their oldest tied timestamp. Backfilling live gaps precedes publication. Acknowledged reactions and remote reads share per-view ordering; newer per-message metadata survives old reads. Queued projections have independent order and cannot be resurrected by stale responses or supersede acknowledged rows. Source-aware signatures permit a fresh response to reconcile metadata even when its payload matches a prior snapshot. No-op reads advance ordering, and coverage is coalesced relative to active reads and discarded when the relevant reads finish.
 
-### Offline navigation
+A thread view is bound to room, account, key, style and container. A mismatched render returns `{ obsolete: true }`; room-opening, action and refresh callers stop before further reads, read receipts, typing or error feedback. DOM reconciliation preserves unchanged text nodes, selection direction/offsets and cross-message selection across reaction, reader and incoming-message updates. Selected text changes use native selection behavior. Loaded earlier pages survive polling; scrolling preserves the first visible row and offset, or follows new messages near the bottom. Confirmed/queued reactions remain visible even if a targeted page refresh fails.
 
-Messages enables offline navigation only when the current account and session have a cached room list and prepared page assets. Threads still require their cached encrypted messages and an unlocked keyring; uncached conversations require connectivity. Provider redraws preserve the disabled state of offline links.
+Keyed DOM reconciliation removes obsolete siblings before moving retained rows. Targeted patches invalidate ancestor markup snapshots; avatar hydration invalidates only the avatar slot, preserving selected message bodies. Outside explicit history prepend and bottom-follow mode, scroll compensation measures the retained row’s viewport offset after the DOM patch and adjusts only the offset difference, including browser anchoring. The full-thread renderer and reaction picker share reaction aggregation and hover markup; normalized emoji keys coalesce counts and reactor identities without changing the supplied reaction records.
 
-### Durable Queued Results
-
-Encrypted messages clear their draft only after server acknowledgement or durable queuing. A later room-refresh failure cannot relabel that receipt as a failed send. Pending messages retain their stable operation identity for replay.
-
-### Offline Availability
-
-Messages prepares its room list, translations, sidebar template and emoji catalogs after verified sign-in. With prepared page assets and a cached room list, the page can open offline before its first online visit. Only rooms with cached metadata and threads open automatically; selecting an uncached thread shows a targeted information toast. Room registration and asset availability survive repeated bundled and directly served imports.
-
-### Independent Emoji Usage
-
-See the [shared contract](/docs/ui/technical) for this behavior.
-
-### Readable Mobile Content
-
-Open conversations with the common double-chevron sidebar button at the top left. Room headings use two visible lines while retaining their full accessible title; more space remains for message history and drafts survive rotation.
-
-### Compact Sidebars
-
-Messages keeps New Room, conversations and Templates together, filling the available sidebar width. Empty and short lists size to their content; long room and template lists use Composer’s single scroll surface.
-
-### Overview
-
-The messages adapter provides one-to-one and group private messaging on top
-of the Social Gateway. Chatrooms, memberships, and message bodies are stored
-in the database. Message bodies are encrypted client-side with a per-room
-symmetric key issued by the server, and additionally re-wrapped at rest with
-the server's `DATA_ENCRYPTION_KEY`.
-
-### Eligibility
-
-A user **A** can open a direct room with user **B** when:
-
-1. Neither has blocked the other, AND
-2. Both users are visible (not hidden), AND
-3. A follows B and B follows A.
-
-When the users are visible and unblocked but do not mutually follow each other,
-`POST /messages/rooms` returns `202` with room + request metadata, so the
-requester can enter the chat immediately. The recipient sees an approval banner
-in the room and cannot view pending messages until approving.
-
-Message requests are pair-scoped (user-to-user), not room-scoped: once a pair
-has an approved request history, future direct chats between the same two
-accounts can be created directly without requesting again, as long as neither
-account is blocked and both profiles remain visible.
-
-If a two-member chat is left by one participant, the remaining participant keeps
-the room in an archived state (shown in a dedicated archived sidebar section)
-and cannot send new messages from that archived room. Messaging the same user
-again creates a fresh direct room.
-
-The same predicate is exposed via the social gateway's
-`GET /api/v1/social/users/:handle/relationship` endpoint (`canMessage`,
-`canSendMessageRequest`, `requiresMessageRequest`) so the profile UI can decide
-whether to open a room immediately or send a message request.
-
-Block enforcement covers every entry point that touches another user:
-profile fetch, posts fetch, follow/follow, relationship endpoint, the
-lookup endpoint above, and chatroom creation.
-
-### Threat Model
-
-The plan calls for "basic client-server-client encryption", which this
-adapter implements as follows:
-
-### What is protected
-
-- **In transit** — messages are protected by the existing TLS termination at
-  the front of the deployment. No plaintext message body ever travels in the
-  clear.
-- **In the database** — message bodies are encrypted twice. First, the client
-  encrypts the plaintext with a per-room AES-GCM key (32 random bytes,
-  generated server-side at room creation). Second, that ciphertext is stored
-  alongside its IV and (optionally) the GCM auth tag. The per-room key
-  itself is wrapped on disk with `deriveScopedKey('social:messages:room:<id>',
-DATA_ENCRYPTION_KEY)` before being persisted in `chatroom_keys`. A
-  database-only compromise reveals only ciphertext.
-- **Across processes/restarts** — `DATA_ENCRYPTION_KEY` must be set in the
-  environment for production deployments. The notify and messages adapters
-  fail loudly under `NODE_ENV=production` when the key is unset.
-
-### What is not protected (and why)
-
-- **Server compromise** — this adapter is _not_ end-to-end encrypted. The
-  server holds the unwrapped per-room key (after stripping the at-rest wrap)
-  and serves it to authorized members via TLS. Anyone with full server
-  access (process memory, server secret, and DB) can decrypt all messages.
-  True E2E would require per-account keypairs, key backup, multi-device key
-  exchange, key rotation, and out-of-band trust establishment — significantly
-  more code and UX work than "basic" implies. The plan explicitly defers
-  this; the current contract is suitable for trust-the-host deployments.
-- **Operator-level metadata** — sender, recipient, room membership, send
-  timestamps, message ordering, and ciphertext lengths are all visible to
-  the operator. Only the message body content is hidden.
-- **Forward secrecy** — there is no per-message ratchet. A single room key
-  decrypts every message ever sent in that room. Rotating the key is a
-  manual operation today.
-
-### Recommended hardening for stronger guarantees
-
-If a deployment requires confidentiality against the operator, we recommend:
-
-1. Switch to per-account keypair-based E2E (libsignal-style), with the
-   server retaining only opaque ciphertext envelopes.
-2. Add per-message Diffie-Hellman ratchet for forward secrecy.
-3. Add out-of-band identity verification (safety numbers).
-4. Plan for key backup, multi-device sync, and rekey on compromise.
-
-The current adapter intentionally does not implement these — they should
-land in a follow-up iteration with explicit product sign-off on the UX
-trade-offs (account recovery, multi-device, etc.).
-
-### Notification Integration
-
-When a message is appended, the adapter dispatches one notification envelope
-per other room member to the notify gateway with category `messages`. The
-envelope's `actionUrl` is `/messages/<room-id>` so clicking the in-app
-notification opens the conversation. Per-room mute (member.muted) and the
-user's `messages` category preference both suppress this dispatch.
-
-The notify gateway's per-user category preferences then determine which
-senders fan out (in-app, email, etc.).
-
-### Room membership timeline events
-
-Membership changes are persisted atomically with passive `member_joined` and `member_left` entries in the room's `chat_messages` timeline. These entries use the `application/vnd.cognis.room-event+json` content type; callers change membership and do not create a second room or separately publish an event. Meeting chat resolution applies the same operation to every resolved participant.
-
-A message request does not create a chatroom. The direct-message room, key, memberships, and initial join events are created only when the recipient approves the request, preventing request-only rooms from appearing in either participant's room list.
-
-### Contextual keyring loading
-
-The Messages page resolves room keys through the `Social Messages` keyring scope. Opening the page requests access to load existing chat secrets; a cancelled unlock does not fall through to a second prompt for saving a delivered key. When an unlock succeeds or is restored after reload, the page refreshes both room-list previews and the active conversation so ciphertext placeholders are replaced immediately.
-
-### Typed Storage and Routes
-
-Room routes require a signed-in account and room membership. The same boundary applies to message history, posting, and room-key delivery.
-
-### Credential Scope
-
-Shared behavior: [Auth](/docs/gateways/auth/technical).
-
-### Message Text Wrapping
-
-Message text wraps to the available conversation width in the default, speech-bubble and IRC styles. Short messages fit on one line when space permits. The renderer preserves explicit line breaks and Markdown formatting, displays HTML-like input as literal text, and wraps long strings without spaces.
-
-The room owner supplies external authors through `social:messages:resolveExternalAuthors` for existing messages. New messages keep a snapshot of the name from the authorized room grant, so history and notifications show the same name.
-
-### Async Conversation Updates
-
-Only the latest selected conversation can update its header, messages, keys and actions. Switching rooms or leaving Messages invalidates pending view updates. Drafts belong to their original room for the current page lifetime.
-
-You can start the next draft while a message sends. Acknowledgement or durable queuing clears only the submitted draft revision, preserving newer edits and drafts in other rooms. Repeated submission is blocked while the send is pending. If the conversation cannot refresh afterward, the message remains sent or queued and a toast advises against resending it.
-
-Unread badges change only after a successful read-status acknowledgement. A failure preserves the unread count and shows a localized toast once for the ongoing failure; a successful acknowledgement allows a later failure to be reported again.
-
-Background update failures show a localized notice and retain the current drafts. Repeated failures are logged, but the notice is shown again only after recovery or a new conversation selection. Late failures from a room or account you have left cannot show stale send errors, start follow-up reads, or interrupt the current conversation. Leaving and reopening Messages also ends the old view’s pending updates.
-
-Reaction changes and Load Earlier keep their results within the conversation where they started. Current failures show a localized update notice and are logged without message contents; failures from a room, account or page you have left are ignored. These actions do not retry automatically. The Preview tutorial covers formatting, links and line breaks; it does not describe attachments.
-
-The message-input step explains that you can start the next draft while a message sends. Only the submitted version clears after acknowledgement or durable queuing; newer edits remain. The input and preview keep their separate targets and existing order.
-
-### Stable Message Selection
-
-Selecting unchanged message text keeps the same DOM range, including its direction and offsets, when incoming messages, reactions or reader metadata update the thread. This applies to all three message styles and selections spanning adjacent messages. If the selected text itself changes or disappears, native selection rules apply; the client does not restore stale text.
-
-**Load earlier** preserves loaded messages during live updates and ignores duplicates. Only server messages count toward a full page and determine the pagination cursor. When the reader scrolls up, the first visible message keeps its position even if a message above it grows. Near the bottom, the view follows new messages. Changing the room, account, key or style, or remounting the thread, starts a new view.
-
-The client shows a reaction on an older visible message as soon as the server confirms it or the client saves it locally for delivery when the connection returns. The client then requests that page again to update reactions without replacing unchanged text. If the refresh fails for a recent or older message, the client reports the error, preserves the confirmed reaction and selection, and does not resubmit the reaction.
-
-Tests use jsdom to verify DOM selection with simulated layout measurements. Chromium tests check that a partially visible message stays in place beneath the thread header when a message above it grows, with browser scroll anchoring both enabled and disabled.
-
-The client tracks the order of queue updates separately from requests for server history. A late response cannot remove newer queued messages, resurrect cleared pending work, or replace an acknowledged row with its queued copy. Unchanged polls advance that order too. Discarding stale queue data invalidates the response signature so the next poll can reconcile fresh data.
-
-Latest-page requests also retain their publication order. A late live response cannot remove newer acknowledged messages or replace newer metadata. Older latest snapshots are discarded; explicit history requests still merge. Stale failures leave newer published content intact.
-
-Reads and acknowledged reactions share the current view’s ordering. Overlapping historical reads retain newer per-message metadata, and a complete live page prevents an older read from resurrecting absent rows. Full limited pages do not infer absence at their oldest tied timestamp; `before` remains exclusive. Coverage exists only while older reads are active: overlapping ranges with the same authority relative to those reads coalesce, then disappear when the reads finish. A stalled read therefore does not accumulate one range per poll. Superseded follow-up read errors stay silent; current read errors and failed mutations remain visible.
-
-The scoped client’s `x-cognis-read-source` header distinguishes a new transport (`live`), a subscriber to an already-started transport (`shared`), and a stored or restored snapshot (`cached`). Shared and cached remote rows cannot overwrite displayed metadata or delete loaded rows. They may fill a missing older prefix unless a live result established its end. An empty cached prefix ends currently readable history, not server history; a later live result can reopen it. Queued projections still reconcile separately. Source-tagged signatures let genuinely fresh responses update retained metadata even when their payload matches an older snapshot.
-
-The renderer returns an explicit obsolete outcome when its room, account, key, style or container ownership has changed. Action, room-opening and background-refresh callers stop without error notices, read-status writes or typing follow-ups for that outcome; current read failures remain distinct.
+The renderer treats HTML-like input as text, preserves supported Markdown and line breaks, wraps unbroken strings, and retains a full accessible room title. Composer owns compact sidebar layout and scrolling. The router signal scopes Composer, view updates and tutorial registration.
 
 ## Security
 
-The `social:messages:authorizeExternalRoom` flow lets a source owner authenticate an external request for a group room bound to that exact source. A single matching authorization permits message reads and temporary key delivery, or message writes if separately authorized. The key response disables caching and the client imports it into memory. Membership and room-management operations still require an account.
+Message bodies use a server-issued 32-byte room key and client-side AES-GCM (12-byte IV; hex-encoded ciphertext includes the authentication tag unless stored separately). The database stores the ciphertext and IV directly; the room key, not the message body, is additionally wrapped by a scoped key derived from `DATA_ENCRYPTION_KEY` using `social:messages:room:<id>`. Neutral timeline events are JSON metadata rather than encrypted user messages.
 
-The external-room authorization flow is unavailable while Messages is disabled. Re-enabling the adapter restores the hooks that providers still own.
+This is not end-to-end encryption or forward secrecy: a server with access to its wrapping secret and database can decrypt room content. Room membership, sender identifiers, timestamps and ciphertext lengths are visible to the server. HTTPS protects transport; persistent secret management is required for recovery after restart.
 
-Room eligibility, membership changes and message reads are authorized independently. Encrypted rooms depend on client-held keys; the threat model below distinguishes protected content from visible routing metadata.
+Ordinary room keys are delivered through `chatroom:<roomId>:key`. Claim is permitted until the member acknowledges delivery; subsequent claims return `409 room_key_already_delivered`. Keyring unlock/validation governs decryption, and a cancelled unlock does not trigger a separate contribution prompt. Successful unlock refreshes room previews and the thread.
+
+External access requires an authorization header, an exact bound source and exactly one matching grant with a nonempty `subject`, matching `sourceType` and `sourceId`; `displayName` is optional. The `operation` is `read` for history and temporary key delivery and `write` for sending. External key delivery is `no-store` and memory-only; room management, membership and reaction/typing operations remain account-authenticated. New external messages retain the granted name; older external subjects resolve through the author flow. Missing or ambiguous grants fail closed. Disabling Messages removes its authorization surface.
 
 ## Reference
 
-### Technical specification
-
-The client returns the original `Response` for caller-owned status and payload handling. It URI-encodes room IDs, keeps route knowledge inside the owning adapter, forwards optional access tokens and access-denied suppression, sends JSON for writes, and is available only while the Social gateway and Messages adapter are enabled.
-
-The public `social:messages:deleteChatroom` capability accepts a room ID and actor account ID. It permanently removes the room and its dependent records when the actor created the room, is its only remaining participant, or has a current enabled administrator role.
-
-The adapter also publishes `social:messages:resolveRoomMembership`. Given a room ID and requester account ID, it authorizes only an active room member and returns the active member account IDs. Providers use this boundary instead of reading Messages persistence directly.
-
-The New Room picker uses the shared search popup’s `category: "user"` and `typeFilter: "user"` parameters, matching other user-only consumers such as Jitsi Meet, so only user results are offered for conversation creation.
-
-An incoming call is presented as a contributed action bar immediately below the thread header, with its label on the left and provider-owned Answer and Decline SVG actions on the right. Historical call events remain plain timeline records rather than interactive prompts.
-
-The adapter exposes the generic `social:messages:appendRoomEvent` capability for components that need to record a room-scoped timeline event. Its payload stores only neutral event metadata; owning components retain their domain-specific event names and fields. The `messages:formatRoomEvent` browser flow lets those components provide localized presentation without adding their strings or rendering rules to Messages.
-
-### Technical Specification
-
-| Page / surface       | Guide           | Access         |
-| -------------------- | --------------- | -------------- |
-| `^/messages(?:/\|$)` | Messaging Guide | Signed-in user |
-
-Guides register through the public `ui:tutorials` capability with component-owned definitions, catalogs, targets and lifetime signals. Page matching, visible sections and access requirements determine availability. Removal of the component releases its guides. Shared presentation and completion behavior are documented in the [host tutorial contract](/docs/tutorials).
-
-The router signal bounds tutorial registrations and the page composer. Scrolling retains tutorial controls; a temporarily lost displayed target is recovered without silently advancing.
-
-The walkthrough explains composing once, targeting the message input and then its preview control separately.
-
-Room management is excluded from the path and count until a room header is available.
-
-The compact conversation-picker step targets the visible Composer sidebar control. Desktop sessions omit this hidden action from both progression and the displayed step count. Sidebar sizing and draft retention are described in [Messages](/docs/adapters/social/messages).
+- [HTTP route registration](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/routes/index.ts), [room routes](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/routes/room/index.ts), [request routes](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/routes/requests/index.ts).
+- [Storage record types](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/store/types.ts) and [schema](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/store/schema.ts).
+- [Browser client](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/client.js), [offline client](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/offline-client.js), [history merging](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/thread-data.js), [DOM reconciliation](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/thread-dom.js).
+- The `messages` guide matches `/messages` and room subpaths for signed-in users. Its compact-picker and room-management steps require visible targets; see the [guide definitions](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/guides.js) and [tutorial contract](/docs/tutorials).

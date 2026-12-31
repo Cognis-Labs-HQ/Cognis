@@ -1,3 +1,4 @@
+import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -189,4 +190,107 @@ test("an acknowledged latest-page reaction survives its failed refresh with sele
     assert.equal(snapshot.selection.toString(), snapshot.text);
     assert.deepEqual(mutations(state), [true, false]);
     assert.equal(state.errors.length, 4);
+});
+
+test("thread and reusable controller agree on merged reaction counts, labels and hover content", async (context) => {
+    const state = createRenderer();
+    context.after(state.dispose);
+    const i18n = { translate: String };
+    const { createMessageReactionsController } = loadTestModule(
+        new URL("../../ui/reactions.js", import.meta.url),
+        {
+            ...state.dependencies,
+            "./emoji-catalog.js": { fetchEmojiCatalog: async () => [] },
+        },
+        state.globals,
+    );
+    const controller = createMessageReactionsController({ i18n });
+    context.after(controller.destroy);
+    const duplicateReactions = [
+        {
+            emoji: " ♥️ ",
+            count: "1",
+            reactedByMe: false,
+            reactedBy: Object.freeze([
+                { accountId: "one", displayName: "<First>" },
+            ]),
+        },
+        {
+            emoji: "♥︎",
+            count: 2,
+            reactedByMe: true,
+            reactedBy: [
+                { accountId: "one", displayName: "duplicate" },
+                { accountId: "two", displayName: "Second & third" },
+            ],
+        },
+        { emoji: " ", count: 10 },
+    ];
+    const record = message("duplicate", 0, { reactions: duplicateReactions });
+    const controllerContainer = state.document.createElement("div");
+    const beforeRender = JSON.stringify(record.reactions);
+    controllerContainer.innerHTML = controller.renderReactionRows(record);
+    assert.equal(JSON.stringify(record.reactions), beforeRender);
+    state.messages = [record];
+    await state.render();
+    const threadChip = state.container.querySelector(".messages-reaction-chip");
+    const controllerChip = controllerContainer.querySelector(
+        ".messages-reaction-chip",
+    );
+    assert.equal(
+        state.container.querySelectorAll(".messages-reaction-chip").length,
+        1,
+    );
+    assert.equal(
+        controllerContainer.querySelectorAll(".messages-reaction-chip").length,
+        1,
+    );
+    assert.equal(threadChip.outerHTML, controllerChip.outerHTML);
+    assert.equal(threadChip.dataset.emoji, "♥");
+    assert.equal(threadChip.querySelector("span").textContent, "3");
+    assert.ok(threadChip.classList.contains("messages-reaction-chip--active"));
+    assert.deepEqual(JSON.parse(threadChip.dataset.reactedBy), [
+        "<First>",
+        "Second & third",
+    ]);
+    state.showReactionHoverPopup(threadChip);
+    controller.showReactionHoverPopup(controllerChip);
+    const threadPopup = state.popups.at(-2)[1];
+    const controllerPopup = state.popups.at(-1)[1];
+    assert.equal(threadPopup, controllerPopup);
+    const popup = state.document.createElement("div");
+    popup.innerHTML = threadPopup;
+    assert.deepEqual(
+        Array.from(popup.querySelectorAll("li"), (item) => item.textContent),
+        ["<First>", "Second & third"],
+    );
+    assert.equal(popup.querySelectorAll("First").length, 0);
+
+    const extended = message("extended", 1, {
+        reactions: ["♥", "👍", "👎", "😀", "🎉", "✨"].map((emoji) => ({
+            emoji,
+            count: 1,
+        })),
+    });
+    controllerContainer.innerHTML = controller.renderReactionRows(extended);
+    state.messages = [extended];
+    await state.render();
+    assert.equal(
+        controllerContainer.querySelectorAll(
+            "[data-emoji].messages-reaction-chip",
+        ).length,
+        6,
+    );
+    assert.equal(
+        state.container.querySelectorAll("[data-emoji].messages-reaction-chip")
+            .length,
+        5,
+    );
+    const details = state.container.querySelector("[data-reaction-details]");
+    assert.equal(details.textContent, "+1");
+    assert.equal(
+        state.parseEncodedPayload(details.dataset.reactionDetailsPayload)
+            .length,
+        6,
+    );
 });

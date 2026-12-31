@@ -4,7 +4,7 @@
 
 ## Schnittstellen
 
-observability:metrics.record(name, value, labels) erfasst endliche erlaubte Werte. POST /api/v1/observability/client nimmt metrics und navigation an, maximal sechzehn Messwerte und 16.384 Zeichen akkumulierten Text.
+observability:metrics.record(name, value, labels) erfasst endliche erlaubte Werte. POST /api/v1/observability/client nimmt metrics und navigation an, maximal sechzehn Messwerte und 16.384 Zeichen akkumulierten Text. Serveranbieter beziehen die Fähigkeit über `ctx.capabilities`.
 
 ## Konfiguration
 
@@ -15,10 +15,6 @@ Die eingebaute Ausgabe schreibt Debug-Logs. Namen und Labelschlüssel sind begre
 ### Observability-Gateway
 
 Das Gateway stellt die herstellerneutrale ctx-Fähigkeit `observability:metrics` und einen größenbegrenzten Endpunkt für stichprobenartige Browser-Telemetrie bereit. Zulässige Metriknamen und Labels begrenzen die Kardinalität. Bereitstellungen können das Ziel austauschen, ohne Routen oder Gateways an einen Telemetrieanbieter zu koppeln.
-
-### Verwendungsbeispiele
-
-`observability:metrics` über `ctx.capabilities` für Servermetriken auflösen oder zugelassene Browsertelemetrie an den Gateway-Endpunkt senden.
 
 ## Sicherheit
 

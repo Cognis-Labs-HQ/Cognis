@@ -6,6 +6,8 @@
 
 Trägt einen `register`-Anbieter zum Registrierungsdienst bei. Eingaben sind `username`, `password` sowie optional `email` und `displayName`; eine unabhängige HTTP-Route gibt es nicht.
 
+Öffentliche Aufrufer verwenden die [Fähigkeit des Registrierungsgateways](/docs/gateways/registration/technical); andere Komponenten rufen den Adapter nicht direkt auf.
+
 ## Konfiguration
 
 Aktivieren Sie öffentliche Registrierung nur dann in der Registrierungsverwaltung, wenn Konten ohne Einladungstoken erstellt werden dürfen.

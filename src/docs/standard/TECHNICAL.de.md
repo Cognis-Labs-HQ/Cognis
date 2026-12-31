@@ -67,7 +67,15 @@ Dokumentation ist öffentlich: Zugangsdaten, private Kontodaten und Betriebsgehe
 
 ## Referenz
 
-README erklärt Zweck, Aufgaben, Zugriff und Einstieg ohne Endpunktdefinitionen oder Implementierungscode. USAGE bietet echte Abläufe oder öffentliche Beispiele, Voraussetzungen, erwartete Ergebnisse und Fehlerbehebung. TECHNICAL behandelt Schnittstellen, Konfiguration, Verhalten, Sicherheit und Referenzen.
+| Dokument      | Zielgruppe                   | Inhalt                                                                                         |
+| ------------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| README / INFO | Interessierte und Einsteiger | Zweck, Funktionen, Zugriff, Einrichtung, allgemeiner Kontext und Verweise.                     |
+| USAGE         | Anwender und Betreiber       | Aufgaben in Oberfläche oder CLI, Voraussetzungen, Schritte, Ergebnisse und Fehlerbehebung.     |
+| TECHNICAL     | Entwickler und Integratoren  | Öffentliche Schnittstellen, API-Verträge, Konfiguration, Verhalten, Sicherheit und Referenzen. |
+
+Eine technische Referenz beschreibt das aktuelle System, nicht seine Entstehung. Verwenden Sie Namen aus der Implementierung und dokumentieren Sie Methode/Pfad, Eingaben, Ausgaben, Berechtigungen, Status-/Fehlercodes sowie Beispiele gemeinsam. Beschreiben Sie Konfigurationstypen, zulässige Werte und Standardwerte sowie vertraglich relevante Lebenszyklen, Zuständigkeiten, Zustandsübergänge, Reihenfolge, Nebenläufigkeit, Persistenz und Fehlerverhalten. Tabellen und Signaturen erleichtern das Nachschlagen. Unterscheiden Sie nicht unterstütztes Verhalten von Fehlern oder geplanten Funktionen. Implementierungstagebücher, Review-Kommentare, Testläufe und Versionschroniken gehören nicht in die Referenz.
+
+Integrationsbeispiele für Entwickler stehen in TECHNICAL beim zugehörigen API- oder Fähigkeitsvertrag. Anwenderabläufe gehören nach USAGE. Gemeinsame Verträge haben einen Eigentümer; Verbraucher verweisen auf dessen Referenz statt sie zu wiederholen. Beschreiben Sie das aktuelle Verhalten und prüfen Sie Aussagen anhand des zuständigen Quellcodes und des tatsächlichen Verhaltens. Diese Trennung folgt den [Diátaxis-Empfehlungen für Referenzen](https://diataxis.fr/reference/).
 
 Die exakten übersetzten H2-Namen und ihre Reihenfolge stehen in `src/tooling/reuse/documentation/structure.json`. Verwenden Sie eine H1 mit höchstens 30 Zeichen und eine Einleitung. Leere oder zusätzliche Abschnitte, offene Vorlagen, unausgeglichene Codeblöcke und übersprungene Überschriftenebenen sind Fehler. Vorlagen liegen unter `.github/documentation/`.
 
@@ -82,3 +90,7 @@ GitHub-Quelldateilinks verwenden den Standardzweig-Alias `blob/HEAD` oder `raw/H
 Linktexte in Änderungsprotokollen verwenden kurze Commitreferenzen, etwa die ersten sieben Zeichen. Die Ziel-URL behält den vollständigen unveränderlichen SHA. Vollständige SHAs in Markdown- oder HTML-Linktexten lassen Dokumentationsprüfung und Repositorytests fehlschlagen.
 
 Die Dokumentationsprüfung validiert Themenziele und Repository-Quellen. Die Commit-Linktextprüfung zählt Zeichen, ohne HTML zu erzeugen; ihr Ergebnis ist eine Diagnose, kein bereinigtes Markup.
+
+Quellcode enthält keine erklärenden Kommentare, auch kein JSDoc, CSS- oder HTML-Anmerkungen, auskommentierte Implementierungen oder Abschnittstrennzeichen. Kontext steht in der technischen Referenz des Eigentümers; Namen, Typverträge und ausführbare Tests drücken die Absicht im Code aus. Gesetzlich vorgeschriebene Hinweise und ausführbare Compiler-/Werkzeugdirektiven sind Ausnahmen. Die inkrementelle Prüfung vergleicht syntaxbewusst erkannte Quellcodekommentare mit der gemeinsamen Basis des Pull Requests. Sie gestattet das Entfernen oder Verschieben vorhandener Kommentare, lehnt jedoch neue erklärende Kommentare ab; sie bescheinigt nicht, dass vorhandene Dateien kommentarfrei sind.
+
+`AGENTS.md` verweist auf die maßgebliche `.github/copilot-instructions.md`. Halten Sie allgemeine Regeln knapp, dokumentieren Sie dauerhaftes Komponentenwissen in den zuständigen Dokumenten und prüfen Sie überprüfbare Verträge mit Tests. Die [Codex-Empfehlungen von OpenAI](https://developers.openai.com/cookbook/examples/codex/prompting/readme) und [GitHub-Empfehlungen](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions) erläutern den Nutzen gezielter, eigenständiger Regeln und relevanter Prüfungen anstelle des gesamten Repository-Kontexts in jeder Sitzung.

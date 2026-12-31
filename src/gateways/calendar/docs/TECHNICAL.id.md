@@ -20,6 +20,8 @@ Calendar berkontribusi ke gateway Share melalui hook alur dan kapabilitas `ctx`.
 
 Pengiriman Kalender memerlukan izin eksplisit `calendar:read`. Menghapusnya menghapus salinan penerima, dan rekonsiliasi berikutnya tidak membuatnya kembali tanpa izin baca baru. Pembacaan dan perubahan acara diotorisasi melalui Share pada setiap permintaan, termasuk token tanpa kata sandi; perubahan memerlukan `calendar:write`. Izin yang ditolak pada pengiriman berbasis token yang masih ada menghasilkan 403; salinan kalender yang dihapus atau tidak aktif tetap memberikan respons tidak ditemukan atau tidak aktif, sedangkan berbagi terlindungi yang diizinkan dapat meminta kata sandinya dengan 401. Ekspor token ICS dan CalDAV juga memerlukan izin baca.
 
+Perilaku ini dijelaskan dalam [kontrak bersama](/docs/gateways/share/technical).
+
 ### Perender berbagi publik
 
 Calendar menyediakan `/static/gateways/calendar/ui/share-renderer.js` sebagai `mountScriptUrl` untuk tautan kalender. Share meneruskan payload kalender yang telah diselesaikan, kapabilitas yang diberikan, token tamu terbatas, terjemahan, dan sinyal pembatalan kepada `mount(root, options)`. Perender adapter memasang satu kartu kalender dengan pilihan tampilan hari, minggu, bulan, dan tahun serta tabel slot waktu standar; kalender lain dan kontrol dasbor penerima tidak pernah dimuat. Kalender menyesuaikan area tampilan sambil mempertahankan tinggi minimum yang dapat digunakan, sesuai dengan halaman Kalender pengguna. Berbagi baca menampilkan acara. Berbagi `calendar:write` dapat membuat, mengedit, dan menghapus acara melalui `/api/v1/calendar/shared/:calendarId/events` dengan token tamu terbatas.
@@ -61,14 +63,6 @@ Pembuatan acara dalam antrean dan suntingan berikutnya muncul di daftar serta po
 ### Gaya Status Luring
 
 Penyedia Calendar menyiapkan lembar gaya status acara yang dimuat tertunda untuk penggunaan luring pertama. Host menyiapkan gaya popup, toast, dan visibilitas rahasia bersama sehingga membuka acara tersimpan tidak bergantung pada pembukaan detailnya secara daring sebelumnya.
-
-### Berbagi dan Pengujian Andal
-
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/gateways/share/technical).
-
-### Peninjauan dan Siklus Hidup
-
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/gateways/share/technical).
 
 ### Aksi Milik Penyedia
 

@@ -55,7 +55,6 @@ function updateChildren(parent, next) {
         incoming,
         retained: available.get(nodeKey(incoming))?.shift(),
     }));
-    // Remove obsolete siblings first so retained rows need not be detached.
     for (const matches of available.values())
         for (const node of matches) node.remove();
     let cursor = parent.firstChild;
@@ -72,8 +71,6 @@ export function patchThreadContent(container, markup) {
     const template = container.ownerDocument.createElement("template");
     template.innerHTML = markup;
     updateChildren(container, template.content);
-    // A targeted patch must invalidate generated snapshots of its ancestors.
-    // Otherwise a later full render could skip a row whose children changed.
     invalidateMarkup(container);
 }
 
@@ -84,8 +81,6 @@ function invalidateMarkup(container) {
     }
 }
 
-// Username placeholders can have identical markup before and after a photo
-// change. Invalidate only the avatar slots so the selected body stays mounted.
 function invalidateChangedAvatars(container, previous, messages) {
     if (!previous) return;
     const keys = new Map(
@@ -141,7 +136,6 @@ function publishThread(container, markup, { prepend, previous, messages }) {
             previousTop + container.scrollHeight - previousHeight;
     else if (wasNearBottom) container.scrollTop = container.scrollHeight;
     else if (anchor?.row.parentNode === container) {
-        // Native scroll anchoring may already have compensated for some or all of the shift.
         const offset =
             anchor.row.getBoundingClientRect().top - viewportTop(container);
         container.scrollTop += offset - anchor.offset;
@@ -191,8 +185,6 @@ export function createThreadView(container, owner) {
         read: () => (isCurrent() ? entry.state : null),
         finish() {
             entry.requests.delete(order);
-            // Coverage is needed only to arbitrate older reads still in flight,
-            // never as a growing history of completed requests or tombstones.
             if (entry.state)
                 entry.state.remoteCoverage = compactThreadCoverage(
                     entry.state.remoteCoverage,

@@ -2,8 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRenderer, message, select } from "./fixture.js";
 
-// jsdom has no layout engine. Supply geometry to check the scroll policy,
-// without asserting browser pixels, native scrolling or clipboard behavior.
 function geometry(state) {
     Object.defineProperties(state.container, {
         clientHeight: { get: () => 100 },
@@ -41,7 +39,6 @@ test("synthetic scroll geometry keeps near-bottom following and a scrolled-up ro
     assert.equal(state.container.scrollTop, 160);
     state.messages.unshift(message("earlier", -1));
     await state.render();
-    // The inserted message adds a previous-day divider and its row.
     assert.equal(state.container.scrollTop, 200);
     assert.equal(state.body("message-10"), body);
     assert.equal(snapshot.selection.toString(), snapshot.text);

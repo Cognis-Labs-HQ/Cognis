@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readlinkSync } from "node:fs";
 import { resolve, relative } from "node:path";
 
 import {
@@ -60,6 +60,18 @@ test("AI instructions require tests to tolerate missing system binaries", () => 
         assert.match(instructions, /optional system binaries such as `git`/);
         assert.match(instructions, /skip with an explicit reason/);
     }
+});
+
+test("instructions have one canonical source and a bounded startup size", () => {
+    const canonical = resolve(ROOT, ".github/copilot-instructions.md");
+    const alias = resolve(ROOT, "AGENTS.md");
+    assert.equal(resolve(ROOT, readlinkSync(alias)), canonical);
+    const instructions = readFileSync(canonical, "utf8");
+    assert.ok(Buffer.byteLength(instructions, "utf8") <= 32 * 1024);
+    assert.match(instructions, /Comments in code are forbidden/);
+    assert.match(instructions, /developer\/API specification/);
+    assert.match(instructions, /USAGE serves users\/operators/);
+    assert.match(instructions, /README\/INFO covers product purpose/);
 });
 
 test("changelog link labels keep full SHAs in destinations only", () => {

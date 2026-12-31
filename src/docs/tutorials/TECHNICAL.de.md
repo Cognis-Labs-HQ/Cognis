@@ -6,6 +6,52 @@ Der Tutorial-Host erkennt seitengebundene Anleitungen, löst eigene Ziele auf un
 
 Komponenten beziehen `ui:tutorials` aus Browser-ctx. Der Host installiert über installTutorials; Aktionen nutzen `ui:tutorial:*`-Abläufe. Page Composer liefert seitengebundene Anleitungen ohne interne Fremdimporte.
 
+### Anbieterregistrierung
+
+Version 1 erfordert einen Eigentümerbereich und ein Lebenszyklussignal. Der Eigentümer liefert seinen Übersetzungskatalog, registriert semantische Ziele und Abläufe und hebt Registrierungen beim Abbau auf. Die Registrierung löst Übersetzungen vor Veröffentlichung auf.
+
+```ts
+export async function mountProvider(ctx) {
+    const tutorials = ctx.capabilities.get("ui:tutorials");
+    if (tutorials?.version !== 1)
+        throw new Error("tutorial_contract_unavailable");
+    const owner = tutorials.owner("module.example", {
+        signal: ctx.signal,
+        stringsBaseUrls: ["/static/modules/example/languages"],
+    });
+    try {
+        const target = await owner.target("primary", {
+            root: () => document.querySelector(".example-panel"),
+            resolve: () =>
+                document.querySelector(".example-panel [data-example-primary]"),
+        });
+        const play = await owner.register({
+            version: 1,
+            page: "/example",
+            id: "introduction",
+            titleKey: "module.example.tutorial.title",
+            steps: [
+                {
+                    id: "primary",
+                    highlightNext: false,
+                    target: target.id,
+                    titleKey: "module.example.tutorial.primary.title",
+                    bodyKey: "module.example.tutorial.primary.body",
+                    effects: { callout: true, arrow: true, spotlight: true },
+                    interaction: "target",
+                    advance: { event: "click" },
+                },
+            ],
+        });
+        ctx.capabilities.contribute("example:tutorial", play);
+        return owner.dispose;
+    } catch (error) {
+        owner.dispose();
+        throw error;
+    }
+}
+```
+
 ## Konfiguration
 
 Anleitungen deklarieren stabile Eigentümer-, Guide- und Schritt-IDs, Übersetzungen, Seiten, Ziele und highlightNext. Optionale Zweige nutzen targetAvailable und Öffnungssignale; Sprachanleitungen benötigen Einschreibung.

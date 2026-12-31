@@ -167,3 +167,65 @@ test("every localized standard publishes the exact section matrix consumed by va
         assert.deepEqual(published, structure, language);
     }
 });
+
+for (const language of languages) {
+    test(`${language} technical rejects duplicate sibling subheadings but allows related headings under other sections`, () => {
+        const baseline = markdown("technical", language);
+        const [firstSection, secondSection] = structure[language].technical;
+        const text = "A source-verified contract.";
+        const valid = baseline
+            .replace(
+                `## ${firstSection}\n`,
+                `## ${firstSection}\n\n### Endpoint details\n\n${text}\n`,
+            )
+            .replace(
+                `## ${secondSection}\n`,
+                `## ${secondSection}\n\n### Endpoint details\n\n${text}\n`,
+            );
+        assert.deepEqual(validateMarkdown(valid, "technical", language), []);
+        const duplicate = valid.replace(
+            `## ${secondSection}\n`,
+            `### ENDPOINT  DETAILS\n\n${text}\n\n## ${secondSection}\n`,
+        );
+        assert.ok(
+            validateMarkdown(duplicate, "technical", language).some((issue) =>
+                issue.startsWith("Duplicate sibling heading:"),
+            ),
+        );
+        const fenced = valid + "\n```md\n### Example\n### Example\n```\n";
+        assert.deepEqual(validateMarkdown(fenced, "technical", language), []);
+    });
+}
+
+for (const language of languages) {
+    test(`${language} usage rejects JavaScript and TypeScript integrations but accepts command and configuration examples`, () => {
+        const baseline = markdown("usage", language);
+        for (const example of [
+            "```js\nconst client = ctx.capabilities.require('example');\n```",
+            "~~~typescript\nconst value = 1;\n~~~",
+            "Resolve `ctx.requireCapability` to register the integration.",
+        ]) {
+            assert.ok(
+                validateMarkdown(
+                    baseline + "\n" + example + "\n",
+                    "usage",
+                    language,
+                ).includes(
+                    "Developer integration examples belong in TECHNICAL, not USAGE",
+                ),
+            );
+        }
+        for (const example of [
+            "```sh\ncognisctl modules:list\n```",
+            '```json\n{"enabled": true}\n```',
+        ])
+            assert.deepEqual(
+                validateMarkdown(
+                    baseline + "\n" + example + "\n",
+                    "usage",
+                    language,
+                ),
+                [],
+            );
+    });
+}

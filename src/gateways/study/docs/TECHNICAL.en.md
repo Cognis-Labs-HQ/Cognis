@@ -16,6 +16,8 @@ Seed recordings use the offline Kokoro multilingual neural model with the Englis
 
 Audio retrieval begins only when the learner requests playback. Merely opening a card makes no audio request. Playback failures use the host localized toast and structured logs. Sentence constituents retain their selected transformation descriptors; the authenticated audio endpoint derives the spoken form from the schema rather than accepting arbitrary display text. English letter-combination seed clips are synthesized from their authored IPA phonemes, while alphabet clips speak letter names.
 
+The Study client plans Library deletion using `POST /api/v1/study/library/entries/deletion-plan` with `{ entryIds }` and returns the server response data. The read-only plan uses persisted schema versions and includes dependent cards absent from the current page.
+
 ## Configuration
 
 Account language enrollment selects available navigation and content. Language modules and adapters register activities, dictionary providers and page contributions; absence of a provider removes only its owned choices.
@@ -200,13 +202,13 @@ The Japanese ranking tool accepts `--dictionary <JMdict.gz> --kanji-dictionary <
 
 Automatic composition requires recordings for its spoken constituents. Missing recordings remain explicit errors and can be supplied through the normal audio upload field. Reference spellings that cannot be linked to the packaged alphabet retain their source text and definitions without fabricated spelling links.
 
-### Technical specification
+### Library deletion and localization
 
 `{ "entryIds": ["entry-id"] }` → `{ "data": { "entryIds": ["entry-id"], "entries": [{ "id": "entry-id", "label": "..." }] } }`
 
 The Retrieve missing translations action calls `POST /api/v1/study/library/definitions/localize` with `{ translations, languages }`. It requests missing UI languages through `localization:translateString`, preserves supplied translations, and reports `missingLanguages` when a provider is absent or fails. Missing translations remain editable; English is not copied into other language fields. This is also available when adding a definition manually.
 
-### Technical specification
+### Language navigation contract
 
 Language-scoped galleries resolve the selected language from the path and filter visible decks through the Study public contract. A deck detail URL identifies its language and deck UUID; changing language returns to its gallery. Navigation does not carry transient query data.
 
@@ -216,7 +218,7 @@ Study uses the localized `navigationLabels` supplied by active adapter route des
 
 Before the first input, an uncompleted pattern shows every stroke. After input begins, only the next stroke is guided across every character boundary. Previously completed patterns start with next-stroke guidance and retain hidden-stroke knowledge tests and the reveal action.
 
-### Technical Specification
+### Tutorial coverage
 
 | Page / Surface                      | Guide             | Access         |
 | ----------------------------------- | ----------------- | -------------- |

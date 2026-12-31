@@ -11,13 +11,12 @@ import {
     decryptMessageOrReturnPlaintext,
     emojiDisplayName,
     formatHandleNotation,
-    normalizeReactionEmoji,
     resolveMessageStyle,
-    stableJson,
 } from "./message-utils.js";
 import { messageRenderSignature } from "./room-render.js";
 import { formatRoomEvent } from "./flows.js";
 import { renderReactionRows } from "./thread-reactions.js";
+import { renderReactionHoverContent } from "./reuse/reaction-markup.js";
 import { createThreadView } from "./thread-dom.js";
 import {
     THREAD_PAGE_SIZE,
@@ -212,7 +211,7 @@ function renderMessageStatus(
     if (readersHere.length > 0) {
         const readerPayload = escapeHtml(
             encodeURIComponent(
-                stableJson(
+                JSON.stringify(
                     readersHere.map((reader) => ({
                         accountId: reader.accountId,
                         handle: reader.handle || null,
@@ -319,40 +318,12 @@ export function hideReactionHoverPopup() {
 
 export function showReactionHoverPopup(reactionChipButton) {
     if (!(reactionChipButton instanceof HTMLButtonElement)) return;
-    const emojiName = String(
-        reactionChipButton.getAttribute("data-reaction-emoji-name") ?? "",
-    ).trim();
-    if (!emojiName) {
+    const content = renderReactionHoverContent(reactionChipButton);
+    if (!content) {
         hideReactionHoverPopup();
         return;
     }
-    const rawReactedBy = String(
-        reactionChipButton.getAttribute("data-reacted-by") ?? "[]",
-    );
-    let reactedByLabels = [];
-    try {
-        const parsedReactedBy = JSON.parse(rawReactedBy);
-        reactedByLabels = Array.isArray(parsedReactedBy)
-            ? parsedReactedBy
-                  .map((label) => String(label ?? "").trim())
-                  .filter(Boolean)
-            : [];
-    } catch {
-        reactedByLabels = [];
-    }
-    const participantsMarkup =
-        reactedByLabels.length > 0
-            ? `<ul class="messages-reaction-hover-popup-users">${reactedByLabels
-                  .map(
-                      (participantLabel) =>
-                          `<li class="messages-reaction-hover-popup-user">${escapeHtml(participantLabel)}</li>`,
-                  )
-                  .join("")}</ul>`
-            : "";
-    reactionHoverPopup.show(
-        reactionChipButton,
-        `<h3 class="messages-reaction-hover-popup-title">${escapeHtml(emojiName)}</h3>${participantsMarkup}`,
-    );
+    reactionHoverPopup.show(reactionChipButton, content);
 }
 
 export function hideReadReceiptHoverPopup() {
@@ -751,7 +722,6 @@ async function renderThreadSnapshot(
     }
     if (!isCurrent()) return { obsolete: true };
     const previous = view.read();
-    // Discard the entire window if a newer poll published during backfill or decoding.
     if (!pageBefore && previous?.latestRequestOrder > requestOrder) {
         return unchangedThreadResult(previous);
     }

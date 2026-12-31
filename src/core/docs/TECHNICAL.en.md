@@ -73,6 +73,15 @@ Modules declare consumed services with the top-level manifest field `requiresCap
 
 Providers must publish the capability ID in their component documentation and, for browser providers, register it through `providesCapabilities`. Operators can inspect the live registry with `GET /api/v1/system/capabilities` as an owner or `cognisctl system:capabilities`. A module whose navigation script contributes a browser capability declares the IDs in `registerNavbarPlugin({ providesCapabilities: [...] })`; the host then imports that script before capability-consuming pages mount.
 
+### Source and integration example
+
+An authorized activity provider calls the engagement recording capability with a valid activity record; see [the scoring contract](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/contracts/engagement/scoring.ts).
+
+```ts
+const record = ctx.requireCapability("engagement:recordActivity");
+await record(activity);
+```
+
 ## Configuration
 
 ### Configuration

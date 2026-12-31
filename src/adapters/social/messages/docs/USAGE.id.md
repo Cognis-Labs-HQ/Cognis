@@ -1,21 +1,22 @@
 # Penggunaan
 
-Prosedur praktis untuk Pesan.
+Mulai dan kelola percakapan di Pesan.
 
 ## Prasyarat
 
-Masuk; ruang terenkripsi juga memerlukan akses keyring akun.
+Masuk dan buka keyring akun ketika diminta. Penerima harus memenuhi syarat menerima pesan; percakapan langsung mungkin memerlukan persetujuannya.
 
 ## Contoh
 
-Buat ruang, pilih penerima, tulis draf, periksa Pratinjau, lalu kirim. Simpan kata-kata berulang sebagai templat bila berguna.
-
-Impor `uiCtx`, wajibkan `social:messagesUiClient`, lalu panggil `listRoomMessages(roomId, options)`, `openPrivateRoom(payload, options)`, atau `sendRoomMessage(roomId, payload)` dari kode browser.
+1. Buka Pesan dan pilih Ruang Baru. Pada layar ringkas, buka daftar ruang dengan tombol tanda panah ganda.
+2. Pilih penerima atau anggota grup. Jika persetujuan diperlukan, tunggu penerima menyetujui permintaan pesan.
+3. Pilih percakapan, tulis pesan, lalu periksa tautan, pemformatan, dan jeda baris di Pratinjau. Kirim pesan; simpan kata-kata yang sering dipakai sebagai templat.
+4. Pilih reaksi emoji pada pesan. Muat pesan lebih lama untuk memperluas riwayat, dan gunakan kepala ruang untuk melihat atau mengelola anggota.
 
 ## Hasil yang Diharapkan
 
-Pesan yang diakui muncul dalam riwayat. Draf bertahan saat ukuran berubah; draf terenkripsi dihapus setelah pengakuan atau antrean persisten.
+Pesan yang dikonfirmasi muncul dalam percakapan; pesan luring yang menunggu koneksi berstatus antre. Draf baru yang disunting selama pengiriman dipertahankan. Pesan masuk dan pembaruan reaksi mempertahankan pilihan teks yang tidak berubah dan riwayat lama.
 
 ## Pemecahan Masalah
 
-Periksa keanggotaan dan keyring. Pembukaan luring memerlukan aset siap dan ruang tersimpan; riwayat belum tersimpan memerlukan koneksi.
+Jika ruang tidak dapat dibuka, periksa keanggotaan, persetujuan permintaan, dan akses keyring. Pembacaan luring memerlukan daftar ruang siap dan riwayat terenkripsi tersimpan. Pembuatan ruang dan riwayat yang belum tersimpan memerlukan koneksi. Jika pengiriman berhasil tetapi pembaruan gagal, jangan kirim ulang pesan; buka kembali ruang setelah koneksi pulih.

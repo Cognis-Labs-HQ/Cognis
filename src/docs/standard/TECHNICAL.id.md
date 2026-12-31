@@ -67,7 +67,15 @@ Dokumentasi bersifat publik: jangan sertakan kredensial, data akun pribadi, atau
 
 ## Referensi
 
-README menjelaskan tujuan, tugas, akses, dan langkah awal tanpa spesifikasi titik akhir atau kode implementasi. USAGE berisi prosedur nyata atau contoh publik, prasyarat, hasil, dan pemecahan masalah. TECHNICAL membahas antarmuka, konfigurasi, perilaku, keamanan, dan referensi.
+| Dokumen       | Pembaca                                            | Isi                                                                            |
+| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| README / INFO | Siapa pun yang menilai atau mulai memakai komponen | Tujuan, fitur, akses, penyiapan, konteks umum, dan tautan.                     |
+| USAGE         | Pengguna dan operator                              | Tugas melalui antarmuka atau CLI, prasyarat, langkah, hasil, dan pemulihan.    |
+| TECHNICAL     | Pengembang dan integrator                          | Antarmuka publik, kontrak API, konfigurasi, perilaku, keamanan, dan referensi. |
+
+Referensi teknis menjelaskan sistem saat ini, bukan proses pengembangannya. Gunakan nama yang sesuai dengan implementasi dan kelompokkan metode/jalur, masukan, keluaran, izin, kode status/kesalahan, dan contoh. Uraikan jenis konfigurasi, nilai yang diizinkan, nilai baku, serta siklus hidup, kepemilikan, transisi keadaan, urutan, konkurensi, persistensi, dan perilaku saat gagal yang relevan dengan kontrak. Gunakan tabel dan tanda tangan jika lebih mudah ditelusuri daripada prosa. Bedakan perilaku yang belum didukung dari cacat atau fitur yang direncanakan. Catatan implementasi, komentar tinjauan, hasil pengujian, dan riwayat rilis bukan bagian dari referensi.
+
+Contoh integrasi pengembang berada di TECHNICAL di samping API atau kapabilitas terkait. Alur kerja pengguna masuk USAGE. Kontrak bersama memiliki satu pemilik; konsumen menautkan referensinya alih-alih mengulanginya. Jelaskan perilaku terkini dan cocokkan setiap klaim dengan sumber serta perilaku nyata pemiliknya. Pemisahan ini mengikuti [panduan referensi Diátaxis](https://diataxis.fr/reference/).
 
 Nama H2 terlokalisasi dan urutannya ditentukan dalam `src/tooling/reuse/documentation/structure.json`. Gunakan satu H1 sepanjang maksimal 30 karakter dan paragraf pengantar. Bagian kosong atau tambahan, templat belum terisi, pagar kode tidak seimbang, dan tingkat judul terlewati menggagalkan validasi. Templat berada di `.github/documentation/`.
 
@@ -82,3 +90,7 @@ Tautan berkas sumber GitHub memakai alias cabang baku `blob/HEAD` atau `raw/HEAD
 Label tautan catatan perubahan memakai referensi commit singkat, misalnya tujuh karakter pertama. URL tujuan tetap menyimpan SHA lengkap yang tidak berubah. SHA lengkap dalam label tautan Markdown atau HTML menyebabkan perintah pemeriksaan dokumentasi dan pengujian repositori gagal.
 
 Pemeriksa dokumentasi memvalidasi tujuan topik dan sumber repositori. Pemeriksaan label commit menghitung teks tanpa membuat HTML; hasilnya berupa diagnostik, bukan markup yang disanitasi.
+
+Kode sumber tidak memuat komentar penjelas, termasuk JSDoc, anotasi CSS/HTML, kode yang dinonaktifkan dengan komentar, atau pemisah bagian. Konteks penting berada di referensi teknis pemiliknya; penamaan, kontrak tipe, dan pengujian yang dapat dijalankan menyatakan maksud kode. Pemberitahuan hukum wajib dan direktif kompilator/alat yang dijalankan merupakan pengecualian. Pemeriksaan komentar inkremental membandingkan komentar sumber yang dikenali sesuai sintaks dengan basis gabungan pull request. Pemeriksaan mengizinkan penghapusan atau pemindahan komentar lama, tetapi menolak komentar penjelas baru; ini tidak membuktikan semua berkas lama bebas komentar.
+
+`AGENTS.md` menautkan `.github/copilot-instructions.md` sebagai instruksi kanonis. Jaga aturan umum repositori tetap ringkas; simpan pengetahuan khusus komponen pada dokumentasi pemiliknya dan kontrak yang dapat diverifikasi dalam pengujian. [Panduan Codex OpenAI](https://developers.openai.com/cookbook/examples/codex/prompting/readme) dan [panduan GitHub](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions) menjelaskan manfaat aturan yang terarah, mandiri, dan pemeriksaan relevan daripada menyalin seluruh konteks repositori ke setiap sesi.

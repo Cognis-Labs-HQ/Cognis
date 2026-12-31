@@ -32,6 +32,36 @@ The manifest declares `uuid`, `id`, `name`, `version`, `publisher`, `class`, `co
 
 External modules publish shared server capabilities with `ctx.contributePublicCapability(key, value)`. Module `ctx.getCapability`, `ctx.capabilities.get`, `has`, and `require` resolve public capabilities from the live system registry, including capabilities published after the consumer bootstraps. Private system capabilities remain outside this surface; `system:ctx` is never exposed to modules. Refresh requests execute sequentially so teardown and registration cannot overlap. Disabling a provider removes its contributions; re-enabling it republishes them. A failed refresh rejects its caller without blocking later refreshes.
 
+### Source and integration example
+
+The following is a partial `manifest.json` excerpt showing identity and the bootstrap entrypoint, not a complete installable manifest:
+
+```json
+{
+    "uuid": "123e4567-e89b-42d3-a456-426614174000",
+    "id": "example-module",
+    "version": "1.0.0",
+    "entrypoints": { "bootstrap": "bootstrap.js" }
+}
+```
+
+The bootstrap registers and extends a module-owned flow. The scoped context removes these registrations on teardown; additional resources require their own disposer.
+
+```js
+export async function bootstrapModule(ctx) {
+    ctx.registerFlow({
+        id: "example-module:constructPage",
+        stages: ["content"],
+    });
+    ctx.flow.extend(
+        "example-module:constructPage",
+        "content",
+        { id: "example-module:content" },
+        async () => ({ ready: true }),
+    );
+}
+```
+
 ## Configuration
 
 Module sources and installation roots are host configuration. A module declares identity, dependencies, routes, documentation and optional configuration schema; secrets are resolved through the owning protected capability.

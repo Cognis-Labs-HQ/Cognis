@@ -14,6 +14,10 @@ Choose **Load earlier** to read older messages without losing your place. If man
 
 If an update fails, your confirmed reaction stays visible and your text stays selected. A delayed update won’t make a sent message appear pending again.
 
+## Consistent Reactions and Documentation
+
+Reaction displays share one aggregation and rendering implementation, so duplicate emoji variants and reactor names are handled consistently. Messages documentation separates user procedures from developer reference contracts. Repository guidance and checks enforce concise, current specifications, unique section headings and no new explanatory code comments.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

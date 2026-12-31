@@ -20,6 +20,8 @@ Calendar erweitert das Share-Gateway über `ctx`-Flow-Hooks und Fähigkeiten. Di
 
 Kalenderzustellung erfordert ausdrücklich `calendar:read`. Wird dieses Recht entfernt, werden Empfängerkopien gelöscht und ohne neues Leserecht nicht erneut erzeugt. Lesen und Ändern von Terminen werden bei jeder Anfrage über Share autorisiert, auch bei ungeschützten Tokens; Änderungen benötigen `calendar:write`. Verweigerte Rechte einer bestehenden tokengebundenen Zustellung ergeben 403; entfernte oder inaktive Kalenderkopien behalten ihre Antworten für nicht gefundene oder inaktive Kalender, während eine ansonsten erlaubte geschützte Freigabe mit 401 ihr Passwort anfordern kann. Auch ICS- und CalDAV-Tokenexporte benötigen das Leserecht.
 
+Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/gateways/share/technical).
+
 ### Öffentliche Freigabedarstellung
 
 Calendar stellt `/static/gateways/calendar/ui/share-renderer.js` als `mountScriptUrl` für Kalenderlinks bereit. Share übergibt den aufgelösten Kalenderinhalt, gewährte Fähigkeiten, das begrenzte Gast-Token, Übersetzungen und das Abbruchsignal an `mount(root, options)`. Der Adapter-Renderer zeigt eine einzelne Kalenderkarte mit Tages-, Wochen-, Monats- und Jahresumschaltung sowie der üblichen Zeitrastertabelle; andere Kalender und Dashboard-Steuerelemente der empfangenden Person werden nie geladen. Der Kalender passt sich dem Bildschirm an und behält eine nutzbare Mindesthöhe, entsprechend der angemeldeten Kalenderseite. Lesefreigaben zeigen Ereignisse. Freigaben mit `calendar:write` können über `/api/v1/calendar/shared/:calendarId/events` und das Gast-Token Ereignisse anlegen, bearbeiten und löschen.
@@ -61,14 +63,6 @@ Vorgemerkte neue Termine und spätere Änderungen erscheinen in zwischengespeich
 ### Offline-Statusdarstellung
 
 Der Calendar-Provider bereitet das verzögert geladene Stylesheet für Ereignisstatus vor der ersten Offlineverwendung vor. Gemeinsame Popup-, Toast- und Geheimnis-Sichtbarkeitsstile bereitet der Host vor. Dadurch lassen sich gespeicherte Ereignisse öffnen, ohne ihre Details zuvor online geöffnet zu haben.
-
-### Zuverlässige Freigaben und Tests
-
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/gateways/share/technical).
-
-### Prüfung und Lebenszyklus
-
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/gateways/share/technical).
 
 ### Browsereigene Aktionen
 

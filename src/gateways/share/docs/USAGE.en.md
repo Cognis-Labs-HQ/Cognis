@@ -17,8 +17,6 @@ cognisctl share:recipients:users --help
 cognisctl share:approvals:pending --help
 ```
 
-Import `uiCtx`, require `share:uiClient`, and call `getGuestProfile()`. Inspect the returned `Response` before reading its `{ data }` JSON payload.
-
 ## Expected Results
 
 Recipients receive only the declared resource access; guest sessions do not become ordinary account sessions.

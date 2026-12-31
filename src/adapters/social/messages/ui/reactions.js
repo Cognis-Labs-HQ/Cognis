@@ -4,7 +4,16 @@ import { fetchEmojiCatalog } from "./emoji-catalog.js";
 import { messagesFetch as apiFetch } from "./offline-client.js";
 import { createAnchoredPopup, openPopup } from "/static/reuse/popup.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
-import { resolveMemberDisplayName } from "/static/reuse/member-display-name.js";
+import {
+    mergeMessageReactions,
+    normalizeReactionEmoji,
+} from "./reuse/reaction-record.js";
+import {
+    renderReactionChip,
+    renderReactionHoverContent,
+} from "./reuse/reaction-markup.js";
+
+export { normalizeReactionEmoji };
 
 const log = bindCapability("ui:log");
 
@@ -17,17 +26,6 @@ async function loadAllEmojis(cache) {
     }
     cache.emojiList = cache.emojiList ?? [];
     return cache.emojiList;
-}
-
-function stableJson(value) {
-    return JSON.stringify(value);
-}
-
-export function normalizeReactionEmoji(emoji) {
-    return String(emoji ?? "")
-        .trim()
-        .replace(/[\uFE0E\uFE0F]/g, "")
-        .normalize("NFC");
 }
 
 function emojiDisplayName(emoji, i18n, cache) {
@@ -43,27 +41,6 @@ function emojiDisplayName(emoji, i18n, cache) {
     return i18n?.translate(matchingEntry.name) ?? emoji;
 }
 
-/**
- * Builds a reusable message-reactions controller used by Messages and Meetings
- * chat surfaces. The controller renders reaction rows, handles hover popups,
- * loads emoji usage data, opens the emoji picker popup, and toggles reactions.
- *
- * @param {{
- *   i18n: { translate: (key: string) => string },
- *   onReactionUpdated?: (input: { roomId: string, messageId: string, emoji: string }) => Promise<void> | void
- * }} [options]
- * @returns {{
- *   destroy: () => void,
- *   hideReactionHoverPopup: () => void,
- *   loadEmojiUsage: () => Promise<Array<{ emoji: string, usageCount: number }>>,
- *   openEmojiPickerPopup: (roomId: string, messageId: string) => Promise<void>,
- *   recordEmojiUsage: (emoji: string) => void,
- *   renderReactionRow: (message: { id?: string, reactions?: Array<unknown> }) => string,
- *   repositionReactionHoverPopup: () => void,
- *   showReactionHoverPopup: (button: HTMLButtonElement) => void,
- *   toggleReaction: (roomId: string, messageId: string, emoji: string) => Promise<void>
- * }}
- */
 export function createMessageReactionsController({
     i18n,
     onReactionUpdated,
@@ -82,40 +59,12 @@ export function createMessageReactionsController({
 
     function showReactionHoverPopup(reactionChipButton) {
         if (!(reactionChipButton instanceof HTMLButtonElement)) return;
-        const emojiName = String(
-            reactionChipButton.getAttribute("data-reaction-emoji-name") ?? "",
-        ).trim();
-        if (!emojiName) {
+        const content = renderReactionHoverContent(reactionChipButton);
+        if (!content) {
             hideReactionHoverPopup();
             return;
         }
-        const rawReactedBy = String(
-            reactionChipButton.getAttribute("data-reacted-by") ?? "[]",
-        );
-        let reactedByLabels = [];
-        try {
-            const parsedReactedBy = JSON.parse(rawReactedBy);
-            reactedByLabels = Array.isArray(parsedReactedBy)
-                ? parsedReactedBy
-                      .map((label) => String(label ?? "").trim())
-                      .filter(Boolean)
-                : [];
-        } catch {
-            reactedByLabels = [];
-        }
-        const participantsMarkup =
-            reactedByLabels.length > 0
-                ? `<ul class="messages-reaction-hover-popup-users">${reactedByLabels
-                      .map(
-                          (participantLabel) =>
-                              `<li class="messages-reaction-hover-popup-user">${escapeHtml(participantLabel)}</li>`,
-                      )
-                      .join("")}</ul>`
-                : "";
-        reactionHoverPopup.show(
-            reactionChipButton,
-            `<h3 class="messages-reaction-hover-popup-title">${escapeHtml(emojiName)}</h3>${participantsMarkup}`,
-        );
+        reactionHoverPopup.show(reactionChipButton, content);
     }
 
     function repositionReactionHoverPopup() {
@@ -204,59 +153,16 @@ export function createMessageReactionsController({
 
     function renderReactionRows(message) {
         if (!message?.id) return "";
-        const reactionEntries = Array.isArray(message.reactions)
-            ? message.reactions
-            : [];
-        const mergedByEmoji = new Map();
-        for (const reaction of reactionEntries) {
-            const normalizedEmoji = normalizeReactionEmoji(reaction.emoji);
-            if (!normalizedEmoji) continue;
-            const existing = mergedByEmoji.get(normalizedEmoji);
-            if (existing) {
-                existing.count += Number(reaction.count ?? 0);
-                existing.reactedByMe =
-                    existing.reactedByMe || reaction.reactedByMe;
-                const reactedByRows = Array.isArray(reaction.reactedBy)
-                    ? reaction.reactedBy
-                    : [];
-                for (const reactor of reactedByRows) {
-                    if (
-                        existing.reactedBy.some(
-                            (entry) => entry.accountId === reactor.accountId,
-                        )
-                    ) {
-                        continue;
-                    }
-                    existing.reactedBy.push(reactor);
-                }
-                continue;
-            }
-            mergedByEmoji.set(normalizedEmoji, {
-                emoji: normalizedEmoji,
-                count: Number(reaction.count ?? 0),
-                reactedByMe: Boolean(reaction.reactedByMe),
-                reactedBy: Array.isArray(reaction.reactedBy)
-                    ? reaction.reactedBy
-                    : [],
-            });
-        }
+        const mergedByEmoji = mergeMessageReactions(message.reactions);
         const hasChips = mergedByEmoji.size > 0;
         const chips = Array.from(mergedByEmoji.values())
-            .map((reaction) => {
-                const ownClass = reaction.reactedByMe
-                    ? " messages-reaction-chip--active"
-                    : "";
-                const resolvedEmojiName = emojiDisplayName(
-                    reaction.emoji,
-                    i18n,
-                    stateCache,
-                );
-                const reactedByLabels = reaction.reactedBy
-                    .map((reactor) => resolveMemberDisplayName(reactor))
-                    .filter(Boolean);
-                const reactedByPayload = stableJson(reactedByLabels);
-                return `<button type="button" class="messages-reaction-chip${ownClass}" data-message-id="${escapeHtml(message.id)}" data-emoji="${escapeHtml(reaction.emoji)}" data-reaction-emoji-name="${escapeHtml(resolvedEmojiName)}" data-reacted-by="${escapeHtml(reactedByPayload)}">${escapeHtml(reaction.emoji)} <span>${escapeHtml(String(reaction.count))}</span></button>`;
-            })
+            .map((reaction) =>
+                renderReactionChip(
+                    message.id,
+                    reaction,
+                    emojiDisplayName(reaction.emoji, i18n, stateCache),
+                ),
+            )
             .join("");
         const quick = Array.from(new Set(getQuickReactionEmojis()))
             .filter(

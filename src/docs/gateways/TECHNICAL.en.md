@@ -6,6 +6,8 @@ Gateway bootstrap connects a domain’s public contracts, routes and optional ad
 
 `bootstrap(ctx)` receives `GatewayBootstrapContext`: capability, route, gateway and UI registries, flow access, adapter root and logging. A gateway declares its versioned domain contracts through `system:contracts`; adapters can declare their own contracts with `defineContracts(ctx)`.
 
+Capability consumers use the scoped registry. The capability registration and lookup contracts are defined by [Core](/docs/core/technical); `notify:dispatch` is owned by the [Notification gateway](/docs/gateways/notify/technical), not by its consumers.
+
 ## Configuration
 
 `COGNIS_GATEWAYS_ROOT` and `COGNIS_ADAPTERS_ROOT` select discovery roots. A gateway manifest declares `id`, immutable `uuid`, `version` and UUID-based `requires`. Its `documentation` points to localized `docs/README.en.md`, `docs/USAGE.en.md` and `docs/TECHNICAL.en.md`. [The document standard](/docs/standard/technical) defines all translations.

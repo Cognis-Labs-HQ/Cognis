@@ -137,11 +137,11 @@ export function createRoomFixture() {
                 "/static/reuse/message-style-options.js": {},
                 "/static/reuse/crypto-utils.js": {},
                 "./emoji-helpers.js": {},
+                "./reuse/reaction-record.js": reactionRecord,
             },
             { TextEncoder },
         ),
         normalizeReactionEmoji: String,
-        stableJson: JSON.stringify,
         decryptMessageOrReturnPlaintext: (...args) => state.decrypt(...args),
         emojiDisplayName: String,
         formatHandleNotation: String,
@@ -249,6 +249,9 @@ export function createRoomFixture() {
     );
     dependencies["./read-state.js"] = load("read-state.js");
     dependencies["./typing-state.js"] = load("typing-state.js");
+    dependencies["./reuse/reaction-markup.js"] = load(
+        "reuse/reaction-markup.js",
+    );
     dependencies["./room-render.js"] = load("room-render.js");
     dependencies["./thread-reactions.js"] = load("thread-reactions.js");
     dependencies["./message-render.js"] = load("message-render.js");

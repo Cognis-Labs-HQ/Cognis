@@ -28,6 +28,36 @@ Modul yang menerbitkan dokumen hukum, dukungan, atau dokumen lain yang relevan s
 
 Manifes menyatakan `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, `requires` berbasis UUID, `entrypoints`, dan `assets`. Jalur aset bersifat relatif terhadap repositori. `assets.icon` mengidentifikasi ikon toko persegi, `assets.banner` mengidentifikasi pahlawan detail, dan `assets.screenshots` adalah galeri terurut. Jalur harus tetap berada di dalam repositori.
 
+### Sumber dan contoh integrasi
+
+Cuplikan sebagian `manifest.json` berikut menunjukkan identitas dan titik masuk bootstrap; ini bukan manifes lengkap yang dapat dipasang:
+
+```json
+{
+    "uuid": "123e4567-e89b-42d3-a456-426614174000",
+    "id": "example-module",
+    "version": "1.0.0",
+    "entrypoints": { "bootstrap": "bootstrap.js" }
+}
+```
+
+Bootstrap mendaftarkan dan memperluas alur milik modul. Konteks terbatas menghapus registrasi ini saat pembongkaran; sumber daya tambahan memerlukan pembersihnya sendiri.
+
+```js
+export async function bootstrapModule(ctx) {
+    ctx.registerFlow({
+        id: "example-module:constructPage",
+        stages: ["content"],
+    });
+    ctx.flow.extend(
+        "example-module:constructPage",
+        "content",
+        { id: "example-module:content" },
+        async () => ({ ready: true }),
+    );
+}
+```
+
 ## Konfigurasi
 
 Sumber dan root instalasi dikonfigurasi host. Modul mendeklarasikan identitas, dependensi, rute, dokumentasi, serta skema; rahasia diperoleh melalui kapabilitas terlindungi.

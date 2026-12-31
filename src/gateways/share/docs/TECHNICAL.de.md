@@ -12,6 +12,8 @@ Freigabefähige Komponenten deklarieren in ihrem Manifest einen `share`-Block mi
 
 `share:resolveDelegatedAccess` akzeptiert Gast-Claims sowie `resourceType`, `resourceId` und `requiredCapability` des Ziels. Share löst die ursprüngliche Ressource des Tokens auf und führt `resolve-share-delegated-access` mit `{ source, target }` aus. Ein Hook der Quellressource darf nur autorisieren, indem er die exakten Quell- und Zielkennungen, eine nicht leere `sourceCapability` und `allowedCapabilities` zurückgibt. Share prüft unabhängig, dass das ursprüngliche Token `sourceCapability` gewährt; abweichende Kennungen oder Fähigkeiten werden sicher abgelehnt. Zielkomponenten importieren oder benennen den Quellanbieter niemals.
 
+Die Browserfähigkeit `share:uiClient` stellt `getGuestProfile(): Promise<Response>` bereit und ruft `GET /api/v1/share/guest-profile` ab. Der Aufrufer prüft den Antwortstatus vor dem Lesen der JSON-Hülle `{ data }`.
+
 ## Konfiguration
 
 Teilbare Manifeste deklarieren Renderer und Gastbereiche. Freigaben speichern Rechte, Empfänger, Ablauf und Schutz; Adapter besitzen Eingabeseiten.
@@ -39,10 +41,6 @@ Die Authentifizierung verwendet die aufgelöste Sitzung für dieselbe Freigabe u
 Adapter deklarieren ihre eigenen Navbar-Anbieter, die ihrem Aktivierungszustand folgen. Die Senderermittlung nutzt `notify:listSenders` ohne konkrete Notification-Gateway-Instanz. Regelmäßige Share-Wartung stoppt bei Deaktivierung und beginnt bei Aktivierung erneut.
 
 Der Share-Browserclient ermöglicht Modulen, das aktuell authentifizierte Freigabegastprofil über den öffentlichen Browservertrag des Share-Gateways abzurufen.
-
-### Verwendungsbeispiele
-
-`uiCtx` importieren, `share:uiClient` anfordern und `getGuestProfile()` aufrufen. Vor dem Lesen der JSON-Nutzdaten `{ data }` die zurückgegebene `Response` prüfen.
 
 ### Zuverlässige Freigaben und Tests
 
@@ -134,18 +132,16 @@ Gast-Tokens sind auf genau einen Share-Datensatz begrenzt, laufen kurz aus (maxi
 
 ## Referenz
 
-### Technische Spezifikation
-
-Der Client besitzt `/api/v1/share/guest-profile`, gibt die ursprüngliche `Response` zurück und verwendet den Host-API-Client für Authentifizierung und Verbindungsbehandlung. Sein Anbieter ist nur mit dem Share-Gateway aktiv; abhängige Routen müssen `share:uiClient` deklarieren, wenn sie ihn beim Einhängen benötigen.
+### Vertrag der Freigabeschaltfläche
 
 Browserkomponenten, die eine Freigabeaktion darstellen, benötigen `share:uiGateway` und rufen `mountTrigger(container, options)` auf. Das Gateway besitzt das lokalisierte Symbol-und-Beschriftung-Markup, die Aktionsgestaltung, die Unterdrückung in Gastsitzungen und den Bereinigungsgriff; Verbraucher liefern nur Container und Aktivierungsrückruf.
 
-### Technische Spezifikation
+### Tutorialabdeckung
 
 | Seite / Bereich | Anleitung         | Zugriff             |
 | --------------- | ----------------- | ------------------- |
 | `/shares`       | Freigabeanleitung | Angemeldeter Nutzer |
 
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).
+Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/tutorials).
 
 Bei leerer Liste bleiben Übersicht und Filter erklärt; Empfänger- und Verwaltungsschritte entfallen auch in der Anzahl.

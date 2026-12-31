@@ -12,6 +12,8 @@ Salin tiga templat peran untuk setiap bahasa dari `.github/documentation/` ke di
 
 Deklarasikan jalur README, USAGE, dan TECHNICAL bahasa Inggris dalam manifes komponen. Topik inti ditemukan berdasarkan direktori dan tidak memerlukan manifes tersendiri. Jalankan perintah berikut dari akar repositori:
 
+Untuk topik yang sudah ada, periksa ketiga dokumen bersama-sama dan temukan rute, tipe ekspor, registrasi kapabilitas, serta pengujian pemilik dengan `rg`. Perbarui bagian yang ada alih-alih menambahkan catatan rilis. Tanda tangan API dan contoh integrasi berada di referensi teknis, sedangkan alur kerja pengguna/operator berada di penggunaan. Tinjau perubahan yang sama di keempat bahasa dan tautkan kontrak bersama ke pemiliknya. Gunakan Git diff untuk mendeteksi perubahan yang tidak disengaja. Jalankan pemeriksaan terfokus terlebih dahulu, kemudian pemeriksaan dokumentasi lengkap sebelum membuat atau memperbarui pull request. Untuk perubahan sumber, tambahkan berkas baru ke indeks Git dan jalankan `npm run check:comments -- --base <PR-base>` dengan cabang atau SHA tujuan sebenarnya.
+
 ```sh
 npm run check:docs
 node --experimental-vm-modules --import tsx --test src/tooling/tests/documentation/*.test.js

@@ -6,6 +6,19 @@
 
 reuse:generatePassphrase は文字列を返す同期 ctx 機能です。数や長さの不正は RangeError、型や表記方式の不正は TypeError です。
 
+### ソースと連携例
+
+連携側はスコープ付きケイパビリティレジストリから生成機能を取得します。保存と認可は生成機能ではなく利用側が担当します。
+
+```js
+const generatePassphrase = ctx.capabilities.require("reuse:generatePassphrase");
+const passphrase = generatePassphrase({
+    words: 6,
+    separator: "-",
+    capitalization: "titlecase",
+});
+```
+
 ## 設定
 
 words は 1～128 の安全な整数です。separator は既定がハイフンで十六文字まで、capitalization は lowercase（既定）、uppercase、titlecase です。
@@ -22,8 +35,4 @@ API ランタイムは `ctx` を通じて `reuse:generatePassphrase` を提供�
 
 ## リファレンス
 
-### 技術仕様
-
-この capability は、正の単語数を示す `words` と、省略可能な `separator` および `capitalization` を受け取ります。大文字・小文字の形式には `lowercase`、`uppercase`、`titlecase` を指定でき、既定では小文字の単語をハイフンで区切ります。
-
-ジェネレーターは Node.js の暗号学的乱数を使って各単語を選択します。呼び出し元はセキュリティ要件に十分な単語数を指定し、生成したパスフレーズをログへ記録しないでください。
+- [src/api/reuse/passphrase.ts](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/api/reuse/passphrase.ts)

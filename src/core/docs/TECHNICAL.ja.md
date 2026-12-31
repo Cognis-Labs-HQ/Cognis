@@ -27,6 +27,15 @@
 - **`extend(flowId, stageId, hook, handler)`** — ステージフックを登録します。成功時は`true`、フックIDが重複している場合は`false`を返します（冪等、例外なし）。
 - **`run(flowId, input?)`** — フローを実行します。
 
+### ソースと連携例
+
+認可済みのアクティビティ提供元は、有効なアクティビティレコードを渡して記録ケイパビリティを呼び出します。[スコアリング契約](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/contracts/engagement/scoring.ts) を参照してください。
+
+```ts
+const record = ctx.requireCapability("engagement:recordActivity");
+await record(activity);
+```
+
 ## 設定
 
 ### 設定

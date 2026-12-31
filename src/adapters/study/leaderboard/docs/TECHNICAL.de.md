@@ -6,6 +6,8 @@
 
 study:leaderboard verwaltet Definitionen, Gruppen und Teilnahme mit requestTableModel und queryStandings. Authentifizierte GET-Routen /api/v1/study/leaderboard/definitions und /standings liefern Daten.
 
+`study:leaderboard.requestTableModel(query: StandingsQuery, locale: string): Promise<LeaderboardTableModel>` liefert die lokalisierte barrierefreie Tabelle; `queryStandings(query)` liefert neutrale Zeilen und Gesamtzahl.
+
 ## Konfiguration
 
 Anbieter registrieren Kriterien, Mindestnachweise, Zeitfenster und Gruppenrichtlinien. Teilnahme und Gruppen werden über abgewartete Fähigkeiten gespeichert.
@@ -19,13 +21,6 @@ Nicht authentifizierte Anfragen für Definitionen und Ranglisten rufen die injiz
 Zustände werden an Unicode-Grenzen in Zeilen mit höchstens 60.000 UTF-8-Bytes aufgeteilt und transaktional ersetzt. Bereits einzeilig gespeicherte Zustände verwenden denselben Lesepfad. Die Metadatenmethoden registerDefinition, assignCohort und setParticipation liefern Promise<void> und müssen abgewartet werden. Sie durchlaufen benannte ctx-Abläufe, geben Speicherfehler weiter und setzen fehlgeschlagene Metadatenänderungen zurück. Auch der Saisonwechsel liefert ein abzuwartendes Promise. Gleichzeitige Registrierungen einer Klassenrangliste teilen einen laufenden Registrierungsvorgang.
 
 Der Ranglistenadapter ordnet bestätigte Lernnachweise innerhalb berechtigter Gruppen und stellt barrierefreie Ranglisten bereit.
-
-### Verwendung
-
-```ts
-const leaderboard = ctx.capabilities.require("study:leaderboard");
-const table = await leaderboard.requestTableModel(query, "de");
-```
 
 ### Anbieterintegration
 

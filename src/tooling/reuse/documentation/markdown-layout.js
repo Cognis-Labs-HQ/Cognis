@@ -3,6 +3,7 @@ export function markdownLayout(markdown) {
     let fence = "";
     let comment = false;
     let hasCode = false;
+    const codeLanguages = new Set();
     let codeStart = 0;
     const lines = [];
     for (let line of markdown.split("\n")) {
@@ -50,6 +51,9 @@ export function markdownLayout(markdown) {
         if (marker) {
             fence = marker[1];
             hasCode = true;
+            codeLanguages.add(
+                marker[2].trim().split(/\s+/, 1)[0].toLowerCase(),
+            );
             codeStart = lines.length;
             lines.push("");
             continue;
@@ -75,5 +79,5 @@ export function markdownLayout(markdown) {
         if ((index > 0 && lines[index - 1].trim()) || lines[index + 1]?.trim())
             issues.push("Separate headings from content with blank lines");
     }
-    return { prose: lines.join("\n"), issues, hasCode };
+    return { prose: lines.join("\n"), issues, hasCode, codeLanguages };
 }

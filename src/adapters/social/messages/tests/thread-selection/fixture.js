@@ -177,7 +177,6 @@ export function createRenderer({
                 state.decrypt(...args),
             normalizeReactionEmoji: String,
             emojiDisplayName: String,
-            stableJson: JSON.stringify,
             formatHandleNotation: (value) => `@${value}`,
             resolveMessageStyle: () => state.style,
         },
@@ -189,6 +188,11 @@ export function createRenderer({
         HTMLElement: document.defaultView.HTMLElement,
         HTMLButtonElement: document.defaultView.HTMLButtonElement,
     };
+    dependencies["./reuse/reaction-markup.js"] = loadTestModule(
+        new URL("../../ui/reuse/reaction-markup.js", import.meta.url),
+        dependencies,
+        globals,
+    );
     dependencies["./room-render.js"] = loadTestModule(
         new URL("../../ui/room-render.js", import.meta.url),
         dependencies,
@@ -205,6 +209,7 @@ export function createRenderer({
             "/static/reuse/message-style-options.js": styleOptions,
             "/static/reuse/crypto-utils.js": cryptoUtils,
             "./emoji-helpers.js": { getCachedEmojiList: () => [] },
+            "./reuse/reaction-record.js": reactionRecord,
         },
         { crypto, TextEncoder, TextDecoder },
     );

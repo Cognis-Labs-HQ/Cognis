@@ -1,18 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readMessagesUiBundle } from "./reuse/ui-source.js";
 import { join, resolve } from "node:path";
 
 const ROOT = process.cwd();
-
-function readMessagesUiBundle() {
-    const uiDirectory = resolve(ROOT, "src/adapters/social/messages/ui");
-    return readdirSync(uiDirectory)
-        .filter((entry) => entry.endsWith(".js") || entry.endsWith(".mjs"))
-        .sort()
-        .map((entry) => readFileSync(join(uiDirectory, entry), "utf8"))
-        .join("\n");
-}
 
 test("messages manifest declares component dependencies by UUID", () => {
     const manifest = JSON.parse(

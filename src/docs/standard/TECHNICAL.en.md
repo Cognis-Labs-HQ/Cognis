@@ -67,7 +67,15 @@ Documentation is public: exclude credentials, private account data and operation
 
 ## Reference
 
-README explains purpose, tasks, access and first steps without endpoint specifications or implementation code. USAGE gives actual procedures or public examples, prerequisites, expected outcomes and troubleshooting. TECHNICAL covers interfaces, configuration, behavior, security and reference material.
+| Document      | Reader                                     | Content                                                                            |
+| ------------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| README / INFO | Anyone assessing or starting the component | Purpose, features, access/setup, general context and links.                        |
+| USAGE         | Users and operators                        | Tasks in the interface or CLI, prerequisites, steps, outcomes and recovery.        |
+| TECHNICAL     | Developers and integrators                 | Public interfaces, API contracts, configuration, behavior, security and reference. |
+
+A technical reference describes the current system, not its development. Use names that correspond to the implementation and put method/path, inputs, outputs, permissions, status/error codes and examples together. Document configuration types, allowed values and defaults; describe lifecycle, ownership, state transitions, ordering, concurrency, persistence and failure semantics where they are contractually meaningful. Use tables and signatures when they are faster to scan than prose. Distinguish unsupported behavior from a defect or a planned feature. Do not place implementation diaries, review commentary, test runs or release narratives in the reference.
+
+Developer integration examples belong beside the API or capability they illustrate in TECHNICAL. User workflows belong in USAGE. Shared contracts have one owner; consumers link to that reference instead of repeating it. Use current-tense descriptions and verify each factual claim against the owning source and actual behavior. These distinctions follow [Diátaxis reference guidance](https://diataxis.fr/reference/).
 
 The exact localized H2 names and order are defined in `src/tooling/reuse/documentation/structure.json`. Use one H1 of at most 30 characters and an introductory paragraph. Empty or additional sections, unfilled templates, unbalanced code fences and skipped heading levels fail validation. Templates live under `.github/documentation/`.
 
@@ -82,3 +90,7 @@ GitHub source-file links use the repository default-branch alias `blob/HEAD` or 
 Changelog link labels use short commit references, such as the first seven characters. The destination URL retains the complete immutable SHA. Full SHAs in Markdown or HTML link labels fail both the documentation command and repository tests.
 
 The documentation checker validates topic destinations and repository source targets. Commit-label checks count text without producing HTML; their output is a diagnostic, not sanitized markup.
+
+Source code does not contain explanatory comments, including JSDoc, CSS or HTML annotations, commented-out implementations or section dividers. Meaningful context belongs in the owning technical reference; naming, type contracts and executable tests express intent in code. Mandatory legal notices and executable compiler/tool directives are exceptions. The incremental source-comment check compares syntax-aware source comments against the PR merge base, allowing removal or movement of existing comments but rejecting new explanatory comments. It does not certify that existing files are comment-free.
+
+The repository's `AGENTS.md` links to the canonical `.github/copilot-instructions.md`. Keep repository-wide rules concise; put durable component-specific knowledge in the corresponding documents and checkable contracts in tests. [OpenAI's Codex guidance](https://developers.openai.com/cookbook/examples/codex/prompting/readme) and [GitHub's guidance](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions) explain why targeted, self-contained rules and relevant verification are preferable to copying the entire repository context into every session.

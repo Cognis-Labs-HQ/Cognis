@@ -3,6 +3,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
 import { escapeHtml } from "../../../../ui/reuse/escape-html.js";
+import * as reactionRecord from "../ui/reuse/reaction-record.js";
+import { resolveMemberDisplayName } from "../../../../ui/reuse/member-display-name.js";
+
+const reactionMarkup = loadTestModule(
+    new URL("../ui/reuse/reaction-markup.js", import.meta.url),
+    {
+        "/static/reuse/escape-html.js": { escapeHtml },
+        "/static/reuse/member-display-name.js": { resolveMemberDisplayName },
+    },
+);
 
 for (const usageFails of [false, true]) {
     test(`the reusable reaction picker applies the reaction when usage recording ${usageFails ? "fails" : "succeeds"}`, async () => {
@@ -18,6 +28,8 @@ for (const usageFails of [false, true]) {
             new URL("../ui/reactions.js", import.meta.url),
             {
                 "/static/reuse/capabilities.js": diagnostics,
+                "./reuse/reaction-record.js": reactionRecord,
+                "./reuse/reaction-markup.js": reactionMarkup,
                 "./reaction-state.js": {
                     nextReactionState: (messageId, emoji) => {
                         assert.equal(messageId, "message");
@@ -57,9 +69,6 @@ for (const usageFails of [false, true]) {
                         }),
                 },
                 "/static/reuse/escape-html.js": { escapeHtml },
-                "/static/reuse/member-display-name.js": {
-                    resolveMemberDisplayName: () => "member",
-                },
             },
             {
                 HTMLButtonElement: Button,

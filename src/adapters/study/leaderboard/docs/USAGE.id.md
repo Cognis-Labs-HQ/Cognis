@@ -10,11 +10,6 @@ Masuk; papan kelas memerlukan keanggotaan aktif dan sebagian acara memerlukan pe
 
 Pilih kelompok dan periode, lalu bandingkan posisi serta kriteria yang ditampilkan.
 
-```ts
-const leaderboard = ctx.capabilities.require("study:leaderboard");
-const table = await leaderboard.requestTableModel(query, "id");
-```
-
 ## Hasil yang Diharapkan
 
 Peringkat memakai bukti yang memenuhi syarat dan identitas sesuai privasi; koreksi dapat mengubah posisi.

@@ -32,6 +32,36 @@ Das Manifest deklariert `uuid`, `id`, `name`, `version`, `publisher`, `class`, `
 
 Externe Module veröffentlichen gemeinsame Server-Capabilities mit `ctx.contributePublicCapability(key, value)`. `ctx.getCapability` sowie `ctx.capabilities.get`, `has` und `require` beziehen öffentliche Capabilities aus der aktuellen Systemregistrierung, auch wenn der Anbieter erst nach dem Verbraucher startet. Private System-Capabilities bleiben verborgen; `system:ctx` wird Modulen niemals bereitgestellt. Aktualisierungen laufen nacheinander, damit Abbau und Registrierung sich nicht überschneiden. Das Deaktivieren entfernt die Beiträge des Anbieters; das erneute Aktivieren veröffentlicht sie wieder. Eine fehlgeschlagene Aktualisierung meldet dem Aufrufer einen Fehler, ohne spätere Aktualisierungen zu blockieren.
 
+### Quelle und Integrationsbeispiel
+
+Dieser unvollständige Auszug aus `manifest.json` zeigt Identität und Bootstrap-Einstiegspunkt; er ist kein vollständiges installierbares Manifest:
+
+```json
+{
+    "uuid": "123e4567-e89b-42d3-a456-426614174000",
+    "id": "example-module",
+    "version": "1.0.0",
+    "entrypoints": { "bootstrap": "bootstrap.js" }
+}
+```
+
+Der Bootstrap registriert und erweitert einen moduleigenen Flow. Der begrenzte Kontext hebt diese Registrierungen bei der Deaktivierung auf; zusätzliche Ressourcen benötigen eine eigene Bereinigung.
+
+```js
+export async function bootstrapModule(ctx) {
+    ctx.registerFlow({
+        id: "example-module:constructPage",
+        stages: ["content"],
+    });
+    ctx.flow.extend(
+        "example-module:constructPage",
+        "content",
+        { id: "example-module:content" },
+        async () => ({ ready: true }),
+    );
+}
+```
+
 ## Konfiguration
 
 Quellen und Installationspfade konfiguriert der Host. Module deklarieren Identität, Abhängigkeiten, Routen, Dokumente und optionale Einstellungen; Geheimnisse kommen über geschützte Fähigkeiten.

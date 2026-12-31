@@ -110,7 +110,7 @@ Stapelaktionen prüfen Eigentum und Freigabe. Export braucht Ersteller- oder Adm
 
 ## Referenz
 
-### Technische Spezifikation
+### Deckfreigabe und Datenaustausch
 
 Stapel verwenden den Ressourcentyp `studyDeck` und die Leseberechtigung `study:flashcards:read`. Die Cognis-Freigabe unterstützt Benutzer, öffentliche Links, Ablauf, Passwörter und Widerruf. Nur Eigentümer bearbeiten oder löschen Stapel. Empfänger lernen mit getrennten Kontolernplänen; nur Ersteller oder Administratoren exportieren. Linkgäste lernen vorübergehend ohne Änderung eines Kontolernplans. Jede Stapeloperation prüft Ablauf und Widerruf.
 
@@ -118,7 +118,7 @@ Eine Freigabe gewährt stapelbezogenen Zugriff auf aktuelle Bibliothekskarten un
 
 Import und Export verwenden UTF-8-Text mit zitierten, tabulatorgetrennten Spalten Front, Back und optional Pronunciation. Exporte enthalten Anki-Kopfzeilen für Trennzeichen, Stapel und Klartext sowie optionalen Cognis-Kontext. Anki kann diese Zusatzspalte ignorieren. Anführungszeichen, Tabulatoren und Zeilenumbrüche bleiben erhalten. Es handelt sich um TSV-Austausch, nicht um `.apkg`-Archive. Privater Lernfortschritt wird nicht exportiert.
 
-### Technische Spezifikation
+### Tutorialabdeckung
 
 | Seite / Bereich                           | Anleitung             | Zugriff               |
 | ----------------------------------------- | --------------------- | --------------------- |
@@ -126,7 +126,7 @@ Import und Export verwenden UTF-8-Text mit zitierten, tabulatorgetrennten Spalte
 | Flashcards · `[data-study-deck]`          | Stapel verwalten      | Angemeldeter Benutzer |
 | Flashcards · `[data-practice]`            | Mit einem Stapel üben | Angemeldeter Benutzer |
 
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).
+Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/tutorials).
 
 Die Verwaltungsanleitung verwendet den ausgewählten Stapel als Grenze und umfasst Bearbeiten, Teilen und Exportieren. In der Stapelliste bleibt sie nicht verfügbar.
 

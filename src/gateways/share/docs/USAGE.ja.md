@@ -17,8 +17,6 @@ cognisctl share:recipients:users --help
 cognisctl share:approvals:pending --help
 ```
 
-`uiCtx` をインポートして `share:uiClient` を要求し、`getGuestProfile()` を呼び出します。返された `Response` を確認してから `{ data }` JSON ペイロードを読み取ります。
-
 ## 期待される結果
 
 宣言された内容だけにアクセスでき、ゲストのセッションは通常のアカウントにはなりません。

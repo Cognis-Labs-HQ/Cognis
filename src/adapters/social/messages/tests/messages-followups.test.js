@@ -1,20 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { readMessagesUiBundle } from "./reuse/ui-source.js";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRoomKeyStore } from "../ui/room-keys.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
-
-function readMessagesUiBundle() {
-    const uiDirectory = resolve(ROOT, "src/adapters/social/messages/ui");
-    return readdirSync(uiDirectory)
-        .filter((entry) => entry.endsWith(".js") || entry.endsWith(".mjs"))
-        .sort()
-        .map((entry) => readFileSync(join(uiDirectory, entry), "utf8"))
-        .join("\n");
-}
 
 function readMessagesCssBundle() {
     const uiDirectory = resolve(ROOT, "src/adapters/social/messages/ui");

@@ -10,11 +10,6 @@ Ketersediaan bergantung pada komponen terpasang serta dependensi wajib.
 
 Periksa dependensi, aktifkan komponen yang diizinkan, lalu pastikan tindakannya muncul di halaman pemilik.
 
-```ts
-const record = ctx.requireCapability("engagement:recordActivity");
-await record(activity);
-```
-
 ## Hasil yang Diharapkan
 
 Fitur menyediakan kapabilitas selama masa aktif; penonaktifan menghapus registrasinya.

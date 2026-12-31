@@ -6,6 +6,8 @@ Antarmuka publik dan aturan operasional Papan Peringkat.
 
 study:leaderboard mendaftarkan definisi, kelompok, dan partisipasi serta menyediakan requestTableModel dan queryStandings. GET terautentikasi /api/v1/study/leaderboard/definitions dan /standings menyediakan data.
 
+`study:leaderboard.requestTableModel(query: StandingsQuery, locale: string): Promise<LeaderboardTableModel>` menghasilkan tabel terlokalisasi yang aksesibel; `queryStandings(query)` menghasilkan baris netral dan jumlah total.
+
 ## Konfigurasi
 
 Penyedia mendaftarkan kriteria, bukti minimum, jendela, dan kebijakan kelompok. Partisipasi serta kelompok disimpan melalui operasi kapabilitas yang ditunggu.

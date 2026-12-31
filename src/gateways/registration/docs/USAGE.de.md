@@ -12,13 +12,6 @@ Verschieben Sie die native Registrierung oder einen registrierten SSO-Anbieter n
 
 Prüfe deine Einladungsrechte und stelle eine Einladung aus. Der Empfänger löst sie mit der eingeladenen Adresse ein.
 
-Für die öffentliche Anmeldung wird die registrierte Fähigkeit aufgelöst. Das Ergebnis enthält username, enabled und die Rolle des Providers:
-
-```js
-const register = ctx.capabilities.require("registration:public:register");
-const account = await register({ username, password, email, displayName });
-```
-
 ## Erwartete Ergebnisse
 
 Kontoerstellung folgt Anbieter und Richtlinie; scheitert das Speichern, bleibt die Einladung nutzbar.

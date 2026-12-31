@@ -14,6 +14,10 @@ Pilih **Muat lebih awal** untuk membaca pesan lama tanpa kehilangan posisi baca.
 
 Jika pembaruan gagal, reaksi yang sudah dikonfirmasi tetap terlihat dan teks tetap terpilih. Pembaruan yang terlambat tidak akan membuat pesan yang sudah terkirim kembali berstatus tertunda.
 
+## Konsistensi Reaksi dan Dokumentasi
+
+Tampilan reaksi memakai implementasi agregasi dan perenderan bersama sehingga varian emoji duplikat dan nama pemberi reaksi ditangani secara konsisten. Dokumentasi Pesan memisahkan prosedur pengguna dari kontrak referensi pengembang. Panduan dan pemeriksaan repositori menegakkan spesifikasi ringkas dan terkini, judul bagian yang unik, serta larangan komentar penjelas baru dalam kode.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

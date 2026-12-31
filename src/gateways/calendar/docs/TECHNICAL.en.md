@@ -18,6 +18,10 @@ The public renderer awaits its Calendar-owned stylesheets before mounting. The s
 
 Calendar contributes to the Share gateway through `ctx` flow hooks and capabilities. User-recipient delivery materializes a recipient-owned shared calendar and returns a generic navigation URL plus one-time localized success feedback. Passwords remain owned by Share and are retrieved from the keyring under the canonical share identifier.
 
+See the [shared contract](/docs/gateways/share/technical) for this behavior.
+
+Calendar delivery requires an explicit `calendar:read` grant. Removing it deletes recipient copies, and later reconciliation cannot recreate them without a new read grant. Event reads and mutations authorize through Share on each request, including unprotected tokens; mutations require `calendar:write`. Denied grants on an existing token-backed delivery return 403; removed or inactive calendar copies retain their not-found or inactive responses, while an otherwise permitted protected share can request its password with 401. ICS and CalDAV token exports also require the read grant.
+
 ### Public share renderer
 
 Calendar contributes `/static/gateways/calendar/ui/share-renderer.js` as the `mountScriptUrl` for calendar link shares. Share passes the resolved calendar payload, granted capabilities, scoped guest token, translations, and abort signal to `mount(root, options)`. The adapter renderer mounts a single calendar card with day, week, month, and year switching and the standard timeslot table; it never loads the recipient's other calendars or dashboard controls. The calendar fits the viewport while retaining a usable minimum height, matching the signed-in Calendar page. Read shares display events. `calendar:write` shares can create, edit, and delete events through `/api/v1/calendar/shared/:calendarId/events` with the scoped guest token.
@@ -65,16 +69,6 @@ The Calendar provider prepares the lazy event-status stylesheet for first use of
 Calendar registers its notification category during bootstrap completion after providers become available. Runtime handlers use registered delivery capabilities rather than registering categories during requests.
 
 Adapter contract registration follows [the shared gateway bootstrap contract](/docs/gateways).
-
-### Share Delivery
-
-See the [shared contract](/docs/gateways/share/technical) for this behavior.
-
-Calendar delivery requires an explicit `calendar:read` grant. Removing it deletes recipient copies, and later reconciliation cannot recreate them without a new read grant. Event reads and mutations authorize through Share on each request, including unprotected tokens; mutations require `calendar:write`. Denied grants on an existing token-backed delivery return 403; removed or inactive calendar copies retain their not-found or inactive responses, while an otherwise permitted protected share can request its password with 401. ICS and CalDAV token exports also require the read grant.
-
-### Lifecycle Boundaries
-
-See the [shared contract](/docs/gateways/share/technical) for this behavior.
 
 ### Owned Browser Actions
 

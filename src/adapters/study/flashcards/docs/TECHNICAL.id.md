@@ -26,7 +26,7 @@ Coba Lagi hanya ditampilkan jika antrean terbaru untuk fokus yang dipilih berisi
 
 Setelah dek selesai, tanda centang hijau dan ucapan selamat ditampilkan di tengah. Beranda kembali ke Semua. Coba Lagi membangun ulang antrean berdasarkan status ulasan terbaru dan memulainya dari kartu pertama, mempertahankan fokus Total/Selesai/Jatuh Tempo/Baru meskipun ulasan tersimpan telah mengubah status kartu. Hanya jawaban sesi dan identitas percobaan yang direset; kemajuan ulasan tersimpan tetap utuh. Latihan melalui tautan berbagi menggunakan tampilan selesai yang sama dan memulai ulang sesi sementara.
 
-### Spesifikasi Teknis
+### Berbagi dan pertukaran dek
 
 Dek menggunakan jenis sumber daya `studyDeck` dan kemampuan baca `study:flashcards:read`. Kontrol Berbagi Cognis mendukung pengguna, tautan publik, masa berlaku, kata sandi, dan pencabutan. Hanya pemilik dapat mengubah atau menghapus dek. Penerima dapat belajar dengan jadwal terpisah per akun; ekspor hanya untuk pembuat atau administrator. Tamu tautan belajar sementara tanpa mengubah jadwal akun. Masa berlaku dan pencabutan diperiksa pada setiap operasi dek.
 
@@ -114,7 +114,7 @@ Operasi dek memeriksa kepemilikan dan akses berbagi. Ekspor memerlukan pembuat a
 
 ## Referensi
 
-### Spesifikasi Teknis
+### Cakupan tutorial
 
 | Halaman / bagian                          | Panduan               | Akses          |
 | ----------------------------------------- | --------------------- | -------------- |
@@ -122,7 +122,7 @@ Operasi dek memeriksa kepemilikan dan akses berbagi. Ekspor memerlukan pembuat a
 | Flashcards · `[data-study-deck]`          | Kelola Dek            | Pengguna masuk |
 | Flashcards · `[data-practice]`            | Latihan Dengan Dek    | Pengguna masuk |
 
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).
+Perilaku ini dijelaskan dalam [kontrak bersama](/docs/tutorials).
 
 Panduan pengelolaan memakai wadah dek terpilih sebagai batas, termasuk kontrol edit, berbagi, dan ekspor. Panduan tetap tidak tersedia dalam daftar dek.
 

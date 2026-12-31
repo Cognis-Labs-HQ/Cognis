@@ -6,6 +6,8 @@
 
 study:leaderboard は定義・所属・参加を登録し、requestTableModel と queryStandings を提供します。認証付き GET /api/v1/study/leaderboard/definitions と /standings で取得します。
 
+`study:leaderboard.requestTableModel(query: StandingsQuery, locale: string): Promise<LeaderboardTableModel>` は翻訳済みでアクセシブルな表を返し、`queryStandings(query)` は中立的な順位行と合計件数を返します。
+
 ## 設定
 
 提供元が評価基準、最低条件、期間、グループ方針を登録します。参加と所属の保存処理は完了を待つ必要があります。
@@ -19,13 +21,6 @@ study:leaderboard は定義・所属・参加を登録し、requestTableModel �
 スナップショットはUnicodeの境界でUTF-8最大60,000バイトの行に分割し、トランザクションで置き換えます。既存の単一行の状態も同じ読み取り処理で取得します。メタデータのregisterDefinition、assignCohort、setParticipationはPromise<void>を返すため、完了を待つ必要があります。名前付きctxフローを実行し、保存失敗を呼び出し元へ伝え、失敗したメタデータ変更を元に戻します。シーズンの切り替えも待機可能なPromiseを返します。同時に行われるクラスのランキング登録は、処理中の登録を共有します。
 
 ランキングアダプターは、許可されたグループ内の検証済み学習記録を順位付けし、アクセシブルな順位表を提供します。
-
-### 使用方法
-
-```ts
-const leaderboard = ctx.capabilities.require("study:leaderboard");
-const table = await leaderboard.requestTableModel(query, "ja");
-```
 
 ### プロバイダー連携
 

@@ -12,6 +12,8 @@ Klien terautentikasi mengirim koreksi ke `/api/v1/study/progress/events/correcti
 
 Endpoint peristiwa biasa menolak `compensatesEventId`; klien harus memakai endpoint koreksi agar otorisasi target dan validasi cakupan selalu dijalankan. Penyimpanan persisten memberlakukan satu koreksi per target secara atomik, termasuk ketika permintaan koreksi tiba bersamaan.
 
+Tanda tangan kueri adalah `study:progress.listEvents(actor: ProgressActor, filters?: ProgressFilters): Promise<LearningEvent[]>`; hanya peristiwa terotorisasi yang cocok dengan filter opsional yang dikembalikan.
+
 ## Konfigurasi
 
 Kemajuan memakai executor DB aktif. Kueri menerima pelaku, cakupan, dan waktu inklusif; pencatatan latihan tepercaya terpisah dari impor mentah.

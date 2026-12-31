@@ -12,13 +12,6 @@
 
 招待権限を確認して招待を発行します。受信者は招待先のメールアドレスで招待を利用します。
 
-公開登録の呼び出し側は、登録済みの機能を取得します。戻り値にはusername、enabled、プロバイダーのロールが含まれます。
-
-```js
-const register = ctx.capabilities.require("registration:public:register");
-const account = await register({ username, password, email, displayName });
-```
-
 ## 期待される結果
 
 有効な方式と方針で作成し、保存に失敗しても招待は使用済みになりません。

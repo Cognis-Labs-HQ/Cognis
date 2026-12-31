@@ -8,7 +8,7 @@ Kapabilitas peramban `ui:pageComposer:targetUrl` menerima `{ path, sectionId, ta
 
 createPageComposer(root, options) membuat siklus halaman. Elemen memasok konten dan callback; init memasang shell dan refresh memperbarui deskriptor.
 
-Helper editor milik Composer menyediakan kontrak berikut. Header sumbernya memuat contoh pemanggilan; halaman biasanya menggunakannya melalui `createPageComposer`.
+Helper editor milik Composer menyediakan kontrak berikut. Halaman biasanya menggunakannya melalui `createPageComposer`.
 
 | Helper                                                                                                                              | Kontrak                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -20,6 +20,28 @@ Helper editor milik Composer menyediakan kontrak berikut. Header sumbernya memua
 | [`resolveResizeAvailability`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-availability.js) | Menghasilkan kursor CSS arah yang tersedia atau `null` untuk setiap tepi/sudut.                                             |
 | [`appendResizeControls`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-controls.js)          | Menghubungkan geometri dan pemeriksaan tabrakan dari pemilik ke pratinjau ukuran dan perubahan penempatan; tidak menyimpan. |
 | [`findGridSwap / applyGridSwap`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/swap-model.js)       | Menemukan target pertukaran yang diizinkan dan menerapkan kedua posisi secara atomik setelah validasi state saat ini.       |
+
+### Contoh inisialisasi
+
+Halaman memberikan `root` dan `signal` milik router, deskriptor elemen, i18n yang telah diperoleh, dan kunci preferensi stabil. `init()` memasang Composer. Judul dan subjudul terlokalisasi dimiliki halaman.
+
+```js
+import { createPageComposer } from "/static/reuse/page-composer/index.js";
+
+const composer = createPageComposer(root, {
+    signal,
+    allowCustomization: true,
+    elements,
+    preferenceKey: "dashboard-layout",
+    i18n,
+    pageContext: {
+        title: i18n.translate("ui.reuse.dashboard"),
+        subtitle: i18n.translate("ui.app.dashboard.page_subtitle"),
+    },
+});
+
+await composer.init();
+```
 
 ## Konfigurasi
 

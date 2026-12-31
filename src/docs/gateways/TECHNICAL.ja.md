@@ -6,6 +6,8 @@
 
 `bootstrap(ctx)` は、機能、ルート、ゲートウェイ、UI の各レジストリー、フロー、アダプターのルート、ログ機能を持つ `GatewayBootstrapContext` を受け取ります。ゲートウェイは `system:contracts` に版付き契約を宣言し、アダプターは `defineContracts(ctx)` で自身の契約を宣言できます。
 
+利用側はスコープ付きケイパビリティレジストリを使います。[コア](/docs/core/technical) が登録と参照の契約を定め、`notify:dispatch` は利用側ではなく[通知ゲートウェイ](/docs/gateways/notify/technical) が管理します。
+
 ## 設定
 
 検出先は `COGNIS_GATEWAYS_ROOT` と `COGNIS_ADAPTERS_ROOT` で指定します。マニフェストには `id`、不変の `uuid`、`version`、UUID に基づく `requires` を記載します。`documentation` は言語別の `docs/README.en.md`、`docs/USAGE.en.md`、`docs/TECHNICAL.en.md` を指定します。翻訳要件は[文書標準](/docs/standard/technical)を参照してください。

@@ -11,6 +11,20 @@
 共有フォームビルダーは各項目の見出しと必須マークを一つのテキスト領域にまとめます。狭いフォームではラベルを折り返せます。マークには改行しない空白を使い、独立したグリッド項目にせず本文内に表示します。標準のラベルと入力の関連付け、必須属性、ラベル内のリンク、補足説明ボタンの役割は維持します。`setFieldRequired` はテキスト入力、選択欄、複数行入力、チェックボックス、ラジオボタンで同じ見出しを更新します。
 見出しでは内容とマークの間の改行を防ぎ、内側のラベルでは空白のない長い語も含めて折り返しを許可します。
 
+### ローカライズ API
+
+Core カタログは `src/ui/languages/<locale>/strings.xml` で対応する全言語のエントリーを提供します。共通キーは `ui.reuse.*`、ページ固有キーは `ui.app.<page>.*` を使用します。コンポーネントは個別の名前空間を所有します。`createI18n(options?)` はロケールを解決し `translate(key)` を提供します。`applyStaticTranslations(i18n, root = document)` は描画後に静的な `data-i18n` の文言と `data-i18n-placeholder`、`data-i18n-aria-label`、`data-i18n-alt` 属性を解決します。
+
+```js
+const i18n = await createI18n();
+element.textContent = i18n.translate("ui.reuse.save");
+applyStaticTranslations(i18n, root);
+```
+
+```html
+<span data-i18n="ui.reuse.save"></span>
+```
+
 ## 設定
 
 言語、テーマ、フォントはアカウント設定から取得します。共通ラベルは平坦な `ui.reuse.*`、各カタログは所有者の名前空間を使用します。言語は選択言語、英語の順で解決し、英語キーも欠ける場合はエラーにします。表示にはテーマトークンを使います。設定の保存は [Profile](/docs/adapters/social/profile/technical) が担当します。

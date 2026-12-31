@@ -1,7 +1,5 @@
 export const THREAD_PAGE_SIZE = 50;
 
-// A live poll may have advanced by more than one page. Do not publish a
-// discontinuous window or give a cached prefix authority over a live read.
 export async function backfillThreadGap(records, newestCreatedAt, readEarlier) {
     const combined = [...records];
     const cursors = new Map();
@@ -51,8 +49,6 @@ function remotePage(records, before, order, oldestPageFull) {
 }
 
 function covers(range, message) {
-    // A limited page cannot prove absence among omitted rows tied with its
-    // oldest timestamp. The existing API's before cursor is also exclusive.
     return (
         (!range.lower || message.createdAt > range.lower) &&
         (!range.upper || message.createdAt < range.upper)
@@ -148,9 +144,6 @@ export function mergeThreadPage(
         }
         const current = known.get(message.id);
         if (!live) {
-            // Cached snapshots and subscribers of a pre-existing transport are
-            // not new server observations. They can fill an unread prefix but
-            // cannot undo known rows, acknowledgements or a live end of history.
             if (current) byId.set(message.id, current);
             else if (
                 !previous ||
@@ -167,7 +160,6 @@ export function mergeThreadPage(
             current?.renderOrder > requestOrder ? current : message,
         );
     }
-    // Queue membership is independent of remote page boundaries and freshness.
     const queuedSource =
         previous?.queuedProjectionOrder > requestOrder
             ? previous.messages
@@ -190,8 +182,6 @@ export function mergeThreadPage(
         (oldest && oldest < previous.oldestCreatedAt);
     const ownsHistoryBoundary =
         !before || extendsHistory || before <= previous?.oldestCreatedAt;
-    // An acknowledgement can protect a row without proving more server history.
-    // Only a newer live observation or rows outside this page retain its boundary.
     const keepBoundary =
         previous &&
         (refreshOnly ||
@@ -250,8 +240,6 @@ export function messageRefreshCursor(view, messageId) {
 
 export function compactThreadCoverage(ranges, activeOrders) {
     const active = Array.from(activeOrders).sort((left, right) => left - right);
-    // Exact publication orders are irrelevant when they compare identically
-    // against every active read. Union overlapping ranges within that rank.
     const groups = new Map();
     for (const range of ranges) {
         const rank = active.filter((order) => order < range.order).length;
@@ -273,8 +261,6 @@ export function compactThreadCoverage(ranges, activeOrders) {
         );
         let current;
         for (const range of group) {
-            // Both ends are exclusive. Adjacent ranges retain their shared
-            // timestamp gap, whose omitted tied rows were never proven absent.
             if (
                 current &&
                 (!current.upper || !range.lower || range.lower < current.upper)

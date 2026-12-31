@@ -10,19 +10,10 @@
 
 生成後は担当機能の安全な仕組みで保存し、意図した参加者だけに伝えます。
 
-```ts
-const generatePassphrase = ctx.capabilities.require("reuse:generatePassphrase");
-const passphrase = generatePassphrase({
-    words: 6,
-    separator: "-",
-    capitalization: "titlecase",
-});
-```
-
 ## 期待される結果
 
 独立に選んだ単語を組み合わせ、生成だけでは保存・配信・アクセス承認は行いません。
 
 ## 問題の解決
 
-生成と保存は別です。連携する開発者は単語数や区切りの契約を確認してください。
+パスフレーズを生成しても保存されません。担当機能に保存または確認の操作がある場合は、その操作を行ってください。

@@ -6,6 +6,8 @@ Antarmuka publik dan aturan operasional Pendaftaran Publik.
 
 Menyumbangkan penyedia `register` ke gerbang Pendaftaran. Menerima `username`, `password`, serta `email` dan `displayName` opsional; tidak menyediakan rute HTTP mandiri.
 
+Pemanggil publik memakai [kapabilitas gateway Pendaftaran](/docs/gateways/registration/technical); komponen lain tidak memanggil adaptor secara langsung.
+
 ## Konfigurasi
 
 Aktifkan Pendaftaran Publik melalui administrasi Pendaftaran hanya jika akun boleh dibuat tanpa token undangan.

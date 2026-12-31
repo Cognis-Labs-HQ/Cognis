@@ -28,6 +28,36 @@
 
 マニフェストは、`uuid`、`id`、`name`、`version`、`publisher`、`class`、`coreApiVersion`、`summary`、`description`、`categories`、`recommended`、`license`、`homepage`、を宣言します。 `repository`、`support`、`capabilities`、UUID ベースの `requires`、`entrypoints`、および `assets`。アセット パスはリポジトリ相対です。 `assets.icon` は正方形のストア アイコンを示し、`assets.banner` は詳細ヒーローを示し、`assets.screenshots` は注文されたギャラリーを示します。パスはリポジトリ内に残す必要があります。
 
+### ソースと連携例
+
+以下は識別子とブートストラップのエントリーポイントを示す `manifest.json` の抜粋であり、インストール可能な完全なマニフェストではありません。
+
+```json
+{
+    "uuid": "123e4567-e89b-42d3-a456-426614174000",
+    "id": "example-module",
+    "version": "1.0.0",
+    "entrypoints": { "bootstrap": "bootstrap.js" }
+}
+```
+
+ブートストラップはモジュール所有のフローを登録し、拡張します。スコープ付きコンテキストは終了時に登録を解除します。追加リソースには個別のクリーンアップ処理が必要です。
+
+```js
+export async function bootstrapModule(ctx) {
+    ctx.registerFlow({
+        id: "example-module:constructPage",
+        stages: ["content"],
+    });
+    ctx.flow.extend(
+        "example-module:constructPage",
+        "content",
+        { id: "example-module:content" },
+        async () => ({ ready: true }),
+    );
+}
+```
+
 ## 設定
 
 配布元と導入先はホストで設定します。モジュールは識別・依存先・ルート・資料・任意の設定を宣言し、秘密情報は保護された機能から取得します。

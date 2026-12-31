@@ -29,7 +29,6 @@ test("a sender avatar key change restores both placeholders without disturbing s
             ),
         );
     assert.equal(avatars().length, 2);
-    // Hydration replaces the username placeholder. Its generated HTML has no key.
     for (const avatar of avatars())
         avatar.replaceChildren(state.document.createElement("img"));
     const unchanged = state.container.querySelector(

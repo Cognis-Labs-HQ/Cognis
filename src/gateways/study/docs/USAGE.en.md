@@ -10,9 +10,7 @@ Sign in and enroll in an installed language.
 
 Choose your enrolled language, open a learning tool and search a word using an available dictionary provider.
 
-Deletion confirmation is planned by the server using stored schema versions and includes dependant cards absent from the current page. The Study gateway client exposes the read-only deletion preflight.
-
-`POST /api/v1/study/library/entries/deletion-plan`
+Before deleting Library cards, review the confirmation list of affected cards, including dependent cards outside the current page.
 
 Open `/study/ja/flashcards` to browse Japanese decks; selecting English opens `/study/en/flashcards`.
 
