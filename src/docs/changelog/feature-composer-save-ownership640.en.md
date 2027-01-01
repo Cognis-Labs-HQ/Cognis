@@ -12,7 +12,10 @@ Rejected HTTP responses and request errors retain the protected draft and show l
 
 Recovery guidance is dismissed when you retry, discard, leave the section or close the page, so an older message cannot reappear over another editing session.
 
+Acknowledged saves retain localized success feedback in the active editor.
+
 ## Commits
 
 - [4ed5ade](https://github.com/Cognis-Labs-HQ/Cognis/commit/4ed5adefac61556bde004e36c7dd2749c3b82056)
 - [d0d05b1](https://github.com/Cognis-Labs-HQ/Cognis/commit/d0d05b10ac73639a50c45c65055fb31e6ff01ae9)
+- [ccd3bf3](https://github.com/Cognis-Labs-HQ/Cognis/commit/ccd3bf388ddcf44912534e8144668f67a6505ee7)

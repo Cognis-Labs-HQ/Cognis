@@ -98,6 +98,10 @@ for (const nested of [false, true]) {
                 assert.equal(fixture.snapshot().editorPresent, false);
                 assert.equal(fixture.snapshot().leaveProtected, false);
                 assert.equal(fixture.snapshot().writes, 2);
+                assert.equal(
+                    fixture.toasts.at(-1).message,
+                    fixture.i18n.translate("ui.reuse.layout_saved"),
+                );
                 await fixture.remount();
                 assert.deepEqual(fixture.snapshot().visible, ["fixture-b"]);
             });

@@ -1,10 +1,3 @@
-/**
- * Owns save acknowledgement, protected drafts and pending layout controls.
- * Export: createLayoutEditSession supplies save, discard and teardown actions.
- * @example const session = createLayoutEditSession(options); await session.save();
- * @param {object} options State, persistence, rendering and lifetime callbacks.
- * @returns {object} One editor's save and discard lifecycle.
- */
 import { stageLayoutReset } from "./layout-save.js";
 import { showToast } from "../toast.js";
 import { freezeLayoutControls } from "./save-controls.js";
@@ -110,7 +103,14 @@ export function createLayoutEditSession({
         state.editing = false;
         endEditMode();
         log?.("info", "Layout save acknowledged.", metadata);
-        if (isMounted()) render();
+        if (isMounted()) {
+            render();
+            if (!disposed && isMounted())
+                dismissFeedbackToast = showToast(
+                    i18n.translate("ui.reuse.layout_saved"),
+                    { variant: "success" },
+                );
+        }
     }
 
     function reset() {

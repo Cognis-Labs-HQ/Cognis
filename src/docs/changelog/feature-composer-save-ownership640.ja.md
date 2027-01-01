@@ -12,7 +12,10 @@ HTTP エラー応答やリクエストエラーでも下書きの保護を維持
 
 再試行、変更の破棄、セクションの移動、ページの終了時には復旧案内を閉じます。古い案内が別の編集セッションに再表示されることはありません。
 
+保存が確認された場合、アクティブな編集画面に翻訳済みの成功通知を表示します。
+
 ## コミット
 
 - [4ed5ade](https://github.com/Cognis-Labs-HQ/Cognis/commit/4ed5adefac61556bde004e36c7dd2749c3b82056)
 - [d0d05b1](https://github.com/Cognis-Labs-HQ/Cognis/commit/d0d05b10ac73639a50c45c65055fb31e6ff01ae9)
+- [ccd3bf3](https://github.com/Cognis-Labs-HQ/Cognis/commit/ccd3bf388ddcf44912534e8144668f67a6505ee7)
