@@ -39,6 +39,8 @@ Page overlays mount at the document body to keep viewport positioning independen
 
 ### Keyboard Popup Navigation
 
+Popup headings fit available width on opening, resize, font readiness, page changes and added heading accessories. Secondary detail scales down to 0.5 before the title scales down to 0.7. With `stackTitleDetailOnOverflow: true`, remaining title overflow or wrapped/overflowing detail fragments enable the stacked heading at full scale. Without that option the inline heading remains.
+
 Every popup has its own accessible heading, including nested unsaved-change confirmations and multi-page dialogs. Tab and Shift+Tab stay inside the active dialog. Keeping a draft returns focus to its editor; closing the last dialog returns focus to its available opening control, or to the page when that control is gone. Empty dialogs keep focus until controls become available. Navigation cancellation releases popup focus ownership without moving focus back onto the old page. Closing animations do not retain keyboard ownership. These shared controls also apply to dialogs opened from guided tutorials.
 
 ### Scoped Tutorial Focus
@@ -139,6 +141,14 @@ The existing General tutorial keeps its email-list target, owner and completion 
 Security associates the session timeout, validation mode and approval switches with their visible translated headings. The timeout amount keeps the Default Login Session Timeout name; its Unit selector includes that context and its own visible label. Information buttons stay outside the control labels. Security values still follow the existing Save and Discard workflow.
 
 The shared switch styling keeps the native checkbox exposed rather than using `display: none`, with a focus outline on the visible slider. This also applies to Broadcasts, whose existing labels and in-memory drafts remain unchanged. Native checked and disabled states remain authoritative; component-row sizes and protected switches retain their existing rules.
+
+### Popup Opening Lifetime
+
+`onOpen` runs synchronously after the dialog is attached and before its opening animation. If initial construction throws, `openPopup` rejects with that same error after removing the failed dialog and releasing its focus, event handlers, timers, dirty tracker and scroll lease. Failed construction does not request cancellation approval or show a discard confirmation. A close or owner abort that already settled the result remains final. Promise-returning initializers are not awaited.
+
+A live parent dialog or a newer opening retains its own focus and scroll ownership. Image Preview uses this same cleanup when its synchronous setup fails; translation errors remain explicit. Normal opening and closing animations, mandatory dialogs, action callbacks, dirty confirmation and repeated page callbacks retain their existing contracts. Exceptions from later page callbacks are not initial-opening failures.
+
+Existing tutorial targets, owner and completion IDs, Next, Back, Restart and replay remain unchanged. A failed child returns ownership to the accepted live parent tutorial; cleanup never enrolls a failed dialog as a new tutorial target. Shared UI has no independently versioned package or manifest.
 
 ## Security
 

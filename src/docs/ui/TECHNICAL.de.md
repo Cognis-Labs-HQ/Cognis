@@ -39,7 +39,17 @@ Seitenüberlagerungen werden am Dokumentkörper eingehängt, damit Hintergrundfi
 
 ### Tastaturnavigation in Dialogen
 
+Dialogüberschriften passen sich beim Öffnen, bei Größenänderungen, geladenen Schriftarten, Seitenwechseln und ergänzten Überschriftenelementen der verfügbaren Breite an. Zuerst wird der Zusatztext bis auf 0,5 skaliert, danach der Titel bis auf 0,7. Mit `stackTitleDetailOnOverflow: true` führt verbleibender Titelüberlauf oder umbrechender/überlaufender Zusatztext zu einer gestapelten Überschrift in voller Größe. Ohne die Option bleibt die einzeilige Anordnung.
+
 Jeder Dialog hat eine eigene zugängliche Überschrift, auch verschachtelte Rückfragen zu ungespeicherten Änderungen und mehrseitige Dialoge. Tab und Umschalt+Tab bleiben im aktiven Dialog. Beim Behalten eines Entwurfs kehrt der Fokus zum Editor zurück; beim Schließen des letzten Dialogs zur verfügbaren öffnenden Schaltfläche oder zur Seite, wenn diese fehlt. Leere Dialoge halten den Fokus, bis Bedienelemente verfügbar werden. Ein Abbruch beim Seitenwechsel gibt den Fokus frei, ohne ihn auf die alte Seite zurückzusetzen. Schließanimationen behalten keine Tastatursteuerung. Diese gemeinsamen Bedienelemente gelten auch für Dialoge aus geführten Tutorials.
+
+### Lebensdauer beim Öffnen
+
+`onOpen` läuft synchron, nachdem der Dialog eingefügt wurde und bevor seine Öffnungsanimation beginnt. Wirft die anfängliche Einrichtung einen Fehler, lehnt `openPopup` mit demselben Fehler ab, nachdem der fehlgeschlagene Dialog entfernt und sein Fokus, seine Ereignislistener, Timer, Änderungserfassung und Bildlaufsperre freigegeben wurden. Eine fehlgeschlagene Einrichtung fordert keine Abbruchfreigabe und zeigt keine Verwerfungsbestätigung. Ein bereits abgeschlossenes Schließen oder ein Abbruch durch den Besitzer bleibt endgültig. Auf Promises aus Initialisierungsfunktionen wird nicht gewartet.
+
+Ein aktiver übergeordneter Dialog oder eine neuere Öffnung behält seinen eigenen Fokus und seine Bildlaufsperre. Die Bildvorschau nutzt dieselbe Bereinigung bei fehlgeschlagener synchroner Einrichtung; Übersetzungsfehler werden weiterhin weitergegeben. Normale Öffnungs- und Schließanimationen, verpflichtende Dialoge, Aktions-Callbacks, Änderungsbestätigungen und wiederholte Seiten-Callbacks behalten ihre Verträge. Fehler späterer Seiten-Callbacks sind keine Fehler der anfänglichen Öffnung.
+
+Bestehende Tutorial-Ziele, Besitzer- und Abschlusskennungen, Weiter, Zurück, Neustart und Wiederholung bleiben unverändert. Ein fehlgeschlagener untergeordneter Dialog gibt die Kontrolle an das akzeptierte aktive übergeordnete Tutorial zurück; die Bereinigung macht den fehlgeschlagenen Dialog nicht zu einem neuen Tutorial-Ziel. Die gemeinsame UI besitzt kein eigenständig versioniertes Paket oder Manifest.
 
 ### Aktionsvertrag für Dialoge
 

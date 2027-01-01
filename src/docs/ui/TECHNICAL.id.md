@@ -39,7 +39,17 @@ Overlay halaman dipasang pada badan dokumen agar posisi viewport tidak dipengaru
 
 ### Navigasi Papan Ketik Dialog
 
+Judul dialog menyesuaikan lebar yang tersedia saat dibuka, ukuran berubah, font siap, halaman berganti, atau aksesori judul ditambahkan. Detail sekunder diperkecil hingga 0,5 sebelum judul diperkecil hingga 0,7. Dengan `stackTitleDetailOnOverflow: true`, judul yang masih meluap atau fragmen detail yang membungkus/meluap memicu susunan bertumpuk dalam ukuran penuh. Tanpa opsi tersebut, judul tetap sebaris.
+
 Setiap dialog memiliki judul aksesibel tersendiri, termasuk konfirmasi perubahan yang belum disimpan dan dialog beberapa halaman. Tab dan Shift+Tab tetap berada di dalam dialog aktif. Mempertahankan draf mengembalikan fokus ke editor; menutup dialog terakhir mengembalikan fokus ke kontrol pembukanya yang masih tersedia, atau ke halaman jika kontrol tersebut sudah hilang. Dialog kosong mempertahankan fokus hingga kontrol tersedia. Pembatalan saat navigasi melepaskan fokus dialog tanpa mengembalikannya ke halaman lama. Animasi penutupan tidak mempertahankan kendali papan ketik. Kontrol bersama ini juga berlaku untuk dialog yang dibuka dari tutorial terpandu.
+
+### Masa Aktif Pembukaan Dialog
+
+`onOpen` berjalan secara sinkron setelah dialog dipasang dan sebelum animasi pembukaan. Jika penyiapan awal melempar galat, `openPopup` menolak dengan galat yang sama setelah menghapus dialog yang gagal serta melepaskan fokus, pendengar peristiwa, timer, pelacak perubahan, dan hak penguncian gulirnya. Kegagalan penyiapan tidak meminta persetujuan pembatalan atau menampilkan konfirmasi buang perubahan. Penutupan atau pembatalan pemilik yang sudah menyelesaikan hasil tetap final. Promise yang dikembalikan fungsi inisialisasi tidak ditunggu.
+
+Dialog induk yang aktif atau pembukaan yang lebih baru mempertahankan kepemilikan fokus dan gulirnya sendiri. Pratinjau Gambar memakai pembersihan yang sama jika penyiapan sinkronnya gagal; galat terjemahan tetap dinyatakan secara eksplisit. Animasi buka dan tutup normal, dialog wajib, callback tindakan, konfirmasi perubahan, dan callback halaman berulang mempertahankan kontrak yang ada. Galat callback halaman berikutnya bukan kegagalan pembukaan awal.
+
+Target tutorial, ID pemilik dan penyelesaian, Berikutnya, Kembali, Mulai Ulang, dan pemutaran ulang tetap sama. Dialog anak yang gagal mengembalikan kepemilikan kepada tutorial induk aktif yang diterima; pembersihan tidak mendaftarkan dialog gagal sebagai target tutorial baru. UI bersama tidak memiliki paket atau manifes dengan versi tersendiri.
 
 ### Kontrak Tindakan Dialog
 

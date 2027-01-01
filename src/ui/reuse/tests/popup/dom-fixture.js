@@ -7,7 +7,7 @@ export async function popupFixture(
     context,
     existingWindow,
     capabilities = new Map(),
-    resolveStrings,
+    options = {},
 ) {
     const window =
         existingWindow ??
@@ -30,11 +30,12 @@ export async function popupFixture(
     const sandbox = vm.createContext({
         window,
         document,
-        console,
+        console: options.console ?? console,
         Function,
         AbortController: window.AbortController,
         AbortSignal: window.AbortSignal,
         crypto: window.crypto,
+        URL,
         HTMLElement: window.HTMLElement,
         HTMLInputElement: window.HTMLInputElement,
         HTMLTextAreaElement: window.HTMLTextAreaElement,
@@ -46,6 +47,7 @@ export async function popupFixture(
         clearInterval: window.clearInterval.bind(window),
         requestAnimationFrame: window.requestAnimationFrame.bind(window),
         getComputedStyle: window.getComputedStyle.bind(window),
+        ...options.clock,
         fetch: () => {
             throw new Error("Unexpected network request");
         },
@@ -71,9 +73,11 @@ export async function popupFixture(
         [
             "i18n.js",
             {
-                createI18n: async () => ({
-                    translate: (key) => translations[key],
-                }),
+                createI18n:
+                    options.createI18n ??
+                    (async () => ({
+                        translate: (key) => translations[key],
+                    })),
                 extendI18n: async (i18n) => i18n,
             },
         ],
@@ -82,7 +86,9 @@ export async function popupFixture(
             "bundled-strings.js",
             {
                 bundledStrings:
-                    resolveStrings ??
+                    (typeof options === "function"
+                        ? options
+                        : options.resolveStrings) ??
                     (() => ({
                         translate: (key) => {
                             assert.ok(translations[key], key);
@@ -113,6 +119,9 @@ export async function popupFixture(
             ),
         ],
     ]);
+    for (const [identifier, boundary] of options.boundaries ?? []) {
+        boundaries.set(identifier, boundary);
+    }
     const root = new URL("../../", import.meta.url);
     const modules = new Map();
     async function load(identifier) {
