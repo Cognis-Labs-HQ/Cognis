@@ -73,9 +73,11 @@ export async function popupFixture(
         [
             "i18n.js",
             {
-                createI18n: async () => ({
-                    translate: (key) => translations[key],
-                }),
+                createI18n:
+                    options.createI18n ??
+                    (async () => ({
+                        translate: (key) => translations[key],
+                    })),
                 extendI18n: async (i18n) => i18n,
             },
         ],
