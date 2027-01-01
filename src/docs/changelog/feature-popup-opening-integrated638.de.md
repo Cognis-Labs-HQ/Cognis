@@ -14,3 +14,4 @@ Aktive übergeordnete Dialoge und neuere Öffnungen behalten ihre eigene Kontrol
 
 - [bc19cea](https://github.com/Cognis-Labs-HQ/Cognis/commit/bc19cea34dc3a2c52b07ac47ed49d2fdfb8b5301)
 - [3e9a85d](https://github.com/Cognis-Labs-HQ/Cognis/commit/3e9a85d44408718a08618b285cd0e802184d5841)
+- [828b1bf](https://github.com/Cognis-Labs-HQ/Cognis/commit/828b1bf4defb29d487802ad6cf39a8d357d600a8)
