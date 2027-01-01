@@ -37,6 +37,16 @@ Pengiriman implisit formulir yang terikat ditangani di tempat tanpa meminta doku
 
 Overlay halaman dipasang pada badan dokumen agar posisi viewport tidak dipengaruhi filter latar dan blok pembatas ruang kerja. Papan gambar tetap dibatasi area halaman yang terlihat dan mempertahankan posisi hasil seretan saat menggulir.
 
+### Masa Aktif dan Tombol Menu
+
+`openHamburgerMenu(button, { items, signal })` mengembalikan `Promise<string|null>`. `signal` opsional mengikat persiapan dan menu terbuka pada halaman atau komponen saat ini. Tangkap sinyal pemasangan tersebut sebelum menunggu hasil. Item aktif yang dipilih mengembalikan ID tindakan yang sudah ada; penutupan, pembatalan, penghapusan tombol pembuka, atau penggantian oleh pembukaan lebih baru mengembalikan `null`. Daftar kosong dan daftar tanpa tindakan aktif mengembalikan `null`. Pembatalan juga berlaku saat menunggu lembar gaya atau antrean menu. Memindahkan fokus dari tombol pembuka atau menu membatalkan pembukaan, termasuk saat menunggu lembar gaya atau giliran antrean. Kontrol lama yang masih disimpan tidak dapat memilih tindakan atau menutup menu lebih baru.
+
+Menu tindakan memakai `ui:floatingMenus` dengan prioritas 50 dan menunggu reservasi tutorial berprioritas lebih tinggi melepaskan giliran. Jika reservasi berprioritas lebih tinggi mengambil alih menu yang sudah terbuka, menu ditutup tanpa mengembalikan fokus. Permukaan tertunda dan terbuka berbagi kepemilikan siklus hidup melalui `ui:transientSurfaces`; pemanggil dalam bundel dan yang disajikan langsung memakai kepemilikan yang sama. Pengguna dan Modul mempertahankan target tutorial dan penanganan tindakan yang ada. Kontrak UI bersama ini tidak memiliki versi paket tersendiri.
+
+Pembukaan memfokuskan item aktif pertama. Panah Bawah dan Panah Atas berpindah di antara item aktif; Home dan End menuju item pertama dan terakhir. Escape menutup dan mengembalikan fokus hanya ke tombol pembuka yang masih berlaku dan terhubung. Tab dan Shift+Tab menutup menu lalu berpindah ke kontrol yang dapat difokuskan berikutnya atau sebelumnya relatif terhadap tombol pembuka. Enter dan Spasi mengaktifkan tindakan aktif yang terfokus melalui tombol bawaannya. Lihat [pola tombol menu WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). Penutupan melalui penunjuk di luar menu tidak mengembalikan fokus ke tombol pembuka. Tindakan nonaktif tidak dapat dipilih. Label terlokalisasi, nilai HTML yang telah di-escape, tampilan bahaya, dan posisi responsif yang ada tetap didukung.
+
+Menu yang dibuka oleh kontrol di dalam dialog memakai delegasi kepemilikan fokus `ui:popupFocus` yang sudah ada. Navigasi menu dan Escape bekerja pada menu tanpa menutup dialog induknya. Memindahkan fokus ke kontrol lain di dalam dialog tersebut menutup menu dan mempertahankan fokus baru. Membuka dialog bersarang atau menutup induknya mencabut kepemilikan menu. Kontrak dialog tetap sama.
+
 ### Navigasi Papan Ketik Dialog
 
 Judul dialog menyesuaikan lebar yang tersedia saat dibuka, ukuran berubah, font siap, halaman berganti, atau aksesori judul ditambahkan. Detail sekunder diperkecil hingga 0,5 sebelum judul diperkecil hingga 0,7. Dengan `stackTitleDetailOnOverflow: true`, judul yang masih meluap atau fragmen detail yang membungkus/meluap memicu susunan bertumpuk dalam ukuran penuh. Tanpa opsi tersebut, judul tetap sebaris.
