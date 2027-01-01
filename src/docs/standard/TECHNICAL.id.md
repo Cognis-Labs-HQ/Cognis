@@ -59,7 +59,7 @@ Kosakata pengembang yang lazim diperbolehkan, termasuk `args`, `db`, LDAP `dn`, 
 
 ### Validasi dan batasan
 
-`npm run check:docs` memeriksa manifes komponen dan direktori inti yang sebenarnya. Pengujian dokumentasi mengubah judul, urutan, isi, pagar kode, nama berkas, dan jalur manifes pada setiap peran dan bahasa. Pengujian juga membandingkan matriks bagian dalam setiap standar terlokalisasi dengan skema yang dibaca mesin. CI menjalankan pemeriksaan dokumentasi dan seluruh pengujian. Pemeriksaan ini menegakkan susunan dan integritas referensi konkret; penulis tetap harus memverifikasi kebenaran klaim pada implementasi pemiliknya.
+`npm run check:docs` memeriksa manifes komponen dan direktori inti yang sebenarnya. Pengujian dokumentasi mengubah judul, urutan, isi, pagar kode, nama berkas, dan jalur manifes pada setiap peran dan bahasa. Pengujian juga membandingkan matriks bagian dalam setiap standar terlokalisasi dengan skema yang dibaca mesin. Blok kode diklasifikasikan menggunakan [parser Markdown Prettier](https://prettier.io/docs/plugins) yang sudah ada dan [struktur daftar CommonMark](https://spec.commonmark.org/0.31.2/#list-items), sehingga kelanjutan daftar tetap berupa prosa dan kode bersarang mengikuti aturan peran pembaca yang sama. CI menjalankan pemeriksaan dokumentasi dan seluruh pengujian. Pemeriksaan ini menegakkan susunan dan integritas referensi konkret; penulis tetap harus memverifikasi kebenaran klaim pada implementasi pemiliknya.
 
 ## Keamanan
 

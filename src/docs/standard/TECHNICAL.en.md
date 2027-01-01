@@ -59,7 +59,7 @@ Conventional developer vocabulary is accepted, including `args`, `db`, LDAP `dn`
 
 ### Validation and limits
 
-`npm run check:docs` checks real component manifests and core directories. The documentation tests mutate headings, order, content, fences, filenames and manifest pointers across every role and locale; they also compare the section matrix in every localized standard with the machine-readable schema. CI runs both the documentation command and the full test suite. These checks enforce layout and concrete reference integrity; authors must still verify factual claims against the owning implementation.
+`npm run check:docs` checks real component manifests and core directories. The documentation tests mutate headings, order, content, fences, filenames and manifest pointers across every role and locale; they also compare the section matrix in every localized standard with the machine-readable schema. Code blocks are classified using the existing [Prettier Markdown parser](https://prettier.io/docs/plugins) and [CommonMark list structure](https://spec.commonmark.org/0.31.2/#list-items), so list continuations remain prose and nested code follows the same reader-role rules. CI runs both the documentation command and the full test suite. These checks enforce layout and concrete reference integrity; authors must still verify factual claims against the owning implementation.
 
 ## Security
 

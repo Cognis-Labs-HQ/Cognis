@@ -26,6 +26,10 @@ Contoh tinjauan pengelola dengan tautan sumber melengkapi petunjuk ringkas, term
 
 Pertahankan aturan kontribusi lain yang dapat diterapkan; uji pengecualian komentar sesuai bahasa dan diagnostik peran dokumentasi. Muat ulang avatar pembaca yang berubah tanpa mengganti pesan atau avatar lain yang tidak berubah.
 
+## Pemeriksaan peran dokumentasi yang akurat
+
+Kelanjutan daftar tetap berupa prosa; contoh kode dalam daftar mengikuti aturan peran pembaca yang sama seperti contoh tingkat atas.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

@@ -26,6 +26,10 @@ Retain source-linked examples of maintainer feedback alongside the concise contr
 
 Preserve the remaining actionable contributor requirements and test the language-aware comment exceptions and documentation-role diagnostics. Rehydrate a changed reader avatar without replacing unaffected message content or other reader avatars.
 
+## Accurate documentation role checks
+
+List continuations remain prose; code examples within lists follow the same reader-role rules as top-level examples.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

@@ -26,6 +26,10 @@ Quellverknüpfte Beispiele aus Maintainer-Reviews ergänzen die kompakten Anweis
 
 Verbleibende konkrete Beitragsregeln bleiben erhalten; Tests prüfen sprachabhängige Kommentarausnahmen und Dokumentationsdiagnosen. Geänderte Leseravatare werden neu geladen, ohne unveränderte Nachrichten oder andere Avatare zu ersetzen.
 
+## Präzise Prüfung der Dokumentationsrollen
+
+Fortsetzungen von Listeneinträgen bleiben Prosa; Codebeispiele in Listen unterliegen denselben Zielgruppenregeln wie eigenständige Beispiele.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

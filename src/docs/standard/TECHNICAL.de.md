@@ -59,7 +59,7 @@ Die Syntaxbaumprüfung untersucht JavaScript und TypeScript im gesamten Verzeich
 
 ### Prüfung und Grenzen
 
-`npm run check:docs` prüft echte Komponentenmanifeste und Kernverzeichnisse. Dokumentationstests verändern Überschriften, Reihenfolge, Inhalte, Codeblöcke, Dateinamen und Manifestpfade für jede Rolle und Sprache. Außerdem vergleichen sie die Abschnittsmatrix aller lokalisierten Standards mit dem maschinenlesbaren Schema. CI führt die Dokumentationsprüfung und alle Tests aus. Diese Prüfungen sichern Gliederung und konkrete Verweise; sachliche Aussagen müssen weiterhin anhand der zuständigen Implementierung geprüft werden.
+`npm run check:docs` prüft echte Komponentenmanifeste und Kernverzeichnisse. Dokumentationstests verändern Überschriften, Reihenfolge, Inhalte, Codeblöcke, Dateinamen und Manifestpfade für jede Rolle und Sprache. Außerdem vergleichen sie die Abschnittsmatrix aller lokalisierten Standards mit dem maschinenlesbaren Schema. Codeblöcke werden mit dem vorhandenen [Prettier-Markdown-Parser](https://prettier.io/docs/plugins) und der [CommonMark-Listenstruktur](https://spec.commonmark.org/0.31.2/#list-items) klassifiziert. Fortsetzungen von Listeneinträgen bleiben Prosa, verschachtelte Codeblöcke unterliegen denselben Regeln für die Zielgruppe. CI führt die Dokumentationsprüfung und alle Tests aus. Diese Prüfungen sichern Gliederung und konkrete Verweise; sachliche Aussagen müssen weiterhin anhand der zuständigen Implementierung geprüft werden.
 
 ## Sicherheit
 

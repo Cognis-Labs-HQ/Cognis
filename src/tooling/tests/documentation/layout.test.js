@@ -245,3 +245,104 @@ test("README diagnostic distinguishes developer contracts from operator procedur
         ),
     );
 });
+
+for (const language of languages) {
+    test(`${language} list continuation preserves reader roles and opaque code examples`, () => {
+        const list = "\n1.  First step.\n\n";
+        const nested = (example) =>
+            list +
+            example
+                .split("\n")
+                .map((line) => "    " + line)
+                .join("\n") +
+            "\n";
+        const developerExamples = [
+            "```js\nconst value = 1;\n```",
+            "~~~http\nPOST /api/v1/example HTTP/1.1\n~~~",
+        ];
+        for (const example of developerExamples) {
+            assert.ok(
+                validateMarkdown(
+                    markdown("usage", language) + nested(example),
+                    "usage",
+                    language,
+                ).includes(
+                    "Developer integration examples belong in TECHNICAL, not USAGE",
+                ),
+            );
+            assert.deepEqual(
+                validateMarkdown(
+                    markdown("technical", language) + nested(example),
+                    "technical",
+                    language,
+                ),
+                [],
+            );
+        }
+        assert.deepEqual(
+            validateMarkdown(
+                markdown("readme", language) +
+                    nested("Additional plain prose for this item."),
+                "readme",
+                language,
+            ),
+            [],
+        );
+        assert.deepEqual(
+            validateMarkdown(
+                markdown("usage", language) +
+                    nested("```sh\ncognisctl modules:list\n```"),
+                "usage",
+                language,
+            ),
+            [],
+        );
+        assert.deepEqual(
+            validateMarkdown(
+                markdown("technical", language) +
+                    nested("```md\n## Opaque heading\n```"),
+                "technical",
+                language,
+            ),
+            [],
+        );
+    });
+}
+
+test("Markdown code classification follows list containers rather than absolute indentation", () => {
+    const usage = markdown("usage", "en");
+    const readme = markdown("readme", "en");
+    const technical = markdown("technical", "en");
+    for (const example of [
+        "\n- First step.\n\n  ```js\n  const value = 1;\n  ```\n",
+        "\n1.  First step.\n\n    - Substep.\n\n      ```js\n      const value = 1;\n      ```\n",
+        "\n1.  First step.\n\n\t```js\n\tconst value = 1;\n\t```\n",
+        "\n> ```js\n> const value = 1;\n> ```\n",
+    ]) {
+        assert.ok(
+            validateMarkdown(usage + example, "usage", "en").includes(
+                "Developer integration examples belong in TECHNICAL, not USAGE",
+            ),
+        );
+        assert.deepEqual(
+            validateMarkdown(technical + example, "technical", "en"),
+            [],
+        );
+    }
+    assert.ok(
+        validateMarkdown(
+            readme +
+                "\n1.  First step.\n\nOrdinary prose.\n\n    Standalone code.\n",
+            "readme",
+            "en",
+        ).some((issue) => issue.startsWith("README is for non-technical")),
+    );
+    assert.ok(
+        validateMarkdown(
+            technical +
+                "\n1.  First step.\n\n    ````js\n    const value = 1;\n    ```\n",
+            "technical",
+            "en",
+        ).includes("Unclosed code fence"),
+    );
+});
