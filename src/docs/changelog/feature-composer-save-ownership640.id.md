@@ -4,7 +4,7 @@
 
 ## Lindungi Penyimpanan Tertunda
 
-Editor utama dan bersarang mempertahankan perlindungan saat meninggalkan halaman selama Selesai atau Setel ulang menunggu konfirmasi. Perubahan layout dan pengiriman berulang diblokir selama permintaan. Penyimpanan yang dikonfirmasi mempertahankan profil kolom persis seperti yang dikirim tanpa berbagi data draf yang dapat berubah. Konfirmasi memerlukan HTTP `200` dan JSON `data.saved === true`; tanpa akun atau token akses, tidak ada permintaan tulis.
+Editor utama dan bersarang mempertahankan perlindungan saat meninggalkan halaman selama Selesai menunggu konfirmasi. Setel ulang menyiapkan layout bawaan hingga Selesai atau Buang. Perubahan layout dan pengiriman berulang diblokir selama permintaan. Penyimpanan yang dikonfirmasi mempertahankan profil kolom persis seperti yang dikirim tanpa berbagi data draf yang dapat berubah. Konfirmasi memerlukan HTTP `200` dan JSON `data.saved === true`; tanpa akun atau token akses, tidak ada permintaan tulis.
 
 ## Pulihkan Tanpa Kehilangan Draf
 

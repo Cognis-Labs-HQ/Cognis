@@ -49,6 +49,7 @@ test("fixture preference boundary round-trips profiles without accepting unrelat
         body: JSON.stringify({ layout }),
     });
     assert.equal(saved.status, 200);
+    assert.deepEqual(await saved.json(), { data: { saved: true } });
     assert.deepEqual(
         JSON.parse(
             (await (await fetch(server.url + endpoint)).json()).data.layoutJson,

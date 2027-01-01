@@ -4,7 +4,7 @@
 
 ## Ausstehende Speicherungen schützen
 
-Haupteditor und verschachtelte Editoren behalten den Schutz vor dem Verlassen, während Fertig oder Zurücksetzen auf Bestätigung wartet. Layoutänderungen und wiederholtes Senden sind während der Anfrage gesperrt. Bestätigte Speicherungen behalten genau das gesendete Spaltenprofil, ohne veränderliche Entwurfsdaten zu teilen. Die Bestätigung erfordert HTTP `200` und JSON `data.saved === true`; ohne Konto oder Zugriffstoken wird keine Schreibanfrage gesendet.
+Haupteditor und verschachtelte Editoren behalten den Schutz vor dem Verlassen, während Fertig auf Bestätigung wartet. Zurücksetzen bereitet Standards bis Fertig oder Verwerfen vor. Layoutänderungen und wiederholtes Senden sind während der Anfrage gesperrt. Bestätigte Speicherungen behalten genau das gesendete Spaltenprofil, ohne veränderliche Entwurfsdaten zu teilen. Die Bestätigung erfordert HTTP `200` und JSON `data.saved === true`; ohne Konto oder Zugriffstoken wird keine Schreibanfrage gesendet.
 
 ## Entwürfe bei Fehlern erhalten
 

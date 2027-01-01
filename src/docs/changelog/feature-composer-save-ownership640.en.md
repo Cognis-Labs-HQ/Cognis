@@ -4,7 +4,7 @@
 
 ## Protect Pending Layout Saves
 
-Main and nested editors keep leave protection while Done or Reset awaits acknowledgement. Layout changes and repeated submissions are blocked during the request. Accepted saves retain the exact submitted column profile without sharing mutable draft data. Acknowledgement requires HTTP `200` and JSON `data.saved === true`; missing account or access token prevents a write.
+Main and nested editors keep leave protection while Done awaits acknowledgement. Reset stages defaults until Done or Discard. Layout changes and repeated submissions are blocked during the request. Accepted saves retain the exact submitted column profile without sharing mutable draft data. Acknowledgement requires HTTP `200` and JSON `data.saved === true`; missing account or access token prevents a write.
 
 ## Recover Without Losing Drafts
 

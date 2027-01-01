@@ -182,10 +182,7 @@ export function createEditorPanelHandlers({
         for (const [selector, action] of [
             [".composer-done-btn", () => state.editSession.save()],
             [".composer-discard-btn", () => state.editSession.discard()],
-            [
-                ".composer-reset-btn",
-                () => state.editSession.save({ reset: true }),
-            ],
+            [".composer-reset-btn", () => state.editSession.reset()],
         ]) {
             panel.querySelector(selector).addEventListener("click", (event) => {
                 event.preventDefault();
