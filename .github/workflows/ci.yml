@@ -62,6 +62,7 @@ jobs:
                   command -v google-chrome || command -v chromium || command -v chromium-browser
                   node --test --test-concurrency=1 \
                     src/ui/tests/module/activation-browser.test.js \
+                    src/ui/tests/hamburger-menu/keyboard-browser.test.js \
                     src/ui/tests/page-composer/menu-styles-browser.test.js \
                     src/ui/tests/page-composer/shell-browser.test.js \
                     src/gateways/auth/tests/login/continuation-browser.test.js \

@@ -14,6 +14,8 @@ Menu memfokuskan tindakan aktif pertama dan mendukung tombol panah, Home, End, E
 
 Menu tertunda juga dibatalkan saat fokus berpindah, sehingga persiapan yang terlambat tidak merebut fokus kembali. Menu di dalam dialog memakai delegasi kepemilikan fokus yang sudah ada: navigasi dan Escape membiarkan induknya terbuka, perpindahan ke kontrol dialog lain mempertahankan fokus tersebut, dan dialog bersarang baru atau penutupan induk menutup menu.
 
+Perpindahan fokus dan aktivasi Enter/Spasi bawaan diuji pada lebar seluler dan desktop.
+
 ## Komit
 
 - [7318075](https://github.com/Cognis-Labs-HQ/Cognis/commit/731807501377b0b3e868c97bb2334d5da4b43ee8)

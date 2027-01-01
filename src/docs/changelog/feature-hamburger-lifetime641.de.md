@@ -14,6 +14,8 @@ Menüs fokussieren die erste aktive Aktion und unterstützen Pfeiltasten, Pos1, 
 
 Auch ausstehende Menüs werden beim Fokuswechsel abgebrochen, damit eine verzögerte Vorbereitung den Fokus nicht zurückholen kann. Menüs innerhalb eines Dialogs nutzen dessen bestehende delegierte Fokusverwaltung: Navigation und Escape lassen den übergeordneten Dialog offen, der Wechsel zu einem anderen Dialogelement erhält dessen Fokus, und ein neuer verschachtelter Dialog oder das Schließen des übergeordneten Dialogs schließt das Menü.
 
+Tastaturfokus sowie native Eingabe- und Leertastenaktivierung sind bei mobilen und Desktop-Breiten abgedeckt.
+
 ## Commits
 
 - [7318075](https://github.com/Cognis-Labs-HQ/Cognis/commit/731807501377b0b3e868c97bb2334d5da4b43ee8)
