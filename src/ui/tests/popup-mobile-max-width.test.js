@@ -52,13 +52,17 @@ test("popup titles keep the compact reusable heading scale", () => {
 test("popup title details stack only after measured overflow", () => {
     const source = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
 
+    const content = readFileSync(
+        resolve(ROOT, "src/ui/reuse/popup/content.js"),
+        "utf8",
+    );
     assert.match(source, /stackTitleDetailOnOverflow = false/);
     assert.match(
-        source,
+        content,
         /titleElement\.scrollWidth > titleElement\.clientWidth/,
     );
-    assert.match(source, /element\.scrollHeight > lineHeight \* 1\.5/);
-    assert.match(source, /popup-heading--stacked-detail/);
+    assert.match(content, /element\.scrollHeight > lineHeight \* 1\.5/);
+    assert.match(content, /popup-heading--stacked-detail/);
 });
 
 test("popup close protection uses the silent dirty tracker before warning", () => {

@@ -10,6 +10,10 @@ const controls = readFileSync(
     resolve(ROOT, "src/ui/reuse/popup/controls.js"),
     "utf8",
 );
+const content = readFileSync(
+    resolve(ROOT, "src/ui/reuse/popup/content.js"),
+    "utf8",
+);
 const stylesheet = readFileSync(
     resolve(ROOT, "src/ui/styles/popup.css"),
     "utf8",
@@ -81,11 +85,15 @@ test("popup typography scales from the user font-size preference", () => {
 
 test("popup headings stay on one row and scale detail before title", () => {
     assert.match(source, /function fitPopupTitleRow/);
-    assert.match(source, /detailScale > 0\.5/);
-    assert.match(source, /titleScale > 0\.7/);
+    assert.match(
+        source,
+        /fitPopupHeading\(overlay, stackTitleDetailOnOverflow\)/,
+    );
+    assert.match(content, /detailScale > 0\.5/);
+    assert.match(content, /titleScale > 0\.7/);
     assert.ok(
-        source.indexOf("detailScale > 0.5") <
-            source.indexOf("titleScale > 0.7"),
+        content.indexOf("detailScale > 0.5") <
+            content.indexOf("titleScale > 0.7"),
     );
     assert.match(
         source,

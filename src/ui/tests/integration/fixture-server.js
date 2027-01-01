@@ -68,6 +68,8 @@ export async function serveBrowserFixture(
                             pathname.split("/").at(-1),
                             JSON.parse(body).layout,
                         );
+                        response.end(JSON.stringify({ data: { saved: true } }));
+                        return;
                     }
                     response.end(
                         JSON.stringify({

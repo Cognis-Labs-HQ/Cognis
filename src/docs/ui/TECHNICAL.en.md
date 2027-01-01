@@ -39,6 +39,8 @@ Page overlays mount at the document body to keep viewport positioning independen
 
 ### Keyboard Popup Navigation
 
+Popup headings fit available width on opening, resize, font readiness, page changes and added heading accessories. Secondary detail scales down to 0.5 before the title scales down to 0.7. With `stackTitleDetailOnOverflow: true`, remaining title overflow or wrapped/overflowing detail fragments enable the stacked heading at full scale. Without that option the inline heading remains.
+
 Every popup has its own accessible heading, including nested unsaved-change confirmations and multi-page dialogs. Tab and Shift+Tab stay inside the active dialog. Keeping a draft returns focus to its editor; closing the last dialog returns focus to its available opening control, or to the page when that control is gone. Empty dialogs keep focus until controls become available. Navigation cancellation releases popup focus ownership without moving focus back onto the old page. Closing animations do not retain keyboard ownership. These shared controls also apply to dialogs opened from guided tutorials.
 
 ### Scoped Tutorial Focus

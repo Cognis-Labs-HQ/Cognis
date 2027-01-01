@@ -49,6 +49,8 @@ Menu yang dibuka oleh kontrol di dalam dialog memakai delegasi kepemilikan fokus
 
 ### Navigasi Papan Ketik Dialog
 
+Judul dialog menyesuaikan lebar yang tersedia saat dibuka, ukuran berubah, font siap, halaman berganti, atau aksesori judul ditambahkan. Detail sekunder diperkecil hingga 0,5 sebelum judul diperkecil hingga 0,7. Dengan `stackTitleDetailOnOverflow: true`, judul yang masih meluap atau fragmen detail yang membungkus/meluap memicu susunan bertumpuk dalam ukuran penuh. Tanpa opsi tersebut, judul tetap sebaris.
+
 Setiap dialog memiliki judul aksesibel tersendiri, termasuk konfirmasi perubahan yang belum disimpan dan dialog beberapa halaman. Tab dan Shift+Tab tetap berada di dalam dialog aktif. Mempertahankan draf mengembalikan fokus ke editor; menutup dialog terakhir mengembalikan fokus ke kontrol pembukanya yang masih tersedia, atau ke halaman jika kontrol tersebut sudah hilang. Dialog kosong mempertahankan fokus hingga kontrol tersedia. Pembatalan saat navigasi melepaskan fokus dialog tanpa mengembalikannya ke halaman lama. Animasi penutupan tidak mempertahankan kendali papan ketik. Kontrol bersama ini juga berlaku untuk dialog yang dibuka dari tutorial terpandu.
 
 ### Masa Aktif Pembukaan Dialog
