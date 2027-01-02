@@ -98,6 +98,10 @@ for (const nested of [false, true]) {
                 assert.equal(fixture.snapshot().editorPresent, false);
                 assert.equal(fixture.snapshot().leaveProtected, false);
                 assert.equal(fixture.snapshot().writes, 2);
+                assert.equal(
+                    fixture.toasts.at(-1).message,
+                    fixture.i18n.translate("ui.reuse.layout_saved"),
+                );
                 await fixture.remount();
                 assert.deepEqual(fixture.snapshot().visible, ["fixture-b"]);
             });
@@ -227,7 +231,7 @@ for (const nested of [false, true]) {
         });
     }
 
-    test(`${nested ? "nested" : "main"}: rejected Reset does not advance Discard baseline`, async (context) => {
+    test(`${nested ? "nested" : "main"}: rejected Done after staged Reset does not advance Discard baseline`, async (context) => {
         const fixture = await setup(context, { nested });
         enterDraft(fixture);
         fixture.done();
@@ -241,6 +245,8 @@ for (const nested of [false, true]) {
             "fixture-b",
         ]);
         click(fixture, ".composer-reset-btn");
+        assert.equal(fixture.snapshot().writes, 1);
+        fixture.done();
         click(fixture, ".composer-discard-btn");
         await settle();
         assert.equal(fixture.snapshot().writes, 2);
@@ -251,7 +257,7 @@ for (const nested of [false, true]) {
         assert.equal(fixture.snapshot().leaveProtected, false);
     });
 
-    test(`${nested ? "nested" : "main"}: acknowledged Reset stays editable with the new baseline`, async (context) => {
+    test(`${nested ? "nested" : "main"}: staged Reset becomes the new baseline only after acknowledged Done`, async (context) => {
         const fixture = await setup(context, { nested });
         enterDraft(fixture);
         fixture.done();
@@ -261,6 +267,16 @@ for (const nested of [false, true]) {
         await settle();
         assert.equal(fixture.snapshot().editorPresent, true);
         assert.equal(fixture.snapshot().leaveProtected, true);
+        assert.equal(fixture.snapshot().writes, 1);
+        click(fixture, ".composer-discard-btn");
+        assert.deepEqual(fixture.snapshot().visible, ["fixture-b"]);
+        fixture.edit();
+        click(fixture, ".composer-reset-btn");
+        fixture.done();
+        await settle();
+        assert.equal(fixture.snapshot().editorPresent, false);
+        assert.equal(fixture.snapshot().leaveProtected, false);
+        fixture.edit();
         fixture.hide("fixture-b");
         click(fixture, ".composer-discard-btn");
         assert.deepEqual(fixture.snapshot().visible, [

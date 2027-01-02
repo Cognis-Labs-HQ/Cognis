@@ -52,7 +52,7 @@ for (const mode of ["grid", "nested"]) {
                     /<string name="ui\.reuse\.layout_saved">([^<]+)<\/string>/,
                 )[1];
                 const expectedFailure = xml.match(
-                    /<string name="ui\.reuse\.layout_save_failed">([^<]+)<\/string>/,
+                    /<string name="ui\.reuse\.layout_save_rejected">([^<]+)<\/string>/,
                 )[1];
                 await browser.evaluate(
                     `document.querySelector('#composer-edit-toggle').click()`,

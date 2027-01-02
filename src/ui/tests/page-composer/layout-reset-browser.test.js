@@ -51,6 +51,12 @@ for (const mode of ["grid", "nested"]) {
                                     for await (const chunk of request)
                                         body += chunk;
                                     saved = JSON.parse(body).layout;
+                                    response.end(
+                                        JSON.stringify({
+                                            data: { saved: true },
+                                        }),
+                                    );
+                                    return true;
                                 }
                                 response.end(
                                     JSON.stringify({

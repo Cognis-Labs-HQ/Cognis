@@ -14,7 +14,10 @@
 
 準備中のメニューもフォーカスが離れると中止され、遅れて準備が完了してもフォーカスを奪い返しません。ダイアログ内のメニューは既存のフォーカス管理の委譲を利用します。移動キーや Escape で親を閉じず、別の操作要素へ移動したフォーカスを維持し、新しい子ダイアログを開くか親を閉じるとメニューを閉じます。
 
+モバイルとデスクトップの画面幅で、キーボードによるフォーカス移動と Enter・スペースによるネイティブのボタン操作を検証します。
+
 ## コミット
 
 - [7318075](https://github.com/Cognis-Labs-HQ/Cognis/commit/731807501377b0b3e868c97bb2334d5da4b43ee8)
 - [1f69840](https://github.com/Cognis-Labs-HQ/Cognis/commit/1f6984009dd260f08ab607f247202b90a4807ef2)
+- [5328c2e](https://github.com/Cognis-Labs-HQ/Cognis/commit/5328c2e028b76c6c5445fc9cac11f0678db9359b)

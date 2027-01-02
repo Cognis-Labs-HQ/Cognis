@@ -110,6 +110,7 @@ import { watchComposerPresentation } from "./page-composer/presentation.js";
 import {
     createPopupContentApi,
     bindPopupActionIcons,
+    fitPopupHeading,
 } from "./popup/content.js";
 import { bindPopupFocus } from "./popup/focus.js";
 import {
@@ -695,61 +696,8 @@ export async function openPopup({
         }
 
         function fitPopupTitleRow() {
-            if (dismissed) return;
-            const heading = overlay.querySelector(".popup-heading");
-            const titleElement = heading?.querySelector(".popup-title");
-            const detailElement = heading?.querySelector(".popup-title-detail");
-            if (!heading || !titleElement) return;
-            heading.classList.remove("popup-heading--stacked-detail");
-            heading.style.setProperty("--popup-title-scale", "1");
-            heading.style.setProperty("--popup-title-detail-scale", "1");
-            const style = window.getComputedStyle(heading);
-            const gap = Number.parseFloat(style.columnGap || style.gap) || 0;
-            const contentWidth = () =>
-                Array.from(heading.children).reduce(
-                    (width, element) => width + element.scrollWidth,
-                    gap * Math.max(0, heading.children.length - 1),
-                );
-            let detailScale = 1;
-            while (
-                detailElement &&
-                contentWidth() > heading.clientWidth &&
-                detailScale > 0.5
-            ) {
-                detailScale = Math.max(0.5, detailScale - 0.05);
-                heading.style.setProperty(
-                    "--popup-title-detail-scale",
-                    String(detailScale),
-                );
-            }
-            let titleScale = 1;
-            while (contentWidth() > heading.clientWidth && titleScale > 0.7) {
-                titleScale = Math.max(0.7, titleScale - 0.05);
-                heading.style.setProperty(
-                    "--popup-title-scale",
-                    String(titleScale),
-                );
-            }
-            const detailIsStressed = Array.from(
-                detailElement?.children ?? [],
-            ).some((element) => {
-                const elementStyle = window.getComputedStyle(element);
-                const lineHeight = Number.parseFloat(elementStyle.lineHeight);
-                return (
-                    element.scrollWidth > element.clientWidth + 1 ||
-                    (Number.isFinite(lineHeight) &&
-                        element.scrollHeight > lineHeight * 1.5)
-                );
-            });
-            if (
-                stackTitleDetailOnOverflow &&
-                (titleElement.scrollWidth > titleElement.clientWidth + 1 ||
-                    detailIsStressed)
-            ) {
-                heading.classList.add("popup-heading--stacked-detail");
-                heading.style.setProperty("--popup-title-scale", "1");
-                heading.style.setProperty("--popup-title-detail-scale", "1");
-            }
+            if (!dismissed)
+                fitPopupHeading(overlay, stackTitleDetailOnOverflow);
         }
         bindActionButtons(overlay);
 

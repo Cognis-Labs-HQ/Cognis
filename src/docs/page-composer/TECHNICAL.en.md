@@ -228,7 +228,7 @@ The public form draft manager accepts an optional `resolveStoragePath(scopeKey)`
 
 Layouts use `GET` and `PUT /api/v1/social/users/:account/preferences/:key`, where `:key` is the encoded `preferenceKey`. The PUT body is `{ layout: { layoutsByGrid: { "cols-N": { placements: [{id, col, row, w, h}], hidden: [] } } } }`, with `N` identifying the grid column count. GET returns the serialized profile collection in `data.layoutJson`. Saving one column profile preserves the other profiles.
 
-**Done** submits an immutable snapshot of the current layout. In both main and nested editors, the editing session and leave protection remain active until the response acknowledges success. While Done or layout **Reset** is pending, layout mutations and repeated submissions are blocked, including add, hide, move, resize, reset and discard. A successful Done closes editing; a successful Reset establishes the submitted default layout as the new saved baseline while editing continues.
+**Done** submits an immutable snapshot of the current layout. In main and nested editors, editing and leave protection remain active until acknowledgement. During Done, layout mutations and repeated submissions are blocked, including add, hide, move, resize, reset and discard. Successful Done closes editing and shows the localized success toast only while its owner is mounted. **Reset** stages defaults without writing or advancing the Discard baseline; the user must choose Done to save them.
 
 A save is acknowledged only by HTTP `200` with JSON `data.saved === true`. Other responses, including `202`, `204` and malformed acknowledgements, do not establish success. Without an account or access token, saving is refused without sending a write.
 
