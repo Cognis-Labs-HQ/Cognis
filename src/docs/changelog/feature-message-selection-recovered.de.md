@@ -42,6 +42,10 @@ Konkrete Anforderungen an Eigentümerschaft, Tutorial-Lebenszyklus, Anfragetrenn
 
 Thread-Module und wiederverwendbare Reaktionsmodule liegen in ihren Themenverzeichnissen. Aufrufer, Browser-Testdaten und technische Referenzen verwenden dieselben Pfade. Die Beitragsregeln verlangen Themenverzeichnisse statt wiederholter Dateinamenpräfixe.
 
+## Vollständige detaillierte Beitragsregeln
+
+Die substanziellen ursprünglichen Anweisungen, Akzeptanzbeispiele und Maintainer-Reviews bleiben als verpflichtende themenspezifische Leitfäden erhalten. Die kanonischen Startanweisungen verlinken alle Leitfäden und bleiben innerhalb des Ladebudgets. Aktuelle Schnittstellen und Dokumentationsregeln ersetzen veraltete Pfade und Kommentaranforderungen; die detaillierten Vorgaben sind vor Änderungen auffindbar.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

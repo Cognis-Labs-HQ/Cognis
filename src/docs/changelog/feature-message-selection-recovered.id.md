@@ -42,6 +42,10 @@ Pertahankan persyaratan kepemilikan, siklus hidup panduan, isolasi permintaan, d
 
 Modul utas dan modul reaksi yang dapat digunakan kembali dikelompokkan dalam direktori subjeknya. Semua pemanggil, fixture browser, dan referensi teknis memakai jalur yang sama. Petunjuk kontributor mewajibkan direktori subjek, bukan prefiks nama file berulang.
 
+## Panduan kontributor terperinci yang lengkap
+
+Pulihkan persyaratan substantif, contoh penerimaan, dan preseden tinjauan pengelola asli sebagai panduan wajib berdasarkan subjek. Petunjuk awal kanonis menautkan setiap panduan dan mempertahankan batas pemuatan yang ada. Antarmuka dan aturan dokumentasi terkini menggantikan jalur serta persyaratan komentar yang sudah usang; panduan terperinci tetap dapat ditemukan sebelum perubahan.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

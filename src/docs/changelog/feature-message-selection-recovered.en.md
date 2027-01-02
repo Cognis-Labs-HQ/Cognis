@@ -42,6 +42,10 @@ Keep actionable ownership, tutorial lifecycle, request isolation and UI-guide ma
 
 Group thread and reusable reaction modules under their subject directories. All callers, browser fixtures and technical references use the same paths. Contributor guidance explicitly requires subject directories instead of repeated filename prefixes.
 
+## Complete detailed contributor guidance
+
+Restore the substantive original instructions, acceptance examples and maintainer review precedents as mandatory subject-specific guides. The canonical startup instructions link every guide and keep the existing loading budget. Current interfaces and documentation rules replace superseded paths and comment requirements; detailed guidance remains discoverable before changes.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
