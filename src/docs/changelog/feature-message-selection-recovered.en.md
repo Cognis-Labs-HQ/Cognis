@@ -34,6 +34,10 @@ List continuations remain prose; code examples within lists follow the same read
 
 Describe the distinct core, required external, optional external and capability dependency fields; consumers of optional providers remain usable without them.
 
+## Retained engineering guidance and browser coverage
+
+Keep actionable ownership, tutorial lifecycle, request isolation and UI-guide maintenance requirements in the contributor instructions and corresponding developer specifications. Real browser coverage verifies reader avatar replacement and preserved selection through live updates.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

@@ -34,6 +34,10 @@ Kelanjutan daftar tetap berupa prosa; contoh kode dalam daftar mengikuti aturan 
 
 Bedakan bidang dependensi inti, eksternal wajib, eksternal opsional, dan kemampuan; konsumen penyedia opsional tetap dapat digunakan tanpanya.
 
+## Panduan pengembangan dan cakupan browser
+
+Pertahankan persyaratan kepemilikan, siklus hidup panduan, isolasi permintaan, dan pemeliharaan panduan UI dalam petunjuk kontributor dan spesifikasi pengembang. Pengujian browser memverifikasi penggantian avatar pembaca dan pemeliharaan seleksi dalam pembaruan langsung.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

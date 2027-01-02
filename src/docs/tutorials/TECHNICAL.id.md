@@ -62,6 +62,8 @@ Popover yang terbuka menghentikan pemotongan oleh elemen induk di luarnya. Batas
 
 Penemuan halaman menunggu status akun dan melewati panduan selesai. Pemutaran ulang tidak menghapus penyelesaian. Kembali dan Mulai Ulang mempertahankan contoh; pembatalan dan unmount membersihkan target. Penyelesaian diakui setelah tersimpan.
 
+Tindakan pembukaan mengikat cabang panduan sebelum pemicu dan mempertahankan masa hidupnya selama persiapan asinkron. Pembatalan sebelum pembukaan pertama mencegah inisialisasi khusus. Pembatalan cabang meminta penutupan terlindungi; jika editor dipertahankan, perubahan halaman berikutnya tetap memanggil `onOpen`. Pengakhiran masa hidup pemilik halaman atau akun berbeda dan menutup popup miliknya. Konfirmasi bertingkat mempertahankan identitasnya sendiri; pencocokan editor pengaturan administrasi memakai identitas gateway dan adapter yang diterbitkan wrapper. Pembukaan yang selesai melepaskan listener pembatalan; pelepasan lama tidak dapat membatalkan pembukaan yang lebih baru. `targetScope` adalah selektor CSS milik halaman dan tidak dapat digabungkan dengan `portal`; langkah terkait mempertahankan contoh terpilih hingga pemutaran ulang. Klik yang mencegah tindakan bawaan hanya melanjutkan panduan bila diterima secara eksplisit oleh `advance.accept`.
+
 ## Keamanan
 
 Visibilitas dan kondisi mengikuti peran serta akses. Kegagalan membaca penyelesaian adalah galat, bukan izin memutar otomatis; kemajuan disimpan per akun terautentikasi.

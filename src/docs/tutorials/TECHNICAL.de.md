@@ -62,6 +62,8 @@ Bei einem offenen Popover endet die Prüfung übergeordneter Begrenzungen. Der s
 
 Seitenerkennung wartet auf Kontoabschlüsse und überspringt abgeschlossene Guides. Wiederholung löscht keinen Abschluss. Zurück und Neustart behalten das Beispiel; Abbruch und Seitenende räumen Ziele auf. Abschluss gilt erst nach erfolgreichem Speichern.
 
+Eine Öffnungsaktion bindet den Tutorial-Zweig vor dem Auslöser und erhält seine Lebensdauer während der asynchronen Vorbereitung. Ein Abbruch vor dem ersten Öffnen verhindert die benutzerdefinierte Initialisierung. Der Abbruch eines Zweigs fordert das geschützte Schließen an; bleibt der Editor geöffnet, rufen spätere Seitenwechsel weiterhin `onOpen` auf. Das Ende der Lebensdauer des Seiten- oder Kontoinhabers schließt das zugehörige Popup dagegen direkt. Eine verschachtelte Bestätigung behält ihre eigene Identität; für den Administrations-Einstellungseditor gilt die vom Wrapper veröffentlichte Gateway- und Adapteridentität. Abgeschlossene Öffnungen entfernen Abbruch-Listener; ältere Freigaben können keine neuere Öffnung aufheben. `targetScope` ist ein seiteneigener CSS-Selektor und schließt `portal` aus; zusammengehörige Schritte behalten das ausgewählte Beispiel bis zur erneuten Wiedergabe. Ein Klick mit verhinderter Standardaktion setzt den Guide nur fort, wenn `advance.accept` ihn ausdrücklich akzeptiert.
+
 ## Sicherheit
 
 Sichtbarkeit und Bedingungen beachten Rollen und Inhaltszugriff. Fehlgeschlagene Abschlussabfragen sind Fehler statt automatischer Wiederholungsfreigabe; Fortschritt gehört zum authentifizierten Konto.

@@ -62,6 +62,8 @@ An open popover stops ancestor clipping for tutorial targets. Viewport limits an
 
 Page discovery waits for account completion state and skips completed guides. Header replay starts a new session without clearing completion. Back and Restart retain the session example; cancelled openings and unmounted pages dispose pending targets. Completion is acknowledged only after persistence succeeds.
 
+An opening action binds the tutorial branch before the trigger and retains its lifetime through asynchronous preparation. Cancellation before the first open prevents custom initialization. A branch cancellation requests protected dismissal; if the editor is kept, subsequent page changes still invoke `onOpen`. Page/account owner disposal is distinct and closes the owned popup. A nested confirmation retains its own identity; matching an administration settings editor uses the wrapper-published gateway and adapter identity. Settled openings remove abort listeners; older releases cannot revoke a newer opening. `targetScope` is a page-owned CSS selector and is mutually exclusive with `portal`; related steps retain the selected example until replay. A click with prevented default advances only when explicitly accepted by `advance.accept`.
+
 ## Security
 
 Guide visibility and step conditions respect account roles and current resource access. A failed completion read is an error, not permission to replay automatically; private progress is stored per authenticated account.
