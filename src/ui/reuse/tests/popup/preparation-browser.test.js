@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { setTimeout } from "node:timers/promises";
-import { findChromium, launchChromium } from "../integration/chromium.js";
-import { serveBrowserFixture } from "../integration/fixture-server.js";
+import {
+    findChromium,
+    launchChromium,
+} from "../../../tests/integration/chromium.js";
+import { serveBrowserFixture } from "../../../tests/integration/fixture-server.js";
 
 const executable = process.env.COGNIS_BROWSER_TESTS === "1" && findChromium();
 const skip =
