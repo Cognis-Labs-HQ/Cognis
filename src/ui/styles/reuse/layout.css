@@ -12,11 +12,15 @@
     );
     background: transparent;
     color: var(--text);
-    --shell-content-width: 96%;
+    --shell-content-ratio: 0.96;
+    --shell-content-width: calc(100% * var(--shell-content-ratio));
     --shell-chrome-width: 98%;
     min-width: 0;
     display: flex;
     flex-direction: column;
+}
+#app > .app-shell {
+    --shell-content-width: min(calc(100vw * var(--shell-content-ratio)), 100%);
 }
 .app-shell--frameless {
     padding-bottom: 0;
@@ -781,11 +785,21 @@ button.dropdown-item {
     .workspace {
         width: 100%;
         margin: 0;
-        padding: 14px max(14px, env(safe-area-inset-right)) 14px
-            max(14px, env(safe-area-inset-left));
+        --workspace-padding: 14px;
+        --workspace-inline-padding: var(--workspace-padding);
+        padding: var(--workspace-padding)
+            max(var(--workspace-inline-padding), env(safe-area-inset-right))
+            var(--workspace-padding)
+            max(var(--workspace-inline-padding), env(safe-area-inset-left));
         border-radius: 0;
         border-left: 0;
         border-right: 0;
+    }
+    #app > .app-shell > .workspace {
+        --workspace-inline-padding: max(
+            0px,
+            calc(var(--workspace-padding) - max(0px, 100vw - 100%) / 2)
+        );
     }
     .global-footer {
         left: 0;
