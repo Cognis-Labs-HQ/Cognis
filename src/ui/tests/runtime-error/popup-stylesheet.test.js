@@ -10,10 +10,17 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 test("popup caches the complete stylesheet before a service interruption", () => {
     const source = readFileSync(resolve(ROOT, "src/ui/reuse/popup.js"), "utf8");
 
+    const preparation = readFileSync(
+        resolve(ROOT, "src/ui/reuse/popup/preparation.js"),
+        "utf8",
+    );
     assert.match(source, /export function primePopupStylesheet/);
-    assert.match(source, /stylesheetCache\.put\(\s*POPUP_STYLESHEET_URL/);
-    assert.match(source, /stylesheetCache\?\.match\(POPUP_STYLESHEET_URL\)/);
-    assert.match(source, /cachedStylesheet\.textContent = text/);
+    assert.match(preparation, /stylesheetCache\.put\(\s*POPUP_STYLESHEET_URL/);
+    assert.match(
+        preparation,
+        /stylesheetCache\?\.match\(POPUP_STYLESHEET_URL\)/,
+    );
+    assert.match(preparation, /cachedStylesheet\.textContent = text/);
     const runtimeErrorSource = readFileSync(
         resolve(ROOT, "src/ui/reuse/runtime-error-popup.js"),
         "utf8",

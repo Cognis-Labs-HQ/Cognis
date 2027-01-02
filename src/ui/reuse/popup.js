@@ -127,148 +127,52 @@ const log = bindCapability("ui:log");
 
 /** @typedef {ReturnType<typeof createPopupContentApi> & {updateBody: (body: string | (() => string)) => HTMLElement | null, setPage: (id: string) => boolean, pageId?: string, markDirty: () => void, requestClose?: () => void}} PopupApi */
 
-let stylesheetReady = null;
-let stylesheetRefresh = null;
-let latestStylesheet = "";
+import { uiCtx } from "./ui-ctx.js";
+import { showToast } from "./toast.js";
+import {
+    popupPreparation,
+    waitForPopupPreparation,
+} from "./popup/preparation.js";
 
-const POPUP_STYLESHEET_URL = "/static/styles/popup.css";
-const POPUP_STYLESHEET_CACHE = "cognis-popup-styles-v1";
-const CACHED_STYLESHEET_ID = "popup-cached-styles";
+let i18nReady = null;
 
-function reportStylesheetFailure(operation, error) {
-    if (error?.name === "AbortError") return;
-    const unavailable = [
-        "SecurityError",
-        "QuotaExceededError",
-        "TimeoutError",
-        "TypeError",
-    ].includes(error?.name);
-    void log(unavailable ? "warn" : "error", "popup_stylesheet_cache_failed", {
-        component: "ui.popup",
-        operation,
-        href: POPUP_STYLESHEET_URL,
-        errorName: error?.name,
-    });
+function getI18n() {
+    if (!i18nReady)
+        i18nReady = Promise.resolve()
+            .then(() => bundledStrings())
+            .finally(() => {
+                i18nReady = null;
+            });
+    return i18nReady;
 }
 
-async function readPopupStylesheet(response) {
-    if (
-        response?.status !== 200 ||
-        response.headers.has("content-range") ||
-        !/^text\/css(?:;|$)/i.test(response.headers.get("content-type") ?? "")
-    )
-        return "";
-    const text = await response.text();
-    return text.trim() ? text : "";
+/** @returns {Promise<void>} Complete-sheet cache refresh; failures are logged. */
+export function primePopupStylesheet() {
+    return popupPreparation(uiCtx).primeStylesheet();
 }
 
-async function refreshPopupStylesheet() {
-    if (
-        globalThis.navigator?.onLine === false ||
-        typeof globalThis.fetch !== "function"
-    )
-        return;
-    let operation = "openStylesheetCache";
+async function preparePopup(signal, requiresLocale = true) {
+    let failure;
     try {
-        const stylesheetCache = await globalThis.caches?.open(
-            POPUP_STYLESHEET_CACHE,
-        );
-        if (!stylesheetCache) return;
-        operation = "fetchStylesheet";
-        const response = await globalThis.fetch(POPUP_STYLESHEET_URL, {
-            cache: "no-cache",
-            credentials: "same-origin",
-            signal: AbortSignal.timeout(5000),
-        });
-        const text = await readPopupStylesheet(response);
-        if (!text) return;
-        latestStylesheet = text;
-        const installedStylesheet = globalThis.document?.querySelector(
-            `#${CACHED_STYLESHEET_ID}`,
-        );
-        if (installedStylesheet) installedStylesheet.textContent = text;
-        // Only persist the complete CSS. Transport headers such as Vary: *
-        // can make Cache.put reject an otherwise usable network response.
-        operation = "writeStylesheetCache";
-        await stylesheetCache.put(
-            POPUP_STYLESHEET_URL,
-            new Response(text, {
-                headers: { "content-type": "text/css; charset=utf-8" },
-            }),
+        await waitForPopupPreparation(
+            popupPreparation(uiCtx).ensureStylesheet(),
+            signal,
         );
     } catch (error) {
-        reportStylesheetFailure(operation, error);
+        failure = error;
     }
-}
-
-/**
- * Refreshes the complete popup stylesheet held in browser Cache Storage.
- *
- * @returns {Promise<void>}
- */
-export function primePopupStylesheet() {
-    if (!stylesheetRefresh) {
-        stylesheetRefresh = refreshPopupStylesheet().finally(() => {
-            stylesheetRefresh = null;
+    if (signal?.aborted) return null;
+    if (!failure && !requiresLocale) return true;
+    const i18n = await waitForPopupPreparation(getI18n(), signal);
+    if (signal?.aborted) return null;
+    if (failure) {
+        const message = i18n.translate("ui.reuse.error");
+        popupPreparation(uiCtx).reportFailure(failure, () => {
+            showToast(message, { variant: "error" });
         });
+        throw failure;
     }
-    return stylesheetRefresh;
-}
-
-async function installCachedStylesheet() {
-    const existing = document.querySelector(`#${CACHED_STYLESHEET_ID}`);
-    if (existing) return true;
-    let text = latestStylesheet;
-    if (!text) {
-        try {
-            const stylesheetCache = await globalThis.caches?.open(
-                POPUP_STYLESHEET_CACHE,
-            );
-            const cachedResponse =
-                await stylesheetCache?.match(POPUP_STYLESHEET_URL);
-            text = await readPopupStylesheet(cachedResponse);
-        } catch (error) {
-            reportStylesheetFailure("readStylesheetCache", error);
-        }
-    }
-    text = latestStylesheet || text;
-    if (!text) return false;
-    const cachedStylesheet = document.createElement("style");
-    cachedStylesheet.id = CACHED_STYLESHEET_ID;
-    cachedStylesheet.textContent = text;
-    document.head.appendChild(cachedStylesheet);
-    return true;
-}
-
-function installNetworkStylesheet() {
-    return new Promise((resolve) => {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = POPUP_STYLESHEET_URL;
-        link.addEventListener("load", resolve, { once: true });
-        link.addEventListener("error", resolve, { once: true });
-        document.head.appendChild(link);
-    });
-}
-
-function ensureStylesheet() {
-    if (stylesheetReady) return stylesheetReady;
-    const existing = document.querySelector(
-        `link[href="${POPUP_STYLESHEET_URL}"]`,
-    );
-    if (existing?.sheet) {
-        stylesheetReady = Promise.resolve();
-        return stylesheetReady;
-    }
-    if (!latestStylesheet && !("caches" in globalThis)) {
-        stylesheetReady = installNetworkStylesheet();
-        return stylesheetReady;
-    }
-    stylesheetReady = (async () => {
-        if (await installCachedStylesheet()) return;
-        await installNetworkStylesheet();
-    })();
-    return stylesheetReady;
+    return i18n;
 }
 
 function positionAnchoredPopup(anchorElement, popupElement) {
@@ -313,12 +217,12 @@ export function createAnchoredPopup({
 } = {}) {
     let popupElement = null;
     let anchorElement = null;
+    let preparationController = null;
 
     function getPopupElement() {
         if (popupElement instanceof HTMLElement) {
             return popupElement;
         }
-        void ensureStylesheet();
         popupElement = document.createElement(tagName);
         popupElement.className = className.trim();
         popupElement.setAttribute("role", role);
@@ -328,6 +232,8 @@ export function createAnchoredPopup({
     }
 
     function hide() {
+        preparationController?.abort();
+        preparationController = null;
         anchorElement = null;
         if (!(popupElement instanceof HTMLElement)) return;
         popupElement.hidden = true;
@@ -337,6 +243,9 @@ export function createAnchoredPopup({
     return {
         show(anchor, body) {
             if (!(anchor instanceof HTMLElement)) return;
+            preparationController?.abort();
+            const controller = new AbortController();
+            preparationController = controller;
             let resolvedBody = body ?? "";
             if (typeof body === "function") {
                 try {
@@ -350,6 +259,15 @@ export function createAnchoredPopup({
                 hide();
                 return;
             }
+            void preparePopup(controller.signal, false).catch((error) => {
+                if (controller.signal.aborted) return;
+                hide();
+                log("error", "popup_anchored_preparation_failed", {
+                    component: "ui.popup",
+                    operation: "prepareAnchoredPopup",
+                    errorName: error?.name,
+                });
+            });
             const element = getPopupElement();
             anchorElement = anchor;
             element.innerHTML = resolvedBody;
@@ -427,9 +345,9 @@ export async function openPopup({
     pages,
     initialPageId,
 } = {}) {
+    if (signal?.aborted) return null;
     const invoker = document.activeElement;
-    await ensureStylesheet();
-    const i18n = bundledStrings();
+    const i18n = await preparePopup(signal);
     if (signal?.aborted) return null;
     return new Promise((resolve) => {
         const overlay = document.createElement("div");
@@ -791,8 +709,7 @@ export async function openPopup({
             if (event.key === "Escape") {
                 if (mandatory) return;
                 dismiss(null).catch(
-                    (error) =>
-                        void log("error", "[popup] dismiss failed:", error),
+                    (error) => void log("error", "popup_dismiss_failed", error),
                 );
                 return;
             }

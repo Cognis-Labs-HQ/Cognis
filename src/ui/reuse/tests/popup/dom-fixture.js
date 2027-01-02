@@ -22,12 +22,14 @@ export async function popupFixture(
         assert.deepEqual(errors, [], "DOM event handlers must not throw"),
     );
     const document = window.document;
-    Object.defineProperty(document.querySelector("link"), "sheet", {
-        value: {},
-        configurable: true,
-    });
+    if (!existingWindow)
+        Object.defineProperty(document.querySelector("link"), "sheet", {
+            value: {},
+            configurable: true,
+        });
     window.matchMedia = () => ({ matches: false });
     const sandbox = vm.createContext({
+        Response,
         window,
         document,
         console: options.console ?? console,
@@ -48,9 +50,11 @@ export async function popupFixture(
         requestAnimationFrame: window.requestAnimationFrame.bind(window),
         getComputedStyle: window.getComputedStyle.bind(window),
         ...options.clock,
-        fetch: () => {
-            throw new Error("Unexpected network request");
-        },
+        fetch:
+            options.fetch ??
+            (() => {
+                throw new Error("Unexpected network request");
+            }),
     });
     const translations = {
         "ui.reuse.unsaved_changes": "Unsaved Changes",
@@ -59,6 +63,7 @@ export async function popupFixture(
         "ui.reuse.cancel": "Cancel",
         "ui.reuse.close": "Close",
         "ui.reuse.done": "Done",
+        "ui.reuse.error": "Error",
     };
     const ctx = {
         flowExists: () => false,
@@ -73,12 +78,18 @@ export async function popupFixture(
         [
             "i18n.js",
             {
+                extendI18n: async (i18n) => i18n,
                 createI18n:
                     options.createI18n ??
-                    (async () => ({
-                        translate: (key) => translations[key],
-                    })),
-                extendI18n: async (i18n) => i18n,
+                    (async () =>
+                        typeof options === "function"
+                            ? options()
+                            : {
+                                  translate(key) {
+                                      assert.ok(translations[key], key);
+                                      return translations[key];
+                                  },
+                              }),
             },
         ],
         ["flow-registry.js", {}],
@@ -88,7 +99,7 @@ export async function popupFixture(
                 bundledStrings:
                     (typeof options === "function"
                         ? options
-                        : options.resolveStrings) ??
+                        : (options.resolveStrings ?? options.createI18n)) ??
                     (() => ({
                         translate: (key) => {
                             assert.ok(translations[key], key);
