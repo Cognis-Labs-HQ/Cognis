@@ -92,11 +92,11 @@ Pemanggil dapat meneruskan `boundaryElement` saat jendela mengambang berada dala
 
 Kontrol tutup jendela mengambang menggunakan SVG tutup bersama yang disajikan dengan warna sesuai tema. Tooltip saat diarahkan menggunakan label tindakan terlokalisasi yang sama dengan nama aksesibilitas, bukan mewarisi judul permukaan.
 
-Jendela mengambang menerima satu gestur pemindahan atau perubahan ukuran pada satu waktu. Sentuhan tambahan tidak menggantikannya. Melepas atau membatalkan penunjuk pemilik, atau kehilangan tangkapannya, hanya mengakhiri gestur tersebut dan mempertahankan posisi serta ukuran saat ini. Gestur berikutnya dapat dimulai seperti biasa.
+Jendela mengambang menerima satu gestur pemindahan atau perubahan ukuran pada satu waktu, yang diidentifikasi oleh `pointerId` peramban sesuai [spesifikasi Pointer Events](https://www.w3.org/TR/pointerevents/). Penunjuk berikutnya tidak dapat mengganti gestur aktif atau mengubah geometrinya. Hanya `pointerup`, `pointercancel`, atau hilangnya tangkapan penunjuk pemilik yang benar-benar terjadi yang mengakhiri gestur itu dengan mempertahankan posisi dan ukuran saat ini. Setelah itu, gestur baru dapat dimulai.
 
 Fungsi `release()` yang dikembalikan dan sinyal pembatalan opsional milik pemanggil menghapus perilaku mengambang serta melepaskan tangkapan penunjuk; keduanya tidak menghapus konten pemanggil atau memanggil callback penutupan. Hanya kontrol Tutup yang eksplisit memanggil callback tersebut. Pilih sinyal sesuai masa hidup jendela: PiP Panggilan yang persisten sengaja tidak memakai sinyal halaman, dan pemberitahuan rute saja tidak menutupnya.
 
-Target, langkah, dan tindakan tutorial Fokus dan Menggambar yang ada tetap sama; gestur yang terputus tidak memerlukan cabang tutorial baru.
+Mengakhiri gestur jendela tidak memajukan tutorial Fokus atau Menggambar; tindakan tutorial tetap dimiliki oleh alurnya masing-masing.
 
 ## Keamanan
 

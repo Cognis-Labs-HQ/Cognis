@@ -99,11 +99,11 @@ A caller can pass `boundaryElement` when its floating window belongs to a positi
 
 Floating-window close controls use the served shared close SVG with theme-aware color. Their visible hover tooltip uses the same localized action label as the accessible name, rather than inheriting a surface title.
 
-A floating window accepts one move or resize gesture at a time. Additional touches cannot replace it. Releasing or cancelling the owning pointer, or losing its capture, ends only that gesture and keeps the current position and size. A later gesture can start normally.
+A floating window accepts one move or resize gesture at a time, identified by its browser `pointerId` under the [Pointer Events specification](https://www.w3.org/TR/pointerevents/). A subsequent pointer cannot replace the active gesture or change its geometry. Only the owning pointer’s `pointerup`, `pointercancel` or genuine loss of capture ends that gesture, retaining the current position and size. A later gesture can then start.
 
 The returned `release()` function and an optional caller-owned abort signal remove floating behavior and release its pointer capture; they do not remove caller content or invoke the close callback. Only the explicit Close control invokes that callback. Choose the signal for the intended window lifetime: persistent Call PiP intentionally omits a page signal, and route notifications alone do not close it.
 
-Existing Focus and Drawing tutorial targets, steps and actions remain unchanged; interrupted gestures require no new tutorial branch.
+Ending a window gesture does not advance a Focus or Drawing tutorial; tutorial actions remain owned by their respective flows.
 
 ## Security
 

@@ -92,11 +92,11 @@ Mit `boundaryElement` kann ein Aufrufer ein positioniertes, scrollbares Containe
 
 Schließen-Steuerelemente schwebender Fenster verwenden das ausgelieferte gemeinsame Schließen-SVG mit themenabhängiger Farbe. Ihr sichtbarer Hover-Hinweis verwendet dieselbe lokalisierte Aktionsbezeichnung wie der zugängliche Name statt eines geerbten Oberflächentitels.
 
-Ein schwebendes Fenster akzeptiert jeweils eine Verschiebe- oder Größenänderungsgeste. Weitere Berührungen ersetzen sie nicht. Das Loslassen oder Abbrechen des zugehörigen Zeigers oder der Verlust seiner Erfassung beendet nur diese Geste und behält Position und Größe bei. Danach kann eine neue Geste beginnen.
+Ein schwebendes Fenster akzeptiert jeweils eine Verschiebe- oder Größenänderungsgeste, die durch die Browser-`pointerId` gemäß der [Pointer-Events-Spezifikation](https://www.w3.org/TR/pointerevents/) identifiziert wird. Ein weiterer Zeiger kann die aktive Geste nicht ersetzen oder ihre Geometrie ändern. Nur `pointerup`, `pointercancel` oder der tatsächliche Verlust der Zeigererfassung des zuständigen Zeigers beendet diese Geste; Position und Größe bleiben erhalten. Danach kann eine neue Geste beginnen.
 
 Die zurückgegebene Funktion `release()` und ein optionales Abbruchsignal des Aufrufers entfernen das schwebende Verhalten und geben die Zeigererfassung frei; sie entfernen keine Inhalte des Aufrufers und rufen nicht den Schließen-Rückruf auf. Nur das ausdrückliche Schließen-Steuerelement ruft diesen Rückruf auf. Das Signal muss zur vorgesehenen Fensterlebensdauer passen: Dauerhaftes Anruf-PiP lässt das Seitensignal bewusst weg; Routenmeldungen allein schließen es nicht.
 
-Bestehende Ziele, Schritte und Aktionen der Fokus- und Zeichentutorials bleiben unverändert; unterbrochene Gesten benötigen keinen neuen Tutorialzweig.
+Das Beenden einer Fenstergeste führt ein Fokus- oder Zeichentutorial nicht weiter; die Tutorialaktionen gehören weiterhin zu den jeweiligen Abläufen.
 
 ## Sicherheit
 
