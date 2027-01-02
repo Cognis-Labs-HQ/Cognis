@@ -195,7 +195,9 @@ for (const mode of ["grid", "nested"]) {
                 );
                 assert.deepEqual(await dimensions(browser), before);
                 assert.equal(
-                    server.requests.filter((r) => r.method === "PUT").length,
+                    server.requests.filter(
+                        (request) => request.method === "PUT",
+                    ).length,
                     0,
                 );
             },

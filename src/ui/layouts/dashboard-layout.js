@@ -448,11 +448,14 @@ function bindHeaderScrollState(root, externalSignal) {
 
     const syncViewport = () => {
         if (signal.aborted) return;
-        if (root.id === "app")
-            root.querySelector(":scope > .app-shell")?.style.setProperty(
-                "--shell-viewport-width",
-                `${window.innerWidth}px`,
-            );
+        if (root.id === "app") {
+            const shell = root.querySelector(".app-shell");
+            if (shell?.parentElement === root)
+                shell.style.setProperty(
+                    "--shell-viewport-width",
+                    `${window.innerWidth}px`,
+                );
+        }
         syncState();
     };
     window.addEventListener("scroll", syncState, { passive: true, signal });
