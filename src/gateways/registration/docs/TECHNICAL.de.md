@@ -32,6 +32,8 @@ Die öffentliche Registrierung fragt die Verfügbarkeit über `registration:publ
 
 Die Registrierung erweitert `gateAccountCreation` für die Autorisierung der Kontoerstellung und `constructRegistrationUi` für den Aufbau des Formulars. Ein Abschlussanbieter liefert einen Deskriptor mit `onboardingOperations` und exportiert `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` gibt das Ergebnis der Operation zurück. Auth stellt den Browser-Client über ctx bereit. Ein Anbieter kann über `prepareRegistration({ values, invite, signal, i18n, descriptor })` vor der Kontoerstellung eine Entscheidung einholen. Der Rückgabewert `false` bricht den Versuch ab. Nur der Abschluss-Handler dieses Anbieters erhält das Ergebnis als `prepared`.
 
+`registration:public:register({ username, password, email?, displayName? })` wird über die zuständige Gateway-Fähigkeit aufgerufen und liefert das Kontoergebnis (`username`, `enabled`, `role`).
+
 ## Konfiguration
 
 Einladungsregeln und aktivierte Anbieter bestimmen die Erstellung von Konten und Einladungen. Token und Registrierungszustand werden über den Datenbankdienst gespeichert.

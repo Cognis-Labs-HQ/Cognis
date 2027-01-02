@@ -167,3 +167,182 @@ test("every localized standard publishes the exact section matrix consumed by va
         assert.deepEqual(published, structure, language);
     }
 });
+
+for (const language of languages) {
+    test(`${language} technical rejects duplicate sibling subheadings but allows related headings under other sections`, () => {
+        const baseline = markdown("technical", language);
+        const [firstSection, secondSection] = structure[language].technical;
+        const text = "A source-verified contract.";
+        const valid = baseline
+            .replace(
+                `## ${firstSection}\n`,
+                `## ${firstSection}\n\n### Endpoint details\n\n${text}\n`,
+            )
+            .replace(
+                `## ${secondSection}\n`,
+                `## ${secondSection}\n\n### Endpoint details\n\n${text}\n`,
+            );
+        assert.deepEqual(validateMarkdown(valid, "technical", language), []);
+        const duplicate = valid.replace(
+            `## ${secondSection}\n`,
+            `### ENDPOINT  DETAILS\n\n${text}\n\n## ${secondSection}\n`,
+        );
+        assert.ok(
+            validateMarkdown(duplicate, "technical", language).some((issue) =>
+                issue.startsWith("Duplicate sibling heading:"),
+            ),
+        );
+        const fenced = valid + "\n```md\n### Example\n### Example\n```\n";
+        assert.deepEqual(validateMarkdown(fenced, "technical", language), []);
+    });
+}
+
+for (const language of languages) {
+    test(`${language} usage rejects JavaScript and TypeScript integrations but accepts command and configuration examples`, () => {
+        const baseline = markdown("usage", language);
+        for (const example of [
+            "```js\nconst client = ctx.capabilities.require('example');\n```",
+            "~~~typescript\nconst value = 1;\n~~~",
+            "~~~http\nPOST /api/v1/example HTTP/1.1\nContent-Type: application/json\n\n{}\n~~~",
+            "Resolve `ctx.requireCapability` to register the integration.",
+        ]) {
+            assert.ok(
+                validateMarkdown(
+                    baseline + "\n" + example + "\n",
+                    "usage",
+                    language,
+                ).includes(
+                    "Developer integration examples belong in TECHNICAL, not USAGE",
+                ),
+            );
+        }
+        for (const example of [
+            "```sh\ncognisctl modules:list\n```",
+            '```json\n{"enabled": true}\n```',
+        ])
+            assert.deepEqual(
+                validateMarkdown(
+                    baseline + "\n" + example + "\n",
+                    "usage",
+                    language,
+                ),
+                [],
+            );
+    });
+}
+
+test("README diagnostic distinguishes developer contracts from operator procedures", () => {
+    const baseline = markdown("readme", "en");
+    const issues = validateMarkdown(
+        baseline +
+            "\n```js\nconst client = ctx.capabilities.require('example');\n```\n",
+        "readme",
+        "en",
+    );
+    assert.ok(
+        issues.includes(
+            "README is for non-technical readers; move user procedures and operator examples to USAGE, developer integration examples and API contracts to TECHNICAL",
+        ),
+    );
+});
+
+for (const language of languages) {
+    test(`${language} list continuation preserves reader roles and opaque code examples`, () => {
+        const list = "\n1.  First step.\n\n";
+        const nested = (example) =>
+            list +
+            example
+                .split("\n")
+                .map((line) => "    " + line)
+                .join("\n") +
+            "\n";
+        const developerExamples = [
+            "```js\nconst value = 1;\n```",
+            "~~~http\nPOST /api/v1/example HTTP/1.1\n~~~",
+        ];
+        for (const example of developerExamples) {
+            assert.ok(
+                validateMarkdown(
+                    markdown("usage", language) + nested(example),
+                    "usage",
+                    language,
+                ).includes(
+                    "Developer integration examples belong in TECHNICAL, not USAGE",
+                ),
+            );
+            assert.deepEqual(
+                validateMarkdown(
+                    markdown("technical", language) + nested(example),
+                    "technical",
+                    language,
+                ),
+                [],
+            );
+        }
+        assert.deepEqual(
+            validateMarkdown(
+                markdown("readme", language) +
+                    nested("Additional plain prose for this item."),
+                "readme",
+                language,
+            ),
+            [],
+        );
+        assert.deepEqual(
+            validateMarkdown(
+                markdown("usage", language) +
+                    nested("```sh\ncognisctl modules:list\n```"),
+                "usage",
+                language,
+            ),
+            [],
+        );
+        assert.deepEqual(
+            validateMarkdown(
+                markdown("technical", language) +
+                    nested("```md\n## Opaque heading\n```"),
+                "technical",
+                language,
+            ),
+            [],
+        );
+    });
+}
+
+test("Markdown code classification follows list containers rather than absolute indentation", () => {
+    const usage = markdown("usage", "en");
+    const readme = markdown("readme", "en");
+    const technical = markdown("technical", "en");
+    for (const example of [
+        "\n- First step.\n\n  ```js\n  const value = 1;\n  ```\n",
+        "\n1.  First step.\n\n    - Substep.\n\n      ```js\n      const value = 1;\n      ```\n",
+        "\n1.  First step.\n\n\t```js\n\tconst value = 1;\n\t```\n",
+        "\n> ```js\n> const value = 1;\n> ```\n",
+    ]) {
+        assert.ok(
+            validateMarkdown(usage + example, "usage", "en").includes(
+                "Developer integration examples belong in TECHNICAL, not USAGE",
+            ),
+        );
+        assert.deepEqual(
+            validateMarkdown(technical + example, "technical", "en"),
+            [],
+        );
+    }
+    assert.ok(
+        validateMarkdown(
+            readme +
+                "\n1.  First step.\n\nOrdinary prose.\n\n    Standalone code.\n",
+            "readme",
+            "en",
+        ).some((issue) => issue.startsWith("README is for non-technical")),
+    );
+    assert.ok(
+        validateMarkdown(
+            technical +
+                "\n1.  First step.\n\n    ````js\n    const value = 1;\n    ```\n",
+            "technical",
+            "en",
+        ).includes("Unclosed code fence"),
+    );
+});

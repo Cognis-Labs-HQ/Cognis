@@ -1,191 +1,112 @@
 # Technische Referenz
 
-Öffentliche Schnittstellen und Betriebsregeln von Nachrichten.
+Nachrichten definiert private Direkt-, Gruppen- und Klassenunterhaltungen, raumbezogene Schlüssel, Zustellung und Verlaufsabgleich.
 
 ## Schnittstellen
 
-### Endpunkte
+### HTTP-API
 
-Alle Endpunkte sind unter `/api/v1/social/messages` verfügbar. Authentifizierung ist
-erforderlich, außer für `GET /messages/ping`.
+Die folgenden Pfade beginnen relativ zu `/api/v1/social/messages`. JSON-Antworten verwenden `{ data: ... }`, außer der Schlüsselbestätigung (`204` ohne Inhalt). Raumaktionen setzen eine Mitgliedschaft oder die unter Sicherheit definierte externe Berechtigung voraus.
 
-| Methode | Pfad                                                | Beschreibung                                                                         |
-| ------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| GET     | `/messages/ping`                                    | Verfügbarkeitsprüfung des Adapters (`{ ready: true }`).                              |
-| GET     | `/messages/users/lookup?q=…`                        | Profilsuche nach Nachrichtenempfängern.                                              |
-| GET     | `/messages/rooms`                                   | Räume des aktuellen Nutzers inkl. Vorschau und Ungelesen-Zähler.                     |
-| POST    | `/messages/rooms`                                   | Erstellt DM/Gruppe; DMs können als ausstehende Anfrage starten.                      |
-| GET     | `/messages/requests`                                | Eingehende ausstehende Nachrichtenanfragen.                                          |
-| POST    | `/messages/requests/:id/approve`                    | Genehmigt Anfrage und öffnet/erstellt den DM-Raum.                                   |
-| POST    | `/messages/requests/:id/reject`                     | Lehnt Anfrage ab und entfernt den Empfänger aus dem vorbereiteten DM-Raum.           |
-| GET     | `/messages/rooms/:id`                               | Raum-Metadaten und Mitglieder.                                                       |
-| GET     | `/messages/rooms/:id/messages?before&limit`         | Paginierte Historie (bei eingehender ausstehender Anfrage bis zur Genehmigung leer). |
-| POST    | `/messages/rooms/:id/messages`                      | Nachricht anhängen (`ciphertext`, `iv`, optional `authTag`).                         |
-| POST    | `/messages/rooms/:id/messages/:messageId/reactions` | Emoji-Reaktion für eine Nachricht umschalten.                                        |
-| POST    | `/messages/rooms/:id/read`                          | Raum bis jetzt als gelesen markieren.                                                |
-| GET     | `/messages/rooms/:id/typing`                        | Aktive Tippende im Raum (ohne Anfragenden).                                          |
-| POST    | `/messages/rooms/:id/typing`                        | Tippstatus des aktuellen Mitglieds aktualisieren.                                    |
-| POST    | `/messages/rooms/:id/members`                       | Mitglied hinzufügen (nur Owner/Admin).                                               |
-| DELETE  | `/messages/rooms/:id/members/:handle`               | Mitglied entfernen (selbst verlassen oder Kick durch Owner).                         |
+| Methode    | Pfad                                       | Eingabe und Ergebnis                                                                                                                               |
+| ---------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET        | `/ping`                                    | Öffentliche Verfügbarkeitsprüfung; `200 { data: { ready: true } }`.                                                                                |
+| GET        | `/users/lookup?q=…&limit=…`                | Berechtigte Empfängerprofile mit `canDirectMessage` und `requiresApproval`.                                                                        |
+| GET        | `/rooms`                                   | Räume des Kontos, Mitglieder, letzte Nachricht, ungelesene Anzahl und Zugriffsstatus.                                                              |
+| POST       | `/rooms`                                   | `{ handles, title?, kind? }`; `201` bei Erstellung, `200` bei Wiederverwendung oder `202 { data: { requiresApproval: true, requestId, status } }`. |
+| GET        | `/requests`                                | Eingehende Nachrichtenanfragen mit Absenderprofil.                                                                                                 |
+| POST       | `/requests/:id/approve`                    | `200` mit Direktraum; nur Empfänger.                                                                                                               |
+| POST       | `/requests/:id/reject`                     | `200` mit `{ status: "rejected" }`; nur Empfänger.                                                                                                 |
+| GET        | `/rooms/:id`                               | Raum, angereicherte Mitglieder, `isArchived`, `canSend`, `pendingRequest`.                                                                         |
+| PATCH      | `/rooms/:id`                               | `{ avatarKey }` für Klassenräume; Mitgliedschaft und Lehrer- oder Administratorrolle erforderlich.                                                 |
+| GET        | `/rooms/:id/messages?before=…&limit=…`     | Nachrichten mit Absender-, Zustell-, Lese- und Reaktionsmetadaten; `pendingRequest` neben `data`.                                                  |
+| POST       | `/rooms/:id/messages`                      | `{ ciphertext, iv, authTag?, contentType?, operationId? }`; `201` mit gespeicherter Nachricht.                                                     |
+| POST       | `/rooms/:id/messages/:messageId/reactions` | `{ emoji, active? }`; setzt den booleschen Zustand oder schaltet ihn ohne Angabe um; liefert `{ active }`.                                         |
+| POST       | `/rooms/:id/read`                          | `{ readAt? }`; setzt den Lesezeitpunkt monoton fort.                                                                                               |
+| GET / POST | `/rooms/:id/typing`                        | Andere aktive Schreibende; Aktualisierung mit `{ typing, ttlSeconds? }` (Standard 8, Bereich 1–30 Sekunden).                                       |
+| POST       | `/rooms/:id/members`                       | `{ handle }`; Raumeigentümer oder -administrator.                                                                                                  |
+| DELETE     | `/rooms/:id/members/:handle`               | Selbstständiger Austritt oder Entfernung durch Eigentümer.                                                                                         |
+| POST       | `/rooms/:id/key-contribution`              | `{ keyContribution: { id, value, metadata } }` zur Übergabe an den Schlüsselbund.                                                                  |
+| POST       | `/rooms/:id/key-contribution/acknowledge`  | Bestätigt die dauerhafte Schlüsselübergabe.                                                                                                        |
+| GET / POST | `/emoji-usage`                             | Häufige Emojis des Kontos (`limit`); erhöht Anzahl mit `{ emoji }`.                                                                                |
+
+Außer `/ping` und der ausdrücklich gewährten externen Berechtigung benötigen Anfragen eine authentifizierte Benutzersitzung. Häufige Fehler sind `400 bad_request`, `403 forbidden` oder `not_member`, `404 not_found`, `409 invalid_state`, `chat_archived`, `delivery_conflict`, `room_key_already_delivered` und `503 flow_unavailable`. Ungültige Vorgangskennungen und Lesezeitpunkte liefern `400`.
+
+### Fähigkeitsverträge
+
+| Fähigkeit / Ablauf                                                | Vertrag                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `social:messagesUiClient`                                         | Browser: `listRoomMessages(roomId, options)` (50 jüngste Serverdatensätze), `openPrivateRoom(payload, options)`, `sendRoomMessage(roomId, input)`. Liefert ursprüngliche `Response`, kodiert Raum-ID, schreibt JSON und reicht Zugriffsoptionen weiter. |
+| `social:messages:resolveGroupChatUrl`                             | `{ usernames, title?, createdByAccountId?, allowSingleMember?, reuseExisting?, roomId?, source? }` → `{ roomId, url, reused }`.                                                                                                                         |
+| `social:messages:sourceBinding`                                   | `bind(input)` / `release(input)`; `input = { roomId, actorAccountId, sourceType, sourceId }`.                                                                                                                                                           |
+| `social:messages:resolveRoomMembership`                           | `{ roomId, requesterAccountId }` → `{ authorized, memberAccountIds }`. Aktive Konto-IDs nur an nicht archivierte Mitglieder.                                                                                                                            |
+| `social:messages:deleteChatroom`                                  | `{ roomId, actorAccountId }` → Abschluss; löscht bei Berechtigung den Raum und abhängige Datensätze dauerhaft.                                                                                                                                          |
+| `social:messages:appendRoomEvent`                                 | `{ roomId, actorId, eventType, subjectAccountId, subjectHandle?, subjectDisplayName?, details? }` → persistiertes Raumereignis.                                                                                                                         |
+| `social:messages:authorizeExternalRoom`                           | Phase `authorize` erhält `{ request, roomId, source, operation }`; genau eine passende Berechtigung gestattet den Zugriff.                                                                                                                              |
+| `social:messages:resolveExternalAuthors`                          | Phase `resolve` erhält `{ roomId, source, subjects }`; passende Autoren mit `subject`, `displayName`, optional `avatarKey`.                                                                                                                             |
+| `messages:formatRoomEvent`                                        | Browserablauf; Anbieter der Phase `format` liefern lokalisierten `data.text` für eigene Ereignistypen.                                                                                                                                                  |
+| `messages:compose-room-actions` / `messages:activate-room-action` | Browsererweiterung für beigesteuerte Raumbedienelemente und Aktivierung; `placement: "after-header"` platziert einen Banner unter dem Kopfbereich.                                                                                                      |
+
+Der Browser löst die Fähigkeit über `uiCtx` auf. Serverintegrationen nutzen veröffentlichte Kontextfähigkeiten und Abläufe statt Adapterinternas oder direkten Datenbankzugriffs. Browseranbieter registrieren eigene Aktionen über `ui:scopedActions`; gebundene Funktionen gelten nur während des aktivierten Anbieterlebenszyklus.
 
 ## Konfiguration
 
-Räume deklarieren Teilnehmer und Verschlüsselung/Zugriff. Vorlagen und Entwürfe gehören zum Konto; Offline braucht vorbereitete Ressourcen und gespeicherte Verläufe.
+- `DATA_ENCRYPTION_KEY` ist das dauerhafte Servergeheimnis zum Einhüllen von Raumschlüsseln. Ohne konfiguriertes Geheimnis ist der prozesslokale Ersatz nach einem Neustart nicht wiederherstellbar.
+- Social Gateway, Nachrichtenadapter und deklarierte Abhängigkeiten müssen aktiviert sein. Bei Deaktivierung stehen die Fähigkeiten ihres Besitzers nicht zur Verfügung.
+- Darstellung und Nachrichtenvorlagen verwenden Kontoeinstellungen. Stile: Standard, Sprechblasen und IRC. Schlüsselbundbereich: Social Messages.
+- Offline-Navigation benötigt verifiziertes Konto/Sitzung, vorbereitete Oberflächenressourcen und eine gespeicherte Raumliste. Der Verlauf erfordert verschlüsselten Cache und verfügbaren Schlüssel.
 
 ## Verhalten
 
-### Nachrichten-Browserclient
+### Raumlebenszyklus
 
-Neue Gruppenräume schließen Schlüsselerzeugung und alle Mitgliedseinträge ab, bevor sie eine Integrationsquelle beanspruchen. Bei Initialisierungs- oder Bindungsfehlern wird der unvollständige Raum gelöscht; Bereinigungsfehler werden protokolliert und weitergegeben. Bestehende Räume und exklusive Quellenbindungen behalten ihr Verhalten.
+Direktnachrichten setzen sichtbare, nicht blockierte Profile sowie gegenseitiges Folgen oder eine genehmigte paarbezogene Anfrage voraus (berechtigte Administratoren können diese Prüfung umgehen). Eine Anfrage allein erstellt keinen Raum. Genehmigung erstellt oder ermittelt Direktraum, Schlüssel und Mitglieder; Ablehnung beendet die Anfrage. In archivierte Direkträume kann nicht geschrieben werden. Das verbleibende Mitglied behält beim Austritt des anderen den Verlauf; ein erneutes Gespräch kann einen neuen Direktraum erstellen. Die Beziehungskennzeichen veröffentlicht das Social Gateway über `GET /api/v1/social/users/:handle/relationship`.
 
-Der Nachrichten-Browserclient ermöglicht Modulen, Raumnachrichten aufzulisten, private Räume zu öffnen und Nachrichten über den authentifizierten API-Vertrag des Social-Messages-Adapters zu senden.
+Gruppenauflösung normalisiert und entdoppelt Benutzernamen und benötigt zwei aufgelöste Konten (eines bei `allowSingleMember`). Eine vorhandene angegebene `roomId` hat Vorrang vor Wiederverwendung nach exakter Mitgliedschaft; fehlt der angegebene Raum oder ist `reuseExisting: false` gesetzt, entsteht eine Gruppe. Bestehender Titel und Mitgliedschaft werden nicht ersetzt. Neue Gruppen initialisieren Schlüssel und Mitglieder vor der Quellenbindung. Bei Fehlern wird der Teilraum gelöscht; Bereinigungsfehler werden weitergereicht.
 
-### Verwendungsbeispiele
+Die exklusive Quellenidentität ist `{ sourceType, sourceId }`. Ersteller oder Mitglied kann einen ungebundenen Raum beanspruchen; wiederholte passende Bindung ist idempotent. Bedingte Aktualisierungen entscheiden konkurrierende Bindungen. Andere Quellen erhalten `source_conflict`; Freigabe betrifft nur das passende Paar. Aktivierte Administratoren dürfen Bindungen freigeben. Löschen dürfen Ersteller, allein verbliebenes Mitglied oder aktivierter Administrator.
 
-`uiCtx` importieren, `social:messagesUiClient` anfordern und im Browsercode `listRoomMessages(roomId, options)`, `openPrivateRoom(payload, options)` oder `sendRoomMessage(roomId, payload)` aufrufen.
+Mitgliedschaftsänderungen werden zusammen mit passiven `member_joined`- und `member_left`-Ereignissen als `application/vnd.cognis.room-event+json` gespeichert. Anbieter liefern neutrale Ereignismetadaten und verantworten lokalisierte Darstellung. Die Empfängerauswahl beschränkt die gemeinsame Suche auf `category: "user"`, `typeFilter: "user"`. Notify benachrichtigt andere Mitglieder mit Kategorie `messages` und `actionUrl: /messages/<room-id>`; Stummschaltung und Benachrichtigungseinstellungen unterdrücken Zustellung. Eine erneut zugestellte Nachricht erzeugt keine weiteren Benachrichtigungen.
 
-### Ressourceneigene Konversationen
+### Zustellung und Offline-Zustand
 
-`social:messages:resolveGroupChatUrl` akzeptiert `usernames` sowie optional `title`, `createdByAccountId`, `allowSingleMember`, `reuseExisting` und `roomId`. Standardmäßig wird eine Gruppe mit exakt gleichen Mitgliedern wiederverwendet. `reuseExisting: false` erzeugt eine eigene Konversation; eine bestehende `roomId` bleibt trotz Mitgliedschaftsänderungen erhalten und wird nach Löschung ersetzt. Neue Räume erhalten Schlüssel und Mitglieder, vorhandene behalten ihren Titel. Diese anbieterneutrale Option eignet sich für unabhängige Ressourcen, etwa Meetings.
+Der Ablauf `send-message` speichert Chiffretext, IV, optionales Tag und Inhaltstyp. `operationId` ist eine optionale stabile UUID als Nachrichten-ID; identische Wiederholung liefert das vorhandene Ergebnis, ein anderer Absender, Raum oder Inhalt führt zum Konflikt. Verlauf ist absteigend nach Erstellungszeit sortiert. `before` ist exklusiv, das Limit umfasst persistierte Datensätze. Bei eingehender offener Anfrage ist der Verlauf leer.
 
-### Exklusive Quellzuordnung für Integrationen
+Der kontogebundene Offlinepuffer unterstützt verschlüsselte Nachrichten in bestehenden Räumen, explizite Reaktionszustände und Lesebestätigungen. Schreibanzeige, Raumerstellung, Mitglieder-/Schlüsselverwaltung und Anrufe benötigen Verbindung. Nachrichtenkörper werden vor dem Puffern verschlüsselt; Klartext, Schlüssel und Anmeldedaten bleiben ausgeschlossen. Vorgemerkte Nachrichten behalten ihre stabile Vorgangs-ID; Lesezeitpunkte sind monoton. Gemeinsame Puffergrenzen gelten komponentenübergreifend; bei Wiederholung werden Berechtigung und Einwilligung geprüft (siehe [Auth](/docs/gateways/auth/technical)). Konto- oder Sitzungswechsel beendet vorbereitete Vorgänge; Online-Änderungen desselben Besitzers warten hinter vorgemerkten Änderungen.
 
-`social:messages:sourceBinding` bietet `bind` und `release` mit `{roomId, actorAccountId, sourceType, sourceId}`. Die Gruppenauflösung akzeptiert außerdem `source: {sourceType, sourceId}`. Berechtigte Raummitglieder können einen ungebundenen Raum zuordnen; eine andere Quelle erhält `source_conflict`, ohne die Zuordnung zu überschreiben. Wiederholte Zuordnungen derselben Quelle sind idempotent. Bedingte Aktualisierungen entscheiden gleichzeitige Anfragen; die Freigabe entfernt nur die passende Quelle. Gruppenauflösung und Zuordnungen verwenden registrierte ctx-Flows.
+Entwürfe gehören zu Raum und Seitenlebensdauer. Nur die gesendete Revision wird nach Bestätigung oder dauerhafter Einreihung gelöscht; während des Sendens entstandene Änderungen bleiben erhalten, Doppelübermittlung wird blockiert. Ein fehlgeschlagener Folgeabruf kann eine erfolgreiche Änderung nicht als fehlgeschlagen einstufen. Änderungen werden bei Fehlern nicht automatisch wiederholt; aktuelle Fehler und fehlgeschlagene Lesebestätigungen lösen lokalisierte Hinweise aus, überholte Fehler werden ignoriert.
 
-Browser-Provider beziehen `ui:scopedActions` über ihren Scoped ctx. Ein Aufruf mit `(ctx, moduleId, actions)` registriert einen ausführbaren Flow für jede benannte Aktion und liefert die veröffentlichten Funktionen zurück. Verwaltungsabfragen und Änderungen verwenden diese Funktionen; der Host entfernt die Flows und veraltete Handles werden nach dem Abbau zurückgewiesen. Administratorrechte stammen aus der aktuellen Rolle des aktivierten Kontos, nicht aus Rollenfeldern des Aufrufers.
+### Verlauf und Darstellung
 
-### Soziale Offline-Änderungen
+Der Bereichsclient kennzeichnet Leseantworten mit `x-cognis-read-source`:
 
-Profile- und Messages-Anbieter registrieren lebenszyklusgebundene HTTP-Aktionen über ctx. Zuvor geladene Profile, Beiträge, Raumlisten und verschlüsselte Verläufe bleiben im bestätigten Tab verfügbar. Profiltexte, Verfügbarkeit, Folgen-/Blockieren-Zustände, Bannerlayout, Beitragserstellung/-löschung, verschlüsselte Nachrichten in bestehenden Räumen, endgültige Reaktionszustände und Lesebestätigungen nutzen den kontogebundenen Offline-Puffer. Spätere Online-Änderungen warten auf gepufferte Änderungen desselben Anbieters. Konto- oder Sitzungswechsel während Vorbereitung oder Pufferwartezeit brechen die Aktion ab. Nachrichten und Beiträge verwenden stabile `operationId`-UUIDs; geänderte oder kontofremde Wiederholungen werden abgelehnt. Nachrichtenwiederholungen erzeugen keine weiteren Benachrichtigungen. Lesebestätigungen behalten die ursprüngliche Lesezeit.
+| Wert     | Abgleichsberechtigung                                                                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `live`   | Neuer Transport; darf Metadaten aktualisieren und Löschungen innerhalb des nachgewiesenen Bereichs feststellen.                                            |
+| `shared` | Teilnehmer eines bestehenden Transports; darf einen ungeladenen älteren Abschnitt ergänzen, keine geladenen Zeilen entfernen oder Metadaten überschreiben. |
+| `cached` | Gespeicherte oder wiederhergestellte Antwort; dieselben Grenzen wie `shared`. Leerer Cache belegt kein Ende des Serververlaufs.                            |
 
-Chats werden vor dem Puffern verschlüsselt: Klartext, Raumschlüssel und Zugangsdaten gelangen nie in die Warteschlange. Profiltexte und Beiträge liegen im Browserspeicher des aktuellen Kontos. Avatar-/Bannerdateien bis 350.000 Binärbytes teilen sich den bestehenden Puffer mit 1 MB, 1.000 Einträgen und sieben Tagen Aufbewahrung; größere Bilder benötigen eine Verbindung. Ein voller Puffer meldet einen übersetzten Fehler; Nachrichten- und Beitragsentwürfe werden erst nach erfolgreicher dauerhafter Abgabe geleert. Die Grenzen gelten für den gesamten Puffer.
+Neueste Abrufe sind nach Veröffentlichungs-/Anfrageidentität geordnet; ältere Ergebnisse ersetzen keinen neueren Zustand. Explizite Verlaufsseiten werden anhand der Nachrichten-ID zusammengeführt. Nur Serverdaten bestimmen Seitenfüllung und Cursor; volle Seiten beweisen keine Abwesenheit zum ältesten gebundenen Zeitstempel. Live-Lücken werden vor Veröffentlichung aufgefüllt. Bestätigte Reaktionen und Serverabrufe teilen die Ansichtsreihenfolge; neuere Nachrichtenmetadaten bleiben erhalten. Vorgemerkte Projektionen haben eine eigene Reihenfolge. Überholte Antworten können sie nicht wiederherstellen oder bestätigte Zeilen überschreiben. Quellensignaturen erlauben frischen Antworten den Abgleich auch bei identischer Nutzlast. Unveränderte Abrufe erhöhen die Reihenfolge; Abdeckungsbereiche werden relativ zu laufenden Abrufen zusammengefasst und bei Wegfall des Bedarfs entfernt.
 
-Änderungen bleiben bis zur Serverbestätigung ausstehend. Nachrichten zeigen den Wartestatus; Profil-, Beitrags- und Medienaktionen nutzen die übliche Warteschlangenmeldung. Schließen und Neuladen lösen die native Browserbestätigung für ungespeicherte Änderungen aus, solange das aktuelle Konto gepufferte Einträge hat, auch bei deaktivierten Anbietern. Nach Bestätigung oder Kontobereinigung entfällt die Warnung. Wortlaut und erforderliche vorherige Interaktion bestimmt der Browser. Einträge überstehen weiterhin Neuladen; die Warnung verwirft sie nicht.
+Eine Threadansicht ist an Raum, Konto, Schlüssel, Stil und Container gebunden. Abweichende Darstellung liefert `{ obsolete: true }`; Aufrufer für Raumöffnung, Aktionen und Aktualisierung beenden weitere Abrufe, Lesebestätigungen, Schreibanzeigen und Fehlerfeedback. Der DOM-Abgleich bewahrt unveränderte Textknoten, Auswahlrichtung und Offsets auch über benachbarte Nachrichten bei neuen Nachrichten, Reaktionen oder Lesern. Geänderter Text folgt nativer Auswahl. Ältere geladene Seiten bleiben erhalten; beim Scrollen hält die erste sichtbare Zeile ihre Position, am Ende folgt die Ansicht neuen Nachrichten. Bestätigte oder vorgemerkte Reaktionen bleiben bei fehlgeschlagenem Seitenabruf sichtbar.
 
-Zwischengespeicherte soziale Inhalte bleiben tablokal und zustimmungspflichtig. Erstbesuche, privates Offline-Neuladen, Raumerstellung, Mitgliedschafts-/Schlüsselverwaltung, Anrufe und große Uploads benötigen eine Verbindung. Tippen und Anwesenheit sind flüchtig und werden nicht nachgesendet. Beim Übertragen wird die aktuelle Serverautorisierung geprüft; Offline-Daten können entfernte Sperren nicht erkennen. Die ToS-Zustimmung bleibt vor Zugriff und Übertragung erforderlich.
+Der schlüsselbasierte DOM-Abgleich entfernt überholte Geschwister vor dem Verschieben erhaltener Zeilen. Gezielte Patches machen Markup-Snapshots der Vorfahren ungültig; Eine Änderung des Avatar-Schlüssels eines Absenders betrifft nur dessen Avatarbereiche. Avatare in Lesebestätigungen verwenden Leserkonto, Handle, Anzeigenamen und Avatar-Schlüssel als Identität. Bei geänderten oder entfernten Schlüsseln lädt der Profilrenderer nur den betroffenen Avatar erneut; unveränderte Leseravatare und ausgewählte Nachrichtenkörper bleiben erhalten. Außer beim Voranstellen älterer Nachrichten und bei Verfolgung des Listenendes misst die Scrollkorrektur nach dem DOM-Patch den sichtbaren Zeilenversatz und gleicht nur die Differenz aus, einschließlich browserseitiger Verankerung. Threadrenderer und Reaktionsauswahl teilen Reaktionsaggregation und Hover-Markup; normalisierte Emoji-Schlüssel fassen Zähler und Reagierende zusammen, ohne übergebene Reaktionsdatensätze zu verändern.
 
-### Offline-Navigation
-
-Messages gibt Offline-Navigation nur frei, wenn für das aktuelle Konto und die aktuelle Sitzung eine Raumliste zwischengespeichert und die Seiten-Assets vorbereitet sind. Nachrichtenverläufe benötigen weiterhin gespeicherte verschlüsselte Nachrichten und einen entsperrten Schlüsselbund; unbekannte Unterhaltungen erfordern eine Verbindung. Das erneute Zeichnen der Navigation erhält die Offline-Sperren.
-
-### Dauerhaft vorgemerkte Änderungen
-
-Verschlüsselte Nachrichten löschen ihren Entwurf erst nach Serverbestätigung oder dauerhafter Vormerkung. Ein späterer Fehler beim Aktualisieren des Chats kennzeichnet diesen Beleg nicht als fehlgeschlagenen Versand. Ausstehende Nachrichten behalten ihre stabile Vorgangskennung für die Übertragung.
-
-### Offline-Verfügbarkeit
-
-Messages bereitet Raumliste, Übersetzungen, Seitenleistenvorlage und Emoji-Kataloge nach bestätigter Anmeldung vor. Mit vorbereiteten Seitenressourcen und einer zwischengespeicherten Raumliste lässt sich die Seite vor dem ersten Onlinebesuch offline öffnen. Nur Räume mit zwischengespeicherten Metadaten und Nachrichtenverläufen öffnen sich automatisch; die Auswahl eines nicht gespeicherten Verlaufs zeigt einen gezielten Informationshinweis. Raumregistrierung und Ressourcenverfügbarkeit bleiben bei wiederholten gebündelten und direkt bereitgestellten Importen erhalten.
-
-### Unabhängige Emoji-Nutzung
-
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/ui/technical).
-
-### Lesbare mobile Inhalte
-
-Öffne Unterhaltungen über die gemeinsame Schaltfläche mit doppeltem Winkel oben links. Raumüberschriften verwenden zwei sichtbare Zeilen, während der vollständige zugängliche Titel erhalten bleibt. Mehr Platz bleibt für Nachrichten; Entwürfe überstehen Drehungen.
-
-### Kompakte Seitenleisten
-
-Nachrichten zeigt Neuer Raum, Unterhaltungen und Vorlagen direkt untereinander und nutzt die verfügbare Breite. Leere und kurze Listen werden nicht auf die gesamte Schubladenhöhe gestreckt. Lange Raum- und Vorlagenlisten verwenden die gemeinsame Scroll-Fläche von Composer.
-
-### Überblick
-
-Der Nachrichten-Adapter stellt private 1:1- und Gruppenchats innerhalb des
-Social Gateway bereit. Chaträume, Mitgliedschaften und Nachrichtenkörper werden
-in der Datenbank gespeichert. Nachrichtenkörper werden clientseitig mit einem
-raumbezogenen Schlüssel verschlüsselt und zusätzlich mit
-`DATA_ENCRYPTION_KEY` im Ruhezustand umhüllt.
-
-### Bedrohungsmodell
-
-- **Transport**: Schutz über TLS.
-- **Datenbank**: Doppelte Hüllung (clientseitige Raumverschlüsselung plus
-  serverseitige Ruhezustandsverschlüsselung mit `DATA_ENCRYPTION_KEY`).
-- **Nicht E2E**: Bei Server-Kompromittierung kann Inhalt entschlüsselt werden.
-- **Metadaten**: Mitgliedschaften, Zeitstempel und Nachrichtenlängen bleiben
-  für Betreiber sichtbar.
-
-### Benachrichtigungsintegration
-
-Beim Senden einer Nachricht wird pro weiterem Raummitglied eine
-Benachrichtigung mit Kategorie `messages` und `actionUrl` `/messages/<room-id>`
-an das Notify Gateway übergeben. Stummschaltung pro Raum und
-Kategorie-Präferenzen können die Zustellung unterdrücken.
-
-### Raum-Mitgliedschaftsereignisse in der Zeitleiste
-
-Mitgliedschaftsänderungen werden atomar zusammen mit passiven Einträgen `member_joined` und `member_left` in der `chat_messages`-Zeitleiste des Raums gespeichert. Diese Einträge verwenden den Inhaltstyp `application/vnd.cognis.room-event+json`; Aufrufer ändern die Mitgliedschaft, ohne einen zweiten Raum anzulegen oder ein Ereignis separat zu veröffentlichen. Bei der Auflösung eines Besprechungschats wird derselbe Vorgang auf alle ermittelten Teilnehmenden angewendet.
-
-Eine Nachrichtenanfrage erstellt keinen Chatraum. Der Direktnachrichtenraum, der Schlüssel, die Mitgliedschaften und die ersten Beitrittsereignisse werden erst angelegt, wenn die empfangende Person die Anfrage genehmigt. Dadurch erscheinen keine reinen Anfrageräume in den Raumlisten.
-
-### Kontextbezogenes Laden des Schlüsselbunds
-
-Die Nachrichtenseite löst Raumschlüssel über den Schlüsselbundbereich `Social Messages` auf. Beim Öffnen wird Zugriff zum Laden vorhandener Chat-Geheimnisse angefordert; nach einem abgebrochenen Entsperren folgt keine zweite Abfrage zum Speichern eines zugestellten Schlüssels. Nach erfolgreicher oder nach dem Neuladen wiederhergestellter Entsperrung aktualisiert die Seite sowohl die Vorschauen der Raumliste als auch die aktive Unterhaltung, sodass verschlüsselte Platzhalter sofort ersetzt werden.
-
-### Typisierte Speicherung und Routen
-
-Raumrouten erfordern ein angemeldetes Konto und eine Mitgliedschaft im Raum. Das gilt für den Nachrichtenverlauf, das Senden von Nachrichten und die Zustellung von Raumschlüsseln.
-
-### Geltungsbereich der Anmeldung
-
-Gemeinsames Verhalten: [Auth](/docs/gateways/auth/technical).
-
-### Zeilenumbruch im Chat
-
-Nachrichtentext wird im Standard-, Sprechblasen- und IRC-Stil an der verfügbaren Gesprächsbreite umgebrochen. Kurze Nachrichten passen bei ausreichendem Platz in eine Zeile. Die Darstellung übernimmt ausdrückliche Zeilenumbrüche und Markdown-Formatierung, zeigt HTML-ähnliche Eingaben als Text an und bricht lange Zeichenfolgen ohne Leerzeichen um.
-
-Der Raumverantwortliche liefert externe Autorennamen für vorhandene Nachrichten über `social:messages:resolveExternalAuthors`. Neue Nachrichten speichern den Namen aus der autorisierten Raumfreigabe. Verlauf und Benachrichtigungen verwenden denselben Namen.
-
-### Asynchrone Gesprächsaktualisierung
-
-Nur das zuletzt ausgewählte Gespräch kann seine Kopfzeile, Nachrichten, Schlüssel und Aktionen aktualisieren. Beim Gesprächswechsel oder Verlassen von Messages werden ausstehende Ansichtsaktualisierungen ungültig. Entwürfe bleiben während der aktuellen Seitenlebensdauer ihrem ursprünglichen Gespräch zugeordnet.
-
-Sie können den nächsten Entwurf beginnen, während eine Nachricht gesendet wird. Eine Bestätigung oder dauerhafte Einreihung löscht nur die gesendete Entwurfsversion; neuere Änderungen und Entwürfe anderer Gespräche bleiben erhalten. Erneutes Absenden ist während des laufenden Sendevorgangs gesperrt. Schlägt die anschließende Gesprächsaktualisierung fehl, bleibt die Nachricht gesendet oder eingereiht. Ein Hinweis rät vom erneuten Senden ab.
-
-Ungelesen-Anzeigen ändern sich erst nach einer erfolgreichen Bestätigung des Lesestatus. Bei einem Fehler bleibt die Anzahl unverändert. Ein übersetzter Hinweis erscheint einmal für den anhaltenden Fehler; nach einer erfolgreichen Bestätigung kann ein späterer Fehler erneut gemeldet werden.
-
-Fehlgeschlagene Hintergrundaktualisierungen zeigen einen lokalisierten Hinweis und bewahren die aktuellen Entwürfe. Wiederholte Fehler werden protokolliert; der Hinweis erscheint erst nach einer erfolgreichen Aktualisierung oder der Auswahl eines anderen Gesprächs erneut. Verspätete Fehler aus einem verlassenen Raum oder Konto können keine veralteten Sendefehler anzeigen, weitere Lesevorgänge starten oder das aktuelle Gespräch unterbrechen. Auch das Verlassen und erneute Öffnen von Nachrichten beendet ausstehende Aktualisierungen der alten Ansicht.
-
-Reaktionsänderungen und das Laden älterer Nachrichten bleiben an das Gespräch gebunden, in dem sie begonnen wurden. Aktuelle Fehler zeigen einen übersetzten Hinweis und werden ohne Nachrichteninhalte protokolliert. Fehler aus einem verlassenen Gespräch, Konto oder einer verlassenen Seite werden ignoriert. Diese Aktionen werden nicht automatisch wiederholt. Die Vorschau-Anleitung behandelt Formatierung, Links und Zeilenumbrüche, keine Anhänge.
-
-Der Schritt zur Nachrichteneingabe erklärt, dass Sie während des Sendens den nächsten Entwurf beginnen können. Nur die abgesendete Version wird nach Bestätigung oder dauerhafter Einreihung gelöscht; neuere Änderungen bleiben erhalten. Eingabe und Vorschau behalten ihre getrennten Ziele und die bestehende Reihenfolge.
+HTML-ähnlicher Inhalt wird als Text behandelt; unterstütztes Markdown und Zeilenumbrüche bleiben erhalten, lange Zeichenfolgen werden umbrochen, der vollständige Raumtitel bleibt zugänglich. Composer verwaltet kompakte Seitenleiste und Scrollen. Das Routersignal begrenzt Composer, Ansichtsaktualisierungen und Tutorialregistrierung.
 
 ## Sicherheit
 
-Mit dem Ablauf `social:messages:authorizeExternalRoom` kann ein Quellanbieter eine externe Anfrage für den genau an diese Quelle gebundenen Gruppenraum authentifizieren. Eine einzelne passende Autorisierung erlaubt das Lesen von Nachrichten und den temporären Schlüsselabruf oder, mit eigener Schreibberechtigung, das Senden von Nachrichten. Die Schlüsselantwort wird nicht zwischengespeichert. Der Client lädt den Schlüssel in den Arbeitsspeicher. Mitgliedschaft und Raumverwaltung erfordern weiterhin ein Konto.
+Nachrichtenkörper verwenden einen serverseitig erzeugten 32-Byte-Raumschlüssel und clientseitiges AES-GCM (12-Byte-IV; hexadezimaler Chiffretext enthält das Authentifizierungstag, sofern nicht separat gespeichert). Die Datenbank speichert Chiffretext und IV direkt; der Raumschlüssel, nicht der Nachrichtenkörper, wird zusätzlich über einen aus `DATA_ENCRYPTION_KEY` und `social:messages:room:<id>` abgeleiteten Schlüssel geschützt. Neutrale Verlaufsereignisse sind JSON-Metadaten statt verschlüsselter Benutzernachrichten.
 
-Die externe Raumautorisierung steht bei deaktiviertem Messages-Adapter nicht zur Verfügung. Beim Aktivieren werden die weiterhin registrierten Anbieter-Hooks wieder wirksam.
+Es gibt weder Ende-zu-Ende-Verschlüsselung noch Forward Secrecy: Ein Server mit Zugriff auf Einhüllungsgeheimnis und Datenbank kann Inhalte entschlüsseln. Mitgliedschaften, Absender, Zeitstempel und Chiffretextlängen sind serverseitig sichtbar. HTTPS schützt den Transport; persistente Geheimnisverwaltung ist für Wiederherstellung nach Neustart erforderlich.
 
-Raumzugang, Mitgliedschaft und Nachrichtenlesen werden getrennt geprüft. Verschlüsselte Räume benötigen Clientschlüssel; das Bedrohungsmodell unterscheidet Inhalte von sichtbaren Routingdaten.
+Reguläre Raumschlüssel werden über `chatroom:<roomId>:key` bereitgestellt. Anforderung ist bis zur Bestätigung des Mitglieds möglich; weitere Anforderungen liefern `409 room_key_already_delivered`. Entsperren/Validieren des Schlüsselbunds steuert die Entschlüsselung; abgebrochenes Entsperren löst keine zweite Speicheraufforderung aus. Erfolgreiches Entsperren aktualisiert Raumvorschau und Verlauf.
+
+Externer Zugriff benötigt Autorisierungsheader, exakt gebundene Quelle und genau eine passende Berechtigung mit nicht leerem `subject`, passendem `sourceType` und `sourceId`; `displayName` ist optional. `operation` ist `read` für Verlauf und temporären Schlüssel sowie `write` zum Senden. Externe Schlüsselübergabe ist `no-store` und nur im Speicher; Raumverwaltung, Mitgliedschaft und Reaktionen/Schreibanzeigen erfordern Kontositzung. Neue externe Nachrichten behalten den genehmigten Namen, ältere Autoren werden über den Autorenablauf aufgelöst. Fehlende oder mehrdeutige Berechtigungen verweigern Zugriff; Deaktivierung entfernt die Autorisierungsschnittstelle.
 
 ## Referenz
 
-### Technische Spezifikation
-
-Der Client gibt die ursprüngliche `Response` zurück, damit der Aufrufer Status und Nutzdaten verarbeitet. Er URI-kodiert Raum-IDs, hält Routenwissen im zuständigen Adapter, leitet optionale Zugriffstoken und die Unterdrückung von Zugriffsfehlern weiter, sendet Schreibvorgänge als JSON und ist nur verfügbar, solange Social-Gateway und Messages-Adapter aktiviert sind.
-
-Die öffentliche Funktion `social:messages:deleteChatroom` akzeptiert eine Raum-ID und die Konto-ID des Handelnden. Sie entfernt den Raum und seine abhängigen Datensätze dauerhaft, wenn der Handelnde den Raum erstellt hat oder dessen einziger verbleibender Teilnehmer ist.
-
-Der Adapter veröffentlicht außerdem `social:messages:resolveRoomMembership`. Mit einer Raum-ID und der Konto-ID der anfragenden Person autorisiert die Capability nur aktive Raummitglieder und gibt die Konto-IDs der aktiven Mitglieder zurück. Anbieter verwenden diese Grenze, statt direkt auf die Messages-Persistenz zuzugreifen.
-
-Die Auswahl „Neuer Raum“ verwendet die Parameter `category: "user"` und `typeFilter: "user"` des gemeinsamen Such-Popups, wie auch andere reine Benutzersuchen etwa in Jitsi Meet, sodass für neue Unterhaltungen ausschließlich Benutzerergebnisse angeboten werden.
-
-Ein eingehender Anruf erscheint als beigesteuerte Aktionsleiste unmittelbar unter dem Thread-Kopf, mit der Beschriftung links und den vom Anbieter verwalteten SVG-Aktionen zum Annehmen und Ablehnen rechts. Historische Anrufereignisse bleiben einfache Zeitleisteneinträge statt interaktiver Hinweise.
-
-Der Adapter stellt die allgemeine Capability `social:messages:appendRoomEvent` für Komponenten bereit, die ein raumbezogenes Zeitleistenereignis aufzeichnen müssen. Die Nutzlast speichert nur neutrale Ereignismetadaten; die besitzenden Komponenten behalten ihre domänenspezifischen Ereignisnamen und Felder. Über den Browser-Flow `messages:formatRoomEvent` liefern diese Komponenten die lokalisierte Darstellung, ohne ihre Texte oder Darstellungsregeln in Messages einzufügen.
-
-### Technische Spezifikation
-
-| Seite / Bereich      | Anleitung            | Zugriff             |
-| -------------------- | -------------------- | ------------------- |
-| `^/messages(?:/\|$)` | Nachrichtenanleitung | Angemeldeter Nutzer |
-
-Anleitungen registrieren sich über die öffentliche Capability `ui:tutorials` mit komponenteneigenen Definitionen, Katalogen, Zielen und Lebenszyklus-Signalen. Seiten, sichtbare Bereiche und Zugriffsrechte bestimmen die Verfügbarkeit. Das Entfernen der Komponente gibt ihre Anleitungen frei. Darstellung und Abschluss beschreibt der [Tutorial-Vertrag des Hosts](/docs/tutorials).
-
-Das Routersignal begrenzt Tutorialregistrierungen und den Seiten-Composer. Beim Scrollen bleiben Tutorialaktionen erhalten; ein vorübergehend verlorenes gezeigtes Ziel wird ohne stilles Fortschreiten wiederhergestellt.
-
-Die Anleitung erklärt das Verfassen einmal und zeigt Eingabe und Vorschau getrennt.
-
-Die Gesprächsverwaltung entfällt aus Ablauf und Anzahl, solange kein Gesprächskopf verfügbar ist.
-
-Der Schritt zur kompakten Unterhaltungsauswahl zeigt auf die sichtbare Composer-Schaltfläche der Seitenleiste. Auf dem Desktop entfällt diese verborgene Aktion sowohl aus dem Ablauf als auch aus der angezeigten Schrittzahl. Größe und Entwurfserhalt beschreibt [Nachrichten](/docs/adapters/social/messages).
+- [HTTP-Routen](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/routes/index.ts), [Raumrouten](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/routes/room/index.ts), [Anfragen](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/routes/requests/index.ts).
+- [Datensatztypen](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/store/types.ts) und [Schema](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/store/schema.ts).
+- [Browserclient](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/client.js), [Offlineclient](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/offline-client.js), [Verlaufsabgleich](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/thread/data.js), [DOM-Abgleich](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/thread/dom.js).
+- Das Tutorial `messages` gilt für `/messages` und Raumunterpfade angemeldeter Benutzer. Schritte zur kompakten Auswahl und Raumverwaltung erfordern sichtbare Ziele; siehe [Definitionen](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/adapters/social/messages/ui/guides.js) und [Tutorialvertrag](/docs/tutorials).

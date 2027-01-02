@@ -8,7 +8,7 @@ The browser capability `ui:pageComposer:targetUrl` accepts `{ path, sectionId, t
 
 createPageComposer(root, options) creates the page lifecycle. Elements supply content and owned render callbacks; init mounts the shared shell and refresh updates descriptors while preserving registered lifetimes.
 
-Composer-owned editor helpers expose the following contracts. Their source headers include call examples; pages normally consume them through `createPageComposer`.
+Composer-owned editor helpers expose the following contracts. Pages normally consume them through `createPageComposer`.
 
 | Helper                                                                                                                              | Contract                                                                                                    |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -20,6 +20,28 @@ Composer-owned editor helpers expose the following contracts. Their source heade
 | [`resolveResizeAvailability`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-availability.js) | Returns a legal-direction CSS cursor or `null` for each edge/corner.                                        |
 | [`appendResizeControls`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-controls.js)          | Binds owner-supplied geometry and collision checks to resize previews and placement updates; does not save. |
 | [`findGridSwap / applyGridSwap`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/swap-model.js)       | Finds an admissible exchange target and atomically commits both positions after live validation.            |
+
+### Initialization example
+
+The page supplies a router-owned `root` and `signal`, its element descriptors, resolved i18n, and a stable preference key. Call `init()` to mount the Composer. The localized title and subtitle belong to the page.
+
+```js
+import { createPageComposer } from "/static/reuse/page-composer/index.js";
+
+const composer = createPageComposer(root, {
+    signal,
+    allowCustomization: true,
+    elements,
+    preferenceKey: "dashboard-layout",
+    i18n,
+    pageContext: {
+        title: i18n.translate("ui.reuse.dashboard"),
+        subtitle: i18n.translate("ui.app.dashboard.page_subtitle"),
+    },
+});
+
+await composer.init();
+```
 
 ## Configuration
 

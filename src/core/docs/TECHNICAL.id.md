@@ -19,6 +19,15 @@ Komponen memeriksa apakah flow ada sebelum menginjeksi hook.
 - **`extend(flowId, stageId, hook, handler)`** — mendaftarkan stage hook. Mengembalikan `true` jika berhasil, `false` jika id hook sudah ada (idempotent, tidak melempar error).
 - **`run(flowId, input?)`** — menjalankan flow.
 
+### Sumber dan contoh integrasi
+
+Penyedia aktivitas yang berwenang memanggil kapabilitas pencatatan dengan catatan aktivitas yang valid; lihat [kontrak penilaian](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/core/contracts/engagement/scoring.ts).
+
+```ts
+const record = ctx.requireCapability("engagement:recordActivity");
+await record(activity);
+```
+
 ## Konfigurasi
 
 ### Konfigurasi

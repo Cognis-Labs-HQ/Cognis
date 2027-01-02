@@ -11,6 +11,20 @@ Der Browser-Host besitzt Routing, gemeinsame Darstellung, Lokalisierung und Wied
 Der gemeinsame Formularbaukasten fasst jede Feldüberschrift und ihre Pflichtfeldmarkierung in einem Textcontainer zusammen. Beschriftungen können in schmalen Formularen umbrechen; die Markierung verwendet ein geschütztes Leerzeichen und bleibt im Textfluss, statt eine eigene Rasterzelle zu bilden. Native Feldbeschriftungen, Pflichtattribute, Links in Beschriftungen und Hilfeschaltflächen behalten ihre Funktionen. `setFieldRequired` aktualisiert dieselbe Überschrift für Textfelder, Auswahllisten, mehrzeilige Felder, Kontrollkästchen und Optionsfelder.
 Die Überschrift verhindert einen Umbruch zwischen Inhalt und Markierung, während der innere Beschriftungstext auch innerhalb langer ungetrennter Wörter umbrechen darf.
 
+### Lokalisierungs-API
+
+Core-Kataloge nutzen `src/ui/languages/<locale>/strings.xml` mit einem Eintrag je unterstützter Sprache; gemeinsame Schlüssel verwenden `ui.reuse.*`, seitenspezifische `ui.app.<page>.*`. Komponenten besitzen eigene Namensräume. `createI18n(options?)` ermittelt das Gebietsschema und bietet `translate(key)`; `applyStaticTranslations(i18n, root = document)` löst nach dem Rendern statische `data-i18n`-Texte sowie die Attribute `data-i18n-placeholder`, `data-i18n-aria-label` und `data-i18n-alt` auf.
+
+```js
+const i18n = await createI18n();
+element.textContent = i18n.translate("ui.reuse.save");
+applyStaticTranslations(i18n, root);
+```
+
+```html
+<span data-i18n="ui.reuse.save"></span>
+```
+
 ## Konfiguration
 
 Sprache, Thema und Schrift kommen aus den Kontoeinstellungen. Gemeinsame Texte verwenden flache `ui.reuse.*`-Schlüssel, Komponentenkataloge ihren Eigentümernamensraum. Die Auflösung versucht die gewählte Sprache und dann Englisch; ein fehlender englischer Schlüssel ist ein Fehler. Oberflächen verwenden Thementokens. [Profile](/docs/adapters/social/profile/technical) speichert Kontoeinstellungen.

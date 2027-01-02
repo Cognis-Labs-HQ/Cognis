@@ -1,0 +1,15 @@
+# Detailed contributor guidance
+
+This directory is the detailed, mandatory companion to [the root Cognis instructions](../copilot-instructions.md). Root instructions provide the initial checklist and primary review precedents; these guides retain the full substantive requirements, concrete examples and acceptance cases. They are not optional background. Read the relevant sections before planning and again before the final compliance review. For cross-component work, read guidance for every affected owner.
+
+| Guide                                                          | Read when                                                                                                                  |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [Review and workflow](review-workflow.md)                      | Every change or review; standing maintainer feedback, evidence and local validation sequence                               |
+| [Architecture and security](architecture.md)                   | Server/browser integration, ctx, routes, capabilities, flows, dependencies, providers, assets, ownership and security      |
+| [Structure, documentation and delivery](structure-delivery.md) | File layout, reuse, package and manifest changes, source references, docs, versions, changelog and CLI                     |
+| [UI, tutorials and Study](ui-study.md)                         | Page Composer, responsive controls, localization, feedback, forms, Administration, tutorials, Library and language content |
+| [Code quality and validation](quality-validation.md)           | Every code change, regression, test, naming, comment, diagnostics, or deployment-related edit                              |
+
+Always read the review and workflow guide plus code quality and validation before implementation. For documentation-only work read the structure and delivery guide in addition to review and workflow. Read the other applicable files for any changed surface, then the actual owner technical reference and tests. Use targeted section reads if only one contract is relevant; do not skip concrete acceptance examples. These plain Markdown guides are intentionally not nested auto-loaded AGENTS.md files or path-specific instruction metadata, so the repository's canonical startup document remains bounded.
+
+The substantive historical guidance originates in the [complete maintainer instructions at 103c154](https://github.com/Cognis-Labs-HQ/Cognis/blob/103c154ba05da7f3198b3739011c2b1110514c34/.github/copilot-instructions.md). Current guide wording supersedes obsolete paths, raw/sibling import allowances, earlier mandatory reinstall behavior and source-comment/JSDoc instructions; the source revision is for traceability, not a second conflicting authority. Do not discard specific acceptance rules or review examples to reduce startup size. Retain the exact requirement in a discoverable applicable guide when moving it. Verify factual assertions against actual source and owner contracts.

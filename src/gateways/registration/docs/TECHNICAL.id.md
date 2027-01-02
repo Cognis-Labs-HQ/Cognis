@@ -32,6 +32,8 @@ Pendaftaran publik memeriksa ketersediaan melalui `registration:public:isEnabled
 
 Pendaftaran memperluas `gateAccountCreation` untuk otorisasi pembuatan akun dan `constructRegistrationUi` untuk menyusun formulir. Penyedia penyelesaian menyumbangkan deskriptor berisi `onboardingOperations` dan mengekspor `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` mengembalikan hasil operasi. Auth menyediakan klien browser melalui ctx. Penyedia dapat mengekspor `prepareRegistration({ values, invite, signal, i18n, descriptor })` untuk meminta keputusan sebelum akun dibuat. Nilai `false` membatalkan permintaan. Hanya penangan penyelesaian dari penyedia tersebut yang menerima hasilnya sebagai `prepared`.
 
+`registration:public:register({ username, password, email?, displayName? })` dipanggil melalui kapabilitas gateway pemilik dan menghasilkan akun (`username`, `enabled`, `role`).
+
 ## Konfigurasi
 
 Kebijakan undangan dan penyedia aktif menentukan siapa yang boleh membuat akun serta undangan. Token dan keadaan pendaftaran disimpan melalui gerbang basis data.

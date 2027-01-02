@@ -4,7 +4,7 @@
 
 ## インターフェース
 
-observability:metrics.record(name, value, labels) で許可した有限値を記録します。POST /api/v1/observability/client は metrics と navigation を受け、最大十六件、蓄積した本文は 16,384 文字までです。
+observability:metrics.record(name, value, labels) で許可した有限値を記録します。POST /api/v1/observability/client は metrics と navigation を受け、最大十六件、蓄積した本文は 16,384 文字までです。 サーバーの提供元は `ctx.capabilities` でケイパビリティを解決します。
 
 ## 設定
 

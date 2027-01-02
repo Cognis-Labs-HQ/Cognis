@@ -12,6 +12,8 @@ Komponen yang dapat dibagikan mendeklarasikan blok `share` di manifest dengan `s
 
 `share:resolveDelegatedAccess` menerima klaim tamu beserta `resourceType`, `resourceId`, dan `requiredCapability` target. Share menyelesaikan sumber daya asal token lalu menjalankan `resolve-share-delegated-access` dengan `{ source, target }`. Hook pemilik sumber daya asal hanya dapat mengizinkan dengan mengembalikan pengenal asal dan target yang persis, `sourceCapability` yang tidak kosong, serta `allowedCapabilities`. Share memverifikasi secara mandiri bahwa token asal memberikan `sourceCapability`; pengenal atau kapabilitas yang tidak cocok ditolak secara aman. Komponen target tidak pernah mengimpor atau menyebut penyedia asal.
 
+Kapabilitas browser `share:uiClient` menyediakan `getGuestProfile(): Promise<Response>` untuk meminta `GET /api/v1/share/guest-profile`. Pemanggil memeriksa status respons sebelum membaca wadah JSON `{ data }`.
+
 ## Konfigurasi
 
 Manifes berbagi menyatakan renderer dan cakupan API tamu. Setiap berbagi menyimpan izin, penerima, kedaluwarsa, dan perlindungan; adapter memiliki halaman masukan.
@@ -40,9 +42,7 @@ Adapter mendeklarasikan penyedia navbar sendiri yang mengikuti status aktifnya. 
 
 Klien browser Berbagi memungkinkan modul mengambil profil tamu berbagi yang sedang terautentikasi melalui kontrak browser publik gateway Share.
 
-### Spesifikasi teknis
-
-Klien memiliki `/api/v1/share/guest-profile`, mengembalikan `Response` asli, dan mengandalkan klien API host untuk autentikasi serta penanganan koneksi. Penyedianya hanya aktif bersama gateway Share, sehingga rute dependen harus mendeklarasikan `share:uiClient` ketika membutuhkannya saat pemasangan.
+### Kontrak pemicu berbagi
 
 Komponen browser yang merender tindakan Bagikan mewajibkan `share:uiGateway` dan memanggil `mountTrigger(container, options)`. Gateway memiliki markup ikon dan label yang dilokalkan, gaya konsekuensi, penyembunyian sesi tamu, serta pegangan pembersihan; konsumen hanya menyediakan kontainer dan callback aktivasi.
 
@@ -136,12 +136,12 @@ Token tamu dibatasi ke satu record share, kedaluwarsa cepat (maksimal empat jam 
 
 ## Referensi
 
-### Spesifikasi Teknis
+### Cakupan tutorial
 
 | Halaman / bagian | Panduan         | Akses          |
 | ---------------- | --------------- | -------------- |
 | `/shares`        | Panduan Berbagi | Pengguna masuk |
 
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).
+Perilaku ini dijelaskan dalam [kontrak bersama](/docs/tutorials).
 
 Daftar kosong tetap menjelaskan ikhtisar dan filter; langkah penerima dan pengelolaan tidak dihitung.

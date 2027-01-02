@@ -627,7 +627,7 @@ Der Study-Gateway-Client lädt Eintragsaudio über den authentifizierten API-Cli
 
 ## Referenz
 
-### Technische Spezifikation
+### Bibliotheksimportformat
 
 Jeder Eintrag benötigt einen eindeutigen lokalen `key`, ein installiertes `schemaId`, eine `layer`, ein `label` und alle Pflichtfelder und Beziehungen der Ebene. Cognis verwendet Konstruktorvorgaben und die aktuelle Schemaversion. Lokalisierungsschlüssel für Definitionen werden automatisch erzeugt. Elementare Zeichen und Partikel bleiben Inhaltsanbietern vorbehalten. Strichmuster müssen dem validierten strukturierten Format des Editors entsprechen.
 
@@ -686,7 +686,7 @@ Anfragen zeigen reguläre Kartenvorschauen. Eine vorgeschlagene Karte einer offe
 
 Die Suchsteuerung enthält einen sofortigen Textfilter für die bereits geladenen Karten. Er wird mit ausgewählten Filtern und Favoriten kombiniert.
 
-### Technische Spezifikation
+### Tutorialabdeckung
 
 | Seite / Bereich                                | Anleitung            | Zugriff             |
 | ---------------------------------------------- | -------------------- | ------------------- |
@@ -695,7 +695,7 @@ Die Suchsteuerung enthält einen sofortigen Textfilter für die bereits geladene
 | `^/study/(?:library/)?requests(?:/\|$)`        | Bibliotheksanfragen  | Angemeldeter Nutzer |
 | `^/study/library(?:/\|$)` · `.library-browser` | Bibliothek verwalten | Administrator       |
 
-Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/adapters/social/messages/technical).
+Dieses Verhalten beschreibt der [gemeinsame Vertrag](/docs/tutorials).
 
 `scope` begrenzt Ziele und Erkennung. Das optionale `visibleWhen` verlangt ein eindeutig sichtbares Element, ohne Ziele auf dessen Nachfahren zu beschränken; sie bleiben innerhalb der Komponente. Die Bibliotheksverwaltung prüft damit ihren Browser und erklärt die Suche in der Seitenleiste. Ungültige Selektoren brechen die Registrierung ab und räumen den Anbieter auf.
 

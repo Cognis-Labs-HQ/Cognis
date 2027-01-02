@@ -12,6 +12,8 @@ Shareable components declare a `share` block in their manifest with `shareable`,
 
 `share:resolveDelegatedAccess` accepts guest claims plus a target `resourceType`, `resourceId`, and `requiredCapability`. Share resolves the token's original resource and runs `resolve-share-delegated-access` with `{ source, target }`. A source-resource hook may authorize only by returning the exact source and target identifiers, a non-empty `sourceCapability`, and `allowedCapabilities`. Share independently verifies that the original token grants `sourceCapability`; mismatched identifiers or capabilities fail closed. Target components never import or name the source provider.
 
+The browser capability `share:uiClient` exposes `getGuestProfile(): Promise<Response>`, which requests `GET /api/v1/share/guest-profile`. The caller checks response status before reading the `{ data }` JSON envelope.
+
 ## Configuration
 
 Shareable manifests declare renderer and guest API scopes. Each share records permissions, recipients, expiry and optional protection; method adapters own their input pages.
@@ -130,18 +132,16 @@ Guest tokens are scoped to one share record, expire quickly (capped at four hour
 
 ## Reference
 
-### Technical specification
-
-The client owns `/api/v1/share/guest-profile`, returns the original `Response`, and relies on the host API client for authentication and connection handling. Its provider is active only with the Share gateway, so dependent routes must declare `share:uiClient` when they require it during mount.
+### Share trigger contract
 
 Browser components that render a Share action require `share:uiGateway` and call `mountTrigger(container, options)`. The gateway owns the localized icon-and-label markup, consequence styling, guest-session suppression, and teardown handle; consumers supply only their container and activation callback.
 
-### Technical Specification
+### Tutorial coverage
 
 | Page / surface | Guide         | Access         |
 | -------------- | ------------- | -------------- |
 | `/shares`      | Sharing Guide | Signed-in user |
 
-See the [shared contract](/docs/adapters/social/messages/technical) for this behavior.
+See the [shared contract](/docs/tutorials) for this behavior.
 
 An empty share list retains overview and filtering guidance while recipient and management stages are excluded from the total.

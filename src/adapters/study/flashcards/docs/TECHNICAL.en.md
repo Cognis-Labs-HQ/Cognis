@@ -102,7 +102,7 @@ Deck operations validate ownership and permitted shared access. Exports require 
 
 ## Reference
 
-### Technical Specification
+### Deck sharing and interchange
 
 Decks are shareable resources of type `studyDeck` with the read capability `study:flashcards:read`. The standard Cognis Share control supports user recipients and public links, expiry, passwords, and revocation. Owners alone may edit or delete decks. User recipients can study; exports require creator or administrator access; their review schedules are stored separately per account. A link guest studies in a temporary session without changing account schedules. Revocation and expiry are checked on every authenticated deck operation.
 
@@ -110,7 +110,7 @@ Sharing grants deck-scoped access to current Library cards and definitions, with
 
 Import and export UTF-8, quoted tab-separated text with Front, Back, and optional Pronunciation columns. Exports include Anki separator, deck, and plain-text headers plus an optional Cognis context column; Anki can ignore that column. Embedded quotes, tabs, and newlines round-trip safely. This is TSV interchange, not an `.apkg` archive. Review history is private and is not exported.
 
-### Technical Specification
+### Tutorial coverage
 
 | Page / surface                            | Guide            | Access         |
 | ----------------------------------------- | ---------------- | -------------- |
@@ -118,7 +118,7 @@ Import and export UTF-8, quoted tab-separated text with Front, Back, and optiona
 | Flashcards · `[data-study-deck]`          | Manage A Deck    | Signed-in user |
 | Flashcards · `[data-practice]`            | Practise A Deck  | Signed-in user |
 
-See the [shared contract](/docs/adapters/social/messages/technical) for this behavior.
+See the [shared contract](/docs/tutorials) for this behavior.
 
 The management guide uses the selected deck container as its boundary, including the edit, share and export controls. It remains unavailable in the deck list.
 

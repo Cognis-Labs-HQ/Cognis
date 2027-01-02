@@ -6,7 +6,7 @@ import { createBackgroundRefresh } from "./reuse/background-refresh.js";
 import { createTypingState } from "./typing-state.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";
 import { createReadAcknowledgements } from "./read-state.js";
-import { createThreadActions } from "./thread-actions.js";
+import { createThreadActions } from "./thread/actions.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { isOffline } from "/static/reuse/offline-state.js";
 import { canOpenCachedRoom, selectInitialRoomId } from "./offline-room.js";
@@ -338,7 +338,7 @@ export function createMessagesRoomState({
                 undefined,
                 { force: true, isCurrent, signal },
             );
-            if (!isCurrent()) return;
+            if (!isCurrent() || threadResult?.obsolete) return;
             if (!threadResult) throw new Error("messages_thread_load_failed");
         } catch (error) {
             // Room setup succeeded. Polling can retry without restoring the draft again.
@@ -609,7 +609,7 @@ export function createMessagesRoomState({
                 undefined,
                 { isCurrent, signal },
             );
-            if (!isCurrent() || !threadResult) return;
+            if (!isCurrent() || !threadResult || threadResult.obsolete) return;
             const pendingRequest = threadResult.pendingRequest ?? null;
             setSelectedRoomPendingRequest(pendingRequest);
             syncPendingRequestBanner(pendingRequest);

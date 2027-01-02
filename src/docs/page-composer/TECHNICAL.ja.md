@@ -8,7 +8,7 @@ Page Composer は、要素配置、画面幅に応じた表示、DOM のライ�
 
 createPageComposer(root, options) が画面の動作期間を作ります。要素が内容と描画を提供し、init で組み込み、refresh で記述を更新します。
 
-Composer 内部の編集用ヘルパーは次の契約を提供します。ソース冒頭に呼び出し例があり、ページは通常 `createPageComposer` を通じて利用します。
+Composer 内部の編集用ヘルパーは次の契約を提供します。ページは通常 `createPageComposer` を通じて利用します。
 
 | ヘルパー                                                                                                                            | 契約                                                                                             |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -20,6 +20,28 @@ Composer 内部の編集用ヘルパーは次の契約を提供します。ソ�
 | [`resolveResizeAvailability`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-availability.js) | 各辺・角について可能な方向の CSS カーソル、または `null` を返します。                            |
 | [`appendResizeControls`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-controls.js)          | 所有側の座標変換と重なり検査をサイズ変更プレビュー・配置更新に結び付けます。保存はしません。     |
 | [`findGridSwap / applyGridSwap`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/swap-model.js)       | 入れ替え可能な相手を検索し、現在の状態を検証してから両方の位置を一括で確定します。               |
+
+### 初期化の例
+
+ページはルーター所有の `root` と `signal`、要素記述子、解決済み i18n、固定の設定キーを提供します。`init()` で Composer をマウントします。翻訳済みタイトルとサブタイトルはページが所有します。
+
+```js
+import { createPageComposer } from "/static/reuse/page-composer/index.js";
+
+const composer = createPageComposer(root, {
+    signal,
+    allowCustomization: true,
+    elements,
+    preferenceKey: "dashboard-layout",
+    i18n,
+    pageContext: {
+        title: i18n.translate("ui.reuse.dashboard"),
+        subtitle: i18n.translate("ui.app.dashboard.page_subtitle"),
+    },
+});
+
+await composer.init();
+```
 
 ## 設定
 

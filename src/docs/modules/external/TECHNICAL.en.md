@@ -12,7 +12,7 @@ One Git repository delivers one module. Its root contains `manifest.json`, `pack
 
 `package.json` must use `"type": "module"` and its version must exactly match `manifest.json`. `routes.json` is always present and contains an array, including an empty array when the module claims no routes. Every declared entry point must resolve to a regular file inside the checkout. Keep orchestration in the declared entry points and place implementation code in the prescribed concern directories; Cognis does not import any other module path.
 
-Every external module declares `entrypoints.bootstrap`. Cognis imports only that file and calls `bootstrapModule(ctx)` when the module is enabled. The scoped context provides API route registration, module static directories, SPA routes, navigation, settings and page extensions, capability contribution, flow creation and stage injection. Put localized documentation under `docs/` and module release notes under `docs/changelog/`; both are discovered from installed repositories without core path registration. Browser assets remain module-owned and are exposed only through `ctx.registerStaticDirectory`. A module can publish a dedicated browser capability provider with `ctx.registerCapabilityProvider({ scriptUrl, providesCapabilities })`; Cognis includes it in the provider catalog only while that module is enabled and removes it during lifecycle cleanup.
+Every external module declares `entrypoints.bootstrap`. Cognis imports only that file and calls `bootstrapModule(ctx)` when the module is enabled. The scoped context provides API route registration, module static directories, SPA routes, navigation, settings and page extensions, capability contribution, flow creation and stage injection. Put localized documentation under `docs/` and module release notes under `docs/changelog/`; both are discovered from installed repositories without core path registration. Browser assets remain module-owned and are exposed only through `ctx.registerStaticDirectory`. A module can publish a dedicated browser capability provider with `ctx.registerCapabilityProvider({ scriptUrl, providesCapabilities })`; Cognis includes it in the provider catalog only while that module is enabled and removes it during lifecycle cleanup. Provider ownership is captured from the registering bootstrap scope, not a caller-supplied component or an asset URL. A compiled asset alias changes the script address, not its component identity or enablement and cleanup scope.
 
 An enabled module can deliberately serve a page to both anonymous and authenticated visitors by passing `public: true` to `ctx.registerSpaRoute`. Public routes must not declare a role-based `access` policy. Cognis exposes only explicitly public route descriptors to anonymous browser clients and serves their SPA shell without redirecting to `/login`; every route remains authenticated by default.
 
@@ -20,17 +20,47 @@ Security-sensitive flow hooks and gateway-owned route contributions require `pri
 
 Every module contribution is owner-protected: API routes, capabilities, flows, flow hooks, static prefixes, and UI registrations reject cross-owner replacement or collision and are removed only with their recorded owner. For cross-module integration, `await ctx.getModuleAssurance(moduleId)` returns the target UUID, version, privilege provenance, source repository, and runtime integrity state (`verified`, `unverified`, or `failed`). Installed manifests are sealed in installer-owned provenance and declared files are re-hashed at runtime, allowing a consumer to require an expected UUID and `verified` integrity before using another module's capabilities.
 
-Unprivileged modules can cooperate without claiming host or foreign namespaces. The provider publishes a capability or flow under its own `<provider-module-id>:` prefix; the consumer declares the provider UUID in `requires`, resolves that namespaced contract through `ctx`, and may verify it with `getModuleAssurance`. For example, a Whiteboard module can publish `nextcloud-whiteboard:openBoard` for a Jitsi module to consume. Extending a non-security-sensitive published flow also remains unprivileged. Only creating registrations outside the module's own namespace or extending protected security flows requires `privileged: true`.
+Unprivileged modules can cooperate without claiming host or foreign namespaces. The provider publishes a capability or flow under its own `<provider-module-id>:` prefix; the consumer declares the provider UUID in the appropriate external dependency field (see Installation dependencies), resolves that namespaced contract through `ctx`, and may verify it with `getModuleAssurance`. For example, a Whiteboard module can publish `nextcloud-whiteboard:openBoard` for a Jitsi module to consume. Extending a non-security-sensitive published flow also remains unprivileged. Only creating registrations outside the module's own namespace or extending protected security flows requires `privileged: true`.
 
 Modules that publish legal, support, or other documents relevant before authentication can call `ctx.registerAuthFooterPlugin({ scriptUrl })`. Cognis loads enabled contributors on both login and registration pages. The browser module exports an asynchronous `listAuthFooterLinks()` function that consults its authoritative state and returns only links that are currently eligible, such as published documents. Cognis replaces that provider's previous link set with the returned descriptors and renders the result in the shared strip below the authentication panels; returning an empty array withdraws every link from that provider.
 
 `bootstrapModule` may return a disposer, and a module may additionally export `teardownModule(ctx)`. On disable or uninstall, Cognis invokes those hooks and then removes every route, static directory, UI contribution, capability, created flow, and injected flow stage recorded by the scoped context. Modules must not retain timers, listeners, sockets, or other work after their disposer completes. Contributions made by importing core internals or by bypassing the supplied `ctx` cannot be tracked and are unsupported.
 
-The manifest declares `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, UUID-based `requires`, `entrypoints`, and `assets`. Asset paths are repository-relative. `assets.icon` identifies the square store icon, `assets.banner` identifies the detail hero, and `assets.screenshots` is an ordered gallery. Paths must remain inside the repository.
+The manifest declares `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, the dependency fields below, `entrypoints`, and `assets`. Asset paths are repository-relative. `assets.icon` identifies the square store icon, `assets.banner` identifies the detail hero, and `assets.screenshots` is an ordered gallery. Paths must remain inside the repository.
 
 ### Public capability lookup
 
 External modules publish shared server capabilities with `ctx.contributePublicCapability(key, value)`. Module `ctx.getCapability`, `ctx.capabilities.get`, `has`, and `require` resolve public capabilities from the live system registry, including capabilities published after the consumer bootstraps. Private system capabilities remain outside this surface; `system:ctx` is never exposed to modules. Refresh requests execute sequentially so teardown and registration cannot overlap. Disabling a provider removes its contributions; re-enabling it republishes them. A failed refresh rejects its caller without blocking later refreshes.
+
+### Source and integration example
+
+The following is a partial `manifest.json` excerpt showing identity and the bootstrap entrypoint, not a complete installable manifest:
+
+```json
+{
+    "uuid": "123e4567-e89b-42d3-a456-426614174000",
+    "id": "example-module",
+    "version": "1.0.0",
+    "entrypoints": { "bootstrap": "bootstrap.js" }
+}
+```
+
+The bootstrap registers and extends a module-owned flow. The scoped context removes these registrations on teardown; additional resources require their own disposer.
+
+```js
+export async function bootstrapModule(ctx) {
+    ctx.registerFlow({
+        id: "example-module:constructPage",
+        stages: ["content"],
+    });
+    ctx.flow.extend(
+        "example-module:constructPage",
+        "content",
+        { id: "example-module:content" },
+        async () => ({ ready: true }),
+    );
+}
+```
 
 ## Configuration
 
@@ -46,7 +76,7 @@ External modules extend Cognis with independently installed server and browser b
 
 ### Stable identity
 
-Every module has a human-readable `id` and an RFC 4122 `uuid`. The ID may be renamed; the UUID must never change, move between products, or be reused. Every `requires` entry is a component UUID. Cognis uses UUIDs for dependency and lifecycle decisions and names only for display and URLs.
+Every module has a human-readable `id` and an RFC 4122 `uuid`. The ID may be renamed; the UUID must never change, move between products, or be reused. Use UUIDs for stable dependency references; legacy IDs are resolved where supported. Display names are not dependency identifiers.
 
 ### Sources and private repositories
 
@@ -114,7 +144,16 @@ Modules that must load a runtime script declare `ui:resourceLoader` and call its
 
 Enablement runs tests shipped in the installed module. The production host retains the locked Prettier parser for older module test suites that import it.
 
-External manifests may declare `hardDependencies` and `softDependencies` as arrays of module UUIDs or IDs. Hard dependencies are discouraged because administrators must install and enable them before installation can continue. If only optional modules are missing, the marketplace asks about them on Enable. If a required module is missing or disabled, Install shows both kinds together. The next Enable action on the same page skips optional choices already reviewed and checks for any new or missing requirements.
+The dependency fields are optional arrays of strings:
+
+- `requires`: required core components (gateways or their associated components), resolved by UUID or legacy ID against the core inventory. Install and enable validate availability and active gateway status where applicable. Do not put external module UUIDs in this field.
+- `hardDependencies`: required external modules, resolved by UUID or ID. They must be installed and enabled before installation or enablement can proceed. Disabling a provider cascades to its enabled hard dependents in reverse dependency order. Prefer optional dependencies when the consumer can operate independently.
+- `softDependencies`: optional external modules, resolved by UUID or ID. An unavailable or disabled optional provider does not block installation or enablement and does not trigger a hard-dependency cascade. Resolve the current capability via `ctx` before using it; hide or disable only the dependent behavior when the provider is unavailable.
+- `requiresCapabilities`: mandatory capability IDs checked at enablement against host route capabilities, explicitly public server capabilities, and active browser capability providers. Missing capabilities reject enablement with `module_capability_unavailable`. Do not declare an optional provider's capability here.
+
+Missing required components or external modules produce `module_dependency_unavailable`; inactive required dependencies produce `module_dependency_disabled`.
+
+The marketplace prompts about missing hard and soft dependencies together on Install when a hard dependency is unsatisfied. Otherwise it offers missing soft dependencies on Enable. A subsequent Enable on the same page skips optional choices already reviewed and checks for new or missing requirements.
 
 Disabled modules never import or execute their normal bootstrap. A module that must expose configuration while disabled declares `entrypoints.disabledApi`; that isolated file exports `registerDisabledApiRoutes(ctx)` and may register only routes explicitly marked `allowWhenDisabled`. It may also register module-owned configuration flows and hooks on those flows. These registrations are removed on refresh or failed setup; public capabilities remain unavailable until enablement.
 

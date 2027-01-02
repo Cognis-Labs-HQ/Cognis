@@ -10,11 +10,6 @@ Berlatih melalui aktivitas Study aktif; rekaman kelas memerlukan akses saat ini.
 
 Selesaikan percobaan, tinjau umpan balik, lalu kembali untuk melanjutkan kemajuan tersimpan.
 
-```ts
-const progress = ctx.capabilities.require("study:progress");
-const events = await progress.listEvents(actor, {});
-```
-
 ## Hasil yang Diharapkan
 
 Peristiwa bertahan setelah mulai ulang; latihan tepercaya dapat memberi XP. Koreksi menambah riwayat, bukan menimpanya.

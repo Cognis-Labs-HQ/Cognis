@@ -10,29 +10,6 @@
 
 設定と権限を確認して導入・有効化し、追加された画面や操作を試します。
 
-リポジトリは `manifest.json` で安定した識別子とブートストラップのエントリーポイントを宣言します。
-
-<!-- prettier-ignore -->
-```json
-{
-  "uuid": "123e4567-e89b-42d3-a456-426614174000",
-  "id": "example-module",
-  "version": "1.0.0",
-  "entrypoints": { "bootstrap": "bootstrap.js" }
-}
-```
-
-ブートストラップはスコープ付きコンテキストだけを通じて機能を提供し、所有するリソースのクリーンアップ処理を返します。
-
-<!-- prettier-ignore -->
-```js
-export async function bootstrapModule(ctx) {
-  ctx.registerFlow({ id: 'example-module:constructPage', stages: ['content'] });
-  ctx.flow.extend('example-module:constructPage', 'content',
-    { id: 'example-module:content' }, async () => ({ ready: true }));
-}
-```
-
 管理者は **モジュール** からリポジトリをインストールし、整合性と依存関係を確認して明示的に有効化します。後から無効化すると、登録済みの UI とバックエンド機能が Cognis の再起動なしで削除されます。
 
 **モジュール → 設定** で更新確認と自動適用の間隔を個別に選択します。初期状態ではどちらも無効です。UTC の午前 0 時を基準に 1、6、12、24 時間ごとに実行します。設定は再起動後も保持されます。除外したモジュールにも更新が表示され、手動で適用できます。

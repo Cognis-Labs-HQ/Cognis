@@ -12,7 +12,7 @@ Ein Git-Repository liefert ein Modul. Sein Stamm enthält `manifest.json`, `pack
 
 `package.json` muss `"type": "module"` verwenden und seine Version muss genau mit `manifest.json` übereinstimmen. `routes.json` ist immer vorhanden und enthält ein Array, einschließlich eines leeren Arrays, wenn das Modul keine Routen beansprucht. Jeder deklarierte Einstiegspunkt muss innerhalb des Checkouts in eine reguläre Datei aufgelöst werden. Behalten Sie die Orchestrierung in den deklarierten Einstiegspunkten bei und platzieren Sie Implementierungscode in den vorgeschriebenen Verzeichnissen; Cognis importiert keinen anderen Modulpfad.
 
-Jedes externe Modul deklariert `entrypoints.bootstrap`. Cognis importiert nur diese Datei und ruft `bootstrapModule(ctx)` auf, wenn das Modul aktiviert ist. Der bereichsbezogene Kontext bietet API-Routenregistrierung, statische Modulverzeichnisse, SPA-Routen, Navigation, Einstellungen und Seitenerweiterungen, Fähigkeitsbeiträge, Flow-Erstellung und Stufeninjektion. Platzieren Sie die lokalisierte Dokumentation unter `docs/` und die Versionshinweise für Module unter `docs/changelog/`. Beide werden aus installierten Repositorys ohne Registrierung des Kernpfads erkannt. Browser-Assets bleiben Eigentum des Moduls und werden nur über `ctx.registerStaticDirectory` verfügbar gemacht. Ein Modul kann einen dedizierten Browser-Fähigkeitsanbieter mit `ctx.registerCapabilityProvider({ scriptUrl, providesCapabilities })` veröffentlichen; Cognis nimmt ihn nur in den Anbieterkatalog auf, solange das Modul aktiviert ist, und entfernt ihn bei der Lebenszyklusbereinigung.
+Jedes externe Modul deklariert `entrypoints.bootstrap`. Cognis importiert nur diese Datei und ruft `bootstrapModule(ctx)` auf, wenn das Modul aktiviert ist. Der bereichsbezogene Kontext bietet API-Routenregistrierung, statische Modulverzeichnisse, SPA-Routen, Navigation, Einstellungen und Seitenerweiterungen, Fähigkeitsbeiträge, Flow-Erstellung und Stufeninjektion. Platzieren Sie die lokalisierte Dokumentation unter `docs/` und die Versionshinweise für Module unter `docs/changelog/`. Beide werden aus installierten Repositorys ohne Registrierung des Kernpfads erkannt. Browser-Assets bleiben Eigentum des Moduls und werden nur über `ctx.registerStaticDirectory` verfügbar gemacht. Ein Modul kann einen dedizierten Browser-Fähigkeitsanbieter mit `ctx.registerCapabilityProvider({ scriptUrl, providesCapabilities })` veröffentlichen; Cognis nimmt ihn nur in den Anbieterkatalog auf, solange das Modul aktiviert ist, und entfernt ihn bei der Lebenszyklusbereinigung. Der Eigentümer des Providers wird aus dem registrierenden Bootstrap-Bereich ermittelt, nicht aus einer vom Aufrufer angegebenen Komponente oder einer Asset-URL. Ein Alias für ein kompiliertes Asset ändert die Skriptadresse, nicht die Komponentenidentität oder den Geltungsbereich für Aktivierung und Bereinigung.
 
 Ein aktiviertes Modul kann eine Seite gezielt für anonyme und angemeldete Besucher bereitstellen, indem es `public: true` an `ctx.registerSpaRoute` übergibt. Öffentliche Routen dürfen keine rollenbasierte `access`-Richtlinie deklarieren. Cognis stellt anonymen Browserclients ausschließlich ausdrücklich öffentliche Routenbeschreibungen bereit und liefert deren SPA-Hülle ohne Weiterleitung zu `/login` aus; standardmäßig bleibt jede Route authentifizierungspflichtig.
 
@@ -20,17 +20,47 @@ Sicherheitssensible Flow-Hooks und Gateway-eigene Routenbeiträge erfordern `pri
 
 Jeder Modulbeitrag ist eigentümergeschützt: API-Routen, Fähigkeiten, Flows, Flow-Hooks, statische Präfixe und UI-Registrierungen lehnen Ersetzung oder Kollision durch andere Eigentümer ab und werden nur zusammen mit ihrem aufgezeichneten Eigentümer entfernt. Für modulübergreifende Integrationen gibt `await ctx.getModuleAssurance(moduleId)` UUID, Version, Privilegienherkunft, Quell-Repository und Laufzeitintegrität (`verified`, `unverified` oder `failed`) des Zielmoduls zurück. Installierte Manifeste werden in installationsverwalteter Herkunft versiegelt und deklarierte Dateien zur Laufzeit erneut gehasht, sodass Verbraucher vor der Nutzung fremder Fähigkeiten eine erwartete UUID und `verified`-Integrität verlangen können.
 
-Nicht privilegierte Module können zusammenarbeiten, ohne Host- oder fremde Namensräume zu beanspruchen. Der Anbieter veröffentlicht eine Fähigkeit oder einen Flow unter seinem eigenen Präfix `<provider-module-id>:`; der Verbraucher deklariert die Anbieter-UUID in `requires`, löst den namensgebundenen Vertrag über `ctx` auf und kann ihn mit `getModuleAssurance` prüfen. Beispielsweise kann ein Whiteboard-Modul `nextcloud-whiteboard:openBoard` veröffentlichen, damit ein Jitsi-Modul es verwendet. Auch die Erweiterung eines veröffentlichten, nicht sicherheitskritischen Flows bleibt unprivilegiert. Nur Registrierungen außerhalb des eigenen Modulnamensraums oder Erweiterungen geschützter Sicherheitsflows erfordern `privileged: true`.
+Nicht privilegierte Module können zusammenarbeiten, ohne Host- oder fremde Namensräume zu beanspruchen. Der Anbieter veröffentlicht eine Fähigkeit oder einen Flow unter seinem eigenen Präfix `<provider-module-id>:`; der Verbraucher deklariert die Anbieter-UUID im passenden Feld für externe Abhängigkeiten (siehe Installationsabhängigkeiten), löst den namespacengebundenen Vertrag über `ctx` auf und kann ihn mit `getModuleAssurance` prüfen. Beispielsweise kann ein Whiteboard-Modul `nextcloud-whiteboard:openBoard` veröffentlichen, damit ein Jitsi-Modul es verwendet. Auch die Erweiterung eines veröffentlichten, nicht sicherheitskritischen Flows bleibt unprivilegiert. Nur Registrierungen außerhalb des eigenen Modulnamensraums oder Erweiterungen geschützter Sicherheitsflows erfordern `privileged: true`.
 
 Module, die rechtliche, unterstützende oder andere vor der Anmeldung relevante Dokumente veröffentlichen, können `ctx.registerAuthFooterPlugin({ scriptUrl })` aufrufen. Cognis lädt aktivierte Beiträge auf der Anmelde- und Registrierungsseite. Das Browsermodul exportiert eine asynchrone Funktion `listAuthFooterLinks()`, die den maßgeblichen Zustand abfragt und nur derzeit zulässige Links wie veröffentlichte Dokumente zurückgibt. Cognis ersetzt den vorherigen Linksatz dieses Anbieters durch die zurückgegebenen Beschreibungen und zeigt ihn im gemeinsamen Streifen unterhalb der Authentifizierungsbereiche an; ein leeres Array zieht alle Links dieses Anbieters zurück.
 
 `bootstrapModule` kann einen Entsorger zurückgeben und ein Modul kann zusätzlich `teardownModule(ctx)` exportieren. Bei der Deaktivierung oder Deinstallation ruft Cognis diese Hooks auf und entfernt dann alle Routen, statischen Verzeichnisse, UI-Beiträge, Funktionen, erstellten Flows und injizierten Flow-Stufen, die vom bereichsbezogenen Kontext aufgezeichnet wurden. Module dürfen keine Timer, Listener, Sockets oder andere Arbeiten behalten, nachdem ihr Entsorger abgeschlossen ist. Beiträge, die durch den Import von Kerninterna oder durch die Umgehung des bereitgestellten `ctx` erfolgen, können nicht nachverfolgt werden und werden nicht unterstützt.
 
-Das Manifest deklariert `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, UUID-basierter `requires`, `entrypoints` und `assets`. Asset-Pfade sind Repository-bezogen. `assets.icon` identifiziert das quadratische Store-Symbol, `assets.banner` identifiziert den Detailhelden und `assets.screenshots` ist eine geordnete Galerie. Pfade müssen innerhalb des Repositorys bleiben.
+Das Manifest deklariert `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, die unten beschriebenen Abhängigkeitsfelder, `entrypoints` und `assets`. Asset-Pfade sind Repository-bezogen. `assets.icon` identifiziert das quadratische Store-Symbol, `assets.banner` identifiziert den Detailhelden und `assets.screenshots` ist eine geordnete Galerie. Pfade müssen innerhalb des Repositorys bleiben.
 
 ### Öffentliche Capabilities
 
 Externe Module veröffentlichen gemeinsame Server-Capabilities mit `ctx.contributePublicCapability(key, value)`. `ctx.getCapability` sowie `ctx.capabilities.get`, `has` und `require` beziehen öffentliche Capabilities aus der aktuellen Systemregistrierung, auch wenn der Anbieter erst nach dem Verbraucher startet. Private System-Capabilities bleiben verborgen; `system:ctx` wird Modulen niemals bereitgestellt. Aktualisierungen laufen nacheinander, damit Abbau und Registrierung sich nicht überschneiden. Das Deaktivieren entfernt die Beiträge des Anbieters; das erneute Aktivieren veröffentlicht sie wieder. Eine fehlgeschlagene Aktualisierung meldet dem Aufrufer einen Fehler, ohne spätere Aktualisierungen zu blockieren.
+
+### Quelle und Integrationsbeispiel
+
+Dieser unvollständige Auszug aus `manifest.json` zeigt Identität und Bootstrap-Einstiegspunkt; er ist kein vollständiges installierbares Manifest:
+
+```json
+{
+    "uuid": "123e4567-e89b-42d3-a456-426614174000",
+    "id": "example-module",
+    "version": "1.0.0",
+    "entrypoints": { "bootstrap": "bootstrap.js" }
+}
+```
+
+Der Bootstrap registriert und erweitert einen moduleigenen Flow. Der begrenzte Kontext hebt diese Registrierungen bei der Deaktivierung auf; zusätzliche Ressourcen benötigen eine eigene Bereinigung.
+
+```js
+export async function bootstrapModule(ctx) {
+    ctx.registerFlow({
+        id: "example-module:constructPage",
+        stages: ["content"],
+    });
+    ctx.flow.extend(
+        "example-module:constructPage",
+        "content",
+        { id: "example-module:content" },
+        async () => ({ ready: true }),
+    );
+}
+```
 
 ## Konfiguration
 
@@ -46,7 +76,7 @@ Externe Module erweitern Cognis um unabhängig installierbares Server- und Brows
 
 ### Stabile Identität
 
-Jedes Modul verfügt über einen menschenlesbaren `id` und einen RFC 4122 `uuid`. Die ID kann umbenannt werden; Die UUID darf sich niemals ändern, zwischen Produkten wechseln oder wiederverwendet werden. Jeder `requires`-Eintrag ist eine Komponenten-UUID. Cognis verwendet UUIDs für Abhängigkeits- und Lebenszyklusentscheidungen und Namen nur für die Anzeige und URLs.
+Jedes Modul verfügt über einen menschenlesbaren `id` und einen RFC 4122 `uuid`. Die ID kann umbenannt werden; Die UUID darf sich niemals ändern, zwischen Produkten wechseln oder wiederverwendet werden. UUIDs sind die stabilen Abhängigkeitsreferenzen; unterstützte ältere IDs werden ebenfalls aufgelöst. Anzeigenamen sind keine Abhängigkeitskennungen.
 
 ### Quellen und private Repositories
 
@@ -108,7 +138,16 @@ Module, die ein Laufzeitskript laden müssen, deklarieren `ui:resourceLoader` un
 
 Beim Aktivieren laufen die mit dem Modul ausgelieferten Tests. Der Produktionshost behält den im Lockfile erfassten Prettier-Parser für ältere Modultests, die ihn importieren.
 
-Externe Manifeste können `hardDependencies` und `softDependencies` als Listen von Modul-UUIDs oder IDs deklarieren. Harte Abhängigkeiten werden nicht empfohlen, da Administratoren sie vor der Installation installieren und aktivieren müssen. Fehlen nur optionale Module, erscheint der Dialog beim Aktivieren. Fehlt ein erforderliches Modul oder ist es deaktiviert, zeigt der Dialog beim Installieren beide Arten an. Beim nächsten Aktivieren auf derselben Seite werden bereits geprüfte optionale Module übersprungen und neue oder fehlende Anforderungen geprüft.
+Die Abhängigkeitsfelder sind optionale Zeichenkettenlisten:
+
+- `requires`: erforderliche Kernkomponenten (Gateways oder zugehörige Komponenten), aufgelöst anhand der UUID oder älteren ID im Kerninventar. Installation und Aktivierung prüfen die Verfügbarkeit und gegebenenfalls den aktiven Gateway-Status. Externe Modul-UUIDs gehören nicht in dieses Feld.
+- `hardDependencies`: erforderliche externe Module, aufgelöst anhand der UUID oder ID. Sie müssen vor Installation oder Aktivierung installiert und aktiviert sein. Die Deaktivierung eines Anbieters deaktiviert die aktiven Module, die zwingend von ihm abhängen, in umgekehrter Abhängigkeitsreihenfolge. Optionale Abhängigkeiten sind vorzuziehen, wenn der Verbraucher eigenständig funktioniert.
+- `softDependencies`: optionale externe Module, aufgelöst anhand der UUID oder ID. Ein fehlender oder deaktivierter optionaler Anbieter blockiert weder Installation noch Aktivierung und löst keine Kaskade harter Abhängigkeiten aus. Vor der Verwendung die aktuelle Fähigkeit über `ctx` auflösen; bei Nichtverfügbarkeit nur die abhängige Funktion verbergen oder deaktivieren.
+- `requiresCapabilities`: obligatorische Fähigkeitskennungen, die bei Aktivierung anhand der Host-Routenfähigkeiten, ausdrücklich öffentlichen Serverfähigkeiten und aktiven Browser-Fähigkeitsanbieter geprüft werden. Fehlende Fähigkeiten verhindern die Aktivierung mit `module_capability_unavailable`. Fähigkeiten optionaler Anbieter gehören nicht in dieses Feld.
+
+Fehlende erforderliche Komponenten oder externe Module ergeben `module_dependency_unavailable`; inaktive erforderliche Abhängigkeiten ergeben `module_dependency_disabled`.
+
+Bei einer nicht erfüllten harten Abhängigkeit zeigt der Marktplatz beim Installieren fehlende harte und optionale Abhängigkeiten gemeinsam an. Ansonsten bietet er fehlende optionale Abhängigkeiten beim Aktivieren an. Beim nächsten Aktivieren auf derselben Seite werden bereits geprüfte optionale Entscheidungen übersprungen und neue oder fehlende Anforderungen geprüft.
 
 Deaktivierte Module importieren oder starten niemals ihren normalen Bootstrap. Muss ein Modul im deaktivierten Zustand Konfiguration bereitstellen, deklariert es `entrypoints.disabledApi`; diese isolierte Datei exportiert `registerDisabledApiRoutes(ctx)` und darf nur ausdrücklich mit `allowWhenDisabled` markierte Routen registrieren. Es darf außerdem moduleigene Konfigurations-Flows und Hooks für diese Flows registrieren. Diese Registrierungen werden bei Aktualisierung oder fehlgeschlagener Einrichtung entfernt; öffentliche Capabilities bleiben bis zur Aktivierung nicht verfügbar.
 

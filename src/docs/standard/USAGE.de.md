@@ -12,6 +12,8 @@ Kopieren Sie für jede Sprache die drei Rollenvorlagen aus `.github/documentatio
 
 Deklarieren Sie im Komponentenmanifest die englischen Pfade für README, USAGE und TECHNICAL. Kernthemen werden über Verzeichnisse erkannt und benötigen kein eigenes Manifest. Führen Sie diese Befehle im Repository-Stamm aus:
 
+Prüfen Sie bei einem vorhandenen Thema alle drei Dokumente gemeinsam und finden Sie die zugehörigen Routen, exportierten Typen, Fähigkeitsregistrierungen und Tests des Eigentümers mit `rg`. Überarbeiten Sie vorhandene Abschnitte statt Versionshinweise anzuhängen. API-Signaturen und Integrationsbeispiele stehen in der technischen Referenz; echte Anwender- und Betriebsabläufe in der Nutzung. Prüfen Sie dieselbe Änderung in allen vier Sprachen und verweisen Sie bei gemeinsamen Verträgen auf den Eigentümer. Erkennen Sie unbeabsichtigte Änderungen mit Git diff. Führen Sie gezielte Prüfungen zuerst aus, dann die vollständige Dokumentationsprüfung vor dem Erstellen oder Aktualisieren eines Pull Requests. Bei Quellcodeänderungen fügen Sie neue Dateien dem Git-Index hinzu und führen Sie `npm run check:comments -- --base <PR-base>` mit dem tatsächlichen Zielzweig oder SHA aus.
+
 ```sh
 npm run check:docs
 node --experimental-vm-modules --import tsx --test src/tooling/tests/documentation/*.test.js

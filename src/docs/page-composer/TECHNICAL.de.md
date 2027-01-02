@@ -8,7 +8,7 @@ Die Browserfunktion `ui:pageComposer:targetUrl` erwartet `{ path, sectionId, tar
 
 createPageComposer(root, options) erzeugt den Seitenlebenszyklus. Elemente liefern Inhalt und Renderfunktionen; init bindet die Hülle ein und refresh aktualisiert Beschreibungen.
 
-Die editoreigenen Composer-Helfer stellen folgende Verträge bereit. Ihre Quelltextköpfe enthalten Aufrufbeispiele; Seiten verwenden sie normalerweise über `createPageComposer`.
+Die editoreigenen Composer-Helfer stellen folgende Verträge bereit. Seiten verwenden sie normalerweise über `createPageComposer`.
 
 | Helfer                                                                                                                              | Vertrag                                                                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -20,6 +20,28 @@ Die editoreigenen Composer-Helfer stellen folgende Verträge bereit. Ihre Quellt
 | [`resolveResizeAvailability`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-availability.js) | Liefert je Kante/Ecke einen CSS-Zeiger für zulässige Richtungen oder `null`.                                             |
 | [`appendResizeControls`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/resize-controls.js)          | Bindet Geometrie und Kollisionsprüfung des Besitzers an Größenvorschau und Platzierungsänderungen; speichert nicht.      |
 | [`findGridSwap / applyGridSwap`](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/ui/reuse/page-composer/swap-model.js)       | Ermittelt ein zulässiges Tauschziel und übernimmt beide Positionen nach Prüfung des aktuellen Zustands atomar.           |
+
+### Initialisierungsbeispiel
+
+Die Seite liefert Router-`root` und -`signal`, Elementdeskriptoren, aufgelöstes i18n und einen stabilen Einstellungsschlüssel. `init()` baut den Composer auf. Lokalisierter Titel und Untertitel gehören zur Seite.
+
+```js
+import { createPageComposer } from "/static/reuse/page-composer/index.js";
+
+const composer = createPageComposer(root, {
+    signal,
+    allowCustomization: true,
+    elements,
+    preferenceKey: "dashboard-layout",
+    i18n,
+    pageContext: {
+        title: i18n.translate("ui.reuse.dashboard"),
+        subtitle: i18n.translate("ui.app.dashboard.page_subtitle"),
+    },
+});
+
+await composer.init();
+```
 
 ## Konfiguration
 

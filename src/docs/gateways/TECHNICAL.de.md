@@ -6,6 +6,8 @@ Der Gateway-Bootstrap verbindet öffentliche Fachverträge, Routen und optionale
 
 `bootstrap(ctx)` erhält den `GatewayBootstrapContext` mit Capability-, Routen-, Gateway- und UI-Registern, Flow-Zugriff, Adapterpfad und Protokollierung. Ein Gateway deklariert versionierte Fachverträge über `system:contracts`; Adapter können mit `defineContracts(ctx)` eigene Verträge deklarieren.
 
+Verbraucher nutzen die begrenzte Fähigkeitsregistrierung. [Core](/docs/core/technical) definiert Registrierungs- und Suchverträge; `notify:dispatch` gehört dem [Benachrichtigungsgateway](/docs/gateways/notify/technical), nicht den Verbrauchern.
+
 ## Konfiguration
 
 `COGNIS_GATEWAYS_ROOT` und `COGNIS_ADAPTERS_ROOT` bestimmen die Suchpfade. Das Gateway-Manifest enthält `id`, unveränderliche `uuid`, `version` und UUID-basierte `requires`. `documentation` verweist auf die lokalisierten Dateien `docs/README.en.md`, `docs/USAGE.en.md` und `docs/TECHNICAL.en.md`. Der [Dokumentstandard](/docs/standard/technical) definiert die Übersetzungen.

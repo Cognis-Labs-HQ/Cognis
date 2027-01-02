@@ -12,13 +12,6 @@ Move Native Registration or a registered SSO provider to Active and save. SSO al
 
 To invite a user, check your invitation permissions, issue an invitation and ask the recipient to redeem it with the invited address.
 
-A public-signup caller obtains the registered capability. The result contains username, enabled and the provider’s role:
-
-```js
-const register = ctx.capabilities.require("registration:public:register");
-const account = await register({ username, password, email, displayName });
-```
-
 ## Expected Results
 
 Account creation follows the active provider and policy; an invitation remains usable if account persistence fails.

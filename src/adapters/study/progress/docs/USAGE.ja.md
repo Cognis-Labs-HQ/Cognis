@@ -10,11 +10,6 @@
 
 試行を終えて結果を確認し、後で記録した進捗から続けます。
 
-```ts
-const progress = ctx.capabilities.require("study:progress");
-const events = await progress.listEvents(actor, {});
-```
-
 ## 期待される結果
 
 記録は再起動後も残り、信頼された練習は XP の対象になります。修正は履歴を追記します。

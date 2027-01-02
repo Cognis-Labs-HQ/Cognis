@@ -12,13 +12,6 @@ Pindahkan Pendaftaran Lokal atau penyedia SSO terdaftar ke Aktif lalu simpan. Pe
 
 Periksa izin undangan Anda dan buat undangan. Penerima harus menggunakan alamat yang diundang untuk menukarkannya.
 
-Pemanggil pendaftaran publik memperoleh kapabilitas terdaftar. Hasilnya memuat username, enabled, dan peran dari penyedia:
-
-```js
-const register = ctx.capabilities.require("registration:public:register");
-const account = await register({ username, password, email, displayName });
-```
-
 ## Hasil yang Diharapkan
 
 Pembuatan akun mengikuti penyedia dan kebijakan; kegagalan penyimpanan akun tidak memakai undangan.

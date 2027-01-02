@@ -17,8 +17,6 @@ cognisctl share:recipients:users --help
 cognisctl share:approvals:pending --help
 ```
 
-Impor `uiCtx`, wajibkan `share:uiClient`, lalu panggil `getGuestProfile()`. Periksa `Response` yang dikembalikan sebelum membaca payload JSON `{ data }`.
-
 ## Hasil yang Diharapkan
 
 Penerima hanya mendapat akses sumber daya yang dinyatakan; sesi tamu tidak menjadi sesi akun biasa.

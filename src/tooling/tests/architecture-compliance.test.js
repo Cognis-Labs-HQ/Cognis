@@ -372,6 +372,7 @@ const REQUIRED_INSTRUCTION_SNIPPETS = [
     "Any safe opportunity to reduce LOC through consolidation and reusable abstractions should be taken",
     "Move code out of `reuse/` when it only serves one feature surface; keep `reuse/` strictly cross-cutting.",
     "Keep HTML and JS/TS in separate files; do not embed page markup as feature-sized string templates in JS/TS modules.",
+    "Group related files in subject subdirectories, not repeated filename prefixes",
     "Runtime extension modules must use a consistent root layout:",
     "Version updates are atomic repository-wide changes.",
 ];

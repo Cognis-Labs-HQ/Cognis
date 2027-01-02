@@ -4,7 +4,7 @@ Antarmuka publik dan aturan operasional Pemantauan Kinerja.
 
 ## Antarmuka
 
-observability:metrics.record(name, value, labels) merekam nilai terbatas berizin. POST /api/v1/observability/client menerima metrics dan navigation, paling banyak enam belas metrik serta teks terakumulasi 16.384 karakter.
+observability:metrics.record(name, value, labels) merekam nilai terbatas berizin. POST /api/v1/observability/client menerima metrics dan navigation, paling banyak enam belas metrik serta teks terakumulasi 16.384 karakter. Kontributor server memperoleh kapabilitas melalui `ctx.capabilities`.
 
 ## Konfigurasi
 

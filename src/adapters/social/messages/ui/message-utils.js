@@ -1,6 +1,9 @@
 import { normalizeMessageStyle } from "/static/reuse/message-style-options.js";
 import { bytesToHex, hexToBytes } from "/static/reuse/crypto-utils.js";
 import { getCachedEmojiList } from "./emoji-helpers.js";
+import { normalizeReactionEmoji } from "./reuse/reaction/record.js";
+
+export { normalizeReactionEmoji };
 
 const TEXT_ENCODER = new TextEncoder();
 
@@ -19,13 +22,6 @@ export function resolveMessageStyle() {
 
 export function formatHandleNotation(handle) {
     return `@${handle}`;
-}
-
-export function normalizeReactionEmoji(emoji) {
-    return String(emoji ?? "")
-        .trim()
-        .replace(/[\uFE0E\uFE0F]/g, "")
-        .normalize("NFC");
 }
 
 export function emojiDisplayName(emoji, i18n) {
@@ -75,10 +71,6 @@ export async function decryptMessageOrReturnPlaintext(key, message) {
     }
 }
 
-export function stableJson(value) {
-    return JSON.stringify(value);
-}
-
 export function imageExtensionFromType(type) {
     const normalized = (type || "").split(";")[0].toLowerCase();
     if (normalized === "image/png") return "png";
@@ -92,16 +84,12 @@ export function parseEncodedPayload(rawPayload) {
     const parseCandidates = [normalizedRawPayload];
     try {
         parseCandidates.unshift(decodeURIComponent(normalizedRawPayload));
-    } catch {
-        // continue with raw payload candidate below
-    }
+    } catch {}
     for (const candidate of parseCandidates) {
         try {
             const parsed = JSON.parse(candidate);
             if (Array.isArray(parsed)) return parsed;
-        } catch {
-            // continue to next candidate
-        }
+        } catch {}
     }
     return [];
 }

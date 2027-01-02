@@ -56,7 +56,7 @@ Penyedia bahasa memasok skema, konstruktor, dan paket versi. Filter serta presen
 
 ## Perilaku
 
-### Spesifikasi Teknis
+### Format impor Pustaka
 
 Setiap entri memerlukan `key` lokal unik, `schemaId` terpasang, `layer`, `label`, serta semua bidang dan hubungan wajib lapisan tersebut. Cognis menerapkan nilai bawaan konstruktor dan versi skema saat ini. Kunci pelokalan definisi dibuat otomatis. Karakter atomik dan partikel hanya dapat dibuat penyedia konten. Pola goresan harus mengikuti format terstruktur tervalidasi yang digunakan penyusun kartu.
 
@@ -688,7 +688,7 @@ Permintaan menampilkan pratinjau kartu biasa. Buka kartu usulan yang masih menun
 
 Kontrol penelusuran menyediakan filter teks langsung untuk kartu yang sudah dimuat pada halaman, digabungkan dengan filter dan favorit yang dipilih.
 
-### Spesifikasi Teknis
+### Cakupan tutorial
 
 | Halaman / bagian                               | Panduan              | Akses          |
 | ---------------------------------------------- | -------------------- | -------------- |
@@ -697,7 +697,7 @@ Kontrol penelusuran menyediakan filter teks langsung untuk kartu yang sudah dimu
 | `^/study/(?:library/)?requests(?:/\|$)`        | Permintaan Pustaka   | Pengguna masuk |
 | `^/study/library(?:/\|$)` · `.library-browser` | Administrasi Pustaka | Administrator  |
 
-Perilaku ini dijelaskan dalam [kontrak bersama](/docs/adapters/social/messages/technical).
+Perilaku ini dijelaskan dalam [kontrak bersama](/docs/tutorials).
 
 `scope` membatasi target dan penemuan. `visibleWhen` opsional memerlukan satu elemen terlihat tanpa membatasi target ke turunannya; target tetap berada dalam akar komponen. Administrasi Pustaka memakainya untuk visibilitas browser sambil menyoroti pencarian di bilah samping. Selektor tidak valid menggagalkan registrasi dan membersihkan pemilik.
 

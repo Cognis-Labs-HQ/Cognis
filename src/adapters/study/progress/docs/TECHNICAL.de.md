@@ -12,6 +12,8 @@ Authentifizierte Clients senden Korrekturen an `/api/v1/study/progress/events/co
 
 Der gewöhnliche Ereignis-Endpunkt lehnt `compensatesEventId` ab; Clients müssen den Korrektur-Endpunkt verwenden, damit Zielautorisierung und Bereichsprüfung immer ausgeführt werden. Der persistente Speicher erzwingt atomar genau eine Korrektur pro Ziel, auch bei gleichzeitig eintreffenden Korrekturanfragen.
 
+Die Abfragesignatur lautet `study:progress.listEvents(actor: ProgressActor, filters?: ProgressFilters): Promise<LearningEvent[]>`; nur autorisierte Ereignisse passend zu den optionalen Filtern werden zurückgegeben.
+
 ## Konfiguration
 
 Fortschritt nutzt den aktiven DB-Executor. Abfragen filtern Akteur, Inhaltsbereich und inklusive Zeiten; bestätigte Übungen sind von Rohimport getrennt.
@@ -23,13 +25,6 @@ Fortschritt nutzt den aktiven DB-Executor. Abfragen filtern Akteur, Inhaltsberei
 Gemeinsame Typen für Fortschrittsereignisse, Akteure, Projektionen und Fähigkeiten liegen in gateways/study/reuse/progress.ts. Das Gateway importiert dafür keinen optionalen Adapter-Einstiegspunkt mehr; der Adapter implementiert dieselbe Fähigkeit und behält seine öffentlichen Exporte. JSON für Ereignisse und Korrekturen ist auf 60.000 Bytes begrenzt; größere Anfragen liefern vor der Aufzeichnung 413. Datenschutz, Klassenprüfungen, Korrekturen, Belohnungen und Neuaufbau bleiben aktiv.
 
 Der Fortschrittsadapter zeichnet unveränderliche, idempotente Lernereignisse auf und erstellt daraus wiederherstellbare Projektionen. Jedes Ereignis enthält Akteur, kanonischen Inhalt samt Revision, Aktivität und Geltungsbereich, Versuchsergebnis, Hinweise, Dauer, Abschlussstatus und begrenzte Metadaten.
-
-### Verwendung
-
-```ts
-const progress = ctx.capabilities.require("study:progress");
-const events = await progress.listEvents(actor, {});
-```
 
 ### Fähigkeit und Ablauf
 

@@ -32,6 +32,8 @@ Public signup uses `registration:public:isEnabled` to discover availability and 
 
 Registration extends `gateAccountCreation` for account-creation authorization and `constructRegistrationUi` for form composition. A completion provider contributes a descriptor with `onboardingOperations` and exports `completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })`. `executeOnboarding(operation, input)` returns the operation result. Auth supplies the browser client through ctx. A provider can export `prepareRegistration({ values, invite, signal, i18n, descriptor })` to collect a decision before account creation. Returning `false` cancels the attempt. Its result is passed as `prepared` only to that provider’s completion handler.
 
+`registration:public:register({ username, password, email?, displayName? })` resolves through the owning gateway capability and returns the account result (`username`, `enabled`, `role`).
+
 ## Configuration
 
 Invitation policy and enabled registration providers determine who may create accounts and invitations. Tokens and registration state are persisted through the DB gateway.

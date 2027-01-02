@@ -18,6 +18,8 @@ Events and rebuildable projections are persisted through the DB gateway so learn
 
 The ordinary event endpoint rejects `compensatesEventId`; clients must use the corrections endpoint so target authorization and scope validation always run. The persistent store enforces one correction per target atomically, including when correction requests arrive concurrently.
 
+The query signature is `study:progress.listEvents(actor: ProgressActor, filters?: ProgressFilters): Promise<LearningEvent[]>`; only authorized events matching the optional filters are returned.
+
 ## Configuration
 
 Progress uses the active DB executor. Event queries accept actor, content scope and inclusive time filters; trusted practice recording is separate from raw event import.

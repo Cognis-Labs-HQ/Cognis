@@ -1,6 +1,11 @@
+import { relativeUiImports } from "../reuse/ui-source.js";
+import * as reactionRecord from "../../ui/reuse/reaction/record.js";
 import * as messageCategories from "../../ui/search-categories.js";
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { JSDOM } from "jsdom";
+import * as threadDom from "../../ui/thread/dom.js";
+import * as threadData from "../../ui/thread/data.js";
 import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
 
 export function deferred() {
@@ -22,6 +27,9 @@ export async function until(predicate) {
 }
 
 export class Element extends EventTarget {
+    static [Symbol.hasInstance](value) {
+        return super[Symbol.hasInstance](value) || value?.nodeType === 1;
+    }
     listeners = new Map();
     addEventListener(type, listener, options) {
         this.listeners.set(type, listener);
@@ -69,6 +77,13 @@ export function createRoomFixture() {
             "messages-typing-status",
         ].map((id) => [id, new Element()]),
     );
+    const thread = new JSDOM("<div></div>").window.document.querySelector(
+        "div",
+    );
+    thread.listeners = new Map();
+    thread.addEventListener = (type, listener) =>
+        thread.listeners.set(type, listener);
+    elements["messages-thread-list"] = thread;
     const storage = new Map([["cognis_account", "reader"]]);
     const controller = new AbortController();
     const state = {
@@ -123,17 +138,20 @@ export function createRoomFixture() {
                 "/static/reuse/message-style-options.js": {},
                 "/static/reuse/crypto-utils.js": {},
                 "./emoji-helpers.js": {},
+                "./reuse/reaction/record.js": reactionRecord,
             },
             { TextEncoder },
         ),
         normalizeReactionEmoji: String,
-        stableJson: JSON.stringify,
         decryptMessageOrReturnPlaintext: (...args) => state.decrypt(...args),
         emojiDisplayName: String,
         formatHandleNotation: String,
         resolveMessageStyle: () => "default",
     };
     const dependencies = {
+        "./thread/dom.js": threadDom,
+        "./reuse/reaction/record.js": reactionRecord,
+        "./thread/data.js": threadData,
         "./offline-client.js": { messagesFetch: fetch },
         "./reaction-state.js": { nextReactionState: () => true },
         "/static/reuse/offline-state.js": { isOffline: () => false },
@@ -219,7 +237,7 @@ export function createRoomFixture() {
     const load = (filename) =>
         loadTestModule(
             new URL(`../../ui/${filename}`, import.meta.url),
-            dependencies,
+            relativeUiImports(filename, dependencies),
             context,
         );
     dependencies["/static/reuse/offline-identity.js"] = loadTestModule(
@@ -232,9 +250,13 @@ export function createRoomFixture() {
     );
     dependencies["./read-state.js"] = load("read-state.js");
     dependencies["./typing-state.js"] = load("typing-state.js");
+    dependencies["./reuse/reaction/markup.js"] = load(
+        "reuse/reaction/markup.js",
+    );
     dependencies["./room-render.js"] = load("room-render.js");
+    dependencies["./thread/reactions.js"] = load("thread/reactions.js");
     dependencies["./message-render.js"] = load("message-render.js");
-    dependencies["./thread-actions.js"] = load("thread-actions.js");
+    dependencies["./thread/actions.js"] = load("thread/actions.js");
     state.renderThread = dependencies["./message-render.js"].renderThread;
     state.create = () =>
         load("room-state.js").createMessagesRoomState({

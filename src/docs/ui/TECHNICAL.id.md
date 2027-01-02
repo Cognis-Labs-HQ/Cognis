@@ -11,6 +11,20 @@ Host browser memiliki perutean, tampilan bersama, pelokalan, dan pemulihan aset 
 Pembuat formulir bersama mengelompokkan setiap judul kolom dan penanda wajibnya dalam satu wadah teks. Label dapat membungkus pada formulir sempit; penanda menggunakan spasi tanpa pemisah baris dan tetap sejajar, bukan menjadi bagian kisi tersendiri. Label kontrol asli, atribut wajib, tautan pada label, dan tombol keterangan tetap berfungsi. `setFieldRequired` memperbarui judul yang sama untuk kolom teks, pilihan, area teks, kotak centang, dan tombol radio.
 Judul mencegah pemisahan antara isi dan penandanya, sementara teks label di dalamnya tetap dapat membungkus, termasuk kata panjang tanpa spasi.
 
+### API pelokalan
+
+Katalog Core memakai `src/ui/languages/<locale>/strings.xml` dengan entri setiap bahasa yang didukung; kunci bersama menggunakan `ui.reuse.*`, kunci khusus halaman menggunakan `ui.app.<page>.*`. Komponen memiliki ruang nama masing-masing. `createI18n(options?)` memperoleh lokal dan menyediakan `translate(key)`; `applyStaticTranslations(i18n, root = document)` menyelesaikan teks statis `data-i18n` dan atribut `data-i18n-placeholder`, `data-i18n-aria-label`, serta `data-i18n-alt` setelah render.
+
+```js
+const i18n = await createI18n();
+element.textContent = i18n.translate("ui.reuse.save");
+applyStaticTranslations(i18n, root);
+```
+
+```html
+<span data-i18n="ui.reuse.save"></span>
+```
+
 ## Konfigurasi
 
 Bahasa, tema, dan fon berasal dari Pengaturan akun. Label bersama memakai kunci datar `ui.reuse.*`; katalog komponen memakai namespace pemilik. Resolusi mencoba bahasa terpilih lalu Inggris; kunci Inggris yang hilang merupakan galat. Permukaan memakai token tema. [Profile](/docs/adapters/social/profile/technical) memiliki penyimpanan preferensi akun.

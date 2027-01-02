@@ -6,6 +6,19 @@ Die synchrone Passphrasenfunktion wählt unabhängige Wörter kryptografisch zuf
 
 reuse:generatePassphrase ist eine synchrone ctx-Fähigkeit mit String-Ergebnis. Ungültige Anzahl oder Länge löst RangeError aus, Typ oder Schreibweise TypeError.
 
+### Quelle und Integrationsbeispiel
+
+Die Integration bezieht den Generator aus der begrenzten Fähigkeitsregistrierung. Speicherung und Autorisierung liegen beim Verbraucher, nicht beim Generator.
+
+```js
+const generatePassphrase = ctx.capabilities.require("reuse:generatePassphrase");
+const passphrase = generatePassphrase({
+    words: 6,
+    separator: "-",
+    capitalization: "titlecase",
+});
+```
+
 ## Konfiguration
 
 words muss eine sichere Ganzzahl von 1 bis 128 sein. separator ist standardmäßig ein Bindestrich mit höchstens sechzehn Zeichen. capitalization erlaubt lowercase, uppercase oder titlecase.
@@ -22,8 +35,4 @@ Jedes Wort wird mit Node crypto.randomInt gewählt. Erzeugung speichert oder aut
 
 ## Referenz
 
-### Technische Spezifikation
-
-Die Capability akzeptiert eine positive Wortanzahl in `words` sowie optionale Einstellungen für `separator` und `capitalization`. Für die Großschreibung stehen `lowercase`, `uppercase` und `titlecase` zur Verfügung; standardmäßig werden kleingeschriebene Wörter mit Bindestrichen getrennt.
-
-Der Generator wählt jedes Wort mit der kryptografischen Zufallsquelle von Node.js aus. Aufrufer sollten genügend Wörter für ihre Sicherheitsanforderungen anfordern und dürfen erzeugte Passphrasen nicht protokollieren.
+- [src/api/reuse/passphrase.ts](https://github.com/Cognis-Labs-HQ/Cognis/blob/HEAD/src/api/reuse/passphrase.ts)

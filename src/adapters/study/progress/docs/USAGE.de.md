@@ -10,11 +10,6 @@ Praktische Abläufe für Lernfortschritt.
 
 Beende einen Versuch, prüfe das Ergebnis und kehre später mit dem gespeicherten Fortschritt zurück.
 
-```ts
-const progress = ctx.capabilities.require("study:progress");
-const events = await progress.listEvents(actor, {});
-```
-
 ## Erwartete Ergebnisse
 
 Ereignisse überstehen Neustarts; bestätigte Übungen können XP gewähren. Korrekturen ergänzen statt überschreiben.

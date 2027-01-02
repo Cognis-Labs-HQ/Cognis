@@ -16,6 +16,8 @@ Die Startaufnahmen verwenden das offline betriebene mehrsprachige neuronale Koko
 
 Audio wird erst abgerufen, wenn Lernende die Wiedergabe anfordern; das bloße Öffnen einer Karte löst keine Audioanfrage aus. Wiedergabefehler verwenden den lokalisierten Toast des Hosts und strukturierte Protokolle. Satzbestandteile behalten ihre gewählten Transformationsdeskriptoren; der authentifizierte Audioendpunkt leitet die gesprochene Form aus dem Schema ab, statt beliebigen Anzeigetext anzunehmen. Englische Buchstabenkombinationen werden aus ihren verfassten IPA-Phonemen synthetisiert, während Alphabetaufnahmen Buchstabennamen sprechen.
 
+Der Study-Client plant das Löschen von Bibliothekseinträgen über `POST /api/v1/study/library/entries/deletion-plan` mit `{ entryIds }` und liefert die Antwortdaten des Servers. Der schreibgeschützte Plan berücksichtigt gespeicherte Schemaversionen und auch nicht angezeigte abhängige Karten.
+
 ## Konfiguration
 
 Spracheinschreibung bestimmt Navigation und Inhalte. Module und Adapter registrieren Übungen, Wörterbücher und Seiten; fehlende Anbieter entfernen ihre eigenen Optionen.
@@ -39,12 +41,6 @@ Satzkarten können ein optionales Audiofeld besitzen. Beim ersten Abspielen prü
 ### Transformierte Satzaudios erhalten
 
 Die Satzzusammenstellung fordert die ausgewählte transformierte Schreibweise und erste Aussprache einschließlich mehrstufiger Pfade an. Fehlt die Variantenaufnahme, schlägt die Wiedergabe ausdrücklich fehl, statt Ausspracheverweisen der Grundform zu folgen. Dies gilt auch für direkte Variantenwiedergabe und verschachtelte Bestandteile.
-
-### Verwendung
-
-Der Server plant die Löschbestätigung anhand der gespeicherten Schemaversionen und berücksichtigt abhängige Karten, die auf der aktuellen Seite fehlen. Der Study-Gateway-Client stellt die schreibgeschützte Löschprüfung bereit.
-
-`POST /api/v1/study/library/entries/deletion-plan`
 
 ### Study-Navigation
 
@@ -212,19 +208,19 @@ Das japanische Sortierwerkzeug akzeptiert `--dictionary <JMdict.gz> --kanji-dict
 
 Die automatische Zusammensetzung benötigt Aufnahmen für ihre gesprochenen Bestandteile. Fehlende Aufnahmen bleiben ausdrückliche Fehler und lassen sich über das normale Audio-Upload-Feld ergänzen. Nicht mit dem Paketalphabet verknüpfbare Schreibweisen behalten Quelltext und Bedeutungen ohne erfundene Schreibverweise.
 
-### Technische Spezifikation
+### Löschen und Lokalisieren der Bibliothek
 
 `{ "entryIds": ["entry-id"] }` → `{ "data": { "entryIds": ["entry-id"], "entries": [{ "id": "entry-id", "label": "..." }] } }`
 
 Fehlende Übersetzungen abrufen verwendet `POST /api/v1/study/library/definitions/localize` mit `{ translations, languages }`. Fehlende UI-Sprachen werden über `localization:translateString` angefordert, vorhandene Übersetzungen bleiben erhalten. Bei fehlenden oder fehlerhaften Anbietern werden `missingLanguages` gemeldet. Fehlende Texte können bearbeitet werden; englische Texte werden nicht in andere Sprachfelder kopiert. Die Aktion steht auch beim manuellen Hinzufügen von Definitionen bereit.
 
-### Technische Spezifikation
+### Vertrag der Sprachnavigation
 
 Sprachgalerien bestimmen die Sprache aus dem Pfad und filtern sichtbare Decks über den öffentlichen Study-Vertrag. Deckdetails identifizieren Sprache und Deck-UUID; ein Sprachwechsel öffnet die entsprechende Galerie. Flüchtige Abfragedaten werden nicht in Navigations-URLs übernommen.
 
 Study verwendet für adaptereigene Links wie Anfragen die lokalisierten `navigationLabels` aktiver Adapterrouten. Deren Übersetzungsschlüssel werden nicht über das Sprachpaket des Gateways aufgelöst. Die Auswahl erfolgt nach genauer UI-Sprache, Basissprache und anschließend Englisch; Study-eigene Links verwenden weiterhin die XML-Ressourcen des Gateways.
 
-### Technische Spezifikation
+### Tutorialabdeckung
 
 | Seite / Bereich                     | Anleitung         | Zugriff             |
 | ----------------------------------- | ----------------- | ------------------- |

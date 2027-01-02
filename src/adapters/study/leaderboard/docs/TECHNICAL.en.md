@@ -6,6 +6,8 @@ The public interfaces and operational rules of Leaderboard.
 
 study:leaderboard registers definitions, cohorts and participation and provides requestTableModel and queryStandings. Authenticated GET /api/v1/study/leaderboard/definitions and /standings expose the reader interface.
 
+`study:leaderboard.requestTableModel(query: StandingsQuery, locale: string): Promise<LeaderboardTableModel>` returns the localized accessible table; `queryStandings(query)` returns the neutral rows and total.
+
 ## Configuration
 
 Providers register definitions with ranking criteria, evidence minimums, windows and cohort policies. Participation and cohort assignments are persisted through awaited capability operations.

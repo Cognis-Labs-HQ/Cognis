@@ -23,7 +23,8 @@ export function documentName(kind, language) {
 }
 
 export function validateMarkdown(markdown, kind, language) {
-    const { prose, issues, hasCode } = markdownLayout(markdown);
+    const { prose, issues, hasCode, codeLanguages, hasHttpContract } =
+        markdownLayout(markdown);
     issues.push(...contentIssues(prose));
     const headings = [...prose.matchAll(/^(#{1,6})\s+(.+)$/gm)];
     if (
@@ -43,6 +44,24 @@ export function validateMarkdown(markdown, kind, language) {
     for (let index = 1; index < headings.length; index++) {
         if (headings[index][1].length > headings[index - 1][1].length + 1)
             issues.push(`Skipped heading level: ${headings[index][2]}`);
+    }
+    const siblingHeadings = new Map();
+    for (const heading of headings) {
+        const level = heading[1].length;
+        for (const nestedLevel of siblingHeadings.keys()) {
+            if (nestedLevel > level) siblingHeadings.delete(nestedLevel);
+        }
+        const title = heading[2]
+            .replace(/\s+#+\s*$/, "")
+            .normalize("NFKC")
+            .trim()
+            .replace(/\s+/g, " ")
+            .toLowerCase();
+        const siblings = siblingHeadings.get(level) ?? new Set();
+        if (siblings.has(title))
+            issues.push(`Duplicate sibling heading: ${heading[2]}`);
+        siblings.add(title);
+        siblingHeadings.set(level, siblings);
     }
     const firstSection = prose.indexOf("\n## ");
     const introduction = prose
@@ -93,7 +112,22 @@ export function validateMarkdown(markdown, kind, language) {
             ))
     )
         issues.push(
-            "README is for non-technical readers; move examples to USAGE and endpoints to TECHNICAL",
+            "README is for non-technical readers; move user procedures and operator examples to USAGE, developer integration examples and API contracts to TECHNICAL",
+        );
+    if (
+        kind === "usage" &&
+        (hasHttpContract ||
+            [...codeLanguages].some((codeLanguage) =>
+                /^(?:js|javascript|ts|typescript|jsx|tsx|mjs|cjs|mts|cts)$/.test(
+                    codeLanguage,
+                ),
+            ) ||
+            /\bctx\.(?:capabilities|requireCapability|contributeCapability|registerFlow)\b|\buiCtx\.capabilities\b/.test(
+                prose,
+            ))
+    )
+        issues.push(
+            "Developer integration examples belong in TECHNICAL, not USAGE",
         );
     return issues;
 }

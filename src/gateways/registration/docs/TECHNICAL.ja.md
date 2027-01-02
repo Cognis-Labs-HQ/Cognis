@@ -32,6 +32,8 @@
 
 登録はアカウント作成の認可に `gateAccountCreation` を、フォームの構成に `constructRegistrationUi` を拡張します。完了処理プロバイダーは `onboardingOperations` を含む記述子を提供し、`completeRegistration({ values, invite, signal, i18n, descriptor, executeOnboarding })` を公開します。`executeOnboarding(operation, input)` は操作の結果を返します。Auth は ctx 経由でブラウザークライアントを提供します。 プロバイダーは `prepareRegistration({ values, invite, signal, i18n, descriptor })` を公開して、アカウント作成前に利用者の判断を求められます。`false` を返すと作成を中止します。結果はそのプロバイダーの完了ハンドラーだけに `prepared` として渡します。
 
+`registration:public:register({ username, password, email?, displayName? })` は担当ゲートウェイのケイパビリティを通じて実行し、アカウントの結果（`username`、`enabled`、`role`）を返します。
+
 ## 設定
 
 招待のポリシーと有効な登録プロバイダーにより、アカウントと招待を作成できる人を決定します。トークンと登録状態はデータベースのゲートウェイを通じて保存します。

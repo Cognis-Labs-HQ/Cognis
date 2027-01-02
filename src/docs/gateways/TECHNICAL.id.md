@@ -6,6 +6,8 @@ Bootstrap gateway menghubungkan kontrak domain publik, rute, dan adaptor opsiona
 
 `bootstrap(ctx)` menerima `GatewayBootstrapContext`: registry kapabilitas, rute, gateway dan UI, akses flow, akar adaptor, serta logging. Gateway mendeklarasikan kontrak domain berversi melalui `system:contracts`; adaptor dapat mendeklarasikan kontraknya dengan `defineContracts(ctx)`.
 
+Konsumen memakai registri kapabilitas yang dibatasi. [Inti](/docs/core/technical) mendefinisikan kontrak registrasi dan pencarian; `notify:dispatch` dimiliki [Gateway Notifikasi](/docs/gateways/notify/technical), bukan konsumennya.
+
 ## Konfigurasi
 
 `COGNIS_GATEWAYS_ROOT` dan `COGNIS_ADAPTERS_ROOT` menentukan akar penemuan. Manifes gateway menyatakan `id`, `uuid` tetap, `version`, serta `requires` berbasis UUID. `documentation` menunjuk keluarga lokal `docs/README.en.md`, `docs/USAGE.en.md`, dan `docs/TECHNICAL.en.md`. [Standar dokumen](/docs/standard/technical) menentukan seluruh terjemahan.

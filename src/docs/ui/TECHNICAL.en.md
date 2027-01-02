@@ -11,6 +11,20 @@ The browser host owns routing, shared presentation, localization and public-asse
 The shared form builder groups each field heading and its required marker in one text container. Labels can wrap in narrow forms. A nonbreaking space keeps the required marker inline with its label. Native control labels, required attributes, rich label links and tooltip buttons retain their roles. `setFieldRequired` updates the same heading for text, select, textarea, checkbox and radio fields.
 The heading prevents a break between its content and marker while the inner label content permits wrapping, including long unbroken words.
 
+### Localization API
+
+Core catalogs use `src/ui/languages/<locale>/strings.xml` with an entry for each supported language; shared keys use `ui.reuse.*`, page-specific keys use `ui.app.<page>.*`. Components own their separate namespaces. `createI18n(options?)` resolves the locale and provides `translate(key)`; `applyStaticTranslations(i18n, root = document)` resolves static `data-i18n` text, `data-i18n-placeholder`, `data-i18n-aria-label` and `data-i18n-alt` attributes after rendering.
+
+```js
+const i18n = await createI18n();
+element.textContent = i18n.translate("ui.reuse.save");
+applyStaticTranslations(i18n, root);
+```
+
+```html
+<span data-i18n="ui.reuse.save"></span>
+```
+
 ## Configuration
 
 Language, theme and font come from account Settings. Shared labels use flat `ui.reuse.*` keys; component catalogs use their owner namespace. The resolver tries the selected language and then English; an absent English key is an error. Visual surfaces use theme tokens. [Profile](/docs/adapters/social/profile/technical) owns account preference persistence.

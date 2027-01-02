@@ -12,6 +12,8 @@ Copy the three role templates for each language from `.github/documentation/` in
 
 Declare the English README, USAGE and TECHNICAL paths in a component manifest. Core topics are discovered by directory and do not need a separate manifest. Run these commands from the repository root:
 
+For an existing topic, inspect the three documents together and locate the corresponding routes, exported types, capability registrations and owner tests with `rg`. Update existing sections rather than appending release notes. Put API signatures and integration examples in Technical, and actual user/operator procedures in Usage. Review the same change across all four languages; link shared contracts to their owner. Use Git diff to detect incidental changes. Run targeted checks first, then the full documentation check before opening or updating a PR. For source changes, stage new files and run `npm run check:comments -- --base <PR-base>` using the actual target branch or SHA.
+
 ```sh
 npm run check:docs
 node --experimental-vm-modules --import tsx --test src/tooling/tests/documentation/*.test.js

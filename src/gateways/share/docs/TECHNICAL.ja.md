@@ -12,6 +12,8 @@
 
 `share:resolveDelegatedAccess` は、ゲストクレームと対象の `resourceType`、`resourceId`、`requiredCapability` を受け取ります。Share はトークンの元リソースを解決し、`{ source, target }` を渡して `resolve-share-delegated-access` を実行します。元リソースのフックが認可するには、元と対象の正確な識別子、空でない `sourceCapability`、`allowedCapabilities` を返す必要があります。Share は元のトークンが `sourceCapability` を許可していることを独立して検証し、識別子やケイパビリティが一致しない場合は安全に拒否します。対象コンポーネントが元プロバイダーを import したり名前で参照したりすることはありません。
 
+ブラウザーケイパビリティ `share:uiClient` は `getGuestProfile(): Promise<Response>` を公開し、`GET /api/v1/share/guest-profile` を取得します。呼び出し側は JSON の `{ data }` を読む前に応答ステータスを確認します。
+
 ## 設定
 
 共有可能な宣言で描画とゲスト API の範囲を指定します。共有ごとに権限、相手、期限、保護を保存し、入力画面は方式が管理します。
@@ -130,13 +132,11 @@ Shareでは、発行・更新・一覧取得の機能が返すトークンのフ
 
 ## リファレンス
 
-### 技術仕様
-
-クライアントは `/api/v1/share/guest-profile` を所有し、元の `Response` を返し、認証と接続処理をホスト API クライアントへ委ねます。プロバイダーは Share ゲートウェイが有効な場合だけ動作するため、マウント時に必要とするルートは `share:uiClient` を宣言する必要があります。
+### 共有トリガー契約
 
 共有アクションを描画するブラウザーコンポーネントは `share:uiGateway` を要求し、`mountTrigger(container, options)` を呼び出します。ローカライズ済みのアイコンとラベル、操作結果に応じたスタイル、ゲストセッションでの非表示、破棄ハンドルはゲートウェイが所有し、利用側はコンテナと起動コールバックだけを渡します。
 
-### 技術仕様
+### チュートリアルの対象
 
 | ページ・画面 | ガイド       | アクセス           |
 | ------------ | ------------ | ------------------ |

@@ -10,11 +10,6 @@ Feature availability depends on installed components and their required dependen
 
 Inspect a component's dependency status, enable an allowed component and verify its contributed action appears in its owning page.
 
-```ts
-const record = ctx.requireCapability("engagement:recordActivity");
-await record(activity);
-```
-
 ## Expected Results
 
 Features contribute capabilities during their active lifetime; disabling them removes owned registrations.

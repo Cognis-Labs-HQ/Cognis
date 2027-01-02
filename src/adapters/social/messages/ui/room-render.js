@@ -1,7 +1,6 @@
 import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { resolveMemberDisplayName } from "/static/reuse/member-display-name.js";
-import { stableJson } from "./message-utils.js";
 
 const profileAvatars = () => {
     const capability = uiCtx.capabilities.get("ui:profileAvatarRenderer");
@@ -13,7 +12,7 @@ const buildProfileAvatarMarkup = (options) =>
 const isProfileAvatarUnavailable = (key) => profileAvatars().isUnavailable(key);
 
 export function messageRenderSignature(messages, pendingRequest) {
-    return stableJson({
+    return JSON.stringify({
         pendingRequest: pendingRequest
             ? {
                   id: pendingRequest.id,
@@ -25,6 +24,10 @@ export function messageRenderSignature(messages, pendingRequest) {
             id: message.id,
             createdAt: message.createdAt,
             senderId: message.senderId,
+            senderHandle: message.senderHandle,
+            senderDisplayName: message.senderDisplayName,
+            senderAvatarKey: message.senderAvatarKey,
+            queued: message.queued,
             contentType: message.contentType,
             ciphertext: message.ciphertext,
             iv: message.iv,
@@ -34,16 +37,20 @@ export function messageRenderSignature(messages, pendingRequest) {
                 emoji: reaction.emoji,
                 count: reaction.count,
                 reactedByMe: reaction.reactedByMe,
+                reactedBy: reaction.reactedBy,
             })),
             readBy: (message.readBy ?? []).map((reader) => ({
                 accountId: reader.accountId,
+                handle: reader.handle,
+                displayName: reader.displayName,
+                avatarKey: reader.avatarKey,
             })),
         })),
     });
 }
 
 export function roomListRenderSignature(rooms, selectedRoomId) {
-    return stableJson({
+    return JSON.stringify({
         selectedRoomId,
         rooms: rooms.map((room) => ({
             id: room.id,
@@ -184,7 +191,6 @@ function renderRoomAvatar(room, currentAccountId) {
     });
 }
 
-/** @param {object} i18n Localized labels. @returns {string} Conversation selection prompt. */
 export function renderConversationPrompt(i18n) {
     return `<p class="messages-empty">${escapeHtml(i18n.translate("module.social.messages.choose_conversation"))}</p>`;
 }
