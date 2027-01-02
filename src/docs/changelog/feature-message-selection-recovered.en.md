@@ -46,6 +46,10 @@ Group thread and reusable reaction modules under their subject directories. All 
 
 Restore the substantive original instructions, acceptance examples and maintainer review precedents as mandatory subject-specific guides. The canonical startup instructions link every guide and keep the existing loading budget. Current interfaces and documentation rules replace superseded paths and comment requirements; detailed guidance remains discoverable before changes.
 
+## Guidance validation boundary
+
+Validate mandatory contributor guide links as repository paths and retain the root declaration as the authoritative companion inventory. Published product documents remain subject to localized variants and pretty documentation URLs.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

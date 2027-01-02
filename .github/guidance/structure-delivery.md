@@ -105,6 +105,8 @@ Do not append to or recreate a global monolithic changelog file. Existing change
 
 ### Component documentation contract
 
+Repository contributor instructions and root-declared guidance companions are engineering instructions, not published application documentation. Their repository-relative links must resolve to existing source or guidance files; do not invent in-app routes or duplicate them into the four localized product-document bundles. The startup-guidance retention and link checks verify this separate contract. All other documentation remains subject to its established locale and pretty-link requirements.
+
 Documentation must contain component-specific instructions verified against current source: methods, paths, configuration fields, defaults, permissions, persistence and integration limits. Do not treat a declared schema as a working transport implementation. Keep procedures in Usage and contracts in Technical; reject generic filler and broken source references.
 
 GitHub source-file links must use the repository default-branch alias `blob/HEAD` (or `raw/HEAD` for raw files), never a commit, tag or named branch. These links follow current source even from archived documentation. Changelog commit links remain immutable provenance.

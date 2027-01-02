@@ -8,6 +8,11 @@ import {
     changelogLinkIssues,
 } from "../../reuse/documentation/content.js";
 
+import {
+    declaredGuidancePaths,
+    guidanceLinkIssues,
+} from "../../reuse/documentation/guidance.js";
+
 const ROOT = resolve(import.meta.dirname, "../../../..");
 
 test("changelogs identify their feature branch and commits", () => {
@@ -84,13 +89,33 @@ test("startup guidance references every detailed companion and retains review pr
         .filter((name) => name.endsWith(".md"))
         .map((name) => `${directory}/${name}`)
         .sort();
-    const linked = [
-        ...new Set(
-            instructions.match(/\.github\/guidance\/[A-Za-z0-9-]+\.md/g),
-        ),
-    ].sort();
+    const linked = declaredGuidancePaths(instructions);
     assert.ok(files.length > 0);
     assert.deepEqual(linked, files);
+    assert.deepEqual(
+        files.flatMap((file) =>
+            guidanceLinkIssues(
+                ROOT,
+                file,
+                readFileSync(resolve(ROOT, file), "utf8"),
+            ),
+        ),
+        [],
+    );
+    assert.deepEqual(
+        declaredGuidancePaths(
+            "See .github/guidance/README.md and src/docs/README.md",
+        ),
+        [".github/guidance/README.md"],
+    );
+    assert.equal(
+        guidanceLinkIssues(
+            ROOT,
+            ".github/guidance/README.md",
+            "[missing](missing-reference.md)",
+        ).length,
+        1,
+    );
     const detailedGuidance = [
         instructions,
         ...files.map((file) => readFileSync(resolve(ROOT, file), "utf8")),

@@ -46,6 +46,10 @@ Thread-Module und wiederverwendbare Reaktionsmodule liegen in ihren Themenverzei
 
 Die substanziellen ursprünglichen Anweisungen, Akzeptanzbeispiele und Maintainer-Reviews bleiben als verpflichtende themenspezifische Leitfäden erhalten. Die kanonischen Startanweisungen verlinken alle Leitfäden und bleiben innerhalb des Ladebudgets. Aktuelle Schnittstellen und Dokumentationsregeln ersetzen veraltete Pfade und Kommentaranforderungen; die detaillierten Vorgaben sind vor Änderungen auffindbar.
 
+## Prüfgrenze für Beitragsregeln
+
+Verpflichtende Leitfadenlinks werden als Repository-Pfade geprüft; die Startanweisungen bleiben das maßgebliche Verzeichnis der Leitfäden. Veröffentlichte Produktdokumente benötigen weiterhin lokalisierte Varianten und lesbare Dokumentations-URLs.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

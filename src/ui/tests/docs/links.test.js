@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { linkShortCommitReferences } from "../../reuse/commit-links.js";
+import { repositoryGuidancePaths } from "../../../tooling/reuse/documentation/guidance.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
+const guidance = new Set(repositoryGuidancePaths(ROOT));
 const OLD_DOCUMENT_FILE_URL_PATTERNS = [
     {
         label: "inline markdown link",
@@ -59,6 +61,7 @@ function lineNumberAt(content, index) {
 test("docs links use pretty docs URLs instead of markdown file URLs", () => {
     const offenders = [];
     for (const file of listTrackedDocumentFiles()) {
+        if (guidance.has(file)) continue;
         const content = readFileSync(join(ROOT, file), "utf8");
         for (const { label, pattern } of OLD_DOCUMENT_FILE_URL_PATTERNS) {
             pattern.lastIndex = 0;
@@ -114,6 +117,7 @@ test("unsuffixed markdown docs have localized variants", () => {
         ".github/copilot-instructions.md",
         "AGENTS.md",
         "TODO.md",
+        ...guidance,
     ]);
     const missingExemptions = [...exemptUnsuffixedDocuments].filter(
         (file) => !trackedDocumentSet.has(file),

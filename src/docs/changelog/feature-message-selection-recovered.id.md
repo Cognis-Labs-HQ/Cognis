@@ -46,6 +46,10 @@ Modul utas dan modul reaksi yang dapat digunakan kembali dikelompokkan dalam dir
 
 Pulihkan persyaratan substantif, contoh penerimaan, dan preseden tinjauan pengelola asli sebagai panduan wajib berdasarkan subjek. Petunjuk awal kanonis menautkan setiap panduan dan mempertahankan batas pemuatan yang ada. Antarmuka dan aturan dokumentasi terkini menggantikan jalur serta persyaratan komentar yang sudah usang; panduan terperinci tetap dapat ditemukan sebelum perubahan.
 
+## Batas validasi panduan
+
+Validasi tautan panduan kontributor wajib sebagai jalur repositori, dengan deklarasi pada petunjuk awal sebagai daftar otoritatif. Dokumen produk terbit tetap memerlukan varian bahasa dan URL dokumentasi yang dapat dibaca.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)
