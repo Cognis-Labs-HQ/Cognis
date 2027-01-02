@@ -180,6 +180,12 @@ Tutorial-Ziele, Abschlusskennungen, Aktionen, Weiter, Zurück, Neustart und Wied
 
 Die Fünf-Sekunden-Grenze gilt für den Stylesheet-Versuch. Dialogbeschriftungen und Fehlermeldungen der Vorbereitung verwenden den gebündelten Sprachkatalog mit Sprachauswahl und strikter Prüfung fehlender Schlüssel, ohne separate Übersetzungsanfrage. Erfolgreiche verankerte Vorschauen lösen keine Dialogbeschriftungen auf.
 
+### Gesten schwebender Fenster
+
+`ui:makeFloatingWindow`
+
+Gemeinsames Verhalten: [Schwebende Steuerelemente](/docs/focus-control/technical).
+
 ## Sicherheit
 
 Eigentümer prüfen Rechte vor Datenzugriff und Änderungen; versteckte Navigation ist nur Darstellung. Private Daten, Zugangsdaten und authentifiziertes HTML gehören nicht in öffentliche Cache-APIs. Rich Text verwendet den geeigneten Renderer.

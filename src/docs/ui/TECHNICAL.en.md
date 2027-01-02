@@ -180,6 +180,12 @@ Tutorial targets, completion IDs, actions, Next, Back, Restart and replay are un
 
 The five-second bound applies to the stylesheet attempt. Modal labels and preparation-error feedback use the bundled string catalog, with locale selection and strict missing-key validation, without a separate translation request. Healthy anchored previews do not resolve modal labels.
 
+### Floating window gestures
+
+`ui:makeFloatingWindow`
+
+Shared behavior: [Floating Controls](/docs/focus-control/technical).
+
 ## Security
 
 Owners validate permissions before data reads and mutations; hidden navigation is only presentation. Do not put account payloads, credentials or private HTML into public cache APIs. Rich text must pass the appropriate renderer.

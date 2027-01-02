@@ -180,6 +180,12 @@ Target tutorial, ID penyelesaian, tindakan, Berikutnya, Kembali, Mulai Ulang, da
 
 Batas lima detik berlaku untuk percobaan stylesheet. Label dialog dan pemberitahuan kegagalan persiapan memakai katalog bahasa dalam bundel, dengan pemilihan bahasa dan pemeriksaan ketat atas kunci yang hilang, tanpa permintaan terjemahan terpisah. Pratinjau berjangkar yang berhasil tidak mengambil label dialog.
 
+### Gestur jendela mengambang
+
+`ui:makeFloatingWindow`
+
+Perilaku bersama: [Kontrol Mengambang](/docs/focus-control/technical).
+
 ## Keamanan
 
 Pemilik memvalidasi izin sebelum pembacaan dan mutasi; navigasi tersembunyi hanya aturan tampilan. Jangan menaruh data akun, kredensial, atau HTML terautentikasi dalam API cache publik. Teks kaya memakai renderer yang sesuai.
