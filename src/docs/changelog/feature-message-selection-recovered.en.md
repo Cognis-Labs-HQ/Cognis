@@ -30,6 +30,10 @@ Preserve the remaining actionable contributor requirements and test the language
 
 List continuations remain prose; code examples within lists follow the same reader-role rules as top-level examples.
 
+## External module dependency contract
+
+Describe the distinct core, required external, optional external and capability dependency fields; consumers of optional providers remain usable without them.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

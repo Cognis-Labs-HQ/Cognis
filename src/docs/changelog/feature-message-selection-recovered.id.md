@@ -30,6 +30,10 @@ Pertahankan aturan kontribusi lain yang dapat diterapkan; uji pengecualian komen
 
 Kelanjutan daftar tetap berupa prosa; contoh kode dalam daftar mengikuti aturan peran pembaca yang sama seperti contoh tingkat atas.
 
+## Kontrak dependensi modul eksternal
+
+Bedakan bidang dependensi inti, eksternal wajib, eksternal opsional, dan kemampuan; konsumen penyedia opsional tetap dapat digunakan tanpanya.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

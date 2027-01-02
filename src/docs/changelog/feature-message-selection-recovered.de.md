@@ -30,6 +30,10 @@ Verbleibende konkrete Beitragsregeln bleiben erhalten; Tests prüfen sprachabhä
 
 Fortsetzungen von Listeneinträgen bleiben Prosa; Codebeispiele in Listen unterliegen denselben Zielgruppenregeln wie eigenständige Beispiele.
 
+## Abhängigkeitsvertrag externer Module
+
+Die Felder für Kernkomponenten, erforderliche und optionale externe Module sowie Fähigkeiten sind klar getrennt; Verbraucher optionaler Anbieter bleiben ohne diese nutzbar.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

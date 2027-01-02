@@ -20,13 +20,13 @@ Security-sensitive flow hooks and gateway-owned route contributions require `pri
 
 Every module contribution is owner-protected: API routes, capabilities, flows, flow hooks, static prefixes, and UI registrations reject cross-owner replacement or collision and are removed only with their recorded owner. For cross-module integration, `await ctx.getModuleAssurance(moduleId)` returns the target UUID, version, privilege provenance, source repository, and runtime integrity state (`verified`, `unverified`, or `failed`). Installed manifests are sealed in installer-owned provenance and declared files are re-hashed at runtime, allowing a consumer to require an expected UUID and `verified` integrity before using another module's capabilities.
 
-Unprivileged modules can cooperate without claiming host or foreign namespaces. The provider publishes a capability or flow under its own `<provider-module-id>:` prefix; the consumer declares the provider UUID in `requires`, resolves that namespaced contract through `ctx`, and may verify it with `getModuleAssurance`. For example, a Whiteboard module can publish `nextcloud-whiteboard:openBoard` for a Jitsi module to consume. Extending a non-security-sensitive published flow also remains unprivileged. Only creating registrations outside the module's own namespace or extending protected security flows requires `privileged: true`.
+Unprivileged modules can cooperate without claiming host or foreign namespaces. The provider publishes a capability or flow under its own `<provider-module-id>:` prefix; the consumer declares the provider UUID in the appropriate external dependency field (see Installation dependencies), resolves that namespaced contract through `ctx`, and may verify it with `getModuleAssurance`. For example, a Whiteboard module can publish `nextcloud-whiteboard:openBoard` for a Jitsi module to consume. Extending a non-security-sensitive published flow also remains unprivileged. Only creating registrations outside the module's own namespace or extending protected security flows requires `privileged: true`.
 
 Modules that publish legal, support, or other documents relevant before authentication can call `ctx.registerAuthFooterPlugin({ scriptUrl })`. Cognis loads enabled contributors on both login and registration pages. The browser module exports an asynchronous `listAuthFooterLinks()` function that consults its authoritative state and returns only links that are currently eligible, such as published documents. Cognis replaces that provider's previous link set with the returned descriptors and renders the result in the shared strip below the authentication panels; returning an empty array withdraws every link from that provider.
 
 `bootstrapModule` may return a disposer, and a module may additionally export `teardownModule(ctx)`. On disable or uninstall, Cognis invokes those hooks and then removes every route, static directory, UI contribution, capability, created flow, and injected flow stage recorded by the scoped context. Modules must not retain timers, listeners, sockets, or other work after their disposer completes. Contributions made by importing core internals or by bypassing the supplied `ctx` cannot be tracked and are unsupported.
 
-The manifest declares `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, UUID-based `requires`, `entrypoints`, and `assets`. Asset paths are repository-relative. `assets.icon` identifies the square store icon, `assets.banner` identifies the detail hero, and `assets.screenshots` is an ordered gallery. Paths must remain inside the repository.
+The manifest declares `uuid`, `id`, `name`, `version`, `publisher`, `class`, `coreApiVersion`, `summary`, `description`, `categories`, `recommended`, `license`, `homepage`, `repository`, `support`, `capabilities`, the dependency fields below, `entrypoints`, and `assets`. Asset paths are repository-relative. `assets.icon` identifies the square store icon, `assets.banner` identifies the detail hero, and `assets.screenshots` is an ordered gallery. Paths must remain inside the repository.
 
 ### Public capability lookup
 
@@ -76,7 +76,7 @@ External modules extend Cognis with independently installed server and browser b
 
 ### Stable identity
 
-Every module has a human-readable `id` and an RFC 4122 `uuid`. The ID may be renamed; the UUID must never change, move between products, or be reused. Every `requires` entry is a component UUID. Cognis uses UUIDs for dependency and lifecycle decisions and names only for display and URLs.
+Every module has a human-readable `id` and an RFC 4122 `uuid`. The ID may be renamed; the UUID must never change, move between products, or be reused. Use UUIDs for stable dependency references; legacy IDs are resolved where supported. Display names are not dependency identifiers.
 
 ### Sources and private repositories
 
@@ -144,7 +144,16 @@ Modules that must load a runtime script declare `ui:resourceLoader` and call its
 
 Enablement runs tests shipped in the installed module. The production host retains the locked Prettier parser for older module test suites that import it.
 
-External manifests may declare `hardDependencies` and `softDependencies` as arrays of module UUIDs or IDs. Hard dependencies are discouraged because administrators must install and enable them before installation can continue. If only optional modules are missing, the marketplace asks about them on Enable. If a required module is missing or disabled, Install shows both kinds together. The next Enable action on the same page skips optional choices already reviewed and checks for any new or missing requirements.
+The dependency fields are optional arrays of strings:
+
+- `requires`: required core components (gateways or their associated components), resolved by UUID or legacy ID against the core inventory. Install and enable validate availability and active gateway status where applicable. Do not put external module UUIDs in this field.
+- `hardDependencies`: required external modules, resolved by UUID or ID. They must be installed and enabled before installation or enablement can proceed. Disabling a provider cascades to its enabled hard dependents in reverse dependency order. Prefer optional dependencies when the consumer can operate independently.
+- `softDependencies`: optional external modules, resolved by UUID or ID. An unavailable or disabled optional provider does not block installation or enablement and does not trigger a hard-dependency cascade. Resolve the current capability via `ctx` before using it; hide or disable only the dependent behavior when the provider is unavailable.
+- `requiresCapabilities`: mandatory capability IDs checked at enablement against host route capabilities, explicitly public server capabilities, and active browser capability providers. Missing capabilities reject enablement with `module_capability_unavailable`. Do not declare an optional provider's capability here.
+
+Missing required components or external modules produce `module_dependency_unavailable`; inactive required dependencies produce `module_dependency_disabled`.
+
+The marketplace prompts about missing hard and soft dependencies together on Install when a hard dependency is unsatisfied. Otherwise it offers missing soft dependencies on Enable. A subsequent Enable on the same page skips optional choices already reviewed and checks for new or missing requirements.
 
 Disabled modules never import or execute their normal bootstrap. A module that must expose configuration while disabled declares `entrypoints.disabledApi`; that isolated file exports `registerDisabledApiRoutes(ctx)` and may register only routes explicitly marked `allowWhenDisabled`. It may also register module-owned configuration flows and hooks on those flows. These registrations are removed on refresh or failed setup; public capabilities remain unavailable until enablement.
 
