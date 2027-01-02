@@ -48,3 +48,4 @@ Die Felder für Kernkomponenten, erforderliche und optionale externe Module sowi
 - [76692ae](https://github.com/Cognis-Labs-HQ/Cognis/commit/76692ae8f8d01c009f5f0a328ba822bb464f7364)
 
 - [0890b25](https://github.com/Cognis-Labs-HQ/Cognis/commit/0890b2571aec776413e34f165ef90a5f562eb435)
+- [df2bf1c](https://github.com/Cognis-Labs-HQ/Cognis/commit/df2bf1c40feb6dcbf438f61d12521bd261edf232)
