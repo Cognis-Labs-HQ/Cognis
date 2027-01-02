@@ -1,9 +1,9 @@
 import { bindCapability } from "/static/reuse/capabilities.js";
-import { messagesFetch as apiFetch } from "./offline-client.js";
-import { renderThread } from "./message-render.js";
-import { normalizeReactionEmoji } from "./message-utils.js";
-import { nextReactionState } from "./reaction-state.js";
-import { applyThreadReaction } from "./thread-reactions.js";
+import { messagesFetch as apiFetch } from "../offline-client.js";
+import { renderThread } from "../message-render.js";
+import { normalizeReactionEmoji } from "../message-utils.js";
+import { nextReactionState } from "../reaction-state.js";
+import { applyThreadReaction } from "./reactions.js";
 import { showToast } from "/static/reuse/toast.js";
 
 const log = bindCapability("ui:log");

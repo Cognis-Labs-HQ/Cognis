@@ -1,7 +1,7 @@
 import { normalizeMessageStyle } from "/static/reuse/message-style-options.js";
 import { bytesToHex, hexToBytes } from "/static/reuse/crypto-utils.js";
 import { getCachedEmojiList } from "./emoji-helpers.js";
-import { normalizeReactionEmoji } from "./reuse/reaction-record.js";
+import { normalizeReactionEmoji } from "./reuse/reaction/record.js";
 
 export { normalizeReactionEmoji };
 

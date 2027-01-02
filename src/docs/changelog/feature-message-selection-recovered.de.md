@@ -38,6 +38,10 @@ Die Felder für Kernkomponenten, erforderliche und optionale externe Module sowi
 
 Konkrete Anforderungen an Eigentümerschaft, Tutorial-Lebenszyklus, Anfragetrennung und Pflege von UI-Anleitungen bleiben in den Beitragsregeln und Entwicklerreferenzen erhalten. Browsertests prüfen den Austausch von Leser-Avataren und den Erhalt der Auswahl bei Live-Aktualisierungen.
 
+## Themenbezogene Quellpfade
+
+Thread-Module und wiederverwendbare Reaktionsmodule liegen in ihren Themenverzeichnissen. Aufrufer, Browser-Testdaten und technische Referenzen verwenden dieselben Pfade. Die Beitragsregeln verlangen Themenverzeichnisse statt wiederholter Dateinamenpräfixe.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

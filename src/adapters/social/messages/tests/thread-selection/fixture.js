@@ -1,10 +1,11 @@
+import { relativeUiImports } from "../reuse/ui-source.js";
 import * as cryptoUtils from "../../../../../ui/reuse/crypto-utils.js";
 import * as styleOptions from "../../../../../ui/reuse/message-style-options.js";
 import * as messageCategories from "../../ui/search-categories.js";
 import { createDiagnosticFixture } from "../../../../../tooling/reuse/diagnostic-fixture.ts";
-import * as reactionRecord from "../../ui/reuse/reaction-record.js";
-import * as threadDom from "../../ui/thread-dom.js";
-import * as threadData from "../../ui/thread-data.js";
+import * as reactionRecord from "../../ui/reuse/reaction/record.js";
+import * as threadDom from "../../ui/thread/dom.js";
+import * as threadData from "../../ui/thread/data.js";
 import { JSDOM } from "jsdom";
 import { loadTestModule } from "../../../../../tooling/reuse/test-module.ts";
 import { createOfflineClientFixture } from "../../../../../tooling/reuse/offline-client-fixture.js";
@@ -113,7 +114,7 @@ export function createRenderer({
         new URL("../../ui/offline-client.js", import.meta.url),
         {
             ...offline.imports,
-            "./reuse/reaction-record.js": reactionRecord,
+            "./reuse/reaction/record.js": reactionRecord,
             "./i18n.js": { createMessagesI18n: async () => ({}) },
         },
         offline.globals,
@@ -121,9 +122,9 @@ export function createRenderer({
     client.mountProvider(offline.ctx);
     const dependencies = {
         "./search-categories.js": messageCategories,
-        "./thread-dom.js": threadDom,
-        "./reuse/reaction-record.js": reactionRecord,
-        "./thread-data.js": threadData,
+        "./thread/dom.js": threadDom,
+        "./reuse/reaction/record.js": reactionRecord,
+        "./thread/data.js": threadData,
         "./offline-client.js": client,
         "/static/reuse/ui-ctx.js": {
             uiCtx: {
@@ -188,8 +189,8 @@ export function createRenderer({
         HTMLElement: document.defaultView.HTMLElement,
         HTMLButtonElement: document.defaultView.HTMLButtonElement,
     };
-    dependencies["./reuse/reaction-markup.js"] = loadTestModule(
-        new URL("../../ui/reuse/reaction-markup.js", import.meta.url),
+    dependencies["./reuse/reaction/markup.js"] = loadTestModule(
+        new URL("../../ui/reuse/reaction/markup.js", import.meta.url),
         dependencies,
         globals,
     );
@@ -198,9 +199,9 @@ export function createRenderer({
         dependencies,
         globals,
     );
-    dependencies["./thread-reactions.js"] = loadTestModule(
-        new URL("../../ui/thread-reactions.js", import.meta.url),
-        dependencies,
+    dependencies["./thread/reactions.js"] = loadTestModule(
+        new URL("../../ui/thread/reactions.js", import.meta.url),
+        relativeUiImports("thread/reactions.js", dependencies),
         globals,
     );
     const { parseEncodedPayload } = loadTestModule(
@@ -209,7 +210,7 @@ export function createRenderer({
             "/static/reuse/message-style-options.js": styleOptions,
             "/static/reuse/crypto-utils.js": cryptoUtils,
             "./emoji-helpers.js": { getCachedEmojiList: () => [] },
-            "./reuse/reaction-record.js": reactionRecord,
+            "./reuse/reaction/record.js": reactionRecord,
         },
         { crypto, TextEncoder, TextDecoder },
     );
@@ -221,8 +222,8 @@ export function createRenderer({
         globals,
     );
     state.actions = loadTestModule(
-        new URL("../../ui/thread-actions.js", import.meta.url),
-        dependencies,
+        new URL("../../ui/thread/actions.js", import.meta.url),
+        relativeUiImports("thread/actions.js", dependencies),
         globals,
     ).createThreadActions({
         captureRoom: () => () => state.current !== false,

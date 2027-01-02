@@ -15,16 +15,16 @@ import {
 } from "./message-utils.js";
 import { messageRenderSignature } from "./room-render.js";
 import { formatRoomEvent } from "./flows.js";
-import { renderReactionRows } from "./thread-reactions.js";
-import { renderReactionHoverContent } from "./reuse/reaction-markup.js";
-import { createThreadView } from "./thread-dom.js";
+import { renderReactionRows } from "./thread/reactions.js";
+import { renderReactionHoverContent } from "./reuse/reaction/markup.js";
+import { createThreadView } from "./thread/dom.js";
 import {
     THREAD_PAGE_SIZE,
     backfillThreadGap,
     mergeThreadPage,
     messageRefreshCursor,
     confirmThreadRead,
-} from "./thread-data.js";
+} from "./thread/data.js";
 
 const profileAvatars = () => {
     const capability = uiCtx.capabilities.get("ui:profileAvatarRenderer");

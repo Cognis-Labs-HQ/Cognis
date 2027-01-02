@@ -1,14 +1,14 @@
 import { escapeHtml } from "/static/reuse/escape-html.js";
 import { resolveMemberDisplayName } from "/static/reuse/member-display-name.js";
-import { getQuickReactionEmojis } from "./emoji-helpers.js";
-import { emojiDisplayName } from "./message-utils.js";
-import { patchThreadContent, updateThreadView } from "./thread-dom.js";
+import { getQuickReactionEmojis } from "../emoji-helpers.js";
+import { emojiDisplayName } from "../message-utils.js";
+import { patchThreadContent, updateThreadView } from "./dom.js";
 import {
     mergeMessageReactions,
     normalizeReactionEmoji,
     setMessageReactionState,
-} from "./reuse/reaction-record.js";
-import { renderReactionChip } from "./reuse/reaction-markup.js";
+} from "../reuse/reaction/record.js";
+import { renderReactionChip } from "../reuse/reaction/markup.js";
 
 const MAX_VISIBLE_REACTION_CHIPS = 5;
 

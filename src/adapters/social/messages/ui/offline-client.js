@@ -3,7 +3,7 @@ import { uiCtx } from "/static/reuse/ui-ctx.js";
 import { registerOfflineHttpClient } from "/static/reuse/offline-http-client.js";
 import { bindOfflineSnapshotRefresh } from "/static/reuse/offline-snapshot.js";
 import { createMessagesI18n } from "./i18n.js";
-import { setMessageReactionState } from "./reuse/reaction-record.js";
+import { setMessageReactionState } from "./reuse/reaction/record.js";
 
 const ROOT = "/api/v1/social/messages";
 function queuedMessage(operation) {

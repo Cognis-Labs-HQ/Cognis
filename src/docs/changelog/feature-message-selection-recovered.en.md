@@ -38,6 +38,10 @@ Describe the distinct core, required external, optional external and capability 
 
 Keep actionable ownership, tutorial lifecycle, request isolation and UI-guide maintenance requirements in the contributor instructions and corresponding developer specifications. Real browser coverage verifies reader avatar replacement and preserved selection through live updates.
 
+## Subject-based source paths
+
+Group thread and reusable reaction modules under their subject directories. All callers, browser fixtures and technical references use the same paths. Contributor guidance explicitly requires subject directories instead of repeated filename prefixes.
+
 ## Commits
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

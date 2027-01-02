@@ -1,4 +1,4 @@
-import { compactThreadCoverage } from "./thread-data.js";
+import { compactThreadCoverage } from "./data.js";
 
 const renderedNodes = new WeakMap();
 const threadViews = new WeakMap();

@@ -7,11 +7,11 @@ import { escapeHtml } from "/static/reuse/escape-html.js";
 import {
     mergeMessageReactions,
     normalizeReactionEmoji,
-} from "./reuse/reaction-record.js";
+} from "./reuse/reaction/record.js";
 import {
     renderReactionChip,
     renderReactionHoverContent,
-} from "./reuse/reaction-markup.js";
+} from "./reuse/reaction/markup.js";
 
 export { normalizeReactionEmoji };
 

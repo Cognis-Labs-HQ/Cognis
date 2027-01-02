@@ -1,9 +1,10 @@
-import * as reactionRecord from "../ui/reuse/reaction-record.js";
+import { relativeUiImports } from "./reuse/ui-source.js";
+import * as reactionRecord from "../ui/reuse/reaction/record.js";
 import * as messageCategories from "../ui/search-categories.js";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import * as threadDom from "../ui/thread-dom.js";
-import * as threadData from "../ui/thread-data.js";
+import * as threadDom from "../ui/thread/dom.js";
+import * as threadData from "../ui/thread/data.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadTestModule } from "../../../../tooling/reuse/test-module.ts";
@@ -41,7 +42,7 @@ function createRenderer(style, theme, messageList) {
             "/static/reuse/message-style-options.js": styleOptions,
             "/static/reuse/crypto-utils.js": cryptoUtils,
             "./emoji-helpers.js": { getCachedEmojiList: () => [] },
-            "./reuse/reaction-record.js": reactionRecord,
+            "./reuse/reaction/record.js": reactionRecord,
         },
         {
             crypto,
@@ -63,18 +64,18 @@ function createRenderer(style, theme, messageList) {
         },
         "./message-utils.js": messageUtils,
     };
-    commonImports["./reuse/reaction-markup.js"] = loadTestModule(
-        new URL("../ui/reuse/reaction-markup.js", import.meta.url),
+    commonImports["./reuse/reaction/markup.js"] = loadTestModule(
+        new URL("../ui/reuse/reaction/markup.js", import.meta.url),
         commonImports,
     );
-    commonImports["./thread-reactions.js"] = loadTestModule(
-        new URL("../ui/thread-reactions.js", import.meta.url),
-        {
+    commonImports["./thread/reactions.js"] = loadTestModule(
+        new URL("../ui/thread/reactions.js", import.meta.url),
+        relativeUiImports("thread/reactions.js", {
             ...commonImports,
-            "./thread-dom.js": threadDom,
-            "./reuse/reaction-record.js": reactionRecord,
+            "./thread/dom.js": threadDom,
+            "./reuse/reaction/record.js": reactionRecord,
             "./emoji-helpers.js": { getQuickReactionEmojis: () => ["♥"] },
-        },
+        }),
     );
     const roomRender = loadTestModule(
         new URL("../ui/room-render.js", import.meta.url),
@@ -84,8 +85,8 @@ function createRenderer(style, theme, messageList) {
         new URL("../ui/message-render.js", import.meta.url),
         {
             ...commonImports,
-            "./thread-dom.js": threadDom,
-            "./thread-data.js": threadData,
+            "./thread/dom.js": threadDom,
+            "./thread/data.js": threadData,
             "/static/reuse/markdown-renderer.js": { renderMarkdown },
             "/static/reuse/popup.js": {
                 createAnchoredPopup: () => ({ hide() {}, destroy() {} }),

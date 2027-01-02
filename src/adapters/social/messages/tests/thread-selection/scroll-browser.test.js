@@ -31,7 +31,7 @@ test(
         for (const mode of ["none", "auto"]) {
             const result = await browser.callFunction(
                 `async function (mode) {
-                    const { createThreadView } = await import("/static/adapters/social/messages/thread-dom.js");
+                    const { createThreadView } = await import("/static/adapters/social/messages/thread/dom.js");
                     const list = document.querySelector(".messages-thread-list");
                     list.style.overflowAnchor = mode;
                     const header = list.closest(".messages-thread").querySelector(".messages-thread-topbar");

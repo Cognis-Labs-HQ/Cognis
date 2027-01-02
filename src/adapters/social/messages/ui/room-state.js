@@ -6,7 +6,7 @@ import { createBackgroundRefresh } from "./reuse/background-refresh.js";
 import { createTypingState } from "./typing-state.js";
 import { captureAccountGuard } from "/static/reuse/offline-identity.js";
 import { createReadAcknowledgements } from "./read-state.js";
-import { createThreadActions } from "./thread-actions.js";
+import { createThreadActions } from "./thread/actions.js";
 import { bindCapability } from "/static/reuse/capabilities.js";
 import { isOffline } from "/static/reuse/offline-state.js";
 import { canOpenCachedRoom, selectInitialRoomId } from "./offline-room.js";

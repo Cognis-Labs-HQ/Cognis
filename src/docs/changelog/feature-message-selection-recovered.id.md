@@ -38,6 +38,10 @@ Bedakan bidang dependensi inti, eksternal wajib, eksternal opsional, dan kemampu
 
 Pertahankan persyaratan kepemilikan, siklus hidup panduan, isolasi permintaan, dan pemeliharaan panduan UI dalam petunjuk kontributor dan spesifikasi pengembang. Pengujian browser memverifikasi penggantian avatar pembaca dan pemeliharaan seleksi dalam pembaruan langsung.
 
+## Jalur sumber berdasarkan subjek
+
+Modul utas dan modul reaksi yang dapat digunakan kembali dikelompokkan dalam direktori subjeknya. Semua pemanggil, fixture browser, dan referensi teknis memakai jalur yang sama. Petunjuk kontributor mewajibkan direktori subjek, bukan prefiks nama file berulang.
+
 ## Komit
 
 - [824a144](https://github.com/Cognis-Labs-HQ/Cognis/commit/824a14447cc7203615fb313d9e6c815f9922f32f)

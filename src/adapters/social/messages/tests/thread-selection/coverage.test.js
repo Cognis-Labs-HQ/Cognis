@@ -7,8 +7,8 @@ import {
     select,
 } from "./fixture.js";
 import { deferred, until } from "../async-state/fixture.js";
-import { compactThreadCoverage } from "../../ui/thread-data.js";
-import { createThreadView } from "../../ui/thread-dom.js";
+import { compactThreadCoverage } from "../../ui/thread/data.js";
+import { createThreadView } from "../../ui/thread/dom.js";
 
 function coverage(state) {
     const view = createThreadView(state.container, {
