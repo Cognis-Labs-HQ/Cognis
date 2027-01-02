@@ -39,6 +39,8 @@ Page overlays mount at the document body to keep viewport positioning independen
 
 ### Keyboard Popup Navigation
 
+Popup headings fit available width on opening, resize, font readiness, page changes and added heading accessories. Secondary detail scales down to 0.5 before the title scales down to 0.7. With `stackTitleDetailOnOverflow: true`, remaining title overflow or wrapped/overflowing detail fragments enable the stacked heading at full scale. Without that option the inline heading remains.
+
 Every popup has its own accessible heading, including nested unsaved-change confirmations and multi-page dialogs. Tab and Shift+Tab stay inside the active dialog. Keeping a draft returns focus to its editor; closing the last dialog returns focus to its available opening control, or to the page when that control is gone. Empty dialogs keep focus until controls become available. Navigation cancellation releases popup focus ownership without moving focus back onto the old page. Closing animations do not retain keyboard ownership. These shared controls also apply to dialogs opened from guided tutorials.
 
 ### Scoped Tutorial Focus
@@ -162,7 +164,7 @@ Existing creation tutorials retain their editor content, section and footer targ
 
 Action menus use `ui:floatingMenus` at priority 50 and wait for higher-priority tutorial reservations to yield. A higher-priority reservation taking over an already open menu dismisses that menu without restoring focus. Pending and open surfaces share lifecycle ownership through `ui:transientSurfaces`; bundled and directly served callers use the same ownership. Users and Modules retain their existing tutorial targets and action handling. This shared UI contract has no independent package version.
 
-Opening focuses the first enabled item. Arrow Down and Arrow Up move through enabled items; Home and End reach the first and last. Escape dismisses and restores focus only to the still-current, connected opening button. Tab dismisses while preserving normal focus traversal. Outside pointer dismissal does not move focus back to the opening button. Disabled actions cannot select. Existing localized labels, escaped HTML values, danger styling and responsive positioning remain supported.
+Opening focuses the first enabled item. Arrow Down and Arrow Up move through enabled items; Home and End reach the first and last. Escape dismisses and restores focus only to the still-current, connected opening button. Tab and Shift+Tab dismiss and continue to the next or previous focusable control relative to the opening button. Enter and Space activate the focused enabled action through its native button. See the [WAI-ARIA menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). Outside pointer dismissal does not move focus back to the opening button. Disabled actions cannot select. Existing localized labels, escaped HTML values, danger styling and responsive positioning remain supported.
 
 Menus opened by controls inside a popup use the existing `ui:popupFocus` delegated ownership. Menu navigation and Escape operate on the menu without closing its parent popup. Moving focus to another control inside that popup dismisses the menu and preserves the new focus. Opening a nested popup or closing the parent revokes the menu’s ownership. Popup contracts remain unchanged.
 
@@ -176,7 +178,7 @@ Popup styles share `ui:popupPreparation` across bundled and directly served call
 
 Tutorial targets, completion IDs, actions, Next, Back, Restart and replay are unchanged. Visible modal focus, nested dialogs, discard confirmation, action handling, timeout and rollback contracts remain unchanged. Shared UI has no independent package version.
 
-The five-second bound applies only to the stylesheet attempt, not total `openPopup` preparation. Strict locale initialization retains its existing lifetime without a new timeout; it can delay localized failure feedback and rejection, but the opening signal still cancels promptly. Healthy anchored previews do not initialize modal locale resources.
+The five-second bound applies to the stylesheet attempt. Modal labels and preparation-error feedback use the bundled string catalog, with locale selection and strict missing-key validation, without a separate translation request. Healthy anchored previews do not resolve modal labels.
 
 ### Floating window gestures
 

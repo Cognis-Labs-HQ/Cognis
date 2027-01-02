@@ -1,10 +1,4 @@
-/**
- * Owns save acknowledgement, protected drafts and pending layout controls.
- * Export: createLayoutEditSession supplies save, discard and teardown actions.
- * @example const session = createLayoutEditSession(options); await session.save();
- * @param {object} options State, persistence, rendering and lifetime callbacks.
- * @returns {object} One editor's save and discard lifecycle.
- */
+import { stageLayoutReset } from "./layout-save.js";
 import { showToast } from "../toast.js";
 import { freezeLayoutControls } from "./save-controls.js";
 
@@ -51,13 +45,13 @@ export function createLayoutEditSession({
         }
     }
 
-    async function save({ reset = false } = {}) {
+    async function save() {
         if (disposed || state.savePending || !state.editing) return;
         feedbackKey = null;
         dismissFeedback();
         const metadata = {
             component: "page-composer",
-            operation: reset ? "resetLayout" : "saveLayout",
+            operation: "saveLayout",
             preferenceKey: state.preferenceKey,
         };
         state.savePending = true;
@@ -67,11 +61,6 @@ export function createLayoutEditSession({
         let requested = false;
         let acknowledged = false;
         try {
-            if (reset) {
-                state.layout = { placements: [], hidden: [] };
-                initialize();
-                render();
-            }
             syncControls();
             submittedLayout = cloneLayoutData(state.layout);
             metadata.columns = state.gridColumns;
@@ -111,12 +100,36 @@ export function createLayoutEditSession({
         state.layoutProfiles = profiles;
         state.layout = cloneLayoutData(submittedLayout);
         state.layoutSnapshot = cloneLayoutData(submittedLayout);
-        if (!reset) {
-            state.editing = false;
-            endEditMode();
-        }
+        state.editing = false;
+        endEditMode();
         log?.("info", "Layout save acknowledged.", metadata);
-        if (isMounted()) render();
+        if (isMounted()) {
+            render();
+            if (!disposed && isMounted())
+                dismissFeedbackToast = showToast(
+                    i18n.translate("ui.reuse.layout_saved"),
+                    { variant: "success" },
+                );
+        }
+    }
+
+    function reset() {
+        if (disposed || state.savePending || !state.editing) return;
+        feedbackKey = null;
+        dismissFeedback();
+        try {
+            stageLayoutReset({ state, initialize, render });
+        } catch (error) {
+            log?.("error", "layout_reset_preparation_failed", {
+                component: "page-composer",
+                operation: "resetLayout",
+                preferenceKey: state.preferenceKey,
+                outcome: "preparation",
+                errorName: error?.name,
+            });
+            feedbackKey = "ui.reuse.layout_reset_failed";
+            syncControls();
+        }
     }
 
     function discard() {
@@ -143,5 +156,5 @@ export function createLayoutEditSession({
         }
     }
 
-    return { save, discard, syncControls, destroy };
+    return { save, reset, discard, syncControls, destroy };
 }

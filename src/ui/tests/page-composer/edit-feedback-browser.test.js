@@ -56,6 +56,8 @@ async function fixture(context, mode, viewport) {
                     let body = "";
                     for await (const chunk of request) body += chunk;
                     saved = JSON.parse(body).layout;
+                    response.end(JSON.stringify({ data: { saved: true } }));
+                    return true;
                 }
                 response.end(
                     JSON.stringify({

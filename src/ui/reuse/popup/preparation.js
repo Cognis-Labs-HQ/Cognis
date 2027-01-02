@@ -1,10 +1,3 @@
-/**
- * Owns shared popup stylesheet attempts and cancelable preparation waiters.
- * Public exports: popupPreparation resolves the shared resource owner;
- * waitForPopupPreparation cancels one wait without canceling shared work.
- * @example const ready = popupPreparation(ctx).ensureStylesheet();
- */
-
 const POPUP_STYLESHEET_URL = "/static/styles/popup.css";
 const POPUP_STYLESHEET_CACHE = "cognis-popup-styles-v1";
 const CACHED_STYLESHEET_ID = "popup-cached-styles";
@@ -185,7 +178,6 @@ export function popupPreparation(ctx) {
                     return;
             } catch (error) {
                 log("readStylesheetCache", error);
-                // Continue with installNetworkStylesheet below.
             }
             if (lifetime.active) await installNetworkStylesheet(lifetime);
         }, ATTEMPT_MS).catch((error) => {

@@ -14,8 +14,12 @@ Popup styles share `ui:popupPreparation` across bundled and directly served call
 
 Tutorial targets, completion IDs, actions, Next, Back, Restart and replay are unchanged. Visible modal focus, nested dialogs, discard confirmation, action handling, timeout and rollback contracts remain unchanged. Shared UI has no independent package version.
 
-The five-second bound applies only to the stylesheet attempt, not total `openPopup` preparation. Strict locale initialization retains its existing lifetime without a new timeout; it can delay localized failure feedback and rejection, but the opening signal still cancels promptly. Healthy anchored previews do not initialize modal locale resources.
+The five-second bound applies to the stylesheet attempt. Modal labels and preparation-error feedback use the bundled string catalog, with locale selection and strict missing-key validation, without a separate translation request. Healthy anchored previews do not resolve modal labels.
+
+Native browser regression coverage exercises one shared stylesheet request, cancellation before modal acquisition, a deduplicated failure toast, explicit retry, applied CSS, scroll-lock release and focus restoration at 390px and 1440px.
 
 ## Commits
 
 - [159312a](https://github.com/Cognis-Labs-HQ/Cognis/commit/159312aacb50c9bbba134b9bcd4ec59ed0920545)
+- [a745537](https://github.com/Cognis-Labs-HQ/Cognis/commit/a74553798ddcdf2523b81924ec0674d0b6fb0828)
+- [0c6e9ee](https://github.com/Cognis-Labs-HQ/Cognis/commit/0c6e9ee2fecdb927d01bd2c253f8503bbce6f9e3)

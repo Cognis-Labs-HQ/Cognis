@@ -14,8 +14,12 @@ Gaya dialog berbagi `ui:popupPreparation` antara pemanggil bundel dan pemanggil 
 
 Target tutorial, ID penyelesaian, tindakan, Berikutnya, Kembali, Mulai Ulang, dan pemutaran ulang tidak berubah. Kontrak fokus dialog yang terlihat, dialog bertingkat, konfirmasi pembuangan, tindakan, batas waktu, dan pemulihan tetap sama. UI bersama tidak memiliki versi paket tersendiri.
 
-Batas lima detik hanya berlaku untuk percobaan stylesheet, bukan seluruh persiapan `openPopup`. Inisialisasi bahasa yang ketat mempertahankan masa hidupnya tanpa batas waktu baru; proses ini dapat menunda pemberitahuan kegagalan terlokalisasi dan penolakan, tetapi sinyal pembukaan tetap segera membatalkan. Pratinjau berjangkar yang berhasil tidak menginisialisasi sumber daya bahasa dialog.
+Batas lima detik berlaku untuk percobaan stylesheet. Label dialog dan pemberitahuan kegagalan persiapan memakai katalog bahasa dalam bundel, dengan pemilihan bahasa dan pemeriksaan ketat atas kunci yang hilang, tanpa permintaan terjemahan terpisah. Pratinjau berjangkar yang berhasil tidak mengambil label dialog.
+
+Uji regresi peramban native mencakup satu permintaan stylesheet bersama, pembatalan sebelum dialog, satu toast kegagalan, percobaan ulang eksplisit, CSS yang diterapkan, pelepasan kunci gulir, dan pemulihan fokus pada lebar 390 dan 1440 piksel.
 
 ## Komit
 
 - [159312a](https://github.com/Cognis-Labs-HQ/Cognis/commit/159312aacb50c9bbba134b9bcd4ec59ed0920545)
+- [a745537](https://github.com/Cognis-Labs-HQ/Cognis/commit/a74553798ddcdf2523b81924ec0674d0b6fb0828)
+- [0c6e9ee](https://github.com/Cognis-Labs-HQ/Cognis/commit/0c6e9ee2fecdb927d01bd2c253f8503bbce6f9e3)
