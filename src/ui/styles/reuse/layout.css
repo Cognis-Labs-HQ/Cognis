@@ -1,6 +1,7 @@
 @import url("./floating-menu.css");
 @import url("./presence.css");
 @import url("./side-menu.css");
+@import url("./workspace.css");
 
 .app-shell {
     --footer-floating-height: 38px;
@@ -12,7 +13,6 @@
     );
     background: transparent;
     color: var(--text);
-    --shell-content-width: 96%;
     --shell-chrome-width: 98%;
     min-width: 0;
     display: flex;
@@ -540,16 +540,6 @@ svg.profile-initials > text {
 .hidden {
     display: none;
 }
-.workspace {
-    padding: 24px;
-    width: var(--shell-content-width);
-    min-width: 0;
-    margin: 12px auto 0;
-    background: rgba(6, 12, 28, 0.1);
-    border-radius: 16px;
-    border: 1px solid rgba(148, 163, 184, 0.08);
-    backdrop-filter: blur(2px);
-}
 .global-footer {
     position: fixed;
     left: 50%;
@@ -697,9 +687,6 @@ button.dropdown-item {
         pointer-events: auto;
         visibility: visible;
     }
-    .workspace {
-        backdrop-filter: none;
-    }
     .global-topbar {
         grid-template-columns: auto minmax(0, 1fr);
         gap: 10px;
@@ -777,15 +764,6 @@ button.dropdown-item {
     .page-subnav {
         padding: 6px 14px;
         border-radius: 12px;
-    }
-    .workspace {
-        width: 100%;
-        margin: 0;
-        padding: 14px max(14px, env(safe-area-inset-right)) 14px
-            max(14px, env(safe-area-inset-left));
-        border-radius: 0;
-        border-left: 0;
-        border-right: 0;
     }
     .global-footer {
         left: 0;

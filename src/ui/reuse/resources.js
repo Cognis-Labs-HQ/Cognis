@@ -47,6 +47,7 @@ export const COMMON_STYLESHEETS = Object.freeze([
     "toast.css",
     "top-banners.css",
     "tutorials.css",
+    "workspace.css",
 ]);
 
 function normalizeResourcePath(path, extension) {

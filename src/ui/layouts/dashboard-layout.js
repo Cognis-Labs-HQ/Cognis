@@ -446,13 +446,25 @@ function bindHeaderScrollState(root, externalSignal) {
         if (!signal.aborted) syncHeaderScrollState(root);
     };
 
+    const syncViewport = () => {
+        if (signal.aborted) return;
+        if (root.id === "app") {
+            const shell = root.querySelector(".app-shell");
+            if (shell?.parentElement === root)
+                shell.style.setProperty(
+                    "--shell-viewport-width",
+                    `${window.innerWidth}px`,
+                );
+        }
+        syncState();
+    };
     window.addEventListener("scroll", syncState, { passive: true, signal });
-    window.addEventListener("resize", syncState, { signal });
+    window.addEventListener("resize", syncViewport, { signal });
     root.addEventListener("focusin", syncState, { signal });
     root.addEventListener("focusout", () => queueMicrotask(syncState), {
         signal,
     });
-    syncState();
+    syncViewport();
 }
 
 function shellMatchesConfig(root, showTopbar, showNavbar, showFooter) {

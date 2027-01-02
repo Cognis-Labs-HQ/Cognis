@@ -64,5 +64,9 @@ jobs:
                     src/ui/tests/module/activation-browser.test.js \
                     src/ui/tests/page-composer/menu-styles-browser.test.js \
                     src/ui/tests/page-composer/shell-browser.test.js \
+                    src/ui/tests/page-composer/scrollbar-profile-browser.test.js \
+                    src/ui/tests/page-composer/edit-feedback-browser.test.js \
+                    src/ui/tests/page-composer/fill-width-browser.test.js \
+                    src/ui/tests/page-composer/layout-reset-browser.test.js \
                     src/gateways/auth/tests/login/continuation-browser.test.js \
                     src/adapters/study/library/tests/layer-workspace-browser.test.js

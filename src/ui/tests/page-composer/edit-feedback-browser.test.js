@@ -167,6 +167,9 @@ for (const mode of ["grid", "nested"]) {
                 await pointerInput(browser, touch, "up", end);
                 await settleGeometry(browser);
                 const edited = await cellBounds(browser);
+                const editViewport = await browser.evaluate(
+                    "({ width: innerWidth, client: document.documentElement.clientWidth })",
+                );
                 assert.ok(
                     edited.width < before.width - 20,
                     "The gesture produces an explicit smaller width",
@@ -193,6 +196,18 @@ for (const mode of ["grid", "nested"]) {
                     1,
                     "Only the edited grid profile changes",
                 );
+                const viewViewport = await browser.evaluate(
+                    "({ width: innerWidth, client: document.documentElement.clientWidth })",
+                );
+                assert.equal(viewViewport.width, editViewport.width);
+                if (viewport[0] === 1440) {
+                    assert.ok(editViewport.client < editViewport.width);
+                    assert.equal(viewViewport.client, viewViewport.width);
+                }
+                const renderedColumns = await browser.evaluate(
+                    `Math.max(1, Math.floor(document.querySelector('${mode === "nested" ? ".sub-composer-inner" : ".content-grid"}').getBoundingClientRect().width / 90))`,
+                );
+                assert.equal(changed[0][0], `cols-${renderedColumns}`);
                 const profile = changed[0][1];
                 assert.ok(
                     profile,

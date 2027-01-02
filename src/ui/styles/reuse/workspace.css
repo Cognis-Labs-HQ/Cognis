@@ -1,0 +1,52 @@
+.app-shell {
+    --shell-content-ratio: 0.96;
+    --shell-content-width: calc(100% * var(--shell-content-ratio));
+}
+#app > .app-shell {
+    --shell-content-width: min(
+        calc(var(--shell-viewport-width, 100vw) * var(--shell-content-ratio)),
+        100%
+    );
+}
+
+.workspace {
+    padding: 24px;
+    width: var(--shell-content-width);
+    min-width: 0;
+    margin: 12px auto 0;
+    background: rgba(6, 12, 28, 0.1);
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.08);
+    backdrop-filter: blur(2px);
+}
+
+@media (max-width: 900px) {
+    .workspace {
+        backdrop-filter: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .workspace {
+        width: 100%;
+        margin: 0;
+        --workspace-padding: 14px;
+        --workspace-inline-padding: var(--workspace-padding);
+        padding: var(--workspace-padding)
+            max(var(--workspace-inline-padding), env(safe-area-inset-right))
+            var(--workspace-padding)
+            max(var(--workspace-inline-padding), env(safe-area-inset-left));
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+    }
+    #app > .app-shell > .workspace {
+        --workspace-inline-padding: max(
+            0px,
+            calc(
+                var(--workspace-padding) -
+                    max(0px, var(--shell-viewport-width, 100vw) - 100%) / 2
+            )
+        );
+    }
+}
