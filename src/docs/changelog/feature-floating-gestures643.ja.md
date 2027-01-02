@@ -17,3 +17,4 @@
 - [542505b](https://github.com/Cognis-Labs-HQ/Cognis/commit/542505b0130b6c0399b0977f114be7e777671b8d)
 - [a69ef17](https://github.com/Cognis-Labs-HQ/Cognis/commit/a69ef179c0ecb4727736cba606aabfa666d38cb8)
 - [f1f303e](https://github.com/Cognis-Labs-HQ/Cognis/commit/f1f303e2f57447d6524ea0605a6d20a7f3937554)
+- [fc6f057](https://github.com/Cognis-Labs-HQ/Cognis/commit/fc6f057f9d069617805a9279b111bd89decd794b)
