@@ -20,7 +20,10 @@
     flex-direction: column;
 }
 #app > .app-shell {
-    --shell-content-width: min(calc(100vw * var(--shell-content-ratio)), 100%);
+    --shell-content-width: min(
+        calc(var(--shell-viewport-width, 100vw) * var(--shell-content-ratio)),
+        100%
+    );
 }
 .app-shell--frameless {
     padding-bottom: 0;
@@ -798,7 +801,10 @@ button.dropdown-item {
     #app > .app-shell > .workspace {
         --workspace-inline-padding: max(
             0px,
-            calc(var(--workspace-padding) - max(0px, 100vw - 100%) / 2)
+            calc(
+                var(--workspace-padding) -
+                    max(0px, var(--shell-viewport-width, 100vw) - 100%) / 2
+            )
         );
     }
     .global-footer {

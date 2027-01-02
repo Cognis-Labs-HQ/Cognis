@@ -126,6 +126,35 @@ for (const mode of ["grid", "nested"]) {
                 assert.ok(Math.abs(overflowing.width - before.width) < 1);
                 assert.ok(Math.abs(overflowing.card - before.card) < 1);
                 await assertDocumentScrollbar(browser, { fits: false });
+                await browser.evaluate("void fixture.openFixturePopup()");
+                await browser.waitFor(
+                    "Boolean(document.querySelector('.popup-overlay--visible'))",
+                );
+                const locked = await dimensions(browser);
+                assertProfile(locked);
+                assert.equal(locked.cols, before.cols);
+                assert.ok(Math.abs(locked.width - before.width) < 1);
+                assert.ok(Math.abs(locked.card - before.card) < 1);
+                if (!overlay && width === 1440) {
+                    await resize(1280);
+                    await browser.waitFor(
+                        `Number(getComputedStyle(document.querySelector('.widget-card[data-composer-element=form]').parentElement).getPropertyValue('--grid-cols')) !== ${before.cols}`,
+                    );
+                    assertProfile(await dimensions(browser));
+                    await resize(width);
+                    await browser.waitFor(
+                        `Number(getComputedStyle(document.querySelector('.widget-card[data-composer-element=form]').parentElement).getPropertyValue('--grid-cols')) === ${before.cols}`,
+                    );
+                    const restoredLock = await dimensions(browser);
+                    assert.ok(Math.abs(restoredLock.width - before.width) < 1);
+                }
+                await browser.evaluate(
+                    "document.querySelector('[data-popup-action=close]').click()",
+                );
+                await browser.waitFor(
+                    "!document.querySelector('.popup-overlay')",
+                );
+                assert.deepEqual(await dimensions(browser), overflowing);
                 await browser.evaluate(
                     "document.querySelector('.workspace').style.removeProperty('min-height')",
                 );

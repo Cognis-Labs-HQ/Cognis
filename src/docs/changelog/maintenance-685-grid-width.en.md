@@ -4,7 +4,7 @@
 
 ## Framed workspace sizing
 
-The framed top-level workspace retains its viewport-relative width when the existing margins accommodate a classic document scrollbar. At narrow widths the full-width workspace instead absorbs the actual document-width loss in its existing inline padding, bounded by zero and safe-area insets. The available container width still caps it. Embedded shells keep their local width ratio; the document retains automatic scrollbars without a reserved gutter. Main and nested saved grid profiles and card widths remain stable when only document overflow changes. Actual viewport or nested-container resize can select another stored profile.
+The shell measures the layout viewport on mount and resize. A temporary popup scroll lock does not change the design width. The framed top-level workspace retains its viewport-relative width when the existing margins accommodate a classic document scrollbar. At narrow widths the full-width workspace instead absorbs the actual document-width loss in its existing inline padding, bounded by zero and safe-area insets. The available container width still caps it. Embedded shells keep their local width ratio; the document retains automatic scrollbars without a reserved gutter. Main and nested saved grid profiles and card widths remain stable when only document overflow changes. Actual viewport or nested-container resize can select another stored profile.
 
 ## Commits
 
