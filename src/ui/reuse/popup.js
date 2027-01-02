@@ -137,8 +137,6 @@ import {
 let i18nReady = null;
 
 function getI18n() {
-    // Store the Promise, not the resolved value, so concurrent calls
-    // before resolution share the same deferred.
     if (!i18nReady)
         i18nReady = Promise.resolve()
             .then(() => bundledStrings())

@@ -14,7 +14,9 @@ Dialogstile teilen `ui:popupPreparation` zwischen gebündelten und direkt gelade
 
 Tutorial-Ziele, Abschlusskennungen, Aktionen, Weiter, Zurück, Neustart und Wiederholung bleiben unverändert. Fokus, verschachtelte Dialoge, Verwerfungsbestätigung, Aktionen, Zeitlimits und Rückabwicklung sichtbarer Dialoge behalten ihre Verträge. Die gemeinsame UI besitzt keine eigene Paketversion.
 
-Die Fünf-Sekunden-Grenze gilt nur für den Stylesheet-Versuch, nicht für die gesamte Vorbereitung von `openPopup`. Die strikte Sprachinitialisierung behält ihre bisherige Lebensdauer ohne neues Zeitlimit. Sie kann die lokalisierte Fehlermeldung und Ablehnung verzögern; das Öffnungssignal bricht dennoch sofort ab. Erfolgreiche verankerte Vorschauen initialisieren keine Sprachressourcen des Dialogs.
+Die Fünf-Sekunden-Grenze gilt für den Stylesheet-Versuch. Dialogbeschriftungen und Fehlermeldungen der Vorbereitung verwenden den gebündelten Sprachkatalog mit Sprachauswahl und strikter Prüfung fehlender Schlüssel, ohne separate Übersetzungsanfrage. Erfolgreiche verankerte Vorschauen lösen keine Dialogbeschriftungen auf.
+
+Native Browser-Regressionstests prüfen einen gemeinsamen Stylesheet-Abruf, Abbruch vor dem Dialog, eine einmalige Fehlermeldung, ausdrückliche Wiederholung, angewandte CSS-Regeln, Freigabe der Scrollsperre und Wiederherstellung des Fokus bei 390 und 1440 Pixeln.
 
 ## Commits
 

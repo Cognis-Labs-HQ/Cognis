@@ -14,7 +14,9 @@ Popup styles share `ui:popupPreparation` across bundled and directly served call
 
 Tutorial targets, completion IDs, actions, Next, Back, Restart and replay are unchanged. Visible modal focus, nested dialogs, discard confirmation, action handling, timeout and rollback contracts remain unchanged. Shared UI has no independent package version.
 
-The five-second bound applies only to the stylesheet attempt, not total `openPopup` preparation. Strict locale initialization retains its existing lifetime without a new timeout; it can delay localized failure feedback and rejection, but the opening signal still cancels promptly. Healthy anchored previews do not initialize modal locale resources.
+The five-second bound applies to the stylesheet attempt. Modal labels and preparation-error feedback use the bundled string catalog, with locale selection and strict missing-key validation, without a separate translation request. Healthy anchored previews do not resolve modal labels.
+
+Native browser regression coverage exercises one shared stylesheet request, cancellation before modal acquisition, a deduplicated failure toast, explicit retry, applied CSS, scroll-lock release and focus restoration at 390px and 1440px.
 
 ## Commits
 
